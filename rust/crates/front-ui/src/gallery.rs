@@ -93,6 +93,7 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
     let select_items = demo_select_items();
     let menu_items = demo_menu_items();
     let (popover_open, set_popover_open) = signal(false);
+    let (modal_open, set_modal_open) = signal(scheme == Scheme::Light);
     let (details_open, set_details_open) = signal(true);
     let (toast_visible, set_toast_visible) = signal(true);
     let (selected_ids, set_selected_ids) = signal(BTreeSet::new());
@@ -293,7 +294,7 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                 <section class="gallery-cell">
                     <h3>{"Modal & side panel"}</h3>
                     <div class="gallery-row">
-                        <Modal title="Create view" size=ModalSize::Md default_open=scheme == Scheme::Light description="Choose a view type">{"Modal body"}</Modal>
+                        <Modal title="Create view" size=ModalSize::Md open=modal_open on_open_change=move |next| set_modal_open.set(next) description="Choose a view type">{"Modal body"}</Modal>
                         <SidePanel open=true width=400u32>{"Side panel content"}</SidePanel>
                     </div>
                 </section>
@@ -324,6 +325,7 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                                 <div class="gallery-popover-menu">
                                     <ListItem title="Profile settings" href="/settings"/>
                                     <ListItem title="Notification preferences" href="/settings"/>
+                                    <ListItem title="Open nested modal" on_click=Callback::new(move |_| set_modal_open.set(true))/>
                                 </div>
                             })
                         />

@@ -303,7 +303,7 @@ pub fn Popover(
         let outside_content = content_ref;
         let outside_store = StoredValue::new_local(Closure::<dyn FnMut(&MouseEvent)>::new(
             move |event: &MouseEvent| {
-                if !open.get_untracked() {
+                if !open.get_untracked() || !is_top_overlay(overlay_id) {
                     return;
                 }
                 let Some(target) = event
@@ -358,7 +358,7 @@ pub fn Popover(
         let focus_content = content_ref;
         let focus_store = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::FocusEvent)>::new(
             move |event: &web_sys::FocusEvent| {
-                if !open.get_untracked() {
+                if !open.get_untracked() || !is_top_overlay(overlay_id) {
                     return;
                 }
                 let Some(target) = event

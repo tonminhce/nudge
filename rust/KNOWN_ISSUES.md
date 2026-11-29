@@ -13,9 +13,9 @@
 
 ## Frontend gaps
 
-- Overlay/navigation behavior is implemented, but authenticated side-by-side
-  visual parity is still open. Tabs uses window resize rather than
-  `ResizeObserver`; nested-overlay background restoration needs a dedicated test.
+- Overlay/navigation behavior is implemented, including nested Modal-over-Popover
+  stacking and Tabs `ResizeObserver` updates, but authenticated side-by-side
+  visual parity is still open.
 - Record index is a simplified surrogate: fixed columns, fake checkbox spans, no named
   views/filter builder/groups/aggregates/drag-and-drop.
 - Record show uses static fields and People-only editing.

@@ -161,8 +161,8 @@ pub fn Modal(
                 return;
             }
             if let Some(popup) = popup_ref.get_untracked() {
-                hide_modal_background(overlay_id, popup.as_ref());
                 focus_first(popup.as_ref());
+                hide_modal_background(overlay_id, popup.as_ref());
             }
             entered.set(true);
         });

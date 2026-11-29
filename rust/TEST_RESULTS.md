@@ -28,12 +28,13 @@ for the behavior it actually exercises.
 - `cargo clippy --workspace --all-targets -- -D warnings`: passed.
 - `bash tools/test-workspace.sh`: 1,192 passed, 1 ignored, 0 failed
   (log `/tmp/overlay-workspace-gate.log`).
-- Browser exercise on debug bundle `nudge-front-app-a39dcb4a144ca5d.js` covered
+- Browser exercise on debug bundle `nudge-front-app-5c50779a6f0fdf5b.js` covered
   Modal focus entry/Escape/unmount, root inert and body overflow restoration,
   Popover dynamic mount/focus/Escape/unmount and bottom-to-top collision flip,
-  Menu arrow movement and Tabs arrow-focus/Enter activation. Evidence is stored in
-  `parity/overlays/browser-evidence.json` with two screenshots. This is behavior
-  evidence, not an authenticated zero-diff visual certificate.
+  Modal-over-Popover stacking with focus restoration, Menu arrow movement, Tabs
+  arrow-focus/Enter activation and `ResizeObserver` indicator updates. Evidence is
+  stored in `parity/overlays/browser-evidence.json` with two screenshots. This is
+  behavior evidence, not an authenticated zero-diff visual certificate.
 
 ## Icon slice
 

@@ -356,21 +356,26 @@ pub fn TabList(
                 position_tab_indicator(list.as_ref(), indicator.as_ref(), orientation);
             });
         }));
-        if let Some(window) = web_sys::window() {
-            resize_store.with_value(|callback| {
-                let _ = window
-                    .add_event_listener_with_callback("resize", callback.as_ref().unchecked_ref());
-            });
-        }
+        let observer_store = StoredValue::new_local(None::<web_sys::ResizeObserver>);
+        request_animation_frame(move || {
+            let Some(list) = list_ref.get_untracked() else {
+                return;
+            };
+            let Ok(observer) = resize_store.with_value(|callback| {
+                web_sys::ResizeObserver::new(callback.as_ref().unchecked_ref())
+            }) else {
+                return;
+            };
+            observer.observe(list.as_ref());
+            observer_store.set_value(Some(observer));
+        });
         on_cleanup(move || {
-            if let Some(window) = web_sys::window() {
-                resize_store.with_value(|callback| {
-                    let _ = window.remove_event_listener_with_callback(
-                        "resize",
-                        callback.as_ref().unchecked_ref(),
-                    );
-                });
-            }
+            resize_store.with_value(|_| {});
+            observer_store.with_value(|observer| {
+                if let Some(observer) = observer {
+                    observer.disconnect();
+                }
+            });
         });
     }
 

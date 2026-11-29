@@ -68,18 +68,20 @@ Files: `crates/front-ui/src/components/{dialog,popover,menu,tabs}.rs`,
 - Menu: native disabled items, radio/menuitem roles, roving focus,
   arrow/Home/End/typeahead, focus-out/outside close and opener restoration.
 - Tabs: controlled/uncontrolled selection, manual Enter/Space/arrow activation,
-  reactive panels, `keep_mounted`, RTL/vertical indicator geometry and resize
-  repositioning.
+  reactive panels, `keep_mounted`, RTL/vertical indicator geometry and
+  `ResizeObserver` repositioning.
 - Create-dialog and view-picker now use the shared Modal and Menu primitives in
   `crates/front-app/src/record_index.rs`.
 - Browser exercise covered focus trap/return, Escape/backdrop/outside dismissal,
   enter/exit opacity, post-transition unmount, inert cleanup, disabled-item
-  skipping, typeahead, reactive panel switching and controlled selection veto.
+  skipping, typeahead, reactive panel switching, controlled selection veto,
+  Modal-over-Popover stacking with focus restoration, and Tabs indicator updates
+  after a `ResizeObserver` layout change.
   Evidence: `parity/overlays/browser-evidence.json`,
   `parity/overlays/gallery-modal.png` and `parity/overlays/popover-flip.png`.
-- Remaining: authenticated side-by-side visual diff against Twenty, dedicated
-  nested-overlay tests, `ResizeObserver` coverage for Tabs and release-frame-time
-  measurements. Do not treat the behavior exercise as a zero-diff certificate.
+- Remaining: authenticated side-by-side visual diff against Twenty and
+  release-frame-time measurements. Do not treat the behavior exercise as a
+  zero-diff certificate.
 
 ### U2: shared metadata/context substrate
 

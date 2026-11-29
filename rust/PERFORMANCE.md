@@ -37,9 +37,10 @@ These figures predate the current main-line work and are not a current gate.
 
 Dialog and Popover install document/window listeners per instance. Popover keeps an
 empty portal container for the component lifetime while its content follows the
-150 ms exit window. Gallery/browser runs used a debug build; no release WASM size,
-long-task, frame-time or memory result is current. Measure nested overlays and
-repeated open/close cycles before optimizing listener or portal ownership.
+150 ms exit window. Tabs uses one `ResizeObserver` per tab list. Gallery/browser
+runs used a debug build; no release WASM size, long-task, frame-time or memory
+result is current. Measure repeated open/close cycles before optimizing listener
+or portal ownership.
 
 ## Current icon-slice concern
 
