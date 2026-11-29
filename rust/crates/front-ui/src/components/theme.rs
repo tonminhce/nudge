@@ -62,6 +62,7 @@ pub fn ThemeScope(
         if class.is_empty() { None } else { Some(class) },
     ]);
     let style = color_scheme_style(scheme);
+    provide_context(ThemeState { scheme });
     view! { <div class=cls style=style>{children()}</div> }
 }
 

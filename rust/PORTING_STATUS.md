@@ -26,7 +26,7 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
 | Complete Tabler catalog | VERIFIED | 4,187 definitions regenerated from the reference bundle; byte-identical to the previous catalog plus the upstream `data-twenty-icon` flag. Browser DOM matches for sampled icons. |
 | Complete custom SVG catalog | VERIFIED | 46/46 assets pinned to the 2.61.0 commit; defaults, `IconLockCustom`, SVGR data attribute and illustration wrapper corrected. Built-reference browser differential covers 40 exported components plus three special icons; five tree-shaken assets match pinned source/raw SVG. |
 | Runtime title and favicon | IMPLEMENTED | `crates/front-app/src/head.rs`; old `head-*` captures are not current certificates. |
-| Dialog/Popover/Menu/Tabs | IN_PROGRESS | Render primitives exist; focus, dismissal, keyboard and collision contracts remain. |
+| Dialog/Popover/Menu/Tabs | IMPLEMENTED | Shared portal/focus/keyboard contracts and record-index integration are in place; browser behavior exercised. Authenticated zero-diff visual comparison, nested-overlay tests, Tabs `ResizeObserver` and release timing remain. |
 | Record index/show | IN_PROGRESS | Live data paths exist; metadata columns, selection, named views, filters and generic editors remain. |
 | Command menu and routed side panel | IN_PROGRESS | Global search exists; contextual commands, panel route/stack and resize remain. |
 | Settings leaves | NOT_STARTED | Current routes render placeholders. |
@@ -47,12 +47,11 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
 
 ## Next ordered work
 
-1. Commit the verified icon/design-token slice and its license notices.
-2. Production overlay/navigation contracts: Dialog, Popover, Menu, Tabs.
-3. Shared metadata/context substrate, then record index/show.
-4. Contextual command menu and routed side panel.
-5. Settings leaves.
-6. In parallel where file ownership permits: email queue durability, webhook delivery,
+1. Exact authenticated visual/interaction diff for the overlay/navigation slice.
+2. Shared metadata/context substrate, then record index/show.
+3. Contextual command menu and routed side panel.
+4. Settings leaves.
+5. In parallel where file ownership permits: email queue durability, webhook delivery,
    non-default-member RLS criteria, file module, then wave 6/7.
 
 ## Operating rules

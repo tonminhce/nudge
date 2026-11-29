@@ -1,0 +1,64 @@
+{
+  "reference": "twenty/v2.61.0",
+  "referenceCommit": "4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0",
+  "candidateBaseCommit": "25895fe88bd5abd8798063070148c30e9436620c",
+  "candidateSourceDiffSha256": "97a7057ca80eb3712aad4972d60aff7b6fd21dda2877370a099a19411b4fca0f",
+  "build": "debug",
+  "url": "http://127.0.0.1:1420/gallery",
+  "bundle": "http://127.0.0.1:1420/nudge-front-app-a39dcb4a144ca5d.js",
+  "viewport": {
+    "width": 1075,
+    "height": 769,
+    "devicePixelRatio": 1
+  },
+  "theme": "light",
+  "observed": {
+    "gallery": {
+      "readyState": "complete",
+      "tabCount": 6,
+      "openModalCount": 1,
+      "mountedPopoverCount": 0,
+      "rootInertWhileModalOpen": true,
+      "modalOpensAtFullOpacity": true,
+      "modalEscapeRestoresRootAndUnmounts": true,
+      "consoleErrors": 0,
+      "consoleWarnings": [
+        "The `integrity` attribute is currently ignored for preload destinations that do not support subresource integrity."
+      ]
+    },
+    "modalProbe": {
+      "initialFocus": "dialog",
+      "escapeUnmounted": true,
+      "rootInertRestored": true,
+      "bodyOverflowRestored": true
+    },
+    "popoverProbe": {
+      "initialFocus": "Profile settings",
+      "escapeFocusReturn": "t-popover-3-trigger",
+      "outsideClickCloses": true,
+      "outsideClickSuppressesFocusReturn": true,
+      "exitUnmounted": true,
+      "collisionSide": "top",
+      "contentWidth": 200,
+      "contentHeight": 108
+    },
+    "menuProbe": {
+      "initialFocus": "Edit",
+      "arrowDownFocus": "Duplicate"
+    },
+    "tabsProbe": {
+      "selectedBeforeArrow": "Table",
+      "arrowMovesFocusWithoutSelecting": true,
+      "enterActivatesFocusedPanel": "Kanban panel"
+    }
+  },
+  "screenshots": [
+    "gallery-modal.png",
+    "popover-flip.png"
+  ],
+  "limitations": [
+    "No authenticated Twenty product surface was available in the browser.",
+    "This is behavior evidence, not a zero-diff visual certificate.",
+    "Nested-overlay runtime tests, Tabs ResizeObserver coverage, release frame-time and WASM size measurements remain open."
+  ]
+}

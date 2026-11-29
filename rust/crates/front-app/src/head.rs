@@ -135,7 +135,11 @@ async fn fetch_workspace_logo(base_url: &str, origin: &str) -> Option<String> {
 #[component]
 pub fn WorkspaceLogoEffect() -> impl IntoView {
     let head = expect_context::<PageHead>();
+    let location = use_location();
     Effect::new(move |_| {
+        if location.pathname.get() == "/gallery" {
+            return;
+        }
         let base_url = server_url();
         let origin = current_origin();
         spawn_local(async move {

@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use leptos::children::ToChildren;
 use leptos::prelude::*;
 
 use crate::components::table::display_value;
@@ -9,7 +10,7 @@ use crate::components::{
     ChipShape, ChipSize, ChipVariant, Collapsible, IconButton, Input, InputSize, ListItem, Menu,
     MenuItemDef, Modal, ModalSize, NavigationDrawer, Popover, PopoverPlacement, RecordTable,
     Select, SelectItem, Separator, SidePanel, Switch, TabItem, TabList, TabPanel, TableColumn,
-    TableRow, Tag, TagVariant, Textarea, ThemeScope, Toast, ToastTone, Tooltip, TooltipSide,
+    TableRow, Tabs, Tag, TagVariant, Textarea, ThemeScope, Toast, ToastTone, Tooltip, TooltipSide,
 };
 use crate::icons::{
     CustomIcon, Icon, IconAddressBook, IconBrandAnthropic, IconChartBarHorizontal, IconLockCustom,
@@ -80,10 +81,9 @@ fn demo_menu_items() -> Vec<MenuItemDef> {
         MenuItemDef::new("Edit"),
         MenuItemDef::new("Duplicate"),
         MenuItemDef {
-            label: "Delete".to_string(),
-            selected: false,
             disabled: false,
             accent: "danger",
+            ..MenuItemDef::new("Delete")
         },
     ]
 }
@@ -265,10 +265,14 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                 </section>
                 <section class="gallery-cell">
                     <h3>{"Tabs"}</h3>
-                    <div class="gallery-row">
-                        <TabList tabs=vec![TabItem::new("table","Table"), TabItem::new("kanban","Kanban"), TabItem::new("calendar","Calendar")] value="table"/>
-                    </div>
-                    <TabPanel value="table">{"Table panel"}</TabPanel>
+                    <Tabs default_value="table">
+                        <div class="gallery-row">
+                            <TabList tabs=vec![TabItem::new("table","Table"), TabItem::new("kanban","Kanban"), TabItem::new("calendar","Calendar")] />
+                        </div>
+                        <TabPanel value="table">{"Table panel"}</TabPanel>
+                        <TabPanel value="kanban">{"Kanban panel"}</TabPanel>
+                        <TabPanel value="calendar">{"Calendar panel"}</TabPanel>
+                    </Tabs>
                 </section>
                 <section class="gallery-cell">
                     <h3>{"Avatars"}</h3>
@@ -289,7 +293,7 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                 <section class="gallery-cell">
                     <h3>{"Modal & side panel"}</h3>
                     <div class="gallery-row">
-                        <Modal title="Create view" size=ModalSize::Md open=true description="Choose a view type">{"Modal body"}</Modal>
+                        <Modal title="Create view" size=ModalSize::Md default_open=scheme == Scheme::Light description="Choose a view type">{"Modal body"}</Modal>
                         <SidePanel open=true width=400u32>{"Side panel content"}</SidePanel>
                     </div>
                 </section>
@@ -316,12 +320,12 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                             on_open_change=move |next| set_popover_open.set(next)
                             placement=PopoverPlacement::BottomStart
                             trigger=view! { "Actions" }.into_any()
-                            content=view! {
+                            content=ChildrenFn::to_children(move || view! {
                                 <div class="gallery-popover-menu">
                                     <ListItem title="Profile settings" href="/settings"/>
                                     <ListItem title="Notification preferences" href="/settings"/>
                                 </div>
-                            }.into_any()
+                            })
                         />
                         <Collapsible
                             open=details_open
@@ -404,7 +408,10 @@ mod tests {
         assert!(html.contains(">All people<"), "current breadcrumb");
         assert!(html.contains(">Reset table<"), "table reset action");
         assert!(html.contains(">Actions<"), "popover trigger");
-        assert!(html.contains("Profile settings"), "popover item");
+        assert!(
+            html.contains("aria-controls=\"t-popover-"),
+            "popover content linkage"
+        );
         assert!(
             html.contains("Collapsible record details"),
             "collapsible body"
@@ -446,10 +453,11 @@ mod tests {
 
     #[test]
     fn gallery_carries_no_comments() {
-        let html = render_gallery();
+        let html = render_gallery().replace("<!>", "");
+        let first_comment = html.find("<!--").map(|index| &html[index..index + 80]);
         assert!(
-            !html.contains("<!--"),
-            "R-001: no HTML comments in rendered gallery"
+            first_comment.is_none(),
+            "R-001: no HTML comments in rendered gallery: {first_comment:?}"
         );
     }
 

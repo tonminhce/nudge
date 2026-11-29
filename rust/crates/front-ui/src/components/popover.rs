@@ -1,8 +1,29 @@
 use leptos::callback::Callable;
 use leptos::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use leptos::wasm_bindgen::closure::Closure;
+#[cfg(target_arch = "wasm32")]
+use leptos::wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use leptos::web_sys::{Event, HtmlElement, MouseEvent};
+#[cfg(target_arch = "wasm32")]
+use leptos::{ev, leptos_dom::helpers::window_event_listener};
+#[cfg(target_arch = "wasm32")]
+use std::panic::AssertUnwindSafe;
 
 use crate::components::button::join_classes;
 use crate::components::next_dom_id;
+#[cfg(target_arch = "wasm32")]
+use crate::components::overlay_support::document;
+use crate::components::overlay_support::overlay_portal;
+#[cfg(target_arch = "wasm32")]
+use crate::components::overlay_support::window;
+#[cfg(target_arch = "wasm32")]
+use crate::components::overlay_support::{
+    focus_first, is_top_overlay, keyboard_key, next_overlay_id, push_overlay, remove_overlay,
+    restore_focus,
+};
+use crate::components::theme::{color_scheme_style, theme_class, ThemeState};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum PopoverPlacement {
@@ -38,22 +59,153 @@ impl PopoverPlacement {
             PopoverPlacement::LeftEnd => "left-end",
         }
     }
+
+    #[cfg(target_arch = "wasm32")]
+    fn side(self) -> &'static str {
+        match self {
+            PopoverPlacement::TopStart | PopoverPlacement::Top | PopoverPlacement::TopEnd => "top",
+            PopoverPlacement::RightStart | PopoverPlacement::Right | PopoverPlacement::RightEnd => {
+                "right"
+            }
+            PopoverPlacement::BottomStart
+            | PopoverPlacement::Bottom
+            | PopoverPlacement::BottomEnd => "bottom",
+            PopoverPlacement::LeftStart | PopoverPlacement::Left | PopoverPlacement::LeftEnd => {
+                "left"
+            }
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn align(self) -> &'static str {
+        match self {
+            PopoverPlacement::TopStart
+            | PopoverPlacement::RightStart
+            | PopoverPlacement::BottomStart
+            | PopoverPlacement::LeftStart => "start",
+            PopoverPlacement::Top
+            | PopoverPlacement::Right
+            | PopoverPlacement::Bottom
+            | PopoverPlacement::Left => "center",
+            PopoverPlacement::TopEnd
+            | PopoverPlacement::RightEnd
+            | PopoverPlacement::BottomEnd
+            | PopoverPlacement::LeftEnd => "end",
+        }
+    }
 }
 
 pub const POPOVER_CLASS: &str = "t-popover";
 pub const POPOVER_TRIGGER_CLASS: &str = "t-popover-trigger";
 pub const POPOVER_CONTENT_CLASS: &str = "t-popover-content";
 
+#[cfg(target_arch = "wasm32")]
+fn position_popover(trigger: &HtmlElement, content: &HtmlElement, placement: PopoverPlacement) {
+    let Some(window) = window() else {
+        return;
+    };
+    let anchor = trigger.get_bounding_client_rect();
+    let popup = content.get_bounding_client_rect();
+    let viewport_width = window
+        .inner_width()
+        .ok()
+        .and_then(|width| width.as_f64())
+        .unwrap_or(1024.0);
+    let viewport_height = window
+        .inner_height()
+        .ok()
+        .and_then(|height| height.as_f64())
+        .unwrap_or(768.0);
+    let padding = 5.0;
+    let offset = 8.0;
+    let mut side = placement.side();
+    let align = placement.align();
+
+    let fits = match side {
+        "top" => anchor.top() - popup.height() - offset >= padding,
+        "bottom" => anchor.bottom() + offset + popup.height() <= viewport_height - padding,
+        "left" => anchor.left() - popup.width() - offset >= padding,
+        "right" => anchor.right() + offset + popup.width() <= viewport_width - padding,
+        _ => false,
+    };
+    if !fits {
+        side = match side {
+            "top" => "bottom",
+            "bottom" => "top",
+            "left" => "right",
+            "right" => "left",
+            _ => side,
+        };
+    }
+
+    let (mut left, mut top) = match side {
+        "top" | "bottom" => {
+            let left = match align {
+                "start" => anchor.left(),
+                "end" => anchor.right() - popup.width(),
+                _ => anchor.left() + (anchor.width() - popup.width()) / 2.0,
+            };
+            let top = if side == "top" {
+                anchor.top() - popup.height() - offset
+            } else {
+                anchor.bottom() + offset
+            };
+            (left, top)
+        }
+        "left" | "right" => {
+            let top = match align {
+                "start" => anchor.top(),
+                "end" => anchor.bottom() - popup.height(),
+                _ => anchor.top() + (anchor.height() - popup.height()) / 2.0,
+            };
+            let left = if side == "left" {
+                anchor.left() - popup.width() - offset
+            } else {
+                anchor.right() + offset
+            };
+            (left, top)
+        }
+        _ => (anchor.left(), anchor.bottom() + offset),
+    };
+
+    left = left.clamp(
+        padding,
+        (viewport_width - popup.width() - padding).max(padding),
+    );
+    top = top.clamp(
+        padding,
+        (viewport_height - popup.height() - padding).max(padding),
+    );
+    let _ = content.style().set_property("inset", "auto");
+    let _ = content.style().set_property("position", "fixed");
+    let _ = content.style().set_property("left", &format!("{left}px"));
+    let _ = content.style().set_property("top", &format!("{top}px"));
+    let _ = content.set_attribute("data-side", side);
+    let _ = content.set_attribute("data-align", align);
+}
+
 #[component]
 pub fn Popover(
     trigger: AnyView,
-    content: AnyView,
-    #[prop(optional, into)] open: Signal<bool>,
+    content: ChildrenFn,
+    #[prop(optional, into)] open: Option<Signal<bool>>,
+    #[prop(optional)] default_open: bool,
     #[prop(optional, into)] on_open_change: Option<Callback<bool>>,
     #[prop(optional)] placement: Option<PopoverPlacement>,
     #[prop(optional)] class: &'static str,
     #[prop(optional)] id: &'static str,
 ) -> impl IntoView {
+    let controlled = open.is_some();
+    let (internal_open, set_internal_open) = signal(default_open);
+    let open = open.unwrap_or(internal_open.into());
+    let request_open_change = move |next: bool| {
+        if let Some(on_open_change) = on_open_change {
+            on_open_change.run(next);
+        }
+        if !controlled {
+            set_internal_open.set(next);
+        }
+    };
     let placement = placement.unwrap_or_default();
     let root_class = join_classes(&[
         Some(POPOVER_CLASS),
@@ -66,13 +218,291 @@ pub fn Popover(
     };
     let trigger_id = format!("{base_id}-trigger");
     let content_id = format!("{base_id}-content");
+    let root_ref = NodeRef::<leptos::html::Div>::new();
+    let trigger_ref = NodeRef::<leptos::html::Button>::new();
+    let content_ref = NodeRef::<leptos::html::Div>::new();
+    #[cfg(target_arch = "wasm32")]
+    let previous_focus = RwSignal::new(None::<web_sys::Element>);
+    #[cfg(target_arch = "wasm32")]
+    let was_open = RwSignal::new(false);
+    let mounted = RwSignal::new(open.get_untracked());
+    let entered = RwSignal::new(if cfg!(target_arch = "wasm32") {
+        false
+    } else {
+        open.get_untracked()
+    });
+    #[cfg(target_arch = "wasm32")]
+    let restore_on_close = RwSignal::new(true);
+    #[cfg(target_arch = "wasm32")]
+    let overlay_id = next_overlay_id();
+
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        let is_open = open.get();
+        if is_open {
+            mounted.set(true);
+            restore_on_close.set(true);
+            if !was_open.get_untracked() {
+                entered.set(false);
+                previous_focus.set(
+                    document()
+                        .and_then(|document| document.active_element())
+                        .and_then(|element| element.dyn_into::<web_sys::Element>().ok()),
+                );
+                push_overlay(overlay_id);
+                request_animation_frame(move || {
+                    if !open.get_untracked() || !is_top_overlay(overlay_id) {
+                        return;
+                    }
+                    let (Some(trigger), Some(content)) =
+                        (trigger_ref.get_untracked(), content_ref.get_untracked())
+                    else {
+                        return;
+                    };
+                    position_popover(trigger.as_ref(), content.as_ref(), placement);
+                    entered.set(true);
+                    request_animation_frame(move || {
+                        if !open.get_untracked() || !is_top_overlay(overlay_id) {
+                            return;
+                        }
+                        if let Some(content) = content_ref.get_untracked() {
+                            focus_first(content.as_ref());
+                        }
+                    });
+                });
+            }
+        } else {
+            entered.set(false);
+            if was_open.get_untracked() {
+                remove_overlay(overlay_id);
+                if restore_on_close.get_untracked() {
+                    restore_focus(previous_focus.get_untracked());
+                }
+            }
+            leptos::task::spawn_local(async move {
+                gloo_timers::future::TimeoutFuture::new(150).await;
+                if !open.get_untracked() {
+                    mounted.set(false);
+                }
+            });
+        }
+        was_open.set(is_open);
+    });
+
+    #[cfg(target_arch = "wasm32")]
+    on_cleanup(move || {
+        remove_overlay(overlay_id);
+        if was_open.get_untracked() && restore_on_close.get_untracked() {
+            restore_focus(previous_focus.get_untracked());
+        }
+    });
+
+    #[cfg(target_arch = "wasm32")]
+    {
+        let outside_root = root_ref;
+        let outside_content = content_ref;
+        let outside_store = StoredValue::new_local(Closure::<dyn FnMut(&MouseEvent)>::new(
+            move |event: &MouseEvent| {
+                if !open.get_untracked() {
+                    return;
+                }
+                let Some(target) = event
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                else {
+                    return;
+                };
+                let inside_root = outside_root
+                    .get_untracked()
+                    .is_some_and(|root| root.contains(Some(&target)));
+                let inside_content = outside_content
+                    .get_untracked()
+                    .is_some_and(|content| content.contains(Some(&target)));
+                if !inside_root && !inside_content {
+                    restore_on_close.set(false);
+                    request_open_change(false);
+                }
+            },
+        ));
+        if let Some(document) = document() {
+            outside_store.with_value(|callback| {
+                let _ = document
+                    .add_event_listener_with_callback("click", callback.as_ref().unchecked_ref());
+            });
+        }
+        on_cleanup(move || {
+            if let Some(document) = document() {
+                outside_store.with_value(|callback| {
+                    let _ = document.remove_event_listener_with_callback(
+                        "click",
+                        callback.as_ref().unchecked_ref(),
+                    );
+                });
+            }
+        });
+
+        let key_handle = window_event_listener(ev::keydown, move |event| {
+            if open.get_untracked()
+                && is_top_overlay(overlay_id)
+                && keyboard_key(event.as_ref()).as_deref() == Some("Escape")
+            {
+                event.prevent_default();
+                event.stop_propagation();
+                event.stop_immediate_propagation();
+                request_open_change(false);
+            }
+        });
+        on_cleanup(move || key_handle.remove());
+
+        let focus_root = root_ref;
+        let focus_content = content_ref;
+        let focus_store = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::FocusEvent)>::new(
+            move |event: &web_sys::FocusEvent| {
+                if !open.get_untracked() {
+                    return;
+                }
+                let Some(target) = event
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                else {
+                    return;
+                };
+                let inside_root = focus_root
+                    .get_untracked()
+                    .is_some_and(|root| root.contains(Some(&target)));
+                let inside_content = focus_content
+                    .get_untracked()
+                    .is_some_and(|content| content.contains(Some(&target)));
+                if !inside_root && !inside_content {
+                    restore_on_close.set(false);
+                    request_open_change(false);
+                }
+            },
+        ));
+        if let Some(document) = document() {
+            focus_store.with_value(|callback| {
+                let _ = document
+                    .add_event_listener_with_callback("focusin", callback.as_ref().unchecked_ref());
+            });
+        }
+        on_cleanup(move || {
+            if let Some(document) = document() {
+                focus_store.with_value(|callback| {
+                    let _ = document.remove_event_listener_with_callback(
+                        "focusin",
+                        callback.as_ref().unchecked_ref(),
+                    );
+                });
+            }
+        });
+
+        let move_trigger = AssertUnwindSafe(trigger_ref);
+        let move_content = AssertUnwindSafe(content_ref);
+        let move_store = StoredValue::new_local(Closure::wrap(Box::new(move |_: Event| {
+            if !open.get_untracked() {
+                return;
+            }
+            if let (Some(trigger), Some(content)) = (
+                move_trigger.0.get_untracked(),
+                move_content.0.get_untracked(),
+            ) {
+                position_popover(trigger.as_ref(), content.as_ref(), placement);
+            }
+        }) as Box<dyn FnMut(Event)>));
+        if let Some(window) = window() {
+            move_store.with_value(|callback| {
+                let _ = window
+                    .add_event_listener_with_callback("resize", callback.as_ref().unchecked_ref());
+            });
+        }
+        if let Some(document) = document() {
+            move_store.with_value(|callback| {
+                let _ = document.add_event_listener_with_callback_and_bool(
+                    "scroll",
+                    callback.as_ref().unchecked_ref(),
+                    true,
+                );
+            });
+        }
+        on_cleanup(move || {
+            if let Some(window) = window() {
+                move_store.with_value(|callback| {
+                    let _ = window.remove_event_listener_with_callback(
+                        "resize",
+                        callback.as_ref().unchecked_ref(),
+                    );
+                });
+            }
+            if let Some(document) = document() {
+                move_store.with_value(|callback| {
+                    let _ = document.remove_event_listener_with_callback_and_bool(
+                        "scroll",
+                        callback.as_ref().unchecked_ref(),
+                        true,
+                    );
+                });
+            }
+        });
+    }
+
+    let popup_class = join_classes(&[
+        Some(POPOVER_CONTENT_CLASS),
+        if class.is_empty() { None } else { Some(class) },
+        use_context::<ThemeState>().map(|theme| theme_class(theme.scheme)),
+    ]);
+    let popup_style = use_context::<ThemeState>().map(|theme| color_scheme_style(theme.scheme));
+    let content_slot = StoredValue::new_local(content);
+    let portal_trigger_id = trigger_id.clone();
+    let portal_content_id = content_id.clone();
+    let portal_children = move || {
+        let popup_class = popup_class.clone();
+        let portal_trigger_id = portal_trigger_id.clone();
+        let portal_content_id = portal_content_id.clone();
+        let popup_style = popup_style.clone();
+        overlay_portal(move || {
+            let popup_class = popup_class.clone();
+            let portal_trigger_id = portal_trigger_id.clone();
+            let portal_content_id = portal_content_id.clone();
+            let popup_style = popup_style.clone();
+            view! {
+                <Show when=move || mounted.get() fallback=|| view! { <span hidden></span> }>
+                    <div
+                        node_ref=content_ref
+                    id=portal_content_id.clone()
+                    class=popup_class.clone()
+                    style=popup_style.clone()
+                    role="dialog"
+                    tabindex="-1"
+                    aria-labelledby=portal_trigger_id.clone()
+                    data-state=move || {
+                        if entered.get() {
+                            "open"
+                        } else {
+                            "closed"
+                        }
+                    }
+                    data-placement=placement.as_str()
+                    inert=move || (!open.get()).then_some("")
+                >
+                    {move || content_slot.with_value(|content| content.clone()())}
+                    </div>
+                </Show>
+            }
+            .into_any()
+        })
+        .into_view()
+        .into_any()
+    };
+
     view! {
         <div
+            node_ref=root_ref
             class=root_class
             data-state=move || if open.get() { "open" } else { "closed" }
             data-placement=placement.as_str()
         >
             <button
+                node_ref=trigger_ref
                 id=trigger_id.clone()
                 type="button"
                 class=POPOVER_TRIGGER_CLASS
@@ -80,25 +510,11 @@ pub fn Popover(
                 aria-expanded=move || open.get().to_string()
                 aria-controls=content_id.clone()
                 data-state=move || if open.get() { "open" } else { "closed" }
-                on:click=move |_| {
-                    if let Some(on_open_change) = on_open_change {
-                        on_open_change.run(!open.get());
-                    }
-                }
+                on:click=move |_| request_open_change(!open.get_untracked())
             >
                 {trigger}
             </button>
-            <div
-                id=content_id
-                class=POPOVER_CONTENT_CLASS
-                role="dialog"
-                aria-labelledby=trigger_id
-                data-state=move || if open.get() { "open" } else { "closed" }
-                data-placement=placement.as_str()
-                hidden=move || !open.get()
-            >
-                {content}
-            </div>
+            {portal_children()}
         </div>
     }
 }
@@ -116,7 +532,7 @@ mod tests {
                 placement=PopoverPlacement::TopEnd
                 class="profile-popover"
                 trigger=view! { "Profile" }.into_any()
-                content=view! { "Account details" }.into_any()
+                content=ChildrenFn::to_children(|| view! { "Account details" })
             />
         })
         .into_view()
@@ -139,15 +555,14 @@ mod tests {
         );
         assert!(out.contains(">Profile<"), "{out}");
         assert!(out.contains(">Account details<"), "{out}");
-        assert!(!out.contains("hidden"), "{out}");
     }
 
     #[test]
-    fn closed_popover_hides_content_and_uses_default_placement() {
+    fn closed_popover_is_unmounted_and_uses_default_placement() {
         let out = (view! {
             <Popover
                 trigger=view! { "Open" }.into_any()
-                content=view! { "Details" }.into_any()
+                content=ChildrenFn::to_children(|| view! { "Details" })
             />
         })
         .into_view()
@@ -156,7 +571,9 @@ mod tests {
         assert!(out.contains("data-state=\"closed\""), "{out}");
         assert!(out.contains("data-placement=\"bottom-start\""), "{out}");
         assert!(out.contains("aria-expanded=\"false\""), "{out}");
-        assert!(out.contains("hidden"), "{out}");
+        assert!(out.contains("aria-controls=\"t-popover-"), "{out}");
+        assert!(!out.contains("role=\"dialog\""), "{out}");
+        assert!(!out.contains(">Details<"), "{out}");
     }
 
     #[test]
@@ -166,7 +583,7 @@ mod tests {
             .open(open)
             .on_open_change(move |next: bool| set_open.set(next))
             .trigger(view! { "Open" }.into_any())
-            .content(view! { "Details" }.into_any())
+            .content(ChildrenFn::to_children(|| view! { "Details" }))
             .build();
         let out = Popover(props).into_view().to_html();
         assert!(out.contains("aria-expanded=\"false\""), "{out}");
@@ -176,7 +593,7 @@ mod tests {
             PopoverProps::builder()
                 .open(open)
                 .trigger(view! { "Open" }.into_any())
-                .content(view! { "Details" }.into_any())
+                .content(ChildrenFn::to_children(|| view! { "Details" }))
                 .build(),
         )
         .into_view()

@@ -13,8 +13,9 @@
 
 ## Frontend gaps
 
-- Dialog/Popover/Menu/Tabs primitives lack production focus, dismissal, keyboard and
-  collision behavior.
+- Overlay/navigation behavior is implemented, but authenticated side-by-side
+  visual parity is still open. Tabs uses window resize rather than
+  `ResizeObserver`; nested-overlay background restoration needs a dedicated test.
 - Record index is a simplified surrogate: fixed columns, fake checkbox spans, no named
   views/filter builder/groups/aggregates/drag-and-drop.
 - Record show uses static fields and People-only editing.

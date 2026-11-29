@@ -2011,6 +2011,7 @@ dependencies = [
  "gloo-timers",
  "js-sys",
  "leptos",
+ "web-sys",
 ]
 
 [[package]]

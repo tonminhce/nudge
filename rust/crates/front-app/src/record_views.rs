@@ -44,15 +44,6 @@ impl RecordViewType {
             Self::List => "list",
         }
     }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Table => "Table",
-            Self::Kanban => "Kanban",
-            Self::Calendar => "Calendar",
-            Self::List => "List",
-        }
-    }
 }
 
 pub fn view_type_icon(view_type: RecordViewType) -> AnyView {

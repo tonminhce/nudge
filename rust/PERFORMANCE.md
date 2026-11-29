@@ -33,6 +33,14 @@ These figures predate the current main-line work and are not a current gate.
 - Animation frame timing for menus, dialogs, side panels, toasts and skeletons.
 - Network waterfalls and duplicate requests on navigation.
 
+## Current overlay-slice concern
+
+Dialog and Popover install document/window listeners per instance. Popover keeps an
+empty portal container for the component lifetime while its content follows the
+150 ms exit window. Gallery/browser runs used a debug build; no release WASM size,
+long-task, frame-time or memory result is current. Measure nested overlays and
+repeated open/close cycles before optimizing listener or portal ownership.
+
 ## Current icon-slice concern
 
 The complete 4,187-icon catalog is statically embedded in the frontend crate. This is

@@ -168,7 +168,7 @@ pub fn Toast(
     let item_ref = NodeRef::new();
     #[cfg(target_arch = "wasm32")]
     request_animation_frame(move || {
-        if let Some(item) = item_ref.get() {
+        if let Some(item) = item_ref.get_untracked() {
             animate_toast(&item);
         }
     });

@@ -4,6 +4,7 @@ use leptos::prelude::*;
 use leptos::serde_json::Value;
 
 use crate::components::button::join_classes;
+use crate::components::overlay_support::keyboard_key;
 
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const RECORDS_PER_PAGE: usize = 10;
@@ -285,7 +286,7 @@ pub fn TableDataRow(
             on:keydown={
                 let row_id = row_id.clone();
                 move |event| {
-                    if event.key() == "Enter" {
+                    if keyboard_key(event.as_ref()).as_deref() == Some("Enter") {
                         if let Some(on_row_click) = on_row_click {
                             on_row_click.run(row_id.clone());
                         }

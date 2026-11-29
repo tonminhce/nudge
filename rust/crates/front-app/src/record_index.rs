@@ -13,13 +13,14 @@ use front_core::sse::RecordOperationSignature;
 use front_core::sse::RecordOperationVariables;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::SseEvent;
+use front_ui::components::{Menu, MenuItemDef, Modal};
 use front_ui::icons::IconBuildingSkyscraper;
-use front_ui::icons::IconCheck;
 use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconFilter;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconUsers;
+use leptos::children::ToChildren;
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
@@ -160,6 +161,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let sort = RwSignal::new(RecordSort::NameAsc);
     let show_filters = RwSignal::new(false);
     let show_views = RwSignal::new(false);
+    let view_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let view_type = RwSignal::new(RecordViewType::Table);
     let show_create = RwSignal::new(false);
     let revision = RwSignal::new(0_usize);
@@ -622,31 +624,57 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </form>
             </Show>
             <div class="view-picker">
-                <button class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
+                <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
                     <span>"All"</span>
                     <span class="view-picker-count">{"· "}{move || total_count.get()}</span>
                     <IconChevronDown size=14 />
                 </button>
-                <Show when=move || show_views.get() fallback=|| view! { <span /> }>
-                    <div class="view-picker-menu" role="menu" aria-label="View type">
-                        <div class="view-picker-section">"View type"</div>
-                        <For each=move || [RecordViewType::Table, RecordViewType::Kanban, RecordViewType::Calendar, RecordViewType::List] key=|kind| kind.as_str() let(kind)>
-                            <button class="view-picker-option" role="menuitemradio" aria-checked=move || if view_type.get() == kind { "true" } else { "false" }
-                                on:click=move |_| {
-                                    view_type.set(kind);
-                                    write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
-                                    show_views.set(false);
-                                }>
-                                {view_type_icon(kind)}
-                                <span>{kind.label()}</span>
-                                <Show when=move || view_type.get() == kind fallback=|| view! { <span /> }>
-                                    <IconCheck size=14 />
-                                </Show>
-                            </button>
-                        </For>
-                    </div>
-                </Show>
+                <For
+                    each=move || [view_type.get()]
+                    key=|kind| kind.as_str()
+                    let(_)
+                >
+                    <Menu
+                        open=show_views
+                        trigger_ref=view_trigger_ref
+                        aria_label="View type"
+                        on_close=move |_| show_views.set(false)
+                        on_select=move |label: String| {
+                            let kind = match label.as_str() {
+                                "Kanban" => RecordViewType::Kanban,
+                                "Calendar" => RecordViewType::Calendar,
+                                "List" => RecordViewType::List,
+                                _ => RecordViewType::Table,
+                            };
+                            view_type.set(kind);
+                            write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
+                            show_views.set(false);
+                        }
+                        items=vec![
+                            MenuItemDef {
+                                selected: view_type.get() == RecordViewType::Table,
+                                icon: Some("table"),
+                                ..MenuItemDef::new("Table")
+                            },
+                            MenuItemDef {
+                                selected: view_type.get() == RecordViewType::Kanban,
+                                icon: Some("layout-kanban"),
+                                ..MenuItemDef::new("Kanban")
+                            },
+                            MenuItemDef {
+                                selected: view_type.get() == RecordViewType::Calendar,
+                                icon: Some("calendar"),
+                                ..MenuItemDef::new("Calendar")
+                            },
+                            MenuItemDef {
+                                selected: view_type.get() == RecordViewType::List,
+                                icon: Some("layout-list"),
+                                ..MenuItemDef::new("List")
+                            },
+                        ]
+                    />
+                </For>
             </div>
             {move || error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
             <Show
@@ -702,63 +730,59 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </div>
                 </Show>
             </Show>
-            <Show when=move || show_create.get() fallback=|| view! { <span /> }>
-                <div class="modal-backdrop">
-                    <section class="create-dialog" role="dialog" aria-modal="true" aria-label="Create record">
-                        <header class="create-dialog-header">
-                            <h2>{create_label}</h2>
-                            <button class="app-icon-button" aria-label="Close" on:click=move |_| show_create.set(false)>"×"</button>
-                        </header>
-                        <form class="create-form" on:submit=move |event| {
-                            event.prevent_default();
-                            submit_create();
-                        }>
-                            {move || match singular().as_str() {
-                                "person" => view! {
-                                    <label>"First name"<input class="t-input" required bind:value=first_name /></label>
-                                    <label>"Last name"<input class="t-input" required bind:value=last_name /></label>
-                                    <label>"Email"<input class="t-input" type="email" bind:value=record_email /></label>
-                                    <label>"Job title"<input class="t-input" bind:value=record_job_title /></label>
-                                    <label>"Company"
-                                        <select class="record-sort" on:change=move |event| {
-                                            let value = event.target()
-                                                .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
-                                                .map(|select| select.value())
-                                                .unwrap_or_default();
-                                            company_id.set(value);
-                                        }>
-                                            <option value="">"No company"</option>
-                                            <For each=move || companies.get() key=|company| company["id"].as_str().unwrap_or_default().to_string() let(company)>
-                                                {
-                                                    let id = company["id"].as_str().unwrap_or_default().to_string();
-                                                    let name = company["name"].as_str().unwrap_or_default().to_string();
-                                                    view! { <option value=id>{name}</option> }
-                                                }
-                                            </For>
-                                        </select>
-                                    </label>
-                                }.into_any(),
-                                "company" => view! {
-                                    <label>"Name"<input class="t-input" required bind:value=record_name /></label>
-                                    <label>"Domain"<input class="t-input" bind:value=record_domain placeholder="example.com" /></label>
-                                }.into_any(),
-                                _ => view! {
-                                    <label>"Name"<input class="t-input" required bind:value=record_name /></label>
-                                }.into_any(),
-                            }}
-                            {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                            <footer class="create-dialog-footer">
-                                <button type="button" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                                    on:click=move |_| show_create.set(false)>"Cancel"</button>
-                                <button type="submit" class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                                    disabled=move || creating.get()>
-                                    {move || if creating.get() { "Creating..." } else { "Create" }}
-                                </button>
-                            </footer>
-                        </form>
-                    </section>
-                </div>
-            </Show>
+            <Modal
+                title=move || create_label()
+                open=show_create
+                on_open_change=move |next| show_create.set(next)
+                footer=ChildrenFn::to_children(move || view! {
+                    <button type="button" form="record-create-form" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
+                        on:click=move |_| show_create.set(false)>"Cancel"</button>
+                    <button type="submit" form="record-create-form" class="t-button" data-variant="solid" data-color="accent" data-size="md"
+                        disabled=move || creating.get()>
+                        {move || if creating.get() { "Creating..." } else { "Create" }}
+                    </button>
+                })
+            >
+                <form id="record-create-form" class="create-form" on:submit=move |event| {
+                    event.prevent_default();
+                    submit_create();
+                }>
+                    {move || match singular().as_str() {
+                        "person" => view! {
+                            <label>"First name"<input class="t-input" required bind:value=first_name /></label>
+                            <label>"Last name"<input class="t-input" required bind:value=last_name /></label>
+                            <label>"Email"<input class="t-input" type="email" bind:value=record_email /></label>
+                            <label>"Job title"<input class="t-input" bind:value=record_job_title /></label>
+                            <label>"Company"
+                                <select class="record-sort" on:change=move |event| {
+                                    let value = event.target()
+                                        .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
+                                        .map(|select| select.value())
+                                        .unwrap_or_default();
+                                    company_id.set(value);
+                                }>
+                                    <option value="">"No company"</option>
+                                    <For each=move || companies.get() key=|company| company["id"].as_str().unwrap_or_default().to_string() let(company)>
+                                        {
+                                            let id = company["id"].as_str().unwrap_or_default().to_string();
+                                            let name = company["name"].as_str().unwrap_or_default().to_string();
+                                            view! { <option value=id>{name}</option> }
+                                        }
+                                    </For>
+                                </select>
+                            </label>
+                        }.into_any(),
+                        "company" => view! {
+                            <label>"Name"<input class="t-input" required bind:value=record_name /></label>
+                            <label>"Domain"<input class="t-input" bind:value=record_domain placeholder="example.com" /></label>
+                        }.into_any(),
+                        _ => view! {
+                            <label>"Name"<input class="t-input" required bind:value=record_name /></label>
+                        }.into_any(),
+                    }}
+                    {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
+                </form>
+            </Modal>
         </div>
     }
 }

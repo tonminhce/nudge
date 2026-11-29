@@ -13,6 +13,7 @@ pub mod icon_button;
 pub mod input;
 pub mod list_item;
 pub mod menu;
+pub(crate) mod overlay_support;
 pub mod popover;
 pub mod select;
 pub mod separator;

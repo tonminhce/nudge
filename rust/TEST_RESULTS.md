@@ -19,6 +19,22 @@ for the behavior it actually exercises.
 - `bash tools/test-workspace.sh`: 1,187 passed, 1 ignored, 0 failed
   (log `/tmp/icon-workspace-gate.log`).
 
+## Current overlay/navigation gate
+
+- `cargo fmt --all --check`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `cargo test -p nudge-front-ui --lib -- --test-threads=1`: 149 passed, 0 failed.
+- `cargo test -p nudge-front-app --bin nudge-front-app`: 55 passed, 0 failed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `bash tools/test-workspace.sh`: 1,192 passed, 1 ignored, 0 failed
+  (log `/tmp/overlay-workspace-gate.log`).
+- Browser exercise on debug bundle `nudge-front-app-a39dcb4a144ca5d.js` covered
+  Modal focus entry/Escape/unmount, root inert and body overflow restoration,
+  Popover dynamic mount/focus/Escape/unmount and bottom-to-top collision flip,
+  Menu arrow movement and Tabs arrow-focus/Enter activation. Evidence is stored in
+  `parity/overlays/browser-evidence.json` with two screenshots. This is behavior
+  evidence, not an authenticated zero-diff visual certificate.
+
 ## Icon slice
 
 - `cargo check -p nudge-front-ui --all-targets`: passed.

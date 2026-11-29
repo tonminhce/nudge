@@ -51,13 +51,35 @@ tolerance is zero; branding/text substitutions must be explicit.
 
 ### U1: production overlays and navigation
 
-Files: `crates/front-ui/src/components/{dialog,popover,menu,tabs}.rs`.
+Files: `crates/front-ui/src/components/{dialog,popover,menu,tabs}.rs`,
+`crates/front-ui/src/components/overlay_support.rs` and
+`crates/front-app/assets/primitives.css`.
 
-- Dialog: close lifecycle, focus entry/trap/restoration, Escape and scroll locking.
-- Popover: outside dismissal, focus return, collision/placement and portal bounds.
-- Menu: real buttons, arrow/Home/End/typeahead, selection and disabled states.
-- Tabs: activation callback, keyboard model and tab-to-panel ARIA linkage.
-- Migrate create-dialog and view-picker markup to the shared primitives.
+- Dialog: portal presence with 300 ms enter/exit, background inert/ARIA hiding,
+  stacked Escape handling, focus entry/trap/restoration and reference-counted
+  scroll locking.
+- Popover: portal presence with 150 ms enter/exit, controlled/uncontrolled open,
+  focus-out and outside dismissal, suppressed focus return for outside actions,
+  fixed placement with flip/clamp and resize/scroll repositioning. The portal stays
+  mounted while an inner `Show` controls content presence.
+- Overlay stack: owner-independent `RefCell` storage plus a window change event;
+  keyboard handlers read the DOM `key` property through `Reflect` so synthetic and
+  native keyboard events share the same path.
+- Menu: native disabled items, radio/menuitem roles, roving focus,
+  arrow/Home/End/typeahead, focus-out/outside close and opener restoration.
+- Tabs: controlled/uncontrolled selection, manual Enter/Space/arrow activation,
+  reactive panels, `keep_mounted`, RTL/vertical indicator geometry and resize
+  repositioning.
+- Create-dialog and view-picker now use the shared Modal and Menu primitives in
+  `crates/front-app/src/record_index.rs`.
+- Browser exercise covered focus trap/return, Escape/backdrop/outside dismissal,
+  enter/exit opacity, post-transition unmount, inert cleanup, disabled-item
+  skipping, typeahead, reactive panel switching and controlled selection veto.
+  Evidence: `parity/overlays/browser-evidence.json`,
+  `parity/overlays/gallery-modal.png` and `parity/overlays/popover-flip.png`.
+- Remaining: authenticated side-by-side visual diff against Twenty, dedicated
+  nested-overlay tests, `ResizeObserver` coverage for Tabs and release-frame-time
+  measurements. Do not treat the behavior exercise as a zero-diff certificate.
 
 ### U2: shared metadata/context substrate
 
