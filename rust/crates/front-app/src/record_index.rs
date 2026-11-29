@@ -382,6 +382,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let create_view_open = RwSignal::new(false);
     let new_view_name = RwSignal::new(String::new());
     let new_view_type = RwSignal::new(RecordViewType::Table);
+    let new_view_private = RwSignal::new(false);
     let creating_view = RwSignal::new(false);
     let view_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let columns_trigger_ref = NodeRef::<leptos::html::Button>::new();
@@ -1140,14 +1141,21 @@ pub fn RecordIndexPage() -> impl IntoView {
             return;
         };
         let kind = new_view_type.get_untracked();
+        let is_private = new_view_private.get_untracked();
         creating_view.set(true);
         error.set(None);
         let view_metadata = record_metadata.view_metadata.clone();
         let cache = metadata_cache_for_create.clone();
         crate::app::spawn_scoped(async move {
-            let result =
-                create_view_from_current(&token, &source, &name, kind.as_str(), &view_metadata)
-                    .await;
+            let result = create_view_from_current(
+                &token,
+                &source,
+                &name,
+                kind.as_str(),
+                is_private,
+                &view_metadata,
+            )
+            .await;
             creating_view.set(false);
             match result {
                 Ok(view) => {
@@ -1340,6 +1348,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                         aria-label="New view name"
                         bind:value=new_view_name
                     />
+                    <label class="record-create-view-private">
+                        <input
+                            type="checkbox"
+                            checked=move || new_view_private.get()
+                            on:change=move |event| {
+                                let checked = event
+                                    .target()
+                                    .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+                                    .map(|input| input.checked())
+                                    .unwrap_or(false);
+                                new_view_private.set(checked);
+                            }
+                        />
+                        "Private"
+                    </label>
                     <label>"Type"</label>
                     <select
                         aria-label="New view type"

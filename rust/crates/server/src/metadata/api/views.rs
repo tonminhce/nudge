@@ -667,7 +667,8 @@ async fn child_parent_view_id(
 
 pub async fn create_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
-    let is_private = optional_bool(&input, "isPrivate")?.unwrap_or(false);
+    let is_private = optional_bool(&input, "isPrivate")?.unwrap_or(false)
+        || optional_string(&input, "visibility")?.as_deref() == Some("UNLISTED");
     assert_can_create_view(ctx, is_private).await?;
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let object_metadata_id = optional_uuid(&input, "objectMetadataId")?

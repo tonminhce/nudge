@@ -1,0 +1,72 @@
+{
+ "capturedAt": "2026-11-29",
+ "surface": "Qoder in-app browser, Nudge on http://127.0.0.1:3000/objects/people",
+ "flow": [
+  "view picker lists the named INDEX view 'All People' with the standard index columns",
+  "Create view opens the panel with a name field, a Private checkbox, a type select and Create",
+  "without Private the create mutation is refused with 'You do not have permission to create workspace-level views', the same message and FORBIDDEN code the Twenty 2.61.0 reference returns for that member",
+  "with Private checked the view is created, the panel closes, the trigger reads 'Parity view' and the columns follow the new view",
+  "a hard reload keeps the new view selected through localStorage nudge.viewId.people"
+ ],
+ "createdViewRow": {
+  "name": "Parity view",
+  "visibility": "UNLISTED",
+  "key": null,
+  "type": "TABLE",
+  "icon": "IconTable",
+  "position": 0,
+  "createdByUserWorkspaceId": "set",
+  "viewFields": 8
+ },
+ "viewFieldRows": [
+  {
+   "position": 0,
+   "size": 210,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 1,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 2,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 3,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 4,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 5,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 6,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  },
+  {
+   "position": 7,
+   "size": 150,
+   "isVisible": true,
+   "isCanonical": true
+  }
+ ],
+ "cleanup": "the probe view was destroyed through the product's own destroyView mutation, its view fields cascaded"
+}

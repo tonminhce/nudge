@@ -341,3 +341,13 @@ itself seeds: same `universalIdentifier` values, same view field order, same siz
 `isCanonical`, `key`, `icon`, `groupLoadLimit` and `visibility`. The reference container reads
 those rows without complaint and its own `getViews` answers 25 views per workspace. No row was
 deleted.
+
+### Browser check of the create view flow with the private toggle
+
+`parity/ui/create-view-private-evidence.json` records the flow on `/objects/people` in the built-in
+browser: the picker lists the named index view `All People`, `Create view` opens a panel with a name
+field, a `Private` checkbox and a type select. A workspace level create is refused with the same
+message the reference returns for that member, and a private create writes a view row with
+`visibility = UNLISTED`, a `createdByUserWorkspaceId` and the eight copied view fields, keeps the
+new view selected through `localStorage nudge.viewId.people` and survives a hard reload. The probe
+view was destroyed again through `destroyView`.

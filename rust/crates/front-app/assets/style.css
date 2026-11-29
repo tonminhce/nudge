@@ -301,6 +301,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .record-create-view { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--t-color-gray5); background: var(--t-background-secondary); }
 .record-create-view label { display: grid; gap: 4px; font-size: var(--t-font-size-sm); color: var(--t-font-color-secondary); }
 .record-create-view .t-input { max-width: 260px; }
+.record-create-view-private { display: flex; align-items: center; gap: 6px; align-self: center; }
 .record-create-view select { height: 32px; padding: 0 8px; border: 1px solid var(--t-color-gray5); border-radius: 4px; color: var(--t-font-color-primary); background: var(--t-background-primary); }
 .record-filter-rules { display: grid; width: 100%; gap: 8px; }
 .record-filter-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

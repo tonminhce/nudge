@@ -420,6 +420,7 @@ pub async fn create_view_from_current(
     source: &front_core::metadata_store::MinimalView,
     name: &str,
     view_type: &str,
+    is_private: bool,
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<Value, String> {
     let created = metadata_mutation(
@@ -430,7 +431,7 @@ pub async fn create_view_from_current(
             "name": name,
             "icon": view_icon_for_type(view_type),
             "type": view_type,
-            "visibility": "UNLISTED",
+            "isPrivate": is_private,
         }}),
     )
     .await?;
