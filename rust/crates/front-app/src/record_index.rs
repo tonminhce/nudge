@@ -955,6 +955,45 @@ pub fn RecordIndexPage() -> impl IntoView {
             .filter(|name| !name.is_empty())
             .unwrap_or_else(|| String::from("All"))
     });
+    let can_persist_view_changes = Memo::new(move |_| {
+        let has_views = auth
+            .user
+            .get()
+            .as_ref()
+            .map(front_core::access_context::PermissionContext::from_current_user)
+            .map(|permissions| {
+                permissions.allows(front_core::access_context::PermissionFlag::Views)
+            })
+            .unwrap_or(false);
+        if has_views {
+            return true;
+        }
+        let Some(view_id) = selected_view_id.get() else {
+            return false;
+        };
+        let Some(caller) = auth.user.get().and_then(|user| {
+            user["currentUserWorkspace"]["id"]
+                .as_str()
+                .map(str::to_string)
+        }) else {
+            return false;
+        };
+        metadata
+            .get()
+            .and_then(|metadata| {
+                metadata
+                    .view_metadata
+                    .views
+                    .iter()
+                    .find(|view| view.id == view_id)
+                    .cloned()
+            })
+            .map(|view| {
+                view.visibility == "UNLISTED"
+                    && view.created_by_user_workspace_id.as_deref() == Some(caller.as_str())
+            })
+            .unwrap_or(false)
+    });
     let column_choices = Memo::new(move |_| {
         let Some(metadata) = metadata.get() else {
             return Vec::new();
@@ -1345,18 +1384,20 @@ pub fn RecordIndexPage() -> impl IntoView {
                                     icon: Some("layout-list"),
                                     ..MenuItemDef::new("List")
                                 },
-                                MenuItemDef {
+                            ]);
+                            if can_persist_view_changes.get() {
+                                items.push(MenuItemDef {
                                     icon: Some("plus"),
                                     ..MenuItemDef::new("Create view")
-                                },
-                            ]);
+                                });
+                            }
                             items
                         }
                     />
                 </For>
             </div>
             <div class="view-picker">
-                <button node_ref=columns_trigger_ref class="view-picker-trigger" aria-label="Columns" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
+                <button node_ref=columns_trigger_ref class="view-picker-trigger" aria-label="Columns" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() || !can_persist_view_changes.get() on:click=move |_| show_columns.set(!show_columns.get())>
                     <IconColumns3 size=14 />
                     <span>"Columns"</span>
                     <IconChevronDown size=14 />
@@ -1697,6 +1738,7 @@ mod tests {
                         position: 0.0,
                         icon: "IconList".to_string(),
                         visibility: "WORKSPACE".to_string(),
+                        ..Default::default()
                     },
                     MinimalView {
                         id: "stored".to_string(),

@@ -185,6 +185,39 @@ pub fn App() -> impl IntoView {
             access.permissions.set(PermissionContext::default());
         }
     });
+    let auth_for_user = auth.clone();
+    Effect::new(move |_| {
+        let Some(token) = auth.token.get() else {
+            return;
+        };
+        if auth.user.get().is_some() {
+            return;
+        }
+        let auth = auth_for_user.clone();
+        spawn_scoped(async move {
+            let result = crate::auth::fetch_current_user(&token).await;
+            if let Some(window) = web_sys::window() {
+                if let Some(document) = window.document() {
+                    if let Some(root) = document.document_element() {
+                        let _ = root.set_attribute(
+                            "data-auth-result",
+                            if result.is_ok() { "ok" } else { "err" },
+                        );
+                    }
+                }
+            }
+            if let Ok(user) = result {
+                auth.user.set(Some(user));
+                if let Some(window) = web_sys::window() {
+                    if let Some(document) = window.document() {
+                        if let Some(root) = document.document_element() {
+                            let _ = root.set_attribute("data-auth-user", "loaded");
+                        }
+                    }
+                }
+            }
+        });
+    });
     spawn_scoped(async move {
         if let Ok(config) = fetch_client_config(&server_url()).await {
             access_for_config.config.set(config);

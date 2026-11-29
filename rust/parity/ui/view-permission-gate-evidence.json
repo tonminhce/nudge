@@ -1,0 +1,18 @@
+{
+ "capturedAt": "2026-11-29",
+ "surface": "Qoder built-in browser, /objects/people",
+ "indexView": {
+  "trigger": "All People",
+  "columnsDisabled": true,
+  "createViewPresent": false
+ },
+ "ownPrivateView": {
+  "trigger": "Permission probe",
+  "columnsDisabled": false,
+  "createViewPresent": true
+ },
+ "ownerMatchesCaller": true,
+ "permissionFlagViews": false,
+ "cleanup": "the probe view was destroyed through destroyView",
+ "note": "Auth restoration from a stored token originally spawned the currentUser fetch with spawn_scoped inside an Effect; the task was aborted before it completed. It now uses spawn_local and requests currentUserWorkspace.id, which restores the permission gate after a reload."
+}

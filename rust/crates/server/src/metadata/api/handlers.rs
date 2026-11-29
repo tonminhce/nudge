@@ -1304,6 +1304,7 @@ async fn list_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> 
 const VIEW_COLUMNS: &str = concat!(
     "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, ",
     "type::text AS view_type, icon, visibility::text AS visibility, ",
+    "\"createdByUserWorkspaceId\" AS created_by_user_workspace_id, ",
     "(SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o ",
     "WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, ",
     "(SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o ",
@@ -1669,6 +1670,7 @@ async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
         "view",
         "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, \
          type::text AS view_type, icon, visibility::text AS visibility, \
+         \"createdByUserWorkspaceId\" AS created_by_user_workspace_id, \
          (SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o \
           WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, \
          (SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o \
@@ -3112,6 +3114,7 @@ mod tests {
             visibility: "WORKSPACE".to_string(),
             object_label_singular: Some("person".to_string()),
             object_label_plural: Some("people".to_string()),
+            created_by_user_workspace_id: None,
         });
         let view_field = view_field_dto(&ViewFieldRow {
             id: uuid::Uuid::from_u128(2),

@@ -204,3 +204,14 @@ The record index sort select now writes to the selected view: `set_view_sort`
 `createViewSort` with the label-identifier field for Name A-Z/Z-A or `createdAt` for
 Newest/Oldest. The reload reads it back through `view_order_by`. Browser evidence:
 `parity/ui/view-sort-evidence.json`.
+
+## View permission gates in the UI (VERIFIED 2026-11-29)
+
+The record index now hides `Create view` and disables `Columns` unless the
+member has the `VIEWS` flag or the selected view is an `UNLISTED` view owned by
+the current `userWorkspaceId`, matching upstream `useCanPersistViewChanges` and
+`viewAccessService`. The view list returns `createdByUserWorkspaceId` and the
+current-user query returns `currentUserWorkspace.id`. A stored token now
+restores the current user on reload with `spawn_local`; a `spawn_scoped` task
+inside the auth `Effect` was aborted before the fetch completed. Browser
+evidence: `parity/ui/view-permission-gate-evidence.json`.

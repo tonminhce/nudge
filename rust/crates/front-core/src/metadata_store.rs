@@ -118,6 +118,8 @@ pub struct MinimalView {
     pub icon: String,
     #[serde(default)]
     pub visibility: String,
+    #[serde(default)]
+    pub created_by_user_workspace_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]

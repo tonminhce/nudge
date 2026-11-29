@@ -1365,6 +1365,7 @@ pub struct ViewRow {
     pub visibility: String,
     pub object_label_singular: Option<String>,
     pub object_label_plural: Option<String>,
+    pub created_by_user_workspace_id: Option<Uuid>,
 }
 
 pub fn resolve_view_name(
@@ -1462,6 +1463,7 @@ pub fn view_dto(view: &ViewRow) -> Value {
         "type": view.view_type,
         "icon": view.icon,
         "visibility": view.visibility,
+        "createdByUserWorkspaceId": view.created_by_user_workspace_id.map(|id| id.to_string()),
     })
 }
 

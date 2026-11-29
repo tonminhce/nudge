@@ -387,7 +387,7 @@ pub(crate) async fn fetch_current_user(token: &str) -> Result<serde_json::Value,
     let response = BrowserGraphQLClient::new()
         .execute_data(
             &server_url(),
-            "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { permissionFlags } } }",
+            "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags } } }",
             RequestOptions::new(Endpoint::Metadata).bearer_token(token),
         )
         .await
