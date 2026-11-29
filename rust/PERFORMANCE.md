@@ -57,3 +57,37 @@ The complete 4,187-icon catalog is statically embedded in the frontend crate. Th
 correct for completeness but may increase WASM size. Measure the release binary before
 and after any lazy-loading or asset-splitting change; do not trade missing icons for a
 smaller bundle.
+
+## Current release measurements — 2026-11-29
+
+Host: macOS 15.7.4 ARM64, Apple M4, 10 logical CPUs, 17.2 GB RAM. Rust binary:
+`target/release/nudge-server` at commit `81f617e`. Reference: Twenty 2.61.0 container `twenty-ref`.
+Command: `python3 tools/parity-bench.py` (8 workers x 250 requests = 2,000 per scenario per side).
+No database is used by these two scenarios. Raw results:
+`parity/performance/backend-2026-11-29.json`.
+
+| Scenario | Twenty rps | Nudge rps | Throughput | Twenty p99 | Nudge p99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `GET /healthz` | 1,546.3 | 2,507.7 | 1.62x | 75.76 ms | 6.37 ms |
+| unauthenticated `POST /graphql { __typename }` | 1,778.3 | 7,837.1 | 4.41x | 14.25 ms | 2.40 ms |
+
+Both sides returned 0 errors. p50/p95 are in the evidence file. These are release-build results on the
+host above, not the historical measurements and not debug-build numbers.
+
+### Current frontend measurements — 2026-11-29
+
+Release bundle from `tools/build-frontend.sh` on commit `81f617e`:
+
+- WASM: 3,442,819 bytes (3.28 MiB); JS glue 67,610 bytes; CSS 255,644 bytes.
+- Qoder built-in browser, cold reload of `/objects/people`: response end 17 ms, DOMContentLoaded
+  70 ms, first paint 604 ms, 427 DOM nodes, 6 MB JS heap, 0 long tasks over the measurement.
+- View picker open/close and Columns menu open/close: 67 sampled frames, p50 13.3 ms, p95 14.2 ms,
+  worst 14.3 ms, 0 frames above 50 ms, 3 MB JS heap after the interaction.
+- The page issued 11 authenticated GraphQL/metadata requests on that load. This is measured but not
+  yet reduced to a cross-route cache hit target.
+- Evidence: `parity/ui/create-view-private-evidence.json` includes the functional flow; these
+  performance numbers were read with the Performance API in the same browser session.
+
+Still required: N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` on record/list/relation paths, queue
+latency and worker throughput, long-list render counts, repeated overlay memory growth, layout
+shifts and network waterfalls.

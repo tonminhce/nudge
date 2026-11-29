@@ -1,0 +1,57 @@
+{
+ "capturedAt": "2026-11-29",
+ "command": "python3 tools/parity-bench.py",
+ "concurrency": "8 workers x 250 requests = 2000 per scenario per side",
+ "dataset": "none: healthz and an unauthenticated GraphQL { __typename } request",
+ "node": "Twenty 2.61.0 container twenty-ref on http://127.0.0.1:3001",
+ "rust": "nudge-server target/release/nudge-server, commit 81f617e, on http://127.0.0.1:3000",
+ "hardware": {
+  "platform": "macOS-15.7.4-arm64-arm-64bit-Mach-O",
+  "architecture": "arm64",
+  "cpu_brand": "Apple M4",
+  "logical_cpus": "10",
+  "physical_ram_gb": 17.2
+ },
+ "results": {
+  "healthz": {
+   "node": {
+    "rps": 1546.3,
+    "p50_ms": 2.31,
+    "p95_ms": 9.65,
+    "p99_ms": 75.76,
+    "errors": 0
+   },
+   "rust": {
+    "rps": 2507.7,
+    "p50_ms": 2.95,
+    "p95_ms": 4.55,
+    "p99_ms": 6.37,
+    "errors": 0
+   }
+  },
+  "graphql auth error": {
+   "node": {
+    "rps": 1778.3,
+    "p50_ms": 3.41,
+    "p95_ms": 9.58,
+    "p99_ms": 14.25,
+    "errors": 0
+   },
+   "rust": {
+    "rps": 7837.1,
+    "p50_ms": 0.9,
+    "p95_ms": 1.83,
+    "p99_ms": 2.4,
+    "errors": 0
+   }
+  }
+ },
+ "throughput_ratio": {
+  "healthz": 1.62,
+  "graphql_auth_error": 4.41
+ },
+ "p99_ratio": {
+  "healthz": 11.89,
+  "graphql_auth_error": 5.94
+ }
+}
