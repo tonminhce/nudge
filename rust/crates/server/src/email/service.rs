@@ -142,6 +142,44 @@ pub fn queue_transactional_email(to: &str, subject: &str, rendered: &RenderedEma
     queue_transactional_email_with_from(None, to, subject, rendered)
 }
 
+pub async fn enqueue_transactional_email_with_from(
+    from: Option<&str>,
+    to: &str,
+    subject: &str,
+    rendered: &RenderedEmail,
+) -> bool {
+    let Some(queue) = crate::email::worker::queue() else {
+        return queue_transactional_email_with_from(from, to, subject, rendered);
+    };
+
+    let job = crate::email::queue::QueuedEmailJob::new(
+        crate::email::queue::email_job_id(None),
+        from,
+        to,
+        subject,
+        rendered,
+    );
+
+    match queue.enqueue(job).await {
+        Ok(result) => result.enqueued,
+        Err(error) => {
+            tracing::error!(
+                error_kind = error.log_kind(),
+                "enqueueing the email delivery failed; falling back to the direct delivery"
+            );
+            queue_transactional_email_with_from(from, to, subject, rendered)
+        }
+    }
+}
+
+pub async fn enqueue_transactional_email(
+    to: &str,
+    subject: &str,
+    rendered: &RenderedEmail,
+) -> bool {
+    enqueue_transactional_email_with_from(None, to, subject, rendered).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

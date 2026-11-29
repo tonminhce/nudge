@@ -6,6 +6,7 @@ use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::field_label;
+use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
 use front_ui::icons::IconCalendar;
 use front_ui::icons::IconChevronLeft;
@@ -61,16 +62,18 @@ pub fn alternate_view(
     records: Vec<Value>,
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
+    selected_view_id: Option<&str>,
 ) -> AnyView {
+    let view_id = selected_view_id.map(str::to_string);
     match view_type {
         RecordViewType::List => {
-            view! { <RecordListView records=records object=object view_metadata=view_metadata /> }.into_any()
+            view! { <RecordListView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Kanban => {
-            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata /> }.into_any()
+            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Calendar => {
-            view! { <RecordCalendarView records=records object=object view_metadata=view_metadata /> }.into_any()
+            view! { <RecordCalendarView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Table => view! { <span /> }.into_any(),
     }
@@ -118,8 +121,12 @@ fn record_title(record: &Value, object: &ObjectMetadata) -> String {
 fn detail_fields(
     object: &ObjectMetadata,
     view_metadata: &RecordViewMetadata,
+    view_id: Option<&str>,
 ) -> Vec<FieldMetadata> {
-    index_fields(object, view_metadata)
+    view_id
+        .map(|view_id| fields_for_view(object, view_metadata, view_id))
+        .filter(|fields| !fields.is_empty())
+        .unwrap_or_else(|| index_fields(object, view_metadata))
         .into_iter()
         .filter(|field| {
             field.name != "id"
@@ -136,11 +143,13 @@ pub fn RecordListView(
     records: Vec<Value>,
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
+    view_id: Option<String>,
 ) -> impl IntoView {
     let plural = RwSignal::new(object.name_plural.clone());
     let stored_object = StoredValue::new(object);
     let aria_label = stored_object.with_value(|object| object.label_plural.clone());
-    let fields = stored_object.with_value(|object| detail_fields(object, &view_metadata));
+    let fields = stored_object
+        .with_value(|object| detail_fields(object, &view_metadata, view_id.as_deref()));
     view! {
         <div class="record-list" role="list" aria-label=aria_label>
             <For each=move || records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
@@ -203,12 +212,13 @@ pub fn RecordKanbanView(
     records: Vec<Value>,
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
+    view_id: Option<String>,
 ) -> impl IntoView {
     let plural = RwSignal::new(object.name_plural.clone());
     let label = RwSignal::new(label_field(&object));
     let group_field = kanban_group_field(&object);
     let fields = RwSignal::new(
-        detail_fields(&object, &view_metadata)
+        detail_fields(&object, &view_metadata, view_id.as_deref())
             .into_iter()
             .filter(|field| field.name != group_field.name)
             .collect::<Vec<_>>(),
@@ -416,8 +426,13 @@ pub fn RecordCalendarView(
     records: Vec<Value>,
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
+    view_id: Option<String>,
 ) -> impl IntoView {
-    let title_field = index_fields(&object, &view_metadata)
+    let title_field = view_id
+        .as_deref()
+        .map(|view_id| fields_for_view(&object, &view_metadata, view_id))
+        .filter(|fields| !fields.is_empty())
+        .unwrap_or_else(|| index_fields(&object, &view_metadata))
         .into_iter()
         .next()
         .cloned()

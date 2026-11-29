@@ -986,3 +986,19 @@ fn xml_escape(value: &str) -> String {
         .replace('"', "&quot;")
         .replace('\'', "&apos;")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::parse_upload_id;
+
+    #[test]
+    fn multipart_upload_id_parsing_decodes_entities_and_rejects_invalid_xml() {
+        assert_eq!(
+            parse_upload_id(br#"<InitiateMultipartUploadResult><UploadId>abc&amp;def</UploadId></InitiateMultipartUploadResult>"#)
+                .expect("upload id"),
+            "abc&def"
+        );
+        assert!(parse_upload_id(br#"<Result></Result>"#).is_err());
+        assert!(parse_upload_id(br#"<Result><UploadId>abc</Result>"#).is_err());
+    }
+}

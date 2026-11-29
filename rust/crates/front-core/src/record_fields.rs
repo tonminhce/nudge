@@ -31,49 +31,63 @@ pub fn is_field_supported(field: &FieldMetadata) -> bool {
     true
 }
 
+pub fn fields_for_view<'a>(
+    object: &'a ObjectMetadata,
+    metadata: &RecordViewMetadata,
+    view_id: &str,
+) -> Vec<&'a FieldMetadata> {
+    let mut fields = Vec::new();
+    if !metadata
+        .views
+        .iter()
+        .any(|view| view.id == view_id && view.object_metadata_id == object.id)
+    {
+        return fields;
+    }
+    for view_field in ordered_view_fields(metadata, view_id) {
+        if let Some(field) = object
+            .fields_list
+            .iter()
+            .find(|field| field.id == view_field.field_metadata_id)
+        {
+            if is_field_supported(field) {
+                push_unique(&mut fields, field);
+            }
+        }
+    }
+    fields
+}
+
 pub fn index_fields<'a>(
     object: &'a ObjectMetadata,
     metadata: &RecordViewMetadata,
 ) -> Vec<&'a FieldMetadata> {
-    let mut fields = Vec::new();
     let index_view = metadata
         .views
         .iter()
         .find(|view| view.object_metadata_id == object.id && view.key.as_deref() == Some("INDEX"));
-
     if let Some(view) = index_view {
-        for view_field in ordered_view_fields(metadata, &view.id) {
-            if let Some(field) = object
-                .fields_list
-                .iter()
-                .find(|field| field.id == view_field.field_metadata_id)
-            {
-                if is_field_supported(field) {
-                    push_unique(&mut fields, field);
-                }
-            }
+        let fields = fields_for_view(object, metadata, &view.id);
+        if !fields.is_empty() {
+            return label_first(fields, object);
         }
     }
-
-    if fields.is_empty() {
-        if let Some(label) = object
-            .label_identifier_field()
-            .filter(|field| is_field_supported(field))
-        {
-            fields.push(label);
-        }
-        if let Some(created_at) = object
-            .fields_list
-            .iter()
-            .find(|field| field.name == "createdAt")
-            .filter(|field| is_field_supported(field))
-        {
-            push_unique(&mut fields, created_at);
-        }
-        return fields;
+    let mut fields = Vec::new();
+    if let Some(label) = object
+        .label_identifier_field()
+        .filter(|field| is_field_supported(field))
+    {
+        fields.push(label);
     }
-
-    label_first(fields, object)
+    if let Some(created_at) = object
+        .fields_list
+        .iter()
+        .find(|field| field.name == "createdAt")
+        .filter(|field| is_field_supported(field))
+    {
+        push_unique(&mut fields, created_at);
+    }
+    fields
 }
 
 pub fn show_fields<'a>(
@@ -605,6 +619,8 @@ mod tests {
         person.label_identifier_field_metadata_id = Some("title-id".to_owned());
         let metadata = RecordViewMetadata {
             views: vec![view("index", "Index", Some("INDEX"))],
+            view_filters: Vec::new(),
+            view_sorts: Vec::new(),
             view_fields: vec![
                 view_field("vf-email", "email", "index", 3.0, true, true),
                 view_field("vf-name", "name", "index", 2.0, false, true),
@@ -637,6 +653,38 @@ mod tests {
     }
 
     #[test]
+    fn fields_for_view_uses_the_selected_view_and_rejects_foreign_views() {
+        let mut person = object(vec![
+            active_field("title-id", "title", "TEXT"),
+            active_field("email", "emails", "EMAILS"),
+            active_field("phone", "phones", "PHONES"),
+        ]);
+        person.label_identifier_field_metadata_id = Some("title-id".to_string());
+        let mut metadata = RecordViewMetadata {
+            views: vec![
+                view("index", "Index", Some("INDEX")),
+                view("custom", "Custom", None),
+                view("foreign", "Foreign", None),
+            ],
+            view_filters: Vec::new(),
+            view_sorts: Vec::new(),
+            view_fields: vec![
+                view_field("index-email", "email", "index", 0.0, true, true),
+                view_field("custom-phone", "phone", "custom", 1.0, true, true),
+                view_field("custom-title", "title-id", "custom", 2.0, true, true),
+                view_field("foreign-email", "email", "foreign", 0.0, true, true),
+            ],
+        };
+        metadata.views[2].object_metadata_id = "company-id".to_string();
+        assert_eq!(
+            names(fields_for_view(&person, &metadata, "custom")),
+            vec!["phones", "title"]
+        );
+        assert!(fields_for_view(&person, &metadata, "missing").is_empty());
+        assert!(fields_for_view(&person, &metadata, "foreign").is_empty());
+    }
+
+    #[test]
     fn show_fields_use_the_named_view_visibility_and_sort_inline_names() {
         let mut person = object(vec![
             active_field("title-id", "title", "TEXT"),
@@ -652,6 +700,8 @@ mod tests {
         person.label_identifier_field_metadata_id = Some("title-id".to_owned());
         let metadata = RecordViewMetadata {
             views: vec![view("record-page", "personRecordPageFields", None)],
+            view_filters: Vec::new(),
+            view_sorts: Vec::new(),
             view_fields: vec![
                 view_field("vf-zeta", "zeta", "record-page", 0.0, true, true),
                 view_field("vf-title", "title-id", "record-page", 1.0, true, true),

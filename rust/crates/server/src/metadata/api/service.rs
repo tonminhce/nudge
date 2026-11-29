@@ -1373,6 +1373,55 @@ pub struct ViewFieldRow {
     pub is_active: bool,
 }
 
+#[derive(sqlx::FromRow)]
+pub struct ViewFilterRow {
+    pub id: Uuid,
+    pub field_metadata_id: Uuid,
+    pub operand: String,
+    pub value: Value,
+    pub view_filter_group_id: Option<Uuid>,
+    pub position: f64,
+    pub sub_field_name: Option<String>,
+    pub view_id: Uuid,
+    pub relation_target_field_metadata_id: Option<Uuid>,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct ViewSortRow {
+    pub id: Uuid,
+    pub field_metadata_id: Uuid,
+    pub direction: String,
+    pub view_id: Uuid,
+    pub sub_field_name: Option<String>,
+    pub relation_target_field_metadata_id: Option<Uuid>,
+    pub position: f64,
+}
+
+pub fn view_filter_dto(filter: &ViewFilterRow) -> Value {
+    json!({
+        "id": filter.id.to_string(),
+        "fieldMetadataId": filter.field_metadata_id.to_string(),
+        "operand": filter.operand,
+        "value": filter.value,
+        "viewFilterGroupId": filter.view_filter_group_id.map(|id| id.to_string()),
+        "positionInViewFilterGroup": filter.position,
+        "subFieldName": filter.sub_field_name,
+        "viewId": filter.view_id.to_string(),
+        "relationTargetFieldMetadataId": filter.relation_target_field_metadata_id.map(|id| id.to_string()),
+    })
+}
+
+pub fn view_sort_dto(sort: &ViewSortRow) -> Value {
+    json!({
+        "id": sort.id.to_string(),
+        "fieldMetadataId": sort.field_metadata_id.to_string(),
+        "direction": sort.direction,
+        "viewId": sort.view_id.to_string(),
+        "subFieldName": sort.sub_field_name,
+        "relationTargetFieldMetadataId": sort.relation_target_field_metadata_id.map(|id| id.to_string()),
+    })
+}
+
 pub fn view_dto(view: &ViewRow) -> Value {
     json!({
         "id": view.id.to_string(),

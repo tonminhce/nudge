@@ -97,8 +97,11 @@ for the behavior it actually exercises.
   front-ui 150 and server 972.
 - `cargo test -p nudge-server command_menu -- --test-threads=1`: 10 passed.
 - `cargo test -p nudge-server standard_objects -- --test-threads=1`: 16 passed.
-- `cargo test -p nudge-server file:: -- --test-threads=1`: 7 passed.
-- `cargo test -p nudge-server webhook:: -- --test-threads=1`: 65 passed.
+- `cargo test -p nudge-server file:: -- --test-threads=1`: 11 passed, including SVG
+  sanitizer and S3 multipart-response security cases.
+- `cargo test -p nudge-server webhook:: -- --test-threads=1`: 66 passed.
+- `TEST_REDIS_URL=redis://127.0.0.1:6381 cargo test -p nudge-server redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases`:
+  passed against an isolated Redis 7 container; the container was removed afterward.
 - Conditional command availability: six test groups passed; the port also ran 236
   differential cases against the pinned upstream evaluator with zero mismatches.
 - Browser exercise on release bundle `nudge-front-app-912478bb4f14347a.js` covered

@@ -14,8 +14,8 @@ use super::jwt_service::TokenType;
 use super::middleware::AuthContext;
 use super::session;
 use super::tokens::{self, AuthProvider};
-use crate::email::service::queue_transactional_email;
-use crate::email::service::queue_transactional_email_with_from;
+use crate::email::service::enqueue_transactional_email;
+use crate::email::service::enqueue_transactional_email_with_from;
 use crate::email::templates::{
     format_duration_long, password_reset_link_email, password_update_notify_email,
     send_email_verification_link_email, send_invite_link_email,
@@ -819,7 +819,7 @@ async fn issue_verification_email(
     let subject = "Welcome to Nudge: Please Confirm Your Email";
     let rendered = send_email_verification_link_email(&link, locale, false);
 
-    if !queue_transactional_email(email, subject, &rendered) {
+    if !enqueue_transactional_email(email, subject, &rendered).await {
         tracing::error!(to = %email, subject, "the verification email could not be queued");
     } else {
         tracing::info!(to = %email, subject, "verification email queued");
@@ -1082,7 +1082,7 @@ async fn email_password_reset_link(
                 locale,
             );
 
-            if !queue_transactional_email(&target.email, subject, &rendered) {
+            if !enqueue_transactional_email(&target.email, subject, &rendered).await {
                 tracing::error!(
                     to = %target.email,
                     subject,
@@ -1268,7 +1268,7 @@ async fn update_password(state: &AppState, user_id: Uuid, new_password: &str) ->
         Utc::now(),
     );
 
-    if !queue_transactional_email(&email, subject, &rendered) {
+    if !enqueue_transactional_email(&email, subject, &rendered).await {
         tracing::error!(
             to = %email,
             subject,
@@ -1554,7 +1554,7 @@ async fn create_workspace_invitation(
     let from = crate::email::service::config()
         .map(|config| config.build_invitation_from_header(&sender.name));
 
-    if !queue_transactional_email_with_from(from.as_deref(), email, subject, &rendered) {
+    if !enqueue_transactional_email_with_from(from.as_deref(), email, subject, &rendered).await {
         tracing::error!(to = %email, subject, "the invitation email could not be queued");
     } else {
         tracing::info!(

@@ -101,7 +101,7 @@ pub struct MinimalObjectMetadata {
     pub is_remote: bool,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MinimalView {
     pub id: String,
@@ -114,7 +114,7 @@ pub struct MinimalView {
     pub object_metadata_id: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecordViewField {
     pub id: String,
@@ -145,11 +145,38 @@ fn record_view_field_default_true() -> bool {
     true
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RecordViewFilter {
+    pub id: String,
+    pub field_metadata_id: String,
+    pub operand: String,
+    pub value: Value,
+    pub view_filter_group_id: Option<String>,
+    pub position_in_view_filter_group: Option<f64>,
+    pub sub_field_name: Option<String>,
+    pub view_id: String,
+    pub relation_target_field_metadata_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RecordViewSort {
+    pub id: String,
+    pub field_metadata_id: String,
+    pub direction: String,
+    pub view_id: String,
+    pub sub_field_name: Option<String>,
+    pub relation_target_field_metadata_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct RecordViewMetadata {
     pub views: Vec<MinimalView>,
     pub view_fields: Vec<RecordViewField>,
+    pub view_filters: Vec<RecordViewFilter>,
+    pub view_sorts: Vec<RecordViewSort>,
 }
 
 impl RecordViewMetadata {
@@ -159,7 +186,32 @@ impl RecordViewMetadata {
         Self {
             views: parse_connection(payload.get("views")),
             view_fields: parse_connection(payload.get("viewFields")),
+            view_filters: parse_connection(payload.get("viewFilters")),
+            view_sorts: parse_connection(payload.get("viewSorts")),
         }
+    }
+
+    pub fn filters_for_view(&self, view_id: &str) -> Vec<&RecordViewFilter> {
+        let mut filters = self
+            .view_filters
+            .iter()
+            .filter(|filter| filter.view_id == view_id)
+            .collect::<Vec<_>>();
+        filters.sort_by(|left, right| {
+            left.position_in_view_filter_group
+                .unwrap_or_default()
+                .partial_cmp(&right.position_in_view_filter_group.unwrap_or_default())
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| left.id.cmp(&right.id))
+        });
+        filters
+    }
+
+    pub fn sorts_for_view(&self, view_id: &str) -> Vec<&RecordViewSort> {
+        self.view_sorts
+            .iter()
+            .filter(|sort| sort.view_id == view_id)
+            .collect()
     }
 }
 
@@ -609,6 +661,22 @@ mod tests {
         assert_eq!(metadata.view_fields[0].field_metadata_id, "email");
         assert!(!metadata.view_fields[0].is_visible);
         assert!(!metadata.view_fields[0].is_active);
+    }
+
+    #[test]
+    fn record_view_filters_and_sorts_parse_and_select_one_view() {
+        let metadata = RecordViewMetadata::from_response(&json!({
+            "viewFilters": [
+                {"id": "second", "viewId": "custom", "fieldMetadataId": "name", "operand": "IS", "value": "Ada", "positionInViewFilterGroup": 2},
+                {"id": "first", "viewId": "custom", "fieldMetadataId": "email", "operand": "CONTAINS", "value": "@example.com", "positionInViewFilterGroup": 1},
+                {"id": "other", "viewId": "index", "fieldMetadataId": "name", "operand": "IS", "value": "Grace"}
+            ],
+            "viewSorts": [{"id": "sort", "viewId": "custom", "fieldMetadataId": "name", "direction": "DESC"}]
+        }));
+        assert_eq!(metadata.filters_for_view("custom").len(), 2);
+        assert_eq!(metadata.filters_for_view("custom")[0].id, "first");
+        assert_eq!(metadata.sorts_for_view("custom")[0].direction, "DESC");
+        assert_eq!(metadata.view_filters[0].value, "Ada");
     }
 
     #[test]

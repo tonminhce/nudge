@@ -296,8 +296,12 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .record-table-head, .record-table-row { display: grid; height: 32px; grid-template-columns: var(--record-columns, 32px minmax(160px, 1.3fr) minmax(140px, 1fr) minmax(180px, 1.2fr) 140px 32px); align-items: center; border-bottom: 1px solid var(--t-color-gray5); }
 .record-table-body { position: relative; max-height: calc(100vh - 250px); overflow: auto; }
 .record-table-row { position: absolute; left: 0; right: 0; }
-.record-filter-bar { display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--t-color-gray5); }
+.record-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--t-color-gray5); }
 .record-filter-bar .t-input { max-width: 360px; }
+.record-filter-rules { display: grid; width: 100%; gap: 8px; }
+.record-filter-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.record-filter-rule .t-input { min-width: 160px; flex: 1; }
+.record-filter-rule select { max-width: 220px; }
 .record-sort { height: 32px; padding: 0 8px; border: 1px solid var(--t-color-gray5); border-radius: 4px; color: var(--t-font-color-primary); background: var(--t-background-primary); }
 .record-pagination { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px; color: var(--t-font-color-tertiary); }
 .modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: color(display-p3 0 0 0 / .32); }

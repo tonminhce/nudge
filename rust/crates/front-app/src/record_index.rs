@@ -1,11 +1,14 @@
 use std::collections::HashMap;
 
+use front_core::metadata_store::MinimalView;
+use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_core::record_fields::create_default_value;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
+use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
 use front_core::record_fields::searchable_fields;
 #[cfg(target_arch = "wasm32")]
@@ -29,6 +32,7 @@ use front_ui::icons::IconFilter;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconUsers;
+use front_ui::icons::IconX;
 use leptos::children::ToChildren;
 use leptos::prelude::*;
 use leptos_router::components::A;
@@ -40,12 +44,17 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 
 use crate::app::read_storage;
+use crate::app::remove_storage;
 #[cfg(target_arch = "wasm32")]
 use crate::app::server_url;
 use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
+use crate::record_filters::build_record_filter;
+use crate::record_filters::combine_filters;
+use crate::record_filters::FilterOperator;
+use crate::record_filters::FilterRule;
 use crate::record_order::get_order_by_field_for_object;
 use crate::record_order::turn_sorts_into_order_by;
 use crate::record_order::RecordSortField;
@@ -60,6 +69,8 @@ use crate::records::load_relation_options;
 use crate::records::records_from_response;
 use crate::records::RecordMetadata;
 use crate::records::WorkspaceMetadata;
+use crate::view_query::view_filter;
+use crate::view_query::view_order_by;
 
 pub const ROW_HEIGHT: usize = 32;
 pub const ROW_SLOT_COUNT: usize = 240;
@@ -128,13 +139,13 @@ fn registration_is_current(
 #[cfg(any(target_arch = "wasm32", test))]
 fn record_operation_signature(
     object: &ObjectMetadata,
-    applied_search: &str,
+    filter: Option<Value>,
     order_by: Option<Value>,
 ) -> RecordOperationSignature {
     RecordOperationSignature {
         object_name_singular: object.name_singular.clone(),
         variables: RecordOperationVariables {
-            filter: text_filter(object, applied_search),
+            filter,
             order_by,
             limit: Some(200),
             cursor_filter: None,
@@ -143,6 +154,51 @@ fn record_operation_signature(
             serde_json::from_value(serde_json::json!({"id": true})).expect("field selection"),
         ),
     }
+}
+
+fn record_query_filter(
+    object: &ObjectMetadata,
+    view_metadata: &RecordViewMetadata,
+    search: &str,
+    rules: &[FilterRule],
+    view_id: Option<&str>,
+) -> Option<Value> {
+    let mut parts = Vec::new();
+    if let Some(filter) = text_filter(object, search) {
+        parts.push(filter);
+    }
+    if let Some(view_id) = view_id {
+        if let Some(filter) = view_filter(object, view_metadata, view_id) {
+            parts.push(filter);
+        }
+    }
+    if let Some(filter) = build_record_filter(object, rules) {
+        parts.push(filter);
+    }
+    combine_filters(parts)
+}
+
+fn preferred_view<'a>(
+    metadata: &'a RecordMetadata,
+    object: &ObjectMetadata,
+    selected_view_id: Option<&str>,
+    stored_view_id: Option<&str>,
+) -> Option<&'a MinimalView> {
+    [selected_view_id, stored_view_id]
+        .into_iter()
+        .flatten()
+        .find_map(|id| {
+            metadata
+                .view_metadata
+                .views
+                .iter()
+                .find(|view| view.id == id && view.object_metadata_id == object.id)
+        })
+        .or_else(|| {
+            metadata.view_metadata.views.iter().find(|view| {
+                view.object_metadata_id == object.id && view.key.as_deref() == Some("INDEX")
+            })
+        })
 }
 
 pub fn virtual_range(scroll_top: usize, viewport_height: usize, total: usize) -> (usize, usize) {
@@ -168,6 +224,130 @@ fn virtual_rows(
 }
 
 #[component]
+fn FilterRuleRow(
+    index: usize,
+    rule: FilterRule,
+    fields: RwSignal<Vec<FieldMetadata>>,
+    on_change: Callback<(usize, FilterRule)>,
+    on_remove: Callback<usize>,
+) -> impl IntoView {
+    let rule_signal = RwSignal::new(rule);
+    let on_field_change = Callback::new(move |value: String| {
+        let Some(field) = fields.get().into_iter().find(|field| field.name == value) else {
+            return;
+        };
+        let operator = FilterOperator::allowed_for(&field)
+            .first()
+            .copied()
+            .unwrap_or(FilterOperator::Eq);
+        rule_signal.update(|rule| {
+            rule.field = value.clone();
+            rule.operator = operator;
+        });
+        on_change.run((index, rule_signal.get_untracked()));
+    });
+    let on_operator_change = Callback::new(move |value: String| {
+        let Some(operator) = FilterOperator::parse(&value) else {
+            return;
+        };
+        rule_signal.update(|rule| rule.operator = operator);
+        on_change.run((index, rule_signal.get_untracked()));
+    });
+    let on_value_input = Callback::new(move |value: String| {
+        rule_signal.update(|rule| rule.value = value);
+        on_change.run((index, rule_signal.get_untracked()));
+    });
+    let operators = move || {
+        fields
+            .get()
+            .into_iter()
+            .find(|field| field.name == rule_signal.get().field)
+            .map(|field| FilterOperator::allowed_for(&field))
+            .unwrap_or_default()
+    };
+    let input_value = rule_signal.get_untracked().value;
+    view! {
+        <div class="record-filter-rule">
+            <select
+                class="t-input"
+                aria-label="Filter field"
+                on:change=move |event| {
+                    let value = event
+                        .target()
+                        .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
+                        .map(|select| select.value())
+                        .unwrap_or_default();
+                    on_field_change.run(value);
+                }
+            >
+                <For each=move || fields.get() key=|field| field.name.clone() let(field)>
+                    {
+                        let option_value = field.name.clone();
+                        let option_label = field_label(&field).to_string();
+                        let option_selected = option_value.clone();
+                        view! {
+                            <option value=option_value selected=move || option_selected == rule_signal.get().field>
+                                {option_label}
+                            </option>
+                        }
+                    }
+                </For>
+            </select>
+            <select
+                class="t-input"
+                aria-label="Filter operator"
+                on:change=move |event| {
+                    let value = event
+                        .target()
+                        .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
+                        .map(|select| select.value())
+                        .unwrap_or_default();
+                    on_operator_change.run(value);
+                }
+            >
+                <For each=move || operators() key=|operator| operator.as_str() let(operator)>
+                    {
+                        let option_value = operator.as_str();
+                        let option_selected = operator;
+                        view! {
+                            <option value=option_value selected=move || option_selected == rule_signal.get().operator>
+                                {option_value}
+                            </option>
+                        }
+                    }
+                </For>
+            </select>
+            <Show
+                when=move || rule_signal.get().operator.needs_value()
+                fallback=|| view! { <span /> }
+            >
+                <input
+                    class="t-input"
+                    aria-label="Filter value"
+                    value=input_value.clone()
+                    on:input=move |event| {
+                        let value = event
+                            .target()
+                            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+                            .map(|input| input.value())
+                            .unwrap_or_default();
+                        on_value_input.run(value);
+                    }
+                />
+            </Show>
+            <button
+                type="button"
+                class="app-icon-button"
+                aria-label="Remove filter"
+                on:click=move |_| on_remove.run(index)
+            >
+                <IconX size=16 />
+            </button>
+        </div>
+    }
+}
+
+#[component]
 pub fn RecordIndexPage() -> impl IntoView {
     let params = use_params_map();
     let query = use_query_map();
@@ -186,11 +366,17 @@ pub fn RecordIndexPage() -> impl IntoView {
     let error = RwSignal::new(None::<String>);
     let search = RwSignal::new(String::new());
     let applied_search = RwSignal::new(String::new());
+    let filter_rules = RwSignal::new(Vec::<FilterRule>::new());
+    let applied_filters = RwSignal::new(Vec::<FilterRule>::new());
+    let applied_filter = RwSignal::new(None::<Value>);
+    let applied_order = RwSignal::new(None::<Value>);
     let sort = RwSignal::new(RecordSort::NameAsc);
     let show_filters = RwSignal::new(false);
     let show_views = RwSignal::new(false);
     let view_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let view_type = RwSignal::new(RecordViewType::Table);
+    let selected_view_id = RwSignal::new(None::<String>);
+    let loaded_plural = RwSignal::new(None::<String>);
     let show_create = RwSignal::new(false);
     let revision = RwSignal::new(0_usize);
     let load_generation = RwSignal::new(0_usize);
@@ -220,6 +406,10 @@ pub fn RecordIndexPage() -> impl IntoView {
     let metadata_cache_for_stream = metadata_cache.clone();
     Effect::new(move |_| {
         let plural = params.get().get("plural").unwrap_or_default();
+        if loaded_plural.get_untracked().as_deref() != Some(plural.as_str()) {
+            loaded_plural.set(Some(plural.clone()));
+            selected_view_id.set(None);
+        }
         load_generation.set(load_generation.get_untracked() + 1);
         let generation = load_generation.get_untracked();
         if let Some(stored) = read_storage(&format!("nudge.view.{plural}")) {
@@ -230,6 +420,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         };
         let _ = revision.get();
         let query = applied_search.get();
+        let rules = applied_filters.get();
         let sort = sort.get();
         loading.set(true);
         error.set(None);
@@ -246,7 +437,29 @@ pub fn RecordIndexPage() -> impl IntoView {
                     .find(|object| object.name_plural == plural)
                     .cloned()
                     .ok_or_else(|| format!("Object '{plural}' was not found"))?;
-                let fields = index_fields(&object, &record_metadata.view_metadata)
+                let stored_view_id = read_storage(&format!("nudge.viewId.{plural}"));
+                let selected_view = preferred_view(
+                    &record_metadata,
+                    &object,
+                    selected_view_id.get_untracked().as_deref(),
+                    stored_view_id.as_deref(),
+                )
+                .cloned();
+                let selected_view_type = selected_view
+                    .as_ref()
+                    .map(|view| RecordViewType::parse(&view.view_type));
+                let selected_view_id = selected_view.as_ref().map(|view| view.id.clone());
+                let fields = selected_view
+                    .as_ref()
+                    .and_then(|view| {
+                        let fields = if view.key.as_deref() == Some("INDEX") {
+                            index_fields(&object, &record_metadata.view_metadata)
+                        } else {
+                            fields_for_view(&object, &record_metadata.view_metadata, &view.id)
+                        };
+                        (!fields.is_empty()).then_some(fields)
+                    })
+                    .unwrap_or_else(|| index_fields(&object, &record_metadata.view_metadata))
                     .into_iter()
                     .cloned()
                     .collect::<Vec<_>>();
@@ -256,12 +469,24 @@ pub fn RecordIndexPage() -> impl IntoView {
                         .as_ref()
                         .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
                 }));
-                let order_by = order_by(&object, sort);
+                let order_by = selected_view_id
+                    .as_deref()
+                    .and_then(|view_id| {
+                        view_order_by(&object, &record_metadata.view_metadata, view_id)
+                    })
+                    .or_else(|| order_by(&object, sort));
+                let filter = record_query_filter(
+                    &object,
+                    &record_metadata.view_metadata,
+                    &query,
+                    &rules,
+                    selected_view_id.as_deref(),
+                );
                 let response = load_records(
                     &token,
                     &object,
                     None,
-                    text_filter(&object, &query),
+                    filter.clone(),
                     order_by.clone(),
                     depth,
                     true,
@@ -273,6 +498,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                     response,
                     order_by,
                     fields,
+                    selected_view_id,
+                    selected_view_type,
+                    filter,
                 ))
             }
             .await;
@@ -280,7 +508,24 @@ pub fn RecordIndexPage() -> impl IntoView {
                 return;
             }
             match result {
-                Ok((object, view_metadata, response, order_by, fields)) => {
+                Ok((
+                    object,
+                    view_metadata,
+                    response,
+                    order_by,
+                    fields,
+                    next_view_id,
+                    next_view_type,
+                    filter,
+                )) => {
+                    applied_filter.set(filter);
+                    applied_order.set(order_by.clone());
+                    selected_view_id.set(next_view_id);
+                    if read_storage(&format!("nudge.view.{}", object.name_plural)).is_none() {
+                        if let Some(next_view_type) = next_view_type {
+                            view_type.set(next_view_type);
+                        }
+                    }
                     let next_order = (object.name_singular.clone(), order_by);
                     if loaded_order.get_untracked().as_ref() != Some(&next_order) {
                         loaded_order.set(Some(next_order));
@@ -405,8 +650,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some(session) = stream_session.get() else {
             return;
         };
-        let applied_search = applied_search.get();
-        let Some((object_name_singular, order_by)) = loaded_order.get() else {
+        let Some((object_name_singular, _)) = loaded_order.get() else {
             return;
         };
         let Some(metadata) = metadata.get_untracked() else {
@@ -418,7 +662,11 @@ pub fn RecordIndexPage() -> impl IntoView {
         registration_generation.update(|generation| *generation += 1);
         let generation = registration_generation.get_untracked();
         let query_id = format!("{object_name_singular}-{}", session.event_stream_id);
-        let signature = record_operation_signature(object, &applied_search, order_by);
+        let signature = record_operation_signature(
+            object,
+            applied_filter.get_untracked(),
+            applied_order.get_untracked(),
+        );
         let expected_session = session.clone();
         leptos::task::spawn_local(async move {
             let result = register_event_query(
@@ -479,8 +727,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                 &token,
                 &object,
                 Some(after),
-                text_filter(&object, &applied_search.get()),
-                order_by(&object, sort.get()),
+                applied_filter.get_untracked(),
+                applied_order.get_untracked(),
                 depth,
                 false,
             )
@@ -637,9 +885,126 @@ pub fn RecordIndexPage() -> impl IntoView {
                     .map(|object| (object, metadata.view_metadata.clone()))
             })
             .map(|(object, view_metadata)| {
-                alternate_view(view_type.get(), records.get(), object, view_metadata)
+                alternate_view(
+                    view_type.get(),
+                    records.get(),
+                    object,
+                    view_metadata,
+                    selected_view_id.get().as_deref(),
+                )
             })
             .unwrap_or_else(|| view! { <span /> }.into_any())
+    };
+    let named_views = Memo::new(move |_| {
+        metadata
+            .get()
+            .map(|metadata| {
+                let Some(object) = metadata.objects.first() else {
+                    return Vec::<MinimalView>::new();
+                };
+                metadata
+                    .view_metadata
+                    .views
+                    .iter()
+                    .filter(|view| {
+                        view.object_metadata_id == object.id
+                            && (view.key.is_some() || !view.name.ends_with("RecordPageFields"))
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+    });
+    let selected_view_label = Memo::new(move |_| {
+        selected_view_id
+            .get()
+            .and_then(|id| named_views.get().into_iter().find(|view| view.id == id))
+            .map(|view| view.name)
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| String::from("All"))
+    });
+    let filterable_fields = RwSignal::new(Vec::<FieldMetadata>::new());
+    Effect::new(move |_| {
+        let fields = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned())
+            .map(|object| {
+                object
+                    .fields_list
+                    .into_iter()
+                    .filter(|field| {
+                        field.is_active && !FilterOperator::allowed_for(field).is_empty()
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        filterable_fields.set(fields);
+    });
+    let add_filter_rule = move |_| {
+        let Some(field) = filterable_fields.get().first().cloned() else {
+            return;
+        };
+        let operator = FilterOperator::allowed_for(&field)
+            .first()
+            .copied()
+            .unwrap_or(FilterOperator::Eq);
+        filter_rules.update(|rules| {
+            rules.push(FilterRule {
+                field: field.name.clone(),
+                operator,
+                value: String::new(),
+            });
+        });
+    };
+    let update_filter_rule = Callback::new(move |(index, rule): (usize, FilterRule)| {
+        filter_rules.update(|rules| {
+            if let Some(current) = rules.get_mut(index) {
+                *current = rule;
+            }
+        });
+    });
+    let remove_filter_rule = Callback::new(move |index: usize| {
+        filter_rules.update(|rules| {
+            if index < rules.len() {
+                rules.remove(index);
+            }
+        });
+    });
+    let select_view = move |label: String| {
+        if let Some(view) = named_views
+            .get()
+            .into_iter()
+            .find(|view| view.name == label)
+        {
+            selected_view_id.set(Some(view.id.clone()));
+            let kind = RecordViewType::parse(&view.view_type);
+            view_type.set(kind);
+            write_storage(&format!("nudge.viewId.{}", plural()), &view.id);
+            write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
+            if let Some(metadata) = metadata.get() {
+                if let Some(object) = metadata.objects.first() {
+                    columns.set(
+                        fields_for_view(object, &metadata.view_metadata, &view.id)
+                            .into_iter()
+                            .cloned()
+                            .collect(),
+                    );
+                }
+            }
+        } else {
+            let kind = match label.as_str() {
+                "Kanban" => RecordViewType::Kanban,
+                "Calendar" => RecordViewType::Calendar,
+                "List" => RecordViewType::List,
+                _ => RecordViewType::Table,
+            };
+            selected_view_id.set(None);
+            remove_storage(&format!("nudge.viewId.{}", plural()));
+            view_type.set(kind);
+            write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
+        }
+        show_views.set(false);
+        revision.update(|revision| *revision += 1);
     };
 
     view! {
@@ -669,6 +1034,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 <form class="record-filter-bar" on:submit=move |event| {
                     event.prevent_default();
                     applied_search.set(search.get());
+                    applied_filters.set(filter_rules.get());
                 }>
                     <IconSearch size=16 />
                     <input class="t-input" placeholder=move || format!("Search by {}", label_name()) bind:value=search />
@@ -685,19 +1051,40 @@ pub fn RecordIndexPage() -> impl IntoView {
                         <option value="newest">"Newest first"</option>
                         <option value="oldest">"Oldest first"</option>
                     </select>
+                    <div class="record-filter-rules">
+                        <For each=move || filter_rules.get().into_iter().enumerate() key=|(index, _)| *index let((index, rule))>
+                            <FilterRuleRow
+                                index=index
+                                rule=rule
+                                fields=filterable_fields
+                                on_change=update_filter_rule
+                                on_remove=remove_filter_rule
+                            />
+                        </For>
+                        <button
+                            type="button"
+                            class="t-button"
+                            data-variant="outline"
+                            data-color="neutral"
+                            data-size="md"
+                            on:click=move |_| add_filter_rule(())
+                        >
+                            "Add filter"
+                        </button>
+                    </div>
                     <button class="t-button" type="submit" data-variant="solid" data-color="accent" data-size="md">"Apply"</button>
                 </form>
             </Show>
             <div class="view-picker">
                 <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
-                    <span>"All"</span>
+                    <span>{selected_view_label.get()}</span>
                     <span class="view-picker-count">{"· "}{move || total_count.get()}</span>
                     <IconChevronDown size=14 />
                 </button>
                 <For
-                    each=move || [view_type.get()]
-                    key=|kind| kind.as_str()
+                    each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len())]
+                    key=|state| format!("{state:?}")
                     let(_)
                 >
                     <Menu
@@ -705,39 +1092,46 @@ pub fn RecordIndexPage() -> impl IntoView {
                         trigger_ref=view_trigger_ref
                         aria_label="View type"
                         on_close=move |_| show_views.set(false)
-                        on_select=move |label: String| {
-                            let kind = match label.as_str() {
-                                "Kanban" => RecordViewType::Kanban,
-                                "Calendar" => RecordViewType::Calendar,
-                                "List" => RecordViewType::List,
-                                _ => RecordViewType::Table,
-                            };
-                            view_type.set(kind);
-                            write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
-                            show_views.set(false);
+                        on_select=select_view
+                        items={
+                            let mut items = named_views
+                                .get()
+                                .into_iter()
+                                .map(|view| MenuItemDef {
+                                    selected: selected_view_id.get().as_ref() == Some(&view.id),
+                                    icon: Some(match view.view_type.as_str() {
+                                        "KANBAN" => "layout-kanban",
+                                        "CALENDAR" => "calendar",
+                                        "LIST" => "layout-list",
+                                        _ => "table",
+                                    }),
+                                    ..MenuItemDef::new(&view.name)
+                                })
+                                .collect::<Vec<_>>();
+                            items.extend([
+                                MenuItemDef {
+                                    selected: view_type.get() == RecordViewType::Table,
+                                    icon: Some("table"),
+                                    ..MenuItemDef::new("Table")
+                                },
+                                MenuItemDef {
+                                    selected: view_type.get() == RecordViewType::Kanban,
+                                    icon: Some("layout-kanban"),
+                                    ..MenuItemDef::new("Kanban")
+                                },
+                                MenuItemDef {
+                                    selected: view_type.get() == RecordViewType::Calendar,
+                                    icon: Some("calendar"),
+                                    ..MenuItemDef::new("Calendar")
+                                },
+                                MenuItemDef {
+                                    selected: view_type.get() == RecordViewType::List,
+                                    icon: Some("layout-list"),
+                                    ..MenuItemDef::new("List")
+                                },
+                            ]);
+                            items
                         }
-                        items=vec![
-                            MenuItemDef {
-                                selected: view_type.get() == RecordViewType::Table,
-                                icon: Some("table"),
-                                ..MenuItemDef::new("Table")
-                            },
-                            MenuItemDef {
-                                selected: view_type.get() == RecordViewType::Kanban,
-                                icon: Some("layout-kanban"),
-                                ..MenuItemDef::new("Kanban")
-                            },
-                            MenuItemDef {
-                                selected: view_type.get() == RecordViewType::Calendar,
-                                icon: Some("calendar"),
-                                ..MenuItemDef::new("Calendar")
-                            },
-                            MenuItemDef {
-                                selected: view_type.get() == RecordViewType::List,
-                                icon: Some("layout-list"),
-                                ..MenuItemDef::new("List")
-                            },
-                        ]
                     />
                 </For>
             </div>
@@ -960,6 +1354,68 @@ mod tests {
             is_searchable: true,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn preferred_view_uses_selected_then_stored_then_index_and_rejects_foreign_ids() {
+        let object = ObjectMetadata {
+            id: "person-id".to_string(),
+            name_singular: "person".to_string(),
+            name_plural: "people".to_string(),
+            ..Default::default()
+        };
+        let metadata = RecordMetadata {
+            objects: vec![object.clone()],
+            view_metadata: RecordViewMetadata {
+                views: vec![
+                    MinimalView {
+                        id: "index".to_string(),
+                        name: "All people".to_string(),
+                        view_type: "TABLE".to_string(),
+                        key: Some("INDEX".to_string()),
+                        object_metadata_id: "person-id".to_string(),
+                    },
+                    MinimalView {
+                        id: "stored".to_string(),
+                        name: "Stored".to_string(),
+                        view_type: "KANBAN".to_string(),
+                        key: None,
+                        object_metadata_id: "person-id".to_string(),
+                    },
+                    MinimalView {
+                        id: "selected".to_string(),
+                        name: "Selected".to_string(),
+                        view_type: "CALENDAR".to_string(),
+                        key: None,
+                        object_metadata_id: "person-id".to_string(),
+                    },
+                    MinimalView {
+                        id: "foreign".to_string(),
+                        name: "Foreign".to_string(),
+                        view_type: "TABLE".to_string(),
+                        key: None,
+                        object_metadata_id: "company-id".to_string(),
+                    },
+                ],
+                view_fields: Vec::new(),
+                view_filters: Vec::new(),
+                view_sorts: Vec::new(),
+            },
+        };
+        assert_eq!(
+            preferred_view(&metadata, &object, Some("selected"), Some("stored"))
+                .map(|view| view.id.as_str()),
+            Some("selected")
+        );
+        assert_eq!(
+            preferred_view(&metadata, &object, Some("foreign"), Some("stored"))
+                .map(|view| view.id.as_str()),
+            Some("stored")
+        );
+        assert_eq!(
+            preferred_view(&metadata, &object, None, None).map(|view| view.id.as_str()),
+            Some("index")
+        );
     }
 
     fn company_metadata() -> ObjectMetadata {
@@ -1212,7 +1668,8 @@ mod tests {
     fn event_registration_reuses_the_loading_filter_and_order() {
         let person = person_metadata();
         let order_by = order_by(&person, RecordSort::NameDesc);
-        let signature = record_operation_signature(&person, "Ada", order_by.clone());
+        let signature =
+            record_operation_signature(&person, text_filter(&person, "Ada"), order_by.clone());
         assert_eq!(signature.object_name_singular, "person");
         assert_eq!(signature.variables.filter, text_filter(&person, "Ada"));
         assert_eq!(signature.variables.order_by, order_by);

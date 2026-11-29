@@ -34,6 +34,8 @@ use super::service::transpile_create_object;
 use super::service::valid_metadata_name_shape;
 use super::service::view_dto;
 use super::service::view_field_dto;
+use super::service::view_filter_dto;
+use super::service::view_sort_dto;
 use super::service::CreateFieldTranspilation;
 use super::service::OperationContext;
 use super::service::OptionOperation;
@@ -110,6 +112,8 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "fields" if ctx.is_query => list_fields(ctx).await,
         "views" if ctx.is_query => list_views(ctx).await,
         "viewFields" if ctx.is_query => list_view_fields(ctx).await,
+        "viewFilters" if ctx.is_query => list_view_filters(ctx).await,
+        "viewSorts" if ctx.is_query => list_view_sorts(ctx).await,
         "commandMenuItems" if ctx.is_query => list_command_menu_items(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
@@ -1315,6 +1319,48 @@ async fn list_command_menu_items(ctx: &OperationContext<'_>) -> Result<Value, Gr
     .await
 }
 
+async fn list_view_filters(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    list_ordered_page_with_options(
+        ctx,
+        "viewFilter",
+        "id, \"fieldMetadataId\" AS field_metadata_id, operand::text AS operand, value, \
+         \"viewFilterGroupId\" AS view_filter_group_id, \
+         COALESCE(\"positionInViewFilterGroup\", 0) AS position, \
+         \"subFieldName\" AS sub_field_name, \"viewId\" AS view_id, \
+         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id",
+        &[
+            ("id", "id", "uuid"),
+            ("viewId", "viewId", "uuid"),
+            ("fieldMetadataId", "fieldMetadataId", "uuid"),
+            ("operand", "operand", "enum"),
+        ],
+        MAX_VIEW_FILTER_PAGE_SIZE,
+        view_filter_dto,
+        true,
+    )
+    .await
+}
+
+async fn list_view_sorts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    list_ordered_page_with_options(
+        ctx,
+        "viewSort",
+        "id, \"fieldMetadataId\" AS field_metadata_id, direction::text AS direction, \
+         \"viewId\" AS view_id, \"subFieldName\" AS sub_field_name, \
+         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id, 0 AS position",
+        &[
+            ("id", "id", "uuid"),
+            ("viewId", "viewId", "uuid"),
+            ("fieldMetadataId", "fieldMetadataId", "uuid"),
+            ("direction", "direction", "enum"),
+        ],
+        MAX_VIEW_SORT_PAGE_SIZE,
+        view_sort_dto,
+        true,
+    )
+    .await
+}
+
 async fn list_ordered_page<R>(
     ctx: &OperationContext<'_>,
     table: &'static str,
@@ -1431,6 +1477,8 @@ const DEFAULT_METADATA_PAGE_SIZE: i64 = 10;
 const MAX_METADATA_PAGE_SIZE: i64 = 1000;
 const MAX_VIEW_PAGE_SIZE: i64 = 200;
 const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
+const MAX_VIEW_FILTER_PAGE_SIZE: i64 = 2000;
+const MAX_VIEW_SORT_PAGE_SIZE: i64 = 2000;
 const MAX_COMMAND_MENU_PAGE_SIZE: i64 = 500;
 
 struct PageCursor {

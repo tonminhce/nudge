@@ -52,9 +52,10 @@ flat JSON POST with a 5,000 ms timeout, and signs
 non-2xx failures are caught and returned as `success:false`; they do not trigger HTTP
 retry. The local record-event path now prepares stable delivery IDs and enqueues into
 a Redis-backed lease/retry queue with four workers, deduplication receipts, bounded
-backoff and subscription revalidation. Local HTTP/queue tests pass; live Redis and
-reference delivery parity remain open. Metadata events still use the older in-process
-delivery path.
+backoff and subscription revalidation. Local HTTP/queue tests and the Redis Lua
+scripts passed against isolated Redis 7; live failover, receipt expiry and reference
+delivery parity remain open. Metadata events still use the older in-process delivery
+path.
 
 ### File module
 

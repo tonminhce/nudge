@@ -687,7 +687,9 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                             </div>
                         </div>
                         <div class="side-panel-actions">
-                            <A attr:class="app-icon-button" href=full_page_href attr:aria-label="Open full record page"><IconExternalLink size=18 /></A>
+                            <Show when=move || object.get().is_some() fallback=|| view! { <span /> }>
+                                <A attr:class="app-icon-button" href=full_page_href attr:aria-label="Open full record page"><IconExternalLink size=18 /></A>
+                            </Show>
                             <button node_ref=close_ref class="app-icon-button" aria-label="Close record details" on:click=move |_| close_panel.run(())>
                                 <IconX size=18 />
                             </button>

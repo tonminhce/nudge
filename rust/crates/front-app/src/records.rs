@@ -18,6 +18,8 @@ use serde_json::Value;
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
 const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#;
 const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#;
+const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
+const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
 
 #[derive(Debug, Clone, Default)]
@@ -122,7 +124,23 @@ async fn fetch_record_metadata(token: &str) -> Result<RecordMetadata, String> {
         .await
         .map_err(|error| error.to_string())?;
     let view_fields_response = BrowserGraphQLClient::new()
-        .execute_data(&crate::app::server_url(), VIEW_FIELDS_QUERY, options)
+        .execute_data(
+            &crate::app::server_url(),
+            VIEW_FIELDS_QUERY,
+            options.clone(),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+    let view_filters_response = BrowserGraphQLClient::new()
+        .execute_data(
+            &crate::app::server_url(),
+            VIEW_FILTERS_QUERY,
+            options.clone(),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+    let view_sorts_response = BrowserGraphQLClient::new()
+        .execute_data(&crate::app::server_url(), VIEW_SORTS_QUERY, options)
         .await
         .map_err(|error| error.to_string())?;
     let mut view_metadata =
@@ -130,6 +148,12 @@ async fn fetch_record_metadata(token: &str) -> Result<RecordMetadata, String> {
     view_metadata.view_fields =
         front_core::metadata_store::RecordViewMetadata::from_response(&view_fields_response)
             .view_fields;
+    view_metadata.view_filters =
+        front_core::metadata_store::RecordViewMetadata::from_response(&view_filters_response)
+            .view_filters;
+    view_metadata.view_sorts =
+        front_core::metadata_store::RecordViewMetadata::from_response(&view_sorts_response)
+            .view_sorts;
     Ok(RecordMetadata {
         objects: ObjectMetadata::from_metadata_response(&objects_response),
         view_metadata,

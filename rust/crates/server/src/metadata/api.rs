@@ -272,6 +272,8 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "fields"
             | "views"
             | "viewFields"
+            | "viewFilters"
+            | "viewSorts"
             | "commandMenuItems"
             | "object"
             | "field"

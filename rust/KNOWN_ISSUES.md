@@ -7,7 +7,8 @@
   upstream denies them.
 - Transactional email jobs are in-process tasks, not durable queue entries; process
   termination drops queued mail.
-- Webhook record delivery now uses a Redis-backed queue, but live Redis failover,
+- Webhook record delivery uses a Redis-backed queue; enqueue/retry/finish,
+  deduplication and lease fencing passed against isolated Redis 7. Live failover,
   receipt expiry and reference delivery parity have not been measured.
 - Existing UI evidence includes stale or mis-route captures; do not cite it as current
   parity proof.
@@ -24,8 +25,9 @@
   permission/conditional-command and zero-diff browser evidence remains open.
 - Settings routes are permission-gated and show real Profile/Data Model data; Members,
   Roles, API keys and General still render explicit unavailable states.
-- File storage/upload code compiles and its existing tests pass; SVG sanitizer,
-  local/S3 driver failure modes and live storage-provider parity need more coverage.
+- File storage/upload code compiles; traversal, symlink, SVG sanitizer and S3
+  multipart-response tests pass. Local/S3 driver failure modes and live
+  storage-provider parity need more coverage.
 
 ## Data/cleanup requiring approval
 

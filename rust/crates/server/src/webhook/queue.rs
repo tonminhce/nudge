@@ -871,6 +871,99 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases() {
+        let Ok(url) = std::env::var("TEST_REDIS_URL") else {
+            return;
+        };
+        let client = Client::open(url).expect("opening the test Redis client");
+        let mut connection = client
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting to test Redis");
+        redis::cmd("FLUSHDB")
+            .exec_async(&mut connection)
+            .await
+            .expect("clearing the isolated test Redis database");
+        let queue = RedisWebhookQueue::new(client);
+        let event = prepared_event(&"a".repeat(64), "11111111-1111-1111-1111-111111111111");
+
+        let counts = queue
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 100)
+            .await
+            .expect("enqueueing the event");
+        assert_eq!(counts.enqueued, 1);
+        let duplicate = queue
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 100)
+            .await
+            .expect("deduplicating the event");
+        assert_eq!(duplicate.enqueued, 0);
+        assert_eq!(duplicate.duplicates, 1);
+
+        let first = queue
+            .claim_with_connection(&mut connection, 100, 30_000, "lease-1".to_string())
+            .await
+            .expect("claiming the event")
+            .expect("queued event");
+        assert_eq!(first.job.attempts, 0);
+        assert!(queue
+            .release_with_connection(&mut connection, &first, 101, 1_000, true)
+            .await
+            .expect("releasing the retry"));
+        assert!(queue
+            .claim_with_connection(&mut connection, 1_099, 30_000, "early".to_string())
+            .await
+            .expect("checking backoff")
+            .is_none());
+        let second = queue
+            .claim_with_connection(&mut connection, 1_101, 30_000, "lease-2".to_string())
+            .await
+            .expect("claiming the retry")
+            .expect("retried event");
+        assert_eq!(second.job.id, first.job.id);
+        assert_eq!(second.job.attempts, 1);
+        assert!(queue
+            .finish_with_connection(&mut connection, &second, "delivered")
+            .await
+            .expect("finishing the delivery"));
+        let after_finish = queue
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 1_101)
+            .await
+            .expect("checking the receipt");
+        assert_eq!(after_finish.enqueued, 0);
+        let ttl: i64 = redis::cmd("TTL")
+            .arg(receipt_key(&event.delivery_id))
+            .query_async(&mut connection)
+            .await
+            .expect("reading the receipt TTL");
+        assert!(ttl > 0);
+
+        let stale_event = prepared_event(&"b".repeat(64), "11111111-1111-1111-1111-111111111111");
+        queue
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&stale_event), 0)
+            .await
+            .expect("enqueueing the lease event");
+        let stale = queue
+            .claim_with_connection(&mut connection, 0, 30_000, "stale".to_string())
+            .await
+            .expect("claiming with the stale lease")
+            .expect("stale job");
+        let current = queue
+            .claim_with_connection(&mut connection, 30_000, 30_000, "current".to_string())
+            .await
+            .expect("reclaiming the expired lease")
+            .expect("current job");
+        assert_eq!(current.job.attempts, stale.job.attempts + 1);
+        assert!(!queue
+            .finish_with_connection(&mut connection, &stale, "stale")
+            .await
+            .expect("fencing the stale worker"));
+        assert!(queue
+            .finish_with_connection(&mut connection, &current, "delivered")
+            .await
+            .expect("finishing the current worker"));
+    }
+
     #[test]
     fn delivery_request_without_an_id_remains_supported() {
         let request = WebhookDeliveryRequest {

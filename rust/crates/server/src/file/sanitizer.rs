@@ -72,6 +72,7 @@ pub fn sanitize_svg(input: &[u8]) -> Result<Vec<u8>, String> {
     let mut writer = Writer::new(Vec::new());
     let mut suppressed = 0_usize;
     let mut root_seen = false;
+    let mut root_closed = false;
 
     loop {
         match reader.read_event() {
@@ -122,6 +123,9 @@ pub fn sanitize_svg(input: &[u8]) -> Result<Vec<u8>, String> {
                     writer
                         .write_event(Event::Empty(sanitized_element(element)?))
                         .map_err(|_| String::from("SVG could not be serialized"))?;
+                    if name == "svg" {
+                        root_closed = true;
+                    }
                 }
             }
             Ok(Event::End(element)) => {
@@ -131,6 +135,9 @@ pub fn sanitize_svg(input: &[u8]) -> Result<Vec<u8>, String> {
                     continue;
                 }
 
+                if element.name().as_ref() == b"svg" {
+                    root_closed = true;
+                }
                 writer
                     .write_event(Event::End(element))
                     .map_err(|_| String::from("SVG could not be serialized"))?;
@@ -160,7 +167,7 @@ pub fn sanitize_svg(input: &[u8]) -> Result<Vec<u8>, String> {
         }
     }
 
-    if !root_seen || suppressed != 0 {
+    if !root_seen || !root_closed || suppressed != 0 {
         return Err(String::from("SVG content is not well-formed XML"));
     }
 
@@ -284,4 +291,43 @@ fn contains_doctype(input: &[u8]) -> bool {
             .zip(b"<!doctype")
             .all(|(left, right)| left.eq_ignore_ascii_case(right))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sanitize_svg;
+
+    #[test]
+    fn svg_sanitizer_removes_scripts_handlers_and_unsafe_links() {
+        let output = sanitize_svg(
+            br#"<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><path d="M0 0h10v10z" fill="red"/><a href="javascript:alert(3)">link</a></svg>"#,
+        )
+        .expect("sanitizing SVG");
+        let text = String::from_utf8(output).expect("UTF-8 SVG");
+        assert!(text.contains("<path"));
+        assert!(text.contains("fill=\"red\""));
+        assert!(!text.contains("script"));
+        assert!(!text.contains("onload"));
+        assert!(!text.contains("javascript:"));
+        assert!(!text.contains("href="));
+    }
+
+    #[test]
+    fn svg_sanitizer_rejects_doctypes_malformed_xml_and_non_svg_roots() {
+        assert!(sanitize_svg(br#"<!DOCTYPE svg><svg/>"#).is_err());
+        assert!(sanitize_svg(br#"<svg><path></svg>"#).is_err());
+        assert!(sanitize_svg(br#"<html/>"#).is_err());
+        assert!(sanitize_svg(br#"<svg>"#).is_err());
+    }
+
+    #[test]
+    fn svg_sanitizer_preserves_safe_fragments_and_internal_links() {
+        let output = sanitize_svg(
+            br##"<svg><defs><path id="shape" d="M0 0h1v1z"/></defs><use href="#shape"/></svg>"##,
+        )
+        .expect("sanitizing safe SVG");
+        let text = String::from_utf8(output).expect("UTF-8 SVG");
+        assert!(text.contains("id=\"shape\""));
+        assert!(text.contains("href=\"#shape\""));
+    }
 }

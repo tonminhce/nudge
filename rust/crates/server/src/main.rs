@@ -32,7 +32,11 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("running the core schema migrations")?;
 
-    crate::email::init_from_env().context("configuring the email driver")?;
+    let email_config = crate::email::init_from_env().context("configuring the email driver")?;
+
+    if crate::email::worker::install(state.redis.clone(), &email_config) {
+        tracing::info!("email delivery worker installed");
+    }
 
     if crate::webhook::install_webhook_dispatcher(state.core_pool.clone(), state.redis.clone()) {
         tracing::info!("webhook dispatcher installed");
@@ -57,6 +61,10 @@ async fn main() -> anyhow::Result<()> {
     .with_graceful_shutdown(shutdown_signal())
     .await
     .context("the http server stopped with an error")?;
+
+    if crate::email::worker::shutdown().await {
+        tracing::info!("the email delivery worker drained");
+    }
 
     Ok(())
 }
