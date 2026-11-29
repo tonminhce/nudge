@@ -2,11 +2,9 @@
 
 ## Critical correctness/security
 
-- Non-default workspace-member roles are not classified as limiting in
-  `permissions/context.rs`; criteria-only collection reads can still pass where
-  upstream denies them.
-- Transactional email jobs are in-process tasks, not durable queue entries; process
-  termination drops queued mail.
+- Transactional email delivery now persists to a Redis queue with lease fencing,
+  four bounded attempts and a graceful drain, verified against isolated Redis 7;
+  live SMTP delivery parity with the reference container is still unmeasured.
 - Webhook record delivery uses a Redis-backed queue; enqueue/retry/finish,
   deduplication and lease fencing passed against isolated Redis 7. Live failover,
   receipt expiry and reference delivery parity have not been measured.

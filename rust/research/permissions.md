@@ -743,17 +743,37 @@ process; `tools/run-same-db-server.py` now takes `NUDGE_NODE_PORT` so a probe in
 :3002 beside the :3000 dev server. A warm :3000 returned a stale denial for a state the reference
 served normally, which is why the harness reports each server separately.
 
-Measured on the isolated fixture workspace (`--signup ag`, three companies):
+Measured on the isolated fixture workspace (`--signup ag`, three companies), re-run on 2026-11-29
+against the live `twenty-ref` container and a freshly started Nudge probe:
 
-- **Rule on a non-default role → the reference denies the whole collection read.** A role whose
-  Company read comes from `core."objectPermission"` rows plus one read-criteria rule returns
-  `errors[0].extensions.subCode = PERMISSION_DENIED`, message "Entity performing the request does
-  not have permission", for `companies(first: N)`. A cold Nudge returns all three rows. That
-  difference is the open item, not a reporting artefact.
+- **Rule with a usable criterion → both servers filter the collection read identically.** A role
+  whose Company read comes from `core."objectPermission"` rows (`canReadObjectRecords = false` for
+  Company, inherited from the copied default role) plus one read-criteria rule returns exactly the
+  criterion-matching company on the reference (`visible n=1`) and on cold Nudge (`visible n=1`,
+  same record id). The earlier "reference denies, Nudge returns every row" observation was a
+  measurement artefact: the reference had just had its Redis workspace cache flushed and the Nudge
+  probe was still holding a pre-provisioning in-process permission cache. Both servers were compared
+  again after a Redis flush and a Nudge restart, and they agree in every variant measured.
+- **Rule without usable criteria → both servers deny the whole collection read.** Deleting the
+  `core."rowLevelPermissionPredicate"` rows (leaving the rule and its group) makes the reference
+  answer `errors[0].extensions.subCode = PERMISSION_DENIED`, code `FORBIDDEN`, message "Entity
+  performing the request does not have permission" for `companies(first: N)`, and cold Nudge denies
+  identically. This is the upstream chain in §2.7: a rule without predicates is dropped by
+  `compute-role-records-permissions.util.ts` (`.filter(({ predicates }) => predicates.length > 0)`),
+  so `canAccessThroughRlsPermission` is false, `canAnySourceAccessOperation` is false and
+  `isObjectOperationDeniedToPrincipals` denies — the same rule Nudge implements in
+  `permissions/kernel.rs` (`rules_without_predicates_are_omitted`,
+  `the_same_role_without_a_readable_rule_denies_the_company_read`).
 - **Rule on the workspace default role → both servers return all rows unfiltered.** Attaching the
   same rule to the role with `canReadAllObjectRecords = true` produced `visible n=3` on the reference
   and on cold Nudge, so criteria rules do not narrow the collection read of an all-records role on
   this plane. Nudge already agrees here.
+
+Cache invalidation parity: after a database-level role change the reference rebuilds its Redis
+workspace cache on the next flush, while Nudge's permission cache is in-process and only rebuilt by
+`metadata::cache::invalidate_workspace_maps` (API-driven changes) or by a process restart. The
+comparison harness therefore has to flush the reference cache and compare against a freshly started
+Nudge probe, exactly as the harness output instructs.
 
 Upstream decision chain for the first case: `isObjectOperationDeniedToPrincipals`
 (`engine/permissions/internal/combine/utils/is-object-operation-denied-to-principals.util.ts:8-13`)

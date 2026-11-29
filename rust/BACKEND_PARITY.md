@@ -20,15 +20,25 @@ compare normalized responses, database state, errors and side effects.
 
 ### Permissions
 
-- A non-default role assigned to a workspace member is still loaded as a main role
-  in `permissions/context.rs`; upstream classifies it as limiting for criteria reads.
-- Kernel behavior for limiting roles is already present. Branch `rls-criteria-deny`
-  is production-equivalent to main and must not be merged wholesale because its tests
-  and fixtures are stale.
-- Required proof: non-default criteria-only member is denied collection reads with
-  `FORBIDDEN` / `PERMISSION_DENIED`; paired all-records role returns all rows; REST
-  returns 403; cold/invalidated caches, findOne, aggregate/group-by and nested reads
-  are covered.
+- VERIFIED 2026-11-29 against the live `twenty-ref` container with
+  `tools/access-group-parity.py`: a non-default role whose Company read is
+  criteria-limited filters the collection read identically on both servers
+  (`visible n=1`, same record id), and a rule without usable criteria denies the
+  collection read on both servers with `FORBIDDEN` / `PERMISSION_DENIED` and the
+  message "Entity performing the request does not have permission". The paired
+  all-records role returns every row on both servers.
+- The earlier "reference denies, Nudge returns every row" reading was a measurement
+  artefact: the reference had just been flushed and the Nudge probe still held a
+  pre-provisioning in-process permission cache. A Redis flush plus a fresh Nudge
+  process is required for database-level role changes, exactly as the harness prints.
+- Kernel behavior for limiting roles is already present and covered by
+  `rules_without_predicates_are_omitted`,
+  `a_criteria_rule_keeps_the_company_read_allowed_and_filtered` and
+  `the_same_role_without_a_readable_rule_denies_the_company_read`. Branch
+  `rls-criteria-deny` is production-equivalent to main and must not be merged
+  wholesale because its tests and fixtures are stale.
+- Still open: REST 403 parity for the denied collection read, findOne, aggregate/group-by
+  and nested reads under a criteria-limited role.
 
 ### Transactional email queue
 
@@ -36,12 +46,18 @@ Upstream `email-queue` uses BullMQ with job `EmailSenderJob`, four total attempt
 5,000 ms exponential backoff with jitter 0.5, completed retention 14,400 s / 1,000,
 failed retention 604,800 s / 1,000, concurrency 1 and a 30,000 ms lock.
 
-Local `email/service.rs` still spawns in-process delivery, so process termination drops
-the task. The next unit should use Redis-backed durable jobs, one SMTP attempt per job,
-lease recovery/fencing, bounded shutdown, and the same retry/retention semantics.
-Password-reset enqueue is detached upstream; verification, password-changed and
-invitation enqueue are awaited. There is no upstream transaction spanning token
-persistence and `Queue.add`.
+Local `email/queue.rs` and `email/worker.rs` now implement the Redis-backed durable
+queue: one SMTP attempt per claimed job, four total attempts, 5,000 ms exponential
+backoff with jitter 0.5, completed retention 14,400 s / 1,000, failed retention
+604,800 s / 1,000, concurrency 1 through a fenced worker lease, a 30,000 ms lease with
+renewal, lease recovery, deduplication receipts and a bounded graceful drain.
+`email/service.rs` awaits the durable enqueue and falls back to the in-process
+delivery when Redis is unavailable; the queue payload never carries SMTP credentials.
+The Lua scripts, the retry/release/ack paths, the worker lease and an end-to-end
+delivery were verified against isolated Redis 7. Password-reset enqueue is detached
+upstream; verification, password-changed and invitation enqueue are awaited. There is
+no upstream transaction spanning token persistence and `Queue.add`.
+Still open: live SMTP delivery parity with the reference container.
 
 ### Webhook delivery
 

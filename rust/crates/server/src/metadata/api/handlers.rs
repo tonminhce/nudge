@@ -1347,7 +1347,8 @@ async fn list_view_sorts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
         "viewSort",
         "id, \"fieldMetadataId\" AS field_metadata_id, direction::text AS direction, \
          \"viewId\" AS view_id, \"subFieldName\" AS sub_field_name, \
-         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id, 0 AS position",
+         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id, \
+         0::double precision AS position",
         &[
             ("id", "id", "uuid"),
             ("viewId", "viewId", "uuid"),

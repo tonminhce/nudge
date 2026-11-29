@@ -109,7 +109,7 @@ Files: `crates/front-app/src/{record_index,record_views,pages,record_order}.rs`.
 - The 240-slot virtual window is unchanged; descriptor lists are computed once per
   metadata response rather than per row.
 - Standard INDEX view seeding and the shared metadata cache are in place.
-- Remaining: named views/filter builder, groups, aggregates, drag/drop and
+- Remaining: groups, aggregates, drag/drop and
   authenticated visual comparison. The browser record route currently redirects to
   `/welcome` without a session.
 

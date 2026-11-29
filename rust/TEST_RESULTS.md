@@ -111,7 +111,37 @@ for the behavior it actually exercises.
   `parity/ui/command-menu.png`. The gallery had no authenticated workspace token,
   so metadata commands, record search and authenticated visual parity remain open.
 
+## Metadata filters, durable email delivery and RLS criteria-read gate
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,327 passed, 1 ignored, 0 failed against an
+  isolated workspace database. Counts: nudge-core 5, front-app 94, front-core 88,
+  front-ui 150 and server 990.
+- `cargo test -p nudge-server email:: -- --test-threads=1`: 59 passed, including
+  the queue policy tests and the Redis integration tests.
+- `TEST_REDIS_URL=redis://127.0.0.1:6382 cargo test -p nudge-server email:: -- --test-threads=1`:
+  passed against an isolated Redis 7 container; the container was removed afterward.
+  Covered: enqueue/deduplicate, claim/lease expiry/reclaim, renew, retry release with
+  backoff, attempt counting, complete/fail receipts and retention, ack re-queue, the
+  fenced worker lease and an end-to-end worker delivery that records the receipt.
+- `bash tools/test-workspace.sh` also covers the new database-backed metadata test
+  `view_filter_and_sort_queries_are_workspace_scoped_and_project_frontend_shapes`,
+  which found and fixed an `INT4`/`FLOAT8` mismatch in the `viewSorts` position column.
+- `tools/access-group-parity.py` against the live `twenty-ref` container:
+  - criteria-limited role: reference `visible n=1` and cold Nudge `visible n=1`,
+    identical record ids;
+  - rule without usable criteria: reference `denied` (`FORBIDDEN` /
+    `PERMISSION_DENIED`, "Entity performing the request does not have permission")
+    and cold Nudge `denied`;
+  - the temporary role, rule, predicate group and predicate rows were removed again
+    with `tools/access-group-parity.py --restore`.
+- The Nudge server started with `tools/run-same-db-server.py` installs the email
+  delivery worker and the webhook dispatcher against the shared database.
+
 ## Not yet run for the current slice
 
 - Release frontend build and WASM size comparison.
 - Full browser interaction/visual regression for non-icon components.
+- Browser exercise of the record filter builder against the reference.

@@ -2138,6 +2138,95 @@ mod db_tests {
         .expect("inserting the fixture view");
     }
 
+    struct ViewFilterSeed {
+        field_id: Uuid,
+        view_id: Uuid,
+        id: Uuid,
+        operand: &'static str,
+        value: Value,
+        position: f64,
+        deleted: bool,
+    }
+
+    struct ViewSortSeed {
+        field_id: Uuid,
+        view_id: Uuid,
+        id: Uuid,
+        direction: &'static str,
+        deleted: bool,
+    }
+
+    async fn insert_view_filter(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        seed: ViewFilterSeed,
+    ) {
+        let ViewFilterSeed {
+            field_id,
+            view_id,
+            id,
+            operand,
+            value,
+            position,
+            deleted,
+        } = seed;
+        sqlx::query(
+            "INSERT INTO core.\"viewFilter\" \
+             (id, \"universalIdentifier\", \"fieldMetadataId\", operand, value, \
+              \"viewId\", \"workspaceId\", \"applicationId\", \"positionInViewFilterGroup\", \
+              \"deletedAt\") \
+             VALUES ($1, $2, $3, $4::core.\"viewFilter_operand_enum\", $5, $6, $7, $8, $9, \
+                     CASE WHEN $10 THEN now() ELSE NULL END)",
+        )
+        .bind(id)
+        .bind(id)
+        .bind(field_id)
+        .bind(operand)
+        .bind(value)
+        .bind(view_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(position)
+        .bind(deleted)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture view filter");
+    }
+
+    async fn insert_view_sort(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        seed: ViewSortSeed,
+    ) {
+        let ViewSortSeed {
+            field_id,
+            view_id,
+            id,
+            direction,
+            deleted,
+        } = seed;
+        sqlx::query(
+            "INSERT INTO core.\"viewSort\" \
+             (id, \"universalIdentifier\", \"fieldMetadataId\", direction, \"viewId\", \
+              \"workspaceId\", \"applicationId\", \"deletedAt\") \
+             VALUES ($1, $2, $3, $4::core.\"viewSort_direction_enum\", $5, $6, $7, \
+                     CASE WHEN $8 THEN now() ELSE NULL END)",
+        )
+        .bind(id)
+        .bind(id)
+        .bind(field_id)
+        .bind(direction)
+        .bind(view_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(deleted)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture view sort");
+    }
+
     async fn insert_view_field(
         state: &AppState,
         workspace_id: Uuid,
@@ -2636,6 +2725,202 @@ mod db_tests {
         assert_eq!(
             edge_ids(&node(&other_views, "views")),
             vec![other_view_id.to_string()]
+        );
+    }
+
+    #[tokio::test]
+    async fn view_filter_and_sort_queries_are_workspace_scoped_and_project_frontend_shapes() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (other_workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let (other_application_id, other_object_id, other_field_id) =
+            view_fixture(&state, other_workspace_id, "company").await;
+        let view_id = ranked_id(workspace_id, 51);
+        let deleted_view_id = ranked_id(workspace_id, 52);
+        let other_view_id = ranked_id(other_workspace_id, 53);
+        let filter_id = ranked_id(workspace_id, 61);
+        let deleted_filter_id = ranked_id(workspace_id, 62);
+        let other_filter_id = ranked_id(other_workspace_id, 63);
+        let sort_id = ranked_id(workspace_id, 71);
+        let other_sort_id = ranked_id(other_workspace_id, 72);
+        let now = chrono::Utc::now();
+
+        for (id, key, deleted) in [
+            (view_id, Some("INDEX"), false),
+            (deleted_view_id, None, true),
+        ] {
+            insert_view(
+                &state,
+                workspace_id,
+                application_id,
+                object_id,
+                ViewSeed {
+                    id,
+                    name: "People",
+                    key,
+                    position: 0.0,
+                    created_at: now,
+                    deleted,
+                },
+            )
+            .await;
+        }
+        insert_view(
+            &state,
+            other_workspace_id,
+            other_application_id,
+            other_object_id,
+            ViewSeed {
+                id: other_view_id,
+                name: "Companies",
+                key: Some("INDEX"),
+                position: 0.0,
+                created_at: now,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_filter(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFilterSeed {
+                field_id,
+                view_id,
+                id: filter_id,
+                operand: "CONTAINS",
+                value: json!("Ada"),
+                position: 1.0,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_filter(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFilterSeed {
+                field_id,
+                view_id: deleted_view_id,
+                id: deleted_filter_id,
+                operand: "IS",
+                value: json!(null),
+                position: 0.0,
+                deleted: true,
+            },
+        )
+        .await;
+        insert_view_filter(
+            &state,
+            other_workspace_id,
+            other_application_id,
+            ViewFilterSeed {
+                field_id: other_field_id,
+                view_id: other_view_id,
+                id: other_filter_id,
+                operand: "CONTAINS",
+                value: json!("Acme"),
+                position: 0.0,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_sort(
+            &state,
+            workspace_id,
+            application_id,
+            ViewSortSeed {
+                field_id,
+                view_id,
+                id: sort_id,
+                direction: "DESC",
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_sort(
+            &state,
+            other_workspace_id,
+            other_application_id,
+            ViewSortSeed {
+                field_id: other_field_id,
+                view_id: other_view_id,
+                id: other_sort_id,
+                direction: "ASC",
+                deleted: false,
+            },
+        )
+        .await;
+
+        let filters = run_query(
+            &state,
+            workspace_id,
+            r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewId positionInViewFilterGroup subFieldName } } } }"#,
+        )
+        .await;
+        assert!(
+            filters.errors.is_empty(),
+            "viewFilters failed: {}",
+            filters.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&filters, "viewFilters")),
+            vec![filter_id.to_string()]
+        );
+        assert_eq!(
+            node(&filters, "viewFilters")["edges"][0]["node"],
+            json!({
+                "id": filter_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "CONTAINS",
+                "value": "Ada",
+                "viewId": view_id.to_string(),
+                "positionInViewFilterGroup": 1.0,
+                "subFieldName": Value::Null,
+            })
+        );
+
+        let sorts = run_query(
+            &state,
+            workspace_id,
+            r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName } } } }"#,
+        )
+        .await;
+        assert!(
+            sorts.errors.is_empty(),
+            "viewSorts failed: {}",
+            sorts.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&sorts, "viewSorts")),
+            vec![sort_id.to_string()]
+        );
+        assert_eq!(
+            node(&sorts, "viewSorts")["edges"][0]["node"],
+            json!({
+                "id": sort_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "DESC",
+                "viewId": view_id.to_string(),
+                "subFieldName": Value::Null,
+            })
+        );
+
+        let other_filters = run_query(
+            &state,
+            other_workspace_id,
+            r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+        assert_eq!(
+            edge_ids(&node(&other_filters, "viewFilters")),
+            vec![other_filter_id.to_string()]
         );
     }
 
