@@ -434,7 +434,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         cursor.set(None);
         scroll_top.set(0);
         let metadata_cache = metadata_cache.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = async {
                 let record_metadata = metadata_cache.load(&token).await?;
                 let object = record_metadata
@@ -601,7 +601,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 stream_session.set(None);
             }
             registration_generation.update(|generation| *generation += 1);
-            leptos::task::spawn_local(async move {
+            crate::app::spawn_scoped(async move {
                 let _ = unregister_event_query(
                     &cleanup_session.base_url,
                     &cleanup_session.token,
@@ -656,7 +656,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 }
             };
         cancellation.set(Some(stream_cancellation));
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = subscription.await;
             cancellation.set(None);
             if active.get_untracked() {
@@ -690,7 +690,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             applied_order.get_untracked(),
         );
         let expected_session = session.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = register_event_query(
                 &session.base_url,
                 &session.token,
@@ -744,7 +744,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         }));
         let generation = load_generation.get_untracked();
         loading.set(true);
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = load_records(
                 &token,
                 &object,
@@ -797,7 +797,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some(token) = auth.token.get() else {
             return;
         };
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             match load_relation_options(&token, &object).await {
                 Ok(options) => relation_options.set(options),
                 Err(message) => create_error.set(Some(message)),
@@ -825,7 +825,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let data = create_payload(&fields, &create_draft.get_untracked());
         creating.set(true);
         create_error.set(None);
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             match create_record(&token, &object, Value::Object(data)).await {
                 Ok(_) => {
                     creating.set(false);
@@ -1067,7 +1067,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         error.set(None);
         let view_metadata = record_metadata.view_metadata.clone();
         let cache = metadata_cache_for_create.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result =
                 create_view_from_current(&token, &source, &name, kind.as_str(), &view_metadata)
                     .await;
@@ -1160,7 +1160,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             <div class="view-picker">
                 <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
-                    <span>{selected_view_label.get()}</span>
+                    <span>{move || selected_view_label.get()}</span>
                     <span class="view-picker-count">{"· "}{move || total_count.get()}</span>
                     <IconChevronDown size=14 />
                 </button>

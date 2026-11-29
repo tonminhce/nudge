@@ -103,7 +103,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
         let auth_for_user = auth_for_metadata.clone();
         let access_for_user = access.clone();
         let user_token = token.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             if let Ok(user) = fetch_current_user(&user_token).await {
                 if metadata_generation.get_untracked() == generation {
                     access_for_user
@@ -114,7 +114,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
             }
         });
         let metadata_cache = metadata_cache.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             if let Ok(metadata) = metadata_cache.load(&token).await {
                 if metadata_generation.get_untracked() == generation {
                     objects.set(metadata.objects);

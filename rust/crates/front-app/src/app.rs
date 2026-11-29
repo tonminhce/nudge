@@ -3,6 +3,8 @@ use front_core::client_config::fetch_client_config;
 use front_core::client_config::ClientConfig;
 use front_ui::gallery::gallery_page;
 use front_ui::tokens::Scheme;
+use std::future::Future;
+
 use leptos::prelude::*;
 use leptos_meta::provide_meta_context;
 use leptos_meta::Title;
@@ -109,6 +111,10 @@ pub fn remove_storage(key: &str) {
     }
 }
 
+pub fn spawn_scoped(future: impl Future<Output = ()> + 'static) {
+    leptos::task::spawn_local_scoped_with_cancellation(future);
+}
+
 pub fn current_origin() -> String {
     web_sys::window()
         .and_then(|window| window.location().origin().ok())
@@ -179,7 +185,7 @@ pub fn App() -> impl IntoView {
             access.permissions.set(PermissionContext::default());
         }
     });
-    leptos::task::spawn_local(async move {
+    spawn_scoped(async move {
         if let Ok(config) = fetch_client_config(&server_url()).await {
             access_for_config.config.set(config);
         }

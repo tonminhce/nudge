@@ -33,7 +33,7 @@ env.update(
         "ACCESS_TOKEN_EXPIRES_IN": "1800",
         "REFRESH_TOKEN_EXPIRES_IN": "3600",
         "REFRESH_TOKEN_REUSE_GRACE_PERIOD": "60s",
-        "SKIP_MIGRATIONS": "true",
+        "SKIP_MIGRATIONS": os.environ.get("NUDGE_SKIP_MIGRATIONS", "true"),
     }
 )
 os.execve(

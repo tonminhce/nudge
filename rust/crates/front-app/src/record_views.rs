@@ -30,7 +30,7 @@ pub enum RecordViewType {
 
 impl RecordViewType {
     pub fn parse(value: &str) -> Self {
-        match value {
+        match value.to_lowercase().as_str() {
             "kanban" => Self::Kanban,
             "calendar" => Self::Calendar,
             "list" => Self::List,
@@ -40,10 +40,10 @@ impl RecordViewType {
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Table => "table",
-            Self::Kanban => "kanban",
-            Self::Calendar => "calendar",
-            Self::List => "list",
+            Self::Table => "TABLE",
+            Self::Kanban => "KANBAN",
+            Self::Calendar => "CALENDAR",
+            Self::List => "LIST",
         }
     }
 }
@@ -574,6 +574,18 @@ mod tests {
         assert_eq!(RecordViewType::parse("calendar"), RecordViewType::Calendar);
         assert_eq!(RecordViewType::parse("list"), RecordViewType::List);
         assert_eq!(RecordViewType::parse("other"), RecordViewType::Table);
+    }
+
+    #[test]
+    fn view_type_names_use_the_metadata_api_enum() {
+        assert_eq!(RecordViewType::parse("TABLE"), RecordViewType::Table);
+        assert_eq!(RecordViewType::parse("KANBAN"), RecordViewType::Kanban);
+        assert_eq!(RecordViewType::parse("CALENDAR"), RecordViewType::Calendar);
+        assert_eq!(RecordViewType::parse("LIST"), RecordViewType::List);
+        assert_eq!(RecordViewType::Table.as_str(), "TABLE");
+        assert_eq!(RecordViewType::Kanban.as_str(), "KANBAN");
+        assert_eq!(RecordViewType::Calendar.as_str(), "CALENDAR");
+        assert_eq!(RecordViewType::List.as_str(), "LIST");
     }
 
     #[test]

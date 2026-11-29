@@ -114,7 +114,7 @@ pub fn SettingsPage() -> impl IntoView {
         error.set(None);
         loading.set(true);
         let access = access_for_load.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = load_current_user(&token).await;
             if generation.get_untracked() != current_generation {
                 return;
@@ -290,7 +290,7 @@ fn DataModelSettings() -> impl IntoView {
         error.set(None);
         loading.set(true);
         let metadata_cache = metadata_cache.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = metadata_cache.load(&token).await;
             if generation.get_untracked() != current_generation {
                 return;

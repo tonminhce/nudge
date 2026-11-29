@@ -279,7 +279,7 @@ pub fn Popover(
                     restore_focus(previous_focus.get_untracked());
                 }
             }
-            leptos::task::spawn_local(async move {
+            crate::spawn_scoped(async move {
                 gloo_timers::future::TimeoutFuture::new(150).await;
                 if !open.get_untracked() {
                     mounted.set(false);

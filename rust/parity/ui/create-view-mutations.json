@@ -1,0 +1,161 @@
+{
+  "generatedAt": "2026-11-29T15:53:41.265Z",
+  "base": "http://127.0.0.1:3000",
+  "workspaceId": "d8994fba-81a7-4f96-80dd-093e86f9ae01",
+  "note": "Request and response shapes for the four metadata mutations the record index sends when a view is created from the current view.",
+  "mutations": [
+    {
+      "mutation": "createView",
+      "request": {
+        "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }",
+        "variables": {
+          "input": {
+            "objectMetadataId": "7a83557b-4458-4c82-ae2d-211c4249b8d0",
+            "name": "Mutation Shape Probe 1795967621166",
+            "icon": "IconTable",
+            "type": "TABLE",
+            "position": 90
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createView": {
+              "id": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+              "name": "Mutation Shape Probe 1795967621166",
+              "key": null,
+              "type": "TABLE",
+              "icon": "IconTable",
+              "position": 90,
+              "visibility": "WORKSPACE",
+              "objectMetadataId": "7a83557b-4458-4c82-ae2d-211c4249b8d0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "mutation": "createManyViewFields",
+      "request": {
+        "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+        "variables": {
+          "inputs": [
+            {
+              "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+              "fieldMetadataId": "11168f43-756d-44ac-94c9-93825130d3ce",
+              "isVisible": true,
+              "position": 0,
+              "size": 150
+            },
+            {
+              "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+              "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+              "isVisible": true,
+              "position": 1,
+              "size": 150
+            },
+            {
+              "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+              "fieldMetadataId": "ee03e97a-2793-44bd-b5dc-bac59953d857",
+              "isVisible": true,
+              "position": 2,
+              "size": 150
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createManyViewFields": [
+              {
+                "id": "3d692fbc-061c-4903-ac18-bebc61685467",
+                "fieldMetadataId": "11168f43-756d-44ac-94c9-93825130d3ce",
+                "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+                "isVisible": true,
+                "position": 0,
+                "size": 150,
+                "isActive": true
+              },
+              {
+                "id": "a00404e2-25ef-4c69-ac72-8879b40c8c0f",
+                "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+                "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+                "isVisible": true,
+                "position": 1,
+                "size": 150,
+                "isActive": true
+              },
+              {
+                "id": "33eb924d-ecca-45f7-9037-b938c2dcd6b6",
+                "fieldMetadataId": "ee03e97a-2793-44bd-b5dc-bac59953d857",
+                "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+                "isVisible": true,
+                "position": 2,
+                "size": 150,
+                "isActive": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "mutation": "createViewFilter",
+      "request": {
+        "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }",
+        "variables": {
+          "input": {
+            "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+            "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+            "operand": "CONTAINS",
+            "value": "a"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createViewFilter": {
+              "id": "5b042502-6773-4ad6-a6ed-bc92fa18b0fc",
+              "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+              "operand": "CONTAINS",
+              "value": "a",
+              "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d"
+            }
+          }
+        }
+      }
+    },
+    {
+      "mutation": "createViewSort",
+      "request": {
+        "query": "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }",
+        "variables": {
+          "input": {
+            "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d",
+            "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+            "direction": "ASC"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createViewSort": {
+              "id": "319322c7-2cc8-40cf-8c19-769fc33b10de",
+              "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+              "direction": "ASC",
+              "viewId": "95ff3d9e-e93d-4b30-9c20-d16d0196095d"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

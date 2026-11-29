@@ -7,7 +7,6 @@ use front_core::page_title::next_page_title_id;
 use front_core::page_title::page_title_from_path;
 use front_core::page_title::resolve_document_title;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 use leptos_meta::Title;
 use leptos_router::hooks::use_location;
 use serde_json::Value;
@@ -142,7 +141,7 @@ pub fn WorkspaceLogoEffect() -> impl IntoView {
         }
         let base_url = server_url();
         let origin = current_origin();
-        spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             head.workspace_logo
                 .set(fetch_workspace_logo(&base_url, &origin).await);
         });

@@ -110,6 +110,11 @@ export async function openSession(options = {}) {
     goto: (url) => send('Page.navigate', { url }),
     evaluate,
     setCookie: (name, value, url) => send('Network.setCookie', { name, value, url }),
+    responseBody: async (requestId) => {
+      const result = await send('Network.getResponseBody', { requestId });
+      return result.base64Encoded ? Buffer.from(result.body, 'base64').toString('utf8') : result.body;
+    },
+    reload: (ignoreCache = true) => send('Page.reload', { ignoreCache }),
     storage: async (entries) => {
       for (const [key, value] of Object.entries(entries)) {
         await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`);

@@ -148,3 +148,19 @@ Open in this plane:
   cache invalidation (`crates/front-app/src/record_index.rs:1036`).
 - View filter group nesting is copied flat by `create_view_from_current`
   (`crates/front-app/src/records.rs:352`): one createViewFilter per source filter.
+
+### Browser read of the same plane
+
+The Create view path was exercised in the Qoder in-app browser against the Nudge server on
+`/objects/people`: the picker lists the workspace views, `Create view` opens the panel, and the
+submit sends `createView`, `createManyViewFields`, `createViewFilter` and `createViewSort`. The
+new view shows up in the picker marked selected, its eight `viewField` rows are exactly the eight
+rendered column headers, and a hard reload restores it from `localStorage nudge.viewId.people`.
+Evidence: `parity/ui/create-view-flow-evidence.json`, `parity/ui/create-view-mutations.json`
+and the `2026-11-29 create view browser slice` section of `TEST_RESULTS.md`.
+
+The exercise exposed three client defects that are fixed in the same slice: the frontend tasks
+were not bound to their owner and aborted the WASM instance when the router rebuilt the matched
+route, the picker trigger read its label statically, and the view type was sent to the metadata
+API in lower case. The request/response shapes of the four mutations are recorded in
+`parity/ui/create-view-mutations.json`.

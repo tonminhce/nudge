@@ -73,7 +73,7 @@ pub fn AuthPage() -> impl IntoView {
             if !email_value.trim().is_empty() {
                 error.set(None);
                 loading.set(true);
-                leptos::task::spawn_local(async move {
+                crate::app::spawn_scoped(async move {
                     match check_user(&email_value).await {
                         Ok(exists) => {
                             user_exists.set(exists);
@@ -97,7 +97,7 @@ pub fn AuthPage() -> impl IntoView {
             let navigate = navigate.clone();
             error.set(None);
             loading.set(true);
-            leptos::task::spawn_local(async move {
+            crate::app::spawn_scoped(async move {
                 let result = match auth_mode(exists) {
                     AuthMode::SignUp => sign_up(&email_value, &password_value).await,
                     AuthMode::SignIn => sign_in(&email_value, &password_value).await,
@@ -125,7 +125,7 @@ pub fn AuthPage() -> impl IntoView {
         let email_value = email.get();
         if !email_value.trim().is_empty() {
             error.set(None);
-            leptos::task::spawn_local(async move {
+            crate::app::spawn_scoped(async move {
                 match send_password_reset(&email_value).await {
                     Ok(()) => notice.set(Some(
                         "If this email is registered, a password reset link has been sent"

@@ -232,5 +232,53 @@ for the behavior it actually exercises.
   two-column fallback.
 - The local dev database `nudge` therefore now holds standard INDEX views and view fields for the
   workspaces that lacked them; the reference container database was not touched.
-- Not yet verified in the browser: the Create view panel against a live workspace (the picker,
-  the form and the mutation call are built, the click-through was cut short by the handoff).
+- Correction on 2026-11-29: there is no `nudge` database on `infra-db-1` any more. The database
+  list is `42` databases and none of them is named `nudge`; the parity fixture workspace
+  `workspace_2uyacdvjhehfx4qxnjecohfkd` lives in `twenty_ref`, which is the database the
+  `twenty-ref` container uses. The "local dev database" wording above is stale.
+
+## 2026-11-29 create view browser slice
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,335 passed, 1 ignored, 0 failed. Counts: nudge-core 5,
+  front-app 95, front-core 90, front-ui 150 and server 995
+  (log `/tmp/nudge-workspace-gate-view-flow.log`).
+- Browser exercise in the Qoder in-app browser against the Nudge server on
+  `http://127.0.0.1:3000/objects/people`, served from the server itself, with the session handed
+  to the page through a short-lived localhost broker that was deleted afterwards:
+  - the view picker trigger reads `All People` and the table shows the eight standard INDEX
+    columns with their geometry;
+  - the picker lists `All People`, the other workspace views, the four view types and
+    `Create view`;
+  - `Create view` opens the panel; the name field accepts `Browser Verified View` and the type
+    select reads `TABLE`;
+  - submitting sends `createView`, `createManyViewFields`, `createViewFilter` and `createViewSort`
+    (the source INDEX view carried one filter and one sort, so the copy path issued all four);
+  - the new view appears in the picker marked selected, the trigger reads `Browser Verified View`,
+    `localStorage nudge.viewId.people` holds the new view id and `nudge.view.people` holds `TABLE`;
+  - the eight `viewField` rows of the new view, in position order, are exactly the eight rendered
+    column headers;
+  - a hard reload restores the view: the trigger still reads `Browser Verified View`, the columns
+    are unchanged and `nudge.viewId.people` still points at the new view.
+  - Evidence: `parity/ui/create-view-flow-evidence.json` and
+    `parity/ui/create-view-mutations.json` (the four request/response shapes).
+  - The in-app browser synthetic click does not run the native form activation behaviour, so the
+    form submit was dispatched with the standard DOM `requestSubmit()` path. The accessibility
+    clicks on the picker trigger, the `Create view` menu item and the name field are real.
+  - A screenshot needs the Browser panel visible; `tab.screenshot()` reported
+    `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`, so no image is stored for this slice. The DOM,
+    computed-style and geometry reads are the evidence.
+- Three defects were found by that exercise and are fixed in this slice:
+  - every record page aborted the WASM instance on load. `leptos_router` 0.8.17 rebuilds the
+    matched nested route once the loaders resolve, which disposes the record index component
+    while its metadata task was still in flight; the task then read a disposed signal and the
+    panic (`panic = "abort"`) killed the page. The frontend tasks now run through
+    `spawn_local_scoped_with_cancellation` (`crates/front-app/src/app.rs:114`,
+    `crates/front-ui/src/lib.rs:11`), so they are aborted with their owner.
+  - the view picker trigger read `selected_view_label` statically, so the label never left `All`
+    after a view was selected (`crates/front-app/src/record_index.rs:1163`).
+  - `RecordViewType::as_str` returned `table` while the metadata API accepts `TABLE`, so
+    `createView` was rejected with `Field "type" must be one of TABLE, KANBAN, ...`, and the type
+    select never showed a value (`crates/front-app/src/record_views.rs:41`).

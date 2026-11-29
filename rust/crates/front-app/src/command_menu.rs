@@ -733,7 +733,7 @@ pub fn CommandMenu() -> impl IntoView {
             return;
         };
         let metadata_cache = metadata_cache.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = metadata_cache.load(&token).await;
             if metadata_generation.get_untracked() != generation {
                 return;
@@ -778,7 +778,7 @@ pub fn CommandMenu() -> impl IntoView {
         let base_url = server_url();
         searching.set(true);
         search_error.set(None);
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             TimeoutFuture::new(200).await;
             if !open.get_untracked()
                 || query.get_untracked().trim() != current_query.as_str()

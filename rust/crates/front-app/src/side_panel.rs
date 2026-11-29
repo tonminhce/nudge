@@ -515,7 +515,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
         };
         loading.set(true);
         let metadata_cache = metadata_cache.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = async {
                 let metadata = metadata_cache.load(&token).await?;
                 let object = metadata

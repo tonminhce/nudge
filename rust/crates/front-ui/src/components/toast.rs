@@ -202,7 +202,7 @@ pub fn Toast(
     let toast_id = next_dom_id("toast");
     #[cfg(target_arch = "wasm32")]
     if let (Some(duration), Some(on_dismiss)) = (duration, on_dismiss) {
-        leptos::task::spawn_local(async move {
+        crate::spawn_scoped(async move {
             gloo_timers::future::TimeoutFuture::new(duration).await;
             on_dismiss.run(());
         });

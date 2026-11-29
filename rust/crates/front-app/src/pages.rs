@@ -78,7 +78,7 @@ pub fn RecordShowPage() -> impl IntoView {
         loading.set(true);
         error.set(None);
         let metadata_cache = metadata_cache.clone();
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = async {
                 let metadata = metadata_cache.load(&token).await?;
                 let object = metadata
@@ -150,7 +150,7 @@ pub fn RecordShowPage() -> impl IntoView {
         let Some(token) = auth.token.get_untracked() else {
             return;
         };
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = load_relation_options(&token, &current_object).await;
             if relation_generation.get_untracked() != generation
                 || record_generation.get_untracked() != requested_record_generation
@@ -195,7 +195,7 @@ pub fn RecordShowPage() -> impl IntoView {
         let generation = record_generation.get_untracked();
         saving.set(true);
         edit_error.set(None);
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             match update_record(&token, &current_object, &id, data).await {
                 Ok(updated) => {
                     if record_generation.get_untracked() != generation {
@@ -255,7 +255,7 @@ pub fn RecordShowPage() -> impl IntoView {
         duplicates_searched.set(false);
         duplicates_loading.set(true);
         duplicates_error.set(None);
-        leptos::task::spawn_local(async move {
+        crate::app::spawn_scoped(async move {
             let result = async {
                 let document = front_core::query_builder::find_duplicates_query(
                     &current_object,

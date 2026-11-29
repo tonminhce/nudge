@@ -1,0 +1,532 @@
+{
+  "generatedAt": "2026-11-29T15:54:39.889Z",
+  "surface": "Qoder in-app browser (node_repl SDK), http://127.0.0.1:3000 served by the Nudge server",
+  "base": "http://127.0.0.1:3000",
+  "workspaceId": "d8994fba-81a7-4f96-80dd-093e86f9ae01",
+  "route": "/objects/people",
+  "viewName": "Browser Verified View",
+  "notes": [
+    "The view picker trigger, the \"Create view\" menu item and the name field were driven with accessibility clicks and an accessibility value set.",
+    "The in-app browser synthetic click does not run the native form activation behaviour, so the form submit was dispatched with the standard DOM requestSubmit() path; the submit event and the mutation are real.",
+    "The four metadata mutation request/response shapes are captured separately in create-view-mutations.json.",
+    "A screenshot needs the Browser panel visible; the DOM, computed-style and geometry reads below are the evidence."
+  ],
+  "steps": [
+    {
+      "step": "before-create",
+      "snapshot": {
+        "triggerLabel": "All People",
+        "triggerText": "All People· 3",
+        "triggerRect": {
+          "x": 244,
+          "y": 112,
+          "width": 133,
+          "height": 32
+        },
+        "triggerStyle": {
+          "display": "flex",
+          "position": "static",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "4px",
+          "height": "32px",
+          "padding": "0px 6px"
+        },
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Job Title",
+          "Linkedin"
+        ],
+        "storage": {
+          "viewId": null,
+          "view": null
+        },
+        "rowCount": 3,
+        "recordCount": "3"
+      }
+    },
+    {
+      "step": "picker-open",
+      "snapshot": {
+        "state": "open",
+        "role": "menu",
+        "rect": {
+          "x": 244,
+          "y": 148,
+          "width": 208,
+          "height": 403
+        },
+        "style": {
+          "display": "block",
+          "position": "absolute",
+          "zIndex": "50",
+          "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+          "borderRadius": "16px"
+        },
+        "items": [
+          {
+            "label": "All People",
+            "x": 245,
+            "y": 149,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": true
+          },
+          {
+            "label": "Browser Verified View",
+            "x": 245,
+            "y": 185,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": true
+          },
+          {
+            "label": "Diag View",
+            "x": 245,
+            "y": 221,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "Panic Probe",
+            "x": 245,
+            "y": 257,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "Panic Probe",
+            "x": 245,
+            "y": 293,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "Diag View 2",
+            "x": 245,
+            "y": 329,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "API Probe View",
+            "x": 245,
+            "y": 365,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "Table",
+            "x": 245,
+            "y": 401,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": true
+          },
+          {
+            "label": "Kanban",
+            "x": 245,
+            "y": 437,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "Calendar",
+            "x": 245,
+            "y": 473,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "List",
+            "x": 245,
+            "y": 509,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          },
+          {
+            "label": "Create view",
+            "x": 245,
+            "y": 545,
+            "width": 206,
+            "height": 32,
+            "display": "flex",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "step": "create-form",
+      "snapshot": {
+        "nameValue": "Browser Verified View",
+        "typeValue": "TABLE",
+        "typeOptions": [
+          {
+            "value": "TABLE",
+            "text": "Table"
+          },
+          {
+            "value": "KANBAN",
+            "text": "Kanban"
+          },
+          {
+            "value": "CALENDAR",
+            "text": "Calendar"
+          },
+          {
+            "value": "LIST",
+            "text": "List"
+          }
+        ],
+        "submitLabel": "Create view",
+        "submitDisabled": false
+      }
+    },
+    {
+      "step": "after-create",
+      "snapshot": {
+        "columnRects": [
+          {
+            "height": 16,
+            "text": "",
+            "width": 32,
+            "x": 220,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Name",
+            "width": 160,
+            "x": 252,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Emails",
+            "width": 160,
+            "x": 412,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Created by",
+            "width": 160,
+            "x": 572,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Company",
+            "width": 160,
+            "x": 732,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Phones",
+            "width": 160,
+            "x": 892,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Creation date",
+            "width": 160,
+            "x": 1052,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Job Title",
+            "width": 160,
+            "x": 1212,
+            "y": 160
+          },
+          {
+            "height": 15,
+            "text": "Linkedin",
+            "width": 160,
+            "x": 1372,
+            "y": 160
+          },
+          {
+            "height": 0,
+            "text": "",
+            "width": 32,
+            "x": 1532,
+            "y": 168
+          }
+        ],
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Job Title",
+          "Linkedin"
+        ],
+        "error": null,
+        "formPresent": false,
+        "recordCount": "3",
+        "rowCount": 3,
+        "storage": {
+          "token": "present",
+          "view": "TABLE",
+          "viewId": "4b8feb43-9686-4dc6-8169-89c6bc841daf"
+        },
+        "triggerLabel": "Browser Verified View",
+        "triggerRect": {
+          "height": 32,
+          "width": 213,
+          "x": 244,
+          "y": 112
+        },
+        "triggerStyle": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "4px",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "display": "flex",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "height": "32px",
+          "padding": "0px 6px",
+          "position": "static"
+        },
+        "triggerText": "Browser Verified View· 3",
+        "url": "http://127.0.0.1:3000/objects/people"
+      }
+    },
+    {
+      "step": "after-hard-reload",
+      "snapshot": {
+        "columnRects": [
+          {
+            "height": 16,
+            "text": "",
+            "width": 32,
+            "x": 220,
+            "y": 160
+          },
+          {
+            "height": 14,
+            "text": "Name",
+            "width": 160,
+            "x": 252,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Emails",
+            "width": 160,
+            "x": 412,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Created by",
+            "width": 160,
+            "x": 572,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Company",
+            "width": 160,
+            "x": 732,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Phones",
+            "width": 160,
+            "x": 892,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Creation date",
+            "width": 160,
+            "x": 1052,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Job Title",
+            "width": 160,
+            "x": 1212,
+            "y": 161
+          },
+          {
+            "height": 14,
+            "text": "Linkedin",
+            "width": 160,
+            "x": 1372,
+            "y": 161
+          },
+          {
+            "height": 0,
+            "text": "",
+            "width": 32,
+            "x": 1532,
+            "y": 168
+          }
+        ],
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Job Title",
+          "Linkedin"
+        ],
+        "recordCount": "3",
+        "rowCount": 3,
+        "storage": {
+          "view": "TABLE",
+          "viewId": "4b8feb43-9686-4dc6-8169-89c6bc841daf"
+        },
+        "triggerLabel": "Browser Verified View",
+        "triggerRect": {
+          "height": 32,
+          "width": 201,
+          "x": 244,
+          "y": 112
+        },
+        "triggerStyle": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "4px",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "display": "flex",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "height": "32px",
+          "padding": "0px 6px"
+        },
+        "triggerText": "Browser Verified View· 3",
+        "url": "http://127.0.0.1:3000/objects/people"
+      }
+    }
+  ],
+  "viewFields": [
+    {
+      "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+      "isVisible": true,
+      "label": "Name",
+      "position": 0,
+      "size": 210
+    },
+    {
+      "fieldMetadataId": "11168f43-756d-44ac-94c9-93825130d3ce",
+      "isVisible": true,
+      "label": "Emails",
+      "position": 1,
+      "size": 150
+    },
+    {
+      "fieldMetadataId": "d7012007-f3b5-4848-85d6-906275c5f5a4",
+      "isVisible": true,
+      "label": "Created by",
+      "position": 2,
+      "size": 150
+    },
+    {
+      "fieldMetadataId": "ee03e97a-2793-44bd-b5dc-bac59953d857",
+      "isVisible": true,
+      "label": "Company",
+      "position": 3,
+      "size": 150
+    },
+    {
+      "fieldMetadataId": "2585e0cc-f577-416a-8023-6c7847e0cd59",
+      "isVisible": true,
+      "label": "Phones",
+      "position": 4,
+      "size": 150
+    },
+    {
+      "fieldMetadataId": "215b06b1-b27c-4169-af1b-3025888eaa1b",
+      "isVisible": true,
+      "label": "Creation date",
+      "position": 5,
+      "size": 150
+    },
+    {
+      "fieldMetadataId": "84525d5d-bf04-4adb-bb97-22e471b6c34d",
+      "isVisible": true,
+      "label": "Job Title",
+      "position": 6,
+      "size": 150
+    },
+    {
+      "fieldMetadataId": "c5adcc14-f99d-4eb3-899b-895ef71b5281",
+      "isVisible": true,
+      "label": "Linkedin",
+      "position": 7,
+      "size": 150
+    }
+  ],
+  "assertions": {
+    "view_created_in_picker": true,
+    "view_marked_selected": true,
+    "trigger_label_shows_new_name": true,
+    "columns_match_view_fields": true,
+    "storage_points_at_created_view": true,
+    "reload_restores_view": true,
+    "no_error_banner": true
+  }
+}

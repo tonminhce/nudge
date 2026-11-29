@@ -2,6 +2,10 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
 use leptos::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsValue;
 
 mod app;
 mod auth;
@@ -50,7 +54,26 @@ fn root_element() -> Option<web_sys::HtmlElement> {
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen(start)]
 pub fn wasm_start() {
+    install_panic_hook();
     start();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn install_panic_hook() {
+    std::panic::set_hook(Box::new(|info| {
+        let message = format!("{info}");
+        let global = js_sys::global().unchecked_into::<js_sys::Object>();
+        let Ok(console) = js_sys::Reflect::get(&global, &JsValue::from_str("console")) else {
+            return;
+        };
+        let Ok(error) = js_sys::Reflect::get(&console, &JsValue::from_str("error")) else {
+            return;
+        };
+        let Ok(error) = error.dyn_into::<js_sys::Function>() else {
+            return;
+        };
+        let _ = error.call1(&console, &JsValue::from_str(&message));
+    }));
 }
 
 fn main() {

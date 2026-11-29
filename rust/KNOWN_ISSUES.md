@@ -13,6 +13,11 @@
 
 ## Frontend gaps
 
+- Every record page used to abort the WASM instance on load: `leptos_router` 0.8.17 rebuilds the
+  matched nested route once its loaders resolve, which disposed the record index while its
+  metadata task was in flight, and the task then read a disposed signal. The frontend tasks now
+  run through `spawn_local_scoped_with_cancellation` and are aborted with their owner. The router
+  still mounts every route twice; that upstream behaviour is not ported away.
 - Overlay/navigation behavior is implemented, including nested Modal-over-Popover
   stacking and Tabs `ResizeObserver` updates, but authenticated side-by-side
   visual parity is still open.
@@ -20,6 +25,10 @@
   object/view metadata; standard INDEX views, the shared metadata cache, named views and
   the filter builder are in place and browser-verified against a live session. Groups,
   aggregates and drag-and-drop remain.
+- The Create view path was exercised in the browser: the view is created, selected, its
+  `viewField` rows drive the rendered columns and a hard reload restores it from
+  `localStorage`. Evidence: `parity/ui/create-view-flow-evidence.json`. Column visibility,
+  filter/sort persistence and rename/reorder are still local state only.
 - The metadata API previously answered `fieldsList` and `relation` as null, which made
   the frontend parse no objects at all; both now resolve with a two-level nesting bound.
   Any other metadata selection that the frontend asks for must be checked the same way,

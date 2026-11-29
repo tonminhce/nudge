@@ -135,7 +135,7 @@ pub fn Modal(
                 restore_modal_background(overlay_id);
                 restore_focus(previous_focus.get_untracked());
             }
-            leptos::task::spawn_local(async move {
+            crate::spawn_scoped(async move {
                 gloo_timers::future::TimeoutFuture::new(300).await;
                 if !open.get_untracked() {
                     mounted.set(false);
@@ -184,7 +184,7 @@ pub fn Modal(
             restore_modal_background(overlay_id);
             restore_focus(previous_focus.get_untracked());
         }
-        leptos::task::spawn_local(async move {
+        crate::spawn_scoped(async move {
             gloo_timers::future::TimeoutFuture::new(300).await;
             if !open.get_untracked() {
                 mounted.set(false);
