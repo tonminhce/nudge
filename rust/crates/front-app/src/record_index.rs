@@ -71,6 +71,7 @@ use crate::records::load_records;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
 use crate::records::set_view_field_visibility;
+use crate::records::set_view_sort;
 use crate::records::RecordMetadata;
 use crate::records::WorkspaceMetadata;
 use crate::view_query::view_filter;
@@ -416,6 +417,7 @@ pub fn RecordIndexPage() -> impl IntoView {
 
     let metadata_cache_for_create = metadata_cache.clone();
     let metadata_cache_for_columns = metadata_cache.clone();
+    let metadata_cache_for_sort = StoredValue::new(metadata_cache.clone());
     #[cfg(target_arch = "wasm32")]
     let metadata_cache_for_stream = metadata_cache.clone();
     Effect::new(move |_| {
@@ -1211,7 +1213,54 @@ pub fn RecordIndexPage() -> impl IntoView {
                             .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
                             .map(|select| select.value())
                             .unwrap_or_default();
-                        sort.set(RecordSort::parse(&value));
+                        let selected_sort = RecordSort::parse(&value);
+                        sort.set(selected_sort);
+                        let Some(token) = auth.token.get_untracked() else {
+                            return;
+                        };
+                        let Some(record_metadata) = metadata.get_untracked() else {
+                            return;
+                        };
+                        let Some(view_id) = selected_view_id.get_untracked() else {
+                            return;
+                        };
+                        let Some(object) = record_metadata.objects.first().cloned() else {
+                            return;
+                        };
+                        let field_name = match selected_sort {
+                            RecordSort::Newest | RecordSort::Oldest => "createdAt",
+                            _ => object
+                                .label_identifier_field()
+                                .map(|field| field.name.as_str())
+                                .unwrap_or("name"),
+                        };
+                        let Some(field) = object.fields_list.iter().find(|field| field.name == field_name) else {
+                            return;
+                        };
+                        let direction = match selected_sort {
+                            RecordSort::NameDesc | RecordSort::Newest => "DESC",
+                            _ => "ASC",
+                        };
+                        let field_metadata_id = field.id.clone();
+                        let view_metadata = record_metadata.view_metadata.clone();
+                        let cache = metadata_cache_for_sort.get_value();
+                        leptos::task::spawn_local(async move {
+                            match set_view_sort(
+                                &token,
+                                &view_id,
+                                &field_metadata_id,
+                                direction,
+                                &view_metadata,
+                            )
+                            .await
+                            {
+                                Ok(()) => {
+                                    cache.invalidate();
+                                    revision.update(|revision| *revision += 1);
+                                }
+                                Err(message) => error.set(Some(message)),
+                            }
+                        });
                     }>
                         <option value="nameAsc" selected=true>{move || format!("{} A-Z", label_name())}</option>
                         <option value="nameDesc">{move || format!("{} Z-A", label_name())}</option>

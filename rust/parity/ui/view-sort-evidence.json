@@ -1,0 +1,20 @@
+{
+ "capturedAt": "2026-11-29",
+ "surface": "Qoder built-in browser, /objects/people",
+ "flow": [
+  "a private view 'Sort probe' was created and selected",
+  "the filter bar was opened and the sort select changed to 'Newest first'",
+  "the table reordered and the newest row moved to the top",
+  "getViewSorts returned one row: fieldMetadataId is createdAt, direction is DESC",
+  "a hard reload kept the DESC sort and the same first row",
+  "the probe view was destroyed through destroyView"
+ ],
+ "storedSort": {
+  "field": "createdAt",
+  "direction": "DESC"
+ },
+ "mutations": [
+  "destroyViewSort for each previous sort",
+  "createViewSort for the new sort"
+ ]
+}

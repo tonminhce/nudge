@@ -196,3 +196,11 @@ member may always own and edit their own unlisted view. The port now applies the
 (`assert_can_create_view`, `assert_can_modify_view` in
 `crates/server/src/metadata/api/views.rs`). Live check: the reference and the port answer the same
 `createView` mutation with the same message and `FORBIDDEN` code for the fixture member.
+
+## View sort persistence (VERIFIED 2026-11-29)
+
+The record index sort select now writes to the selected view: `set_view_sort`
+(`crates/front-app/src/records.rs`) destroys the view's existing sorts and calls
+`createViewSort` with the label-identifier field for Name A-Z/Z-A or `createdAt` for
+Newest/Oldest. The reload reads it back through `view_order_by`. Browser evidence:
+`parity/ui/view-sort-evidence.json`.

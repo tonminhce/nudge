@@ -302,6 +302,8 @@ const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: Cre
 const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FILTER_MUTATION: &str = r#"mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"#;
 const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
+const DESTROY_VIEW_SORT_MUTATION: &str =
+    r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
 
 pub const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
@@ -411,6 +413,36 @@ pub async fn set_view_field_visibility(
             .await?;
         }
     }
+
+    Ok(())
+}
+
+pub async fn set_view_sort(
+    token: &str,
+    view_id: &str,
+    field_metadata_id: &str,
+    direction: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Result<(), String> {
+    for sort in view_metadata.sorts_for_view(view_id) {
+        metadata_mutation(
+            token,
+            DESTROY_VIEW_SORT_MUTATION,
+            json!({ "input": { "id": sort.id } }),
+        )
+        .await?;
+    }
+
+    metadata_mutation(
+        token,
+        CREATE_VIEW_SORT_MUTATION,
+        json!({ "input": {
+            "viewId": view_id,
+            "fieldMetadataId": field_metadata_id,
+            "direction": direction,
+        }}),
+    )
+    .await?;
 
     Ok(())
 }
