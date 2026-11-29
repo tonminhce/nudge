@@ -4,6 +4,7 @@ pub mod definitions;
 pub mod permissions;
 
 use serde_json::Value;
+use sha1::Digest;
 use uuid::Uuid;
 
 use crate::metadata::actions::MetadataName;
@@ -31,6 +32,284 @@ const STANDARD_APPLICATION_NAME: &str = "Standard";
 const STANDARD_APPLICATION_SOURCE_PATH: &str = "cli-sync";
 const STANDARD_APPLICATION_VERSION: &str = "1.0.1";
 const SEARCH_VECTOR_FIELD_NAME: &str = "searchVector";
+const STANDARD_INDEX_VIEW_NAME: &str = "All {objectLabelPlural}";
+
+type StandardIndexViewFieldDefinition = (&'static str, f64, i32, Option<&'static str>);
+type StandardIndexViewDefinition = (&'static str, &'static [StandardIndexViewFieldDefinition]);
+
+const STANDARD_INDEX_VIEWS: &[StandardIndexViewDefinition] = &[
+    (
+        "attachment",
+        &[
+            ("name", 0.0, 210, None),
+            ("file", 1.0, 150, None),
+            ("targetPerson", 2.0, 150, None),
+            ("targetCompany", 3.0, 150, None),
+            ("targetOpportunity", 4.0, 150, None),
+            ("targetTask", 5.0, 150, None),
+            ("targetNote", 6.0, 150, None),
+            ("targetDashboard", 7.0, 150, None),
+            ("createdBy", 9.0, 150, None),
+            ("createdAt", 10.0, 150, None),
+        ],
+    ),
+    (
+        "blocklist",
+        &[
+            ("handle", 0.0, 150, None),
+            ("workspaceMember", 1.0, 150, None),
+            ("createdAt", 2.0, 150, None),
+        ],
+    ),
+    (
+        "calendarChannelEventAssociation",
+        &[
+            ("calendarChannelId", 0.0, 150, None),
+            ("calendarEvent", 1.0, 150, None),
+            ("eventExternalId", 2.0, 150, None),
+            ("createdAt", 3.0, 150, None),
+        ],
+    ),
+    (
+        "calendarEvent",
+        &[
+            ("title", 0.0, 180, None),
+            ("startsAt", 1.0, 150, None),
+            ("endsAt", 2.0, 150, None),
+            ("isFullDay", 3.0, 100, None),
+            ("location", 4.0, 150, None),
+            ("conferenceLink", 5.0, 150, None),
+            ("isCanceled", 6.0, 100, None),
+            ("createdAt", 7.0, 150, None),
+        ],
+    ),
+    (
+        "calendarEventParticipant",
+        &[
+            ("handle", 0.0, 150, None),
+            ("calendarEvent", 1.0, 150, None),
+            ("displayName", 2.0, 150, None),
+            ("isOrganizer", 3.0, 150, None),
+            ("responseStatus", 4.0, 150, None),
+            ("person", 5.0, 150, None),
+            ("workspaceMember", 6.0, 150, None),
+            ("createdAt", 7.0, 150, None),
+        ],
+    ),
+    (
+        "callRecording",
+        &[
+            ("title", 0.0, 200, None),
+            ("status", 1.0, 150, None),
+            ("recordingRequestStatus", 2.0, 150, None),
+            ("startedAt", 3.0, 150, None),
+        ],
+    ),
+    (
+        "company",
+        &[
+            ("name", 0.0, 180, None),
+            ("domainName", 1.0, 100, Some("COUNT")),
+            ("createdBy", 2.0, 150, None),
+            ("accountOwner", 3.0, 150, None),
+            ("createdAt", 4.0, 150, None),
+            ("linkedinLink", 5.0, 170, Some("PERCENTAGE_EMPTY")),
+            ("address", 6.0, 170, Some("COUNT_NOT_EMPTY")),
+        ],
+    ),
+    (
+        "dashboard",
+        &[
+            ("title", 0.0, 200, None),
+            ("createdBy", 1.0, 150, None),
+            ("createdAt", 2.0, 150, None),
+            ("updatedAt", 3.0, 150, None),
+        ],
+    ),
+    (
+        "message",
+        &[
+            ("subject", 0.0, 180, None),
+            ("messageThread", 1.0, 150, None),
+            ("messageParticipants", 2.0, 150, None),
+            ("receivedAt", 3.0, 150, None),
+            ("headerMessageId", 4.0, 180, None),
+            ("text", 5.0, 200, None),
+            ("createdAt", 6.0, 150, None),
+        ],
+    ),
+    (
+        "messageCampaign",
+        &[
+            ("name", 0.0, 250, None),
+            ("subject", 1.0, 300, None),
+            ("status", 2.0, 120, None),
+            ("list", 3.0, 150, None),
+            ("fromAddress", 4.0, 200, None),
+            ("scheduledAt", 5.0, 150, None),
+            ("sentAt", 6.0, 150, None),
+            ("recipients", 13.0, 150, None),
+            ("createdAt", 14.0, 150, None),
+        ],
+    ),
+    (
+        "messageChannelMessageAssociation",
+        &[
+            ("messageChannelId", 0.0, 150, None),
+            ("message", 1.0, 150, None),
+            ("messageExternalId", 2.0, 150, None),
+            ("direction", 3.0, 150, None),
+            ("createdAt", 4.0, 150, None),
+        ],
+    ),
+    (
+        "messageChannelMessageAssociationMessageFolder",
+        &[
+            ("messageChannelMessageAssociation", 0.0, 150, None),
+            ("messageFolderId", 1.0, 150, None),
+            ("createdAt", 2.0, 150, None),
+        ],
+    ),
+    (
+        "messageList",
+        &[
+            ("name", 0.0, 300, None),
+            ("description", 1.0, 300, None),
+            ("members", 2.0, 150, None),
+            ("campaigns", 3.0, 150, None),
+            ("createdAt", 4.0, 150, None),
+        ],
+    ),
+    (
+        "messageListMember",
+        &[
+            ("id", 0.0, 210, None),
+            ("person", 1.0, 150, None),
+            ("list", 2.0, 150, None),
+            ("createdAt", 3.0, 150, None),
+        ],
+    ),
+    (
+        "messageParticipant",
+        &[
+            ("handle", 0.0, 150, None),
+            ("message", 1.0, 150, None),
+            ("role", 2.0, 150, None),
+            ("displayName", 3.0, 150, None),
+            ("person", 4.0, 150, None),
+            ("workspaceMember", 5.0, 150, None),
+            ("createdAt", 6.0, 150, None),
+        ],
+    ),
+    (
+        "messageThread",
+        &[
+            ("subject", 0.0, 300, None),
+            ("messages", 1.0, 150, None),
+            ("updatedAt", 2.0, 150, None),
+            ("createdAt", 3.0, 150, None),
+        ],
+    ),
+    (
+        "note",
+        &[
+            ("title", 0.0, 210, None),
+            ("noteTargets", 1.0, 150, None),
+            ("bodyV2", 2.0, 150, None),
+            ("createdBy", 3.0, 150, None),
+            ("createdAt", 4.0, 150, None),
+        ],
+    ),
+    (
+        "noteTarget",
+        &[
+            ("id", 0.0, 210, None),
+            ("note", 1.0, 150, None),
+            ("targetPerson", 2.0, 150, None),
+            ("targetCompany", 3.0, 150, None),
+            ("targetOpportunity", 4.0, 150, None),
+        ],
+    ),
+    (
+        "opportunity",
+        &[
+            ("name", 0.0, 150, None),
+            ("amount", 1.0, 150, Some("AVG")),
+            ("createdBy", 2.0, 150, None),
+            ("closeDate", 3.0, 150, Some("MIN")),
+            ("company", 4.0, 150, None),
+            ("pointOfContact", 5.0, 150, None),
+        ],
+    ),
+    (
+        "person",
+        &[
+            ("name", 0.0, 210, None),
+            ("emails", 1.0, 150, Some("COUNT_UNIQUE_VALUES")),
+            ("createdBy", 2.0, 150, None),
+            ("company", 3.0, 150, None),
+            ("phones", 4.0, 150, Some("PERCENTAGE_EMPTY")),
+            ("createdAt", 5.0, 150, Some("MIN")),
+            ("jobTitle", 6.0, 150, None),
+            ("linkedinLink", 7.0, 150, None),
+        ],
+    ),
+    (
+        "task",
+        &[
+            ("title", 0.0, 210, None),
+            ("status", 2.0, 150, None),
+            ("taskTargets", 3.0, 150, None),
+            ("createdBy", 4.0, 150, None),
+            ("dueAt", 5.0, 150, None),
+            ("assignee", 6.0, 150, None),
+            ("bodyV2", 7.0, 150, None),
+            ("createdAt", 8.0, 150, None),
+        ],
+    ),
+    (
+        "taskTarget",
+        &[
+            ("id", 0.0, 210, None),
+            ("task", 1.0, 150, None),
+            ("targetPerson", 2.0, 150, None),
+            ("targetCompany", 3.0, 150, None),
+            ("targetOpportunity", 4.0, 150, None),
+        ],
+    ),
+    (
+        "timelineActivity",
+        &[
+            ("linkedRecordCachedName", 0.0, 210, None),
+            ("happensAt", 1.0, 150, None),
+            ("targetPerson", 2.0, 150, None),
+            ("targetCompany", 3.0, 150, None),
+            ("targetOpportunity", 4.0, 150, None),
+            ("targetTask", 5.0, 150, None),
+            ("targetNote", 6.0, 150, None),
+            ("targetWorkflowRun", 9.0, 150, None),
+            ("targetDashboard", 10.0, 150, None),
+            ("workspaceMember", 11.0, 150, None),
+        ],
+    ),
+    (
+        "workflowRun",
+        &[
+            ("name", 0.0, 150, None),
+            ("coreWorkflowId", 1.0, 150, None),
+            ("status", 2.0, 150, None),
+        ],
+    ),
+    (
+        "workspaceMember",
+        &[
+            ("name", 0.0, 210, None),
+            ("createdAt", 1.0, 150, None),
+            ("ownedOpportunities", 2.0, 150, None),
+            ("assignedTasks", 3.0, 150, None),
+        ],
+    ),
+];
 
 #[derive(Debug)]
 pub struct SeedError {
@@ -73,6 +352,8 @@ pub struct SeedOutcome {
     pub objects: usize,
     pub fields: usize,
     pub indexes: usize,
+    pub views: usize,
+    pub view_fields: usize,
     pub runner: Option<RunnerOutcome>,
 }
 
@@ -375,6 +656,261 @@ fn is_ts_vector_field(field: &definitions::StandardFieldDefinition) -> bool {
     field.field_type == "TS_VECTOR"
 }
 
+#[derive(Debug, Clone, PartialEq)]
+struct StandardIndexViewField {
+    name: &'static str,
+    field_universal_identifier: Uuid,
+    position: f64,
+    size: i32,
+    aggregate_operation: Option<&'static str>,
+    is_visible: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct StandardIndexView {
+    object_universal_identifier: Uuid,
+    universal_identifier: Uuid,
+    name: String,
+    fields: Vec<StandardIndexViewField>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct ExistingIndexViewField {
+    field_universal_identifier: Uuid,
+    position: f64,
+    is_visible: bool,
+    size: i32,
+    is_active: bool,
+    is_deleted: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct ExistingIndexView {
+    id: Uuid,
+    universal_identifier: Uuid,
+    application_id: Uuid,
+    fields: Vec<ExistingIndexViewField>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct PlannedIndexViewField {
+    field: StandardIndexViewField,
+    universal_identifier: Uuid,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct IndexViewSeedPlan {
+    create_view: bool,
+    view_id: Uuid,
+    view_universal_identifier: Uuid,
+    application_id: Uuid,
+    fields: Vec<PlannedIndexViewField>,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct StandardIndexViewSeedOutcome {
+    views: usize,
+    view_fields: usize,
+}
+
+fn parse_standard_uuid(raw: &str) -> Result<Uuid, SeedError> {
+    Uuid::parse_str(raw).map_err(|error| SeedError::invalid_definition(error.to_string()))
+}
+
+fn deterministic_uuid(namespace: Uuid, name: &str) -> Uuid {
+    let mut hasher = sha1::Sha1::new();
+    hasher.update(namespace.as_bytes());
+    hasher.update(name.as_bytes());
+    let digest = hasher.finalize();
+    let mut bytes = [0_u8; 16];
+    bytes.copy_from_slice(&digest[..16]);
+    bytes[6] = (bytes[6] & 0x0f) | 0x50;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    Uuid::from_bytes(bytes)
+}
+
+fn standard_index_view_universal_identifier(object_universal_identifier: Uuid) -> Uuid {
+    deterministic_uuid(
+        parse_standard_uuid(STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER)
+            .expect("standard application universal identifier is a uuid"),
+        &format!("view:{object_universal_identifier}:INDEX"),
+    )
+}
+
+fn standard_index_view_field_universal_identifier(
+    view_universal_identifier: Uuid,
+    field_universal_identifier: Uuid,
+) -> Uuid {
+    deterministic_uuid(
+        parse_standard_uuid(STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER)
+            .expect("standard application universal identifier is a uuid"),
+        &format!("viewField:{view_universal_identifier}:{field_universal_identifier}"),
+    )
+}
+
+fn seeded_metadata_id(workspace_id: Uuid, metadata_name: &str, universal_identifier: Uuid) -> Uuid {
+    deterministic_uuid(
+        workspace_id,
+        &format!("{metadata_name}:{universal_identifier}"),
+    )
+}
+
+fn build_standard_index_views() -> Result<Vec<StandardIndexView>, SeedError> {
+    let mut views = Vec::with_capacity(STANDARD_INDEX_VIEWS.len());
+    let mut seen_objects = std::collections::HashSet::new();
+
+    for &(object_name, field_definitions) in STANDARD_INDEX_VIEWS {
+        let object = definitions::STANDARD_OBJECTS
+            .iter()
+            .find(|candidate| candidate.name_singular == object_name)
+            .ok_or_else(|| {
+                SeedError::invalid_definition(format!(
+                    "unknown standard INDEX view object {object_name}"
+                ))
+            })?;
+
+        if !seen_objects.insert(object.universal_identifier) {
+            return Err(SeedError::invalid_definition(format!(
+                "invalid standard INDEX view object {object_name}"
+            )));
+        }
+
+        let object_universal_identifier = parse_standard_uuid(object.universal_identifier)?;
+        let universal_identifier =
+            standard_index_view_universal_identifier(object_universal_identifier);
+        let mut fields = Vec::with_capacity(field_definitions.len());
+        let mut seen_fields = std::collections::HashSet::new();
+
+        for &(field_name, position, size, aggregate_operation) in field_definitions {
+            let field = object
+                .fields
+                .iter()
+                .find(|candidate| candidate.name == field_name)
+                .ok_or_else(|| {
+                    SeedError::invalid_definition(format!(
+                        "unknown field {}.{field_name} in standard INDEX view",
+                        object.name_singular
+                    ))
+                })?;
+            let field_universal_identifier = parse_standard_uuid(field.universal_identifier)?;
+
+            if !seen_fields.insert(field_universal_identifier) {
+                return Err(SeedError::invalid_definition(format!(
+                    "duplicate field {}.{field_name} in standard INDEX view",
+                    object.name_singular
+                )));
+            }
+
+            fields.push(StandardIndexViewField {
+                name: field_name,
+                field_universal_identifier,
+                position,
+                size,
+                aggregate_operation,
+                is_visible: true,
+            });
+        }
+
+        if fields
+            .windows(2)
+            .any(|pair| pair[0].position >= pair[1].position)
+        {
+            return Err(SeedError::invalid_definition(format!(
+                "unordered fields in standard INDEX view for {}",
+                object.name_singular
+            )));
+        }
+
+        views.push(StandardIndexView {
+            object_universal_identifier,
+            universal_identifier,
+            name: STANDARD_INDEX_VIEW_NAME.to_string(),
+            fields,
+        });
+    }
+
+    Ok(views)
+}
+
+fn next_free_position(occupied: &[f64]) -> f64 {
+    let mut position = occupied
+        .iter()
+        .copied()
+        .filter(|position| position.is_finite())
+        .map(|position| position.floor() + 1.0)
+        .fold(0.0_f64, f64::max);
+
+    while occupied.contains(&position) {
+        position += 1.0;
+    }
+
+    position
+}
+
+fn plan_standard_index_view(
+    view: &StandardIndexView,
+    workspace_id: Uuid,
+    standard_application_id: Uuid,
+    existing: Option<&ExistingIndexView>,
+) -> IndexViewSeedPlan {
+    let (create_view, view_id, view_universal_identifier, application_id, existing_fields) =
+        match existing {
+            Some(existing) => (
+                false,
+                existing.id,
+                existing.universal_identifier,
+                existing.application_id,
+                existing.fields.as_slice(),
+            ),
+            None => (
+                true,
+                seeded_metadata_id(workspace_id, "view", view.universal_identifier),
+                view.universal_identifier,
+                standard_application_id,
+                &[] as &[ExistingIndexViewField],
+            ),
+        };
+
+    let present: std::collections::HashSet<Uuid> = existing_fields
+        .iter()
+        .map(|field| field.field_universal_identifier)
+        .collect();
+    let mut occupied: Vec<f64> = existing_fields
+        .iter()
+        .filter(|field| !field.is_deleted)
+        .map(|field| field.position)
+        .collect();
+    let mut fields = Vec::new();
+
+    for field in &view.fields {
+        if present.contains(&field.field_universal_identifier) {
+            continue;
+        }
+
+        let mut field = field.clone();
+        if occupied.contains(&field.position) {
+            field.position = next_free_position(&occupied);
+        }
+        occupied.push(field.position);
+
+        fields.push(PlannedIndexViewField {
+            universal_identifier: standard_index_view_field_universal_identifier(
+                view_universal_identifier,
+                field.field_universal_identifier,
+            ),
+            field,
+        });
+    }
+
+    IndexViewSeedPlan {
+        create_view,
+        view_id,
+        view_universal_identifier,
+        application_id,
+        fields,
+    }
+}
+
 pub fn build_standard_seed_migration() -> Result<WorkspaceMigration, SeedError> {
     let mut actions: Vec<UniversalAction> = Vec::new();
 
@@ -462,12 +998,254 @@ pub fn build_standard_seed_migration() -> Result<WorkspaceMigration, SeedError> 
     })
 }
 
+async fn load_existing_index_view(
+    connection: &mut sqlx::PgConnection,
+    workspace_id: Uuid,
+    object_id: Uuid,
+) -> Result<Option<ExistingIndexView>, SeedError> {
+    let view: Option<(Uuid, Uuid, Uuid)> = sqlx::query_as(
+        "SELECT id, \"universalIdentifier\", \"applicationId\" FROM core.view \
+         WHERE \"workspaceId\" = $1 AND \"objectMetadataId\" = $2 AND key = 'INDEX' \
+           AND \"deletedAt\" IS NULL \
+         ORDER BY position, id LIMIT 1",
+    )
+    .bind(workspace_id)
+    .bind(object_id)
+    .fetch_optional(&mut *connection)
+    .await?;
+
+    let Some((id, universal_identifier, application_id)) = view else {
+        return Ok(None);
+    };
+
+    let rows: Vec<(Uuid, f64, bool, i32, bool, bool)> = sqlx::query_as(
+        "SELECT field.\"universalIdentifier\", \"viewField\".position, \
+                \"viewField\".\"isVisible\", \"viewField\".size, \"viewField\".\"isActive\", \
+                \"viewField\".\"deletedAt\" IS NOT NULL \
+         FROM core.\"viewField\" \"viewField\" \
+         JOIN core.\"fieldMetadata\" field ON field.id = \"viewField\".\"fieldMetadataId\" \
+         WHERE \"viewField\".\"workspaceId\" = $1 AND \"viewField\".\"viewId\" = $2 \
+         ORDER BY \"viewField\".position, \"viewField\".id",
+    )
+    .bind(workspace_id)
+    .bind(id)
+    .fetch_all(&mut *connection)
+    .await?;
+
+    Ok(Some(ExistingIndexView {
+        id,
+        universal_identifier,
+        application_id,
+        fields: rows
+            .into_iter()
+            .map(
+                |(
+                    field_universal_identifier,
+                    position,
+                    is_visible,
+                    size,
+                    is_active,
+                    is_deleted,
+                )| ExistingIndexViewField {
+                    field_universal_identifier,
+                    position,
+                    is_visible,
+                    size,
+                    is_active,
+                    is_deleted,
+                },
+            )
+            .collect(),
+    }))
+}
+
+async fn seed_standard_index_views(
+    state: &AppState,
+    workspace_id: Uuid,
+) -> Result<StandardIndexViewSeedOutcome, SeedError> {
+    let views = build_standard_index_views()?;
+    let standard_application_identifier =
+        parse_standard_uuid(STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER)?;
+    let mut transaction = state.core_pool.begin().await?;
+    let locked_workspace: Option<(Uuid,)> = sqlx::query_as(
+        "SELECT id FROM core.\"workspace\" WHERE id = $1 AND \"deletedAt\" IS NULL FOR UPDATE",
+    )
+    .bind(workspace_id)
+    .fetch_optional(&mut *transaction)
+    .await?;
+
+    if locked_workspace.is_none() {
+        return Err(SeedError::new(
+            "STANDARD_OBJECT_SEED_FAILED",
+            format!("workspace {workspace_id} not found"),
+        ));
+    }
+
+    let standard_application_id: Uuid = sqlx::query_scalar(
+        "SELECT id FROM core.\"application\" \
+         WHERE \"workspaceId\" = $1 AND \"universalIdentifier\" = $2",
+    )
+    .bind(workspace_id)
+    .bind(standard_application_identifier)
+    .fetch_one(&mut *transaction)
+    .await?;
+
+    let mut outcome = StandardIndexViewSeedOutcome::default();
+
+    for view in views {
+        let object_id: Option<(Uuid,)> = sqlx::query_as(
+            "SELECT id FROM core.\"objectMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"applicationId\" = $2 \
+               AND \"universalIdentifier\" = $3",
+        )
+        .bind(workspace_id)
+        .bind(standard_application_id)
+        .bind(view.object_universal_identifier)
+        .fetch_optional(&mut *transaction)
+        .await?;
+
+        let Some((object_id,)) = object_id else {
+            continue;
+        };
+
+        let existing = load_existing_index_view(&mut transaction, workspace_id, object_id).await?;
+        let plan = if let Some(existing) = existing.as_ref() {
+            plan_standard_index_view(&view, workspace_id, standard_application_id, Some(existing))
+        } else {
+            let inserted: Option<(Uuid,)> = sqlx::query_as(
+                "INSERT INTO core.view \
+                 (id, \"universalIdentifier\", name, \"objectMetadataId\", type, key, icon, \
+                  position, \"workspaceId\", \"applicationId\", \"isSystemSideEffect\") \
+                 VALUES ($1, $2, $3, $4, 'TABLE'::core.view_type_enum, \
+                         'INDEX'::core.view_key_enum, 'IconTable', 0, $5, $6, true) \
+                 ON CONFLICT DO NOTHING RETURNING id",
+            )
+            .bind(seeded_metadata_id(
+                workspace_id,
+                "view",
+                view.universal_identifier,
+            ))
+            .bind(view.universal_identifier)
+            .bind(&view.name)
+            .bind(object_id)
+            .bind(workspace_id)
+            .bind(standard_application_id)
+            .fetch_optional(&mut *transaction)
+            .await?;
+
+            if inserted.is_some() {
+                outcome.views += 1;
+                plan_standard_index_view(&view, workspace_id, standard_application_id, None)
+            } else {
+                let reserved: Option<(Uuid, bool)> = sqlx::query_as(
+                    "SELECT id, \"deletedAt\" IS NOT NULL FROM core.view \
+                     WHERE \"workspaceId\" = $1 AND \"universalIdentifier\" = $2",
+                )
+                .bind(workspace_id)
+                .bind(view.universal_identifier)
+                .fetch_optional(&mut *transaction)
+                .await?;
+
+                if reserved.is_some_and(|(_, is_deleted)| is_deleted) {
+                    continue;
+                }
+
+                let existing = load_existing_index_view(&mut transaction, workspace_id, object_id)
+                    .await?
+                    .ok_or_else(|| {
+                        SeedError::new(
+                            "STANDARD_OBJECT_SEED_FAILED",
+                            format!("standard INDEX view {} could not be created", view.name),
+                        )
+                    })?;
+
+                plan_standard_index_view(
+                    &view,
+                    workspace_id,
+                    standard_application_id,
+                    Some(&existing),
+                )
+            }
+        };
+
+        for planned_field in plan.fields {
+            let field_id: Option<(Uuid,)> = sqlx::query_as(
+                "SELECT id FROM core.\"fieldMetadata\" \
+                 WHERE \"workspaceId\" = $1 AND \"objectMetadataId\" = $2 \
+                   AND \"universalIdentifier\" = $3",
+            )
+            .bind(workspace_id)
+            .bind(object_id)
+            .bind(planned_field.field.field_universal_identifier)
+            .fetch_optional(&mut *transaction)
+            .await?;
+
+            let Some((field_id,)) = field_id else {
+                continue;
+            };
+            let field = planned_field.field;
+
+            let result = sqlx::query(
+                "INSERT INTO core.\"viewField\" \
+                 (id, \"universalIdentifier\", \"fieldMetadataId\", \"isVisible\", size, \
+                  position, \"aggregateOperation\", \"viewId\", \"workspaceId\", \
+                  \"applicationId\", \"isSystemSideEffect\", \"isCanonical\") \
+                 VALUES ($1, $2, $3, $4, $5, $6, \
+                         $7::core.\"viewField_aggregateoperation_enum\", $8, $9, $10, true, true) \
+                 ON CONFLICT DO NOTHING",
+            )
+            .bind(seeded_metadata_id(
+                workspace_id,
+                "viewField",
+                planned_field.universal_identifier,
+            ))
+            .bind(planned_field.universal_identifier)
+            .bind(field_id)
+            .bind(field.is_visible)
+            .bind(field.size)
+            .bind(field.position)
+            .bind(field.aggregate_operation)
+            .bind(plan.view_id)
+            .bind(workspace_id)
+            .bind(plan.application_id)
+            .execute(&mut *transaction)
+            .await?;
+
+            outcome.view_fields += result.rows_affected() as usize;
+        }
+    }
+
+    if outcome.views > 0 || outcome.view_fields > 0 {
+        sqlx::query(
+            "UPDATE core.\"workspace\" SET \"metadataVersion\" = \"metadataVersion\" + 1, \
+             \"updatedAt\" = now() WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .execute(&mut *transaction)
+        .await?;
+    }
+
+    transaction.commit().await?;
+
+    if outcome.views > 0 || outcome.view_fields > 0 {
+        crate::metadata::cache::invalidate_workspace_maps(state, workspace_id).await;
+    }
+
+    Ok(outcome)
+}
+
 pub async fn seed_standard_objects(
     state: &AppState,
     workspace_id: Uuid,
 ) -> Result<SeedOutcome, SeedError> {
     if is_seeded(state, workspace_id).await? {
-        return Ok(SeedOutcome::default());
+        let outcome = seed_standard_index_views(state, workspace_id).await?;
+
+        return Ok(SeedOutcome {
+            views: outcome.views,
+            view_fields: outcome.view_fields,
+            ..SeedOutcome::default()
+        });
     }
 
     ensure_standard_application(state, workspace_id).await?;
@@ -516,6 +1294,8 @@ pub async fn seed_standard_objects(
     .await
     .map_err(SeedError::runner)?;
 
+    let outcome = seed_standard_index_views(state, workspace_id).await?;
+
     Ok(SeedOutcome {
         seeded: true,
         objects: definitions::STANDARD_OBJECTS.len(),
@@ -524,6 +1304,8 @@ pub async fn seed_standard_objects(
             .map(|object| object.fields.len())
             .sum(),
         indexes: definitions::STANDARD_INDEXES.len(),
+        views: outcome.views,
+        view_fields: outcome.view_fields,
         runner: Some(runner),
     })
 }
@@ -590,6 +1372,332 @@ mod tests {
         assert_eq!(field_count, 636);
         assert_eq!(definitions::STANDARD_INDEXES.len(), 123);
         assert_eq!(definitions::STANDARD_SEARCH_FIELDS.len(), 34);
+    }
+
+    #[test]
+    fn the_standard_index_view_seed_matches_the_reference_shape() {
+        let views = build_standard_index_views().expect("building standard INDEX views");
+        let expected_objects: std::collections::HashSet<&str> = [
+            "attachment",
+            "blocklist",
+            "calendarChannelEventAssociation",
+            "calendarEvent",
+            "calendarEventParticipant",
+            "callRecording",
+            "company",
+            "dashboard",
+            "message",
+            "messageCampaign",
+            "messageChannelMessageAssociation",
+            "messageChannelMessageAssociationMessageFolder",
+            "messageList",
+            "messageListMember",
+            "messageParticipant",
+            "messageThread",
+            "note",
+            "noteTarget",
+            "opportunity",
+            "person",
+            "task",
+            "taskTarget",
+            "timelineActivity",
+            "workflowRun",
+            "workspaceMember",
+        ]
+        .into_iter()
+        .collect();
+        let actual_objects: std::collections::HashSet<&str> = STANDARD_INDEX_VIEWS
+            .iter()
+            .map(|(object_name, _)| *object_name)
+            .collect();
+
+        assert_eq!(views.len(), 25);
+        assert_eq!(actual_objects, expected_objects);
+        assert_eq!(
+            views.iter().map(|view| view.fields.len()).sum::<usize>(),
+            146
+        );
+        assert!(views
+            .iter()
+            .all(|view| view.name == STANDARD_INDEX_VIEW_NAME));
+
+        let view_identifiers: std::collections::HashSet<Uuid> =
+            views.iter().map(|view| view.universal_identifier).collect();
+        assert_eq!(view_identifiers.len(), views.len());
+
+        for view in &views {
+            let field_identifiers: std::collections::HashSet<Uuid> = view
+                .fields
+                .iter()
+                .map(|field| field.field_universal_identifier)
+                .collect();
+            assert_eq!(field_identifiers.len(), view.fields.len());
+        }
+    }
+
+    #[test]
+    fn standard_index_view_identifiers_are_deterministic_and_workspace_scoped() {
+        let view = standard_index_view("person");
+        assert_eq!(
+            view.universal_identifier.to_string(),
+            "0cda0ad4-74da-5ccd-975c-a0e4db43a05a"
+        );
+
+        let workspace_id =
+            Uuid::parse_str("11111111-2222-4333-8444-555555555555").expect("workspace uuid");
+        let application_id = Uuid::new_v4();
+        let plan = plan_standard_index_view(&view, workspace_id, application_id, None);
+
+        assert_eq!(
+            plan.view_id.to_string(),
+            "264fc48b-97c6-5af2-9f75-6ccc281e7700"
+        );
+        assert_eq!(
+            plan.fields[0].universal_identifier.to_string(),
+            "899d55b0-dd24-534e-af40-65d08b9073ce"
+        );
+        assert_eq!(
+            plan,
+            plan_standard_index_view(&view, workspace_id, application_id, None)
+        );
+
+        let other_workspace_id = Uuid::new_v4();
+        let other_workspace_plan =
+            plan_standard_index_view(&view, other_workspace_id, application_id, None);
+        assert_eq!(
+            other_workspace_plan.view_universal_identifier,
+            view.universal_identifier
+        );
+        assert_ne!(other_workspace_plan.view_id, plan.view_id);
+        assert_eq!(
+            other_workspace_plan.fields[0].universal_identifier,
+            plan.fields[0].universal_identifier
+        );
+        assert_ne!(
+            seeded_metadata_id(
+                other_workspace_id,
+                "viewField",
+                other_workspace_plan.fields[0].universal_identifier,
+            ),
+            seeded_metadata_id(
+                workspace_id,
+                "viewField",
+                plan.fields[0].universal_identifier,
+            )
+        );
+    }
+
+    #[test]
+    fn the_standard_index_view_seed_plan_is_idempotent() {
+        let view = standard_index_view("person");
+        let workspace_id = Uuid::new_v4();
+        let application_id = Uuid::new_v4();
+        let first = plan_standard_index_view(&view, workspace_id, application_id, None);
+        let existing = ExistingIndexView {
+            id: first.view_id,
+            universal_identifier: first.view_universal_identifier,
+            application_id: first.application_id,
+            fields: first
+                .fields
+                .iter()
+                .map(|planned| ExistingIndexViewField {
+                    field_universal_identifier: planned.field.field_universal_identifier,
+                    position: planned.field.position,
+                    is_visible: planned.field.is_visible,
+                    size: planned.field.size,
+                    is_active: true,
+                    is_deleted: false,
+                })
+                .collect(),
+        };
+
+        let second = plan_standard_index_view(&view, workspace_id, application_id, Some(&existing));
+
+        assert!(!second.create_view);
+        assert!(second.fields.is_empty());
+        assert_eq!(second.view_id, first.view_id);
+    }
+
+    #[test]
+    fn the_standard_index_view_seed_plan_preserves_custom_rows() {
+        let view = standard_index_view("person");
+        let name = view
+            .fields
+            .iter()
+            .find(|field| field.name == "name")
+            .expect("name field");
+        let emails = view
+            .fields
+            .iter()
+            .find(|field| field.name == "emails")
+            .expect("emails field");
+        let custom_view_id = Uuid::new_v4();
+        let custom_view_universal_identifier = Uuid::new_v4();
+        let custom_application_id = Uuid::new_v4();
+        let custom_field_universal_identifier = Uuid::new_v4();
+        let existing = ExistingIndexView {
+            id: custom_view_id,
+            universal_identifier: custom_view_universal_identifier,
+            application_id: custom_application_id,
+            fields: vec![
+                ExistingIndexViewField {
+                    field_universal_identifier: name.field_universal_identifier,
+                    position: 40.0,
+                    is_visible: false,
+                    size: 321,
+                    is_active: true,
+                    is_deleted: false,
+                },
+                ExistingIndexViewField {
+                    field_universal_identifier: custom_field_universal_identifier,
+                    position: 1.0,
+                    is_visible: true,
+                    size: 999,
+                    is_active: true,
+                    is_deleted: false,
+                },
+            ],
+        };
+        let snapshot = existing.clone();
+
+        let plan = plan_standard_index_view(&view, Uuid::new_v4(), Uuid::new_v4(), Some(&existing));
+
+        assert!(!plan.create_view);
+        assert_eq!(plan.view_id, custom_view_id);
+        assert_eq!(
+            plan.view_universal_identifier,
+            custom_view_universal_identifier
+        );
+        assert_eq!(plan.application_id, custom_application_id);
+        assert_eq!(existing, snapshot);
+        assert!(!plan
+            .fields
+            .iter()
+            .any(|planned| planned.field.field_universal_identifier
+                == name.field_universal_identifier));
+        assert!(!plan
+            .fields
+            .iter()
+            .any(|planned| planned.field.field_universal_identifier
+                == custom_field_universal_identifier));
+
+        let planned_emails = plan
+            .fields
+            .iter()
+            .find(|planned| {
+                planned.field.field_universal_identifier == emails.field_universal_identifier
+            })
+            .expect("missing emails field");
+        assert_eq!(planned_emails.field.position, 41.0);
+        assert_eq!(
+            planned_emails.universal_identifier,
+            standard_index_view_field_universal_identifier(
+                custom_view_universal_identifier,
+                emails.field_universal_identifier,
+            )
+        );
+    }
+
+    #[test]
+    fn the_standard_index_view_seed_plan_does_not_resurrect_deleted_fields() {
+        let view = standard_index_view("person");
+        let name = &view.fields[0];
+        let existing = ExistingIndexView {
+            id: Uuid::new_v4(),
+            universal_identifier: Uuid::new_v4(),
+            application_id: Uuid::new_v4(),
+            fields: vec![ExistingIndexViewField {
+                field_universal_identifier: name.field_universal_identifier,
+                position: 0.0,
+                is_visible: false,
+                size: 150,
+                is_active: false,
+                is_deleted: true,
+            }],
+        };
+
+        let plan = plan_standard_index_view(&view, Uuid::new_v4(), Uuid::new_v4(), Some(&existing));
+
+        assert_eq!(plan.fields.len(), view.fields.len() - 1);
+        assert!(!plan.fields.iter().any(|planned| {
+            planned.field.field_universal_identifier == name.field_universal_identifier
+        }));
+    }
+
+    #[test]
+    fn standard_index_view_fields_match_reference_order_and_visibility() {
+        let views = build_standard_index_views().expect("building standard INDEX views");
+
+        for view in &views {
+            assert!(view.fields.iter().all(|field| field.is_visible));
+            assert!(view
+                .fields
+                .windows(2)
+                .all(|pair| pair[0].position < pair[1].position));
+        }
+
+        let person = standard_index_view("person");
+        assert_eq!(
+            person
+                .fields
+                .iter()
+                .map(|field| field.name)
+                .collect::<Vec<_>>(),
+            [
+                "name",
+                "emails",
+                "createdBy",
+                "company",
+                "phones",
+                "createdAt",
+                "jobTitle",
+                "linkedinLink",
+            ]
+        );
+        assert_eq!(person.fields[0].size, 210);
+        assert_eq!(person.fields[1].size, 150);
+        assert_eq!(
+            person.fields[1].aggregate_operation,
+            Some("COUNT_UNIQUE_VALUES")
+        );
+        assert_eq!(
+            person.fields[4].aggregate_operation,
+            Some("PERCENTAGE_EMPTY")
+        );
+        assert_eq!(person.fields[5].aggregate_operation, Some("MIN"));
+
+        let attachment = standard_index_view("attachment");
+        assert_eq!(
+            attachment
+                .fields
+                .iter()
+                .map(|field| field.position)
+                .collect::<Vec<_>>(),
+            [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 10.0]
+        );
+
+        let task = standard_index_view("task");
+        assert_eq!(
+            task.fields
+                .iter()
+                .map(|field| field.position)
+                .collect::<Vec<_>>(),
+            [0.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+        );
+    }
+
+    fn standard_index_view(object_name: &str) -> StandardIndexView {
+        build_standard_index_views()
+            .expect("building standard INDEX views")
+            .into_iter()
+            .find(|view| {
+                definitions::STANDARD_OBJECTS.iter().any(|object| {
+                    object.name_singular == object_name
+                        && parse_standard_uuid(object.universal_identifier).ok()
+                            == Some(view.object_universal_identifier)
+                })
+            })
+            .expect("standard INDEX view")
     }
 
     #[test]

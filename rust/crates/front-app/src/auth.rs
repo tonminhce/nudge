@@ -383,16 +383,24 @@ async fn sign_in(email: &str, password: &str) -> Result<Session, String> {
     })
 }
 
-async fn fetch_current_user(token: &str) -> Result<serde_json::Value, String> {
-    let client = BrowserGraphQLClient::new();
-    client
+pub(crate) async fn fetch_current_user(token: &str) -> Result<serde_json::Value, String> {
+    let response = BrowserGraphQLClient::new()
         .execute_data(
             &server_url(),
-            "query { currentUser { id email } }",
+            "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { permissionFlags } } }",
             RequestOptions::new(Endpoint::Metadata).bearer_token(token),
         )
         .await
-        .map_err(|error| error.to_string())
+        .map_err(|error| error.to_string())?;
+    current_user_from_response(&response)
+}
+
+fn current_user_from_response(response: &serde_json::Value) -> Result<serde_json::Value, String> {
+    response
+        .get("currentUser")
+        .filter(|user| user.is_object())
+        .cloned()
+        .ok_or_else(|| "Current user was not returned".to_string())
 }
 
 fn is_valid_email(email: &str) -> bool {
@@ -407,6 +415,7 @@ fn is_valid_email(email: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::auth_mode;
+    use super::current_user_from_response;
     use super::is_valid_email;
     use super::AuthMode;
 
@@ -414,6 +423,16 @@ mod tests {
     fn account_status_selects_the_matching_auth_action() {
         assert_eq!(auth_mode(true), AuthMode::SignIn);
         assert_eq!(auth_mode(false), AuthMode::SignUp);
+    }
+
+    #[test]
+    fn current_user_is_unwrapped_from_the_graphql_data_envelope() {
+        let user = current_user_from_response(&serde_json::json!({
+            "currentUser": {"id": "user-1", "firstName": "Ada", "email": "ada@example.com"}
+        }))
+        .expect("current user");
+        assert_eq!(user["firstName"], "Ada");
+        assert!(current_user_from_response(&serde_json::json!({"currentUser": null})).is_err());
     }
 
     #[test]

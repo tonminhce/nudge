@@ -182,16 +182,20 @@ fn parse_outcome(results: &[u64]) -> Option<[u64; 3]> {
     Some([results[0], results[1], results[2]])
 }
 
-pub async fn admit_webhook_event_count(
+pub async fn admit_webhook_event(
     connection: &mut MultiplexedConnection,
     workspace_id: &str,
     requested: u64,
-) -> Result<u64, redis::RedisError> {
+) -> Result<SpeedBucketOutcome, redis::RedisError> {
     if requested == 0 {
-        return Ok(0);
+        return Ok(SpeedBucketOutcome {
+            admitted_count: 0,
+            exhausted_bucket_position: 0,
+            retry_after_ms: 0,
+        });
     }
 
-    let outcome = try_consume_token_buckets(
+    try_consume_token_buckets(
         connection,
         &[throttled_cache_key(&webhook_speed_bucket_key(workspace_id))],
         requested,
@@ -201,9 +205,17 @@ pub async fn admit_webhook_event_count(
         ),
         true,
     )
-    .await?;
+    .await
+}
 
-    Ok(outcome.admitted_count)
+pub async fn admit_webhook_event_count(
+    connection: &mut MultiplexedConnection,
+    workspace_id: &str,
+    requested: u64,
+) -> Result<u64, redis::RedisError> {
+    Ok(admit_webhook_event(connection, workspace_id, requested)
+        .await?
+        .admitted_count)
 }
 
 pub fn slice_admitted_events<T>(events: Vec<T>, admitted_count: u64) -> Vec<T> {

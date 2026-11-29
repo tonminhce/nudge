@@ -95,7 +95,10 @@ Files: `crates/front-core/src/{projection,metadata_store,access_context,client_c
   selection and page-layout filters.
 - Settings sections map to the upstream permission vocabulary and can add an
   explicit public-feature requirement. Server enforcement remains authoritative.
-- Remaining: contextual command-menu rendering and settings leaves.
+- Runtime workspace metadata uses a single-flight cache with revision-based
+  invalidation; current-user permissions and public client config feed command and
+  settings context. Conditional availability uses a bounded safe expression parser.
+- Remaining: authenticated cache refresh and metadata-event E2E.
 
 ### U4: record index/show
 
@@ -105,25 +108,35 @@ Files: `crates/front-app/src/{record_index,record_views,pages,record_order}.rs`.
   relation display, search/sort, create/edit drafts and generic field editors.
 - The 240-slot virtual window is unchanged; descriptor lists are computed once per
   metadata response rather than per row.
-- Remaining: standard view seeding, named views/filter builder, groups, aggregates,
-  drag/drop, a shared metadata cache and authenticated visual comparison. The
-  browser record route currently redirects to `/welcome` without a session.
+- Standard INDEX view seeding and the shared metadata cache are in place.
+- Remaining: named views/filter builder, groups, aggregates, drag/drop and
+  authenticated visual comparison. The browser record route currently redirects to
+  `/welcome` without a session.
 
 ### Shell: contextual command menu and routed panel
 
 Files: `crates/front-app/src/{command_menu,side_panel}.rs`.
 
-- Current object/record/selection context, sections, permissions and hotkeys.
-- Panel deep links, history stack, back/forward, close/Escape, focus restoration,
-  resize bounds and motion.
+- Status: `IMPLEMENTED`. Object navigation/create commands, metadata commands,
+  object/record/selection context, permission/conditional availability, hotkeys and
+  global record search are wired. The panel uses `/objects/:plural/:id` deep links,
+  a history stack, back/forward, bounded resize, close/Escape, focus restoration,
+  background inertness and shared scroll locking.
+- Command-menu browser evidence covers Cmd-K, `/`, input focus, ARIA active descendant,
+  command-menu-over-Modal stacking, top-only Escape, focus return and overflow
+  restoration: `parity/ui/command-menu-evidence.json` and
+  `parity/ui/command-menu.png`.
+- Remaining: authenticated metadata/search/conditional-command behavior, routed-panel
+  record E2E and side-by-side visual diff.
 
 ### U5: settings leaves
 
-File: `crates/front-app/src/pages.rs`.
+File: `crates/front-app/src/settings.rs`.
 
-Replace the seven placeholder links with Profile, Experience, Data Model,
-Members/Roles, API Keys and General editors, including permission gates and real
-metadata refresh behavior.
+- Status: `IMPLEMENTED` for seven permission-gated routes, real current-user profile
+  fields, active Data Model links and persistent Light/Dark theme selection.
+- Members, Roles, API keys and General retain explicit unavailable states until their
+  backend modules land; they are not represented as finished editors.
 
 ## Evidence that must not be reused
 

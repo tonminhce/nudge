@@ -1,3 +1,6 @@
+use front_core::access_context::PermissionContext;
+use front_core::client_config::fetch_client_config;
+use front_core::client_config::ClientConfig;
 use front_ui::gallery::gallery_page;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
@@ -21,11 +24,33 @@ use crate::head::WorkspaceLogoEffect;
 use crate::layout::WorkspaceLayout;
 use crate::pages::NotFoundPage;
 use crate::pages::RecordShowPage;
-use crate::pages::SettingsPage;
 use crate::pages::StubPage;
 use crate::record_index::RecordIndexPage;
+use crate::records::WorkspaceMetadata;
+use crate::settings::SettingsPage;
 
 const FALLBACK_SERVER_URL: &str = "http://127.0.0.1:3000";
+
+#[derive(Clone)]
+pub struct WorkspaceAccess {
+    pub permissions: RwSignal<PermissionContext>,
+    pub config: RwSignal<ClientConfig>,
+}
+
+impl WorkspaceAccess {
+    pub fn new() -> Self {
+        Self {
+            permissions: RwSignal::new(PermissionContext::default()),
+            config: RwSignal::new(ClientConfig::default()),
+        }
+    }
+}
+
+impl Default for WorkspaceAccess {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[derive(Clone)]
 pub struct AuthState {
@@ -142,7 +167,23 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
     provide_context(auth.clone());
     provide_context(theme);
+    let metadata_cache = WorkspaceMetadata::new();
+    provide_context(metadata_cache.clone());
+    let access = WorkspaceAccess::new();
+    provide_context(access.clone());
     provide_context(RwSignal::new(false));
+    let access_for_config = access.clone();
+    Effect::new(move |_| {
+        if auth.token.get().is_none() {
+            metadata_cache.invalidate();
+            access.permissions.set(PermissionContext::default());
+        }
+    });
+    leptos::task::spawn_local(async move {
+        if let Ok(config) = fetch_client_config(&server_url()).await {
+            access_for_config.config.set(config);
+        }
+    });
     PageHead::new().provide();
 
     Effect::new(move |_| {
@@ -209,6 +250,7 @@ pub fn App() -> impl IntoView {
                 <ParentRoute path=path!("") view=WorkspaceLayout>
                     <Route path=path!("") view=IndexRedirect />
                     <Route path=path!("/objects/:plural") view=RecordIndexPage />
+                    <Route path=path!("/objects/:plural/:id") view=RecordIndexPage />
                     <Route path=path!("/object/:singular/:id") view=RecordShowPage />
                     <Route path=path!("/settings/*rest") view=SettingsPage />
                     <Route path=path!("/getting-started") view=|| view! { <PageTitle title="Getting started" /> <StubPage title="Getting started" /> } />

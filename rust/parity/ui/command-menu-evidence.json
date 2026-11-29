@@ -1,0 +1,31 @@
+{
+  "capturedAt": "2026-11-29T07:19:19Z",
+  "reference": "twenty/v2.61.0",
+  "surface": "command menu",
+  "url": "http://127.0.0.1:8080/gallery",
+  "bundle": "nudge-front-app-912478bb4f14347a.js",
+  "sourceDiffSha256": "d51031f2ec14083688e9b5c38a864f709851bc4d7473dfa20017f152e7c8b7bd",
+  "screenshot": "parity/ui/command-menu.png",
+  "checks": {
+    "cmdKOpensMenu": true,
+    "slashShortcutOpensAndFocusesMenu": true,
+    "inputFocused": true,
+    "ariaActiveDescendant": "workspace:/workflows",
+    "selectedItemAria": "true",
+    "portalWrapperInert": false,
+    "modalRemainsOpenBelowMenu": true,
+    "escapeClosesOnlyTopMenu": true,
+    "focusReturnsToModal": true,
+    "secondEscapeClosesModal": true,
+    "bodyOverflowRestored": true,
+    "panelWidth": "500px",
+    "panelBackground": "color(display-p3 1 1 1)",
+    "itemMinHeight": "32px",
+    "itemFontSize": "13px",
+    "itemGap": "8px"
+  },
+  "limitations": [
+    "The gallery has no authenticated workspace token, so object navigation, metadata commands, conditional permissions and record search were not exercised in this browser run.",
+    "This is behavior and computed-style evidence, not an authenticated zero-diff visual certificate."
+  ]
+}

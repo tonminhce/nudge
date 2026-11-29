@@ -518,6 +518,7 @@ mod tests {
             label_identifier_field_metadata_id: None,
             duplicate_criteria: None,
             fields_list: fields,
+            ..Default::default()
         }
     }
 

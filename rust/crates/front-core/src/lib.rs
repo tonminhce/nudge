@@ -1,6 +1,7 @@
 pub mod access_context;
 pub mod client;
 pub mod client_config;
+pub mod conditional_availability;
 pub mod favicon;
 pub mod metadata_store;
 pub mod optimistic;

@@ -10,7 +10,6 @@ use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
 use front_core::record_fields::show_fields;
 use front_ui::icons::Icon;
-use front_ui::icons::IconSettings;
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
@@ -22,10 +21,10 @@ use crate::app::AuthState;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_views::display_record_field;
-use crate::records::load_record_metadata;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
 use crate::records::update_record;
+use crate::records::WorkspaceMetadata;
 use crate::side_panel::RecordSidePanel;
 
 #[component]
@@ -33,6 +32,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let params = use_params_map();
     let query = use_query_map();
     let auth = expect_context::<AuthState>();
+    let metadata_cache = expect_context::<WorkspaceMetadata>();
     let record = RwSignal::new(None::<Value>);
     let object = RwSignal::new(None::<ObjectMetadata>);
     let view_metadata = RwSignal::new(None::<RecordViewMetadata>);
@@ -53,6 +53,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let relation_generation = RwSignal::new(0_usize);
 
     Effect::new(move |_| {
+        let _ = metadata_cache.revision.get();
         let singular = params.get().get("singular").unwrap_or_default();
         let id = params.get().get("id").unwrap_or_default();
         record_generation.set(record_generation.get_untracked() + 1);
@@ -76,9 +77,10 @@ pub fn RecordShowPage() -> impl IntoView {
         };
         loading.set(true);
         error.set(None);
+        let metadata_cache = metadata_cache.clone();
         leptos::task::spawn_local(async move {
             let result = async {
-                let metadata = load_record_metadata(&token).await?;
+                let metadata = metadata_cache.load(&token).await?;
                 let object = metadata
                     .objects
                     .into_iter()
@@ -559,29 +561,6 @@ fn merge_record_update(
         }
     }
     Value::Object(merged)
-}
-
-#[component]
-pub fn SettingsPage() -> impl IntoView {
-    view! {
-        <div class="settings-page">
-            <aside class="settings-nav">
-                <h2>"Settings"</h2>
-                <A href="/settings/profile" attr:class="">"Profile"</A>
-                <A href="/settings/experience" attr:class="">"Experience"</A>
-                <A href="/settings/objects" attr:class="">"Data model"</A>
-                <A href="/settings/members" attr:class="">"Members"</A>
-                <A href="/settings/roles" attr:class="">"Roles"</A>
-                <A href="/settings/api-keys" attr:class="">"API keys"</A>
-                <A href="/settings/general" attr:class="">"General"</A>
-            </aside>
-            <section class="settings-content">
-                <IconSettings size=28 />
-                <h1>"Workspace settings"</h1>
-                <p>"Settings editors land in Wave 5 U5."</p>
-            </section>
-        </div>
-    }
 }
 
 #[component]

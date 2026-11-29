@@ -12,7 +12,7 @@ impl std::fmt::Debug for WebhookSubscription {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("WebhookSubscription")
             .field("id", &self.id)
-            .field("target_url", &self.target_url)
+            .field("target_url", &"[redacted]")
             .field("operations", &self.operations)
             .field("secret", &"[redacted]")
             .finish()

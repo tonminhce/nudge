@@ -66,6 +66,22 @@ fn catalog_is_sorted_for_binary_search_without_duplicate_names() {
 }
 
 #[test]
+fn metadata_icon_names_resolve_to_the_tabler_catalog() {
+    for (upstream, tabler) in [
+        ("IconUser", "user"),
+        ("IconBuildingSkyscraper", "building-skyscraper"),
+        ("IconSettingsAutomation", "settings-automation"),
+        ("IconArrowUpRight", "arrow-up-right"),
+    ] {
+        assert!(std::ptr::eq(
+            icon_def(upstream).unwrap(),
+            icon_def(tabler).unwrap()
+        ));
+    }
+    assert!(icon_def("IconDoesNotExist").is_none());
+}
+
+#[test]
 fn object_icons_match_the_twenty_icon_dictionary() {
     let expected = [
         ("person", "user", "IconUser"),

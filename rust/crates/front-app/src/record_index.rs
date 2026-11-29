@@ -55,11 +55,11 @@ use crate::record_views::view_type_icon;
 use crate::record_views::RecordViewType;
 use crate::records::create_record;
 use crate::records::end_cursor;
-use crate::records::load_record_metadata;
 use crate::records::load_records;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
 use crate::records::RecordMetadata;
+use crate::records::WorkspaceMetadata;
 
 pub const ROW_HEIGHT: usize = 32;
 pub const ROW_SLOT_COUNT: usize = 240;
@@ -172,6 +172,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let params = use_params_map();
     let query = use_query_map();
     let auth = expect_context::<AuthState>();
+    let metadata_cache = expect_context::<WorkspaceMetadata>();
     let records = RwSignal::new(Vec::<Value>::new());
     let metadata = RwSignal::new(None::<RecordMetadata>);
     let columns = RwSignal::new(Vec::<FieldMetadata>::new());
@@ -215,6 +216,8 @@ pub fn RecordIndexPage() -> impl IntoView {
         }
     });
 
+    #[cfg(target_arch = "wasm32")]
+    let metadata_cache_for_stream = metadata_cache.clone();
     Effect::new(move |_| {
         let plural = params.get().get("plural").unwrap_or_default();
         load_generation.set(load_generation.get_untracked() + 1);
@@ -233,9 +236,10 @@ pub fn RecordIndexPage() -> impl IntoView {
         records.set(Vec::new());
         cursor.set(None);
         scroll_top.set(0);
+        let metadata_cache = metadata_cache.clone();
         leptos::task::spawn_local(async move {
             let result = async {
-                let record_metadata = load_record_metadata(&token).await?;
+                let record_metadata = metadata_cache.load(&token).await?;
                 let object = record_metadata
                     .objects
                     .iter()
@@ -352,6 +356,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let callback_session = session.clone();
         let callback_query_id = query_id.clone();
         let callback_singular = singular.clone();
+        let callback_metadata_cache = metadata_cache_for_stream.clone();
         let (stream_cancellation, subscription) =
             match subscribe_event_stream(&base_url, &token, &event_stream_id, move |event| {
                 if !active.get_untracked() {
@@ -368,6 +373,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                             && event.object_name_singular == callback_singular
                             && query_ids.iter().any(|id| id == &callback_query_id) =>
                     {
+                        revision.update(|revision| *revision += 1);
+                    }
+                    SseEvent::Metadata(_) => {
+                        callback_metadata_cache.invalidate();
                         revision.update(|revision| *revision += 1);
                     }
                     _ => {}
@@ -564,17 +573,6 @@ pub fn RecordIndexPage() -> impl IntoView {
     };
 
     let plural = move || params.get().get("plural").unwrap_or_default();
-    let singular = move || {
-        metadata
-            .get()
-            .and_then(|metadata| {
-                metadata
-                    .objects
-                    .first()
-                    .map(|object| object.name_singular.clone())
-            })
-            .unwrap_or_default()
-    };
     let title = move || {
         metadata
             .get()
@@ -777,7 +775,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                             {
                                 let record_id = record["id"].as_str().unwrap_or_default().to_string();
                                 view! {
-                                    <A href=move || format!("/object/{}/{}", singular(), record_id)
+                                    <A href=move || format!("/objects/{}/{}", plural(), record_id)
                                         attr:class="record-table-row record-row-link" attr:role="row"
                                         attr:style=format!("top: {}px", index * ROW_HEIGHT)>
                                         <span class="cell-checkbox"></span>
@@ -980,6 +978,7 @@ mod tests {
                 metadata_field("createdAt", "DATE_TIME"),
                 metadata_field("position", "POSITION"),
             ],
+            ..Default::default()
         }
     }
 
@@ -1007,6 +1006,7 @@ mod tests {
                 metadata_field("createdAt", "DATE_TIME"),
                 metadata_field("position", "POSITION"),
             ],
+            ..Default::default()
         }
     }
 

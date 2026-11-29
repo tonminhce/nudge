@@ -223,6 +223,11 @@ pub struct CommandMenuItem {
     pub is_system_side_effect: bool,
 }
 
+pub fn command_menu_items_from_response(data: &Value) -> Vec<CommandMenuItem> {
+    let payload = data.get("data").unwrap_or(data);
+    parse_connection(payload.get("commandMenuItems"))
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CollectionHash {
@@ -520,6 +525,30 @@ mod tests {
             items[0].availability_type,
             CommandMenuAvailabilityType::Global
         );
+    }
+
+    #[test]
+    fn command_menu_response_parses_connections_and_plain_arrays() {
+        let item = json!({
+            "id": "navigate",
+            "label": "Navigate",
+            "engineComponentKey": "NAVIGATION",
+            "availabilityType": "GLOBAL",
+            "payload": {"path": "/objects/people"},
+            "isActive": true,
+            "position": 3
+        });
+        let connected = command_menu_items_from_response(&json!({
+            "data": {"commandMenuItems": {"edges": [{"node": item.clone()}]}}
+        }));
+        let plain = command_menu_items_from_response(&json!({"commandMenuItems": [item]}));
+        assert_eq!(connected.len(), 1);
+        assert_eq!(plain.len(), 1);
+        assert_eq!(
+            connected[0].payload.as_ref().unwrap()["path"],
+            "/objects/people"
+        );
+        assert_eq!(connected[0].position, 3.0);
     }
 
     #[test]

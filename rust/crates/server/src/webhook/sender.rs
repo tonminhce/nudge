@@ -4,8 +4,8 @@ use reqwest::redirect::Policy;
 use reqwest::Client;
 
 use crate::webhook::signature::{
-    generate_nonce, generate_signature, timestamp_millis, HEADER_NONCE, HEADER_SIGNATURE,
-    HEADER_TIMESTAMP,
+    generate_nonce, generate_signature, timestamp_millis, HEADER_DELIVERY_ID, HEADER_NONCE,
+    HEADER_SIGNATURE, HEADER_TIMESTAMP,
 };
 
 pub const WEBHOOK_REQUEST_TIMEOUT_MS: u64 = 5_000;
@@ -40,6 +40,12 @@ pub fn ensure_absolute_url(value: &str) -> String {
     format!("https://{}", trimmed)
 }
 
+pub fn redacted_webhook_url(value: &str) -> String {
+    url::Url::parse(&ensure_absolute_url(value))
+        .map(|url| url.origin().ascii_serialization())
+        .unwrap_or_else(|_| "[invalid webhook url]".to_string())
+}
+
 #[derive(Clone, PartialEq, Eq)]
 pub struct WebhookDeliveryRequest {
     pub target_url: String,
@@ -47,21 +53,23 @@ pub struct WebhookDeliveryRequest {
     pub event_name: String,
     pub secret: Option<String>,
     pub payload_json: String,
+    pub delivery_id: Option<String>,
 }
 
 impl std::fmt::Debug for WebhookDeliveryRequest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("WebhookDeliveryRequest")
-            .field("target_url", &self.target_url)
+            .field("target_url", &"[redacted]")
             .field("webhook_id", &self.webhook_id)
             .field("event_name", &self.event_name)
             .field("secret", &self.secret.as_ref().map(|_| "[redacted]"))
-            .field("payload_json", &self.payload_json)
+            .field("payload_json", &"[redacted]")
+            .field("delivery_id", &self.delivery_id)
             .finish()
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct WebhookDeliveryOutcome {
     pub url: String,
     pub webhook_id: String,
@@ -70,6 +78,20 @@ pub struct WebhookDeliveryOutcome {
     pub success: bool,
     pub error: Option<String>,
     pub ssrf_blocked: bool,
+}
+
+impl std::fmt::Debug for WebhookDeliveryOutcome {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebhookDeliveryOutcome")
+            .field("url", &"[redacted]")
+            .field("webhook_id", &self.webhook_id)
+            .field("event_name", &self.event_name)
+            .field("status", &self.status)
+            .field("success", &self.success)
+            .field("error", &self.error.as_ref().map(|_| "[redacted]"))
+            .field("ssrf_blocked", &self.ssrf_blocked)
+            .finish()
+    }
 }
 
 impl WebhookDeliveryOutcome {
@@ -82,7 +104,7 @@ impl WebhookDeliveryOutcome {
         let ssrf_blocked = error.as_deref().is_some_and(is_ssrf_blocked_error);
 
         Self {
-            url: request.target_url.clone(),
+            url: redacted_webhook_url(&request.target_url),
             webhook_id: request.webhook_id.clone(),
             event_name: request.event_name.clone(),
             status,
@@ -120,6 +142,14 @@ pub async fn call_webhook(
             .header(HEADER_NONCE, generate_nonce());
     }
 
+    if let Some(delivery_id) = request
+        .delivery_id
+        .as_deref()
+        .filter(|delivery_id| !delivery_id.is_empty())
+    {
+        builder = builder.header(HEADER_DELIVERY_ID, delivery_id);
+    }
+
     match builder.body(request.payload_json.clone()).send().await {
         Ok(response) => {
             let status = response.status().as_u16();
@@ -128,8 +158,14 @@ pub async fn call_webhook(
         }
         Err(error) => {
             let status = error.status().map(|status| status.as_u16());
+            let message = error.to_string();
+            let safe_error = if is_ssrf_blocked_error(&message) {
+                format!("{SSRF_BLOCKED_ERROR_MESSAGE}; request is not allowed")
+            } else {
+                "webhook transport failed".to_string()
+            };
 
-            WebhookDeliveryOutcome::build(request, status, Some(error.to_string()))
+            WebhookDeliveryOutcome::build(request, status, Some(safe_error))
         }
     }
 }
@@ -201,6 +237,7 @@ mod tests {
                     event_name: "e".to_string(),
                     secret: None,
                     payload_json: "{}".to_string(),
+                    delivery_id: None,
                 },
                 None,
                 Some("the internal IP address 10.0.0.1 is not allowed".to_string()),
@@ -216,6 +253,7 @@ mod tests {
                     event_name: "e".to_string(),
                     secret: None,
                     payload_json: "{}".to_string(),
+                    delivery_id: None,
                 },
                 None,
                 Some("dns resolution failed".to_string()),
@@ -243,6 +281,15 @@ mod tests {
             ensure_absolute_url("HTTPS://example.com/hook"),
             "HTTPS://example.com/hook"
         );
+    }
+
+    #[test]
+    fn redacted_urls_remove_credentials_paths_and_queries() {
+        assert_eq!(
+            redacted_webhook_url("https://user:password@example.com:8443/hook?token=secret"),
+            "https://example.com:8443"
+        );
+        assert_eq!(redacted_webhook_url("not a url"), "[invalid webhook url]");
     }
 
     #[tokio::test]
@@ -273,6 +320,7 @@ mod tests {
                 event_name: "person.created".to_string(),
                 secret: Some(secret.clone()),
                 payload_json: payload.clone(),
+                delivery_id: Some("delivery-1".to_string()),
             },
         )
         .await;
@@ -310,6 +358,7 @@ mod tests {
             "the signature must validate against the exact delivered body"
         );
         assert!(lower.contains("content-type: application/json"));
+        assert!(lower.contains("x-twenty-webhook-delivery-id: delivery-1"));
         assert_eq!(nonce.len(), 32);
         assert!(timestamp.chars().all(|c| c.is_ascii_digit()));
     }
@@ -338,6 +387,7 @@ mod tests {
                 event_name: "e".to_string(),
                 secret: None,
                 payload_json: "{}".to_string(),
+                delivery_id: None,
             },
         )
         .await;
@@ -371,6 +421,7 @@ mod tests {
                 event_name: "e".to_string(),
                 secret: Some(generate_webhook_secret()),
                 payload_json: "{}".to_string(),
+                delivery_id: None,
             },
         )
         .await;
@@ -395,12 +446,18 @@ mod tests {
                 event_name: "e".to_string(),
                 secret: None,
                 payload_json: "{}".to_string(),
+                delivery_id: None,
             },
         )
         .await;
 
         assert!(!outcome.success);
         assert_eq!(outcome.status, None);
-        assert!(outcome.error.is_some());
+        assert_eq!(outcome.error.as_deref(), Some("webhook transport failed"));
+        assert!(!outcome
+            .error
+            .as_deref()
+            .unwrap()
+            .contains(&addr.to_string()));
     }
 }

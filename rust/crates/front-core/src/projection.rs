@@ -2,7 +2,7 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ObjectMetadata {
     #[serde(default)]
@@ -17,6 +17,20 @@ pub struct ObjectMetadata {
     pub label_identifier_field_metadata_id: Option<String>,
     #[serde(default)]
     pub duplicate_criteria: Option<Value>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub is_active: bool,
+    #[serde(default)]
+    pub is_system: bool,
+    #[serde(default)]
+    pub is_remote: bool,
+    #[serde(default)]
+    pub is_searchable: bool,
+    #[serde(default, alias = "isUIEditable")]
+    pub is_ui_editable: bool,
+    #[serde(default, alias = "isUICreatable")]
+    pub is_ui_creatable: bool,
     #[serde(default, alias = "fields")]
     pub fields_list: Vec<FieldMetadata>,
 }
@@ -47,7 +61,7 @@ impl ObjectMetadata {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FieldMetadata {
     #[serde(default)]
@@ -70,7 +84,7 @@ pub struct FieldMetadata {
     pub is_active: bool,
     #[serde(default)]
     pub is_system: bool,
-    #[serde(default = "default_true")]
+    #[serde(default = "default_true", alias = "isUIEditable")]
     pub is_ui_editable: bool,
     #[serde(default = "default_true")]
     pub is_nullable: bool,
@@ -86,7 +100,7 @@ fn default_true() -> bool {
     true
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RelationMetadata {
     #[serde(rename = "type")]
@@ -251,6 +265,21 @@ mod tests {
                 .map(|field| field.name.as_str()),
             Some("name")
         );
+    }
+
+    #[test]
+    fn object_and_field_ui_flags_read_the_upstream_acronym_spelling() {
+        let object: ObjectMetadata = serde_json::from_value(json!({
+            "nameSingular": "custom",
+            "namePlural": "customs",
+            "isUIEditable": false,
+            "isUICreatable": true,
+            "fieldsList": [{"name": "title", "label": "Title", "type": "TEXT", "isUIEditable": false}]
+        }))
+        .unwrap();
+        assert!(!object.is_ui_editable);
+        assert!(object.is_ui_creatable);
+        assert!(!object.fields_list[0].is_ui_editable);
     }
 
     #[test]

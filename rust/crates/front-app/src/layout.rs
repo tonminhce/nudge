@@ -1,7 +1,9 @@
+use front_core::access_context::PermissionContext;
+use front_core::projection::ObjectMetadata;
+use front_ui::icons::icon_def;
+use front_ui::icons::object_icon;
+use front_ui::icons::render_icon;
 use front_ui::icons::IconBell;
-use front_ui::icons::IconBookmark;
-use front_ui::icons::IconBuildingSkyscraper;
-use front_ui::icons::IconCalendar;
 use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconDots;
 use front_ui::icons::IconHome;
@@ -9,7 +11,7 @@ use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
 use front_ui::icons::IconStar;
-use front_ui::icons::IconUsers;
+use front_ui::icons::IconStroke;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
@@ -17,17 +19,109 @@ use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
 use crate::app::AuthState;
+use crate::app::WorkspaceAccess;
+use crate::auth::fetch_current_user;
 use crate::auth::ThemeToggle;
+use crate::records::WorkspaceMetadata;
+use crate::side_panel::RoutedRecordSidePanel;
 
 const LOGO_LIGHT: &str = include_str!("../assets/nudge-logo-light.svg");
 const LOGO_DARK: &str = include_str!("../assets/nudge-logo-dark.svg");
 
+fn navigation_icon(object: &ObjectMetadata) -> String {
+    let name = object
+        .icon
+        .as_deref()
+        .filter(|icon| !icon.is_empty())
+        .or_else(|| object_icon(&object.name_singular))
+        .unwrap_or("file");
+    icon_def(name)
+        .or_else(|| icon_def("file"))
+        .map(|def| render_icon(def, 18, IconStroke::Md, "currentColor"))
+        .unwrap_or_default()
+}
+
+fn visible_navigation_objects(objects: Vec<ObjectMetadata>) -> Vec<ObjectMetadata> {
+    let mut objects = objects
+        .into_iter()
+        .filter(|object| object.is_active && !object.is_remote && !object.is_system)
+        .collect::<Vec<_>>();
+    objects.sort_by(|left, right| left.label_plural.cmp(&right.label_plural));
+    objects
+}
+
 #[component]
 pub fn WorkspaceLayout() -> impl IntoView {
     let auth = expect_context::<AuthState>();
+    let metadata_cache = expect_context::<WorkspaceMetadata>();
+    let access = expect_context::<WorkspaceAccess>();
     let command_menu_open = expect_context::<RwSignal<bool>>();
     let theme = expect_context::<RwSignal<Scheme>>();
     let navigate = use_navigate();
+    let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
+    let metadata_generation = RwSignal::new(0_usize);
+    let navigation_objects = Memo::new(move |_| visible_navigation_objects(objects.get()));
+    let user_name = Memo::new(move |_| {
+        let user = auth.user.get();
+        let first = user
+            .as_ref()
+            .and_then(|user| user["firstName"].as_str())
+            .unwrap_or_default()
+            .trim();
+        let last = user
+            .as_ref()
+            .and_then(|user| user["lastName"].as_str())
+            .unwrap_or_default()
+            .trim();
+        let name = format!("{first} {last}").trim().to_string();
+        if name.is_empty() {
+            user.as_ref()
+                .and_then(|user| user["email"].as_str())
+                .map(|email| email.split('@').next().unwrap_or(email).to_string())
+                .unwrap_or_else(|| "Workspace member".to_string())
+        } else {
+            name
+        }
+    });
+    let user_initial = Memo::new(move |_| {
+        user_name
+            .get()
+            .chars()
+            .next()
+            .map(|initial| initial.to_uppercase().to_string())
+            .unwrap_or_else(|| "M".to_string())
+    });
+    let auth_for_metadata = auth.clone();
+    Effect::new(move |_| {
+        let _ = metadata_cache.revision.get();
+        metadata_generation.update(|generation| *generation += 1);
+        let generation = metadata_generation.get_untracked();
+        objects.set(Vec::new());
+        let Some(token) = auth_for_metadata.token.get() else {
+            return;
+        };
+        let auth_for_user = auth_for_metadata.clone();
+        let access_for_user = access.clone();
+        let user_token = token.clone();
+        leptos::task::spawn_local(async move {
+            if let Ok(user) = fetch_current_user(&user_token).await {
+                if metadata_generation.get_untracked() == generation {
+                    access_for_user
+                        .permissions
+                        .set(PermissionContext::from_current_user(&user));
+                    auth_for_user.user.set(Some(user));
+                }
+            }
+        });
+        let metadata_cache = metadata_cache.clone();
+        leptos::task::spawn_local(async move {
+            if let Ok(metadata) = metadata_cache.load(&token).await {
+                if metadata_generation.get_untracked() == generation {
+                    objects.set(metadata.objects);
+                }
+            }
+        });
+    });
     let auth_for_effect = auth.clone();
     let navigate_for_effect = navigate.clone();
     Effect::new(move |_| {
@@ -59,8 +153,8 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         </A>
                         <span class="header-divider"></span>
                         <button class="workspace-switcher">
-                            <span class="workspace-avatar">"R"</span>
-                            <span>"Reference HQ"</span>
+                            <span class="workspace-avatar">"N"</span>
+                            <span>"Nudge workspace"</span>
                             <IconChevronDown size=14 />
                         </button>
                     </div>
@@ -72,29 +166,73 @@ pub fn WorkspaceLayout() -> impl IntoView {
                     <div class="header-actions">
                         <button class="app-icon-button" aria-label="Notifications"><IconBell size=18 /></button>
                         <ThemeToggle />
-                        <button class="user-avatar" aria-label="Sign out" on:click=sign_out.clone()>"M"</button>
+                        <button class="user-avatar" aria-label=move || format!("Sign out {}", user_name.get()) title=move || user_name.get() on:click=sign_out.clone()>{user_initial.get()}</button>
                     </div>
                 </header>
                 <aside class="navigation-drawer">
                     <nav class="drawer-nav">
                         <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 /><span>"Getting started"</span></A>
                         <div class="drawer-section-label">"Workspace"</div>
-                        <A href="/objects/people" attr:class="drawer-item"><IconUsers size=18 /><span>"People"</span></A>
-                        <A href="/objects/companies" attr:class="drawer-item"><IconBuildingSkyscraper size=18 /><span>"Companies"</span></A>
-                        <A href="/objects/opportunities" attr:class="drawer-item"><IconStar size=18 /><span>"Opportunities"</span></A>
-                        <A href="/objects/tasks" attr:class="drawer-item"><IconCalendar size=18 /><span>"Tasks"</span></A>
-                        <A href="/objects/notes" attr:class="drawer-item"><IconBookmark size=18 /><span>"Notes"</span></A>
+                        <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
+                            {
+                                let href = format!("/objects/{}", object.name_plural);
+                                let icon = navigation_icon(&object);
+                                view! {
+                                    <A href=href attr:class="drawer-item">
+                                        <span class="drawer-item-icon" inner_html=icon></span>
+                                        <span>{object.label_plural}</span>
+                                    </A>
+                                }
+                            }
+                        </For>
                         <div class="drawer-section-label">"Automations"</div>
                         <A href="/workflows" attr:class="drawer-item"><IconDots size=18 /><span>"Workflows"</span></A>
                         <A href="/agents" attr:class="drawer-item"><IconStar size=18 /><span>"Agents"</span></A>
                     </nav>
                     <div class="drawer-bottom">
                         <A href="/settings" attr:class="drawer-item"><IconSettings size=18 /><span>"Settings"</span></A>
-                        <button class="drawer-item drawer-create"><IconPlus size=18 /><span>"Create new"</span></button>
+                        <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=18 /><span>"Create new"</span></button>
                     </div>
                 </aside>
                 <main class="workspace-main"><Outlet /></main>
+                <RoutedRecordSidePanel />
             </div>
         </Show>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn navigation_uses_active_local_non_system_objects_in_label_order() {
+        let objects = vec![
+            serde_json::from_value(json!({
+                "id": "company", "nameSingular": "company", "namePlural": "companies",
+                "labelPlural": "Companies", "isActive": true, "isSystem": false
+            }))
+            .unwrap(),
+            serde_json::from_value(json!({
+                "id": "person", "nameSingular": "person", "namePlural": "people",
+                "labelPlural": "People", "isActive": true, "isSystem": false
+            }))
+            .unwrap(),
+            serde_json::from_value(json!({
+                "id": "hidden", "nameSingular": "hidden", "namePlural": "hiddens",
+                "labelPlural": "Hidden", "isActive": false, "isSystem": false
+            }))
+            .unwrap(),
+            serde_json::from_value(json!({
+                "id": "system", "nameSingular": "system", "namePlural": "systems",
+                "labelPlural": "System", "isActive": true, "isSystem": true
+            }))
+            .unwrap(),
+        ];
+        let visible = visible_navigation_objects(objects);
+        assert_eq!(visible.len(), 2);
+        assert_eq!(visible[0].name_plural, "companies");
+        assert_eq!(visible[1].name_plural, "people");
     }
 }

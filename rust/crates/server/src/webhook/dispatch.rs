@@ -1,5 +1,9 @@
 use chrono::{DateTime, Utc};
+use serde::Deserialize;
+use serde::Serialize;
 use serde_json::Value;
+use sha2::Digest;
+use sha2::Sha256;
 use tokio::task::JoinSet;
 
 use crate::webhook::matching::WebhookSubscription;
@@ -11,6 +15,7 @@ use crate::webhook::sender::{call_webhook, WebhookDeliveryOutcome, WebhookDelive
 
 pub const WEBHOOK_JOBS_CHUNK_SIZE: usize = 20;
 
+#[derive(Clone)]
 pub struct RecordEventBatchInput {
     pub name: String,
     pub workspace_id: String,
@@ -25,6 +30,93 @@ pub struct MetadataEventBatchInput {
     pub user_id: Option<String>,
     pub api_key_id: Option<String>,
     pub events: Vec<Value>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreparedRecordDelivery {
+    pub workspace_id: String,
+    pub event_name: String,
+    pub object_metadata_id: String,
+    pub object_metadata_name_singular: String,
+    pub event_date: DateTime<Utc>,
+    pub user_id: Option<String>,
+    pub workspace_member_id: Option<String>,
+    pub record: Value,
+    pub updated_fields: Option<Vec<String>>,
+}
+
+impl std::fmt::Debug for PreparedRecordDelivery {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PreparedRecordDelivery")
+            .field("workspace_id", &self.workspace_id)
+            .field("event_name", &self.event_name)
+            .field("object_metadata_id", &self.object_metadata_id)
+            .field(
+                "object_metadata_name_singular",
+                &self.object_metadata_name_singular,
+            )
+            .field("event_date", &self.event_date)
+            .field("has_user_id", &self.user_id.is_some())
+            .field(
+                "has_workspace_member_id",
+                &self.workspace_member_id.is_some(),
+            )
+            .field("record", &"[redacted]")
+            .field("updated_fields", &self.updated_fields)
+            .finish()
+    }
+}
+
+impl PreparedRecordDelivery {
+    pub fn request_for_subscription(
+        &self,
+        subscription: &WebhookSubscription,
+        delivery_id: &str,
+    ) -> WebhookDeliveryRequest {
+        let payload = record_event_payload(&RecordWebhookEventInput {
+            target_url: subscription.target_url.clone(),
+            event_name: self.event_name.clone(),
+            object_metadata_id: self.object_metadata_id.clone(),
+            object_metadata_name_singular: self.object_metadata_name_singular.clone(),
+            workspace_id: self.workspace_id.clone(),
+            webhook_id: subscription.id.clone(),
+            event_date: self.event_date,
+            user_id: self.user_id.clone(),
+            workspace_member_id: self.workspace_member_id.clone(),
+            record: self.record.clone(),
+            updated_fields: self.updated_fields.clone(),
+        });
+
+        WebhookDeliveryRequest {
+            target_url: subscription.target_url.clone(),
+            webhook_id: subscription.id.clone(),
+            event_name: self.event_name.clone(),
+            secret: Some(subscription.secret.clone()),
+            payload_json: serialize_payload(&payload),
+            delivery_id: Some(delivery_id.to_string()),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct PreparedRecordEvent {
+    pub delivery_id: String,
+    pub workspace_id: String,
+    pub webhook_id: String,
+    pub event_name: String,
+    pub delivery: PreparedRecordDelivery,
+}
+
+impl PreparedRecordEvent {
+    pub fn request_for_subscription(
+        &self,
+        subscription: &WebhookSubscription,
+    ) -> WebhookDeliveryRequest {
+        self.delivery
+            .request_for_subscription(subscription, &self.delivery_id)
+    }
 }
 
 fn event_name_to_record(event: &Value) -> Value {
@@ -69,44 +161,98 @@ pub fn transform_event_to_webhook_record(
     )
 }
 
+fn canonical_json(value: &Value) -> Value {
+    match value {
+        Value::Object(entries) => {
+            let mut entries = entries
+                .iter()
+                .map(|(key, value)| (key.clone(), canonical_json(value)))
+                .collect::<Vec<_>>();
+            entries.sort_by(|left, right| left.0.cmp(&right.0));
+            Value::Object(entries.into_iter().collect())
+        }
+        Value::Array(entries) => Value::Array(entries.iter().map(canonical_json).collect()),
+        other => other.clone(),
+    }
+}
+
+pub fn record_delivery_id(
+    batch: &RecordEventBatchInput,
+    webhook_id: &str,
+    event: &Value,
+) -> String {
+    let material = (
+        "nudge-webhook-record-delivery-v1",
+        &batch.workspace_id,
+        webhook_id,
+        &batch.name,
+        &batch.object_metadata_id,
+        &batch.object_metadata_name_singular,
+        canonical_json(event),
+    );
+    let bytes = serde_json::to_vec(&material).expect("webhook delivery ids serialize");
+    hex::encode(Sha256::digest(bytes))
+}
+
+pub fn prepare_record_event(
+    batch: &RecordEventBatchInput,
+    subscription: &WebhookSubscription,
+    event: &Value,
+    event_date: DateTime<Utc>,
+) -> PreparedRecordEvent {
+    let (record, updated_fields) = transform_event_to_webhook_record(&batch.name, event);
+    let delivery = PreparedRecordDelivery {
+        workspace_id: batch.workspace_id.clone(),
+        event_name: batch.name.clone(),
+        object_metadata_id: batch.object_metadata_id.clone(),
+        object_metadata_name_singular: batch.object_metadata_name_singular.clone(),
+        event_date,
+        user_id: event
+            .get("userId")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        workspace_member_id: event
+            .get("workspaceMemberId")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        record,
+        updated_fields,
+    };
+
+    PreparedRecordEvent {
+        delivery_id: record_delivery_id(batch, &subscription.id, event),
+        workspace_id: batch.workspace_id.clone(),
+        webhook_id: subscription.id.clone(),
+        event_name: batch.name.clone(),
+        delivery,
+    }
+}
+
+pub fn prepare_record_events(
+    batch: &RecordEventBatchInput,
+    webhooks: &[WebhookSubscription],
+) -> Vec<PreparedRecordEvent> {
+    let mut prepared = Vec::with_capacity(webhooks.len().saturating_mul(batch.events.len()));
+
+    for subscription in webhooks {
+        for event in &batch.events {
+            prepared.push(prepare_record_event(batch, subscription, event, Utc::now()));
+        }
+    }
+
+    prepared
+}
+
 pub fn transform_event_batch_to_webhook_requests(
     batch: &RecordEventBatchInput,
     webhooks: &[WebhookSubscription],
 ) -> Vec<WebhookDeliveryRequest> {
-    let mut requests = Vec::new();
+    let mut requests = Vec::with_capacity(webhooks.len().saturating_mul(batch.events.len()));
 
-    for webhook in webhooks {
-        let event_date: DateTime<Utc> = Utc::now();
-
+    for subscription in webhooks {
         for event in &batch.events {
-            let (record, updated_fields) = transform_event_to_webhook_record(&batch.name, event);
-            let payload = record_event_payload(&RecordWebhookEventInput {
-                target_url: webhook.target_url.clone(),
-                event_name: batch.name.clone(),
-                object_metadata_id: batch.object_metadata_id.clone(),
-                object_metadata_name_singular: batch.object_metadata_name_singular.clone(),
-                workspace_id: batch.workspace_id.clone(),
-                webhook_id: webhook.id.clone(),
-                event_date,
-                user_id: event
-                    .get("userId")
-                    .and_then(Value::as_str)
-                    .map(str::to_string),
-                workspace_member_id: event
-                    .get("workspaceMemberId")
-                    .and_then(Value::as_str)
-                    .map(str::to_string),
-                record,
-                updated_fields,
-            });
-
-            requests.push(WebhookDeliveryRequest {
-                target_url: webhook.target_url.clone(),
-                webhook_id: webhook.id.clone(),
-                event_name: batch.name.clone(),
-                secret: Some(webhook.secret.clone()),
-                payload_json: serialize_payload(&payload),
-            });
+            let prepared = prepare_record_event(batch, subscription, event, Utc::now());
+            requests.push(prepared.request_for_subscription(subscription));
         }
     }
 
@@ -140,6 +286,7 @@ pub fn transform_metadata_event_batch_to_webhook_requests(
                 event_name: batch.name.clone(),
                 secret: Some(webhook.secret.clone()),
                 payload_json: serialize_payload(&payload),
+                delivery_id: None,
             });
         }
     }
@@ -178,6 +325,8 @@ mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};
 
+    use chrono::TimeZone;
+    use chrono::Utc;
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
     use tokio::net::TcpListener;
 
@@ -188,6 +337,180 @@ mod tests {
             operations: vec!["person.created".to_string()],
             secret: "secret".to_string(),
         }
+    }
+
+    fn fixed_date() -> DateTime<Utc> {
+        Utc.with_ymd_and_hms(2026, 7, 2, 10, 0, 0).unwrap()
+    }
+
+    #[test]
+    fn prepared_record_payloads_match_created_updated_and_deleted_contracts() {
+        let subscription = subscription();
+        let cases = [
+            (
+                "person.created",
+                serde_json::json!({
+                    "recordId": "1",
+                    "userId": "u1",
+                    "workspaceMemberId": "m1",
+                    "properties": { "after": { "id": "1", "name": "Ada" } }
+                }),
+                serde_json::json!({ "id": "1", "name": "Ada" }),
+                None,
+            ),
+            (
+                "person.updated",
+                serde_json::json!({
+                    "recordId": "1",
+                    "properties": {
+                        "before": { "id": "1", "name": "Grace" },
+                        "after": { "id": "1", "name": "Ada" },
+                        "updatedFields": ["name"]
+                    }
+                }),
+                serde_json::json!({ "id": "1", "name": "Ada" }),
+                Some(serde_json::json!(["name"])),
+            ),
+            (
+                "person.deleted",
+                serde_json::json!({
+                    "recordId": "1",
+                    "properties": { "before": { "id": "1", "name": "Ada" } }
+                }),
+                serde_json::json!({ "id": "1", "name": "Ada" }),
+                None,
+            ),
+        ];
+
+        for (name, event, record, updated_fields) in cases {
+            let batch = RecordEventBatchInput {
+                name: name.to_string(),
+                workspace_id: "w1".to_string(),
+                object_metadata_id: "o1".to_string(),
+                object_metadata_name_singular: "person".to_string(),
+                events: vec![event],
+            };
+            let prepared =
+                prepare_record_event(&batch, &subscription, &batch.events[0], fixed_date());
+            let request = prepared.request_for_subscription(&subscription);
+            let mut expected = serde_json::json!({
+                "targetUrl": subscription.target_url,
+                "eventName": name,
+                "objectMetadata": { "id": "o1", "nameSingular": "person" },
+                "workspaceId": "w1",
+                "webhookId": subscription.id,
+                "eventDate": "2026-07-02T10:00:00.000Z",
+                "record": record
+            });
+            if name == "person.created" {
+                expected["userId"] = serde_json::json!("u1");
+                expected["workspaceMemberId"] = serde_json::json!("m1");
+            }
+            if let Some(updated_fields) = updated_fields {
+                expected["updatedFields"] = updated_fields;
+            }
+
+            assert_eq!(
+                serde_json::from_str::<Value>(&request.payload_json).unwrap(),
+                expected
+            );
+            let round_tripped: PreparedRecordDelivery =
+                serde_json::from_str(&serde_json::to_string(&prepared.delivery).unwrap()).unwrap();
+            assert_eq!(
+                round_tripped
+                    .request_for_subscription(&subscription, &prepared.delivery_id)
+                    .payload_json,
+                request.payload_json
+            );
+        }
+    }
+
+    #[test]
+    fn delivery_ids_are_stable_canonical_and_scoped() {
+        let subscription = subscription();
+        let batch = RecordEventBatchInput {
+            name: "person.updated".to_string(),
+            workspace_id: "w1".to_string(),
+            object_metadata_id: "o1".to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events: Vec::new(),
+        };
+        let first_event = serde_json::json!({
+            "recordId": "record-1",
+            "userId": "u1",
+            "properties": {
+                "after": { "id": "record-1", "name": "Ada" },
+                "updatedFields": ["name"]
+            }
+        });
+        let reordered_event = serde_json::json!({
+            "properties": {
+                "updatedFields": ["name"],
+                "after": { "name": "Ada", "id": "record-1" }
+            },
+            "userId": "u1",
+            "recordId": "record-1"
+        });
+        let later_date = fixed_date() + chrono::Duration::days(1);
+        let first = prepare_record_event(&batch, &subscription, &first_event, fixed_date());
+        let reordered = prepare_record_event(&batch, &subscription, &reordered_event, later_date);
+
+        assert_eq!(first.delivery_id, reordered.delivery_id);
+        assert_eq!(first.delivery.event_date, fixed_date());
+        assert_eq!(reordered.delivery.event_date, later_date);
+
+        let mut different_batch = batch.clone();
+        different_batch.workspace_id = "w2".to_string();
+        assert_ne!(
+            first.delivery_id,
+            prepare_record_event(&different_batch, &subscription, &first_event, fixed_date())
+                .delivery_id
+        );
+        let mut different_subscription = subscription.clone();
+        different_subscription.id = "other-webhook".to_string();
+        assert_ne!(
+            first.delivery_id,
+            prepare_record_event(&batch, &different_subscription, &first_event, fixed_date())
+                .delivery_id
+        );
+        let mut different_event = first_event.clone();
+        different_event["recordId"] = serde_json::json!("record-2");
+        assert_ne!(
+            first.delivery_id,
+            prepare_record_event(&batch, &subscription, &different_event, fixed_date()).delivery_id
+        );
+    }
+
+    #[test]
+    fn prepared_webhook_events_never_serialize_the_record_secret() {
+        let subscription = subscription();
+        let batch = RecordEventBatchInput {
+            name: "webhook.updated".to_string(),
+            workspace_id: "w1".to_string(),
+            object_metadata_id: "o1".to_string(),
+            object_metadata_name_singular: "webhook".to_string(),
+            events: vec![serde_json::json!({
+                "recordId": "record-1",
+                "properties": {
+                    "before": {
+                        "id": "record-1",
+                        "secret": "webhook-signing-secret",
+                        "targetUrl": "https://receiver.test/hook"
+                    }
+                }
+            })],
+        };
+        let prepared = prepare_record_event(&batch, &subscription, &batch.events[0], fixed_date());
+        let serialized = serde_json::to_string(&prepared.delivery).unwrap();
+
+        assert!(!serialized.contains("webhook-signing-secret"));
+        assert_eq!(
+            prepared.delivery.record,
+            serde_json::json!({
+                "id": "record-1",
+                "targetUrl": "https://receiver.test/hook"
+            })
+        );
     }
 
     #[test]
@@ -291,6 +614,7 @@ mod tests {
                 event_name: "person.created".to_string(),
                 secret: Some("secret".to_string()),
                 payload_json: format!("{{\"index\":{}}}", index),
+                delivery_id: None,
             })
             .collect::<Vec<WebhookDeliveryRequest>>();
 

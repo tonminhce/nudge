@@ -204,23 +204,7 @@ fn text_markup(buffer: &[u8]) -> Option<(&'static str, &'static str)> {
     let trimmed = trim_ascii(head);
 
     if trimmed.starts_with(b"<?xml") {
-        if contains_ci(trimmed, b"<svg") {
-            return Some(("svg", "image/svg+xml"));
-        }
-
-        return Some(("xml", "text/xml"));
-    }
-
-    if trimmed.starts_with(b"<svg") {
-        return Some(("svg", "image/svg+xml"));
-    }
-
-    if trimmed.starts_with(b"<!doctype html") || trimmed.starts_with(b"<html") {
-        return Some(("html", "text/html"));
-    }
-
-    if trimmed.starts_with(b"{") || trimmed.starts_with(b"[") {
-        return Some(("json", "application/json"));
+        return Some(("xml", "application/xml"));
     }
 
     None
@@ -252,10 +236,7 @@ fn detectable_mimes() -> Vec<&'static str> {
         ("mov", "video/quicktime"),
         ("mp4", "video/mp4"),
         ("m4a", "audio/mp4"),
-        ("svg", "image/svg+xml"),
-        ("xml", "text/xml"),
-        ("html", "text/html"),
-        ("json", "application/json"),
+        ("xml", "application/xml"),
     ];
 
     pairs.into_iter().map(|(_, mime)| mime).collect()
@@ -338,13 +319,4 @@ fn trim_ascii(buffer: &[u8]) -> &[u8] {
     }
 
     &buffer[start..end]
-}
-
-fn contains_ci(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack.windows(needle.len()).any(|window| {
-        window
-            .iter()
-            .zip(needle.iter())
-            .all(|(left, right)| left.eq_ignore_ascii_case(right))
-    })
 }

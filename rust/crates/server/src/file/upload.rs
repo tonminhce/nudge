@@ -15,15 +15,16 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::auth::jwt_service::TokenType;
+use crate::file::drivers::s3::S3DriverOptions;
 use crate::file::folder::FileFolder;
 use crate::file::mime::extract_file_info;
+use crate::file::sanitizer::sanitize_svg;
 use crate::file::storage::FileLocation;
 use crate::file::storage::FileStorage;
 use crate::file::storage::RawDriver;
 use crate::file::storage::StorageError;
 use crate::file::storage::ValidatedDriver;
 use crate::file::validation::build_pending_upload_resource_path;
-use crate::file::validation::extname;
 use crate::file::validation::file_extension;
 use crate::file::validation::remove_file_folder_from_file_entity_path;
 use crate::file::validation::validate_file_path;
@@ -148,11 +149,14 @@ pub struct UploadTarget {
 #[derive(Debug, Clone, sqlx::FromRow)]
 struct StoredFileRow {
     id: Uuid,
+    workspace_id: Option<Uuid>,
     path: String,
     size: i64,
+    mime_type: String,
     status: String,
     application_id: Uuid,
     settings: Option<Value>,
+    created_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Clone)]
@@ -177,30 +181,46 @@ pub fn router() -> axum::Router<AppState> {
     axum::Router::new().route("/file-upload/{id}", put(upload_by_id))
 }
 
-pub fn file_storage(state: &AppState) -> FileStorage {
-    FileStorage::new(ValidatedDriver::new(match storage_type().as_str() {
-        "s3" => RawDriver::S3(s3_driver()),
-        _ => RawDriver::Local(crate::file::drivers::local::LocalDriver::new(
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum StorageType {
+    Local,
+    S3,
+}
+
+pub fn file_storage(state: &AppState) -> Result<FileStorage, StorageError> {
+    let driver = match storage_type()? {
+        StorageType::Local => RawDriver::Local(crate::file::drivers::local::LocalDriver::new(
             state.config.storage_local_path.clone(),
         )),
-    }))
+        StorageType::S3 => RawDriver::S3(s3_driver().map_err(StorageError::Backend)?),
+    };
+
+    Ok(FileStorage::new(ValidatedDriver::new(driver)))
 }
 
-fn storage_type() -> String {
-    std::env::var("STORAGE_TYPE")
+fn storage_type() -> Result<StorageType, StorageError> {
+    let raw = std::env::var("STORAGE_TYPE")
         .unwrap_or_else(|_| String::from("local"))
         .trim()
-        .to_ascii_lowercase()
+        .to_ascii_lowercase();
+
+    match raw.as_str() {
+        "local" => Ok(StorageType::Local),
+        "s_3" | "s3" => Ok(StorageType::S3),
+        _ => Err(StorageError::Backend(format!(
+            "Unsupported storage type: {raw}"
+        ))),
+    }
 }
 
-fn presigned_url_expires_in() -> u64 {
+pub(crate) fn presigned_url_expires_in() -> u64 {
     std::env::var("STORAGE_S3_PRESIGNED_URL_EXPIRES_IN")
         .ok()
         .and_then(|raw| raw.trim().parse::<u64>().ok())
         .unwrap_or(900)
 }
 
-fn s3_driver() -> crate::file::drivers::s3::S3Driver {
+fn s3_driver() -> Result<crate::file::drivers::s3::S3Driver, String> {
     let credentials = match (
         std::env::var("STORAGE_S3_ACCESS_KEY_ID").ok(),
         std::env::var("STORAGE_S3_SECRET_ACCESS_KEY").ok(),
@@ -213,14 +233,19 @@ fn s3_driver() -> crate::file::drivers::s3::S3Driver {
         }
         _ => None,
     };
+    let presign_enabled = std::env::var("STORAGE_S3_PRESIGNED_URL_ENABLED")
+        .ok()
+        .map(|value| value.trim().to_ascii_lowercase())
+        .is_some_and(|value| !matches!(value.as_str(), "false" | "0"));
 
-    crate::file::drivers::s3::S3Driver {
+    crate::file::drivers::s3::S3Driver::new(S3DriverOptions {
         bucket: std::env::var("STORAGE_S3_NAME").unwrap_or_default(),
         region: std::env::var("STORAGE_S3_REGION").unwrap_or_default(),
         endpoint: env_non_empty("STORAGE_S3_ENDPOINT"),
         presign_base: env_non_empty("STORAGE_S3_PRESIGNED_URL_BASE"),
+        presign_enabled,
         credentials,
-    }
+    })
 }
 
 fn env_non_empty(key: &str) -> Option<String> {
@@ -273,6 +298,8 @@ pub async fn create_file_upload(
     .await?;
 
     let path = FileStorage::resource_path(folder, &location.resource_path);
+    FileStorage::validate(&location.location(workspace_id), &location.resource_path)
+        .map_err(UploadError::from)?;
     let stored_id = insert_pending_file(
         state,
         workspace_id,
@@ -325,23 +352,25 @@ async fn resolve_upload_location(
     field_metadata_universal_identifier: Option<Uuid>,
 ) -> Result<UploadLocationParts, UploadError> {
     if folder == FileFolder::FilesField {
-        let identifier = match (field_metadata_id, field_metadata_universal_identifier) {
-            (None, None) => {
-                return Err(UploadError::new(
-                    UploadErrorCode::BadRequest,
-                    "fieldMetadataId or fieldMetadataUniversalIdentifier must be provided",
-                    "fieldMetadataId or fieldMetadataUniversalIdentifier must be provided",
-                ))
-            }
-            (Some(id), _) => ("id", id),
-            (None, Some(universal_identifier)) => ("universalIdentifier", universal_identifier),
-        };
+        if field_metadata_id.is_none() && field_metadata_universal_identifier.is_none() {
+            return Err(UploadError::new(
+                UploadErrorCode::BadRequest,
+                "fieldMetadataId or fieldMetadataUniversalIdentifier must be provided",
+                "fieldMetadataId or fieldMetadataUniversalIdentifier must be provided",
+            ));
+        }
+
+        let field_id = field_metadata_id;
+        let field_universal_identifier = field_metadata_universal_identifier;
         let row = sqlx::query_as::<_, (Uuid, Uuid)>(
             "SELECT \"universalIdentifier\", \"applicationId\" FROM core.\"fieldMetadata\" \
-             WHERE id = $2 AND \"workspaceId\" = $1",
+             WHERE \"workspaceId\" = $1 \
+             AND ($2::uuid IS NULL OR id = $2) \
+             AND ($3::uuid IS NULL OR \"universalIdentifier\" = $3)",
         )
         .bind(workspace_id)
-        .bind(identifier.1)
+        .bind(field_id)
+        .bind(field_universal_identifier)
         .fetch_optional(&state.core_pool)
         .await
         .map_err(|error| {
@@ -498,8 +527,23 @@ pub async fn build_upload_target(
     }
 
     let expires_in_secs = presigned_url_expires_in();
-    let expires_at = Utc::now() + chrono::Duration::seconds(expires_in_secs as i64);
-    let storage = file_storage(state);
+    let expires_seconds = i64::try_from(expires_in_secs).map_err(|_| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            "The configured upload URL lifetime is invalid",
+            "The upload target could not be created.",
+        )
+    })?;
+    let expires_at = Utc::now()
+        .checked_add_signed(chrono::Duration::seconds(expires_seconds))
+        .ok_or_else(|| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                "The configured upload URL lifetime is invalid",
+                "The upload target could not be created.",
+            )
+        })?;
+    let storage = file_storage(state)?;
 
     if let Some(presigned) = storage.presigned_upload_url(
         &location,
@@ -609,7 +653,7 @@ pub async fn receive_file_stream(
     state: &AppState,
     workspace_id: Uuid,
     file_id: Uuid,
-    mut body: Body,
+    body: Body,
 ) -> Result<(), UploadError> {
     let file = find_file(state, workspace_id, file_id).await?;
 
@@ -622,29 +666,62 @@ pub async fn receive_file_stream(
     }
 
     let location = file_location(state, workspace_id, &file).await?;
-    let declared_size = file.size;
-
-    if declared_size <= 0 {
-        return Err(UploadError::new(
+    let declared_size = u64::try_from(file.size).map_err(|_| {
+        UploadError::new(
             UploadErrorCode::FileSizeMismatch,
-            format!("Invalid declared size {declared_size}"),
+            format!("Invalid declared size {}", file.size),
             "The uploaded file does not match the declared size. Please retry the upload.",
+        )
+    })?;
+    let maximum_size = location.folder.max_file_size_bytes();
+
+    if declared_size == 0 || declared_size > maximum_size {
+        return Err(UploadError::new(
+            UploadErrorCode::FileTooLarge,
+            format!("Invalid declared size {declared_size} (max {maximum_size} bytes)"),
+            "The file is empty or exceeds the maximum allowed size.",
         ));
     }
 
     let pending_resource_path =
         build_pending_upload_resource_path(file_id, &location.resource_path);
-    let mut writer = file_storage(state)
-        .start_write(&location.location(workspace_id), &pending_resource_path)
+    let mut writer = file_storage(state)?
+        .start_write(
+            &location.location(workspace_id),
+            &pending_resource_path,
+            &file.mime_type,
+        )
         .await?;
-    let mut received = 0_i64;
+
+    if let Err(error) = write_upload_body(body, &mut writer, declared_size, maximum_size).await {
+        writer.abort().await;
+
+        return Err(error);
+    }
+
+    writer.finish().await.map_err(UploadError::from)
+}
+
+async fn write_upload_body(
+    mut body: Body,
+    writer: &mut crate::file::storage::Writer,
+    declared_size: u64,
+    maximum_size: u64,
+) -> Result<u64, UploadError> {
+    if declared_size == 0 || declared_size > maximum_size {
+        return Err(UploadError::new(
+            UploadErrorCode::FileTooLarge,
+            format!("Invalid declared size {declared_size} (max {maximum_size} bytes)"),
+            "The file is empty or exceeds the maximum allowed size.",
+        ));
+    }
+
+    let mut received = 0_u64;
 
     while let Some(frame) = body.frame().await {
         let chunk = match frame {
             Ok(frame) => frame.into_data(),
             Err(_) => {
-                writer.abort().await;
-
                 return Err(UploadError::new(
                     UploadErrorCode::BadRequest,
                     "The upload body could not be read",
@@ -652,16 +729,25 @@ pub async fn receive_file_stream(
                 ));
             }
         };
-
         let Ok(chunk) = chunk else {
             continue;
         };
-
-        received += chunk.len() as i64;
+        let length = u64::try_from(chunk.len()).map_err(|_| {
+            UploadError::new(
+                UploadErrorCode::FileTooLarge,
+                "Upload chunk exceeds the supported size",
+                "The uploaded file is larger than declared.",
+            )
+        })?;
+        received = received.checked_add(length).ok_or_else(|| {
+            UploadError::new(
+                UploadErrorCode::FileTooLarge,
+                format!("Upload exceeds declared size of {declared_size} bytes"),
+                "The uploaded file is larger than declared.",
+            )
+        })?;
 
         if received > declared_size {
-            writer.abort().await;
-
             return Err(UploadError::new(
                 UploadErrorCode::FileTooLarge,
                 format!("Upload exceeds declared size of {declared_size} bytes"),
@@ -669,16 +755,10 @@ pub async fn receive_file_stream(
             ));
         }
 
-        if let Err(error) = writer.write(&chunk).await {
-            writer.abort().await;
-
-            return Err(error.into());
-        }
+        writer.write(&chunk).await?;
     }
 
     if received != declared_size {
-        writer.abort().await;
-
         return Err(UploadError::new(
             UploadErrorCode::FileSizeMismatch,
             format!("Uploaded {received} bytes but {declared_size} were declared"),
@@ -686,7 +766,7 @@ pub async fn receive_file_stream(
         ));
     }
 
-    writer.finish().await.map_err(UploadError::from)
+    Ok(received)
 }
 
 async fn find_file(
@@ -695,8 +775,9 @@ async fn find_file(
     file_id: Uuid,
 ) -> Result<StoredFileRow, UploadError> {
     sqlx::query_as::<_, StoredFileRow>(
-        "SELECT id, path, size, status::text AS status, \"applicationId\", settings \
-         FROM core.file WHERE id = $1 AND \"workspaceId\" = $2",
+        "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
+         \"applicationId\", settings, \"createdAt\" \
+         FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
     )
     .bind(file_id)
     .bind(workspace_id)
@@ -824,7 +905,7 @@ async fn complete_file_upload_inner(
     }
 
     let location = file_location(state, workspace_id, &file).await?;
-    let storage = file_storage(state);
+    let storage = file_storage(state)?;
     let pending_resource_path =
         build_pending_upload_resource_path(file_id, &location.resource_path);
     let pending_location = location.location(workspace_id);
@@ -841,9 +922,26 @@ async fn complete_file_upload_inner(
                 "The file has not been uploaded yet. Please upload it before confirming.",
             )
         })?;
-    let declared_size = file.size;
+    let declared_size = u64::try_from(file.size).map_err(|_| {
+        UploadError::new(
+            UploadErrorCode::FileSizeMismatch,
+            format!("Invalid declared size {}", file.size),
+            "The uploaded file does not match the declared size. Please retry the upload.",
+        )
+    })?;
 
-    if metadata.size as i64 != declared_size {
+    if declared_size == 0 || declared_size > folder.max_file_size_bytes() {
+        return Err(UploadError::new(
+            UploadErrorCode::FileTooLarge,
+            format!(
+                "Invalid declared size {declared_size} (max {} bytes)",
+                folder.max_file_size_bytes()
+            ),
+            "The file is empty or exceeds the maximum allowed size.",
+        ));
+    }
+
+    if metadata.size != declared_size {
         return Err(UploadError::new(
             UploadErrorCode::FileSizeMismatch,
             format!(
@@ -880,13 +978,24 @@ async fn complete_file_upload_inner(
         ));
     }
 
-    let mut size = metadata.size as i64;
-
-    if info.mime_type == "image/svg+xml" && size as u64 > MAX_SANITIZABLE_SVG_BYTES {
-        return Err(svg_too_large(format!(
-            "storage reports {size} bytes, above the {MAX_SANITIZABLE_SVG_BYTES} byte limit"
-        )));
-    }
+    let completed_metadata = if info.mime_type == "image/svg+xml" {
+        sanitize_pending_svg(
+            &storage,
+            &pending_location,
+            &pending_resource_path,
+            metadata,
+        )
+        .await?
+    } else {
+        metadata
+    };
+    let size = i64::try_from(completed_metadata.size).map_err(|_| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            "The processed file size is invalid",
+            "File storage did not confirm the processed file. Please retry.",
+        )
+    })?;
 
     storage
         .move_file(
@@ -894,7 +1003,7 @@ async fn complete_file_upload_inner(
             &pending_resource_path,
             &pending_location,
             &location.resource_path,
-            metadata.checksum.as_deref(),
+            completed_metadata.checksum.as_deref(),
         )
         .await?;
 
@@ -923,9 +1032,68 @@ async fn complete_file_upload_inner(
         ));
     }
 
-    size = declared_size.max(size);
-
     signed_completion(state, &file, folder, workspace_id, size).await
+}
+
+async fn sanitize_pending_svg(
+    storage: &FileStorage,
+    location: &FileLocation,
+    resource_path: &str,
+    metadata: crate::file::storage::StoredFile,
+) -> Result<crate::file::storage::StoredFile, UploadError> {
+    if metadata.size > MAX_SANITIZABLE_SVG_BYTES {
+        return Err(svg_too_large(format!(
+            "storage reports {} bytes, above the {MAX_SANITIZABLE_SVG_BYTES} byte limit",
+            metadata.size
+        )));
+    }
+
+    let content = storage
+        .read_prefix(location, resource_path, MAX_SANITIZABLE_SVG_BYTES)
+        .await?;
+
+    if content.len() as u64 != metadata.size {
+        return Err(UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            "SVG content could not be read back from storage",
+            "File storage did not confirm the processed file. Please retry.",
+        ));
+    }
+
+    let sanitized = sanitize_svg(&content).map_err(|message| {
+        UploadError::new(
+            UploadErrorCode::BadRequest,
+            message,
+            "This SVG could not be sanitized safely.",
+        )
+    })?;
+    let mut writer = storage
+        .start_write(location, resource_path, "image/svg+xml")
+        .await?;
+    writer.write(&sanitized).await?;
+    writer.finish().await?;
+    let sanitized_metadata = storage
+        .metadata(location, resource_path)
+        .await?
+        .ok_or_else(|| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                "The sanitized SVG could not be read back from storage",
+                "File storage did not confirm the processed file. Please retry.",
+            )
+        })?;
+
+    if sanitized_metadata.size != sanitized.len() as u64
+        || (metadata.checksum.is_some() && sanitized_metadata.checksum.is_none())
+    {
+        return Err(UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            "The sanitized SVG metadata did not match its content",
+            "File storage did not confirm the processed file. Please retry.",
+        ));
+    }
+
+    Ok(sanitized_metadata)
 }
 
 fn temporary_file(settings: &Option<Value>) -> bool {
@@ -943,19 +1111,6 @@ async fn signed_completion(
     workspace_id: Uuid,
     size: i64,
 ) -> Result<CompletedUpload, UploadError> {
-    let created_at =
-        sqlx::query_as::<_, (DateTime<Utc>,)>("SELECT \"createdAt\" FROM core.file WHERE id = $1")
-            .bind(file.id)
-            .fetch_one(&state.core_pool)
-            .await
-            .map_err(|error| {
-                UploadError::new(
-                    UploadErrorCode::StorageInconsistent,
-                    error.to_string(),
-                    "The file record could not be read.",
-                )
-            })?
-            .0;
     let signer = FileUrlSigner::new(
         state.jwt.clone(),
         state.config.server_url.clone(),
@@ -976,7 +1131,7 @@ async fn signed_completion(
         id: file.id,
         path: file.path.clone(),
         size,
-        created_at,
+        created_at: file.created_at,
         url,
     })
 }
@@ -1030,16 +1185,6 @@ pub async fn graphql_create_file_upload(
     let field_metadata_universal_identifier =
         argument_optional_uuid(field, "fieldMetadataUniversalIdentifier")?;
 
-    if extname(&filename).is_empty()
-        && !filename.is_empty()
-        && !folder_allows_extensionless(&filename)
-    {
-        return Err(
-            GraphQlError::user_input(format!("Filename '{filename}' is not allowed"))
-                .with_sub_code("BAD_REQUEST"),
-        );
-    }
-
     let target = create_file_upload(
         state,
         workspace_id,
@@ -1053,10 +1198,6 @@ pub async fn graphql_create_file_upload(
     .map_err(|error| error.graphql())?;
 
     Ok(project_target(&target, &field.selection))
-}
-
-fn folder_allows_extensionless(filename: &str) -> bool {
-    !filename.contains('/') && !filename.contains('\\') && !filename.contains('\0')
 }
 
 pub async fn graphql_complete_file_upload(
@@ -1134,9 +1275,10 @@ fn argument_folder(field: &FieldSelection) -> Result<FileFolder, GraphQlError> {
 }
 
 pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
-    let storage = file_storage(state);
+    let storage = file_storage(state)?;
     let stale = sqlx::query_as::<_, StoredFileRow>(
-        "SELECT id, path, size, status::text AS status, \"applicationId\", settings \
+        "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
+         \"applicationId\", settings, \"createdAt\" \
          FROM core.file \
          WHERE (status = 'PENDING'::core.file_status_enum \
                 AND \"createdAt\" < now() - make_interval(secs => $1) \
@@ -1165,15 +1307,7 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
     let mut deleted = 0_i64;
 
     for file in stale {
-        let Some(workspace_id) = sqlx::query_scalar::<_, Option<Uuid>>(
-            "SELECT \"workspaceId\" FROM core.file WHERE id = $1",
-        )
-        .bind(file.id)
-        .fetch_optional(&state.core_pool)
-        .await
-        .ok()
-        .flatten()
-        .flatten() else {
+        let Some(workspace_id) = file.workspace_id else {
             continue;
         };
         let Some(folder) = FileFolder::from_path(&file.path) else {
@@ -1193,16 +1327,26 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
                 folder,
             };
 
-            if let Ok(resource_path) = remove_file_folder_from_file_entity_path(&file.path) {
-                let _ = storage.delete_file(&location, &resource_path).await;
+            let Ok(resource_path) = remove_file_folder_from_file_entity_path(&file.path) else {
+                continue;
+            };
+
+            if storage
+                .delete_file(&location, &resource_path)
+                .await
+                .is_err()
+            {
+                continue;
             }
 
-            let affected = sqlx::query("DELETE FROM core.file WHERE id = $1")
-                .bind(file.id)
-                .execute(&state.core_pool)
-                .await
-                .map(|result| result.rows_affected())
-                .unwrap_or_default();
+            let affected =
+                sqlx::query("DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2")
+                    .bind(file.id)
+                    .bind(workspace_id)
+                    .execute(&state.core_pool)
+                    .await
+                    .map(|result| result.rows_affected())
+                    .unwrap_or_default();
 
             deleted += affected as i64;
 
@@ -1210,9 +1354,11 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
         }
 
         let affected = sqlx::query(
-            "DELETE FROM core.file WHERE id = $1 AND status = 'PENDING'::core.file_status_enum",
+            "DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
+             AND status = 'PENDING'::core.file_status_enum",
         )
         .bind(file.id)
+        .bind(workspace_id)
         .execute(&state.core_pool)
         .await
         .map(|result| result.rows_affected())

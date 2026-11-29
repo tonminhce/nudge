@@ -10,6 +10,7 @@ use super::errors::GraphQlError;
 use super::graphql::FieldSelection;
 use super::input::optional_string;
 use super::service::build_options;
+use super::service::command_menu_item_dto;
 use super::service::compute_api_from_to_maps;
 use super::service::field_dto;
 use super::service::flat_field_universal;
@@ -109,6 +110,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "fields" if ctx.is_query => list_fields(ctx).await,
         "views" if ctx.is_query => list_views(ctx).await,
         "viewFields" if ctx.is_query => list_view_fields(ctx).await,
+        "commandMenuItems" if ctx.is_query => list_command_menu_items(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,
@@ -1276,13 +1278,66 @@ async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     .await
 }
 
+const COMMAND_MENU_ITEM_COLUMNS: &str = concat!(
+    "id, label, \"shortLabel\" AS short_label, icon, \"isPinned\" AS is_pinned, ",
+    "\"availabilityType\"::text AS availability_type, ",
+    "\"availabilityObjectMetadataId\" AS availability_object_metadata_id, ",
+    "\"availabilityCoreObjectName\" AS availability_core_object_name, ",
+    "\"engineComponentKey\" AS engine_component_key, ",
+    "COALESCE(\"hotKeys\", ARRAY[]::text[]) AS hot_keys, payload, position, ",
+    "\"isActive\" AS is_active, \"frontComponentId\" AS front_component_id, ",
+    "\"workflowVersionId\" AS workflow_version_id, ",
+    "\"coreWorkflowVersionId\" AS core_workflow_version_id, ",
+    "\"navigationTargetObjectMetadataId\" AS navigation_target_object_metadata_id, ",
+    "\"pageLayoutId\" AS page_layout_id, ",
+    "\"conditionalAvailabilityExpression\" AS conditional_availability_expression, ",
+    "\"isSystemSideEffect\" AS is_system_side_effect",
+);
+
+const COMMAND_MENU_ITEM_FILTER_FIELDS: &[(&str, &str, &str)] = &[
+    ("id", "id", "uuid"),
+    ("label", "label", "string"),
+    ("isActive", "isActive", "boolean"),
+    ("availabilityType", "availabilityType", "enum"),
+    ("engineComponentKey", "engineComponentKey", "string"),
+];
+
+async fn list_command_menu_items(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    list_ordered_page_with_options(
+        ctx,
+        "commandMenuItem",
+        COMMAND_MENU_ITEM_COLUMNS,
+        COMMAND_MENU_ITEM_FILTER_FIELDS,
+        MAX_COMMAND_MENU_PAGE_SIZE,
+        command_menu_item_dto,
+        false,
+    )
+    .await
+}
+
 async fn list_ordered_page<R>(
     ctx: &OperationContext<'_>,
-    table: &str,
-    columns: &str,
-    filter_fields: &[(&str, &str, &str)],
+    table: &'static str,
+    columns: &'static str,
+    filter_fields: &'static [(&'static str, &'static str, &'static str)],
     max_page_size: i64,
     dto: impl Fn(&R) -> Value,
+) -> Result<Value, GraphQlError>
+where
+    R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
+{
+    list_ordered_page_with_options(ctx, table, columns, filter_fields, max_page_size, dto, true)
+        .await
+}
+
+async fn list_ordered_page_with_options<R>(
+    ctx: &OperationContext<'_>,
+    table: &'static str,
+    columns: &'static str,
+    filter_fields: &'static [(&'static str, &'static str, &'static str)],
+    max_page_size: i64,
+    dto: impl Fn(&R) -> Value,
+    filter_deleted_at: bool,
 ) -> Result<Value, GraphQlError>
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
@@ -1290,9 +1345,14 @@ where
     let filter = argument_value(ctx, "filter");
     let paging = argument_value(ctx, "paging");
     let pagination = parse_paging_with_max(&paging, max_page_size)?;
+    let deleted_clause = if filter_deleted_at {
+        " AND \"deletedAt\" IS NULL"
+    } else {
+        ""
+    };
     let mut sql = format!(
         "SELECT {columns} FROM core.\"{table}\" \
-         WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL"
+         WHERE \"workspaceId\" = $1{deleted_clause}"
     );
     let mut params: Vec<FilterParam> = Vec::new();
 
@@ -1371,6 +1431,7 @@ const DEFAULT_METADATA_PAGE_SIZE: i64 = 10;
 const MAX_METADATA_PAGE_SIZE: i64 = 1000;
 const MAX_VIEW_PAGE_SIZE: i64 = 200;
 const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
+const MAX_COMMAND_MENU_PAGE_SIZE: i64 = 500;
 
 struct PageCursor {
     id: Uuid,
@@ -1392,10 +1453,36 @@ fn parse_paging(paging: &Value) -> Result<ParsedPaging, GraphQlError> {
 }
 
 fn parse_paging_with_max(paging: &Value, max_page_size: i64) -> Result<ParsedPaging, GraphQlError> {
-    let first = paging.get("first").and_then(Value::as_i64);
-    let last = paging.get("last").and_then(Value::as_i64);
-    let after = paging.get("after").and_then(Value::as_str);
-    let before = paging.get("before").and_then(Value::as_str);
+    let Some(object) = paging.as_object() else {
+        return Err(GraphQlError::user_input("paging must be an object"));
+    };
+
+    for key in ["first", "last"] {
+        if object
+            .get(key)
+            .is_some_and(|value| !value.is_null() && value.as_i64().is_none())
+        {
+            return Err(GraphQlError::user_input(format!(
+                "paging.{key} must be an integer"
+            )));
+        }
+    }
+
+    for key in ["after", "before"] {
+        if object
+            .get(key)
+            .is_some_and(|value| !value.is_null() && !value.is_string())
+        {
+            return Err(GraphQlError::user_input(format!(
+                "paging.{key} must be a string"
+            )));
+        }
+    }
+
+    let first = object.get("first").and_then(Value::as_i64);
+    let last = object.get("last").and_then(Value::as_i64);
+    let after = object.get("after").and_then(Value::as_str);
+    let before = object.get("before").and_then(Value::as_str);
 
     if first.is_some() && last.is_some() {
         return Err(GraphQlError::user_input("Cannot use both first and last"));
@@ -1708,7 +1795,11 @@ fn build_filter_conditions(
     columns: &[(&str, &str, &str)],
 ) -> Result<Vec<FilterCondition>, GraphQlError> {
     let Some(object) = filter.as_object() else {
-        return Ok(Vec::new());
+        return if filter.is_null() {
+            Ok(Vec::new())
+        } else {
+            Err(GraphQlError::user_input("filter must be an object"))
+        };
     };
 
     let mut conditions = Vec::new();
@@ -1918,10 +2009,15 @@ fn emit_condition(
             };
 
             let parameter_index = params.len() + 2;
+            let column_sql = if *kind == "enum" {
+                format!("\"{column}\"::text")
+            } else {
+                format!("\"{column}\"")
+            };
 
             push_param(params, kind, &rendered, column)?;
 
-            sql.push_str(&format!("\"{column}\" {operator} ${parameter_index}"));
+            sql.push_str(&format!("{column_sql} {operator} ${parameter_index}"));
 
             Ok(())
         }
@@ -1938,8 +2034,13 @@ fn emit_condition(
             }
 
             let predicate = if *negated { "NOT IN" } else { "IN" };
+            let column_sql = if *kind == "enum" {
+                format!("\"{column}\"::text")
+            } else {
+                format!("\"{column}\"")
+            };
 
-            sql.push_str(&format!("\"{column}\" {predicate} ("));
+            sql.push_str(&format!("{column_sql} {predicate} ("));
 
             for (index, item) in values.iter().enumerate() {
                 if index > 0 {
@@ -2012,6 +2113,18 @@ fn push_param(
     if value.is_null() {
         return Err(GraphQlError::user_input(format!(
             "Filter value for {column} must not be null"
+        )));
+    }
+
+    if kind == "boolean" && !value.is_boolean() {
+        return Err(GraphQlError::user_input(format!(
+            "Filter value for {column} must be a boolean"
+        )));
+    }
+
+    if matches!(kind, "string" | "enum") && !value.is_string() {
+        return Err(GraphQlError::user_input(format!(
+            "Filter value for {column} must be a string"
         )));
     }
 
@@ -2286,7 +2399,11 @@ mod tests {
     use super::parse_paging;
     use super::parse_paging_with_max;
     use super::project;
+    use super::push_filter_clauses;
     use super::workspace_labels_from_origin;
+    use super::FilterParam;
+    use super::COMMAND_MENU_ITEM_FILTER_FIELDS;
+    use super::MAX_COMMAND_MENU_PAGE_SIZE;
     use super::MAX_METADATA_PAGE_SIZE;
     use super::MAX_VIEW_FIELD_PAGE_SIZE;
     use super::MAX_VIEW_PAGE_SIZE;
@@ -2295,10 +2412,12 @@ mod tests {
     use crate::metadata::actions::UniversalFlatEntity;
     use crate::metadata::api::graphql::FieldSelection;
     use crate::metadata::api::service::build_options;
+    use crate::metadata::api::service::command_menu_item_dto;
     use crate::metadata::api::service::compute_api_from_to_maps;
     use crate::metadata::api::service::infer_deletion_for_deletes;
     use crate::metadata::api::service::view_dto;
     use crate::metadata::api::service::view_field_dto;
+    use crate::metadata::api::service::CommandMenuItemRow;
     use crate::metadata::api::service::ViewFieldRow;
     use crate::metadata::api::service::ViewRow;
 
@@ -2349,6 +2468,151 @@ mod tests {
             assert_eq!(views.message, existing.message);
             assert_eq!(fields.code, existing.code);
             assert_eq!(fields.message, existing.message);
+        }
+    }
+
+    #[test]
+    fn command_menu_item_projection_matches_frontend_fields() {
+        let item = command_menu_item_dto(&CommandMenuItemRow {
+            id: uuid::Uuid::from_u128(1),
+            label: "Run workflow".to_string(),
+            short_label: Some("Run".to_string()),
+            icon: Some("IconPlay".to_string()),
+            is_pinned: true,
+            availability_type: "GLOBAL_OBJECT_CONTEXT".to_string(),
+            availability_object_metadata_id: Some(uuid::Uuid::from_u128(2)),
+            availability_core_object_name: Some("workflow".to_string()),
+            engine_component_key: "TRIGGER_WORKFLOW_VERSION".to_string(),
+            hot_keys: vec!["mod+k".to_string(), "mod+shift+k".to_string()],
+            payload: Some(json!({ "recordId": "record-1" })),
+            position: 2.5,
+            is_active: false,
+            front_component_id: Some(uuid::Uuid::from_u128(3)),
+            workflow_version_id: Some(uuid::Uuid::from_u128(4)),
+            core_workflow_version_id: Some(uuid::Uuid::from_u128(5)),
+            navigation_target_object_metadata_id: Some(uuid::Uuid::from_u128(6)),
+            page_layout_id: Some(uuid::Uuid::from_u128(7)),
+            conditional_availability_expression: Some("hasPermission".to_string()),
+            is_system_side_effect: true,
+        });
+
+        assert_eq!(
+            item,
+            json!({
+                "id": uuid::Uuid::from_u128(1).to_string(),
+                "label": "Run workflow",
+                "shortLabel": "Run",
+                "icon": "IconPlay",
+                "isPinned": true,
+                "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+                "availabilityObjectMetadataId": uuid::Uuid::from_u128(2).to_string(),
+                "availabilityCoreObjectName": "workflow",
+                "engineComponentKey": "TRIGGER_WORKFLOW_VERSION",
+                "hotKeys": ["mod+k", "mod+shift+k"],
+                "payload": { "recordId": "record-1" },
+                "position": 2.5,
+                "isActive": false,
+                "frontComponentId": uuid::Uuid::from_u128(3).to_string(),
+                "workflowVersionId": uuid::Uuid::from_u128(4).to_string(),
+                "coreWorkflowVersionId": uuid::Uuid::from_u128(5).to_string(),
+                "navigationTargetObjectMetadataId": uuid::Uuid::from_u128(6).to_string(),
+                "pageLayoutId": uuid::Uuid::from_u128(7).to_string(),
+                "conditionalAvailabilityExpression": "hasPermission",
+                "isSystemSideEffect": true,
+            })
+        );
+    }
+
+    #[test]
+    fn command_menu_paging_rejects_invalid_shapes_and_enforces_the_cap() {
+        let accepted = parse_paging_with_max(
+            &json!({ "first": MAX_COMMAND_MENU_PAGE_SIZE }),
+            MAX_COMMAND_MENU_PAGE_SIZE,
+        )
+        .expect("the maximum command menu page is accepted");
+        assert_eq!(accepted.limit, 500);
+
+        let capped = parse_paging_with_max(
+            &json!({ "first": MAX_COMMAND_MENU_PAGE_SIZE + 1 }),
+            MAX_COMMAND_MENU_PAGE_SIZE,
+        )
+        .expect_err("pages above the command menu cap are rejected");
+        assert_eq!(capped.code, "BAD_USER_INPUT");
+        assert_eq!(
+            capped.message,
+            "Requested page size of 501 exceeds the maximum size of 500"
+        );
+
+        for paging in [
+            json!(1),
+            json!([]),
+            json!({ "first": "1" }),
+            json!({ "last": 1.5 }),
+            json!({ "after": 1 }),
+            json!({ "before": false }),
+            json!({ "first": -1 }),
+            json!({ "last": -1 }),
+        ] {
+            let error = parse_paging_with_max(&paging, MAX_COMMAND_MENU_PAGE_SIZE)
+                .expect_err("invalid command menu paging");
+            assert_eq!(error.code, "BAD_USER_INPUT");
+        }
+    }
+
+    #[test]
+    fn command_menu_filters_use_static_identifiers_and_bound_values() {
+        let item_id = uuid::Uuid::from_u128(10);
+        let label = "People' OR 1=1".to_string();
+        let filter = json!({
+            "and": [
+                { "id": { "eq": item_id.to_string() } },
+                { "label": { "eq": label } },
+                { "isActive": { "eq": false } },
+                { "availabilityType": { "in": ["GLOBAL", "FALLBACK"] } },
+                { "engineComponentKey": { "neq": "TRIGGER_WORKFLOW_VERSION" } }
+            ]
+        });
+        let mut sql =
+            "SELECT id FROM core.\"commandMenuItem\" WHERE \"workspaceId\" = $1".to_string();
+        let mut params: Vec<FilterParam> = Vec::new();
+
+        push_filter_clauses(
+            &filter,
+            &mut sql,
+            &mut params,
+            COMMAND_MENU_ITEM_FILTER_FIELDS,
+        )
+        .expect("building the command menu filter");
+
+        assert_eq!(
+            sql,
+            "SELECT id FROM core.\"commandMenuItem\" WHERE \"workspaceId\" = $1 \
+             AND (\"id\" = $2 AND \"label\" = $3 AND \"isActive\" = $4 \
+             AND \"availabilityType\"::text IN ($5, $6) AND \"engineComponentKey\" != $7)"
+        );
+        assert_eq!(params.len(), 6);
+        assert!(matches!(&params[0], FilterParam::Uuid(value) if *value == item_id));
+        assert!(matches!(
+            &params[1],
+            FilterParam::Scalar(value) if value.as_str() == Some(label.as_str())
+        ));
+        assert!(!sql.contains(&label));
+
+        for invalid in [
+            json!({ "label; DROP TABLE core.\"commandMenuItem\"": { "eq": "x" } }),
+            json!({ "label": { "unknownOperator": "x" } }),
+            json!({ "label": { "eq": 1 } }),
+            json!({ "label": { "in": ["valid", 1] } }),
+            json!([]),
+        ] {
+            let error = push_filter_clauses(
+                &invalid,
+                &mut String::new(),
+                &mut Vec::new(),
+                COMMAND_MENU_ITEM_FILTER_FIELDS,
+            )
+            .expect_err("invalid command menu filters are rejected");
+            assert_eq!(error.code, "BAD_USER_INPUT");
         }
     }
 

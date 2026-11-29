@@ -50,11 +50,17 @@ Upstream enqueues after commit, fans out through `webhook-queue`, matches
 flat JSON POST with a 5,000 ms timeout, and signs
 `${timestamp}:${JSON.stringify(payloadWithoutSecret)}` using HMAC-SHA256. Network and
 non-2xx failures are caught and returned as `success:false`; they do not trigger HTTP
-retry. The local dispatcher exists but the record-event call site is not wired.
+retry. The local record-event path now prepares stable delivery IDs and enqueues into
+a Redis-backed lease/retry queue with four workers, deduplication receipts, bounded
+backoff and subscription revalidation. Local HTTP/queue tests pass; live Redis and
+reference delivery parity remain open. Metadata events still use the older in-process
+delivery path.
 
 ### File module
 
-Remaining upload/storage behavior is tracked by task #40.
+Local and S3 drivers, ranged reads, conditional rename, MIME sniffing and SVG
+sanitization are implemented and compile cleanly. Existing file tests pass; broader
+sanitizer/driver failure-mode coverage and live provider parity remain open.
 
 ### Wave 6/7
 

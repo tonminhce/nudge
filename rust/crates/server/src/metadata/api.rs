@@ -272,6 +272,7 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "fields"
             | "views"
             | "viewFields"
+            | "commandMenuItems"
             | "object"
             | "field"
             | "currentUser"
@@ -414,7 +415,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn record_view_queries_are_authenticated_metadata_roots() {
+    fn record_view_and_command_menu_queries_are_authenticated_metadata_roots() {
         for (query, root) in [
             (
                 r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#,
@@ -423,6 +424,10 @@ mod tests {
             (
                 r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#,
                 "viewFields",
+            ),
+            (
+                r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label isActive availabilityType engineComponentKey } } } }"#,
+                "commandMenuItems",
             ),
         ] {
             let request = parse_request(GraphqlRequestBody {

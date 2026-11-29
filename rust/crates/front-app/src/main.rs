@@ -14,6 +14,7 @@ mod record_index;
 mod record_order;
 mod record_views;
 mod records;
+mod settings;
 mod side_panel;
 
 use app::App;

@@ -27,10 +27,11 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
 | Complete custom SVG catalog | VERIFIED | 46/46 assets pinned to the 2.61.0 commit; defaults, `IconLockCustom`, SVGR data attribute and illustration wrapper corrected. Built-reference browser differential covers 40 exported components plus three special icons; five tree-shaken assets match pinned source/raw SVG. |
 | Runtime title and favicon | IMPLEMENTED | `crates/front-app/src/head.rs`; old `head-*` captures are not current certificates. |
 | Dialog/Popover/Menu/Tabs | IMPLEMENTED | Shared portal/focus/keyboard contracts, nested overlay behavior, Tabs `ResizeObserver` and record-index integration are in place; browser behavior exercised. Authenticated zero-diff visual comparison and release timing remain. |
-| Shared metadata/access context | IMPLEMENTED | Object/field IDs and label identifiers, typed metadata-store extraction, command-menu context filters and settings permission/feature rules are in place. Record UI integration remains. |
-| Record index/show | IN_PROGRESS | Metadata-derived labels, columns, show fields, search/sort and generic editors are in place; named views/filters/groups/aggregates/drag-and-drop, standard view seeding and cache remain. |
-| Command menu and routed side panel | IN_PROGRESS | Global search exists; contextual commands, panel route/stack and resize remain. |
-| Settings leaves | NOT_STARTED | Current routes render placeholders. |
+| Shared metadata/access context | IMPLEMENTED | Typed metadata extraction, single-flight workspace cache/invalidation, permission/feature context and conditional command evaluation are in place. Authenticated cache refresh remains to be exercised. |
+| Record index/show | IMPLEMENTED | Metadata-derived labels, columns, show fields, search/sort, generic editors and routed record panel are in place; named views/filters/groups/aggregates/drag-and-drop remain. |
+| Standard INDEX view seeding | VERIFIED | 25 deterministic workspace-scoped INDEX views and 146 ordered visible fields; idempotency, deleted-row and custom-row preservation tests pass. |
+| Command menu and routed side panel | IMPLEMENTED | Metadata/object commands, context/permission/conditional filtering, hotkeys, shared overlay stacking, panel deep links/history/resize and focus restoration are in place. Authenticated visual parity remains. |
+| Settings leaves | IMPLEMENTED | Seven permission-gated routes, real profile/data-model reads and persistent theme controls are in place. Members, Roles, API keys and General editors still need their backend modules. |
 | Full UI/behavior/performance parity | IN_PROGRESS | See [UI_PARITY.md](UI_PARITY.md). |
 
 ## Backend
@@ -42,18 +43,19 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
 | Permissions and channel visibility | IN_PROGRESS | Main read paths are wired; non-default workspace-member criteria classification remains. |
 | Transactional email templates | VERIFIED | Golden SHA-256 table plus `tools/email-template-parity.cjs`. |
 | Transactional email delivery | IN_PROGRESS | Live SMTP flow exists; BullMQ-equivalent durability does not. |
-| Webhook delivery | IN_PROGRESS | Dispatcher exists; record-event enqueue path is not wired. |
+| Webhook delivery | IMPLEMENTED | Record events enqueue into a Redis-backed lease/retry queue with deduplication and four workers; local delivery/retry tests pass. Live Redis/reference delivery parity remains. |
 | File module | IN_PROGRESS | Remaining storage/upload behavior is open. |
 | Wave 6/7 feature surface | IN_PROGRESS | See [BACKEND_PARITY.md](BACKEND_PARITY.md). |
 
 ## Next ordered work
 
-1. Exact authenticated visual/interaction diff for the overlay/navigation slice.
-2. Metadata-driven record index/show.
-3. Contextual command menu and routed side panel.
-4. Settings leaves.
-5. In parallel where file ownership permits: email queue durability, webhook delivery,
-   non-default-member RLS criteria, file module, then wave 6/7.
+1. Exact authenticated visual/interaction diff for overlays, command menu, routed
+   record panel and settings; exercise metadata cache invalidation with a real session.
+2. Named views, filter builder, groups, aggregates and drag/drop.
+3. Members, Roles, API keys and General settings backed by real APIs.
+4. In parallel where file ownership permits: email queue durability, live Redis/webhook
+   parity, non-default-member RLS criteria, file-module hardening, then wave 6/7.
+5. Release WASM size, initialization, frame-time, long-task and memory gates.
 
 ## Operating rules
 

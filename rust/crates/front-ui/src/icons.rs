@@ -31,6 +31,24 @@ pub fn icon_def(name: &str) -> Option<&'static IconDef> {
         .binary_search_by(|def| def.tabler_name.cmp(name))
         .ok()
         .map(|index| &ICON_DEFS[index])
+        .or_else(|| {
+            let name = name.strip_prefix("Icon").unwrap_or(name);
+            let mut normalized = String::with_capacity(name.len() + 8);
+            for (index, character) in name.chars().enumerate() {
+                if character.is_uppercase() {
+                    if index > 0 {
+                        normalized.push('-');
+                    }
+                    normalized.extend(character.to_lowercase());
+                } else {
+                    normalized.push(character);
+                }
+            }
+            ICON_DEFS
+                .binary_search_by(|def| def.tabler_name.cmp(&normalized))
+                .ok()
+                .map(|index| &ICON_DEFS[index])
+        })
 }
 
 pub const OBJECT_ICONS: &[(&str, &str)] = &[

@@ -33,6 +33,20 @@ use super::payload::RecordEvent;
 use super::record::actor_ids;
 use super::record::RecordOperationSignature;
 
+fn webhook_record_event(
+    record_id: &str,
+    properties: &Value,
+    actor: Option<&ActorContext>,
+) -> Value {
+    let (user_id, workspace_member_id) = actor_ids(actor);
+    json!({
+        "recordId": record_id,
+        "userId": user_id,
+        "workspaceMemberId": workspace_member_id,
+        "properties": properties,
+    })
+}
+
 #[derive(Debug, Clone)]
 pub struct MetadataEventBatch<'a> {
     pub workspace_id: Uuid,
@@ -301,12 +315,7 @@ impl EventStreamRegistry {
         if crate::webhook::service::is_installed()
             && object_name_singular != TIMELINE_ACTIVITY_OBJECT_NAME
         {
-            let (user_id, workspace_member_id) = actor_ids(actor);
-            let event = json!({
-                "userId": user_id,
-                "workspaceMemberId": workspace_member_id,
-                "properties": &properties,
-            });
+            let event = webhook_record_event(record_id, &properties, actor);
             crate::webhook::service::spawn_record_event_batch(
                 &workspace_id.to_string(),
                 &object_metadata_id.to_string(),
@@ -472,6 +481,41 @@ mod tests {
             started_at: None,
             finished_at: None,
         }
+    }
+
+    #[test]
+    fn webhook_record_events_include_identity_properties_and_safe_actor_ids() {
+        let properties = json!({
+            "after": { "id": "record-1", "name": "Ada" },
+            "updatedFields": ["name"]
+        });
+        let actor = ActorContext {
+            user_id: Some("user-1".to_string()),
+            workspace_member_id: Some("member-1".to_string()),
+            source: crate::query::runner::actors::ActorSource::Manual,
+            name: None,
+            context: Value::Null,
+        };
+        let event = webhook_record_event("record-1", &properties, Some(&actor));
+
+        assert_eq!(
+            event,
+            json!({
+                "recordId": "record-1",
+                "userId": "user-1",
+                "workspaceMemberId": "member-1",
+                "properties": properties
+            })
+        );
+
+        let api_key_actor = ActorContext {
+            source: crate::query::runner::actors::ActorSource::ApiKey,
+            ..actor
+        };
+        let event = webhook_record_event("record-1", &properties, Some(&api_key_actor));
+        assert_eq!(event["userId"], Value::Null);
+        assert_eq!(event["workspaceMemberId"], Value::Null);
+        assert_eq!(event["recordId"], "record-1");
     }
 
     #[test]

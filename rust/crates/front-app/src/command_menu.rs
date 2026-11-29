@@ -1,14 +1,44 @@
+use std::collections::HashSet;
+
+use front_core::access_context::CommandMenuContext;
+use front_core::access_context::CommandMenuPageType;
+use front_core::access_context::PermissionFlag;
+use front_core::conditional_availability::evaluate_conditional_availability_expression;
+use front_core::metadata_store::CommandMenuItem;
+use front_core::projection::ObjectMetadata;
 use front_core::query_builder::SearchQueryArgs;
 use front_core::search::load_search_records;
 use front_core::search::SearchRecord;
 use front_core::search::MAX_SEARCH_RESULTS;
-use front_ui::icons::Icon;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::acquire_scroll_lock;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::hide_modal_background;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::is_top_overlay;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::next_overlay_id;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::push_overlay;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::release_scroll_lock;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::remove_overlay;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::restore_modal_background;
+use front_ui::icons::icon_def;
+use front_ui::icons::render_icon;
 use front_ui::icons::IconSearch;
+use front_ui::icons::IconStroke;
 use front_ui::icons::IconX;
 use gloo_timers::future::TimeoutFuture;
+use leptos::portal::Portal;
 use leptos::prelude::*;
-use leptos_router::components::A;
+use leptos_router::hooks::use_location;
 use leptos_router::hooks::use_navigate;
+use serde_json::json;
+use serde_json::Map;
+use serde_json::Value;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlElement;
@@ -16,49 +46,9 @@ use web_sys::KeyboardEvent;
 
 use crate::app::server_url;
 use crate::app::AuthState;
-
-const COMMANDS: &[(&str, &str, &str, &str)] = &[
-    ("People", "Open people records", "/objects/people", "users"),
-    (
-        "Companies",
-        "Open company records",
-        "/objects/companies",
-        "building-skyscraper",
-    ),
-    (
-        "Opportunities",
-        "Open opportunities",
-        "/objects/opportunities",
-        "target-arrow",
-    ),
-    ("Tasks", "Open tasks", "/objects/tasks", "checkbox"),
-    ("Notes", "Open notes", "/objects/notes", "notes"),
-    (
-        "Workflows",
-        "Open workflows",
-        "/workflows",
-        "settings-automation",
-    ),
-    ("Agents", "Open agents", "/agents", "lego"),
-    (
-        "Settings",
-        "Open workspace settings",
-        "/settings",
-        "settings",
-    ),
-    (
-        "Add person",
-        "Create a person",
-        "/objects/people?create=person",
-        "plus",
-    ),
-    (
-        "Add company",
-        "Create a company",
-        "/objects/companies?create=company",
-        "plus",
-    ),
-];
+use crate::app::WorkspaceAccess;
+use crate::records::load_command_menu_items;
+use crate::records::WorkspaceMetadata;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct MenuItem {
@@ -66,28 +56,341 @@ struct MenuItem {
     title: String,
     subtitle: String,
     href: String,
-    icon: &'static str,
+    icon: String,
     image_url: Option<String>,
+    hotkey: Option<String>,
+    section: &'static str,
 }
 
-fn command_items(query: &str) -> Vec<MenuItem> {
-    COMMANDS
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct MenuSection {
+    label: &'static str,
+    items: Vec<(usize, MenuItem)>,
+}
+
+fn matches_query(item: &MenuItem, query: &str) -> bool {
+    query.is_empty()
+        || item.title.to_lowercase().contains(query)
+        || item.subtitle.to_lowercase().contains(query)
+        || item.href.to_lowercase().contains(query)
+}
+
+fn context_for_path(path: &str, objects: &[ObjectMetadata]) -> CommandMenuContext {
+    let path = path.split('?').next().unwrap_or(path).trim_matches('/');
+    let segments = path
+        .split('/')
+        .filter(|segment| !segment.is_empty())
+        .collect::<Vec<_>>();
+    let object = match segments.as_slice() {
+        ["objects", plural, ..] => objects.iter().find(|object| object.name_plural == *plural),
+        ["object", singular, ..] => objects
+            .iter()
+            .find(|object| object.name_singular == *singular),
+        _ => None,
+    };
+    let page_type = match segments.as_slice() {
+        ["objects", _, ..] => CommandMenuPageType::Index,
+        ["object", _, _, ..] => CommandMenuPageType::Record,
+        ["settings", ..] => CommandMenuPageType::Settings,
+        _ => CommandMenuPageType::Standalone,
+    };
+    let selected_record_ids = match segments.as_slice() {
+        ["object", _, id, ..] => vec![(*id).to_string()],
+        _ => Vec::new(),
+    };
+    CommandMenuContext {
+        page_type,
+        object_metadata_id: object.map(|object| object.id.clone()),
+        core_object_name: object.map(|object| object.name_singular.clone()),
+        selected_record_ids,
+        page_layout_id: None,
+        is_in_side_panel: matches!(segments.as_slice(), ["objects", _, _, ..]),
+    }
+}
+
+fn current_object<'a>(
+    context: &CommandMenuContext,
+    objects: &'a [ObjectMetadata],
+) -> Option<&'a ObjectMetadata> {
+    context
+        .object_metadata_id
+        .as_deref()
+        .and_then(|id| objects.iter().find(|object| object.id == id))
+        .or_else(|| {
+            context
+                .core_object_name
+                .as_deref()
+                .and_then(|name| objects.iter().find(|object| object.name_singular == name))
+        })
+}
+
+fn command_menu_evaluation_context(
+    context: &CommandMenuContext,
+    objects: &[ObjectMetadata],
+    access: &WorkspaceAccess,
+) -> Value {
+    let object = current_object(context, objects);
+    let permissions = access.permissions.get();
+    let config = access.config.get();
+    let feature_flags = config
+        .public_feature_flags
         .iter()
-        .filter(|(title, subtitle, href, _)| {
-            query.is_empty()
-                || title.to_lowercase().contains(query)
-                || subtitle.to_lowercase().contains(query)
-                || href.to_lowercase().contains(query)
+        .filter_map(|flag| flag["key"].as_str())
+        .map(|key| (key.to_string(), Value::Bool(true)))
+        .collect::<Map<String, Value>>();
+    let selected_records = context
+        .selected_record_ids
+        .iter()
+        .map(|id| json!({"id": id}))
+        .collect::<Vec<_>>();
+    let object_metadata = object
+        .map(|object| serde_json::to_value(object).unwrap_or(Value::Null))
+        .unwrap_or_else(|| json!({}));
+    let object_label = object
+        .map(|object| {
+            if context.page_type == CommandMenuPageType::Record {
+                object.label_singular.clone()
+            } else {
+                object.label_plural.clone()
+            }
         })
-        .map(|(title, subtitle, href, icon)| MenuItem {
-            id: format!("command:{href}"),
-            title: (*title).to_string(),
-            subtitle: (*subtitle).to_string(),
-            href: (*href).to_string(),
-            icon,
+        .unwrap_or_default();
+    json!({
+        "pageType": match context.page_type {
+            CommandMenuPageType::Index => "INDEX_PAGE",
+            CommandMenuPageType::Record => "RECORD_PAGE",
+            CommandMenuPageType::Standalone => "STANDALONE_PAGE",
+            CommandMenuPageType::Settings => "SETTINGS_PAGE",
+        },
+        "isInSidePanel": context.is_in_side_panel,
+        "isDashboardPageLayoutInEditMode": false,
+        "isLayoutCustomizationModeEnabled": false,
+        "favoriteRecordIds": [],
+        "isSelectAll": false,
+        "hasAnySoftDeleteFilterOnView": false,
+        "numberOfSelectedRecords": selected_records.len(),
+        "objectPermissions": {},
+        "selectedRecords": selected_records,
+        "featureFlags": feature_flags,
+        "permissionFlags": permissions.flag_map(),
+        "targetObjectReadPermissions": {},
+        "targetObjectWritePermissions": {},
+        "canImpersonate": permissions.allows(PermissionFlag::Impersonate),
+        "canAccessFullAdminPanel": false,
+        "objectMetadataItem": object_metadata,
+        "objectMetadataLabel": object_label,
+        "objectMetadataId": context.object_metadata_id,
+        "coreObjectName": context.core_object_name,
+        "pageLayoutId": context.page_layout_id,
+        "currentView": null,
+    })
+}
+
+fn object_route(object: &ObjectMetadata) -> String {
+    format!("/objects/{}", object.name_plural)
+}
+
+fn create_route(object: &ObjectMetadata) -> String {
+    format!("{}?create={}", object_route(object), object.name_singular)
+}
+
+fn safe_navigation_path(value: &str) -> Option<String> {
+    let value = value.trim();
+    let safe = value.starts_with('/')
+        && !value.starts_with("//")
+        && !value.contains('\\')
+        && !value.chars().any(char::is_control);
+    safe.then(|| value.to_string())
+}
+
+fn metadata_command_route(
+    item: &CommandMenuItem,
+    objects: &[ObjectMetadata],
+    context: &CommandMenuContext,
+) -> Option<String> {
+    if item.engine_component_key == "NAVIGATION" {
+        if let Some(path) = item
+            .payload
+            .as_ref()
+            .and_then(|payload| payload["path"].as_str())
+        {
+            return safe_navigation_path(path);
+        }
+        return item
+            .navigation_target_object_metadata_id
+            .as_deref()
+            .and_then(|id| objects.iter().find(|object| object.id == id))
+            .map(object_route);
+    }
+    if item.engine_component_key == "CREATE_NEW_RECORD" {
+        return current_object(context, objects).map(create_route);
+    }
+    let route = match item.engine_component_key.as_str() {
+        "GO_TO_PEOPLE" => objects
+            .iter()
+            .find(|object| object.name_singular == "person")
+            .map(object_route),
+        "GO_TO_COMPANIES" => objects
+            .iter()
+            .find(|object| object.name_singular == "company")
+            .map(object_route),
+        "GO_TO_OPPORTUNITIES" => objects
+            .iter()
+            .find(|object| object.name_singular == "opportunity")
+            .map(object_route),
+        "GO_TO_NOTES" => objects
+            .iter()
+            .find(|object| object.name_singular == "note")
+            .map(object_route),
+        "GO_TO_TASKS" => objects
+            .iter()
+            .find(|object| object.name_singular == "task")
+            .map(object_route),
+        "GO_TO_WORKFLOWS" => Some("/workflows".to_string()),
+        "GO_TO_DASHBOARDS" => Some("/dashboards".to_string()),
+        "GO_TO_RUNS" => Some("/workflows/runs".to_string()),
+        "GO_TO_SETTINGS" => Some("/settings/profile".to_string()),
+        "ASK_AI" | "NEW_AI_CHAT" => Some("/chat".to_string()),
+        _ => None,
+    };
+    route.filter(|route| !route.is_empty())
+}
+
+fn command_items(
+    query: &str,
+    objects: &[ObjectMetadata],
+    metadata_items: &[CommandMenuItem],
+    context: &CommandMenuContext,
+    evaluation_context: &Value,
+) -> Vec<MenuItem> {
+    let query = query.to_lowercase();
+    let mut items = Vec::new();
+    let mut seen = HashSet::new();
+    let mut contextual = metadata_items
+        .iter()
+        .filter(|item| {
+            context.includes(item)
+                && evaluate_conditional_availability_expression(
+                    item.conditional_availability_expression.as_deref(),
+                    evaluation_context,
+                )
+        })
+        .collect::<Vec<_>>();
+    contextual.sort_by(|left, right| {
+        right
+            .is_pinned
+            .cmp(&left.is_pinned)
+            .then_with(|| {
+                left.position
+                    .partial_cmp(&right.position)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            })
+            .then_with(|| left.id.cmp(&right.id))
+    });
+    for item in contextual {
+        let Some(href) = metadata_command_route(item, objects, context) else {
+            continue;
+        };
+        let title = item.label.trim();
+        if title.is_empty() {
+            continue;
+        }
+        let key = format!("{href}|{}", title.to_lowercase());
+        if !seen.insert(key) {
+            continue;
+        }
+        items.push(MenuItem {
+            id: format!("metadata:{}", item.id),
+            title: title.to_string(),
+            subtitle: item
+                .short_label
+                .clone()
+                .unwrap_or_else(|| "Command".to_string()),
+            href,
+            icon: item.icon.clone().unwrap_or_else(|| "file".to_string()),
             image_url: None,
+            hotkey: item.hot_keys.first().cloned(),
+            section: if item.is_pinned { "Pinned" } else { "Commands" },
+        });
+    }
+
+    let mut creatable = objects
+        .iter()
+        .filter(|object| {
+            object.is_active && !object.is_remote && !object.is_system && object.is_ui_creatable
         })
-        .collect()
+        .collect::<Vec<_>>();
+    creatable.sort_by(|left, right| left.label_plural.cmp(&right.label_plural));
+    for object in creatable {
+        let href = create_route(object);
+        let key = format!("{href}|{}", object.label_singular.to_lowercase());
+        if seen.insert(key) {
+            items.push(MenuItem {
+                id: format!("create:{}", object.id),
+                title: format!("New {}", object.label_singular),
+                subtitle: format!("Create a {}", object.label_singular.to_lowercase()),
+                href,
+                icon: object.icon.clone().unwrap_or_else(|| "plus".to_string()),
+                image_url: None,
+                hotkey: None,
+                section: "Create",
+            });
+        }
+    }
+
+    let mut navigable = objects
+        .iter()
+        .filter(|object| object.is_active && !object.is_remote && !object.is_system)
+        .collect::<Vec<_>>();
+    navigable.sort_by(|left, right| left.label_plural.cmp(&right.label_plural));
+    for object in navigable {
+        let href = object_route(object);
+        let key = format!("{href}|{}", object.label_plural.to_lowercase());
+        if seen.insert(key) {
+            items.push(MenuItem {
+                id: format!("object:{}", object.id),
+                title: object.label_plural.clone(),
+                subtitle: format!("Open {} records", object.label_singular.to_lowercase()),
+                href,
+                icon: object.icon.clone().unwrap_or_else(|| "file".to_string()),
+                image_url: None,
+                hotkey: None,
+                section: "Objects",
+            });
+        }
+    }
+
+    for (title, subtitle, href, icon) in [
+        (
+            "Workflows",
+            "Open workflows",
+            "/workflows",
+            "settings-automation",
+        ),
+        ("AI chat", "Open AI chat", "/chat", "lego"),
+        (
+            "Settings",
+            "Open workspace settings",
+            "/settings/profile",
+            "settings",
+        ),
+    ] {
+        let key = format!("{href}|{}", title.to_lowercase());
+        if seen.insert(key) {
+            items.push(MenuItem {
+                id: format!("workspace:{href}"),
+                title: title.to_string(),
+                subtitle: subtitle.to_string(),
+                href: href.to_string(),
+                icon: icon.to_string(),
+                image_url: None,
+                hotkey: None,
+                section: "Workspace",
+            });
+        }
+    }
+    items.retain(|item| matches_query(item, &query));
+    items
 }
 
 fn record_menu_item(record: SearchRecord) -> Option<MenuItem> {
@@ -108,9 +411,33 @@ fn record_menu_item(record: SearchRecord) -> Option<MenuItem> {
             "task" => "checkbox",
             "note" => "notes",
             _ => "file",
-        },
+        }
+        .to_string(),
         image_url,
+        hotkey: None,
+        section: "Records",
     })
+}
+
+fn section_items(items: Vec<MenuItem>) -> Vec<MenuSection> {
+    let mut sections = Vec::<MenuSection>::new();
+    for (index, item) in items.into_iter().enumerate() {
+        let position = sections
+            .iter()
+            .position(|section| section.label == item.section);
+        let section_index = match position {
+            Some(index) => index,
+            None => {
+                sections.push(MenuSection {
+                    label: item.section,
+                    items: Vec::new(),
+                });
+                sections.len() - 1
+            }
+        };
+        sections[section_index].items.push((index, item));
+    }
+    sections
 }
 
 fn is_editable_event_target(event: &KeyboardEvent) -> bool {
@@ -124,35 +451,200 @@ fn is_editable_event_target(event: &KeyboardEvent) -> bool {
         .unwrap_or(false)
 }
 
+fn keyboard_key(event: &KeyboardEvent) -> String {
+    js_sys::Reflect::get(
+        event.as_ref(),
+        &leptos::wasm_bindgen::JsValue::from_str("key"),
+    )
+    .ok()
+    .and_then(|value| value.as_string())
+    .unwrap_or_default()
+}
+
+fn trap_command_menu_tab(event: &KeyboardEvent, panel: &web_sys::Element) {
+    if keyboard_key(event) != "Tab" {
+        return;
+    }
+    let Ok(elements) = panel.query_selector_all(
+        "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])",
+    ) else {
+        return;
+    };
+    let mut focusable = Vec::new();
+    for index in 0..elements.length() {
+        let Some(element) = elements.item(index) else {
+            continue;
+        };
+        let Ok(element) = element.dyn_into::<HtmlElement>() else {
+            continue;
+        };
+        let rect = element.get_bounding_client_rect();
+        if element.is_connected()
+            && (rect.width() != 0.0 || rect.height() != 0.0)
+            && !element.has_attribute("hidden")
+            && element.closest("[inert]").ok().flatten().is_none()
+        {
+            focusable.push(element);
+        }
+    }
+    let Some(first) = focusable.first() else {
+        return;
+    };
+    let Some(last) = focusable.last() else {
+        return;
+    };
+    let active = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.active_element());
+    let at_first = active.as_ref() == Some(first.as_ref());
+    let at_last = active.as_ref() == Some(last.as_ref());
+    let outside = active
+        .as_ref()
+        .is_none_or(|active| !panel.contains(Some(active.unchecked_ref())));
+    if event.shift_key() && (at_first || outside) {
+        event.prevent_default();
+        let _ = last.focus();
+    } else if !event.shift_key() && (at_last || outside) {
+        event.prevent_default();
+        let _ = first.focus();
+    }
+}
+
+fn hotkey_matches(key: &str, ctrl: bool, meta: bool, alt: bool, shift: bool, hotkey: &str) -> bool {
+    let mut expected_ctrl = false;
+    let mut expected_meta = false;
+    let mut expected_alt = false;
+    let mut expected_shift = false;
+    let mut expected_key = None;
+    let mut uses_mod = false;
+    for part in hotkey.split('+') {
+        match part.trim().to_lowercase().as_str() {
+            "mod" => {
+                expected_ctrl = true;
+                uses_mod = true;
+            }
+            "ctrl" | "control" => expected_ctrl = true,
+            "meta" | "cmd" | "command" => expected_meta = true,
+            "alt" | "option" => expected_alt = true,
+            "shift" => expected_shift = true,
+            "" => {}
+            value => expected_key = Some(value.to_string()),
+        }
+    }
+    let Some(expected_key) = expected_key else {
+        return false;
+    };
+    let modifier_matches = if uses_mod {
+        (ctrl || meta) && alt == expected_alt && shift == expected_shift
+    } else {
+        ctrl == expected_ctrl
+            && meta == expected_meta
+            && alt == expected_alt
+            && shift == expected_shift
+    };
+    modifier_matches && key.to_lowercase() == expected_key
+}
+
+fn command_menu_is_top(overlay_id: u64) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        is_top_overlay(overlay_id)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = overlay_id;
+        true
+    }
+}
+
 #[component]
 pub fn CommandMenu() -> impl IntoView {
     let open = expect_context::<RwSignal<bool>>();
     let auth = expect_context::<AuthState>();
+    let access = expect_context::<WorkspaceAccess>();
+    let metadata_cache = expect_context::<WorkspaceMetadata>();
+    let location = use_location();
     let navigate = StoredValue::new_local(use_navigate());
     let input_ref = NodeRef::<leptos::html::Input>::new();
+    let panel_ref = NodeRef::<leptos::html::Aside>::new();
     let query = RwSignal::new(String::new());
+    let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
+    let metadata_items = RwSignal::new(Vec::<CommandMenuItem>::new());
+    let metadata_error = RwSignal::new(None::<String>);
+    let metadata_generation = RwSignal::new(0_usize);
     let record_results = RwSignal::new(Vec::<MenuItem>::new());
     let searching = RwSignal::new(false);
     let search_error = RwSignal::new(None::<String>);
     let search_revision = RwSignal::new(0_usize);
     let selected_index = RwSignal::new(0_usize);
+    let navigate_for_hotkeys = navigate;
+    let access_for_hotkeys = access.clone();
+    #[cfg(target_arch = "wasm32")]
+    let overlay_id = next_overlay_id();
+    #[cfg(not(target_arch = "wasm32"))]
+    let overlay_id = 0_u64;
+    #[cfg(target_arch = "wasm32")]
+    let previous_focus = RwSignal::new(None::<web_sys::Element>);
+    #[cfg(target_arch = "wasm32")]
+    let was_open = RwSignal::new(false);
 
     let window = web_sys::window();
     let hotkey_store = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
         move |event: &KeyboardEvent| {
-            let key = event.key().to_lowercase();
+            let key = keyboard_key(event).to_lowercase();
             if (event.meta_key() || event.ctrl_key()) && key == "k" {
                 event.prevent_default();
                 open.update(|open| *open = !*open);
             } else if key == "/" && !open.get_untracked() && !is_editable_event_target(event) {
                 event.prevent_default();
                 open.set(true);
-            } else if key == "escape" && open.get_untracked() {
+            } else if key == "escape" && open.get_untracked() && command_menu_is_top(overlay_id) {
                 event.prevent_default();
                 if query.get_untracked().is_empty() {
                     open.set(false);
                 } else {
                     query.set(String::new());
+                }
+            } else if !open.get_untracked() && !is_editable_event_target(event) {
+                let context =
+                    context_for_path(&location.pathname.get_untracked(), &objects.get_untracked());
+                let evaluation_context = command_menu_evaluation_context(
+                    &context,
+                    &objects.get_untracked(),
+                    &access_for_hotkeys,
+                );
+                let commands = command_items(
+                    "",
+                    &objects.get_untracked(),
+                    &metadata_items.get_untracked(),
+                    &context,
+                    &evaluation_context,
+                );
+                let matched = commands.iter().find(|command| {
+                    command.id.strip_prefix("metadata:").is_some_and(|id| {
+                        metadata_items
+                            .get_untracked()
+                            .iter()
+                            .find(|item| item.id == id)
+                            .is_some_and(|item| {
+                                item.hot_keys.iter().any(|hotkey| {
+                                    hotkey_matches(
+                                        &key,
+                                        event.ctrl_key(),
+                                        event.meta_key(),
+                                        event.alt_key(),
+                                        event.shift_key(),
+                                        hotkey,
+                                    )
+                                })
+                            })
+                    })
+                });
+                if let Some(command) = matched {
+                    event.prevent_default();
+                    open.set(false);
+                    navigate_for_hotkeys
+                        .with_value(|navigate| navigate(&command.href, Default::default()));
                 }
             }
         },
@@ -173,13 +665,88 @@ pub fn CommandMenu() -> impl IntoView {
             });
         }
     });
-
-    Effect::new(move |_| {
-        if open.get() {
-            if let Some(input) = input_ref.get() {
-                let _ = input.focus();
+    #[cfg(target_arch = "wasm32")]
+    on_cleanup(move || {
+        if was_open.get_untracked() {
+            remove_overlay(overlay_id);
+            release_scroll_lock();
+            restore_modal_background(overlay_id);
+            if let Some(previous) = previous_focus.get_untracked() {
+                let _ = previous
+                    .dyn_into::<HtmlElement>()
+                    .ok()
+                    .map(|element| element.focus());
             }
         }
+    });
+
+    Effect::new(move |_| {
+        let is_open = open.get();
+        #[cfg(target_arch = "wasm32")]
+        {
+            if is_open && !was_open.get_untracked() {
+                previous_focus.set(
+                    web_sys::window()
+                        .and_then(|window| window.document())
+                        .and_then(|document| document.active_element()),
+                );
+                push_overlay(overlay_id);
+                acquire_scroll_lock();
+            }
+            if !is_open && was_open.get_untracked() {
+                remove_overlay(overlay_id);
+                release_scroll_lock();
+                restore_modal_background(overlay_id);
+                if let Some(previous) = previous_focus.get_untracked() {
+                    let _ = previous
+                        .dyn_into::<HtmlElement>()
+                        .ok()
+                        .map(|element| element.focus());
+                }
+            }
+            was_open.set(is_open);
+        }
+        if is_open {
+            leptos::prelude::request_animation_frame(move || {
+                if open.get_untracked() && command_menu_is_top(overlay_id) {
+                    #[cfg(target_arch = "wasm32")]
+                    if let Some(panel) = panel_ref.get() {
+                        hide_modal_background(overlay_id, panel.as_ref());
+                    }
+                    if let Some(input) = input_ref.get() {
+                        let _ = input.focus();
+                    }
+                }
+            });
+        }
+    });
+
+    let auth_for_metadata = auth.clone();
+    Effect::new(move |_| {
+        let _ = metadata_cache.revision.get();
+        metadata_generation.update(|generation| *generation += 1);
+        let generation = metadata_generation.get_untracked();
+        objects.set(Vec::new());
+        metadata_items.set(Vec::new());
+        metadata_error.set(None);
+        let Some(token) = auth_for_metadata.token.get() else {
+            return;
+        };
+        let metadata_cache = metadata_cache.clone();
+        leptos::task::spawn_local(async move {
+            let result = metadata_cache.load(&token).await;
+            if metadata_generation.get_untracked() != generation {
+                return;
+            }
+            match result {
+                Ok(metadata) => objects.set(metadata.objects),
+                Err(message) => metadata_error.set(Some(message)),
+            }
+            match load_command_menu_items(&token).await {
+                Ok(items) => metadata_items.set(items),
+                Err(message) => metadata_error.set(Some(message)),
+            }
+        });
     });
 
     let auth_for_search = auth.clone();
@@ -261,12 +828,26 @@ pub fn CommandMenu() -> impl IntoView {
     });
 
     let items = Memo::new(move |_| {
-        let mut items = command_items(&query.get().to_lowercase());
+        let context = context_for_path(&location.pathname.get(), &objects.get());
+        let evaluation_context = command_menu_evaluation_context(&context, &objects.get(), &access);
+        let mut items = command_items(
+            &query.get().to_lowercase(),
+            &objects.get(),
+            &metadata_items.get(),
+            &context,
+            &evaluation_context,
+        );
         items.extend(record_results.get());
         items
     });
-
-    let indexed_items = Memo::new(move |_| items.get().into_iter().enumerate().collect::<Vec<_>>());
+    let sections = Memo::new(move |_| section_items(items.get()));
+    let indexed_items = Memo::new(move |_| {
+        sections
+            .get()
+            .into_iter()
+            .flat_map(|section| section.items)
+            .collect::<Vec<_>>()
+    });
 
     Effect::new(move |_| {
         let count = items.get().len();
@@ -284,22 +865,28 @@ pub fn CommandMenu() -> impl IntoView {
     };
 
     view! {
-        <Show when=move || open.get() fallback=|| view! { <span /> }>
+        <Portal>
+            <Show when=move || open.get() fallback=|| view! { <span /> }>
             <div class="command-menu-backdrop" on:click=move |_| open.set(false)>
-                <aside class="command-menu-panel" role="dialog" aria-modal="true" aria-label="Command menu" on:click=|event| event.stop_propagation()>
+                <aside node_ref=panel_ref class="command-menu-panel" data-testid="command-menu" data-click-outside-id="command-menu" on:click=|event| event.stop_propagation() on:keydown=move |event| {
+                    if let Some(panel) = panel_ref.get() {
+                        trap_command_menu_tab(&event, panel.as_ref());
+                    }
+                }>
                     <header class="command-menu-search">
                         <IconSearch size=18 />
                         <input
                             node_ref=input_ref
                             class="command-menu-input"
                             type="text"
-                            placeholder="Search records or type a command..."
-                            aria-label="Search records or commands"
+                            data-testid="side-panel-focus"
+                            placeholder="Type anything..."
+                            aria-label="Search"
                             aria-autocomplete="list"
                             aria-controls="command-menu-results"
-                            attr:aria-activedescendant=move || indexed_items.get().get(selected_index.get()).map(|(_, item)| item.id.clone())
+                            aria-activedescendant=move || indexed_items.get().get(selected_index.get()).map(|(_, item)| item.id.clone())
                             bind:value=query
-                            on:keydown=move |event| match event.key().as_str() {
+                            on:keydown=move |event| match keyboard_key(&event).as_str() {
                                 "ArrowDown" => {
                                     event.prevent_default();
                                     let count = items.get().len();
@@ -335,70 +922,249 @@ pub fn CommandMenu() -> impl IntoView {
                             view! { <div class="command-menu-status" role="status" aria-live="polite">"Searching records..."</div> }.into_any()
                         } else if let Some(message) = search_error.get() {
                             view! { <div class="record-error" role="alert">{message}</div> }.into_any()
+                        } else if let Some(message) = metadata_error.get() {
+                            view! { <div class="command-menu-status" role="status">{"Some commands are unavailable: "}{message}</div> }.into_any()
                         } else {
                             view! { <span /> }.into_any()
                         }}
                         <div id="command-menu-results" role="listbox" aria-label="Commands and records">
-                        <For each=move || indexed_items.get() key=|(_, item)| item.id.clone() let((index, item))>
-                            {
-                                let href = item.href.clone();
-                                let image_url = item.image_url.clone();
-                                let icon = item.icon;
-                                view! {
-                                    <A
-                                        attr:id=item.id.clone()
-                                        href=href
-                                        attr:role="option"
-                                        attr:aria-selected=move || selected_index.get() == index
-                                        attr:class=move || if selected_index.get() == index { "command-menu-item selected" } else { "command-menu-item" }
-                                        on:click=move |_| open.set(false)
-                                    >
-                                        <span class="command-menu-item-icon">
-                                            {move || if let Some(url) = image_url.as_ref().filter(|url| !url.is_empty()) {
+                            <For each=move || sections.get() key=|section| section.label let(section)>
+                                <div class="command-menu-section" role="group" aria-label=section.label>
+                                    <div class="command-menu-section-label">{section.label}</div>
+                                    <For each=move || section.items.clone() key=|(_, item)| item.id.clone() let((index, item))>
+                                        {
+                                            let href = item.href.clone();
+                                            let image_url = item.image_url.clone();
+                                            let icon = item.icon.clone();
+                                            let hotkey = item.hotkey.clone();
+                                            let visual = if let Some(url) = image_url.as_ref().filter(|url| !url.is_empty()) {
                                                 view! { <img class="command-menu-item-avatar" src=url.clone() alt="" /> }.into_any()
                                             } else {
-                                                view! { <Icon name=icon size=16 /> }.into_any()
-                                            }}
-                                        </span>
-                                        <span class="command-menu-item-copy">
-                                            <span class="command-menu-item-title">{item.title}</span>
-                                            <span class="command-menu-item-subtitle">{item.subtitle}</span>
-                                        </span>
-                                        <span class="command-menu-item-enter">"↵"</span>
-                                    </A>
-                                }
-                            }
-                        </For>
-                        {move || if items.get().is_empty() && !searching.get() {
-                            view! { <div class="command-menu-empty">"No matching commands or records"</div> }.into_any()
-                        } else {
-                            view! { <span /> }.into_any()
-                        }}
+                                                let svg = icon_def(&icon)
+                                                    .or_else(|| icon_def("file"))
+                                                    .map(|def| render_icon(def, 16, IconStroke::Sm, "currentColor"))
+                                                    .unwrap_or_default();
+                                                view! { <span class="command-menu-dynamic-icon" inner_html=svg></span> }.into_any()
+                                            };
+                                            view! {
+                                                <button
+                                                    type="button"
+                                                    id=item.id.clone()
+                                                    role="option"
+                                                    aria-selected=move || if selected_index.get() == index { "true" } else { "false" }
+                                                    class=move || if selected_index.get() == index { "command-menu-item selected" } else { "command-menu-item" }
+                                                    on:click=move |_| {
+                                                        open.set(false);
+                                                        navigate.with_value(|navigate| navigate(&href, Default::default()));
+                                                    }
+                                                >
+                                                    <span class="command-menu-item-start">{visual}</span>
+                                                    <span class="command-menu-item-label">
+                                                        <span class="command-menu-item-text">{item.title}</span>
+                                                        <span class="command-menu-item-description">{item.subtitle}</span>
+                                                    </span>
+                                                    {move || hotkey.as_ref().map(|hotkey| view! {
+                                                        <kbd class="command-menu-item-hotkey">{hotkey.clone()}</kbd>
+                                                    })}
+                                                </button>
+                                            }
+                                        }
+                                    </For>
+                                </div>
+                            </For>
+                            {move || if items.get().is_empty() && !searching.get() {
+                                view! { <div class="command-menu-empty">"No matching commands or records"</div> }.into_any()
+                            } else {
+                                view! { <span /> }.into_any()
+                            }}
                         </div>
                     </div>
-                    <footer class="command-menu-footer">
-                        <span>"↑↓ Navigate"</span><span>"↵ Open"</span><span>"esc Close"</span>
-                    </footer>
+
                 </aside>
             </div>
-        </Show>
+            </Show>
+        </Portal>
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use front_core::metadata_store::CommandMenuAvailabilityType;
+    use serde_json::json;
+
+    fn object(name: &str, plural: &str, creatable: bool) -> ObjectMetadata {
+        serde_json::from_value(json!({
+            "id": format!("{name}-id"),
+            "nameSingular": name,
+            "namePlural": plural,
+            "labelSingular": format!("{name} record"),
+            "labelPlural": plural,
+            "icon": "file",
+            "isActive": true,
+            "isSystem": false,
+            "isRemote": false,
+            "isUICreatable": creatable,
+            "fieldsList": []
+        }))
+        .unwrap()
+    }
 
     #[test]
-    fn command_filter_matches_title_subtitle_and_route() {
-        assert_eq!(command_items("").len(), COMMANDS.len());
-        assert_eq!(command_items("company")[0].title, "Companies");
-        assert!(command_items("create")
+    fn command_filter_matches_metadata_titles_subtitles_and_routes() {
+        let objects = vec![object("company", "companies", true)];
+        let context = context_for_path("/objects/companies", &objects);
+        let items = command_items("company", &objects, &[], &context, &json!({}));
+        assert!(items.iter().any(|item| item.title == "companies"));
+        assert!(items.iter().any(|item| item.title == "New company record"));
+        assert!(
+            command_items("settings", &objects, &[], &context, &json!({}))
+                .iter()
+                .any(|item| item.href == "/settings/profile")
+        );
+    }
+
+    #[test]
+    fn route_context_distinguishes_index_record_and_settings_pages() {
+        let objects = vec![object("person", "people", true)];
+        let index = context_for_path("/objects/people?view=table", &objects);
+        assert_eq!(index.page_type, CommandMenuPageType::Index);
+        assert_eq!(index.core_object_name.as_deref(), Some("person"));
+        assert!(index.selected_record_ids.is_empty());
+        let record = context_for_path("/object/person/person-1", &objects);
+        assert_eq!(record.page_type, CommandMenuPageType::Record);
+        assert_eq!(record.selected_record_ids, ["person-1"]);
+        assert_eq!(
+            context_for_path("/settings/profile", &objects).page_type,
+            CommandMenuPageType::Settings
+        );
+        assert!(context_for_path("/objects/people/person-1", &objects).is_in_side_panel);
+        assert!(!context_for_path("/objects/people", &objects).is_in_side_panel);
+    }
+
+    #[test]
+    fn contextual_commands_require_matching_object_and_selection() {
+        let objects = vec![object("person", "people", true)];
+        let item = CommandMenuItem {
+            id: "create".to_string(),
+            label: "Create person".to_string(),
+            engine_component_key: "CREATE_NEW_RECORD".to_string(),
+            availability_type: CommandMenuAvailabilityType::GlobalObjectContext,
+            availability_object_metadata_id: Some("person-id".to_string()),
+            is_active: true,
+            position: 1.0,
+            ..Default::default()
+        };
+        let person = context_for_path("/objects/people", &objects);
+        let company = CommandMenuContext {
+            object_metadata_id: Some("company-id".to_string()),
+            page_type: CommandMenuPageType::Index,
+            ..Default::default()
+        };
+        assert!(command_items(
+            "",
+            &objects,
+            std::slice::from_ref(&item),
+            &person,
+            &json!({})
+        )
+        .iter()
+        .any(|item| item.id == "metadata:create"));
+        assert!(!command_items("", &objects, &[item], &company, &json!({}))
             .iter()
-            .any(|item| item.title == "Add person"));
-        assert!(command_items("settings")
-            .iter()
-            .any(|item| item.href == "/settings"));
+            .any(|item| item.id == "metadata:create"));
+    }
+
+    #[test]
+    fn conditional_commands_fail_closed_and_follow_the_evaluation_context() {
+        let objects = vec![object("person", "people", true)];
+        let context = context_for_path("/objects/people", &objects);
+        let mut item = CommandMenuItem {
+            id: "conditional".to_string(),
+            label: "Conditional navigation".to_string(),
+            engine_component_key: "NAVIGATION".to_string(),
+            payload: Some(json!({"path": "/objects/people"})),
+            conditional_availability_expression: Some(
+                "permissionFlags.DATA_MODEL == true && numberOfSelectedRecords == 0".to_string(),
+            ),
+            is_active: true,
+            ..Default::default()
+        };
+        let denied =
+            json!({"permissionFlags": {"DATA_MODEL": false}, "numberOfSelectedRecords": 0});
+        let allowed =
+            json!({"permissionFlags": {"DATA_MODEL": true}, "numberOfSelectedRecords": 0});
+        assert!(
+            !command_items("", &objects, std::slice::from_ref(&item), &context, &denied)
+                .iter()
+                .any(|item| item.id == "metadata:conditional")
+        );
+        assert!(command_items(
+            "",
+            &objects,
+            std::slice::from_ref(&item),
+            &context,
+            &allowed
+        )
+        .iter()
+        .any(|item| item.id == "metadata:conditional"));
+        item.conditional_availability_expression =
+            Some("permissionFlags.DATA_MODEL ==".to_string());
+        assert!(!command_items(
+            "",
+            &objects,
+            std::slice::from_ref(&item),
+            &context,
+            &allowed
+        )
+        .iter()
+        .any(|item| item.id == "metadata:conditional"));
+    }
+
+    #[test]
+    fn navigation_commands_reject_external_paths_and_unsupported_engines() {
+        let objects = vec![object("person", "people", true)];
+        let context = context_for_path("/objects/people", &objects);
+        let external = CommandMenuItem {
+            id: "external".to_string(),
+            label: "External".to_string(),
+            engine_component_key: "NAVIGATION".to_string(),
+            payload: Some(json!({"path": "//example.com"})),
+            is_active: true,
+            ..Default::default()
+        };
+        let workflow = CommandMenuItem {
+            id: "workflow".to_string(),
+            label: "Run workflow".to_string(),
+            engine_component_key: "TRIGGER_WORKFLOW_VERSION".to_string(),
+            is_active: true,
+            ..Default::default()
+        };
+        assert!(
+            !command_items("", &objects, &[external, workflow], &context, &json!({}))
+                .iter()
+                .any(|item| item.id.starts_with("metadata:"))
+        );
+        assert!(safe_navigation_path("/objects/people?view=table").is_some());
+        assert!(safe_navigation_path("/\\example.com").is_none());
+        assert!(safe_navigation_path("/objects/people\nInjected").is_none());
+    }
+
+    #[test]
+    fn command_hotkeys_match_modifiers_and_key_case() {
+        assert!(hotkey_matches("K", false, true, false, false, "mod+k"));
+        assert!(hotkey_matches("k", true, false, false, false, "mod+k"));
+        assert!(hotkey_matches(
+            "k",
+            true,
+            false,
+            true,
+            true,
+            "ctrl+alt+shift+k"
+        ));
+        assert!(!hotkey_matches("k", false, true, false, true, "mod+k"));
+        assert!(!hotkey_matches("k", true, false, false, false, "meta+k"));
+        assert!(!hotkey_matches("k", false, false, false, false, "mod"));
     }
 
     #[test]
@@ -419,5 +1185,6 @@ mod tests {
         assert_eq!(item.subtitle, "Company");
         assert_eq!(item.href, "/object/company/company-1");
         assert_eq!(item.icon, "building-skyscraper");
+        assert_eq!(item.section, "Records");
     }
 }

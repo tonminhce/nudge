@@ -290,6 +290,7 @@ mod tests {
             label_identifier_field_metadata_id: Some("name".to_string()),
             duplicate_criteria: None,
             fields_list: fields,
+            ..Default::default()
         }
     }
 

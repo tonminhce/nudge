@@ -1,11 +1,14 @@
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
+use redis::aio::MultiplexedConnection;
 use redis::Client;
 use sqlx::PgPool;
+use tokio::time::sleep;
 use uuid::Uuid;
 
 use crate::webhook::dispatch::{
-    deliver_webhook_requests, transform_event_batch_to_webhook_requests,
+    deliver_webhook_requests, prepare_record_events, transform_event_batch_to_webhook_requests,
     transform_metadata_event_batch_to_webhook_requests, MetadataEventBatchInput,
     RecordEventBatchInput,
 };
@@ -13,20 +16,30 @@ use crate::webhook::matching::{
     find_webhooks_matching_event_name, find_webhooks_matching_metadata_event_name,
     WebhookSubscription,
 };
+use crate::webhook::queue::{
+    unix_millis, webhook_attempt_has_retry, webhook_outcome_is_retryable, webhook_retry_delay_ms,
+    ClaimedWebhookJob, QueuedWebhookJob, RedisWebhookQueue, WebhookEnqueueCounts,
+    WebhookQueueError, WEBHOOK_MAX_ATTEMPTS, WEBHOOK_QUEUE_LEASE_MS,
+    WEBHOOK_QUEUE_POLL_INTERVAL_MS,
+};
 use crate::webhook::rate_limit::{
-    admit_webhook_event_count, build_webhook_response_event_properties, slice_admitted_events,
-    WEBHOOK_CALL_RATE_LIMITING_LIMIT, WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS,
+    admit_webhook_event, admit_webhook_event_count, build_webhook_response_event_properties,
+    slice_admitted_events, SpeedBucketOutcome, WEBHOOK_CALL_RATE_LIMITING_LIMIT,
+    WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS,
 };
 use crate::webhook::sender::{
-    default_webhook_client, WebhookDeliveryOutcome, WebhookDeliveryRequest,
+    call_webhook, default_webhook_client, WebhookDeliveryOutcome, WebhookDeliveryRequest,
 };
 
 pub const WEBHOOK_RESPONSE_EVENT: &str = "Webhook Response";
+pub const WEBHOOK_DELIVERY_WORKER_COUNT: usize = 4;
+pub const WEBHOOK_WORKER_RECONNECT_DELAY: Duration = Duration::from_secs(1);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WebhookDispatchError {
     InvalidWorkspaceId(String),
     Database(String),
+    Queue(String),
 }
 
 impl std::fmt::Display for WebhookDispatchError {
@@ -41,6 +54,17 @@ impl std::fmt::Display for WebhookDispatchError {
             Self::Database(message) => {
                 write!(formatter, "WEBHOOK_SUBSCRIPTION_LOAD_FAILED: {message}")
             }
+            Self::Queue(message) => write!(formatter, "WEBHOOK_ENQUEUE_FAILED: {message}"),
+        }
+    }
+}
+
+impl WebhookDispatchError {
+    fn log_kind(&self) -> &'static str {
+        match self {
+            Self::InvalidWorkspaceId(_) => "invalid_workspace_id",
+            Self::Database(_) => "database",
+            Self::Queue(_) => "queue",
         }
     }
 }
@@ -112,6 +136,15 @@ pub fn metadata_requests_for_webhooks(
     transform_metadata_event_batch_to_webhook_requests(batch, &matched)
 }
 
+fn current_subscription<'a>(
+    webhooks: &'a [WebhookSubscription],
+    job: &QueuedWebhookJob,
+) -> Option<&'a WebhookSubscription> {
+    find_webhooks_matching_event_name(webhooks, &job.event_name)
+        .into_iter()
+        .find(|webhook| webhook.id == job.webhook_id)
+}
+
 fn log_webhook_response(workspace_id: &str, outcome: &WebhookDeliveryOutcome) {
     let properties = build_webhook_response_event_properties(
         &outcome.url,
@@ -142,43 +175,214 @@ fn log_webhook_response(workspace_id: &str, outcome: &WebhookDeliveryOutcome) {
 pub struct WebhookDispatcher {
     pool: PgPool,
     redis: Client,
+    queue: RedisWebhookQueue,
     http: Arc<reqwest::Client>,
 }
 
 impl WebhookDispatcher {
     pub fn new(pool: PgPool, redis: Client) -> Self {
-        Self {
-            pool,
-            redis,
-            http: Arc::new(default_webhook_client()),
-        }
+        Self::with_http_client(pool, redis, Arc::new(default_webhook_client()))
     }
 
     pub fn with_http_client(pool: PgPool, redis: Client, http: Arc<reqwest::Client>) -> Self {
-        Self { pool, redis, http }
+        Self {
+            pool,
+            queue: RedisWebhookQueue::new(redis.clone()),
+            redis,
+            http,
+        }
     }
 
     pub async fn dispatch_record_events(
         &self,
         batch: &RecordEventBatchInput,
-    ) -> Vec<WebhookDeliveryOutcome> {
-        match load_workspace_webhooks(&self.pool, &batch.workspace_id).await {
-            Ok(webhooks) => {
-                self.deliver(
-                    &batch.workspace_id,
-                    record_requests_for_webhooks(batch, &webhooks),
-                )
-                .await
+    ) -> Result<WebhookEnqueueCounts, WebhookDispatchError> {
+        let webhooks = load_workspace_webhooks(&self.pool, &batch.workspace_id).await?;
+        let matched = find_webhooks_matching_event_name(&webhooks, &batch.name)
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
+        let prepared = prepare_record_events(batch, &matched);
+
+        self.queue
+            .enqueue_many(&prepared)
+            .await
+            .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
+    }
+
+    async fn run_worker(self: Arc<Self>) {
+        loop {
+            let mut connection = match self.queue.connection().await {
+                Ok(connection) => connection,
+                Err(error) => {
+                    tracing::warn!(
+                        error_kind = error.log_kind(),
+                        "webhook delivery queue connection failed"
+                    );
+                    sleep(WEBHOOK_WORKER_RECONNECT_DELAY).await;
+                    continue;
+                }
+            };
+
+            loop {
+                let lease_token = Uuid::new_v4().to_string();
+                let claimed = match self
+                    .queue
+                    .claim_with_connection(
+                        &mut connection,
+                        unix_millis(),
+                        WEBHOOK_QUEUE_LEASE_MS,
+                        lease_token,
+                    )
+                    .await
+                {
+                    Ok(claimed) => claimed,
+                    Err(error) => {
+                        tracing::warn!(
+                            error_kind = error.log_kind(),
+                            "webhook delivery queue claim failed"
+                        );
+                        break;
+                    }
+                };
+                let Some(claimed) = claimed else {
+                    sleep(Duration::from_millis(WEBHOOK_QUEUE_POLL_INTERVAL_MS)).await;
+                    continue;
+                };
+
+                if let Err(error) = self.process_claimed(&mut connection, &claimed).await {
+                    tracing::warn!(
+                        workspace_id = claimed.job.workspace_id.as_str(),
+                        delivery_id = claimed.job.id.as_str(),
+                        error_kind = error.log_kind(),
+                        "webhook delivery queue update failed"
+                    );
+                    break;
+                }
             }
-            Err(error) => {
-                tracing::error!(
-                    workspace_id = batch.workspace_id.as_str(),
-                    %error,
-                    "loading the webhook subscriptions failed, dropping the batch"
-                );
-                Vec::new()
-            }
+
+            sleep(WEBHOOK_WORKER_RECONNECT_DELAY).await;
         }
+    }
+
+    async fn process_claimed(
+        &self,
+        connection: &mut MultiplexedConnection,
+        claimed: &ClaimedWebhookJob,
+    ) -> Result<(), WebhookQueueError> {
+        if claimed.job.attempts >= WEBHOOK_MAX_ATTEMPTS {
+            return self
+                .queue
+                .finish_with_connection(connection, claimed, "retry_exhausted")
+                .await
+                .map(|_| ());
+        }
+
+        let webhooks = match load_workspace_webhooks(&self.pool, &claimed.job.workspace_id).await {
+            Ok(webhooks) => webhooks,
+            Err(error) => {
+                tracing::warn!(
+                    workspace_id = claimed.job.workspace_id.as_str(),
+                    delivery_id = claimed.job.id.as_str(),
+                    error_kind = error.log_kind(),
+                    "webhook subscription reload failed"
+                );
+                if matches!(error, WebhookDispatchError::InvalidWorkspaceId(_)) {
+                    return self
+                        .queue
+                        .finish_with_connection(connection, claimed, "discarded")
+                        .await
+                        .map(|_| ());
+                }
+                return self.retry_claimed(connection, claimed).await;
+            }
+        };
+        let Some(subscription) = current_subscription(&webhooks, &claimed.job) else {
+            return self
+                .queue
+                .finish_with_connection(connection, claimed, "discarded")
+                .await
+                .map(|_| ());
+        };
+
+        let admission = match admit_webhook_event(connection, &claimed.job.workspace_id, 1).await {
+            Ok(admission) => admission,
+            Err(_) => {
+                tracing::error!(
+                    workspace_id = claimed.job.workspace_id.as_str(),
+                    error_kind = "redis",
+                    "webhook speed bucket unavailable; allowing the delivery"
+                );
+                SpeedBucketOutcome {
+                    admitted_count: 1,
+                    exhausted_bucket_position: 0,
+                    retry_after_ms: 0,
+                }
+            }
+        };
+        if admission.admitted_count == 0 {
+            let delay = admission.retry_after_ms.max(WEBHOOK_QUEUE_POLL_INTERVAL_MS);
+            self.queue
+                .release_with_connection(connection, claimed, unix_millis(), delay, false)
+                .await?;
+            return Ok(());
+        }
+
+        let request = claimed
+            .job
+            .delivery
+            .request_for_subscription(subscription, &claimed.job.id);
+        let outcome = call_webhook(&self.http, &request).await;
+        log_webhook_response(&claimed.job.workspace_id, &outcome);
+
+        if outcome.success {
+            return self
+                .queue
+                .finish_with_connection(connection, claimed, "delivered")
+                .await
+                .map(|_| ());
+        }
+        if outcome.ssrf_blocked {
+            return self
+                .queue
+                .finish_with_connection(connection, claimed, "ssrf_blocked")
+                .await
+                .map(|_| ());
+        }
+        if webhook_outcome_is_retryable(&outcome) {
+            return self.retry_claimed(connection, claimed).await;
+        }
+
+        self.queue
+            .finish_with_connection(connection, claimed, "rejected")
+            .await
+            .map(|_| ())
+    }
+
+    async fn retry_claimed(
+        &self,
+        connection: &mut MultiplexedConnection,
+        claimed: &ClaimedWebhookJob,
+    ) -> Result<(), WebhookQueueError> {
+        if !webhook_attempt_has_retry(claimed.job.attempts) {
+            return self
+                .queue
+                .finish_with_connection(connection, claimed, "retry_exhausted")
+                .await
+                .map(|_| ());
+        }
+
+        let failed_attempts = claimed.job.attempts.saturating_add(1);
+        self.queue
+            .release_with_connection(
+                connection,
+                claimed,
+                unix_millis(),
+                webhook_retry_delay_ms(failed_attempts),
+                true,
+            )
+            .await
+            .map(|_| ())
     }
 
     pub async fn dispatch_metadata_events(
@@ -196,7 +400,7 @@ impl WebhookDispatcher {
             Err(error) => {
                 tracing::error!(
                     workspace_id = batch.workspace_id.as_str(),
-                    %error,
+                    error_kind = error.log_kind(),
                     "loading the webhook subscriptions failed, dropping the metadata batch"
                 );
                 Vec::new()
@@ -235,10 +439,10 @@ impl WebhookDispatcher {
         let requested = requests.len() as u64;
         let admitted_count = match self.consume_tokens(workspace_id, requested).await {
             Ok(admitted_count) => admitted_count,
-            Err(error) => {
+            Err(_) => {
                 tracing::error!(
                     workspace_id,
-                    %error,
+                    error_kind = "redis",
                     "Usage limit enforcement degraded: the webhook speed bucket is unavailable"
                 );
 
@@ -272,16 +476,28 @@ impl WebhookDispatcher {
     }
 }
 
-static WEBHOOK_DISPATCHER: OnceLock<WebhookDispatcher> = OnceLock::new();
+static WEBHOOK_DISPATCHER: OnceLock<Arc<WebhookDispatcher>> = OnceLock::new();
 
 pub fn install(pool: PgPool, redis: Client) -> bool {
-    WEBHOOK_DISPATCHER
-        .set(WebhookDispatcher::new(pool, redis))
-        .is_ok()
+    if tokio::runtime::Handle::try_current().is_err() {
+        return false;
+    }
+
+    let dispatcher = Arc::new(WebhookDispatcher::new(pool, redis));
+    if WEBHOOK_DISPATCHER.set(Arc::clone(&dispatcher)).is_err() {
+        return false;
+    }
+
+    for _ in 0..WEBHOOK_DELIVERY_WORKER_COUNT {
+        let worker = Arc::clone(&dispatcher);
+        tokio::spawn(async move { worker.run_worker().await });
+    }
+
+    true
 }
 
 pub fn dispatcher() -> Option<&'static WebhookDispatcher> {
-    WEBHOOK_DISPATCHER.get()
+    WEBHOOK_DISPATCHER.get().map(Arc::as_ref)
 }
 
 pub fn is_installed() -> bool {
@@ -314,7 +530,13 @@ pub fn spawn_record_event_delivery(batch: RecordEventBatchInput) -> bool {
     }
 
     tokio::spawn(async move {
-        dispatcher.dispatch_record_events(&batch).await;
+        if let Err(error) = dispatcher.dispatch_record_events(&batch).await {
+            tracing::error!(
+                workspace_id = batch.workspace_id.as_str(),
+                error_kind = error.log_kind(),
+                "enqueueing the webhook batch failed, dropping the batch"
+            );
+        }
     });
 
     true
@@ -380,6 +602,69 @@ mod tests {
         assert_eq!(requests[0].secret.as_deref(), Some("secret-wildcard"));
         assert!(!requests[0].payload_json.contains("secret-wildcard"));
         assert!(requests[0].payload_json.contains("\"objectMetadata\""));
+    }
+
+    #[test]
+    fn record_operations_filter_targets_for_created_updated_and_deleted() {
+        let webhooks = vec![
+            subscription("created", &["person.created"]),
+            subscription("updated", &["person.updated"]),
+            subscription("deleted", &["person.deleted"]),
+            subscription("person-any", &["person.*"]),
+            subscription("all", &["*.*"]),
+            subscription("other", &["company.*"]),
+        ];
+
+        for (action, expected) in [
+            ("created", vec!["created", "person-any", "all"]),
+            ("updated", vec!["updated", "person-any", "all"]),
+            ("deleted", vec!["deleted", "person-any", "all"]),
+        ] {
+            let mut batch = record_batch(vec![json!({ "properties": { "after": { "id": "1" } } })]);
+            batch.name = format!("person.{action}");
+            let matched = record_requests_for_webhooks(&batch, &webhooks)
+                .into_iter()
+                .map(|request| request.webhook_id)
+                .collect::<Vec<_>>();
+
+            assert_eq!(matched, expected);
+        }
+    }
+
+    #[test]
+    fn delivery_revalidation_rejects_missing_or_unsubscribed_webhooks() {
+        let batch = record_batch(vec![json!({ "properties": { "after": { "id": "1" } } })]);
+        let prepared = prepare_record_events(&batch, &[subscription("target", &["person.*"])])
+            .pop()
+            .unwrap();
+        let job = QueuedWebhookJob {
+            id: prepared.delivery_id,
+            workspace_id: prepared.workspace_id,
+            webhook_id: prepared.webhook_id,
+            event_name: prepared.event_name,
+            delivery: prepared.delivery,
+            attempts: 0,
+            state: crate::webhook::queue::QueuedWebhookState::Pending,
+            lease_token: None,
+            lease_until: None,
+        };
+
+        assert!(current_subscription(&[], &job).is_none());
+        assert!(current_subscription(&[subscription("other", &["person.*"])], &job).is_none());
+        assert!(
+            current_subscription(&[subscription("target", &["person.created"])], &job).is_none()
+        );
+
+        let mut current = subscription("target", &["person.*"]);
+        current.target_url = "https://new-target.test/hook".to_string();
+        current.secret = "new-secret".to_string();
+        let webhooks = [current];
+        let selected = current_subscription(&webhooks, &job).unwrap();
+        let request = job.delivery.request_for_subscription(selected, &job.id);
+
+        assert_eq!(request.target_url, "https://new-target.test/hook");
+        assert_eq!(request.secret.as_deref(), Some("new-secret"));
+        assert!(!request.payload_json.contains("new-secret"));
     }
 
     #[test]
@@ -561,6 +846,7 @@ mod tests {
                 event_name: "person.updated".to_string(),
                 secret: None,
                 payload_json: "{}".to_string(),
+                delivery_id: None,
             },
             None,
             Some(
@@ -581,7 +867,7 @@ mod tests {
         assert!(!outcome.success);
         assert_eq!(
             serde_json::to_string(&properties).expect("the properties serialize"),
-            "{\"success\":false,\"url\":\"http://169.254.169.254/latest/meta-data\",\"webhookId\":\"webhook-1\",\"eventName\":\"person.updated\",\"error\":\"Webhook URL resolves to a private/internal IP address\"}"
+            "{\"success\":false,\"url\":\"http://169.254.169.254\",\"webhookId\":\"webhook-1\",\"eventName\":\"person.updated\",\"error\":\"Webhook URL resolves to a private/internal IP address\"}"
         );
     }
 }

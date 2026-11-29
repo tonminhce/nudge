@@ -7,7 +7,8 @@
   upstream denies them.
 - Transactional email jobs are in-process tasks, not durable queue entries; process
   termination drops queued mail.
-- Webhook delivery is not wired to record-event commit callbacks.
+- Webhook record delivery now uses a Redis-backed queue, but live Redis failover,
+  receipt expiry and reference delivery parity have not been measured.
 - Existing UI evidence includes stale or mis-route captures; do not cite it as current
   parity proof.
 
@@ -16,13 +17,15 @@
 - Overlay/navigation behavior is implemented, including nested Modal-over-Popover
   stacking and Tabs `ResizeObserver` updates, but authenticated side-by-side
   visual parity is still open.
-- Record index/show now derive labels, columns, display values and editable fields
-  from object/view metadata, but named views, filter builder,
-  groups/aggregates/drag-and-drop, standard view seeding and a shared metadata cache
-  remain.
-- Command menu is global/static rather than contextual.
-- Side panel is local state rather than a routed stack.
-- Settings routes render placeholders.
+- Record index/show derive labels, columns, display values and editable fields from
+  object/view metadata, and standard INDEX views plus a shared metadata cache are in
+  place; named views, filter builder, groups/aggregates/drag-and-drop remain.
+- Command menu and routed side panel are implemented, but authenticated record-search,
+  permission/conditional-command and zero-diff browser evidence remains open.
+- Settings routes are permission-gated and show real Profile/Data Model data; Members,
+  Roles, API keys and General still render explicit unavailable states.
+- File storage/upload code compiles and its existing tests pass; SVG sanitizer,
+  local/S3 driver failure modes and live storage-provider parity need more coverage.
 
 ## Data/cleanup requiring approval
 

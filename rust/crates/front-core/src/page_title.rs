@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 
 pub const APP_NAME: &str = "Nudge";
 
-static SETTINGS_PREFIXES: [(&str, &str); 12] = [
+static SETTINGS_PREFIXES: [(&str, &str); 14] = [
     ("/settings/app-preferences", "Apps preferences - Settings"),
     ("/settings/billing", "Billing - Settings"),
     ("/settings/partner", "Partner - Settings"),
@@ -11,6 +11,8 @@ static SETTINGS_PREFIXES: [(&str, &str); 12] = [
     ("/settings/profile", "Profile - Settings"),
     ("/settings/objects", "Data model - Settings"),
     ("/settings/members", "Members - Settings"),
+    ("/settings/roles", "Roles - Settings"),
+    ("/settings/api-keys", "API keys - Settings"),
     ("/settings/developers", "Developers - Settings"),
     ("/settings/functions", "Functions - Settings"),
     ("/settings/integrations", "Integrations - Settings"),
@@ -130,6 +132,11 @@ mod tests {
             page_title_from_path("/settings/members"),
             "Members - Settings"
         );
+        assert_eq!(page_title_from_path("/settings/roles"), "Roles - Settings");
+        assert_eq!(
+            page_title_from_path("/settings/api-keys"),
+            "API keys - Settings"
+        );
         assert_eq!(
             page_title_from_path("/settings/general"),
             "General - Settings"
@@ -155,7 +162,7 @@ mod tests {
     #[test]
     fn unmapped_settings_paths_fall_back_to_the_app_name() {
         assert_eq!(page_title_from_path("/settings"), APP_NAME);
-        assert_eq!(page_title_from_path("/settings/roles"), APP_NAME);
+        assert_eq!(page_title_from_path("/settings/unknown"), APP_NAME);
     }
 
     #[test]

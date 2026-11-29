@@ -87,6 +87,27 @@ for the behavior it actually exercises.
 - `tools/permissions-parity.py`: 29 historical `workspace.permissionFlags` differences
   were addressed by the 12-flag synchronization; re-run before treating this as current.
 
+## Contextual navigation, settings and delivery gate
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,294 passed, 1 ignored, 0 failed against an
+  isolated workspace database. Counts: nudge-core 5, front-app 81, front-core 86,
+  front-ui 150 and server 972.
+- `cargo test -p nudge-server command_menu -- --test-threads=1`: 10 passed.
+- `cargo test -p nudge-server standard_objects -- --test-threads=1`: 16 passed.
+- `cargo test -p nudge-server file:: -- --test-threads=1`: 7 passed.
+- `cargo test -p nudge-server webhook:: -- --test-threads=1`: 65 passed.
+- Conditional command availability: six test groups passed; the port also ran 236
+  differential cases against the pinned upstream evaluator with zero mismatches.
+- Browser exercise on release bundle `nudge-front-app-912478bb4f14347a.js` covered
+  Cmd-K and `/` opening, input focus, ARIA active-descendant, command-menu-over-Modal
+  stacking, top-only Escape, focus return and shared scroll-lock restoration.
+  Evidence: `parity/ui/command-menu-evidence.json` and
+  `parity/ui/command-menu.png`. The gallery had no authenticated workspace token,
+  so metadata commands, record search and authenticated visual parity remain open.
+
 ## Not yet run for the current slice
 
 - Release frontend build and WASM size comparison.

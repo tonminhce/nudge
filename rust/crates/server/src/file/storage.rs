@@ -1,10 +1,13 @@
+use std::error::Error;
 use std::fmt;
 
+use axum::body::Body;
 use uuid::Uuid;
 
 use crate::file::drivers::local::LocalDriver;
 use crate::file::drivers::local::LocalWriter;
 use crate::file::drivers::s3::S3Driver;
+use crate::file::drivers::s3::S3Writer;
 use crate::file::folder::FileFolder;
 use crate::file::validation::assert_storage_path_is_safe;
 use crate::file::validation::validate_file_path;
@@ -36,6 +39,8 @@ impl fmt::Display for StorageError {
     }
 }
 
+impl Error for StorageError {}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileLocation {
     pub workspace_id: Uuid,
@@ -59,12 +64,18 @@ impl ValidatedDriver {
         Self { raw }
     }
 
-    pub fn start_write(&self, file_path: &str) -> Result<Writer, StorageError> {
+    pub async fn start_write(
+        &self,
+        file_path: &str,
+        content_type: &str,
+    ) -> Result<Writer, StorageError> {
         assert_storage_path_is_safe(file_path).map_err(StorageError::InvalidPath)?;
 
         match &self.raw {
             RawDriver::Local(driver) => Ok(Writer::Local(driver.start_write(file_path)?)),
-            RawDriver::S3(_) => Err(StorageError::Backend(S3_DATA_PLANE_MESSAGE.to_string())),
+            RawDriver::S3(driver) => Ok(Writer::S3(
+                driver.start_write(file_path, content_type).await?,
+            )),
         }
     }
 
@@ -73,7 +84,7 @@ impl ValidatedDriver {
 
         match &self.raw {
             RawDriver::Local(driver) => driver.metadata(file_path).await,
-            RawDriver::S3(_) => Err(StorageError::Backend(S3_DATA_PLANE_MESSAGE.to_string())),
+            RawDriver::S3(driver) => driver.metadata(file_path).await,
         }
     }
 
@@ -86,7 +97,21 @@ impl ValidatedDriver {
 
         match &self.raw {
             RawDriver::Local(driver) => driver.read_prefix(file_path, byte_count).await,
-            RawDriver::S3(_) => Err(StorageError::Backend(S3_DATA_PLANE_MESSAGE.to_string())),
+            RawDriver::S3(driver) => driver.read_prefix(file_path, byte_count).await,
+        }
+    }
+
+    pub async fn open_read(
+        &self,
+        file_path: &str,
+        start: u64,
+        length: u64,
+    ) -> Result<Body, StorageError> {
+        assert_storage_path_is_safe(file_path).map_err(StorageError::InvalidPath)?;
+
+        match &self.raw {
+            RawDriver::Local(driver) => driver.open_read(file_path, start, length).await,
+            RawDriver::S3(driver) => driver.open_read(file_path, start, length).await,
         }
     }
 
@@ -101,7 +126,7 @@ impl ValidatedDriver {
 
         match &self.raw {
             RawDriver::Local(driver) => driver.rename(from, to, if_match_checksum).await,
-            RawDriver::S3(_) => Err(StorageError::Backend(S3_DATA_PLANE_MESSAGE.to_string())),
+            RawDriver::S3(driver) => driver.rename(from, to, if_match_checksum).await,
         }
     }
 
@@ -110,7 +135,7 @@ impl ValidatedDriver {
 
         match &self.raw {
             RawDriver::Local(driver) => driver.delete(file_path).await,
-            RawDriver::S3(_) => Err(StorageError::Backend(S3_DATA_PLANE_MESSAGE.to_string())),
+            RawDriver::S3(driver) => driver.delete(file_path).await,
         }
     }
 
@@ -125,38 +150,63 @@ impl ValidatedDriver {
 
         match &self.raw {
             RawDriver::Local(_) => None,
-            RawDriver::S3(driver) => Some(
-                driver
-                    .presigned_upload_url(file_path, content_type, content_length, expires_in_secs)
-                    .ok()?,
-            ),
+            RawDriver::S3(driver) => driver
+                .presigned_upload_url(file_path, content_type, content_length, expires_in_secs)
+                .ok()
+                .flatten(),
+        }
+    }
+
+    pub fn presigned_download_url(
+        &self,
+        file_path: &str,
+        expires_in_secs: u64,
+        content_type: &str,
+        content_disposition: &str,
+        cache_control: Option<&str>,
+    ) -> Option<String> {
+        assert_storage_path_is_safe(file_path).ok()?;
+
+        match &self.raw {
+            RawDriver::Local(_) => None,
+            RawDriver::S3(driver) => driver
+                .presigned_download_url(
+                    file_path,
+                    expires_in_secs,
+                    content_type,
+                    content_disposition,
+                    cache_control,
+                )
+                .ok()
+                .flatten(),
         }
     }
 }
 
-pub const S3_DATA_PLANE_MESSAGE: &str =
-    "the s3 object data plane needs the shared outbound http client lane";
-
 pub enum Writer {
     Local(LocalWriter),
+    S3(S3Writer),
 }
 
 impl Writer {
     pub async fn write(&mut self, chunk: &[u8]) -> Result<(), StorageError> {
         match self {
             Self::Local(writer) => writer.write(chunk).await,
+            Self::S3(writer) => writer.write(chunk).await,
         }
     }
 
     pub async fn finish(self) -> Result<(), StorageError> {
         match self {
             Self::Local(writer) => writer.finish().await,
+            Self::S3(writer) => writer.finish().await,
         }
     }
 
     pub async fn abort(self) {
         match self {
             Self::Local(writer) => writer.abort().await,
+            Self::S3(writer) => writer.abort().await,
         }
     }
 }
@@ -212,9 +262,11 @@ impl FileStorage {
         &self,
         location: &FileLocation,
         resource_path: &str,
+        content_type: &str,
     ) -> Result<Writer, StorageError> {
         self.driver
-            .start_write(&Self::validate(location, resource_path)?)
+            .start_write(&Self::validate(location, resource_path)?, content_type)
+            .await
     }
 
     pub async fn metadata(
@@ -235,6 +287,18 @@ impl FileStorage {
     ) -> Result<Vec<u8>, StorageError> {
         self.driver
             .read_prefix(&Self::validate(location, resource_path)?, byte_count)
+            .await
+    }
+
+    pub async fn open_read(
+        &self,
+        location: &FileLocation,
+        resource_path: &str,
+        start: u64,
+        length: u64,
+    ) -> Result<Body, StorageError> {
+        self.driver
+            .open_read(&Self::validate(location, resource_path)?, start, length)
             .await
     }
 
@@ -278,6 +342,24 @@ impl FileStorage {
             content_type,
             content_length,
             expires_in_secs,
+        )
+    }
+
+    pub fn presigned_download_url(
+        &self,
+        location: &FileLocation,
+        resource_path: &str,
+        expires_in_secs: u64,
+        content_type: &str,
+        content_disposition: &str,
+        cache_control: Option<&str>,
+    ) -> Option<String> {
+        self.driver.presigned_download_url(
+            &Self::validate(location, resource_path).ok()?,
+            expires_in_secs,
+            content_type,
+            content_disposition,
+            cache_control,
         )
     }
 }

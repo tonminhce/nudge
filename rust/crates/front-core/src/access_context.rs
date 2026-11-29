@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use serde::Deserialize;
@@ -54,6 +55,21 @@ impl PermissionContext {
                 .filter_map(|flag| serde_json::from_value(Value::String(flag.to_string())).ok())
                 .collect(),
         }
+    }
+
+    pub fn flag_map(&self) -> BTreeMap<String, bool> {
+        PermissionFlag::ALL
+            .into_iter()
+            .map(|flag| (flag.as_str().to_string(), self.allows(flag)))
+            .collect()
+    }
+
+    pub fn from_current_user(user: &Value) -> Self {
+        let flags = user["currentUserWorkspace"]["permissionFlags"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        Self::from_permission_flags(&flags)
     }
 
     pub fn allows(&self, flag: PermissionFlag) -> bool {
@@ -167,6 +183,7 @@ pub struct CommandMenuContext {
     pub core_object_name: Option<String>,
     pub selected_record_ids: Vec<String>,
     pub page_layout_id: Option<String>,
+    pub is_in_side_panel: bool,
 }
 
 impl CommandMenuContext {
@@ -218,6 +235,36 @@ impl CommandMenuContext {
 }
 
 impl PermissionFlag {
+    pub const ALL: [Self; 27] = [
+        Self::ApiKeysAndWebhooks,
+        Self::Workspace,
+        Self::WorkspaceMembers,
+        Self::Roles,
+        Self::DataModel,
+        Self::Security,
+        Self::Workflows,
+        Self::Impersonate,
+        Self::SsoBypass,
+        Self::Applications,
+        Self::MarketplaceApps,
+        Self::Layouts,
+        Self::Billing,
+        Self::AiSettings,
+        Self::Ai,
+        Self::Views,
+        Self::UploadFile,
+        Self::DownloadFile,
+        Self::SendEmailTool,
+        Self::CreateCalendarEventTool,
+        Self::HttpRequestTool,
+        Self::CodeInterpreterTool,
+        Self::ImportCsv,
+        Self::ExportCsv,
+        Self::ConnectedAccounts,
+        Self::ProfileInformation,
+        Self::ReadPrivateChannels,
+    ];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::ApiKeysAndWebhooks => "API_KEYS_AND_WEBHOOKS",
@@ -276,6 +323,26 @@ mod tests {
         assert!(context.allows(PermissionFlag::DataModel));
         assert!(context.allows(PermissionFlag::WorkspaceMembers));
         assert!(!context.allows(PermissionFlag::Roles));
+    }
+
+    #[test]
+    fn current_user_permission_flags_are_read_from_the_workspace_context() {
+        let context = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {"permissionFlags": ["DATA_MODEL", "WORKSPACE_MEMBERS"]}
+        }));
+        assert!(context.allows(PermissionFlag::DataModel));
+        assert!(context.allows(PermissionFlag::WorkspaceMembers));
+        assert!(!context.allows(PermissionFlag::Roles));
+        assert!(!PermissionContext::from_current_user(&json!({})).allows(PermissionFlag::Workspace));
+    }
+
+    #[test]
+    fn permission_flag_map_exposes_the_complete_context_shape() {
+        let context = permissions(&["DATA_MODEL"]);
+        let map = context.flag_map();
+        assert_eq!(map.len(), PermissionFlag::ALL.len());
+        assert_eq!(map.get("DATA_MODEL"), Some(&true));
+        assert_eq!(map.get("ROLES"), Some(&false));
     }
 
     #[test]

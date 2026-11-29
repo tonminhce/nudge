@@ -1,0 +1,887 @@
+use std::fmt;
+use std::time::SystemTime;
+use std::time::UNIX_EPOCH;
+
+use redis::aio::MultiplexedConnection;
+use redis::Client;
+use redis::Script;
+use serde::Deserialize;
+use serde::Serialize;
+
+use crate::webhook::dispatch::PreparedRecordEvent;
+use crate::webhook::sender::WebhookDeliveryOutcome;
+
+pub const WEBHOOK_QUEUE_PREFIX: &str = "nudge:webhook:delivery:v1";
+pub const WEBHOOK_QUEUE_POLL_INTERVAL_MS: u64 = 250;
+pub const WEBHOOK_QUEUE_LEASE_MS: u64 = 30_000;
+pub const WEBHOOK_QUEUE_RECEIPT_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1_000;
+pub const WEBHOOK_MAX_ATTEMPTS: u32 = 4;
+pub const WEBHOOK_RETRY_INITIAL_DELAY_MS: u64 = 1_000;
+pub const WEBHOOK_RETRY_MAX_DELAY_MS: u64 = 60_000;
+
+const ENQUEUE_SCRIPT: &str = r#"
+if redis.call('EXISTS', KEYS[2]) == 1 or redis.call('HEXISTS', KEYS[1], ARGV[1]) == 1 then
+  return 0
+end
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
+redis.call('HSET', KEYS[4], ARGV[1], 0)
+redis.call('ZADD', KEYS[3], ARGV[3], ARGV[1])
+return 1
+"#;
+
+const CLAIM_SCRIPT: &str = r#"
+local due = redis.call('ZRANGEBYSCORE', KEYS[4], '-inf', ARGV[1], 'LIMIT', 0, 1)
+if #due == 0 then
+  return nil
+end
+local id = due[1]
+local raw = redis.call('HGET', KEYS[1], id)
+if not raw then
+  redis.call('ZREM', KEYS[4], id)
+  redis.call('HDEL', KEYS[2], id)
+  redis.call('HDEL', KEYS[3], id)
+  return nil
+end
+local attempts = tonumber(redis.call('HGET', KEYS[2], id)) or 0
+if redis.call('HEXISTS', KEYS[3], id) == 1 then
+  attempts = redis.call('HINCRBY', KEYS[2], id, 1)
+end
+redis.call('HSET', KEYS[2], id, attempts)
+redis.call('HSET', KEYS[3], id, ARGV[3])
+redis.call('ZADD', KEYS[4], tonumber(ARGV[1]) + tonumber(ARGV[2]), id)
+return { id, raw, attempts }
+"#;
+
+const RELEASE_SCRIPT: &str = r#"
+if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 0 then
+  return 0
+end
+if redis.call('HGET', KEYS[3], ARGV[1]) ~= ARGV[2] then
+  return 0
+end
+if ARGV[5] == 'retry' then
+  redis.call('HINCRBY', KEYS[2], ARGV[1], 1)
+end
+redis.call('HDEL', KEYS[3], ARGV[1])
+redis.call('ZADD', KEYS[4], tonumber(ARGV[3]) + tonumber(ARGV[4]), ARGV[1])
+return 1
+"#;
+
+const FINISH_SCRIPT: &str = r#"
+if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 0 then
+  return 0
+end
+if redis.call('HGET', KEYS[3], ARGV[1]) ~= ARGV[2] then
+  return 0
+end
+redis.call('HDEL', KEYS[1], ARGV[1])
+redis.call('ZREM', KEYS[4], ARGV[1])
+redis.call('HDEL', KEYS[2], ARGV[1])
+redis.call('HDEL', KEYS[3], ARGV[1])
+redis.call('SET', KEYS[5], ARGV[3], 'PX', ARGV[4])
+return 1
+"#;
+
+const DISCARD_SCRIPT: &str = r#"
+if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 0 then
+  return 0
+end
+if redis.call('HGET', KEYS[3], ARGV[1]) ~= ARGV[2] then
+  return 0
+end
+redis.call('HDEL', KEYS[1], ARGV[1])
+redis.call('ZREM', KEYS[4], ARGV[1])
+redis.call('HDEL', KEYS[2], ARGV[1])
+redis.call('HDEL', KEYS[3], ARGV[1])
+return 1
+"#;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum QueuedWebhookState {
+    Pending,
+    Active,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QueuedWebhookJob {
+    pub id: String,
+    pub workspace_id: String,
+    pub webhook_id: String,
+    pub event_name: String,
+    pub delivery: crate::webhook::dispatch::PreparedRecordDelivery,
+    #[serde(skip)]
+    pub attempts: u32,
+    #[serde(skip, default = "pending_state")]
+    pub state: QueuedWebhookState,
+    #[serde(skip)]
+    pub lease_token: Option<String>,
+    #[serde(skip)]
+    pub lease_until: Option<u64>,
+}
+
+fn pending_state() -> QueuedWebhookState {
+    QueuedWebhookState::Pending
+}
+
+impl QueuedWebhookJob {
+    fn new(event: &PreparedRecordEvent) -> Self {
+        Self {
+            id: event.delivery_id.clone(),
+            workspace_id: event.workspace_id.clone(),
+            webhook_id: event.webhook_id.clone(),
+            event_name: event.event_name.clone(),
+            delivery: event.delivery.clone(),
+            attempts: 0,
+            state: QueuedWebhookState::Pending,
+            lease_token: None,
+            lease_until: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ClaimedWebhookJob {
+    pub lease_token: String,
+    pub job: QueuedWebhookJob,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WebhookEnqueueCounts {
+    pub enqueued: usize,
+    pub duplicates: usize,
+}
+
+#[derive(Debug)]
+pub enum WebhookQueueError {
+    Redis(String),
+    InvalidJob,
+}
+
+impl fmt::Display for WebhookQueueError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Redis(message) => write!(formatter, "WEBHOOK_QUEUE_FAILED: {message}"),
+            Self::InvalidJob => formatter.write_str("WEBHOOK_QUEUE_FAILED: invalid queued job"),
+        }
+    }
+}
+
+impl WebhookQueueError {
+    pub fn log_kind(&self) -> &'static str {
+        match self {
+            Self::Redis(_) => "redis",
+            Self::InvalidJob => "invalid_job",
+        }
+    }
+}
+
+impl std::error::Error for WebhookQueueError {}
+
+impl From<redis::RedisError> for WebhookQueueError {
+    fn from(error: redis::RedisError) -> Self {
+        Self::Redis(error.to_string())
+    }
+}
+
+pub struct RedisWebhookQueue {
+    client: Client,
+}
+
+impl RedisWebhookQueue {
+    pub fn new(client: Client) -> Self {
+        Self { client }
+    }
+
+    pub async fn connection(&self) -> Result<MultiplexedConnection, WebhookQueueError> {
+        self.client
+            .get_multiplexed_async_connection()
+            .await
+            .map_err(WebhookQueueError::from)
+    }
+
+    pub async fn enqueue_many(
+        &self,
+        events: &[PreparedRecordEvent],
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        if events.is_empty() {
+            return Ok(WebhookEnqueueCounts::default());
+        }
+
+        let mut connection = self.connection().await?;
+        self.enqueue_many_with_connection(&mut connection, events, unix_millis())
+            .await
+    }
+
+    pub async fn enqueue_many_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        events: &[PreparedRecordEvent],
+        now_ms: u64,
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        if events.is_empty() {
+            return Ok(WebhookEnqueueCounts::default());
+        }
+
+        let mut counts = WebhookEnqueueCounts {
+            enqueued: 0,
+            duplicates: 0,
+        };
+        let script = Script::new(ENQUEUE_SCRIPT);
+
+        for event in events {
+            validate_prepared_event(event)?;
+            let job = QueuedWebhookJob::new(event);
+            let payload = serde_json::to_vec(&job).map_err(|_| WebhookQueueError::InvalidJob)?;
+            let inserted: u8 = script
+                .key(jobs_key())
+                .key(receipt_key(&job.id))
+                .key(due_key())
+                .key(attempts_key())
+                .arg(&job.id)
+                .arg(payload)
+                .arg(now_ms)
+                .invoke_async(connection)
+                .await?;
+
+            if inserted == 1 {
+                counts.enqueued += 1;
+            } else {
+                counts.duplicates += 1;
+            }
+        }
+
+        Ok(counts)
+    }
+
+    pub async fn claim_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        now_ms: u64,
+        lease_ms: u64,
+        lease_token: String,
+    ) -> Result<Option<ClaimedWebhookJob>, WebhookQueueError> {
+        let claimed: Option<(String, String, u32)> = Script::new(CLAIM_SCRIPT)
+            .key(jobs_key())
+            .key(attempts_key())
+            .key(leases_key())
+            .key(due_key())
+            .arg(now_ms)
+            .arg(lease_ms)
+            .arg(&lease_token)
+            .invoke_async(connection)
+            .await?;
+
+        let Some((id, raw, attempts)) = claimed else {
+            return Ok(None);
+        };
+        let invalid_id = !valid_delivery_id(&id);
+        let job = if invalid_id {
+            None
+        } else {
+            serde_json::from_slice::<QueuedWebhookJob>(raw.as_bytes()).ok()
+        };
+        if job.as_ref().is_none_or(|job| {
+            job.id != id
+                || job.webhook_id.is_empty()
+                || job.workspace_id != job.delivery.workspace_id
+                || job.event_name != job.delivery.event_name
+        }) {
+            self.discard_claimed_id(connection, &id, &lease_token)
+                .await?;
+            return Err(WebhookQueueError::InvalidJob);
+        }
+        let mut job = job.expect("validated queued job");
+        job.attempts = attempts;
+        job.state = QueuedWebhookState::Active;
+        job.lease_token = Some(lease_token.clone());
+        job.lease_until = Some(now_ms.saturating_add(lease_ms));
+
+        Ok(Some(ClaimedWebhookJob { lease_token, job }))
+    }
+
+    pub async fn release_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        claimed: &ClaimedWebhookJob,
+        now_ms: u64,
+        delay_ms: u64,
+        increment_attempts: bool,
+    ) -> Result<bool, WebhookQueueError> {
+        let released: u8 = Script::new(RELEASE_SCRIPT)
+            .key(jobs_key())
+            .key(attempts_key())
+            .key(leases_key())
+            .key(due_key())
+            .arg(&claimed.job.id)
+            .arg(&claimed.lease_token)
+            .arg(now_ms)
+            .arg(delay_ms)
+            .arg(if increment_attempts { "retry" } else { "defer" })
+            .invoke_async(connection)
+            .await?;
+
+        Ok(released == 1)
+    }
+
+    async fn discard_claimed_id(
+        &self,
+        connection: &mut MultiplexedConnection,
+        id: &str,
+        lease_token: &str,
+    ) -> Result<bool, WebhookQueueError> {
+        let discarded: u8 = Script::new(DISCARD_SCRIPT)
+            .key(jobs_key())
+            .key(attempts_key())
+            .key(leases_key())
+            .key(due_key())
+            .arg(id)
+            .arg(lease_token)
+            .invoke_async(connection)
+            .await?;
+
+        Ok(discarded == 1)
+    }
+
+    pub async fn finish_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        claimed: &ClaimedWebhookJob,
+        status: &str,
+    ) -> Result<bool, WebhookQueueError> {
+        let finished: u8 = Script::new(FINISH_SCRIPT)
+            .key(jobs_key())
+            .key(attempts_key())
+            .key(leases_key())
+            .key(due_key())
+            .key(receipt_key(&claimed.job.id))
+            .arg(&claimed.job.id)
+            .arg(&claimed.lease_token)
+            .arg(status)
+            .arg(WEBHOOK_QUEUE_RECEIPT_TTL_MS)
+            .invoke_async(connection)
+            .await?;
+
+        Ok(finished == 1)
+    }
+}
+
+fn jobs_key() -> String {
+    format!("{WEBHOOK_QUEUE_PREFIX}:jobs")
+}
+
+fn due_key() -> String {
+    format!("{WEBHOOK_QUEUE_PREFIX}:due")
+}
+
+fn attempts_key() -> String {
+    format!("{WEBHOOK_QUEUE_PREFIX}:attempts")
+}
+
+fn leases_key() -> String {
+    format!("{WEBHOOK_QUEUE_PREFIX}:leases")
+}
+
+fn receipt_key(id: &str) -> String {
+    format!("{WEBHOOK_QUEUE_PREFIX}:receipt:{id}")
+}
+
+pub fn valid_delivery_id(id: &str) -> bool {
+    id.len() == 64 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn validate_prepared_event(event: &PreparedRecordEvent) -> Result<(), WebhookQueueError> {
+    if !valid_delivery_id(&event.delivery_id)
+        || event.webhook_id.is_empty()
+        || event.workspace_id != event.delivery.workspace_id
+        || event.event_name != event.delivery.event_name
+    {
+        return Err(WebhookQueueError::InvalidJob);
+    }
+
+    Ok(())
+}
+
+pub(crate) fn unix_millis() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+pub fn webhook_retry_delay_ms(failed_attempts: u32) -> u64 {
+    let exponent = failed_attempts.saturating_sub(1).min(6);
+    (WEBHOOK_RETRY_INITIAL_DELAY_MS << exponent).min(WEBHOOK_RETRY_MAX_DELAY_MS)
+}
+
+pub fn webhook_outcome_is_retryable(outcome: &WebhookDeliveryOutcome) -> bool {
+    if outcome.success || outcome.ssrf_blocked {
+        return false;
+    }
+
+    match outcome.status {
+        None => true,
+        Some(408 | 425 | 429) => true,
+        Some(500..=599) => true,
+        Some(_) => false,
+    }
+}
+
+pub fn webhook_attempt_has_retry(attempts_before_delivery: u32) -> bool {
+    attempts_before_delivery.saturating_add(1) < WEBHOOK_MAX_ATTEMPTS
+}
+
+pub fn webhook_has_retry(attempts_before_delivery: u32, outcome: &WebhookDeliveryOutcome) -> bool {
+    webhook_attempt_has_retry(attempts_before_delivery) && webhook_outcome_is_retryable(outcome)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::{BTreeMap, BTreeSet, HashMap};
+    use std::sync::Mutex;
+
+    use chrono::TimeZone;
+    use chrono::Utc;
+    use serde_json::json;
+
+    use crate::webhook::matching::WebhookSubscription;
+    use crate::webhook::sender::WebhookDeliveryRequest;
+
+    fn prepared_event(id: &str, workspace_id: &str) -> PreparedRecordEvent {
+        PreparedRecordEvent {
+            delivery_id: id.to_string(),
+            workspace_id: workspace_id.to_string(),
+            webhook_id: "webhook-1".to_string(),
+            event_name: "person.updated".to_string(),
+            delivery: crate::webhook::dispatch::PreparedRecordDelivery {
+                workspace_id: workspace_id.to_string(),
+                event_name: "person.updated".to_string(),
+                object_metadata_id: "object-1".to_string(),
+                object_metadata_name_singular: "person".to_string(),
+                event_date: Utc.with_ymd_and_hms(2026, 7, 2, 10, 0, 0).unwrap(),
+                user_id: Some("user-1".to_string()),
+                workspace_member_id: None,
+                record: json!({"id": "record-1", "name": "Ada"}),
+                updated_fields: Some(vec!["name".to_string()]),
+            },
+        }
+    }
+
+    fn outcome(status: Option<u16>, ssrf_blocked: bool) -> WebhookDeliveryOutcome {
+        WebhookDeliveryOutcome {
+            url: "http://127.0.0.1/hook".to_string(),
+            webhook_id: "webhook-1".to_string(),
+            event_name: "person.updated".to_string(),
+            status,
+            success: status.is_some_and(|status| (200..300).contains(&status)),
+            error: None,
+            ssrf_blocked,
+        }
+    }
+
+    #[test]
+    fn retry_policy_uses_bounded_exponential_backoff() {
+        assert_eq!(webhook_retry_delay_ms(0), 1_000);
+        assert_eq!(webhook_retry_delay_ms(1), 1_000);
+        assert_eq!(webhook_retry_delay_ms(2), 2_000);
+        assert_eq!(webhook_retry_delay_ms(3), 4_000);
+        assert_eq!(webhook_retry_delay_ms(4), 8_000);
+        assert_eq!(webhook_retry_delay_ms(20), 60_000);
+    }
+
+    #[test]
+    fn queued_job_serialization_excludes_delivery_credentials_and_runtime_state() {
+        let event = prepared_event(&"a".repeat(64), "11111111-1111-1111-1111-111111111111");
+        let serialized = serde_json::to_string(&QueuedWebhookJob::new(&event)).unwrap();
+
+        assert!(!serialized.contains("targetUrl"));
+        assert!(!serialized.contains("secret"));
+        assert!(!serialized.contains("leaseToken"));
+        assert!(!serialized.contains("attempts"));
+        assert!(!serialized.contains("state"));
+    }
+
+    #[test]
+    fn prepared_jobs_must_keep_delivery_identity_consistent() {
+        let mut event = prepared_event(&"a".repeat(64), "11111111-1111-1111-1111-111111111111");
+        assert!(validate_prepared_event(&event).is_ok());
+
+        event.delivery.workspace_id = "22222222-2222-2222-2222-222222222222".to_string();
+        assert!(validate_prepared_event(&event).is_err());
+        event.delivery.workspace_id = event.workspace_id.clone();
+        event.delivery.event_name = "person.created".to_string();
+        assert!(validate_prepared_event(&event).is_err());
+        event.delivery.event_name = event.event_name.clone();
+        event.webhook_id.clear();
+        assert!(validate_prepared_event(&event).is_err());
+    }
+
+    #[test]
+    fn retry_policy_distinguishes_transient_and_permanent_failures() {
+        assert!(webhook_outcome_is_retryable(&outcome(None, false)));
+        assert!(webhook_outcome_is_retryable(&outcome(Some(408), false)));
+        assert!(webhook_outcome_is_retryable(&outcome(Some(425), false)));
+        assert!(webhook_outcome_is_retryable(&outcome(Some(429), false)));
+        assert!(webhook_outcome_is_retryable(&outcome(Some(503), false)));
+        assert!(!webhook_outcome_is_retryable(&outcome(Some(302), false)));
+        assert!(!webhook_outcome_is_retryable(&outcome(Some(400), false)));
+        assert!(!webhook_outcome_is_retryable(&outcome(Some(401), false)));
+        assert!(!webhook_outcome_is_retryable(&outcome(Some(404), false)));
+        assert!(!webhook_outcome_is_retryable(&outcome(None, true)));
+        assert!(!webhook_outcome_is_retryable(&outcome(Some(204), false)));
+        assert!(webhook_has_retry(0, &outcome(Some(500), false)));
+        assert!(webhook_has_retry(
+            WEBHOOK_MAX_ATTEMPTS - 2,
+            &outcome(Some(500), false)
+        ));
+        assert!(!webhook_has_retry(
+            WEBHOOK_MAX_ATTEMPTS - 1,
+            &outcome(Some(500), false)
+        ));
+        assert!(!webhook_has_retry(
+            WEBHOOK_MAX_ATTEMPTS,
+            &outcome(Some(500), false)
+        ));
+    }
+
+    #[test]
+    fn queued_job_debug_never_renders_record_data() {
+        let job = QueuedWebhookJob::new(&prepared_event(
+            &"a".repeat(64),
+            "11111111-1111-1111-1111-111111111111",
+        ));
+        let rendered = format!("{job:?}");
+
+        assert!(rendered.contains("person.updated"));
+        assert!(!rendered.contains("Ada"));
+        assert!(!rendered.contains("record-1"));
+    }
+
+    #[derive(Default)]
+    struct MemoryState {
+        jobs: HashMap<String, QueuedWebhookJob>,
+        due: BTreeSet<(u64, String)>,
+        receipts: BTreeMap<String, u64>,
+    }
+
+    #[derive(Default)]
+    struct MemoryQueue {
+        state: Mutex<MemoryState>,
+    }
+
+    impl MemoryQueue {
+        fn enqueue(&self, event: &PreparedRecordEvent, now_ms: u64) -> bool {
+            if validate_prepared_event(event).is_err() {
+                return false;
+            }
+            let mut state = self.state.lock().unwrap();
+            state.receipts.retain(|_, expires_at| *expires_at > now_ms);
+            if state.jobs.contains_key(&event.delivery_id)
+                || state.receipts.contains_key(&event.delivery_id)
+            {
+                return false;
+            }
+            let job = QueuedWebhookJob::new(event);
+            state.jobs.insert(job.id.clone(), job.clone());
+            state.due.insert((now_ms, job.id));
+            true
+        }
+
+        fn claim(&self, now_ms: u64, lease_ms: u64, token: &str) -> Option<ClaimedWebhookJob> {
+            let mut state = self.state.lock().unwrap();
+            let (due_at, id) = state
+                .due
+                .iter()
+                .find(|(due_at, _)| *due_at <= now_ms)
+                .cloned()?;
+            state.due.remove(&(due_at, id.clone()));
+            let job = state.jobs.get_mut(&id)?;
+            if job.state == QueuedWebhookState::Active {
+                job.attempts = job.attempts.saturating_add(1);
+            }
+            job.state = QueuedWebhookState::Active;
+            job.lease_token = Some(token.to_string());
+            job.lease_until = Some(now_ms + lease_ms);
+            let claimed = ClaimedWebhookJob {
+                lease_token: token.to_string(),
+                job: job.clone(),
+            };
+            let job_id = claimed.job.id.clone();
+            state.due.insert((now_ms + lease_ms, job_id));
+            Some(claimed)
+        }
+
+        fn release(
+            &self,
+            claimed: &ClaimedWebhookJob,
+            now_ms: u64,
+            delay_ms: u64,
+            increment_attempts: bool,
+        ) -> bool {
+            let mut state = self.state.lock().unwrap();
+            let (job_id, lease_until) = {
+                let Some(job) = state.jobs.get_mut(&claimed.job.id) else {
+                    return false;
+                };
+                if job.lease_token.as_deref() != Some(claimed.lease_token.as_str()) {
+                    return false;
+                }
+                let lease_until = job.lease_until;
+                if increment_attempts {
+                    job.attempts += 1;
+                }
+                job.state = QueuedWebhookState::Pending;
+                job.lease_token = None;
+                job.lease_until = None;
+                (claimed.job.id.clone(), lease_until)
+            };
+            if let Some(lease_until) = lease_until {
+                state.due.remove(&(lease_until, job_id.clone()));
+            }
+            state.due.insert((now_ms + delay_ms, job_id));
+            true
+        }
+
+        fn finish(&self, claimed: &ClaimedWebhookJob, now_ms: u64) -> bool {
+            let mut state = self.state.lock().unwrap();
+            let lease_until = {
+                let Some(job) = state.jobs.get_mut(&claimed.job.id) else {
+                    return false;
+                };
+                if job.lease_token.as_deref() != Some(claimed.lease_token.as_str()) {
+                    return false;
+                }
+                job.lease_until
+            };
+            if let Some(lease_until) = lease_until {
+                state.due.remove(&(lease_until, claimed.job.id.clone()));
+            }
+            state.jobs.remove(&claimed.job.id);
+            state.receipts.insert(
+                claimed.job.id.clone(),
+                now_ms + WEBHOOK_QUEUE_RECEIPT_TTL_MS,
+            );
+            true
+        }
+    }
+
+    #[test]
+    fn duplicate_enqueue_is_suppressed_before_and_after_completion() {
+        let queue = MemoryQueue::default();
+        let event = prepared_event(&"b".repeat(64), "11111111-1111-1111-1111-111111111111");
+
+        assert!(queue.enqueue(&event, 100));
+        assert!(!queue.enqueue(&event, 100));
+        let first = queue.claim(100, 30_000, "lease-1").unwrap();
+        assert!(queue.finish(&first, 101));
+        assert!(!queue.enqueue(&event, 102));
+        assert!(queue.claim(102, 30_000, "lease-2").is_none());
+
+        let other_workspace =
+            prepared_event(&"f".repeat(64), "22222222-2222-2222-2222-222222222222");
+        assert!(queue.enqueue(&other_workspace, 102));
+    }
+
+    #[test]
+    fn retry_waits_for_backoff_and_preserves_the_same_job() {
+        let queue = MemoryQueue::default();
+        let event = prepared_event(&"c".repeat(64), "11111111-1111-1111-1111-111111111111");
+        assert!(queue.enqueue(&event, 0));
+        let first = queue.claim(0, 30_000, "lease-1").unwrap();
+        let delay = webhook_retry_delay_ms(first.job.attempts + 1);
+        assert!(queue.release(&first, 1, delay, true));
+        assert!(queue.claim(1 + delay - 1, 30_000, "lease-2").is_none());
+
+        let second = queue.claim(1 + delay, 30_000, "lease-2").unwrap();
+        assert_eq!(second.job.id, first.job.id);
+        assert_eq!(second.job.attempts, 1);
+        assert_eq!(second.job.delivery.record, first.job.delivery.record);
+    }
+
+    #[test]
+    fn rate_limit_deferral_does_not_consume_an_attempt() {
+        let queue = MemoryQueue::default();
+        let event = prepared_event(&"c".repeat(64), "11111111-1111-1111-1111-111111111111");
+        assert!(queue.enqueue(&event, 0));
+
+        let first = queue.claim(0, 30_000, "lease-1").unwrap();
+        assert!(queue.release(&first, 1, WEBHOOK_QUEUE_POLL_INTERVAL_MS, false));
+        assert!(queue
+            .claim(1 + WEBHOOK_QUEUE_POLL_INTERVAL_MS - 1, 30_000, "lease-2")
+            .is_none());
+        let second = queue
+            .claim(1 + WEBHOOK_QUEUE_POLL_INTERVAL_MS, 30_000, "lease-2")
+            .unwrap();
+
+        assert_eq!(second.job.attempts, first.job.attempts);
+        assert!(queue.finish(&second, 2));
+    }
+
+    #[test]
+    fn retries_stop_after_four_delivery_attempts() {
+        let queue = MemoryQueue::default();
+        let event = prepared_event(&"c".repeat(64), "11111111-1111-1111-1111-111111111111");
+        assert!(queue.enqueue(&event, 0));
+        let mut now = 0;
+
+        for expected_attempts in 0..WEBHOOK_MAX_ATTEMPTS {
+            let claimed = queue.claim(now, 30_000, "lease").unwrap();
+            assert_eq!(claimed.job.attempts, expected_attempts);
+            assert_eq!(
+                webhook_has_retry(claimed.job.attempts, &outcome(Some(500), false)),
+                expected_attempts + 1 < WEBHOOK_MAX_ATTEMPTS
+            );
+            if expected_attempts + 1 < WEBHOOK_MAX_ATTEMPTS {
+                let delay = webhook_retry_delay_ms(claimed.job.attempts + 1);
+                assert!(queue.release(&claimed, now + 1, delay, true));
+                now += 1 + delay;
+            } else {
+                assert!(queue.finish(&claimed, now + 1));
+            }
+        }
+
+        assert!(queue.claim(now + 1, 30_000, "late").is_none());
+        assert!(!queue.enqueue(&event, now + 1));
+    }
+
+    #[test]
+    fn expired_leases_are_reclaimed_and_stale_workers_cannot_finish() {
+        let queue = MemoryQueue::default();
+        let event = prepared_event(&"d".repeat(64), "11111111-1111-1111-1111-111111111111");
+        assert!(queue.enqueue(&event, 0));
+        let stale = queue.claim(0, 30_000, "lease-1").unwrap();
+        let current = queue.claim(30_000, 30_000, "lease-2").unwrap();
+
+        assert_eq!(current.job.attempts, stale.job.attempts + 1);
+        assert!(!queue.finish(&stale, 30_001));
+        assert!(!queue.release(&stale, 30_001, 0, true));
+        assert!(queue.finish(&current, 30_002));
+    }
+
+    #[tokio::test]
+    async fn local_delivery_retries_then_completes_without_duplicate_enqueue() {
+        use tokio::io::AsyncReadExt as _;
+        use tokio::io::AsyncWriteExt as _;
+        use tokio::net::TcpListener;
+
+        let queue = MemoryQueue::default();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let mut delivered = Vec::new();
+            for status in ["500 Internal Server Error", "204 No Content"] {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut request = Vec::new();
+                let mut buffer = [0_u8; 4096];
+                let header_end = loop {
+                    let read = socket.read(&mut buffer).await.unwrap();
+                    if read == 0 {
+                        break None;
+                    }
+                    request.extend_from_slice(&buffer[..read]);
+                    if let Some(index) = request.windows(4).position(|window| window == b"\r\n\r\n")
+                    {
+                        break Some(index + 4);
+                    }
+                };
+                let header_end = header_end.unwrap();
+                let headers = String::from_utf8_lossy(&request[..header_end]).to_lowercase();
+                let content_length = headers
+                    .lines()
+                    .find_map(|line| line.strip_prefix("content-length: "))
+                    .and_then(|value| value.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                while request.len() < header_end + content_length {
+                    let read = socket.read(&mut buffer).await.unwrap();
+                    request.extend_from_slice(&buffer[..read]);
+                }
+                delivered.push(request);
+                socket
+                    .write_all(format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").as_bytes())
+                    .await
+                    .unwrap();
+            }
+            delivered
+        });
+
+        let event = prepared_event(&"e".repeat(64), "11111111-1111-1111-1111-111111111111");
+        assert!(queue.enqueue(&event, 0));
+        assert!(!queue.enqueue(&event, 0));
+        let subscription = WebhookSubscription {
+            id: "webhook-1".to_string(),
+            target_url: format!("http://{address}/hook"),
+            operations: vec!["person.*".to_string()],
+            secret: "local-test-secret".to_string(),
+        };
+
+        let first = queue.claim(0, 30_000, "lease-1").unwrap();
+        let request = first
+            .job
+            .delivery
+            .request_for_subscription(&subscription, &event.delivery_id);
+        assert_eq!(
+            request.delivery_id.as_deref(),
+            Some(event.delivery_id.as_str())
+        );
+        let outcome = crate::webhook::sender::call_webhook(
+            &crate::webhook::sender::default_webhook_client(),
+            &request,
+        )
+        .await;
+        assert!(webhook_has_retry(first.job.attempts, &outcome));
+        assert!(queue.release(&first, 1, 0, true));
+
+        let second = queue.claim(1, 30_000, "lease-2").unwrap();
+        let request = second
+            .job
+            .delivery
+            .request_for_subscription(&subscription, &event.delivery_id);
+        let outcome = crate::webhook::sender::call_webhook(
+            &crate::webhook::sender::default_webhook_client(),
+            &request,
+        )
+        .await;
+        assert!(outcome.success);
+        assert!(queue.finish(&second, 2));
+        assert!(!queue.enqueue(&event, 3));
+
+        let delivered = server.await.unwrap();
+        assert_eq!(delivered.len(), 2);
+        let bodies = delivered
+            .iter()
+            .map(|raw| {
+                let header_end = raw
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .unwrap()
+                    + 4;
+                raw[header_end..].to_vec()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(bodies[0], bodies[1]);
+        for raw in delivered {
+            let headers = String::from_utf8_lossy(&raw).to_lowercase();
+            assert!(headers.contains(&format!(
+                "x-twenty-webhook-delivery-id: {}\r\n",
+                event.delivery_id.to_lowercase()
+            )));
+            assert!(!headers.contains("local-test-secret"));
+        }
+    }
+
+    #[test]
+    fn delivery_request_without_an_id_remains_supported() {
+        let request = WebhookDeliveryRequest {
+            target_url: "http://127.0.0.1/hook".to_string(),
+            webhook_id: "webhook-1".to_string(),
+            event_name: "person.updated".to_string(),
+            secret: None,
+            payload_json: "{}".to_string(),
+            delivery_id: None,
+        };
+
+        assert_eq!(request.delivery_id, None);
+    }
+}

@@ -1,12 +1,13 @@
 pub mod drivers;
 pub mod folder;
 pub mod mime;
+pub mod sanitizer;
 pub mod storage;
 pub mod upload;
 pub mod validation;
 
 use std::collections::HashMap;
-#[cfg(target_os = "linux")]
+#[cfg(all(test, target_os = "linux"))]
 use std::os::fd::AsRawFd;
 use std::path::Component;
 use std::path::Path;
@@ -26,11 +27,8 @@ use axum::response::Response;
 use axum::routing::get;
 use serde_json::json;
 use serde_json::Value;
+#[cfg(all(test, target_os = "linux"))]
 use tokio::fs::File;
-use tokio::io::AsyncReadExt;
-use tokio::io::AsyncSeekExt;
-use tokio::io::SeekFrom;
-use tokio_util::io::ReaderStream;
 use uuid::Uuid;
 
 use crate::auth::error::AuthError;
@@ -38,6 +36,9 @@ use crate::auth::error::AuthResult;
 use crate::auth::jwt_service::JwtService;
 use crate::auth::jwt_service::TokenType;
 use crate::file::folder::FileFolder;
+use crate::file::storage::FileLocation;
+use crate::file::storage::StorageError;
+use crate::file::upload::file_storage;
 use crate::state::AppState;
 
 #[derive(Clone)]
@@ -211,33 +212,52 @@ async fn file_download(
     let Some(relative_path) = safe_relative_path(&record.1) else {
         return file_error(StatusCode::NOT_FOUND);
     };
-    let Some(path) = resolve_local_path(
-        &state.config.storage_local_path,
-        workspace_id,
-        record.3,
-        &relative_path,
-    ) else {
+    let Some(resource_path) = relative_path
+        .strip_prefix(folder.as_str())
+        .ok()
+        .and_then(|path| path.to_str())
+    else {
         return file_error(StatusCode::NOT_FOUND);
     };
-    let mut file = match File::open(&path).await {
-        Ok(file) => file,
-        Err(_) => return file_error(StatusCode::NOT_FOUND),
-    };
-    if !opened_file_within_storage(
-        &file,
-        &state.config.storage_local_path,
+    let location = FileLocation {
         workspace_id,
-        record.3,
+        application_universal_identifier: record.3,
+        folder,
+    };
+    let storage = match file_storage(&state) {
+        Ok(storage) => storage,
+        Err(_) => return file_error(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+    let disposition = content_disposition(&record.2);
+
+    if let Some(url) = storage.presigned_download_url(
+        &location,
+        resource_path,
+        crate::file::upload::presigned_url_expires_in(),
+        &record.2,
+        disposition.to_str().unwrap_or_default(),
+        folder.cache_control(),
     ) {
-        return file_error(StatusCode::NOT_FOUND);
+        let Ok(url) = HeaderValue::from_str(&url) else {
+            return file_error(StatusCode::INTERNAL_SERVER_ERROR);
+        };
+        let mut response = file_error(StatusCode::FOUND);
+
+        response.headers_mut().insert(header::LOCATION, url);
+
+        return response;
     }
-    let actual_size = match file.metadata().await {
-        Ok(metadata) if metadata.is_file() => metadata.len(),
-        _ => return file_error(StatusCode::NOT_FOUND),
+
+    let stored = match storage.metadata(&location, resource_path).await {
+        Ok(Some(stored)) => stored,
+        Ok(None) => return file_error(StatusCode::NOT_FOUND),
+        Err(error) => return file_error(storage_error_status(&error)),
     };
-    if actual_size != size {
+
+    if stored.size != size {
         return file_error(StatusCode::NOT_FOUND);
     }
+
     let range = parse_byte_range(
         headers
             .get(header::RANGE)
@@ -255,10 +275,14 @@ async fn file_download(
             return response;
         }
     };
-    if start != 0 && file.seek(SeekFrom::Start(start)).await.is_err() {
-        return file_error(StatusCode::INTERNAL_SERVER_ERROR);
-    }
-    let mut response = Response::new(Body::from_stream(ReaderStream::new(file.take(length))));
+    let body = match storage
+        .open_read(&location, resource_path, start, length)
+        .await
+    {
+        Ok(body) => body,
+        Err(error) => return file_error(storage_error_status(&error)),
+    };
+    let mut response = Response::new(body);
     *response.status_mut() = status;
     let response_headers = response.headers_mut();
     response_headers.insert(
@@ -282,7 +306,7 @@ async fn file_download(
     {
         response_headers.insert(header::CACHE_CONTROL, value);
     }
-    response_headers.insert(header::CONTENT_DISPOSITION, content_disposition(&record.2));
+    response_headers.insert(header::CONTENT_DISPOSITION, disposition);
     if status == StatusCode::PARTIAL_CONTENT {
         if let Ok(value) =
             HeaderValue::from_str(&format!("bytes {}-{}/{}", start, start + length - 1, size))
@@ -295,6 +319,17 @@ async fn file_download(
 
 fn file_error(status: StatusCode) -> Response {
     (status, Body::empty()).into_response()
+}
+
+fn storage_error_status(error: &StorageError) -> StatusCode {
+    match error {
+        StorageError::FileNotFound | StorageError::AccessDenied | StorageError::InvalidPath(_) => {
+            StatusCode::NOT_FOUND
+        }
+        StorageError::PreconditionFailed(_) | StorageError::Backend(_) => {
+            StatusCode::INTERNAL_SERVER_ERROR
+        }
+    }
 }
 
 fn core_picture_file_id(raw_url: &str) -> Option<Uuid> {
@@ -331,6 +366,7 @@ fn safe_relative_path(raw_path: &str) -> Option<PathBuf> {
     Some(path.to_path_buf())
 }
 
+#[cfg(test)]
 fn resolve_local_path(
     storage_root: &Path,
     workspace_id: Uuid,
@@ -347,6 +383,7 @@ fn resolve_local_path(
     (candidate.starts_with(&root) && candidate.starts_with(&expected)).then_some(candidate)
 }
 
+#[cfg(all(test, target_os = "linux"))]
 fn opened_file_within_storage(
     file: &File,
     storage_root: &Path,
@@ -390,9 +427,13 @@ fn parse_byte_range(value: Option<&str>, size: u64) -> ByteRange {
     let Some(value) = value else {
         return ByteRange::Full;
     };
-    let Some(value) = value.strip_prefix("bytes=") else {
+    let Some((unit, value)) = value.split_once('=') else {
         return ByteRange::Full;
     };
+
+    if !unit.eq_ignore_ascii_case("bytes") {
+        return ByteRange::Full;
+    }
     if value.contains(',') {
         return ByteRange::Full;
     }

@@ -137,7 +137,7 @@ pub fn RecordListView(
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
 ) -> impl IntoView {
-    let singular = RwSignal::new(object.name_singular.clone());
+    let plural = RwSignal::new(object.name_plural.clone());
     let stored_object = StoredValue::new(object);
     let aria_label = stored_object.with_value(|object| object.label_plural.clone());
     let fields = stored_object.with_value(|object| detail_fields(object, &view_metadata));
@@ -157,7 +157,7 @@ pub fn RecordListView(
                         })
                         .collect::<Vec<_>>();
                     view! {
-                        <A href=move || format!("/object/{}/{record_id}", singular.get()) attr:class="record-list-row" attr:role="listitem">
+                        <A href=move || format!("/objects/{}/{record_id}", plural.get()) attr:class="record-list-row" attr:role="listitem">
                             <span class="record-list-name">{title}</span>
                             <span class="record-list-fields">
                                 <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
@@ -204,7 +204,7 @@ pub fn RecordKanbanView(
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
 ) -> impl IntoView {
-    let singular = RwSignal::new(object.name_singular.clone());
+    let plural = RwSignal::new(object.name_plural.clone());
     let label = RwSignal::new(label_field(&object));
     let group_field = kanban_group_field(&object);
     let fields = RwSignal::new(
@@ -240,7 +240,7 @@ pub fn RecordKanbanView(
                                     })
                                     .collect::<Vec<_>>();
                                 view! {
-                                    <A href=move || format!("/object/{}/{record_id}", singular.get()) attr:class="record-kanban-card">
+                                    <A href=move || format!("/objects/{}/{record_id}", plural.get()) attr:class="record-kanban-card">
                                         <span class="record-kanban-card-title">{title}</span>
                                         <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
                                             <span class="record-kanban-card-email">{value}</span>
@@ -422,7 +422,7 @@ pub fn RecordCalendarView(
         .next()
         .cloned()
         .unwrap_or_else(|| label_field(&object));
-    let singular = RwSignal::new(object.name_singular.clone());
+    let plural = RwSignal::new(object.name_plural.clone());
     let title_field = RwSignal::new(title_field);
     let date_field = calendar_date_field(&object);
     let initial = records
@@ -478,7 +478,7 @@ pub fn RecordCalendarView(
             {move || {
                 let weeks = calendar_weeks(layout.get(), selected.get());
                 view! {
-                    <CalendarGrid weeks=weeks records_by_day=records_by_day.clone() selected=selected singular=singular.get() title_field=title_field.get() />
+                    <CalendarGrid weeks=weeks records_by_day=records_by_day.clone() selected=selected plural=plural.get() title_field=title_field.get() />
                 }
             }}
         </div>
@@ -490,11 +490,11 @@ fn CalendarGrid(
     weeks: Vec<Vec<Option<(i32, u32, u32)>>>,
     records_by_day: Arc<BTreeMap<String, Vec<Value>>>,
     selected: RwSignal<(i32, u32, u32)>,
-    singular: String,
+    plural: String,
     title_field: FieldMetadata,
 ) -> impl IntoView {
     let records_by_day = RwSignal::new(records_by_day);
-    let singular = RwSignal::new(singular);
+    let plural = RwSignal::new(plural);
     let label = RwSignal::new(title_field);
     view! {
         <div class="record-calendar-grid">
@@ -514,7 +514,7 @@ fn CalendarGrid(
                                                     {
                                                         let record_id = record["id"].as_str().unwrap_or_default().to_string();
                                                         view! {
-                                                            <A href=move || format!("/object/{}/{record_id}", singular.get()) attr:class="record-calendar-card">
+                                                            <A href=move || format!("/objects/{}/{record_id}", plural.get()) attr:class="record-calendar-card">
                                                                 {display_record_field(&record, &label.get())}
                                                             </A>
                                                         }

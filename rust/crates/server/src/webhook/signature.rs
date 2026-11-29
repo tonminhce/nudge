@@ -5,6 +5,7 @@ use sha2::Sha256;
 pub const HEADER_TIMESTAMP: &str = "X-Twenty-Webhook-Timestamp";
 pub const HEADER_SIGNATURE: &str = "X-Twenty-Webhook-Signature";
 pub const HEADER_NONCE: &str = "X-Twenty-Webhook-Nonce";
+pub const HEADER_DELIVERY_ID: &str = "X-Twenty-Webhook-Delivery-Id";
 
 type HmacSha256 = Hmac<Sha256>;
 

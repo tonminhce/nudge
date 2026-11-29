@@ -29,8 +29,18 @@ impl PathValidation {
 }
 
 pub fn assert_storage_path_is_safe(storage_path: &str) -> Result<(), String> {
+    if storage_path.is_empty() {
+        return Err(String::from("Invalid storage path: must not be empty"));
+    }
+
     if storage_path.contains('\0') {
         return Err(String::from("Invalid storage path: contains null bytes"));
+    }
+
+    if storage_path.contains('\\') {
+        return Err(String::from(
+            "Invalid storage path: backslashes are not allowed",
+        ));
     }
 
     if starts_with_absolute(storage_path) {
@@ -39,9 +49,18 @@ pub fn assert_storage_path_is_safe(storage_path: &str) -> Result<(), String> {
         ));
     }
 
-    if normalized_segments(storage_path).contains(&"..") {
+    if has_parent_segment(storage_path) {
         return Err(String::from(
             "Invalid storage path: path traversal detected",
+        ));
+    }
+
+    if storage_path
+        .split('/')
+        .all(|segment| segment.is_empty() || segment == ".")
+    {
+        return Err(String::from(
+            "Invalid storage path: no file name was provided",
         ));
     }
 
@@ -65,7 +84,7 @@ pub fn validate_safe_relative_path(resource_path: &str) -> PathValidation {
         return PathValidation::invalid("Resource path must not contain backslashes");
     }
 
-    if normalized_segments(resource_path).contains(&"..") {
+    if has_parent_segment(resource_path) {
         return PathValidation::invalid("Resource path must not contain path traversal (..)");
     }
 
@@ -86,6 +105,10 @@ pub fn validate_path_segments_safety(resource_path: &str) -> PathValidation {
     }
 
     for segment in resource_path.split('/') {
+        if segment == "." {
+            return PathValidation::invalid("A path segment must not be the current directory");
+        }
+
         if segment.len() > MAX_SEGMENT_LENGTH {
             return PathValidation::invalid(
                 "A path segment exceeds the maximum length of 255 characters",
@@ -190,22 +213,6 @@ fn starts_with_absolute(path: &str) -> bool {
         || (path.as_bytes().get(1) == Some(&b':') && path.as_bytes()[0].is_ascii_alphabetic())
 }
 
-fn normalized_segments(path: &str) -> Vec<&str> {
-    let mut segments: Vec<&str> = Vec::new();
-
-    for segment in path.split('/') {
-        match segment {
-            "" | "." => {}
-            ".." => {
-                if segments.last().is_some_and(|value| *value != "..") {
-                    segments.pop();
-                } else {
-                    segments.push("..");
-                }
-            }
-            value => segments.push(value),
-        }
-    }
-
-    segments
+fn has_parent_segment(path: &str) -> bool {
+    path.split('/').any(|segment| segment == "..")
 }

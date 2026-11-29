@@ -203,7 +203,7 @@ pub(crate) fn is_editable_target(target: Option<Element>) -> bool {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn next_overlay_id() -> u64 {
+pub fn next_overlay_id() -> u64 {
     NEXT_OVERLAY_ID.fetch_add(1, Ordering::SeqCst) as u64
 }
 
@@ -215,7 +215,7 @@ fn notify_overlay_changed() {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn push_overlay(id: u64) {
+pub fn push_overlay(id: u64) {
     OVERLAY_STACK.with(|stack| {
         let mut stack = stack.borrow_mut();
         if !stack.contains(&id) {
@@ -226,18 +226,18 @@ pub(crate) fn push_overlay(id: u64) {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn remove_overlay(id: u64) {
+pub fn remove_overlay(id: u64) {
     OVERLAY_STACK.with(|stack| stack.borrow_mut().retain(|entry| *entry != id));
     notify_overlay_changed();
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn is_top_overlay(id: u64) -> bool {
+pub fn is_top_overlay(id: u64) -> bool {
     OVERLAY_STACK.with(|stack| stack.borrow().last().copied() == Some(id))
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn overlay_top_signal(id: u64) -> (Signal<bool>, WindowListenerHandle) {
+pub fn overlay_top_signal(id: u64) -> (Signal<bool>, WindowListenerHandle) {
     let (top, set_top) = leptos::prelude::signal(is_top_overlay(id));
     let handle = window_event_listener_untyped(OVERLAY_CHANGED_EVENT, move |_| {
         set_top.set(is_top_overlay(id));
@@ -246,7 +246,7 @@ pub(crate) fn overlay_top_signal(id: u64) -> (Signal<bool>, WindowListenerHandle
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn hide_modal_background(id: u64, popup: &Element) {
+pub fn hide_modal_background(id: u64, popup: &Element) {
     let Some(document) = document() else {
         return;
     };
@@ -263,6 +263,8 @@ pub(crate) fn hide_modal_background(id: u64, popup: &Element) {
         }
         portal = parent;
     };
+    let _ = container.remove_attribute("inert");
+    let _ = container.remove_attribute("aria-hidden");
     let mut hidden = Vec::new();
     let already_hidden = MODAL_BACKGROUND
         .with(|background| background.borrow().iter().any(|(entry, _)| *entry == id));
@@ -288,7 +290,7 @@ pub(crate) fn hide_modal_background(id: u64, popup: &Element) {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn restore_modal_background(id: u64) {
+pub fn restore_modal_background(id: u64) {
     MODAL_BACKGROUND.with(|background| {
         let mut background = background.borrow_mut();
         let Some(index) = background.iter().position(|(entry, _)| *entry == id) else {
@@ -317,7 +319,7 @@ pub(crate) fn restore_modal_background(id: u64) {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn acquire_scroll_lock() {
+pub fn acquire_scroll_lock() {
     if SCROLL_LOCKS.fetch_add(1, Ordering::SeqCst) == 0 {
         let Some(document) = document() else {
             return;
@@ -333,7 +335,7 @@ pub(crate) fn acquire_scroll_lock() {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn release_scroll_lock() {
+pub fn release_scroll_lock() {
     if SCROLL_LOCKS.fetch_sub(1, Ordering::SeqCst) == 1 {
         let Some(document) = document() else {
             return;

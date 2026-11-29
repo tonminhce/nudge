@@ -1395,6 +1395,55 @@ pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
     })
 }
 
+#[derive(sqlx::FromRow)]
+pub struct CommandMenuItemRow {
+    pub id: Uuid,
+    pub label: String,
+    pub short_label: Option<String>,
+    pub icon: Option<String>,
+    pub is_pinned: bool,
+    pub availability_type: String,
+    pub availability_object_metadata_id: Option<Uuid>,
+    pub availability_core_object_name: Option<String>,
+    pub engine_component_key: String,
+    pub hot_keys: Vec<String>,
+    pub payload: Option<Value>,
+    pub position: f64,
+    pub is_active: bool,
+    pub front_component_id: Option<Uuid>,
+    pub workflow_version_id: Option<Uuid>,
+    pub core_workflow_version_id: Option<Uuid>,
+    pub navigation_target_object_metadata_id: Option<Uuid>,
+    pub page_layout_id: Option<Uuid>,
+    pub conditional_availability_expression: Option<String>,
+    pub is_system_side_effect: bool,
+}
+
+pub fn command_menu_item_dto(item: &CommandMenuItemRow) -> Value {
+    json!({
+        "id": item.id.to_string(),
+        "label": item.label,
+        "shortLabel": item.short_label,
+        "icon": item.icon,
+        "isPinned": item.is_pinned,
+        "availabilityType": item.availability_type,
+        "availabilityObjectMetadataId": item.availability_object_metadata_id.map(|id| id.to_string()),
+        "availabilityCoreObjectName": item.availability_core_object_name,
+        "engineComponentKey": item.engine_component_key,
+        "hotKeys": item.hot_keys,
+        "payload": item.payload,
+        "position": item.position,
+        "isActive": item.is_active,
+        "frontComponentId": item.front_component_id.map(|id| id.to_string()),
+        "workflowVersionId": item.workflow_version_id.map(|id| id.to_string()),
+        "coreWorkflowVersionId": item.core_workflow_version_id.map(|id| id.to_string()),
+        "navigationTargetObjectMetadataId": item.navigation_target_object_metadata_id.map(|id| id.to_string()),
+        "pageLayoutId": item.page_layout_id.map(|id| id.to_string()),
+        "conditionalAvailabilityExpression": item.conditional_availability_expression,
+        "isSystemSideEffect": item.is_system_side_effect,
+    })
+}
+
 pub fn object_dto(object: &FlatObjectMetadata) -> Value {
     json!({
         "id": object.id.to_string(),
@@ -1905,10 +1954,19 @@ mod db_tests {
     }
 
     async fn run_query(state: &AppState, workspace_id: Uuid, query: &str) -> ResponsePayload {
+        run_query_with_variables(state, workspace_id, query, json!({})).await
+    }
+
+    async fn run_query_with_variables(
+        state: &AppState,
+        workspace_id: Uuid,
+        query: &str,
+        variables: Value,
+    ) -> ResponsePayload {
         let request = parse_request(GraphqlRequestBody {
             query: Some(query.to_string()),
             operation_name: None,
-            variables: Some(json!({})),
+            variables: Some(variables),
             extensions: None,
         })
         .expect("parsing the metadata query");
@@ -2063,6 +2121,197 @@ mod db_tests {
         .execute(&state.core_pool)
         .await
         .expect("inserting the fixture view field");
+    }
+
+    struct CommandMenuSeed {
+        id: Uuid,
+        label: String,
+        short_label: Option<String>,
+        icon: Option<String>,
+        is_pinned: bool,
+        availability_type: String,
+        availability_object_metadata_id: Option<Uuid>,
+        availability_core_object_name: Option<String>,
+        engine_component_key: String,
+        hot_keys: Option<Vec<String>>,
+        payload: Option<Value>,
+        position: f64,
+        is_active: bool,
+        front_component_id: Option<Uuid>,
+        workflow_version_id: Option<Uuid>,
+        core_workflow_version_id: Option<Uuid>,
+        navigation_target_object_metadata_id: Option<Uuid>,
+        page_layout_id: Option<Uuid>,
+        conditional_availability_expression: Option<String>,
+        is_system_side_effect: bool,
+    }
+
+    impl CommandMenuSeed {
+        fn new(id: Uuid, label: &str, position: f64, engine_component_key: &str) -> Self {
+            Self {
+                id,
+                label: label.to_string(),
+                short_label: None,
+                icon: None,
+                is_pinned: false,
+                availability_type: "GLOBAL".to_string(),
+                availability_object_metadata_id: None,
+                availability_core_object_name: None,
+                engine_component_key: engine_component_key.to_string(),
+                hot_keys: None,
+                payload: (engine_component_key == "NAVIGATION").then(|| json!({})),
+                position,
+                is_active: true,
+                front_component_id: None,
+                workflow_version_id: None,
+                core_workflow_version_id: None,
+                navigation_target_object_metadata_id: None,
+                page_layout_id: None,
+                conditional_availability_expression: None,
+                is_system_side_effect: false,
+            }
+        }
+    }
+
+    async fn command_menu_application_id(state: &AppState, workspace_id: Uuid) -> Uuid {
+        let row: (Uuid,) =
+            sqlx::query_as("SELECT id FROM core.\"application\" WHERE \"workspaceId\" = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the command menu fixture application");
+        row.0
+    }
+
+    async fn command_menu_component_fixture(
+        state: &AppState,
+        workspace_id: Uuid,
+    ) -> (Uuid, Uuid, Uuid, Uuid) {
+        let application_id = command_menu_application_id(state, workspace_id).await;
+        let object_id = Uuid::new_v4();
+        let front_component_id = Uuid::new_v4();
+        let page_layout_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"objectMetadata\" \
+             (id, \"universalIdentifier\", \"nameSingular\", \"namePlural\", \
+              \"labelSingular\", \"labelPlural\", \"targetTableName\", \"workspaceId\", \
+              \"applicationId\") \
+             VALUES ($1, $2, 'person', 'people', 'Person', 'People', '_person', $3, $4)",
+        )
+        .bind(object_id)
+        .bind(object_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the command menu fixture object");
+
+        sqlx::query(
+            "INSERT INTO core.\"frontComponent\" \
+             (id, \"universalIdentifier\", name, \"sourceComponentPath\", \
+              \"builtComponentPath\", \"componentName\", \"builtComponentChecksum\", \
+              \"workspaceId\", \"applicationId\") \
+             VALUES ($1, $2, 'CommandPanel', 'src/CommandPanel.tsx', \
+                     'dist/CommandPanel.js', 'CommandPanel', 'checksum', $3, $4)",
+        )
+        .bind(front_component_id)
+        .bind(front_component_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the command menu fixture front component");
+
+        sqlx::query(
+            "INSERT INTO core.\"pageLayout\" \
+             (id, \"universalIdentifier\", name, \"objectMetadataId\", \"workspaceId\", \
+              \"applicationId\") \
+             VALUES ($1, $2, 'Person layout', $3, $4, $5)",
+        )
+        .bind(page_layout_id)
+        .bind(page_layout_id)
+        .bind(object_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the command menu fixture page layout");
+
+        (
+            application_id,
+            object_id,
+            front_component_id,
+            page_layout_id,
+        )
+    }
+
+    async fn insert_command_menu_item(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        seed: CommandMenuSeed,
+    ) {
+        let CommandMenuSeed {
+            id,
+            label,
+            short_label,
+            icon,
+            is_pinned,
+            availability_type,
+            availability_object_metadata_id,
+            availability_core_object_name,
+            engine_component_key,
+            hot_keys,
+            payload,
+            position,
+            is_active,
+            front_component_id,
+            workflow_version_id,
+            core_workflow_version_id,
+            navigation_target_object_metadata_id,
+            page_layout_id,
+            conditional_availability_expression,
+            is_system_side_effect,
+        } = seed;
+        sqlx::query(
+            "INSERT INTO core.\"commandMenuItem\" \
+             (id, \"universalIdentifier\", label, \"shortLabel\", icon, \"isPinned\", \
+              \"availabilityType\", \"availabilityObjectMetadataId\", \
+              \"availabilityCoreObjectName\", \"engineComponentKey\", \"hotKeys\", payload, \
+              position, \"isActive\", \"frontComponentId\", \"workflowVersionId\", \
+              \"coreWorkflowVersionId\", \"navigationTargetObjectMetadataId\", \
+              \"pageLayoutId\", \"conditionalAvailabilityExpression\", \
+              \"isSystemSideEffect\", \"workspaceId\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7::core.\"commandMenuItem_availabilitytype_enum\", $8, $9, $10, $11, $12, $13, $14, \
+                     $15, $16, $17, $18, $19, $20, $21, $22, $23)",
+        )
+        .bind(id)
+        .bind(id)
+        .bind(label)
+        .bind(short_label)
+        .bind(icon)
+        .bind(is_pinned)
+        .bind(availability_type)
+        .bind(availability_object_metadata_id)
+        .bind(availability_core_object_name)
+        .bind(engine_component_key)
+        .bind(hot_keys)
+        .bind(payload)
+        .bind(position)
+        .bind(is_active)
+        .bind(front_component_id)
+        .bind(workflow_version_id)
+        .bind(core_workflow_version_id)
+        .bind(navigation_target_object_metadata_id)
+        .bind(page_layout_id)
+        .bind(conditional_availability_expression)
+        .bind(is_system_side_effect)
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture command menu item");
     }
 
     fn ranked_id(workspace_id: Uuid, rank: u128) -> Uuid {
@@ -2635,6 +2884,547 @@ mod db_tests {
             accepted.to_json()
         );
         assert!(edge_ids(&node(&accepted, "viewFields")).is_empty());
+    }
+
+    #[tokio::test]
+    async fn command_menu_query_is_workspace_scoped_and_projects_frontend_fields() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (other_workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, front_component_id, page_layout_id) =
+            command_menu_component_fixture(&state, workspace_id).await;
+        let other_application_id = command_menu_application_id(&state, other_workspace_id).await;
+        let front_id = ranked_id(workspace_id, 11);
+        let payload_id = ranked_id(workspace_id, 12);
+        let target_id = ranked_id(workspace_id, 13);
+        let other_id = ranked_id(other_workspace_id, 21);
+
+        let mut front =
+            CommandMenuSeed::new(front_id, "Open panel", 0.0, "FRONT_COMPONENT_RENDERER");
+        front.short_label = Some("Panel".to_string());
+        front.icon = Some("IconLayout".to_string());
+        front.is_pinned = true;
+        front.availability_type = "GLOBAL_OBJECT_CONTEXT".to_string();
+        front.availability_object_metadata_id = Some(object_id);
+        front.availability_core_object_name = Some("person".to_string());
+        front.hot_keys = Some(vec!["mod+j".to_string(), "mod+shift+j".to_string()]);
+        front.is_active = false;
+        front.front_component_id = Some(front_component_id);
+        front.page_layout_id = Some(page_layout_id);
+        front.conditional_availability_expression = Some("canOpenPanel".to_string());
+        front.is_system_side_effect = true;
+        insert_command_menu_item(&state, workspace_id, application_id, front).await;
+
+        let mut payload = CommandMenuSeed::new(payload_id, "Navigate", 1.0, "NAVIGATION");
+        payload.availability_type = "FALLBACK".to_string();
+        payload.availability_core_object_name = Some("person".to_string());
+        payload.payload = Some(json!({
+            "recordId": "record-1",
+            "nested": { "value": 2 }
+        }));
+        insert_command_menu_item(&state, workspace_id, application_id, payload).await;
+
+        let mut target = CommandMenuSeed::new(target_id, "Open people", 2.0, "NAVIGATION");
+        target.payload = None;
+        target.navigation_target_object_metadata_id = Some(object_id);
+        insert_command_menu_item(&state, workspace_id, application_id, target).await;
+
+        insert_command_menu_item(
+            &state,
+            other_workspace_id,
+            other_application_id,
+            CommandMenuSeed::new(other_id, "Other workspace", -1.0, "NAVIGATION"),
+        )
+        .await;
+
+        assert!(
+            !column_exists(&state, "core", "commandMenuItem", "deletedAt").await,
+            "the command menu baseline has no deletedAt column"
+        );
+
+        let payload = run_query(
+            &state,
+            workspace_id,
+            r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { totalCount edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#,
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "commandMenuItems failed: {}",
+            payload.to_json()
+        );
+        let connection = node(&payload, "commandMenuItems");
+        assert_eq!(connection["totalCount"], json!(3));
+        let nodes: Vec<Value> = connection["edges"]
+            .as_array()
+            .expect("the command menu connection has edges")
+            .iter()
+            .map(|edge| edge["node"].clone())
+            .collect();
+        assert_eq!(
+            nodes,
+            vec![
+                json!({
+                    "id": front_id.to_string(),
+                    "label": "Open panel",
+                    "shortLabel": "Panel",
+                    "icon": "IconLayout",
+                    "isPinned": true,
+                    "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+                    "availabilityObjectMetadataId": object_id.to_string(),
+                    "availabilityCoreObjectName": "person",
+                    "engineComponentKey": "FRONT_COMPONENT_RENDERER",
+                    "hotKeys": ["mod+j", "mod+shift+j"],
+                    "payload": null,
+                    "position": 0.0,
+                    "isActive": false,
+                    "frontComponentId": front_component_id.to_string(),
+                    "workflowVersionId": null,
+                    "coreWorkflowVersionId": null,
+                    "navigationTargetObjectMetadataId": null,
+                    "pageLayoutId": page_layout_id.to_string(),
+                    "conditionalAvailabilityExpression": "canOpenPanel",
+                    "isSystemSideEffect": true,
+                }),
+                json!({
+                    "id": payload_id.to_string(),
+                    "label": "Navigate",
+                    "shortLabel": null,
+                    "icon": null,
+                    "isPinned": false,
+                    "availabilityType": "FALLBACK",
+                    "availabilityObjectMetadataId": null,
+                    "availabilityCoreObjectName": "person",
+                    "engineComponentKey": "NAVIGATION",
+                    "hotKeys": [],
+                    "payload": { "recordId": "record-1", "nested": { "value": 2 } },
+                    "position": 1.0,
+                    "isActive": true,
+                    "frontComponentId": null,
+                    "workflowVersionId": null,
+                    "coreWorkflowVersionId": null,
+                    "navigationTargetObjectMetadataId": null,
+                    "pageLayoutId": null,
+                    "conditionalAvailabilityExpression": null,
+                    "isSystemSideEffect": false,
+                }),
+                json!({
+                    "id": target_id.to_string(),
+                    "label": "Open people",
+                    "shortLabel": null,
+                    "icon": null,
+                    "isPinned": false,
+                    "availabilityType": "GLOBAL",
+                    "availabilityObjectMetadataId": null,
+                    "availabilityCoreObjectName": null,
+                    "engineComponentKey": "NAVIGATION",
+                    "hotKeys": [],
+                    "payload": null,
+                    "position": 2.0,
+                    "isActive": true,
+                    "frontComponentId": null,
+                    "workflowVersionId": null,
+                    "coreWorkflowVersionId": null,
+                    "navigationTargetObjectMetadataId": object_id.to_string(),
+                    "pageLayoutId": null,
+                    "conditionalAvailabilityExpression": null,
+                    "isSystemSideEffect": false,
+                }),
+            ]
+        );
+
+        let other = run_query(
+            &state,
+            other_workspace_id,
+            r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+        assert!(
+            other.errors.is_empty(),
+            "other workspace failed: {}",
+            other.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&other, "commandMenuItems")),
+            vec![other_id.to_string()]
+        );
+    }
+
+    #[tokio::test]
+    async fn command_menu_filters_cover_supported_fields_with_bound_values() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, _, front_component_id, _) =
+            command_menu_component_fixture(&state, workspace_id).await;
+        let navigation_id = ranked_id(workspace_id, 1);
+        let front_id = ranked_id(workspace_id, 2);
+        let workflow_id = ranked_id(workspace_id, 3);
+        let injected_label = "People' OR 1=1";
+
+        let mut navigation = CommandMenuSeed::new(navigation_id, injected_label, 0.0, "NAVIGATION");
+        navigation.availability_type = "GLOBAL_OBJECT_CONTEXT".to_string();
+        insert_command_menu_item(&state, workspace_id, application_id, navigation).await;
+
+        let mut front = CommandMenuSeed::new(front_id, "Other", 1.0, "FRONT_COMPONENT_RENDERER");
+        front.is_active = false;
+        front.availability_type = "FALLBACK".to_string();
+        front.front_component_id = Some(front_component_id);
+        insert_command_menu_item(&state, workspace_id, application_id, front).await;
+
+        let mut workflow =
+            CommandMenuSeed::new(workflow_id, "Workflow", 2.0, "TRIGGER_WORKFLOW_VERSION");
+        workflow.workflow_version_id = Some(Uuid::new_v4());
+        workflow.core_workflow_version_id = Some(Uuid::new_v4());
+        insert_command_menu_item(&state, workspace_id, application_id, workflow).await;
+
+        let query = r#"query CommandMenu($paging: CommandMenuPaging, $filter: CommandMenuFilter) { commandMenuItems(paging: $paging, filter: $filter) { edges { node { id label isActive availabilityType engineComponentKey } } } }"#;
+        for (filter, expected) in [
+            (
+                json!({ "id": { "eq": navigation_id.to_string() } }),
+                vec![navigation_id],
+            ),
+            (
+                json!({ "label": { "eq": injected_label } }),
+                vec![navigation_id],
+            ),
+            (json!({ "isActive": { "eq": false } }), vec![front_id]),
+            (
+                json!({ "availabilityType": { "eq": "FALLBACK" } }),
+                vec![front_id],
+            ),
+            (
+                json!({ "engineComponentKey": { "eq": "TRIGGER_WORKFLOW_VERSION" } }),
+                vec![workflow_id],
+            ),
+            (
+                json!({
+                    "and": [
+                        { "isActive": { "eq": true } },
+                        { "availabilityType": { "in": ["GLOBAL", "GLOBAL_OBJECT_CONTEXT"] } },
+                        { "engineComponentKey": { "neq": "FRONT_COMPONENT_RENDERER" } }
+                    ]
+                }),
+                vec![navigation_id, workflow_id],
+            ),
+        ] {
+            let payload = run_query_with_variables(
+                &state,
+                workspace_id,
+                query,
+                json!({ "paging": { "first": 500 }, "filter": filter }),
+            )
+            .await;
+            assert!(
+                payload.errors.is_empty(),
+                "command menu filter failed: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                edge_ids(&node(&payload, "commandMenuItems")),
+                expected
+                    .into_iter()
+                    .map(|id| id.to_string())
+                    .collect::<Vec<_>>()
+            );
+        }
+
+        let invalid = run_query_with_variables(
+            &state,
+            workspace_id,
+            query,
+            json!({
+                "paging": { "first": 500 },
+                "filter": { "label; DROP TABLE core.\"commandMenuItem\"": { "eq": "x" } }
+            }),
+        )
+        .await;
+        assert!(invalid.data.is_none());
+        assert_eq!(invalid.errors.len(), 1);
+        assert_eq!(invalid.errors[0].code, "BAD_USER_INPUT");
+    }
+
+    #[tokio::test]
+    async fn command_menu_ordering_and_cursors_use_position_then_id() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let application_id = command_menu_application_id(&state, workspace_id).await;
+        let first = ranked_id(workspace_id, 1);
+        let second = ranked_id(workspace_id, 2);
+        let third = ranked_id(workspace_id, 3);
+        let fourth = ranked_id(workspace_id, 4);
+
+        for (id, position) in [(third, 2.0), (first, 1.0), (second, 1.0), (fourth, 3.0)] {
+            insert_command_menu_item(
+                &state,
+                workspace_id,
+                application_id,
+                CommandMenuSeed::new(id, "Menu", position, "NAVIGATION"),
+            )
+            .await;
+        }
+
+        let first_page = run_query(
+            &state,
+            workspace_id,
+            r#"query { commandMenuItems(paging: { first: 2 }, filter: {}) { edges { node { id } cursor } pageInfo { hasNextPage hasPreviousPage endCursor } } }"#,
+        )
+        .await;
+        assert!(
+            first_page.errors.is_empty(),
+            "first command menu page failed: {}",
+            first_page.to_json()
+        );
+        let first_connection = node(&first_page, "commandMenuItems");
+        assert_eq!(
+            edge_ids(&first_connection),
+            vec![first.to_string(), second.to_string()]
+        );
+        assert_eq!(first_connection["pageInfo"]["hasNextPage"], json!(true));
+        assert_eq!(
+            first_connection["pageInfo"]["hasPreviousPage"],
+            json!(false)
+        );
+        let cursor = first_connection["pageInfo"]["endCursor"]
+            .as_str()
+            .expect("the first command menu page has a cursor");
+        let decoded: Value = serde_json::from_slice(
+            &base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(cursor)
+                .expect("the command menu cursor is base64url"),
+        )
+        .expect("the command menu cursor contains JSON");
+        assert_eq!(decoded["id"], json!(second.to_string()));
+        assert_eq!(decoded["position"], json!(1.0));
+
+        let next_page = run_query(
+            &state,
+            workspace_id,
+            &format!(
+                r#"query {{ commandMenuItems(paging: {{ first: 2, after: "{cursor}" }}, filter: {{}}) {{ edges {{ node {{ id }} }} pageInfo {{ hasNextPage hasPreviousPage }} }} }}"#
+            ),
+        )
+        .await;
+        assert!(
+            next_page.errors.is_empty(),
+            "next command menu page failed: {}",
+            next_page.to_json()
+        );
+        let next_connection = node(&next_page, "commandMenuItems");
+        assert_eq!(
+            edge_ids(&next_connection),
+            vec![third.to_string(), fourth.to_string()]
+        );
+        assert_eq!(next_connection["pageInfo"]["hasNextPage"], json!(false));
+        assert_eq!(next_connection["pageInfo"]["hasPreviousPage"], json!(true));
+
+        let all = run_query(
+            &state,
+            workspace_id,
+            r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id } cursor } } }"#,
+        )
+        .await;
+        assert!(
+            all.errors.is_empty(),
+            "full command menu page failed: {}",
+            all.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&all, "commandMenuItems")),
+            vec![
+                first.to_string(),
+                second.to_string(),
+                third.to_string(),
+                fourth.to_string(),
+            ]
+        );
+        let third_cursor = node(&all, "commandMenuItems")["edges"][2]["cursor"]
+            .as_str()
+            .expect("the third command menu item has a cursor")
+            .to_string();
+        let previous_page = run_query(
+            &state,
+            workspace_id,
+            &format!(
+                r#"query {{ commandMenuItems(paging: {{ last: 2, before: "{third_cursor}" }}, filter: {{}}) {{ edges {{ node {{ id }} }} pageInfo {{ hasNextPage hasPreviousPage }} }} }}"#
+            ),
+        )
+        .await;
+        assert!(
+            previous_page.errors.is_empty(),
+            "previous command menu page failed: {}",
+            previous_page.to_json()
+        );
+        let previous_connection = node(&previous_page, "commandMenuItems");
+        assert_eq!(
+            edge_ids(&previous_connection),
+            vec![first.to_string(), second.to_string()]
+        );
+        assert_eq!(previous_connection["pageInfo"]["hasNextPage"], json!(true));
+        assert_eq!(
+            previous_connection["pageInfo"]["hasPreviousPage"],
+            json!(false)
+        );
+    }
+
+    #[tokio::test]
+    async fn command_menu_query_caps_pages_at_500_rows() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let application_id = command_menu_application_id(&state, workspace_id).await;
+
+        sqlx::query(
+            "INSERT INTO core.\"commandMenuItem\" \
+             (\"workspaceId\", \"universalIdentifier\", \"applicationId\", id, label, \
+              \"engineComponentKey\", payload, position) \
+             SELECT $1, uuid_generate_v4(), $2, uuid_generate_v4(), 'Bulk menu', \
+                    'NAVIGATION', '{}'::jsonb, position::double precision \
+             FROM generate_series(0, 500) AS positions(position)",
+        )
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding 501 command menu items");
+
+        let accepted = run_query(
+            &state,
+            workspace_id,
+            r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { totalCount edges { node { id position } } pageInfo { hasNextPage } } }"#,
+        )
+        .await;
+        assert!(
+            accepted.errors.is_empty(),
+            "the maximum command menu page failed: {}",
+            accepted.to_json()
+        );
+        let connection = node(&accepted, "commandMenuItems");
+        let edges = connection["edges"]
+            .as_array()
+            .expect("the capped command menu page has edges");
+        assert_eq!(edges.len(), 500);
+        assert_eq!(connection["totalCount"], json!(500));
+        assert_eq!(connection["pageInfo"]["hasNextPage"], json!(true));
+        assert_eq!(edges[499]["node"]["position"], json!(499.0));
+
+        let rejected = run_query(
+            &state,
+            workspace_id,
+            r#"query { commandMenuItems(paging: { first: 501 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+        assert!(rejected.data.is_none());
+        assert_eq!(rejected.errors.len(), 1);
+        assert_eq!(rejected.errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(
+            rejected.errors[0].message,
+            "Requested page size of 501 exceeds the maximum size of 500"
+        );
+    }
+
+    #[tokio::test]
+    async fn command_menu_query_rejects_invalid_paging_and_ordered_cursors() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let id = Uuid::new_v4();
+        let encode = |value: Value| {
+            base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(value.to_string())
+        };
+        let missing_position = encode(json!({ "id": id.to_string() }));
+        let invalid_position = encode(json!({ "id": id.to_string(), "position": "first" }));
+        let null_position = encode(json!({ "id": id.to_string(), "position": null }));
+
+        for paging in [
+            "1".to_string(),
+            "{ first: 1, last: 1 }".to_string(),
+            "{ first: 1, before: \"cursor\" }".to_string(),
+            "{ last: 1, after: \"cursor\" }".to_string(),
+            "{ after: \"cursor\", before: \"cursor\" }".to_string(),
+            "{ first: -1 }".to_string(),
+            "{ last: -1 }".to_string(),
+            "{ first: 501 }".to_string(),
+            "{ first: \"1\" }".to_string(),
+            "{ last: 1.5 }".to_string(),
+            "{ after: 1 }".to_string(),
+            "{ first: 1, after: \"not-a-cursor\" }".to_string(),
+            format!("{{ first: 1, after: \"{missing_position}\" }}"),
+            format!("{{ last: 1, before: \"{invalid_position}\" }}"),
+            format!("{{ first: 1, after: \"{null_position}\" }}"),
+        ] {
+            let query = format!(
+                r#"query {{ commandMenuItems(paging: {paging}, filter: {{}}) {{ edges {{ node {{ id }} }} }} }}"#
+            );
+            let payload = run_query(&state, workspace_id, &query).await;
+            assert!(
+                payload.data.is_none(),
+                "invalid paging was accepted: {paging}: {}",
+                payload.to_json()
+            );
+            assert_eq!(payload.errors.len(), 1, "invalid paging: {paging}");
+            assert_eq!(
+                payload.errors[0].code, "BAD_USER_INPUT",
+                "invalid paging: {paging}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn command_menu_query_allows_an_empty_result() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let query = r#"query CommandMenu($paging: CommandMenuPaging, $filter: CommandMenuFilter) { commandMenuItems(paging: $paging, filter: $filter) { totalCount edges { node { id } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }"#;
+        let payload = run_query_with_variables(
+            &state,
+            workspace_id,
+            query,
+            json!({
+                "paging": { "first": 500 },
+                "filter": { "id": { "eq": Uuid::new_v4().to_string() } }
+            }),
+        )
+        .await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "the empty command menu page failed: {}",
+            payload.to_json()
+        );
+        assert_eq!(
+            node(&payload, "commandMenuItems"),
+            json!({
+                "totalCount": 0,
+                "edges": [],
+                "pageInfo": {
+                    "hasNextPage": false,
+                    "hasPreviousPage": false,
+                    "startCursor": null,
+                    "endCursor": null,
+                }
+            })
+        );
     }
 
     #[tokio::test]
