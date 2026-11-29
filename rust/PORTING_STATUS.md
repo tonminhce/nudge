@@ -14,9 +14,9 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
   44 `done` rows and 26 `part` rows; the matrix is authoritative over this summary.
 - Full workspace gate at the baseline: 1,181 passed, 1 ignored, 0 failed
   (`bash tools/test-workspace.sh`, log `/tmp/email-durability-baseline.log`).
-- Full workspace gate at the current slice: 1,327 passed, 1 ignored, 0 failed
+- Full workspace gate at the current slice: 1,328 passed, 1 ignored, 0 failed
   (`bash tools/test-workspace.sh`; nudge-core 5, front-app 94, front-core 88,
-  front-ui 150, server 990).
+  front-ui 150, server 991).
 - Record differential: 0 gaps / 0 diffs across 37 captures and 13 scenarios
   (`tools/record-parity.py`, recorded in FEATURE-PARITY.md).
 - Metadata differential: 37 objects, 636 fields, 65 options, 123 indexes and
@@ -31,7 +31,7 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
 | Runtime title and favicon | IMPLEMENTED | `crates/front-app/src/head.rs`; old `head-*` captures are not current certificates. |
 | Dialog/Popover/Menu/Tabs | IMPLEMENTED | Shared portal/focus/keyboard contracts, nested overlay behavior, Tabs `ResizeObserver` and record-index integration are in place; browser behavior exercised. Authenticated zero-diff visual comparison and release timing remain. |
 | Shared metadata/access context | IMPLEMENTED | Typed metadata extraction, single-flight workspace cache/invalidation, permission/feature context and conditional command evaluation are in place. Authenticated cache refresh remains to be exercised. |
-| Record index/show | IMPLEMENTED | Metadata-derived labels, columns, show fields, search/sort, named views, the metadata filter builder, generic editors and routed record panel are in place; groups/aggregates/drag-and-drop remain. |
+| Record index/show | IMPLEMENTED | Metadata-derived labels, columns, show fields, search/sort, named views, the metadata filter builder, generic editors and routed record panel are in place and exercised in the browser against a live workspace session (`parity/ui/record-filter-evidence.json`); groups/aggregates/drag-and-drop remain. |
 | Standard INDEX view seeding | VERIFIED | 25 deterministic workspace-scoped INDEX views and 146 ordered visible fields; idempotency, deleted-row and custom-row preservation tests pass. |
 | Command menu and routed side panel | IMPLEMENTED | Metadata/object commands, context/permission/conditional filtering, hotkeys, shared overlay stacking, panel deep links/history/resize and focus restoration are in place. Authenticated visual parity remains. |
 | Settings leaves | IMPLEMENTED | Seven permission-gated routes, real profile/data-model reads and persistent theme controls are in place. Members, Roles, API keys and General editors still need their backend modules. |

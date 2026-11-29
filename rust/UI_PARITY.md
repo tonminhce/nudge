@@ -109,6 +109,13 @@ Files: `crates/front-app/src/{record_index,record_views,pages,record_order}.rs`.
 - The 240-slot virtual window is unchanged; descriptor lists are computed once per
   metadata response rather than per row.
 - Standard INDEX view seeding and the shared metadata cache are in place.
+- The record index filter builder is browser-exercised against a live workspace
+  session: metadata-driven field list (including many-to-one relations), rule
+  add/edit/remove, apply narrowing the server query and the visible rows, and the
+  header count following the result (`parity/ui/record-filter-evidence.json`).
+  The live-update subscription is memoized on the object and ignores a repeated
+  metadata collection hash, which removed a 512-request-per-eight-seconds reload
+  loop on that page.
 - Remaining: groups, aggregates, drag/drop and
   authenticated visual comparison. The browser record route currently redirects to
   `/welcome` without a session.

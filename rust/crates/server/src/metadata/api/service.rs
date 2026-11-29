@@ -1493,7 +1493,13 @@ pub fn command_menu_item_dto(item: &CommandMenuItemRow) -> Value {
     })
 }
 
-pub fn object_dto(object: &FlatObjectMetadata) -> Value {
+pub const METADATA_NESTING_DEPTH: usize = 2;
+
+pub fn object_dto(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps) -> Value {
+    object_dto_at(object, maps, 0)
+}
+
+fn object_dto_at(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps, depth: usize) -> Value {
     json!({
         "id": object.id.to_string(),
         "universalIdentifier": object.universal_identifier,
@@ -1519,19 +1525,64 @@ pub fn object_dto(object: &FlatObjectMetadata) -> Value {
         "disabledObjectPermissionActions": object.disabled_object_permission_actions.clone(),
         "workspaceId": object.workspace_id.to_string(),
         "applicationId": object.application_id.to_string(),
-        "labelIdentifierFieldMetadataId": object
-            .label_identifier_field_metadata_universal_identifier
-            .clone()
-            .unwrap_or_default(),
+        "labelIdentifierFieldMetadataId": label_identifier_field_id(object, maps),
         "imageIdentifierFieldMetadataId": object
             .image_identifier_field_metadata_universal_identifier
             .clone(),
+        "fieldsList": fields_of_object(object, maps, depth),
         "createdAt": format_timestamp(object.created_at),
         "updatedAt": format_timestamp(object.updated_at)
     })
 }
 
+fn label_identifier_field_id(
+    object: &FlatObjectMetadata,
+    maps: &FlatWorkspaceMaps,
+) -> Option<String> {
+    object
+        .label_identifier_field_metadata_id
+        .map(|id| id.to_string())
+        .or_else(|| {
+            object
+                .label_identifier_field_metadata_universal_identifier
+                .as_ref()
+                .and_then(|universal_identifier| {
+                    maps.field_metadata_maps
+                        .find_by_universal_identifier(universal_identifier)
+                })
+                .map(|field| field.id.to_string())
+        })
+}
+
+pub fn fields_of_object(
+    object: &FlatObjectMetadata,
+    maps: &FlatWorkspaceMaps,
+    depth: usize,
+) -> Vec<Value> {
+    let mut fields = maps
+        .field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .filter(|field| field.object_metadata_id == object.id)
+        .map(|field| {
+            (
+                field.created_at,
+                field.id,
+                field_dto_at(field, maps, depth + 1),
+            )
+        })
+        .collect::<Vec<_>>();
+
+    fields.sort_by_key(|(created_at, id, _)| (*created_at, *id));
+
+    fields.into_iter().map(|(_, _, value)| value).collect()
+}
+
 pub fn field_dto(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps) -> Value {
+    field_dto_at(field, maps, 0)
+}
+
+fn field_dto_at(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps, depth: usize) -> Value {
     let mut options = field.options.clone();
 
     if field.field_type.is_enum_type() && !options.as_ref().is_some_and(Value::is_array) {
@@ -1577,11 +1628,64 @@ pub fn field_dto(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps) -> Value {
             .relation_target_object_metadata_universal_identifier
             .clone(),
         "morphId": field.morph_id.map(|value| value.to_string()),
+        "relation": relation_dto(field, maps, depth),
         "workspaceId": field.workspace_id.to_string(),
         "applicationId": field.application_id.to_string(),
         "createdAt": format_timestamp(field.created_at),
         "updatedAt": format_timestamp(field.updated_at)
     })
+}
+
+fn relation_dto(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps, depth: usize) -> Value {
+    if field.field_type != FieldMetadataType::Relation || depth >= METADATA_NESTING_DEPTH {
+        return Value::Null;
+    }
+
+    let Some(target_id) = field.relation_target_object_metadata_id else {
+        return Value::Null;
+    };
+
+    let Some(target) = maps.object_metadata_maps.find_by_id(&target_id.to_string()) else {
+        return Value::Null;
+    };
+
+    json!({
+        "type": relation_type_of(field),
+        "targetObjectMetadata": {
+            "id": target.id.to_string(),
+            "nameSingular": target.name_singular,
+            "namePlural": target.name_plural,
+            "labelIdentifierFieldMetadataId": label_identifier_field_id(target, maps),
+            "fieldsList": fields_of_object(target, maps, depth),
+        }
+    })
+}
+
+fn relation_type_of(field: &FlatFieldMetadata) -> &'static str {
+    let settings = field
+        .universal_settings
+        .as_ref()
+        .or(field.settings.as_ref());
+
+    if let Some(relation_type) = settings
+        .and_then(|settings| settings.get("relationType"))
+        .and_then(Value::as_str)
+    {
+        return match relation_type {
+            "ONE_TO_MANY" => "ONE_TO_MANY",
+            "ONE_TO_ONE" => "ONE_TO_ONE",
+            _ => "MANY_TO_ONE",
+        };
+    }
+
+    if settings
+        .and_then(|settings| settings.get("joinColumnName"))
+        .is_some_and(|value| !value.is_null())
+    {
+        return "MANY_TO_ONE";
+    }
+
+    "ONE_TO_MANY"
 }
 
 pub fn option_row_dto(option: &FlatFieldMetadataOption) -> Value {
@@ -2729,6 +2833,125 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn object_queries_resolve_nested_fields_and_relation_targets() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, person_id, name_field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let (_, company_id, _) = view_fixture(&state, workspace_id, "company").await;
+        let owner_field_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"fieldMetadata\" \
+             (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
+              \"universalIdentifier\", \"applicationId\", settings, \
+              \"relationTargetObjectMetadataId\") \
+             VALUES ($1, $2, 'RELATION', 'accountOwner', 'Account owner', $3, $4, $5, \
+                     $6::jsonb, $7)",
+        )
+        .bind(owner_field_id)
+        .bind(person_id)
+        .bind(workspace_id)
+        .bind(owner_field_id)
+        .bind(application_id)
+        .bind(json!({ "relationType": "MANY_TO_ONE", "joinColumnName": "accountOwnerId" }))
+        .bind(company_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the relation field");
+
+        sqlx::query("UPDATE core.\"objectMetadata\" SET \"labelIdentifierFieldMetadataId\" = $2 WHERE id = $1")
+            .bind(person_id)
+            .bind(name_field_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("setting the fixture label identifier");
+
+        let response = run_query(
+            &state,
+            workspace_id,
+            r#"query { objects(paging: { first: 50 }, filter: {}) { edges { node { id nameSingular labelIdentifierFieldMetadataId fieldsList { id name type settings relation { type targetObjectMetadata { id nameSingular fieldsList { name } } } } } } } }"#,
+        )
+        .await;
+        assert!(
+            response.errors.is_empty(),
+            "objects failed: {}",
+            response.to_json()
+        );
+
+        let nodes = node(&response, "objects")["edges"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|edge| edge.get("node").cloned())
+            .collect::<Vec<_>>();
+        let person = nodes
+            .iter()
+            .find(|node| node["nameSingular"] == json!("person"))
+            .expect("the person object");
+
+        assert_eq!(
+            person["labelIdentifierFieldMetadataId"],
+            json!(name_field_id.to_string())
+        );
+
+        let fields = person["fieldsList"].as_array().cloned().unwrap_or_default();
+        let names = fields
+            .iter()
+            .filter_map(|field| field["name"].as_str().map(str::to_string))
+            .collect::<Vec<_>>();
+        assert!(names.contains(&"name".to_string()), "fields: {names:?}");
+        assert!(
+            names.contains(&"accountOwner".to_string()),
+            "fields: {names:?}"
+        );
+
+        let owner = fields
+            .iter()
+            .find(|field| field["name"] == json!("accountOwner"))
+            .expect("the relation field");
+        assert_eq!(owner["type"], json!("RELATION"));
+        assert_eq!(owner["relation"]["type"], json!("MANY_TO_ONE"));
+        assert_eq!(
+            owner["relation"]["targetObjectMetadata"]["id"],
+            json!(company_id.to_string())
+        );
+        let target_fields = owner["relation"]["targetObjectMetadata"]["fieldsList"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        assert_eq!(
+            target_fields
+                .iter()
+                .filter(|field| field["name"] == json!("name"))
+                .count(),
+            1
+        );
+
+        let company = nodes
+            .iter()
+            .find(|node| node["nameSingular"] == json!("company"))
+            .expect("the company object");
+        let company_fields = company["fieldsList"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        assert_eq!(
+            company_fields
+                .iter()
+                .filter(|field| field["name"] == json!("name"))
+                .count(),
+            1
+        );
+        assert_eq!(company_fields[0]["relation"], Value::Null);
+    }
+
+    #[tokio::test]
     async fn view_filter_and_sort_queries_are_workspace_scoped_and_project_frontend_shapes() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
@@ -3818,10 +4041,18 @@ mod db_tests {
 
         assert_eq!(name_field.0, "name");
         assert_eq!(
-            name_field.1.to_string(),
+            label_identifier,
             created["labelIdentifierFieldMetadataId"]
                 .as_str()
-                .expect("the dto exposes the label identifier")
+                .expect("the dto exposes the label identifier as the field id")
+        );
+        assert_eq!(
+            created["fieldsList"]
+                .as_array()
+                .map(|fields| fields.len())
+                .unwrap_or_default(),
+            1,
+            "the create response carries the seeded name field"
         );
 
         let field_count = count_bound(

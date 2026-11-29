@@ -17,8 +17,13 @@
   stacking and Tabs `ResizeObserver` updates, but authenticated side-by-side
   visual parity is still open.
 - Record index/show derive labels, columns, display values and editable fields from
-  object/view metadata, and standard INDEX views plus a shared metadata cache are in
-  place; named views, filter builder, groups/aggregates/drag-and-drop remain.
+  object/view metadata; standard INDEX views, the shared metadata cache, named views and
+  the filter builder are in place and browser-verified against a live session. Groups,
+  aggregates and drag-and-drop remain.
+- The metadata API previously answered `fieldsList` and `relation` as null, which made
+  the frontend parse no objects at all; both now resolve with a two-level nesting bound.
+  Any other metadata selection that the frontend asks for must be checked the same way,
+  because an unresolved nested field fails silently into an empty metadata set.
 - Command menu and routed side panel are implemented, but authenticated record-search,
   permission/conditional-command and zero-diff browser evidence remains open.
 - Settings routes are permission-gated and show real Profile/Data Model data; Members,

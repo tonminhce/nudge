@@ -140,8 +140,41 @@ for the behavior it actually exercises.
 - The Nudge server started with `tools/run-same-db-server.py` installs the email
   delivery worker and the webhook dispatcher against the shared database.
 
+## Record index browser gate and metadata nested resolvers
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,328 passed, 1 ignored, 0 failed against an
+  isolated workspace database. Counts: nudge-core 5, front-app 94, front-core 88,
+  front-ui 150 and server 991.
+- `metadata::api::service::db_tests::object_queries_resolve_nested_fields_and_relation_targets`:
+  passed against the isolated database. It asserts the metadata API resolves
+  `fieldsList` on objects, `relation.type` plus `relation.targetObjectMetadata`
+  on fields (bounded to two nesting levels), that
+  `labelIdentifierFieldMetadataId` carries the field id the way the reference
+  does, and that the create response now lists the seeded name field. The
+  reference shape was read from the live container before the port:
+  `accountOwner -> {"type":"MANY_TO_ONE","targetObjectMetadata":{...}}` with
+  `labelIdentifierFieldMetadataId` equal to the field id, not the universal
+  identifier.
+- Browser exercise on release bundle `nudge-front-app-7cef0e138c9b176b.js` at
+  `/objects/companies` with a live workspace session: metadata-driven columns
+  (Name, Creation date), two seeded company rows, "Showing 2 of 2", the filter
+  builder's field list taken from field metadata including the many-to-one
+  relation field, applying `name contains "Company A"` narrowing the table to
+  one row and the count to 1, and removing the rule restoring both rows.
+  Evidence: `parity/ui/record-filter-evidence.json`.
+- Request budget on the same page: 13 fetch/XHR requests six seconds after load
+  and still 13 ten seconds later. Before this slice the page issued 512 additional
+  requests in eight seconds: the live-update effect re-subscribed on every
+  metadata refresh and every metadata frame reloaded the list. The effect now
+  derives the subscription target from a memo over the object name and ignores a
+  repeated `updatedCollectionHash`.
+
 ## Not yet run for the current slice
 
 - Release frontend build and WASM size comparison.
 - Full browser interaction/visual regression for non-icon components.
-- Browser exercise of the record filter builder against the reference.
+- Side-by-side browser comparison of the record filter builder against the
+  authenticated reference UI.

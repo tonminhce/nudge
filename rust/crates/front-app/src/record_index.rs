@@ -554,17 +554,25 @@ pub fn RecordIndexPage() -> impl IntoView {
     });
 
     #[cfg(target_arch = "wasm32")]
+    let stream_object = Memo::new(move |_| {
+        metadata.get().and_then(|metadata| {
+            metadata
+                .objects
+                .first()
+                .map(|object| object.name_singular.clone())
+        })
+    });
+    #[cfg(target_arch = "wasm32")]
+    let seen_metadata_hash = RwSignal::new(None::<String>);
+
+    #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
         let Some(token) = auth.token.get() else {
             return;
         };
-        let Some(metadata) = metadata.get() else {
+        let Some(singular) = stream_object.get() else {
             return;
         };
-        let Some(object) = metadata.objects.first() else {
-            return;
-        };
-        let singular = object.name_singular.clone();
         let event_stream_id = format!("nudge-{}-{}", js_sys::Date::now(), js_sys::Math::random());
         let query_id = format!("{singular}-{event_stream_id}");
         let session = EventStreamSession {
@@ -602,6 +610,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let callback_query_id = query_id.clone();
         let callback_singular = singular.clone();
         let callback_metadata_cache = metadata_cache_for_stream.clone();
+        let callback_metadata_hash = seen_metadata_hash;
         let (stream_cancellation, subscription) =
             match subscribe_event_stream(&base_url, &token, &event_stream_id, move |event| {
                 if !active.get_untracked() {
@@ -620,7 +629,14 @@ pub fn RecordIndexPage() -> impl IntoView {
                     {
                         revision.update(|revision| *revision += 1);
                     }
-                    SseEvent::Metadata(_) => {
+                    SseEvent::Metadata(event) => {
+                        if event.updated_collection_hash.is_some()
+                            && event.updated_collection_hash
+                                == callback_metadata_hash.get_untracked()
+                        {
+                            return;
+                        }
+                        callback_metadata_hash.set(event.updated_collection_hash.clone());
                         callback_metadata_cache.invalidate();
                         revision.update(|revision| *revision += 1);
                     }

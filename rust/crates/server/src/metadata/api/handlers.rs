@@ -299,7 +299,7 @@ async fn create_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlE
             GraphQlError::internal("Created object metadata not found in recomputed cache")
         })?;
 
-    Ok(object_dto(created))
+    Ok(object_dto(created, &flat_maps))
 }
 
 async fn update_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -416,7 +416,7 @@ async fn update_objects(
             ));
         };
 
-        results.push(object_dto(updated));
+        results.push(object_dto(updated, &flat_maps));
     }
 
     Ok(results)
@@ -507,7 +507,7 @@ async fn delete_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlE
     )
     .await?;
 
-    Ok(object_dto(&existing))
+    Ok(object_dto(&existing, &flat_maps))
 }
 
 async fn create_one_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1663,7 +1663,7 @@ async fn list_page(
         "objectMetadata" => page
             .iter()
             .filter_map(|id| flat_maps.object_metadata_maps.find_by_id(&id.to_string()))
-            .map(object_dto)
+            .map(|object| object_dto(object, &flat_maps))
             .collect(),
         _ => page
             .iter()
@@ -1689,7 +1689,7 @@ async fn get_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     flat_maps
         .object_metadata_maps
         .find_by_id(&id)
-        .map(object_dto)
+        .map(|object| object_dto(object, &flat_maps))
         .ok_or_else(|| {
             GraphQlError::not_found(format!("Unable to find ObjectMetadataEntity with id: {id}"))
         })

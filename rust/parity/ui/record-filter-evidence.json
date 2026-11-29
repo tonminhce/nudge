@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-11-29T14:08:00Z",
+  "bundle": "nudge-front-app-7cef0e138c9b176b.js",
+  "surface": "http://127.0.0.1:3000/objects/companies",
+  "workspace": "284731af-4c85-4fa9-b858-3e8b2d16a183",
+  "checks": {
+    "metadataDrivenColumns": ["Name", "Creation date"],
+    "rowsBeforeFilter": ["Visible Company A", "Visible Company B"],
+    "filterFieldOptions": ["deletedAt", "accountOwner", "updatedAt", "createdAt", "position", "linkedinLink", "updatedBy", "name", "annualRevenue", "createdBy", "address", "id"],
+    "appliedRule": { "field": "name", "operator": "contains", "value": "Company A" },
+    "rowsAfterApply": ["Visible Company A"],
+    "recordCountAfterApply": "1",
+    "rowsAfterRemovingRule": ["Visible Company A", "Visible Company B"]
+  },
+  "requestBudget": {
+    "requestsSixSecondsAfterLoad": 13,
+    "requestsSixteenSecondsAfterLoad": 13,
+    "requestsAfterFilterRoundTrip": 17,
+    "note": "the pre-fix build issued 512 additional requests in eight seconds"
+  },
+  "serverFixesRequired": [
+    "metadata api resolves fieldsList on objects",
+    "metadata api resolves relation.type and relation.targetObjectMetadata on fields",
+    "labelIdentifierFieldMetadataId returns the field identifier as upstream does"
+  ]
+}
