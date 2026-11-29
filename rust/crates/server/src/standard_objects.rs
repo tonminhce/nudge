@@ -1234,6 +1234,59 @@ async fn seed_standard_index_views(
     Ok(outcome)
 }
 
+pub fn backfill_is_enabled() -> bool {
+    std::env::var("NUDGE_STANDARD_VIEW_BACKFILL")
+        .map(|value| value == "true" || value == "1")
+        .unwrap_or(false)
+}
+
+pub async fn backfill_missing_index_views(state: &AppState) -> usize {
+    let rows: Vec<(Uuid,)> = match sqlx::query_as(
+        "SELECT w.id FROM core.\"workspace\" w \
+         WHERE w.\"deletedAt\" IS NULL AND w.\"activationStatus\" = 'CREATED' \
+         AND EXISTS (SELECT 1 FROM core.\"objectMetadata\" om \
+                     WHERE om.\"workspaceId\" = w.id) \
+         AND NOT EXISTS (SELECT 1 FROM core.view v \
+                         WHERE v.\"workspaceId\" = w.id AND v.key = 'INDEX') \
+         ORDER BY w.\"createdAt\"",
+    )
+    .fetch_all(&state.core_pool)
+    .await
+    {
+        Ok(rows) => rows,
+        Err(error) => {
+            tracing::warn!(%error, "the standard index view backfill scan failed");
+            return 0;
+        }
+    };
+
+    let mut backfilled = 0_usize;
+
+    for (workspace_id,) in rows {
+        match seed_standard_index_views(state, workspace_id).await {
+            Ok(outcome) => {
+                if outcome.views > 0 {
+                    backfilled += 1;
+                    tracing::info!(
+                        workspace_id = %workspace_id,
+                        views = outcome.views,
+                        view_fields = outcome.view_fields,
+                        "standard index views backfilled"
+                    );
+                }
+            }
+            Err(error) => tracing::warn!(
+                workspace_id = %workspace_id,
+                code = error.code,
+                message = %error.message,
+                "the standard index view backfill failed"
+            ),
+        }
+    }
+
+    backfilled
+}
+
 pub async fn seed_standard_objects(
     state: &AppState,
     workspace_id: Uuid,
@@ -1358,6 +1411,153 @@ mod tests {
             .expect("running core migrations");
 
         Some(state)
+    }
+
+    #[tokio::test]
+    async fn the_index_view_sweep_recreates_views_missing_from_a_workspace() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await.expect("connecting the test state");
+
+        let workspace_id = Uuid::new_v4();
+        let application_id = Uuid::new_v4();
+        let role_id = Uuid::new_v4();
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+
+        let mut fixture = state.core_pool.begin().await.expect("fixture transaction");
+        sqlx::query(
+            "INSERT INTO core.\"workspace\" \
+             (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
+              \"isPasswordAuthEnabled\", \"databaseSchema\", \"workspaceCustomApplicationId\") \
+             VALUES ($1, 'View Sweep', $2, 'PENDING_CREATION', $3, true, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(format!("sweep-{}", &workspace_id.simple().to_string()[..8]))
+        .bind(&schema_name)
+        .bind(application_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the sweep workspace");
+        sqlx::query(
+            "INSERT INTO core.\"application\" \
+             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \"workspaceId\") \
+             VALUES ($1, $2, 'View Sweep Application', 'LOCAL', 'INSTALLED', '', $3)",
+        )
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the custom application");
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Admin', $3, $4)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the default role");
+        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""))
+            .execute(&mut *fixture)
+            .await
+            .expect("creating the sweep schema");
+        sqlx::query(
+            "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \
+             \"defaultRoleId\" = $2 WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("activating the sweep workspace");
+        fixture
+            .commit()
+            .await
+            .expect("committing the sweep fixture");
+
+        seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the sweep workspace");
+
+        let seeded: (i64, i64) = sqlx::query_as(
+            "SELECT (SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'), \
+                    (SELECT count(*) FROM core.\"viewField\" vf \
+                     JOIN core.view v ON v.id = vf.\"viewId\" \
+                     WHERE v.\"workspaceId\" = $1)",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the seeded views");
+        assert!(seeded.0 > 0, "seeding creates the standard index views");
+        assert!(seeded.1 > 0, "seeding orders the index view fields");
+
+        sqlx::query(
+            "DELETE FROM core.\"viewField\" WHERE \"viewId\" IN \
+             (SELECT id FROM core.view WHERE \"workspaceId\" = $1)",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the fixture view fields");
+        sqlx::query("DELETE FROM core.view WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the fixture views");
+
+        let backfilled = backfill_missing_index_views(&state).await;
+        assert!(backfilled > 0, "the sweep recreates the deleted views");
+
+        let restored: (i64, i64) = sqlx::query_as(
+            "SELECT (SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'), \
+                    (SELECT count(*) FROM core.\"viewField\" vf \
+                     JOIN core.view v ON v.id = vf.\"viewId\" \
+                     WHERE v.\"workspaceId\" = $1)",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the restored views");
+        assert_eq!(restored.0, seeded.0, "the same index views return");
+        assert_eq!(restored.1, seeded.1, "the same view fields return");
+
+        backfill_missing_index_views(&state).await;
+        let repeated: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting after the second sweep");
+        assert_eq!(repeated.0, restored.0, "the sweep is idempotent");
+
+        sqlx::query(
+            "DELETE FROM core.\"viewField\" WHERE \"viewId\" IN \
+             (SELECT id FROM core.view WHERE \"workspaceId\" = $1)",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("cleaning the fixture view fields");
+        sqlx::query("DELETE FROM core.view WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the fixture views");
+        sqlx::query("DELETE FROM core.\"workspace\" WHERE id = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the fixture workspace");
     }
 
     #[test]

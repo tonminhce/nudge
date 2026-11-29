@@ -73,6 +73,26 @@ scripts passed against isolated Redis 7; live failover, receipt expiry and refer
 delivery parity remain open. Metadata events still use the older in-process delivery
 path.
 
+### Standard index views for existing workspaces
+
+Sign-up calls `seed_standard_objects`, which also seeds the 25 standard INDEX views
+and their ordered visible fields. Workspaces created before that landed keep their
+objects but have no views at all, so the record index falls back to the default
+column set and the view picker only ever shows "All".
+
+`standard_objects::backfill_missing_index_views` is the insert-only repair: it lists
+active workspaces that own objects but have no `key = 'INDEX'` view and runs the same
+idempotent seeding pass per workspace, preserving custom and soft-deleted rows. It is
+opt-in (`NUDGE_STANDARD_VIEW_BACKFILL=true`) and spawned after the listener binds so a
+deployment decides when to touch existing workspaces. Verified by
+`the_index_view_sweep_recreates_views_missing_from_a_workspace` on an isolated
+database: the sweep recreates deleted index views and view fields with the same counts
+and is a no-op on the second pass.
+
+View mutations (`createOneView`, `createOneViewFilter`, `createOneViewSort` and their
+update/delete variants) are still absent from the metadata API, so a user cannot create
+a named view through the API yet. That is the next open piece of this plane.
+
 ### File module
 
 Local and S3 drivers, ranged reads, conditional rename, MIME sniffing and SVG

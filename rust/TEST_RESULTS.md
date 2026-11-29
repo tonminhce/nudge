@@ -192,6 +192,17 @@ for the behavior it actually exercises.
   `MORPH_RELATION` fields that have no relation metadata, which is how the
   reference shapes the same selection.
 
+## Standard index view sweep
+
+- `NUDGE_TEST_DATABASE_URL=<isolated database> cargo test -p nudge-server the_index_view_sweep --
+  --test-threads=1`: passed. The fixture signs a workspace into the standard objects,
+  deletes its `core.view` and `core.viewField` rows, runs
+  `backfill_missing_index_views`, and asserts the same view and view-field counts return;
+  a second sweep leaves the counts unchanged.
+- Building the sweep surfaced that `core."objectMetadata"` has no `deletedAt` column in the
+  ported schema: the first scan raised `column om.deletedAt does not exist` and the sweep
+  silently returned zero candidates. The scan now checks object presence only.
+
 ## Not yet run for the current slice
 
 - Release frontend build and WASM size comparison.

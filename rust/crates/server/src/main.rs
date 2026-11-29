@@ -42,6 +42,15 @@ async fn main() -> anyhow::Result<()> {
         tracing::info!("webhook dispatcher installed");
     }
 
+    if crate::standard_objects::backfill_is_enabled() {
+        let backfill_state = state.clone();
+        tokio::spawn(async move {
+            let workspaces =
+                crate::standard_objects::backfill_missing_index_views(&backfill_state).await;
+            tracing::info!(workspaces, "standard index view backfill finished");
+        });
+    }
+
     tokio::spawn(crate::auth::session::cleanup_loop(state.clone()));
     tokio::spawn(crate::file::upload::cleanup_loop(state.clone()));
     crate::workspace_migrations::worker::spawn_deferred_worker(state.clone());
