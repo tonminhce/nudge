@@ -18,7 +18,7 @@ use serde_json::Value;
 
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
 const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility } } } }"#;
-const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#;
+const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"#;
 const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
 const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
@@ -386,7 +386,7 @@ pub async fn set_view_field_visibility(
             metadata_mutation(
                 token,
                 UPDATE_VIEW_FIELD_MUTATION,
-                json!({ "input": { "id": id, "isVisible": is_visible } }),
+                json!({ "input": { "id": id, "update": { "isVisible": is_visible } } }),
             )
             .await?;
         }
@@ -430,7 +430,7 @@ pub async fn create_view_from_current(
             "name": name,
             "icon": view_icon_for_type(view_type),
             "type": view_type,
-            "position": source.position + 1.0,
+            "visibility": "UNLISTED",
         }}),
     )
     .await?;
@@ -452,10 +452,16 @@ pub async fn create_view_from_current(
                 "viewId": view_id,
                 "fieldMetadataId": field.field_metadata_id,
                 "isVisible": field.is_visible,
+                "isCanonical": field.is_canonical.unwrap_or(true),
                 "position": field.position,
+                "relationTargetFieldMetadataId": field.relation_target_field_metadata_id,
+                "viewFieldGroupId": field.view_field_group_id,
             });
             if field.size > 0 {
                 input["size"] = json!(field.size);
+            }
+            if let Some(operation) = &field.aggregate_operation {
+                input["aggregateOperation"] = json!(operation);
             }
             input
         })

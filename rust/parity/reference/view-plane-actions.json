@@ -1,0 +1,431 @@
+{
+  "reference": {
+    "product": "Twenty CRM",
+    "version": "v2.61.0",
+    "commit": "4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0",
+    "container": "twenty-ref",
+    "base": "http://127.0.0.1:3001",
+    "workspaceOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+    "workspaceDisplayName": "My Workspace",
+    "endpoint": "/metadata",
+    "capturedOn": "2026-11-29",
+    "capturedBy": "Qoder in-app browser with a fetch/XHR recorder installed on the page before each action"
+  },
+  "notes": [
+    "The reference container runs in single-workspace mode, so every request resolves to the seeded workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2 and the workspace subdomain is the seeded one.",
+    "The reference frontend authenticates with the twenty-session cookie; the session was established by the signIn/getAuthTokensFromLoginToken GraphQL pair with the x-twenty-session-cookie opt-in header.",
+    "Captures below are the raw request bodies the reference front sent, not the upstream source."
+  ],
+  "actions": {
+    "createView": {
+      "status": "MEASURED",
+      "uiPath": [
+        "view picker button 'All People \u00b7 1'",
+        "'More options' menu",
+        "'Add view' button",
+        "name textbox (prefilled with 'All People')",
+        "'Create new view' button"
+      ],
+      "mutations": [
+        {
+          "operationName": "CreateView",
+          "url": "/metadata",
+          "method": "POST",
+          "status": 200,
+          "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  relationTargetFieldMetadataId\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  deletedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+          "variables": {
+            "input": {
+              "anyFieldFilterValue": "",
+              "icon": "IconTable",
+              "id": "725964ca-1b87-419a-b3f2-98ff04cd0f45",
+              "key": null,
+              "mainGroupByFieldMetadataId": null,
+              "name": "Reference Probe View",
+              "objectMetadataId": "28e267a8-4be9-43e4-9556-aa3fe4a6f171",
+              "type": "TABLE",
+              "visibility": "UNLISTED"
+            }
+          }
+        },
+        {
+          "operationName": "CreateManyViewFields",
+          "url": "/metadata",
+          "method": "POST",
+          "status": 200,
+          "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}",
+          "variables": {
+            "inputs": [
+              {
+                "aggregateOperation": null,
+                "fieldMetadataId": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+                "id": "20407cae-dc2b-4803-892b-88b1b191461b",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 0,
+                "relationTargetFieldMetadataId": null,
+                "size": 210,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": "COUNT_UNIQUE_VALUES",
+                "fieldMetadataId": "e9ccb792-898d-4cb2-9fd6-2d5aa1e7515c",
+                "id": "835d1ab4-ddd8-430d-a426-ff1a206441d2",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 1,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": null,
+                "fieldMetadataId": "42d55ef9-8a9b-43e1-9fc0-6a23f4865e7d",
+                "id": "b9dc2b0b-e791-418b-8562-1e640a68eb0c",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 2,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": null,
+                "fieldMetadataId": "4b79f152-d6b5-4523-9e58-d11bbc2e2d05",
+                "id": "ba8128d3-e19e-436b-a964-d9730ca4f2fd",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 3,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": "PERCENTAGE_EMPTY",
+                "fieldMetadataId": "c969af8b-8817-4ef5-91af-bebaca0ebaf2",
+                "id": "9087b3e1-813a-4f39-a032-d619a0ac9a63",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 4,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": "MIN",
+                "fieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+                "id": "a1a9909d-fe5e-4efb-b07f-e00a1e70d5bf",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 5,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": null,
+                "fieldMetadataId": "28f43714-a2e4-44f8-9759-fb826a391f26",
+                "id": "ed231aa9-d404-4df4-a8e6-bd316bef9536",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 6,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              },
+              {
+                "aggregateOperation": null,
+                "fieldMetadataId": "e1e22585-5b29-4fa4-b712-2dc3927bbbf2",
+                "id": "445f4e9b-0137-47d7-94df-1570ab107cb7",
+                "isCanonical": true,
+                "isVisible": true,
+                "position": 7,
+                "relationTargetFieldMetadataId": null,
+                "size": 150,
+                "viewFieldGroupId": null,
+                "viewId": "725964ca-1b87-419a-b3f2-98ff04cd0f45"
+              }
+            ]
+          }
+        }
+      ],
+      "resultingRows": {
+        "core.view": [
+          {
+            "id": "725964ca-1b87-419a-b3f2-98ff04cd0f45",
+            "name": "Reference Probe View",
+            "key": null,
+            "type": "TABLE",
+            "icon": "IconTable",
+            "position": 0,
+            "visibility": "UNLISTED",
+            "isCompact": false,
+            "groupLoadLimit": 8,
+            "anyFieldFilterValue": "",
+            "hasUniversalIdentifier": true,
+            "hasApplicationId": true,
+            "createdAt": "2026-11-29 16:23:25.73+00"
+          }
+        ],
+        "core.viewField": [
+          {
+            "fieldMetadataId": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 0,
+            "size": 210,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "e9ccb792-898d-4cb2-9fd6-2d5aa1e7515c",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 1,
+            "size": 150,
+            "aggregateOperation": "COUNT_UNIQUE_VALUES",
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "42d55ef9-8a9b-43e1-9fc0-6a23f4865e7d",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 2,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "4b79f152-d6b5-4523-9e58-d11bbc2e2d05",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 3,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "c969af8b-8817-4ef5-91af-bebaca0ebaf2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 4,
+            "size": 150,
+            "aggregateOperation": "PERCENTAGE_EMPTY",
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 5,
+            "size": 150,
+            "aggregateOperation": "MIN",
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "28f43714-a2e4-44f8-9759-fb826a391f26",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 6,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          },
+          {
+            "fieldMetadataId": "e1e22585-5b29-4fa4-b712-2dc3927bbbf2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 7,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "relationTargetFieldMetadataId": null,
+            "isActive": true,
+            "deletedAt": null
+          }
+        ]
+      },
+      "panelGeometry": {
+        "viewport": {
+          "width": 818,
+          "height": 769
+        },
+        "nameInput": {
+          "rect": {
+            "x": 278,
+            "y": 126,
+            "width": 148,
+            "height": 32
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "borderRadius": "16px",
+            "padding": "8px",
+            "width": "148px",
+            "height": "32px"
+          }
+        },
+        "controls": [
+          {
+            "aria": "Go back",
+            "text": ""
+          },
+          {
+            "aria": "Click to select icon (selected: IconTable)",
+            "text": ""
+          },
+          {
+            "aria": "Create new view",
+            "text": "Create"
+          }
+        ]
+      }
+    },
+    "toggleColumn": {
+      "status": "MEASURED",
+      "uiPath": [
+        "column head button 'Job Title'",
+        "column menu item 'Hide'"
+      ],
+      "mutations": [
+        {
+          "operationName": "UpdateViewField",
+          "url": "/metadata",
+          "method": "POST",
+          "status": 200,
+          "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}",
+          "variables": {
+            "input": {
+              "id": "ed231aa9-d404-4df4-a8e6-bd316bef9536",
+              "update": {
+                "aggregateOperation": null,
+                "isVisible": false,
+                "position": 6,
+                "size": 150
+              }
+            }
+          }
+        }
+      ],
+      "columnMenuItems": [
+        "Filter",
+        "Sort",
+        "Move left",
+        "Move right",
+        "Hide"
+      ]
+    },
+    "addFilter": {
+      "status": "NOT_MEASURED",
+      "reason": "The in-app Browser surface stopped being visible before the filter action could be driven. The capture needs the Browser panel open."
+    },
+    "reorderView": {
+      "status": "NOT_MEASURED",
+      "reason": "The in-app Browser surface stopped being visible before the reorder action could be driven. The capture needs the Browser panel open."
+    }
+  },
+  "divergencesAgainstNudge": [
+    {
+      "id": "updateViewField-input-shape",
+      "severity": "blocking",
+      "status": "RESOLVED on 2026-11-29",
+      "reference": "{ id, update: { isVisible, position, size, aggregateOperation } }",
+      "nudgeBefore": "{ id, isVisible } read flat from the top level input",
+      "nudgeAfter": "the port merges a nested update object over the flat input and the client sends the nested shape",
+      "nudgeFile": "rust/crates/server/src/metadata/api/views.rs:1056",
+      "effect": "Before the fix a client speaking the reference contract had its update silently dropped and the column stayed visible."
+    },
+    {
+      "id": "createView-visibility",
+      "severity": "behaviour",
+      "status": "RESOLVED on 2026-11-29",
+      "reference": "createView sends visibility: 'UNLISTED', so a user created view is private until it is shared.",
+      "nudgeBefore": "the frontend sent no visibility and the port defaulted it to WORKSPACE",
+      "nudgeAfter": "the frontend sends visibility: 'UNLISTED'",
+      "nudgeFile": "rust/crates/front-app/src/records.rs:425",
+      "effect": "The created Nudge view now has the same visibility as the reference."
+    },
+    {
+      "id": "createManyViewFields-input",
+      "severity": "behaviour",
+      "status": "RESOLVED on 2026-11-29",
+      "reference": "each input carries id, isCanonical, aggregateOperation, relationTargetFieldMetadataId and viewFieldGroupId.",
+      "nudgeBefore": "the frontend sent only viewId, fieldMetadataId, isVisible, position and size, so aggregateOperation was lost when a view was copied.",
+      "nudgeAfter": "the frontend sends isCanonical, aggregateOperation, relationTargetFieldMetadataId and viewFieldGroupId as well",
+      "nudgeFile": "rust/crates/front-app/src/records.rs:446",
+      "effect": "A copied Nudge view now keeps the per column aggregate operation, the same as the reference."
+    },
+    {
+      "id": "createView-position",
+      "severity": "behaviour",
+      "status": "RESOLVED on 2026-11-29",
+      "reference": "createView sends no position and the stored view ends up at position 0.",
+      "nudgeBefore": "the frontend sent the source view position plus one, so the copy landed at position 1",
+      "nudgeAfter": "the frontend sends no position and the port stores the copy at position 0",
+      "nudgeFile": "rust/crates/front-app/src/records.rs:425",
+      "effect": "The stored rows now agree with the reference."
+    },
+    {
+      "id": "createView-input",
+      "severity": "cosmetic",
+      "status": "OPEN",
+      "reference": "createView carries a client generated id, anyFieldFilterValue, key and mainGroupByFieldMetadataId.",
+      "nudge": "the frontend sends objectMetadataId, name, icon, type and visibility; the port assigns the id and leaves the other three at the same defaults the reference ends up with",
+      "nudgeFile": "rust/crates/front-app/src/records.rs:425",
+      "effect": "The stored rows agree, only the request body is shorter. The reference creates the id in the browser, the port creates it in the database."
+    },
+    {
+      "id": "view-selection-set",
+      "severity": "cosmetic",
+      "status": "OPEN",
+      "reference": "the mutations select the full ViewFragment with the nested viewFields, viewFilters, viewFilterGroups, viewSorts, viewGroups and viewFieldGroups fragments.",
+      "nudge": "the mutations select the view scalars only and the client refetches the metadata after a mutation",
+      "nudgeFile": "rust/crates/server/src/metadata/api/views.rs",
+      "effect": "The Nudge client makes one extra metadata read after a mutation; the reference resolves the nested arrays in the same response."
+    }
+  ],
+  "nudgeComparison": {
+    "captureFile": "parity/reference/nudge-view-plane-actions.json",
+    "rowComparison": {
+      "core.view": "identical apart from the id and the timestamps",
+      "core.viewField": "identical: same positions, sizes, isVisible, isCanonical, aggregateOperation, viewFieldGroupId, relationTargetFieldMetadataId, isActive and no deletedAt"
+    }
+  },
+  "pendingCaptures": [
+    "addFilter: the reference createViewFilter and createViewFilterGroup mutations were not measured because the in-app Browser surface stopped being visible. The Nudge port already exposes both mutations.",
+    "reorderView: the reference updateView position mutation was not measured for the same reason."
+  ]
+}

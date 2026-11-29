@@ -1465,6 +1465,25 @@ pub fn view_dto(view: &ViewRow) -> Value {
     })
 }
 
+#[derive(sqlx::FromRow)]
+pub struct ViewFilterGroupRow {
+    pub id: Uuid,
+    pub parent_view_filter_group_id: Option<Uuid>,
+    pub logical_operator: String,
+    pub position: Option<f64>,
+    pub view_id: Uuid,
+}
+
+pub fn view_filter_group_dto(group: &ViewFilterGroupRow) -> Value {
+    json!({
+        "id": group.id.to_string(),
+        "parentViewFilterGroupId": group.parent_view_filter_group_id.map(|id| id.to_string()),
+        "logicalOperator": group.logical_operator,
+        "positionInViewFilterGroup": group.position,
+        "viewId": group.view_id.to_string(),
+    })
+}
+
 pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
     json!({
         "id": view_field.id.to_string(),
@@ -4460,6 +4479,75 @@ mod db_tests {
         dispatch(&ctx).await
     }
 
+    fn view_auth_context(
+        workspace_id: Uuid,
+        user_workspace_id: Option<Uuid>,
+    ) -> crate::auth::middleware::AuthContext {
+        crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id,
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: Some("password".to_string()),
+            is_impersonating: false,
+        }
+    }
+
+    async fn run_operation_with_auth(
+        state: &AppState,
+        workspace_id: Uuid,
+        name: &str,
+        input: Value,
+        auth: Option<&crate::auth::middleware::AuthContext>,
+    ) -> ResponsePayload {
+        let selection = selection(name, input);
+        let variables = json!({});
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth,
+            selection: &selection,
+            variables: &variables,
+            is_query: false,
+        };
+
+        dispatch(&ctx).await
+    }
+
+    async fn run_view_query(
+        state: &AppState,
+        workspace_id: Uuid,
+        name: &str,
+        arguments: Vec<(&str, Value)>,
+    ) -> ResponsePayload {
+        let selected = FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: arguments
+                .into_iter()
+                .map(|(key, value)| (key.to_string(), value))
+                .collect(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let variables = json!({});
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth: None,
+            selection: &selected,
+            variables: &variables,
+            is_query: true,
+        };
+
+        dispatch(&ctx).await
+    }
+
     fn first_error_message(payload: &ResponsePayload) -> String {
         payload
             .errors
@@ -4546,7 +4634,6 @@ mod db_tests {
                 "icon": "IconFilter",
                 "type": "TABLE",
                 "position": 3.0,
-                "isPrivate": true,
             }),
         )
         .await;
@@ -4561,7 +4648,7 @@ mod db_tests {
         assert_eq!(view["key"], Value::Null);
         assert_eq!(view["type"], "TABLE");
         assert_eq!(view["icon"], "IconFilter");
-        assert_eq!(view["visibility"], "UNLISTED");
+        assert_eq!(view["visibility"], "WORKSPACE");
         assert_eq!(view["position"], json!(3.0));
         assert_eq!(view["groupLoadLimit"], json!(8));
         assert_eq!(view["isCompact"], json!(false));
@@ -5182,5 +5269,597 @@ mod db_tests {
         )
         .await;
         assert_eq!(node(&dropped_sort, "destroyViewSort"), json!(false));
+    }
+
+    #[tokio::test]
+    async fn the_upstream_view_roots_return_plain_lists_filtered_by_object() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 301);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Upstream view",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+
+        let field = run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id.to_string(), "fieldMetadataId": field_id.to_string() }),
+        )
+        .await;
+        assert!(
+            field.errors.is_empty(),
+            "createViewField failed: {}",
+            field.to_json()
+        );
+        let view_field_id = node(&field, "createViewField")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let views = run_view_query(
+            &state,
+            workspace_id,
+            "getViews",
+            vec![("objectMetadataId", json!(object_id.to_string()))],
+        )
+        .await;
+        assert!(
+            views.errors.is_empty(),
+            "getViews failed: {}",
+            views.to_json()
+        );
+        let listed = node(&views, "getViews");
+        assert!(
+            listed.is_array(),
+            "the upstream root returns a plain list, got {listed}"
+        );
+        assert_eq!(listed.as_array().map(|items| items.len()), Some(1));
+        assert_eq!(listed[0]["id"], view_id.to_string());
+
+        let by_type = run_view_query(
+            &state,
+            workspace_id,
+            "getViews",
+            vec![("viewTypes", json!(["TABLE"]))],
+        )
+        .await;
+        assert_eq!(
+            node(&by_type, "getViews")
+                .as_array()
+                .map(|items| items.len()),
+            Some(1)
+        );
+
+        let other_type = run_view_query(
+            &state,
+            workspace_id,
+            "getViews",
+            vec![("viewTypes", json!(["KANBAN"]))],
+        )
+        .await;
+        assert_eq!(
+            node(&other_type, "getViews")
+                .as_array()
+                .map(|items| items.len()),
+            Some(0)
+        );
+
+        let single = run_view_query(
+            &state,
+            workspace_id,
+            "getView",
+            vec![("id", json!(view_id.to_string()))],
+        )
+        .await;
+        assert_eq!(node(&single, "getView")["name"], "Upstream view");
+
+        let fields = run_view_query(
+            &state,
+            workspace_id,
+            "getViewFields",
+            vec![("viewId", json!(view_id.to_string()))],
+        )
+        .await;
+        let listed_fields = node(&fields, "getViewFields");
+        assert!(
+            listed_fields.is_array(),
+            "getViewFields returns a plain list"
+        );
+        assert_eq!(listed_fields[0]["id"], view_field_id);
+
+        let one_field = run_view_query(
+            &state,
+            workspace_id,
+            "getViewField",
+            vec![("id", json!(view_field_id))],
+        )
+        .await;
+        assert_eq!(node(&one_field, "getViewField")["id"], view_field_id);
+
+        let filters = run_view_query(
+            &state,
+            workspace_id,
+            "getViewFilters",
+            vec![("viewId", json!(view_id.to_string()))],
+        )
+        .await;
+        assert!(node(&filters, "getViewFilters").is_array());
+
+        let sorts = run_view_query(
+            &state,
+            workspace_id,
+            "getViewSorts",
+            vec![("viewId", json!(view_id.to_string()))],
+        )
+        .await;
+        assert!(
+            node(&sorts, "getViewSorts").is_array(),
+            "getViewSorts failed: {}",
+            sorts.to_json()
+        );
+    }
+
+    #[tokio::test]
+    async fn view_updates_accept_the_upstream_nested_payload() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 401);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Nested update",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+
+        let field = run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id.to_string(), "fieldMetadataId": field_id.to_string() }),
+        )
+        .await;
+        let view_field_id = node(&field, "createViewField")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let updated_field = run_operation(
+            &state,
+            workspace_id,
+            "updateViewField",
+            json!({ "id": view_field_id, "update": { "isVisible": false, "size": 250 } }),
+        )
+        .await;
+        assert!(
+            updated_field.errors.is_empty(),
+            "updateViewField failed: {}",
+            updated_field.to_json()
+        );
+        assert_eq!(
+            node(&updated_field, "updateViewField")["isVisible"],
+            json!(false)
+        );
+        assert_eq!(node(&updated_field, "updateViewField")["size"], json!(250));
+
+        let filter = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "IS",
+                "value": "Ada",
+            }),
+        )
+        .await;
+        let filter_id = node(&filter, "createViewFilter")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let updated_filter = run_operation(
+            &state,
+            workspace_id,
+            "updateViewFilter",
+            json!({ "id": filter_id, "update": { "operand": "IS_NOT", "value": "Grace" } }),
+        )
+        .await;
+        assert!(
+            updated_filter.errors.is_empty(),
+            "updateViewFilter failed: {}",
+            updated_filter.to_json()
+        );
+        assert_eq!(
+            node(&updated_filter, "updateViewFilter")["operand"],
+            "IS_NOT"
+        );
+        assert_eq!(
+            node(&updated_filter, "updateViewFilter")["value"],
+            json!("Grace")
+        );
+
+        let sort = run_operation(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "ASC",
+            }),
+        )
+        .await;
+        let sort_id = node(&sort, "createViewSort")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let updated_sort = run_operation(
+            &state,
+            workspace_id,
+            "updateViewSort",
+            json!({ "id": sort_id, "update": { "direction": "DESC" } }),
+        )
+        .await;
+        assert!(
+            updated_sort.errors.is_empty(),
+            "updateViewSort failed: {}",
+            updated_sort.to_json()
+        );
+        assert_eq!(node(&updated_sort, "updateViewSort")["direction"], "DESC");
+    }
+
+    #[tokio::test]
+    async fn view_groups_and_view_field_groups_are_mutable() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 501);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Grouped",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+
+        let group = run_operation(
+            &state,
+            workspace_id,
+            "createViewGroup",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldValue": "Won",
+                "position": 1.0,
+                "isVisible": true,
+            }),
+        )
+        .await;
+        assert!(
+            group.errors.is_empty(),
+            "createViewGroup failed: {}",
+            group.to_json()
+        );
+        let group_id = node(&group, "createViewGroup")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        assert_eq!(node(&group, "createViewGroup")["fieldValue"], "Won");
+
+        let updated_group = run_operation(
+            &state,
+            workspace_id,
+            "updateViewGroup",
+            json!({ "id": group_id, "update": { "fieldValue": "Lost", "position": 2.0 } }),
+        )
+        .await;
+        assert!(
+            updated_group.errors.is_empty(),
+            "updateViewGroup failed: {}",
+            updated_group.to_json()
+        );
+        assert_eq!(
+            node(&updated_group, "updateViewGroup")["fieldValue"],
+            "Lost"
+        );
+
+        let field_group = run_operation(
+            &state,
+            workspace_id,
+            "createViewFieldGroup",
+            json!({ "viewId": view_id.to_string(), "name": "Details", "position": 0.0 }),
+        )
+        .await;
+        assert!(
+            field_group.errors.is_empty(),
+            "createViewFieldGroup failed: {}",
+            field_group.to_json()
+        );
+        let field_group_id = node(&field_group, "createViewFieldGroup")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let updated_field_group = run_operation(
+            &state,
+            workspace_id,
+            "updateViewFieldGroup",
+            json!({ "id": field_group_id, "update": { "name": "Summary" } }),
+        )
+        .await;
+        assert!(
+            updated_field_group.errors.is_empty(),
+            "updateViewFieldGroup failed: {}",
+            updated_field_group.to_json()
+        );
+        assert_eq!(
+            node(&updated_field_group, "updateViewFieldGroup")["name"],
+            "Summary"
+        );
+
+        let dropped_group = run_operation(
+            &state,
+            workspace_id,
+            "destroyViewGroup",
+            json!({ "id": group_id }),
+        )
+        .await;
+        assert_eq!(
+            node(&dropped_group, "destroyViewGroup")["fieldValue"],
+            "Lost"
+        );
+
+        let dropped_field_group = run_operation(
+            &state,
+            workspace_id,
+            "destroyViewFieldGroup",
+            json!({ "id": field_group_id }),
+        )
+        .await;
+        assert_eq!(
+            node(&dropped_field_group, "destroyViewFieldGroup")["name"],
+            "Summary"
+        );
+
+        let groups = run_view_query(
+            &state,
+            workspace_id,
+            "getViewGroups",
+            vec![("viewId", json!(view_id.to_string()))],
+        )
+        .await;
+        assert_eq!(
+            node(&groups, "getViewGroups")
+                .as_array()
+                .map(|items| items.len()),
+            Some(0)
+        );
+    }
+
+    #[tokio::test]
+    async fn view_mutations_follow_the_upstream_view_permission_guard() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+
+        let mut members = Vec::new();
+
+        for label in ["granted", "denied"] {
+            let user_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.\"user\" (id, email, \"passwordHash\", \"isEmailVerified\", \
+                 \"firstName\", \"lastName\") \
+                 VALUES ($1, $2, 'hash', true, 'Test', 'Member')",
+            )
+            .bind(user_id)
+            .bind(format!("{label}-{user_id}@nudge.test"))
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the test user");
+
+            let user_workspace_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.\"userWorkspace\" \
+                 (id, \"userId\", \"workspaceId\", locale) VALUES ($1, $2, $3, 'en')",
+            )
+            .bind(user_workspace_id)
+            .bind(user_id)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the member workspace");
+
+            members.push(user_workspace_id);
+        }
+
+        let user_workspace_id = members[0];
+        let member_user_workspace_id = members[1];
+        let role_id: (Uuid,) =
+            sqlx::query_as("SELECT \"defaultRoleId\" FROM core.\"workspace\" WHERE id = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the default role");
+        let permission_flag_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+              \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3))",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .bind(role_id.0)
+        .bind(user_workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("granting the role to the first member");
+
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $2), \
+             $3, 'VIEWS', 'Views', 'SETTINGS')",
+        )
+        .bind(permission_flag_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the views permission flag");
+
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3), $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id.0)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(permission_flag_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("granting the views flag to the role");
+
+        let granted = view_auth_context(workspace_id, Some(user_workspace_id));
+        let denied = view_auth_context(workspace_id, Some(member_user_workspace_id));
+
+        let allowed = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Allowed view",
+                "icon": "IconTable",
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            allowed.errors.is_empty(),
+            "the member with the views flag can create a view: {}",
+            allowed.to_json()
+        );
+
+        let refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Refused view",
+                "icon": "IconTable",
+            }),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&refused),
+            "You do not have permission to create workspace-level views"
+        );
+        assert_eq!(refused.errors[0].code, "FORBIDDEN");
+
+        let private = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Private view",
+                "icon": "IconTable",
+                "isPrivate": true,
+            }),
+            Some(&denied),
+        )
+        .await;
+        assert!(
+            private.errors.is_empty(),
+            "a member can own a private view: {}",
+            private.to_json()
+        );
+        assert_eq!(node(&private, "createView")["visibility"], "UNLISTED");
+
+        let view_id = node(&allowed, "createView")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        let modify_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id, "name": "Renamed by a member without the flag" }),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&modify_refused),
+            "You do not have permission to modify this view"
+        );
     }
 }

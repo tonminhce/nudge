@@ -134,6 +134,14 @@ pub struct RecordViewField {
     pub size: i32,
     #[serde(default = "record_view_field_default_true")]
     pub is_active: bool,
+    #[serde(default)]
+    pub is_canonical: Option<bool>,
+    #[serde(default)]
+    pub aggregate_operation: Option<String>,
+    #[serde(default)]
+    pub view_field_group_id: Option<String>,
+    #[serde(default)]
+    pub relation_target_field_metadata_id: Option<String>,
 }
 
 impl Default for RecordViewField {
@@ -146,6 +154,10 @@ impl Default for RecordViewField {
             position: 0.0,
             size: 0,
             is_active: true,
+            is_canonical: None,
+            aggregate_operation: None,
+            view_field_group_id: None,
+            relation_target_field_metadata_id: None,
         }
     }
 }

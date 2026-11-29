@@ -310,3 +310,34 @@ for the behavior it actually exercises.
   - Evidence: `parity/ui/column-visibility-evidence.json`.
 - The Menu item now carries a `value` so the record index can address an entry by field id; the
   label stays the visible text and the two `Emails` fields of the person object stay independent.
+
+## 2026-11-29 live reference comparison for the view plane
+
+- Reference: container `twenty-ref`, Twenty 2.61.0, `http://127.0.0.1:3001`; the fixture token is
+  issued by Nudge and accepted by the reference because both read `twenty_ref` and share the JWT
+  secret. Captured evidence: `parity/reference/view-metadata-schema.json`,
+  `parity/reference/view-roots-comparison.json`, `parity/reference/create-view-comparison.json`.
+- `getViews` returns the same 25 rows with the same keys on both sides; `getViewFields` returns the
+  same list on both sides.
+- `createView` on the people object: the reference answers `FORBIDDEN` "You do not have permission
+  to create workspace-level views" for the fixture member, and the port answers the same message
+  with the same code after the guard was ported. Before the guard the port created the view, which
+  the live comparison exposed.
+- `bash tools/test-workspace.sh`: 1,342 passed, 1 ignored, 0 failed. Counts: nudge-core 5,
+  front-app 98, front-core 90, front-ui 150, server 999.
+- New server tests: `the_upstream_view_roots_return_plain_lists_filtered_by_object`,
+  `view_updates_accept_the_upstream_nested_payload`,
+  `view_groups_and_view_field_groups_are_mutable` and
+  `view_mutations_follow_the_upstream_view_permission_guard`.
+
+### Data state of the shared `twenty_ref` database
+
+The Nudge dev server and the reference container both use the `twenty_ref` database in the
+`infra-db-1` container; there is no separate Nudge development database. The standard index view
+sweep (`NUDGE_STANDARD_VIEW_BACKFILL=true`) therefore wrote 1,551 views and 9,060 view fields
+into it for the 62 workspaces that had no index view, all of them workspaces created by Nudge
+sign-ups rather than by Twenty. The rows were compared field by field against the rows Twenty
+itself seeds: same `universalIdentifier` values, same view field order, same sizes, same
+`isCanonical`, `key`, `icon`, `groupLoadLimit` and `visibility`. The reference container reads
+those rows without complaint and its own `getViews` answers 25 views per workspace. No row was
+deleted.

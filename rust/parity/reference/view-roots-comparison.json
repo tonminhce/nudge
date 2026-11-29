@@ -1,0 +1,93 @@
+{
+ "reference": "Twenty 2.61.0 container twenty-ref on http://127.0.0.1:3001",
+ "nudge": "Nudge metadata endpoint on http://127.0.0.1:3010 (twenty_ref database)",
+ "capturedAt": "2026-11-29",
+ "viewId": "79d6ab46-dea8-42e6-b4c6-10358da40735",
+ "documents": {
+  "getViews": "{ getViews { id name key type icon position visibility objectMetadataId } }",
+  "getView": "{ getView(id: \"79d6ab46-dea8-42e6-b4c6-10358da40735\") { id name key type icon position visibility objectMetadataId } }",
+  "getViewFields": "{ getViewFields(viewId: \"79d6ab46-dea8-42e6-b4c6-10358da40735\") { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation } }"
+ },
+ "results": {
+  "getViews": {
+   "reference": {
+    "kind": "list",
+    "length": 25,
+    "itemKeys": [
+     "icon",
+     "id",
+     "key",
+     "name",
+     "objectMetadataId",
+     "position",
+     "type",
+     "visibility"
+    ]
+   },
+   "nudge": {
+    "kind": "list",
+    "length": 25,
+    "itemKeys": [
+     "icon",
+     "id",
+     "key",
+     "name",
+     "objectMetadataId",
+     "position",
+     "type",
+     "visibility"
+    ]
+   },
+   "referenceError": null,
+   "nudgeError": null,
+   "shapesMatch": true
+  },
+  "getView": {
+   "reference": {
+    "kind": "unknown",
+    "data": {
+     "getView": null
+    }
+   },
+   "nudge": {
+    "kind": "object",
+    "keys": [
+     "icon",
+     "id",
+     "key",
+     "name",
+     "objectMetadataId",
+     "position",
+     "type",
+     "visibility"
+    ]
+   },
+   "referenceError": [
+    {
+     "message": "View (id: 79d6ab46-dea8-42e6-b4c6-10358da40735) not found",
+     "extensions": {
+      "code": "NOT_FOUND",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "nudgeError": null,
+   "shapesMatch": false
+  },
+  "getViewFields": {
+   "reference": {
+    "kind": "list",
+    "length": 0,
+    "itemKeys": []
+   },
+   "nudge": {
+    "kind": "list",
+    "length": 0,
+    "itemKeys": []
+   },
+   "referenceError": null,
+   "nudgeError": null,
+   "shapesMatch": true
+  }
+ }
+}

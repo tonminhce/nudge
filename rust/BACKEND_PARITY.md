@@ -164,3 +164,35 @@ were not bound to their owner and aborted the WASM instance when the router rebu
 route, the picker trigger read its label statically, and the view type was sent to the metadata
 API in lower case. The request/response shapes of the four mutations are recorded in
 `parity/ui/create-view-mutations.json`.
+
+## View metadata parity against the live reference (VERIFIED 2026-11-29)
+
+The reference container `twenty-ref` (Twenty 2.61.0 on `http://127.0.0.1:3001`) was queried over
+GraphQL introspection and live documents; the captured contract is in
+`parity/reference/view-metadata-schema.json`.
+
+Query roots. Upstream exposes `getViews(objectMetadataId, viewTypes)`, `getView(id)`,
+`getViewFields(viewId)`, `getViewField(id)`, `getViewFilters(viewId)`, `getViewFilter(id)`,
+`getViewFilterGroups(viewId)`, `getViewFilterGroup(id)`, `getViewSorts(viewId)`,
+`getViewSort(id)`, `getViewGroups(viewId)`, `getViewGroup(id)`, `getViewFieldGroups(viewId)` and
+`getViewFieldGroup(id)`. The port answers all of them with plain lists, like upstream, and keeps
+its own `views`/`viewFields`/`viewFilters`/`viewSorts` connections for the Leptos client
+(`crates/server/src/metadata/api/handlers.rs`).
+
+Mutation payloads. Upstream updates a child entity with `{ id, update: {...} }`; the port accepts
+that shape and still accepts the flat shape its own client sends
+(`crates/server/src/metadata/api/views.rs`, `merged_update`).
+
+Missing families. `viewGroup` (`createViewGroup`, `createManyViewGroups`, `updateViewGroup`,
+`updateManyViewGroups`, `deleteViewGroup`, `destroyViewGroup`) and `viewFieldGroup`
+(`createViewFieldGroup`, `createManyViewFieldGroups`, `updateViewFieldGroup`,
+`deleteViewFieldGroup`, `destroyViewFieldGroup`) are now implemented. `upsertViewWidget` belongs
+to the page-layout module and is still absent.
+
+View permissions. Upstream refuses `createView` for a member without the `VIEWS` permission flag
+("You do not have permission to create workspace-level views") and refuses modifications of a
+workspace-level view without it ("You do not have permission to modify this view"), while a
+member may always own and edit their own unlisted view. The port now applies the same rules
+(`assert_can_create_view`, `assert_can_modify_view` in
+`crates/server/src/metadata/api/views.rs`). Live check: the reference and the port answer the same
+`createView` mutation with the same message and `FORBIDDEN` code for the fixture member.

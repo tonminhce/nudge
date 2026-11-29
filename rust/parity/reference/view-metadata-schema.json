@@ -1,0 +1,550 @@
+{
+ "capturedAt": "2026-11-29",
+ "inputTypes": {
+  "CreateViewFieldGroupInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "isVisible": {
+    "default": "true",
+    "type": "Boolean"
+   },
+   "name": {
+    "default": null,
+    "type": "String"
+   },
+   "position": {
+    "default": "0",
+    "type": "Float"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "CreateViewFieldInput": {
+   "aggregateOperation": {
+    "default": null,
+    "type": "AggregateOperations"
+   },
+   "fieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "isCanonical": {
+    "default": "true",
+    "type": "Boolean"
+   },
+   "isVisible": {
+    "default": "true",
+    "type": "Boolean"
+   },
+   "position": {
+    "default": "0",
+    "type": "Float"
+   },
+   "relationTargetFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "size": {
+    "default": "0",
+    "type": "Float"
+   },
+   "viewFieldGroupId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "CreateViewFilterGroupInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "logicalOperator": {
+    "default": "AND",
+    "type": "ViewFilterGroupLogicalOperator"
+   },
+   "parentViewFilterGroupId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "positionInViewFilterGroup": {
+    "default": null,
+    "type": "Float"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "CreateViewFilterInput": {
+   "fieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "operand": {
+    "default": null,
+    "type": "ViewFilterOperand"
+   },
+   "positionInViewFilterGroup": {
+    "default": null,
+    "type": "Float"
+   },
+   "relationTargetFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "subFieldName": {
+    "default": null,
+    "type": "String"
+   },
+   "value": {
+    "default": null,
+    "type": "JSON"
+   },
+   "viewFilterGroupId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "CreateViewGroupInput": {
+   "fieldValue": {
+    "default": null,
+    "type": "String"
+   },
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "isVisible": {
+    "default": "true",
+    "type": "Boolean"
+   },
+   "position": {
+    "default": "0",
+    "type": "Float"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "CreateViewInput": {
+   "anyFieldFilterValue": {
+    "default": null,
+    "type": "String"
+   },
+   "calendarEndFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "calendarFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "calendarLayout": {
+    "default": null,
+    "type": "ViewCalendarLayout"
+   },
+   "groupLoadLimit": {
+    "default": "8",
+    "type": "Int"
+   },
+   "icon": {
+    "default": null,
+    "type": "String"
+   },
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "isCompact": {
+    "default": "false",
+    "type": "Boolean"
+   },
+   "kanbanAggregateOperation": {
+    "default": null,
+    "type": "AggregateOperations"
+   },
+   "kanbanAggregateOperationFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "kanbanColumnWidth": {
+    "default": null,
+    "type": "Int"
+   },
+   "key": {
+    "default": null,
+    "type": "ViewKey"
+   },
+   "mainGroupByFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "name": {
+    "default": null,
+    "type": "String"
+   },
+   "objectMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "openRecordIn": {
+    "default": "SIDE_PANEL",
+    "type": "ViewOpenRecordIn"
+   },
+   "position": {
+    "default": "0",
+    "type": "Float"
+   },
+   "shouldDisplayGroupsAsTabs": {
+    "default": "false",
+    "type": "Boolean"
+   },
+   "shouldHideEmptyGroups": {
+    "default": "false",
+    "type": "Boolean"
+   },
+   "type": {
+    "default": "TABLE",
+    "type": "ViewType"
+   },
+   "visibility": {
+    "default": null,
+    "type": "ViewVisibility"
+   }
+  },
+  "CreateViewSortInput": {
+   "direction": {
+    "default": "ASC",
+    "type": "ViewSortDirection"
+   },
+   "fieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "relationTargetFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "subFieldName": {
+    "default": null,
+    "type": "String"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "DestroyViewFieldInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "DestroyViewFilterInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "DestroyViewSortInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "UpdateViewFieldInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "update": {
+    "default": null,
+    "type": "UpdateViewFieldInputUpdates"
+   }
+  },
+  "UpdateViewFilterGroupInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "logicalOperator": {
+    "default": "AND",
+    "type": "ViewFilterGroupLogicalOperator"
+   },
+   "parentViewFilterGroupId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "positionInViewFilterGroup": {
+    "default": null,
+    "type": "Float"
+   },
+   "viewId": {
+    "default": null,
+    "type": "UUID"
+   }
+  },
+  "UpdateViewFilterInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "update": {
+    "default": null,
+    "type": "UpdateViewFilterInputUpdates"
+   }
+  },
+  "UpdateViewInput": {
+   "anyFieldFilterValue": {
+    "default": null,
+    "type": "String"
+   },
+   "calendarEndFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "calendarFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "calendarLayout": {
+    "default": null,
+    "type": "ViewCalendarLayout"
+   },
+   "groupLoadLimit": {
+    "default": null,
+    "type": "Int"
+   },
+   "icon": {
+    "default": null,
+    "type": "String"
+   },
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "isCompact": {
+    "default": null,
+    "type": "Boolean"
+   },
+   "kanbanAggregateOperation": {
+    "default": null,
+    "type": "AggregateOperations"
+   },
+   "kanbanAggregateOperationFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "kanbanColumnWidth": {
+    "default": null,
+    "type": "Int"
+   },
+   "mainGroupByFieldMetadataId": {
+    "default": null,
+    "type": "UUID"
+   },
+   "name": {
+    "default": null,
+    "type": "String"
+   },
+   "openRecordIn": {
+    "default": null,
+    "type": "ViewOpenRecordIn"
+   },
+   "position": {
+    "default": null,
+    "type": "Float"
+   },
+   "shouldDisplayGroupsAsTabs": {
+    "default": null,
+    "type": "Boolean"
+   },
+   "shouldHideEmptyGroups": {
+    "default": null,
+    "type": "Boolean"
+   },
+   "translations": {
+    "default": null,
+    "type": "MetadataTranslationOverrideInput"
+   },
+   "type": {
+    "default": null,
+    "type": "ViewType"
+   },
+   "visibility": {
+    "default": null,
+    "type": "ViewVisibility"
+   }
+  },
+  "UpdateViewSortInput": {
+   "id": {
+    "default": null,
+    "type": "UUID"
+   },
+   "update": {
+    "default": null,
+    "type": "UpdateViewSortInputUpdates"
+   }
+  }
+ },
+ "note": "GraphQL introspection of the reference metadata endpoint; the fixture token is issued by Nudge and accepted by the reference because both share twenty_ref and the same JWT secret.",
+ "operations": {
+  "mutationType.createManyViewFields": {
+   "inputs": "NON_NULL"
+  },
+  "mutationType.createManyViewGroups": {
+   "inputs": "NON_NULL"
+  },
+  "mutationType.createView": {
+   "input": "CreateViewInput"
+  },
+  "mutationType.createViewField": {
+   "input": "CreateViewFieldInput"
+  },
+  "mutationType.createViewFilter": {
+   "input": "CreateViewFilterInput"
+  },
+  "mutationType.createViewFilterGroup": {
+   "input": "CreateViewFilterGroupInput"
+  },
+  "mutationType.createViewGroup": {
+   "input": "CreateViewGroupInput"
+  },
+  "mutationType.createViewSort": {
+   "input": "CreateViewSortInput"
+  },
+  "mutationType.deleteView": {
+   "id": "String"
+  },
+  "mutationType.deleteViewField": {
+   "input": "DeleteViewFieldInput"
+  },
+  "mutationType.deleteViewFilter": {
+   "input": "DeleteViewFilterInput"
+  },
+  "mutationType.deleteViewFilterGroup": {
+   "id": "String"
+  },
+  "mutationType.deleteViewGroup": {
+   "input": "DeleteViewGroupInput"
+  },
+  "mutationType.deleteViewSort": {
+   "input": "DeleteViewSortInput"
+  },
+  "mutationType.destroyView": {
+   "id": "String"
+  },
+  "mutationType.destroyViewField": {
+   "input": "DestroyViewFieldInput"
+  },
+  "mutationType.destroyViewFilter": {
+   "input": "DestroyViewFilterInput"
+  },
+  "mutationType.destroyViewFilterGroup": {
+   "id": "String"
+  },
+  "mutationType.destroyViewGroup": {
+   "input": "DestroyViewGroupInput"
+  },
+  "mutationType.destroyViewSort": {
+   "input": "DestroyViewSortInput"
+  },
+  "mutationType.updateManyViewGroups": {
+   "inputs": "NON_NULL"
+  },
+  "mutationType.updateView": {
+   "id": "String",
+   "input": "UpdateViewInput"
+  },
+  "mutationType.updateViewField": {
+   "input": "UpdateViewFieldInput"
+  },
+  "mutationType.updateViewFilter": {
+   "input": "UpdateViewFilterInput"
+  },
+  "mutationType.updateViewFilterGroup": {
+   "id": "String",
+   "input": "UpdateViewFilterGroupInput"
+  },
+  "mutationType.updateViewGroup": {
+   "input": "UpdateViewGroupInput"
+  },
+  "mutationType.updateViewSort": {
+   "input": "UpdateViewSortInput"
+  },
+  "mutationType.upsertViewWidget": {
+   "input": "UpsertViewWidgetInput"
+  },
+  "queryType.getAiSystemPromptPreview": {},
+  "queryType.getView": {
+   "id": "String"
+  },
+  "queryType.getViewField": {
+   "id": "String"
+  },
+  "queryType.getViewFields": {
+   "viewId": "String"
+  },
+  "queryType.getViewFilter": {
+   "id": "String"
+  },
+  "queryType.getViewFilterGroup": {
+   "id": "String"
+  },
+  "queryType.getViewFilterGroups": {
+   "viewId": "String"
+  },
+  "queryType.getViewFilters": {
+   "viewId": "String"
+  },
+  "queryType.getViewGroup": {
+   "id": "String"
+  },
+  "queryType.getViewGroups": {
+   "viewId": "String"
+  },
+  "queryType.getViewSort": {
+   "id": "String"
+  },
+  "queryType.getViewSorts": {
+   "viewId": "String"
+  },
+  "queryType.getViews": {
+   "objectMetadataId": "String",
+   "viewTypes": "LIST"
+  },
+  "queryType.gettingStartedWorkflowPreviews": {},
+  "queryType.previewMessageCampaignAudience": {
+   "input": "PreviewMessageCampaignAudienceInput"
+  },
+  "queryType.previewMessageCampaignSend": {
+   "input": "PreviewMessageCampaignSendInput"
+  }
+ },
+ "reference": "Twenty 2.61.0 reference container twenty-ref on http://127.0.0.1:3001"
+}

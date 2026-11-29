@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-11-29T16:43:26.233Z",
+  "base": "http://127.0.0.1:3000",
+  "workspaceId": "d8994fba-81a7-4f96-80dd-093e86f9ae01",
+  "note": "The exact mutation documents and inputs the Nudge frontend sends for the same three actions that were measured on the Twenty 2.61.0 reference, issued against the Nudge metadata API.",
+  "mutations": [
+    {
+      "mutation": "createView",
+      "document": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }",
+      "variables": {
+        "input": {
+          "objectMetadataId": "7a83557b-4458-4c82-ae2d-211c4249b8d0",
+          "name": "Nudge Probe View 1795970606074",
+          "icon": "IconTable",
+          "type": "TABLE",
+          "visibility": "UNLISTED"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "createView": {
+            "id": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "name": "Nudge Probe View 1795970606074",
+            "key": null,
+            "type": "TABLE",
+            "icon": "IconTable",
+            "position": 0,
+            "visibility": "UNLISTED",
+            "objectMetadataId": "7a83557b-4458-4c82-ae2d-211c4249b8d0"
+          }
+        }
+      }
+    },
+    {
+      "mutation": "createManyViewFields",
+      "document": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+      "variables": {
+        "inputs": [
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 0,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 210,
+            "aggregateOperation": null
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "11168f43-756d-44ac-94c9-93825130d3ce",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 1,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": "COUNT_UNIQUE_VALUES"
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "d7012007-f3b5-4848-85d6-906275c5f5a4",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 2,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": null
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "ee03e97a-2793-44bd-b5dc-bac59953d857",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 3,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": null
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "2585e0cc-f577-416a-8023-6c7847e0cd59",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 4,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": "PERCENTAGE_EMPTY"
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "215b06b1-b27c-4169-af1b-3025888eaa1b",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 5,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": "MIN"
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "84525d5d-bf04-4adb-bb97-22e471b6c34d",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 6,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": null
+          },
+          {
+            "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+            "fieldMetadataId": "c5adcc14-f99d-4eb3-899b-895ef71b5281",
+            "isVisible": false,
+            "isCanonical": true,
+            "position": 7,
+            "relationTargetFieldMetadataId": null,
+            "viewFieldGroupId": null,
+            "size": 150,
+            "aggregateOperation": null
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "createManyViewFields": [
+            {
+              "id": "0da0a7e0-abb8-4865-9304-047bd25817b4",
+              "fieldMetadataId": "71c16bc3-2cdb-4455-af59-6648ed013623",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 0,
+              "size": 210,
+              "isActive": true
+            },
+            {
+              "id": "07c9a92d-40ea-4e8b-82a3-e3d80eeaebd9",
+              "fieldMetadataId": "11168f43-756d-44ac-94c9-93825130d3ce",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 1,
+              "size": 150,
+              "isActive": true
+            },
+            {
+              "id": "625cf498-8cec-4a65-8955-70aed45bc998",
+              "fieldMetadataId": "d7012007-f3b5-4848-85d6-906275c5f5a4",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 2,
+              "size": 150,
+              "isActive": true
+            },
+            {
+              "id": "170f974e-738b-48b7-aff1-613ddcc6c924",
+              "fieldMetadataId": "ee03e97a-2793-44bd-b5dc-bac59953d857",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 3,
+              "size": 150,
+              "isActive": true
+            },
+            {
+              "id": "e44a9646-df9e-466b-91a8-c76223be787d",
+              "fieldMetadataId": "2585e0cc-f577-416a-8023-6c7847e0cd59",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 4,
+              "size": 150,
+              "isActive": true
+            },
+            {
+              "id": "ab5ebfd9-7f67-4c4a-9a18-d6856e0f1fc8",
+              "fieldMetadataId": "215b06b1-b27c-4169-af1b-3025888eaa1b",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 5,
+              "size": 150,
+              "isActive": true
+            },
+            {
+              "id": "1c43a960-d68a-459e-b2b0-8fe228acadfb",
+              "fieldMetadataId": "84525d5d-bf04-4adb-bb97-22e471b6c34d",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": true,
+              "position": 6,
+              "size": 150,
+              "isActive": true
+            },
+            {
+              "id": "7793de71-1d24-4e6e-82fb-a6f09ab5ee4e",
+              "fieldMetadataId": "c5adcc14-f99d-4eb3-899b-895ef71b5281",
+              "viewId": "93d0d5d3-89dd-4369-9fe1-f1e7c2f4b6e0",
+              "isVisible": false,
+              "position": 7,
+              "size": 150,
+              "isActive": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "updateViewField",
+      "document": "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+      "variables": {
+        "input": {
+          "id": "d3049379-61f7-53e1-a834-af77b9315036",
+          "update": {
+            "isVisible": false,
+            "position": 7,
+            "size": 150
+          }
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "updateViewField": {
+            "id": "d3049379-61f7-53e1-a834-af77b9315036",
+            "fieldMetadataId": "c5adcc14-f99d-4eb3-899b-895ef71b5281",
+            "viewId": "1d8aeca9-a2b2-505b-9d9a-44c0890fe7d6",
+            "isVisible": false,
+            "position": 7,
+            "size": 150,
+            "isActive": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+ "reference": "Twenty 2.61.0 container twenty-ref on http://127.0.0.1:3001",
+ "nudge": "Nudge metadata endpoint on http://127.0.0.1:3010 (twenty_ref database)",
+ "capturedAt": "2026-11-29",
+ "objectMetadataId": "65b7b938-f164-4048-b3a8-7a3f588db7a5",
+ "request": {
+  "operation": "createView",
+  "input": {
+   "objectMetadataId": "<people object>",
+   "name": "Parity probe",
+   "icon": "IconTable",
+   "type": "TABLE"
+  }
+ },
+ "results": {
+  "reference": {
+   "response": {
+    "errors": [
+     {
+      "message": "You do not have permission to create workspace-level views",
+      "extensions": {
+       "userFriendlyMessage": "You don't have permission to create workspace-level views.",
+       "code": "FORBIDDEN"
+      }
+     }
+    ],
+    "data": null
+   },
+   "row": ""
+  },
+  "nudge": {
+   "response": {
+    "data": {
+     "createView": {
+      "id": "6ba671ab-a1ea-441c-be4d-5756bf63a5c9",
+      "name": "Parity probe",
+      "key": null,
+      "type": "TABLE",
+      "icon": "IconTable",
+      "position": 0.0,
+      "visibility": "WORKSPACE",
+      "objectMetadataId": "65b7b938-f164-4048-b3a8-7a3f588db7a5"
+     }
+    }
+   },
+   "row": "|IconTable|TABLE|0|WORKSPACE|f|8|SIDE_PANEL|t|t"
+  }
+ }
+}
