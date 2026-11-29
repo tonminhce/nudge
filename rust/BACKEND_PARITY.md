@@ -112,3 +112,39 @@ backend scope to the daily-driver surface.
   explicit approval.
 - Keep migrations append-only after they have run.
 - DB-gated tests run through `bash tools/test-workspace.sh` on an isolated database.
+
+## View metadata mutations (IMPLEMENTED, unit + DB tested)
+
+`crates/server/src/metadata/api/views.rs` exposes the upstream mutation names on the metadata
+endpoint: `createView`, `updateView`, `deleteView`/`destroyView`, `createManyViewFields`,
+`createViewField`, `updateViewField`, `deleteViewField`/`destroyViewField`, the same create/update/
+destroy triple for `viewFilter`, `viewFilterGroup` and `viewSort`. Names follow
+`packages/twenty-server/src/engine/metadata-modules/{view,view-field,view-filter,view-filter-group,view-sort}/resolvers`
+(there is no `createOneView` upstream).
+
+Guards ported from `validate-flat-view-creation.util.ts`: reserved `key` unless
+`isSystemSideEffect`, one view per object per reserved key, duplicate `universalIdentifier`,
+`Object metadata not found`, `groupLoadLimit` in 8/25/50/100, calendar views need a layout plus a
+date field, Kanban needs a `mainGroupByFieldMetadataId` that is SELECT or MANY_TO_ONE, and Kanban
+creation seeds `viewGroup` rows per active option (`isVisible` for the first 40, plus the empty
+group when the field is nullable). `destroyView` counts all views of the object and refuses the
+last one; a view whose `applicationId` is not the workspace custom application is deactivated
+instead of deleted, matching `view.service.ts:253`.
+
+Read side: `views` now returns `type`, `icon`, `visibility` and the resolved name, because
+`front-core::metadata_store::MinimalView` requires `type`; without it every view row failed to
+deserialize and the picker silently listed no named views at all. Names stored as
+`All {objectLabelPlural}` are interpolated by `resolve_view_name` from the owning object's labels,
+the way upstream resolves `name` in the view DTO.
+
+Open in this plane:
+- `viewFieldGroup`, `viewGroup` and the `relationScope`/`label` view-field properties have no
+  mutations; the 2.61 dump has no `relationScope`, `label`, `presetFilter` or `isPrivate` column,
+  so `isPrivate` maps onto `visibility = UNLISTED`.
+- Mutation responses carry the view scalars only; upstream resolves the nested
+  `viewFields/viewFilters/viewSorts` arrays through dataloaders. The port's client refetches
+  metadata after a mutation instead.
+- No SSE metadata event is emitted by view mutations; the record index reloads on an explicit
+  cache invalidation (`crates/front-app/src/record_index.rs:1036`).
+- View filter group nesting is copied flat by `create_view_from_current`
+  (`crates/front-app/src/records.rs:352`): one createViewFilter per source filter.

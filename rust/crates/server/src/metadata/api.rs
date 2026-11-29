@@ -5,6 +5,7 @@ pub mod graphql;
 pub mod handlers;
 pub mod input;
 pub mod service;
+pub mod views;
 
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -272,6 +273,27 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "fields"
             | "views"
             | "viewFields"
+            | "createView"
+            | "updateView"
+            | "deleteView"
+            | "destroyView"
+            | "createManyViewFields"
+            | "createViewField"
+            | "updateViewField"
+            | "deleteViewField"
+            | "destroyViewField"
+            | "createViewFilter"
+            | "updateViewFilter"
+            | "deleteViewFilter"
+            | "destroyViewFilter"
+            | "createViewFilterGroup"
+            | "updateViewFilterGroup"
+            | "deleteViewFilterGroup"
+            | "destroyViewFilterGroup"
+            | "createViewSort"
+            | "updateViewSort"
+            | "deleteViewSort"
+            | "destroyViewSort"
             | "viewFilters"
             | "viewSorts"
             | "commandMenuItems"

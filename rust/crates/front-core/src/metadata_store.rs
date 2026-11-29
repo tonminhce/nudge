@@ -101,7 +101,7 @@ pub struct MinimalObjectMetadata {
     pub is_remote: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MinimalView {
     pub id: String,
@@ -112,6 +112,12 @@ pub struct MinimalView {
     #[serde(default)]
     pub key: Option<String>,
     pub object_metadata_id: String,
+    #[serde(default)]
+    pub position: f64,
+    #[serde(default)]
+    pub icon: String,
+    #[serde(default)]
+    pub visibility: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -124,6 +130,8 @@ pub struct RecordViewField {
     pub is_visible: bool,
     #[serde(default)]
     pub position: f64,
+    #[serde(default)]
+    pub size: i32,
     #[serde(default = "record_view_field_default_true")]
     pub is_active: bool,
 }
@@ -136,6 +144,7 @@ impl Default for RecordViewField {
             view_id: String::new(),
             is_visible: true,
             position: 0.0,
+            size: 0,
             is_active: true,
         }
     }

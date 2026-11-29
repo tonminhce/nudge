@@ -63,6 +63,7 @@ use crate::record_views::alternate_view;
 use crate::record_views::view_type_icon;
 use crate::record_views::RecordViewType;
 use crate::records::create_record;
+use crate::records::create_view_from_current;
 use crate::records::end_cursor;
 use crate::records::load_records;
 use crate::records::load_relation_options;
@@ -373,6 +374,10 @@ pub fn RecordIndexPage() -> impl IntoView {
     let sort = RwSignal::new(RecordSort::NameAsc);
     let show_filters = RwSignal::new(false);
     let show_views = RwSignal::new(false);
+    let create_view_open = RwSignal::new(false);
+    let new_view_name = RwSignal::new(String::new());
+    let new_view_type = RwSignal::new(RecordViewType::Table);
+    let creating_view = RwSignal::new(false);
     let view_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let view_type = RwSignal::new(RecordViewType::Table);
     let selected_view_id = RwSignal::new(None::<String>);
@@ -402,6 +407,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         }
     });
 
+    let metadata_cache_for_create = metadata_cache.clone();
     #[cfg(target_arch = "wasm32")]
     let metadata_cache_for_stream = metadata_cache.clone();
     Effect::new(move |_| {
@@ -987,6 +993,12 @@ pub fn RecordIndexPage() -> impl IntoView {
         });
     });
     let select_view = move |label: String| {
+        if label == "Create view" {
+            new_view_type.set(view_type.get());
+            create_view_open.set(true);
+            show_views.set(false);
+            return;
+        }
         if let Some(view) = named_views
             .get()
             .into_iter()
@@ -1022,6 +1034,60 @@ pub fn RecordIndexPage() -> impl IntoView {
         show_views.set(false);
         revision.update(|revision| *revision += 1);
     };
+    let submit_create_view = Callback::new(move |_: ()| {
+        let name = new_view_name.get_untracked();
+        let name = name.trim().to_string();
+        if name.is_empty() || creating_view.get_untracked() {
+            return;
+        }
+        let Some(token) = auth.token.get_untracked() else {
+            return;
+        };
+        let Some(record_metadata) = metadata.get_untracked() else {
+            return;
+        };
+        let Some(object) = record_metadata.objects.first().cloned() else {
+            return;
+        };
+        let stored_view_id = read_storage(&format!("nudge.viewId.{}", plural()));
+        let Some(source) = preferred_view(
+            &record_metadata,
+            &object,
+            selected_view_id.get_untracked().as_deref(),
+            stored_view_id.as_deref(),
+        )
+        .cloned() else {
+            error.set(Some(
+                "This object has no view to copy settings from yet".to_string(),
+            ));
+            return;
+        };
+        let kind = new_view_type.get_untracked();
+        creating_view.set(true);
+        error.set(None);
+        let view_metadata = record_metadata.view_metadata.clone();
+        let cache = metadata_cache_for_create.clone();
+        leptos::task::spawn_local(async move {
+            let result =
+                create_view_from_current(&token, &source, &name, kind.as_str(), &view_metadata)
+                    .await;
+            creating_view.set(false);
+            match result {
+                Ok(view) => {
+                    let id = view["id"].as_str().unwrap_or_default().to_string();
+                    selected_view_id.set(Some(id.clone()));
+                    view_type.set(kind);
+                    write_storage(&format!("nudge.viewId.{}", plural()), &id);
+                    write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
+                    create_view_open.set(false);
+                    new_view_name.set(String::new());
+                    cache.invalidate();
+                    revision.update(|revision| *revision += 1);
+                }
+                Err(message) => error.set(Some(message)),
+            }
+        });
+    });
 
     view! {
         <div class="record-index">
@@ -1145,12 +1211,71 @@ pub fn RecordIndexPage() -> impl IntoView {
                                     icon: Some("layout-list"),
                                     ..MenuItemDef::new("List")
                                 },
+                                MenuItemDef {
+                                    icon: Some("plus"),
+                                    ..MenuItemDef::new("Create view")
+                                },
                             ]);
                             items
                         }
                     />
                 </For>
             </div>
+            <Show when=move || create_view_open.get() fallback=|| view! { <span /> }>
+                <form class="record-create-view" on:submit=move |event| {
+                    event.prevent_default();
+                    submit_create_view.run(());
+                }>
+                    <label>"Name"</label>
+                    <input
+                        class="t-input"
+                        placeholder="My view"
+                        aria-label="New view name"
+                        bind:value=new_view_name
+                    />
+                    <label>"Type"</label>
+                    <select
+                        aria-label="New view type"
+                        prop:value=move || new_view_type.get().as_str()
+                        on:change=move |event| {
+                            let value = event
+                                .target()
+                                .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
+                                .map(|select| select.value())
+                                .unwrap_or_default();
+                            new_view_type.set(RecordViewType::parse(&value));
+                        }
+                    >
+                        <option value="TABLE">"Table"</option>
+                        <option value="KANBAN">"Kanban"</option>
+                        <option value="CALENDAR">"Calendar"</option>
+                        <option value="LIST">"List"</option>
+                    </select>
+                    <button
+                        class="t-button"
+                        type="submit"
+                        data-variant="solid"
+                        data-color="accent"
+                        data-size="md"
+                        disabled=move || creating_view.get() || new_view_name.get().trim().is_empty()
+                    >
+                        {move || if creating_view.get() { "Creating..." } else { "Create view" }}
+                    </button>
+                    <button
+                        class="t-button"
+                        type="button"
+                        data-variant="outline"
+                        data-color="neutral"
+                        data-size="md"
+                        on:click=move |_| {
+                            create_view_open.set(false);
+                            new_view_name.set(String::new());
+                        }
+                    >
+                        "Cancel"
+                    </button>
+                </form>
+            </Show>
             {move || error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
             <Show
                 when=move || !loading.get() && !records.with(|records| records.is_empty())
@@ -1390,6 +1515,9 @@ mod tests {
                         view_type: "TABLE".to_string(),
                         key: Some("INDEX".to_string()),
                         object_metadata_id: "person-id".to_string(),
+                        position: 0.0,
+                        icon: "IconList".to_string(),
+                        visibility: "WORKSPACE".to_string(),
                     },
                     MinimalView {
                         id: "stored".to_string(),
@@ -1397,6 +1525,8 @@ mod tests {
                         view_type: "KANBAN".to_string(),
                         key: None,
                         object_metadata_id: "person-id".to_string(),
+                        position: 1.0,
+                        ..Default::default()
                     },
                     MinimalView {
                         id: "selected".to_string(),
@@ -1404,6 +1534,8 @@ mod tests {
                         view_type: "CALENDAR".to_string(),
                         key: None,
                         object_metadata_id: "person-id".to_string(),
+                        position: 2.0,
+                        ..Default::default()
                     },
                     MinimalView {
                         id: "foreign".to_string(),
@@ -1411,6 +1543,8 @@ mod tests {
                         view_type: "TABLE".to_string(),
                         key: None,
                         object_metadata_id: "company-id".to_string(),
+                        position: 3.0,
+                        ..Default::default()
                     },
                 ],
                 view_fields: Vec::new(),

@@ -13,10 +13,11 @@ use leptos::prelude::GetUntracked;
 use leptos::prelude::RwSignal;
 use leptos::prelude::Set;
 use leptos::prelude::Update;
+use serde_json::json;
 use serde_json::Value;
 
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
-const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#;
+const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility } } } }"#;
 const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#;
 const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
 const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
@@ -293,6 +294,120 @@ pub fn end_cursor(response: &Value, plural: &str) -> Option<String> {
     response[plural]["pageInfo"]["endCursor"]
         .as_str()
         .map(str::to_string)
+}
+
+const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }"#;
+const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"#;
+const CREATE_VIEW_FILTER_MUTATION: &str = r#"mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"#;
+const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
+
+async fn metadata_mutation(token: &str, document: &str, variables: Value) -> Result<Value, String> {
+    BrowserGraphQLClient::new()
+        .execute_data(
+            &crate::app::server_url(),
+            document,
+            RequestOptions::new(Endpoint::Metadata)
+                .variables(variables)
+                .bearer_token(token),
+        )
+        .await
+        .map_err(|error| error.to_string())
+}
+
+pub fn view_icon_for_type(view_type: &str) -> &'static str {
+    match view_type {
+        "KANBAN" | "KANBAN_WIDGET" => "IconLayoutKanban",
+        "CALENDAR" | "CALENDAR_WIDGET" => "IconCalendar",
+        "LIST" | "LIST_WIDGET" => "IconLayoutList",
+        _ => "IconTable",
+    }
+}
+
+pub async fn create_view_from_current(
+    token: &str,
+    source: &front_core::metadata_store::MinimalView,
+    name: &str,
+    view_type: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Result<Value, String> {
+    let created = metadata_mutation(
+        token,
+        CREATE_VIEW_MUTATION,
+        json!({ "input": {
+            "objectMetadataId": source.object_metadata_id,
+            "name": name,
+            "icon": view_icon_for_type(view_type),
+            "type": view_type,
+            "position": source.position + 1.0,
+        }}),
+    )
+    .await?;
+    let view = created
+        .get("createView")
+        .cloned()
+        .ok_or_else(|| "The createView mutation returned no view".to_string())?;
+    let view_id = view["id"]
+        .as_str()
+        .ok_or_else(|| "The createView mutation returned no id".to_string())?
+        .to_string();
+
+    let fields = view_metadata
+        .view_fields
+        .iter()
+        .filter(|field| field.view_id == source.id && field.is_active)
+        .map(|field| {
+            let mut input = json!({
+                "viewId": view_id,
+                "fieldMetadataId": field.field_metadata_id,
+                "isVisible": field.is_visible,
+                "position": field.position,
+            });
+            if field.size > 0 {
+                input["size"] = json!(field.size);
+            }
+            input
+        })
+        .collect::<Vec<Value>>();
+
+    if !fields.is_empty() {
+        metadata_mutation(
+            token,
+            CREATE_MANY_VIEW_FIELDS_MUTATION,
+            json!({ "inputs": fields }),
+        )
+        .await?;
+    }
+
+    for filter in view_metadata.filters_for_view(&source.id) {
+        metadata_mutation(
+            token,
+            CREATE_VIEW_FILTER_MUTATION,
+            json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": filter.field_metadata_id,
+                "operand": filter.operand,
+                "value": filter.value,
+                "subFieldName": filter.sub_field_name,
+            }}),
+        )
+        .await?;
+    }
+
+    for sort in view_metadata.sorts_for_view(&source.id) {
+        metadata_mutation(
+            token,
+            CREATE_VIEW_SORT_MUTATION,
+            json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": sort.field_metadata_id,
+                "direction": sort.direction,
+                "subFieldName": sort.sub_field_name,
+            }}),
+        )
+        .await?;
+    }
+
+    Ok(view)
 }
 
 #[cfg(test)]

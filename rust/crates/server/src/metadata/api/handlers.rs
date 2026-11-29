@@ -39,6 +39,7 @@ use super::service::view_sort_dto;
 use super::service::CreateFieldTranspilation;
 use super::service::OperationContext;
 use super::service::OptionOperation;
+use super::views;
 use crate::file::FileUrlSigner;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -114,6 +115,30 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "viewFields" if ctx.is_query => list_view_fields(ctx).await,
         "viewFilters" if ctx.is_query => list_view_filters(ctx).await,
         "viewSorts" if ctx.is_query => list_view_sorts(ctx).await,
+        "createView" if !ctx.is_query => views::create_view(ctx).await,
+        "updateView" if !ctx.is_query => views::update_view(ctx).await,
+        "deleteView" | "destroyView" if !ctx.is_query => views::destroy_view(ctx).await,
+        "createManyViewFields" if !ctx.is_query => views::create_many_view_fields(ctx).await,
+        "createViewField" if !ctx.is_query => views::create_one_view_field(ctx).await,
+        "updateViewField" if !ctx.is_query => views::update_view_field(ctx).await,
+        "deleteViewField" | "destroyViewField" if !ctx.is_query => {
+            views::destroy_view_field(ctx).await
+        }
+        "createViewFilter" if !ctx.is_query => views::create_view_filter(ctx).await,
+        "updateViewFilter" if !ctx.is_query => views::update_view_filter(ctx).await,
+        "deleteViewFilter" | "destroyViewFilter" if !ctx.is_query => {
+            views::destroy_view_filter(ctx).await
+        }
+        "createViewFilterGroup" if !ctx.is_query => views::create_view_filter_group(ctx).await,
+        "updateViewFilterGroup" if !ctx.is_query => views::update_view_filter_group(ctx).await,
+        "deleteViewFilterGroup" | "destroyViewFilterGroup" if !ctx.is_query => {
+            views::destroy_view_filter_group(ctx).await
+        }
+        "createViewSort" if !ctx.is_query => views::create_view_sort(ctx).await,
+        "updateViewSort" if !ctx.is_query => views::update_view_sort(ctx).await,
+        "deleteViewSort" | "destroyViewSort" if !ctx.is_query => {
+            views::destroy_view_sort(ctx).await
+        }
         "commandMenuItems" if ctx.is_query => list_command_menu_items(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
@@ -1247,13 +1272,21 @@ async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     list_ordered_page(
         ctx,
         "view",
-        "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position",
+        "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, \
+         type::text AS view_type, icon, visibility::text AS visibility, \
+         (SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o \
+          WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, \
+         (SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o \
+          WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_plural",
         &[
             ("id", "id", "uuid"),
             ("name", "name", "string"),
             ("objectMetadataId", "objectMetadataId", "uuid"),
             ("position", "position", "float"),
             ("isActive", "isActive", "boolean"),
+            ("key", "key", "enum"),
+            ("type", "type", "enum"),
+            ("visibility", "visibility", "enum"),
         ],
         MAX_VIEW_PAGE_SIZE,
         view_dto,
@@ -1266,7 +1299,11 @@ async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
         ctx,
         "viewField",
         "id, \"fieldMetadataId\" AS field_metadata_id, \"viewId\" AS view_id, \
-         \"isVisible\" AS is_visible, position, size, \"isActive\" AS is_active",
+         \"isVisible\" AS is_visible, position, size, \"isActive\" AS is_active, \
+         \"isCanonical\" AS is_canonical, \
+         \"aggregateOperation\"::text AS aggregate_operation, \
+         \"viewFieldGroupId\" AS view_field_group_id, \
+         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id",
         &[
             ("id", "id", "uuid"),
             ("fieldMetadataId", "fieldMetadataId", "uuid"),
@@ -1275,6 +1312,7 @@ async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
             ("position", "position", "float"),
             ("size", "size", "integer"),
             ("isActive", "isActive", "boolean"),
+            ("isCanonical", "isCanonical", "boolean"),
         ],
         MAX_VIEW_FIELD_PAGE_SIZE,
         view_field_dto,
@@ -2198,7 +2236,7 @@ fn require_webhook_uuid(value: &str) -> Result<Uuid, GraphQlError> {
     Uuid::parse_str(value).map_err(|_| GraphQlError::validation("id must be a valid UUID"))
 }
 
-fn trim_and_collapse_whitespaces(value: &str) -> String {
+pub(super) fn trim_and_collapse_whitespaces(value: &str) -> String {
     value.split_whitespace().collect::<Vec<&str>>().join(" ")
 }
 
@@ -2464,6 +2502,7 @@ mod tests {
     use crate::metadata::api::service::command_menu_item_dto;
     use crate::metadata::api::service::compute_api_from_to_maps;
     use crate::metadata::api::service::infer_deletion_for_deletes;
+    use crate::metadata::api::service::resolve_view_name;
     use crate::metadata::api::service::view_dto;
     use crate::metadata::api::service::view_field_dto;
     use crate::metadata::api::service::CommandMenuItemRow;
@@ -2669,10 +2708,15 @@ mod tests {
     fn record_view_projection_matches_the_frontend_node_shapes() {
         let view = view_dto(&ViewRow {
             id: uuid::Uuid::nil(),
-            name: "All people".to_string(),
+            name: "All {objectLabelPlural}".to_string(),
             key: Some("INDEX".to_string()),
             object_metadata_id: uuid::Uuid::from_u128(1),
             position: 4.0,
+            view_type: "TABLE".to_string(),
+            icon: "IconList".to_string(),
+            visibility: "WORKSPACE".to_string(),
+            object_label_singular: Some("person".to_string()),
+            object_label_plural: Some("people".to_string()),
         });
         let view_field = view_field_dto(&ViewFieldRow {
             id: uuid::Uuid::from_u128(2),
@@ -2682,6 +2726,10 @@ mod tests {
             position: 2.5,
             size: 180,
             is_active: true,
+            is_canonical: true,
+            aggregate_operation: Some("SUM".to_string()),
+            view_field_group_id: None,
+            relation_target_field_metadata_id: None,
         });
         let node_selection = |name: &str| FieldSelection {
             alias: None,
@@ -2712,7 +2760,15 @@ mod tests {
 
         let projected_view = project(
             &json!({ "edges": [{ "node": view }] }),
-            &[edge_selection(&["id", "name", "key", "objectMetadataId"])],
+            &[edge_selection(&[
+                "id",
+                "name",
+                "key",
+                "objectMetadataId",
+                "type",
+                "icon",
+                "visibility",
+            ])],
         );
         let projected_field = project(
             &json!({ "edges": [{ "node": view_field }] }),
@@ -2731,9 +2787,12 @@ mod tests {
             projected_view,
             json!({ "edges": [{ "node": {
                 "id": uuid::Uuid::nil().to_string(),
-                "name": "All people",
+                "name": "All People",
                 "key": "INDEX",
                 "objectMetadataId": uuid::Uuid::from_u128(1).to_string(),
+                "type": "TABLE",
+                "icon": "IconList",
+                "visibility": "WORKSPACE",
             } }] })
         );
         assert_eq!(
@@ -2747,6 +2806,26 @@ mod tests {
                 "size": 180,
                 "isActive": true,
             } }] })
+        );
+    }
+
+    #[test]
+    fn view_names_only_replace_the_labels_the_object_provides() {
+        assert_eq!(
+            resolve_view_name("All {objectLabelPlural}", Some("person"), Some("people")),
+            "All People"
+        );
+        assert_eq!(
+            resolve_view_name("My {objectLabelSingular}", Some("person"), None),
+            "My Person"
+        );
+        assert_eq!(
+            resolve_view_name("All {objectLabelPlural}", None, None),
+            "All {objectLabelPlural}"
+        );
+        assert_eq!(
+            resolve_view_name("Starred", Some("x"), Some("y")),
+            "Starred"
         );
     }
 

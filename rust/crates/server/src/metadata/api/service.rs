@@ -1360,6 +1360,28 @@ pub struct ViewRow {
     pub key: Option<String>,
     pub object_metadata_id: Uuid,
     pub position: f64,
+    pub view_type: String,
+    pub icon: String,
+    pub visibility: String,
+    pub object_label_singular: Option<String>,
+    pub object_label_plural: Option<String>,
+}
+
+pub fn resolve_view_name(
+    name: &str,
+    label_singular: Option<&str>,
+    label_plural: Option<&str>,
+) -> String {
+    let mut resolved = name.to_string();
+
+    if let Some(label) = label_singular.filter(|label| !label.is_empty()) {
+        resolved = resolved.replace("{objectLabelSingular}", &capitalize(label));
+    }
+    if let Some(label) = label_plural.filter(|label| !label.is_empty()) {
+        resolved = resolved.replace("{objectLabelPlural}", &capitalize(label));
+    }
+
+    resolved
 }
 
 #[derive(sqlx::FromRow)]
@@ -1371,6 +1393,10 @@ pub struct ViewFieldRow {
     pub position: f64,
     pub size: i32,
     pub is_active: bool,
+    pub is_canonical: bool,
+    pub aggregate_operation: Option<String>,
+    pub view_field_group_id: Option<Uuid>,
+    pub relation_target_field_metadata_id: Option<Uuid>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -1425,10 +1451,17 @@ pub fn view_sort_dto(sort: &ViewSortRow) -> Value {
 pub fn view_dto(view: &ViewRow) -> Value {
     json!({
         "id": view.id.to_string(),
-        "name": view.name,
+        "name": resolve_view_name(
+            &view.name,
+            view.object_label_singular.as_deref(),
+            view.object_label_plural.as_deref(),
+        ),
         "key": view.key,
         "objectMetadataId": view.object_metadata_id.to_string(),
         "position": view.position,
+        "type": view.view_type,
+        "icon": view.icon,
+        "visibility": view.visibility,
     })
 }
 
@@ -1441,6 +1474,10 @@ pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
         "position": view_field.position,
         "size": view_field.size,
         "isActive": view_field.is_active,
+        "isCanonical": view_field.is_canonical,
+        "aggregateOperation": view_field.aggregate_operation,
+        "viewFieldGroupId": view_field.view_field_group_id.map(|id| id.to_string()),
+        "relationTargetFieldMetadataId": view_field.relation_target_field_metadata_id.map(|id| id.to_string()),
     })
 }
 
@@ -1661,7 +1698,7 @@ fn relation_dto(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps, depth: usiz
     })
 }
 
-fn relation_type_of(field: &FlatFieldMetadata) -> &'static str {
+pub fn relation_type_of(field: &FlatFieldMetadata) -> &'static str {
     let settings = field
         .universal_settings
         .as_ref()
@@ -4390,5 +4427,760 @@ mod db_tests {
         .execute(&state.core_pool)
         .await
         .expect("adding the searchVector generated column");
+    }
+
+    async fn run_view_mutation(
+        state: &AppState,
+        workspace_id: Uuid,
+        name: &str,
+        arguments: Vec<(&str, Value)>,
+    ) -> ResponsePayload {
+        let selected = FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: arguments
+                .into_iter()
+                .map(|(key, value)| (key.to_string(), value))
+                .collect(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let variables = json!({});
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth: None,
+            selection: &selected,
+            variables: &variables,
+            is_query: false,
+        };
+
+        dispatch(&ctx).await
+    }
+
+    fn first_error_message(payload: &ResponsePayload) -> String {
+        payload
+            .errors
+            .first()
+            .map(|error| error.message.clone())
+            .unwrap_or_default()
+    }
+
+    async fn insert_select_field(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        object_id: Uuid,
+        field_id: Uuid,
+        options: &[&str],
+    ) {
+        sqlx::query(
+            "INSERT INTO core.\"fieldMetadata\" \
+             (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
+              \"universalIdentifier\", \"applicationId\", \"isNullable\") \
+             VALUES ($1, $2, 'SELECT', 'stage', 'Stage', $3, $4, $5, true)",
+        )
+        .bind(field_id)
+        .bind(object_id)
+        .bind(workspace_id)
+        .bind(field_id)
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the select fixture field");
+
+        for (position, value) in options.iter().enumerate() {
+            let option_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.\"fieldMetadataOption\" \
+                 (id, \"universalIdentifier\", \"fieldMetadataId\", value, label, \"workspaceId\", \
+                  \"applicationId\", position, \"isActive\") \
+                 VALUES ($1, $2, $3, $4, $4, $5, $6, $7, true)",
+            )
+            .bind(option_id)
+            .bind(option_id)
+            .bind(field_id)
+            .bind(*value)
+            .bind(workspace_id)
+            .bind(application_id)
+            .bind(position as f64)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the select fixture option");
+        }
+    }
+
+    #[tokio::test]
+    async fn view_mutations_create_update_and_destroy_a_named_view() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let stage_field_id = ranked_id(workspace_id, 150);
+        insert_select_field(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            stage_field_id,
+            &["NEW", "WON"],
+        )
+        .await;
+        let view_id = ranked_id(workspace_id, 101);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "  Active   people ",
+                "icon": "IconFilter",
+                "type": "TABLE",
+                "position": 3.0,
+                "isPrivate": true,
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+        let view = node(&created, "createView");
+        assert_eq!(view["id"], view_id.to_string());
+        assert_eq!(view["name"], "Active people");
+        assert_eq!(view["key"], Value::Null);
+        assert_eq!(view["type"], "TABLE");
+        assert_eq!(view["icon"], "IconFilter");
+        assert_eq!(view["visibility"], "UNLISTED");
+        assert_eq!(view["position"], json!(3.0));
+        assert_eq!(view["groupLoadLimit"], json!(8));
+        assert_eq!(view["isCompact"], json!(false));
+        assert_eq!(view["openRecordIn"], "SIDE_PANEL");
+        assert_eq!(view["isActive"], json!(true));
+        assert!(view["createdAt"].as_str().is_some());
+
+        let fields = run_view_mutation(
+            &state,
+            workspace_id,
+            "createManyViewFields",
+            vec![(
+                "inputs",
+                json!([
+                    {
+                        "viewId": view_id.to_string(),
+                        "fieldMetadataId": field_id.to_string(),
+                        "size": 120,
+                        "isVisible": true,
+                    },
+                    {
+                        "viewId": view_id.to_string(),
+                        "fieldMetadataId": stage_field_id.to_string(),
+                        "size": 90,
+                        "aggregateOperation": "COUNT",
+                    }
+                ]),
+            )],
+        )
+        .await;
+        assert!(
+            fields.errors.is_empty(),
+            "createManyViewFields failed: {}",
+            fields.to_json()
+        );
+        let created_fields = node(&fields, "createManyViewFields");
+        let columns = created_fields
+            .as_array()
+            .expect("createManyViewFields returns a list")
+            .iter()
+            .map(|field| {
+                (
+                    field["fieldMetadataId"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_string(),
+                    field["position"].as_f64().unwrap_or_default(),
+                    field["size"].as_i64().unwrap_or_default(),
+                    field["isCanonical"].as_bool().unwrap_or(false),
+                    field["aggregateOperation"].as_str().map(str::to_string),
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            columns,
+            vec![
+                (field_id.to_string(), 0.0, 120, true, None),
+                (
+                    stage_field_id.to_string(),
+                    1.0,
+                    90,
+                    true,
+                    Some("COUNT".to_string())
+                ),
+            ]
+        );
+
+        let filter = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": stage_field_id.to_string(),
+                "operand": "IS",
+                "value": "NEW",
+            }),
+        )
+        .await;
+        assert!(
+            filter.errors.is_empty(),
+            "createViewFilter failed: {}",
+            filter.to_json()
+        );
+        let filter_node = node(&filter, "createViewFilter");
+        assert_eq!(filter_node["operand"], "IS");
+        assert_eq!(filter_node["value"], json!("NEW"));
+        assert_eq!(filter_node["positionInViewFilterGroup"], json!(0.0));
+        let filter_id = filter_node["id"].as_str().unwrap_or_default().to_string();
+
+        let second_filter = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "CONTAINS",
+                "value": "Ada",
+            }),
+        )
+        .await;
+        assert_eq!(
+            node(&second_filter, "createViewFilter")["positionInViewFilterGroup"],
+            json!(1.0)
+        );
+
+        let sort = run_operation(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "DESC",
+            }),
+        )
+        .await;
+        assert!(
+            sort.errors.is_empty(),
+            "createViewSort failed: {}",
+            sort.to_json()
+        );
+        assert_eq!(node(&sort, "createViewSort")["direction"], "DESC");
+
+        let renamed = run_view_mutation(
+            &state,
+            workspace_id,
+            "updateView",
+            vec![
+                ("id", json!(view_id.to_string())),
+                (
+                    "input",
+                    json!({
+                        "name": "Renamed view",
+                        "icon": "IconFlag",
+                        "position": 7.5,
+                        "groupLoadLimit": 25,
+                        "key": "INDEX",
+                    }),
+                ),
+            ],
+        )
+        .await;
+        assert!(
+            renamed.errors.is_empty(),
+            "updateView failed: {}",
+            renamed.to_json()
+        );
+        let updated = node(&renamed, "updateView");
+        assert_eq!(updated["name"], "Renamed view");
+        assert_eq!(updated["icon"], "IconFlag");
+        assert_eq!(updated["position"], json!(7.5));
+        assert_eq!(updated["groupLoadLimit"], json!(25));
+        assert_eq!(updated["key"], Value::Null);
+
+        let updated_filter = run_operation(
+            &state,
+            workspace_id,
+            "updateViewFilter",
+            json!({ "id": filter_id, "operand": "IS_NOT", "value": "WON" }),
+        )
+        .await;
+        assert!(
+            updated_filter.errors.is_empty(),
+            "updateViewFilter failed: {}",
+            updated_filter.to_json()
+        );
+        assert_eq!(
+            node(&updated_filter, "updateViewFilter")["operand"],
+            "IS_NOT"
+        );
+
+        let views = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name type icon visibility position } } } }"#,
+        )
+        .await;
+        assert!(views.errors.is_empty(), "views failed: {}", views.to_json());
+        assert_eq!(
+            node(&views, "views")["edges"][0]["node"]["name"],
+            "Renamed view"
+        );
+
+        let placeholder_id = ranked_id(workspace_id, 103);
+        let placeholder = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": placeholder_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "All {objectLabelPlural}",
+                "icon": "IconList",
+            }),
+        )
+        .await;
+        assert!(
+            placeholder.errors.is_empty(),
+            "placeholder createView failed: {}",
+            placeholder.to_json()
+        );
+        assert_eq!(node(&placeholder, "createView")["name"], "All Persons");
+
+        let resolved = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name } } } }"#,
+        )
+        .await;
+        assert!(
+            node(&resolved, "views")["edges"]
+                .as_array()
+                .expect("the views connection has edges")
+                .iter()
+                .any(|edge| edge["node"]["name"] == "All Persons"),
+            "the views query resolves the stored placeholder"
+        );
+
+        let dropped_placeholder = run_view_mutation(
+            &state,
+            workspace_id,
+            "destroyView",
+            vec![("id", json!(placeholder_id.to_string()))],
+        )
+        .await;
+        assert!(
+            dropped_placeholder.errors.is_empty(),
+            "destroyView of the placeholder failed: {}",
+            dropped_placeholder.to_json()
+        );
+
+        let kanban_id = ranked_id(workspace_id, 102);
+        let kanban = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": kanban_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "By stage",
+                "icon": "IconLayoutKanban",
+                "type": "KANBAN",
+                "mainGroupByFieldMetadataId": stage_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(
+            kanban.errors.is_empty(),
+            "kanban createView failed: {}",
+            kanban.to_json()
+        );
+        assert_eq!(node(&kanban, "createView")["isCompact"], json!(false));
+
+        let groups: Vec<(String, f64, bool)> = sqlx::query_as(
+            "SELECT \"fieldValue\", position, \"isVisible\" FROM core.\"viewGroup\" \
+             WHERE \"viewId\" = $1 ORDER BY position",
+        )
+        .bind(kanban_id)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the seeded view groups");
+        assert_eq!(
+            groups,
+            vec![
+                ("NEW".to_string(), 0.0, true),
+                ("WON".to_string(), 1.0, true),
+                (String::new(), 2.0, true),
+            ]
+        );
+
+        let destroyed = run_view_mutation(
+            &state,
+            workspace_id,
+            "destroyView",
+            vec![("id", json!(view_id.to_string()))],
+        )
+        .await;
+        assert!(
+            destroyed.errors.is_empty(),
+            "destroyView failed: {}",
+            destroyed.to_json()
+        );
+        assert_eq!(node(&destroyed, "destroyView"), json!(true));
+
+        let orphaned: (i64, i64, i64) = sqlx::query_as(
+            "SELECT (SELECT count(*) FROM core.\"viewField\" WHERE \"viewId\" = $1), \
+                    (SELECT count(*) FROM core.\"viewFilter\" WHERE \"viewId\" = $1), \
+                    (SELECT count(*) FROM core.\"viewSort\" WHERE \"viewId\" = $1)",
+        )
+        .bind(view_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the children of the destroyed view");
+        assert_eq!(orphaned, (0, 0, 0));
+
+        let remaining = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+        assert_eq!(
+            edge_ids(&node(&remaining, "views")),
+            vec![kanban_id.to_string()]
+        );
+
+        let last_view_error = run_view_mutation(
+            &state,
+            workspace_id,
+            "destroyView",
+            vec![("id", json!(kanban_id.to_string()))],
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&last_view_error),
+            "Cannot delete the only view for this object"
+        );
+    }
+
+    #[tokio::test]
+    async fn view_creation_guards_reject_reserved_keys_and_invalid_shapes() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let base = json!({
+            "objectMetadataId": object_id.to_string(),
+            "name": "Guard view",
+            "icon": "IconList",
+        });
+        let base = base
+            .as_object()
+            .expect("the base input is an object")
+            .clone();
+
+        let mut reserved = base.clone();
+        reserved.insert("key".to_string(), json!("INDEX"));
+        let reserved =
+            run_operation(&state, workspace_id, "createView", Value::Object(reserved)).await;
+        assert_eq!(
+            first_error_message(&reserved),
+            "The INDEX view key is reserved for the engine-owned default view; remove the key from the view definition"
+        );
+
+        let mut engine_owned = base.clone();
+        engine_owned.insert("key".to_string(), json!("INDEX"));
+        engine_owned.insert("isSystemSideEffect".to_string(), json!(true));
+        let seeded = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            Value::Object(engine_owned.clone()),
+        )
+        .await;
+        assert!(
+            seeded.errors.is_empty(),
+            "system side effect createView failed: {}",
+            seeded.to_json()
+        );
+        assert_eq!(node(&seeded, "createView")["key"], "INDEX");
+        let duplicate_key = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            Value::Object(engine_owned),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&duplicate_key),
+            "Object already has a view with the INDEX key"
+        );
+
+        let mut unknown_object = Map::new();
+        unknown_object.insert(
+            "objectMetadataId".to_string(),
+            json!(Uuid::new_v4().to_string()),
+        );
+        unknown_object.insert("name".to_string(), json!("Missing object"));
+        unknown_object.insert("icon".to_string(), json!("IconList"));
+        let unknown = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            Value::Object(unknown_object),
+        )
+        .await;
+        assert_eq!(first_error_message(&unknown), "Object metadata not found");
+
+        let mut kanban_without_group = base.clone();
+        kanban_without_group.insert("type".to_string(), json!("KANBAN"));
+        let missing_group = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            Value::Object(kanban_without_group),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&missing_group),
+            "Kanban view must have a main group by field"
+        );
+
+        let mut calendar_without_layout = base.clone();
+        calendar_without_layout.insert("type".to_string(), json!("CALENDAR"));
+        let missing_calendar = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            Value::Object(calendar_without_layout),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&missing_calendar),
+            "Calendar views require a calendar layout and a date field"
+        );
+
+        let mut bad_limit = base.clone();
+        bad_limit.insert("groupLoadLimit".to_string(), json!(7));
+        let bad_limit =
+            run_operation(&state, workspace_id, "createView", Value::Object(bad_limit)).await;
+        assert_eq!(
+            first_error_message(&bad_limit),
+            "Unsupported groupLoadLimit 7, expected one of 8, 25, 50, 100"
+        );
+
+        let view_id = ranked_id(workspace_id, 201);
+        let mut with_id = base.clone();
+        with_id.insert("id".to_string(), json!(view_id.to_string()));
+        let created =
+            run_operation(&state, workspace_id, "createView", Value::Object(with_id)).await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+
+        let mut duplicate = base.clone();
+        duplicate.insert(
+            "universalIdentifier".to_string(),
+            json!(view_id.to_string()),
+        );
+        let duplicate =
+            run_operation(&state, workspace_id, "createView", Value::Object(duplicate)).await;
+        assert_eq!(
+            first_error_message(&duplicate),
+            "View with same universal identifier already exists"
+        );
+
+        let canonical = run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id.to_string(), "fieldMetadataId": field_id.to_string() }),
+        )
+        .await;
+        assert!(
+            canonical.errors.is_empty(),
+            "createViewField failed: {}",
+            canonical.to_json()
+        );
+        let view_field_id = node(&canonical, "createViewField")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let duplicate_field = run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id.to_string(), "fieldMetadataId": field_id.to_string() }),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&duplicate_field),
+            "A canonical view field already exists for this field and view"
+        );
+
+        let hidden_field = run_operation(
+            &state,
+            workspace_id,
+            "updateViewField",
+            json!({ "id": view_field_id, "isVisible": false, "size": 240 }),
+        )
+        .await;
+        assert!(
+            hidden_field.errors.is_empty(),
+            "updateViewField failed: {}",
+            hidden_field.to_json()
+        );
+        assert_eq!(
+            node(&hidden_field, "updateViewField")["isVisible"],
+            json!(false)
+        );
+        assert_eq!(node(&hidden_field, "updateViewField")["size"], json!(240));
+
+        let destroyed_field = run_operation(
+            &state,
+            workspace_id,
+            "destroyViewField",
+            json!({ "id": view_field_id }),
+        )
+        .await;
+        assert_eq!(
+            node(&destroyed_field, "destroyViewField")["id"],
+            view_field_id
+        );
+
+        let bad_operand = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "LIKE",
+                "value": "Ada",
+            }),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&bad_operand),
+            "Field \"operand\" must be one of IS, IS_NOT_NULL, IS_NOT, LESS_THAN_OR_EQUAL, \
+             GREATER_THAN_OR_EQUAL, IS_BEFORE, IS_AFTER, CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, \
+             IS_NOT_EMPTY, IS_RELATIVE, IS_IN_PAST, IS_IN_FUTURE, IS_TODAY, VECTOR_SEARCH"
+        );
+
+        let foreign_field = run_operation(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": Uuid::new_v4().to_string(),
+                "direction": "ASC",
+            }),
+        )
+        .await;
+        assert!(first_error_message(&foreign_field).contains("not found on the view object"));
+
+        let group = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilterGroup",
+            json!({ "viewId": view_id.to_string(), "logicalOperator": "OR" }),
+        )
+        .await;
+        assert!(
+            group.errors.is_empty(),
+            "createViewFilterGroup failed: {}",
+            group.to_json()
+        );
+        let group_id = node(&group, "createViewFilterGroup")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        assert_eq!(
+            node(&group, "createViewFilterGroup")["logicalOperator"],
+            "OR"
+        );
+
+        let grouped_filter = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id.to_string(),
+                "viewFilterGroupId": group_id,
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "IS_EMPTY",
+                "value": true,
+            }),
+        )
+        .await;
+        assert_eq!(
+            node(&grouped_filter, "createViewFilter")["viewFilterGroupId"],
+            group_id
+        );
+
+        let flipped_group = run_operation(
+            &state,
+            workspace_id,
+            "updateViewFilterGroup",
+            json!({ "id": group_id, "logicalOperator": "NOT" }),
+        )
+        .await;
+        assert_eq!(
+            node(&flipped_group, "updateViewFilterGroup")["logicalOperator"],
+            "NOT"
+        );
+
+        let dropped_group = run_view_mutation(
+            &state,
+            workspace_id,
+            "destroyViewFilterGroup",
+            vec![("id", json!(group_id))],
+        )
+        .await;
+        assert_eq!(node(&dropped_group, "destroyViewFilterGroup"), json!(true));
+        let cascaded: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewFilter\" WHERE \"viewFilterGroupId\" = $1",
+        )
+        .bind(Uuid::parse_str(&group_id).expect("the group id is a uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the filters of the destroyed group");
+        assert_eq!(cascaded.0, 0);
+
+        let dropped_sort = run_operation(
+            &state,
+            workspace_id,
+            "destroyViewSort",
+            json!({ "id": Uuid::new_v4().to_string() }),
+        )
+        .await;
+        assert_eq!(node(&dropped_sort, "destroyViewSort"), json!(false));
     }
 }

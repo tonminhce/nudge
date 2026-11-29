@@ -1243,7 +1243,7 @@ pub fn backfill_is_enabled() -> bool {
 pub async fn backfill_missing_index_views(state: &AppState) -> usize {
     let rows: Vec<(Uuid,)> = match sqlx::query_as(
         "SELECT w.id FROM core.\"workspace\" w \
-         WHERE w.\"deletedAt\" IS NULL AND w.\"activationStatus\" = 'CREATED' \
+         WHERE w.\"deletedAt\" IS NULL AND w.\"activationStatus\" IN ('CREATED', 'ACTIVE') \
          AND EXISTS (SELECT 1 FROM core.\"objectMetadata\" om \
                      WHERE om.\"workspaceId\" = w.id) \
          AND NOT EXISTS (SELECT 1 FROM core.view v \
@@ -1500,45 +1500,59 @@ mod tests {
         assert!(seeded.0 > 0, "seeding creates the standard index views");
         assert!(seeded.1 > 0, "seeding orders the index view fields");
 
-        sqlx::query(
-            "DELETE FROM core.\"viewField\" WHERE \"viewId\" IN \
-             (SELECT id FROM core.view WHERE \"workspaceId\" = $1)",
-        )
-        .bind(workspace_id)
-        .execute(&state.core_pool)
-        .await
-        .expect("removing the fixture view fields");
-        sqlx::query("DELETE FROM core.view WHERE \"workspaceId\" = $1")
+        for status in ["CREATED", "ACTIVE"] {
+            sqlx::query(
+                "UPDATE core.\"workspace\" SET \"activationStatus\" = \
+                 $2::core.\"workspace_activationStatus_enum\" WHERE id = $1",
+            )
+            .bind(workspace_id)
+            .bind(status)
+            .execute(&state.core_pool)
+            .await
+            .expect("switching the fixture activation status");
+            sqlx::query(
+                "DELETE FROM core.\"viewField\" WHERE \"viewId\" IN \
+                 (SELECT id FROM core.view WHERE \"workspaceId\" = $1)",
+            )
             .bind(workspace_id)
             .execute(&state.core_pool)
             .await
-            .expect("removing the fixture views");
+            .expect("removing the fixture view fields");
+            sqlx::query("DELETE FROM core.view WHERE \"workspaceId\" = $1")
+                .bind(workspace_id)
+                .execute(&state.core_pool)
+                .await
+                .expect("removing the fixture views");
 
-        let backfilled = backfill_missing_index_views(&state).await;
-        assert!(backfilled > 0, "the sweep recreates the deleted views");
+            let backfilled = backfill_missing_index_views(&state).await;
+            assert!(
+                backfilled > 0,
+                "the sweep recreates the deleted views for a {status} workspace"
+            );
 
-        let restored: (i64, i64) = sqlx::query_as(
-            "SELECT (SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'), \
-                    (SELECT count(*) FROM core.\"viewField\" vf \
-                     JOIN core.view v ON v.id = vf.\"viewId\" \
-                     WHERE v.\"workspaceId\" = $1)",
-        )
-        .bind(workspace_id)
-        .fetch_one(&state.core_pool)
-        .await
-        .expect("counting the restored views");
-        assert_eq!(restored.0, seeded.0, "the same index views return");
-        assert_eq!(restored.1, seeded.1, "the same view fields return");
+            let restored: (i64, i64) = sqlx::query_as(
+                "SELECT (SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'), \
+                        (SELECT count(*) FROM core.\"viewField\" vf \
+                         JOIN core.view v ON v.id = vf.\"viewId\" \
+                         WHERE v.\"workspaceId\" = $1)",
+            )
+            .bind(workspace_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("counting the restored views");
+            assert_eq!(restored.0, seeded.0, "the same index views return");
+            assert_eq!(restored.1, seeded.1, "the same view fields return");
 
-        backfill_missing_index_views(&state).await;
-        let repeated: (i64,) = sqlx::query_as(
-            "SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'",
-        )
-        .bind(workspace_id)
-        .fetch_one(&state.core_pool)
-        .await
-        .expect("counting after the second sweep");
-        assert_eq!(repeated.0, restored.0, "the sweep is idempotent");
+            backfill_missing_index_views(&state).await;
+            let repeated: (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM core.view WHERE \"workspaceId\" = $1 AND key = 'INDEX'",
+            )
+            .bind(workspace_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("counting after the second sweep");
+            assert_eq!(repeated.0, restored.0, "the sweep is idempotent");
+        }
 
         sqlx::query(
             "DELETE FROM core.\"viewField\" WHERE \"viewId\" IN \

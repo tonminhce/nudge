@@ -209,3 +209,28 @@ for the behavior it actually exercises.
 - Full browser interaction/visual regression for non-icon components.
 - Side-by-side browser comparison of the record filter builder against the
   authenticated reference UI.
+
+## 2026-11-29 view mutation slice
+
+- `cargo test -p nudge-server metadata::api -- --test-threads=1` against a throwaway database:
+  65 passed, 0 failed. New tests:
+  `metadata::api::service::db_tests::view_mutations_create_update_and_destroy_a_named_view`
+  (create TABLE view, copy view fields with auto positions, filters with auto
+  `positionInViewFilterGroup`, sort, rename through `updateView` with `key` ignored,
+  destroy + FK cascade to children, Kanban `viewGroup` seeding, last-view refusal) and
+  `view_creation_guards_reject_reserved_keys_and_invalid_shapes` (reserved key, duplicate
+  universalIdentifier and INDEX key, unknown object, Kanban/Calendar/limit validation,
+  canonical view-field conflict, operand whitelist, filter group create/update/destroy cascade).
+- `standard_objects::tests::the_index_view_sweep_recreates_views_missing_from_a_workspace` now
+  loops over both `CREATED` and `ACTIVE` activation statuses.
+- Live check against the local dev database with `NUDGE_STANDARD_VIEW_BACKFILL=true`: the first run
+  reported 49 backfilled workspaces but the signed-in fixture workspace was skipped, which exposed
+  that the sweep only matched `activationStatus = 'CREATED'` while real Twenty workspaces are
+  `ACTIVE`. After widening the scan (`standard_objects.rs:1246`) a second run backfilled 13 more
+  workspaces, and the people index rendered the standard INDEX view columns
+  (Name, Emails, Created by, Company, Phones, Creation date, Job Title, Linkedin) instead of the
+  two-column fallback.
+- The local dev database `nudge` therefore now holds standard INDEX views and view fields for the
+  workspaces that lacked them; the reference container database was not touched.
+- Not yet verified in the browser: the Create view panel against a live workspace (the picker,
+  the form and the mutation call are built, the click-through was cut short by the handoff).
