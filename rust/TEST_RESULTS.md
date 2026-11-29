@@ -36,6 +36,17 @@ for the behavior it actually exercises.
   stored in `parity/overlays/browser-evidence.json` with two screenshots. This is
   behavior evidence, not an authenticated zero-diff visual certificate.
 
+## Metadata/access-context gate
+
+- `cargo test -p nudge-front-core -p nudge-front-app`: 62 front-core and 56 front-app
+  tests passed.
+- `cargo clippy -p nudge-front-core -p nudge-front-app --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,200 passed, 1 ignored, 0 failed.
+- The live front-core metadata round trip remains ignored because `PARITY_TOKEN` is
+  not set; the public client-config feature-flag shape was checked against the
+  running 2.61.0 reference without credentials.
+
 ## Icon slice
 
 - `cargo check -p nudge-front-ui --all-targets`: passed.

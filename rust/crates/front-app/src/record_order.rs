@@ -7,7 +7,6 @@ pub const ASC_NULLS_FIRST: OrderBy = OrderBy::AscNullsFirst;
 pub const ASC_NULLS_LAST: OrderBy = OrderBy::AscNullsLast;
 pub const DESC_NULLS_LAST: OrderBy = OrderBy::DescNullsLast;
 
-const DEFAULT_LABEL_IDENTIFIER_FIELD_NAME: &str = "name";
 const DEFAULT_PRIMARY_FULL_NAME_SUB_FIELD: &str = "firstName";
 const DEFAULT_ADDRESS_SUB_FIELD: &str = "addressCity";
 const POSITION_ORDER_BY_FIELD: &str = "position";
@@ -182,10 +181,7 @@ pub fn get_order_by_for_field_metadata_type(
 }
 
 pub fn label_identifier_field(object: &ObjectMetadata) -> Option<&FieldMetadata> {
-    object
-        .fields_list
-        .iter()
-        .find(|field| field.name == DEFAULT_LABEL_IDENTIFIER_FIELD_NAME)
+    object.label_identifier_field()
 }
 
 pub fn get_order_by_for_relation_field(
@@ -268,6 +264,7 @@ mod tests {
 
     fn field(name: &str, field_type: &str) -> FieldMetadata {
         FieldMetadata {
+            id: name.to_string(),
             name: name.to_string(),
             field_type: field_type.to_string(),
             settings: None,
@@ -285,10 +282,12 @@ mod tests {
 
     fn object(name_singular: &str, fields: Vec<FieldMetadata>) -> ObjectMetadata {
         ObjectMetadata {
+            id: name_singular.to_string(),
             name_singular: name_singular.to_string(),
             name_plural: format!("{name_singular}s"),
             label_singular: name_singular.to_string(),
             label_plural: format!("{name_singular}s"),
+            label_identifier_field_metadata_id: Some("name".to_string()),
             duplicate_criteria: None,
             fields_list: fields,
         }
@@ -302,6 +301,25 @@ mod tests {
             }),
             ..field(name, "RELATION")
         }
+    }
+
+    #[test]
+    fn label_identifier_uses_the_metadata_id_instead_of_the_field_name() {
+        let object = ObjectMetadata {
+            label_identifier_field_metadata_id: Some("title-field".to_string()),
+            fields_list: vec![
+                field("name", "TEXT"),
+                FieldMetadata {
+                    id: "title-field".to_string(),
+                    ..field("title", "TEXT")
+                },
+            ],
+            ..object("note", Vec::new())
+        };
+        assert_eq!(
+            get_order_by_field_for_object(&object, None),
+            vec![serde_json::json!({"title": "AscNullsLast"})]
+        );
     }
 
     #[test]

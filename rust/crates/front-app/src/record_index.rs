@@ -879,6 +879,7 @@ mod tests {
 
     fn metadata_field(name: &str, field_type: &str) -> FieldMetadata {
         FieldMetadata {
+            id: name.to_string(),
             name: name.to_string(),
             field_type: field_type.to_string(),
             settings: None,
@@ -889,10 +890,12 @@ mod tests {
 
     fn company_metadata() -> ObjectMetadata {
         ObjectMetadata {
+            id: String::from("company"),
             name_singular: String::from("company"),
             name_plural: String::from("companies"),
             label_singular: String::from("Company"),
             label_plural: String::from("Companies"),
+            label_identifier_field_metadata_id: Some(String::from("name")),
             duplicate_criteria: None,
             fields_list: vec![
                 metadata_field("name", "TEXT"),
@@ -914,10 +917,12 @@ mod tests {
             ..metadata_field("company", "RELATION")
         };
         ObjectMetadata {
+            id: String::from("person"),
             name_singular: String::from("person"),
             name_plural: String::from("people"),
             label_singular: String::from("Person"),
             label_plural: String::from("People"),
+            label_identifier_field_metadata_id: Some(String::from("name")),
             duplicate_criteria: None,
             fields_list: vec![
                 metadata_field("name", "FULL_NAME"),
@@ -1099,6 +1104,7 @@ mod tests {
                 metadata_field("title", "TEXT"),
                 metadata_field("position", "POSITION"),
             ],
+            ..Default::default()
         };
         assert_eq!(
             order_by(&note, RecordSort::NameAsc).unwrap(),
@@ -1115,6 +1121,7 @@ mod tests {
             label_plural: String::from("Applications"),
             duplicate_criteria: None,
             fields_list: vec![metadata_field("id", "UUID")],
+            ..Default::default()
         };
         assert_eq!(
             order_by(&application, RecordSort::NameAsc).unwrap(),

@@ -1,3 +1,4 @@
+use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
@@ -111,6 +112,41 @@ pub struct MinimalView {
     pub object_metadata_id: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum CommandMenuAvailabilityType {
+    #[default]
+    Global,
+    GlobalObjectContext,
+    RecordSelection,
+    Fallback,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CommandMenuItem {
+    pub id: String,
+    pub label: String,
+    pub short_label: Option<String>,
+    pub icon: Option<String>,
+    pub is_pinned: bool,
+    pub availability_type: CommandMenuAvailabilityType,
+    pub availability_object_metadata_id: Option<String>,
+    pub availability_core_object_name: Option<String>,
+    pub engine_component_key: String,
+    pub hot_keys: Vec<String>,
+    pub payload: Option<Value>,
+    pub position: f64,
+    pub is_active: bool,
+    pub front_component_id: Option<String>,
+    pub workflow_version_id: Option<String>,
+    pub core_workflow_version_id: Option<String>,
+    pub navigation_target_object_metadata_id: Option<String>,
+    pub page_layout_id: Option<String>,
+    pub conditional_availability_expression: Option<String>,
+    pub is_system_side_effect: bool,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CollectionHash {
@@ -168,6 +204,13 @@ impl MetadataStore {
             .get(&key)
             .map(|state| state.current.as_slice())
             .unwrap_or_default()
+    }
+
+    pub fn current_typed<T: DeserializeOwned>(&self, key: MetadataEntityKey) -> Vec<T> {
+        self.current(key)
+            .iter()
+            .filter_map(|item| serde_json::from_value(item.clone()).ok())
+            .collect()
     }
 
     pub fn set_loading(&mut self, key: MetadataEntityKey) {
@@ -370,6 +413,34 @@ mod tests {
         assert_eq!(
             MetadataEntityKey::from_collection_name("rolePermissionFlag"),
             None
+        );
+    }
+
+    #[test]
+    fn typed_access_extracts_command_menu_items_and_skips_invalid_rows() {
+        let mut store = MetadataStore::new();
+        store.apply_full_load(
+            MetadataEntityKey::CommandMenuItems,
+            vec![
+                json!({
+                    "id": "search",
+                    "label": "Search",
+                    "availabilityType": "GLOBAL",
+                    "engineComponentKey": "NAVIGATION",
+                    "hotKeys": ["mod+k"],
+                    "isActive": true
+                }),
+                json!({"label": 42}),
+            ],
+            None,
+        );
+        let items: Vec<CommandMenuItem> = store.current_typed(MetadataEntityKey::CommandMenuItems);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].id, "search");
+        assert_eq!(items[0].hot_keys, ["mod+k"]);
+        assert_eq!(
+            items[0].availability_type,
+            CommandMenuAvailabilityType::Global
         );
     }
 

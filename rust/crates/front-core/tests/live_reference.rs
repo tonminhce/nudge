@@ -41,7 +41,7 @@ async fn front_core_round_trips_the_live_reference_metadata_and_people_query() {
     store.hydrate_minimal(minimal);
     assert!(store.gate_is_open());
 
-    let objects_query = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { nameSingular namePlural fieldsList { id name type settings relation { type targetObjectMetadata { nameSingular namePlural fieldsList { name type } } } morphId } } } } }"#;
+    let objects_query = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name type settings relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name type } } } morphId } } } } }"#;
     let objects_response = client
         .execute_data(
             &base_url,

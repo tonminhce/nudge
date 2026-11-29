@@ -38,6 +38,12 @@ pub struct ClientConfig {
 }
 
 impl ClientConfig {
+    pub fn feature_enabled(&self, key: &str) -> bool {
+        self.public_feature_flags
+            .iter()
+            .any(|flag| flag.get("key").and_then(Value::as_str) == Some(key))
+    }
+
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, ClientError> {
         serde_json::from_slice(bytes).map_err(ClientError::Json)
     }
@@ -90,6 +96,8 @@ mod tests {
             config.public_feature_flags[0]["key"],
             "IS_AI_CHAT_INBOX_ENABLED"
         );
+        assert!(config.feature_enabled("IS_AI_CHAT_INBOX_ENABLED"));
+        assert!(!config.feature_enabled("IS_REST_METADATA_API_NEW_FORMAT_DIRECT"));
     }
 
     #[test]

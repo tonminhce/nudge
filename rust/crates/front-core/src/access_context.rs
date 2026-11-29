@@ -1,0 +1,400 @@
+use std::collections::BTreeSet;
+
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::Value;
+
+use crate::client_config::ClientConfig;
+use crate::metadata_store::CommandMenuAvailabilityType;
+use crate::metadata_store::CommandMenuItem;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum PermissionFlag {
+    ApiKeysAndWebhooks,
+    Workspace,
+    WorkspaceMembers,
+    Roles,
+    DataModel,
+    Security,
+    Workflows,
+    Impersonate,
+    SsoBypass,
+    Applications,
+    MarketplaceApps,
+    Layouts,
+    Billing,
+    AiSettings,
+    Ai,
+    Views,
+    UploadFile,
+    DownloadFile,
+    SendEmailTool,
+    CreateCalendarEventTool,
+    HttpRequestTool,
+    CodeInterpreterTool,
+    ImportCsv,
+    ExportCsv,
+    ConnectedAccounts,
+    ProfileInformation,
+    ReadPrivateChannels,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PermissionContext {
+    flags: BTreeSet<PermissionFlag>,
+}
+
+impl PermissionContext {
+    pub fn from_permission_flags(flags: &[Value]) -> Self {
+        Self {
+            flags: flags
+                .iter()
+                .filter_map(|flag| flag.as_str())
+                .filter_map(|flag| serde_json::from_value(Value::String(flag.to_string())).ok())
+                .collect(),
+        }
+    }
+
+    pub fn allows(&self, flag: PermissionFlag) -> bool {
+        self.flags.contains(&flag)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SettingsSection {
+    Profile,
+    Experience,
+    DataModel,
+    Members,
+    Roles,
+    ApiKeys,
+    General,
+}
+
+impl SettingsSection {
+    pub const ALL: [Self; 7] = [
+        Self::Profile,
+        Self::Experience,
+        Self::DataModel,
+        Self::Members,
+        Self::Roles,
+        Self::ApiKeys,
+        Self::General,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Profile => "profile",
+            Self::Experience => "experience",
+            Self::DataModel => "objects",
+            Self::Members => "members",
+            Self::Roles => "roles",
+            Self::ApiKeys => "api-keys",
+            Self::General => "general",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Profile => "Profile",
+            Self::Experience => "Experience",
+            Self::DataModel => "Data model",
+            Self::Members => "Members",
+            Self::Roles => "Roles",
+            Self::ApiKeys => "API keys",
+            Self::General => "General",
+        }
+    }
+
+    pub fn route(self) -> &'static str {
+        match self {
+            Self::Profile => "/settings/profile",
+            Self::Experience => "/settings/experience",
+            Self::DataModel => "/settings/objects",
+            Self::Members => "/settings/members",
+            Self::Roles => "/settings/roles",
+            Self::ApiKeys => "/settings/api-keys",
+            Self::General => "/settings/general",
+        }
+    }
+
+    pub fn access_rule(self) -> Option<SettingsAccessRule> {
+        let permission = match self {
+            Self::Profile => Some(PermissionFlag::ProfileInformation),
+            Self::Experience => None,
+            Self::DataModel => Some(PermissionFlag::DataModel),
+            Self::Members => Some(PermissionFlag::WorkspaceMembers),
+            Self::Roles => Some(PermissionFlag::Roles),
+            Self::ApiKeys => Some(PermissionFlag::ApiKeysAndWebhooks),
+            Self::General => Some(PermissionFlag::Workspace),
+        }?;
+        Some(SettingsAccessRule {
+            permission,
+            required_feature: None,
+        })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SettingsAccessRule {
+    pub permission: PermissionFlag,
+    pub required_feature: Option<&'static str>,
+}
+
+impl SettingsAccessRule {
+    pub fn allows(&self, permissions: &PermissionContext, config: &ClientConfig) -> bool {
+        permissions.allows(self.permission)
+            && self
+                .required_feature
+                .is_none_or(|feature| config.feature_enabled(feature))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CommandMenuPageType {
+    Index,
+    Record,
+    #[default]
+    Standalone,
+    Settings,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CommandMenuContext {
+    pub page_type: CommandMenuPageType,
+    pub object_metadata_id: Option<String>,
+    pub core_object_name: Option<String>,
+    pub selected_record_ids: Vec<String>,
+    pub page_layout_id: Option<String>,
+}
+
+impl CommandMenuContext {
+    pub fn includes(&self, item: &CommandMenuItem) -> bool {
+        if !item.is_active {
+            return false;
+        }
+        if item.availability_object_metadata_id.is_some()
+            && self.object_metadata_id.as_ref() != item.availability_object_metadata_id.as_ref()
+        {
+            return false;
+        }
+        if item.availability_core_object_name.is_some()
+            && self.core_object_name.as_ref() != item.availability_core_object_name.as_ref()
+        {
+            return false;
+        }
+        if item.page_layout_id.is_some()
+            && self.page_layout_id.as_ref() != item.page_layout_id.as_ref()
+        {
+            return false;
+        }
+        let requires_record_context = matches!(
+            item.availability_type,
+            CommandMenuAvailabilityType::GlobalObjectContext
+                | CommandMenuAvailabilityType::RecordSelection
+        );
+        if requires_record_context
+            && !matches!(
+                self.page_type,
+                CommandMenuPageType::Index | CommandMenuPageType::Record
+            )
+        {
+            return false;
+        }
+        if requires_record_context
+            && self.object_metadata_id.is_none()
+            && item.availability_core_object_name.is_none()
+        {
+            return false;
+        }
+        if item.availability_type == CommandMenuAvailabilityType::RecordSelection
+            && self.selected_record_ids.is_empty()
+        {
+            return false;
+        }
+        true
+    }
+}
+
+impl PermissionFlag {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::ApiKeysAndWebhooks => "API_KEYS_AND_WEBHOOKS",
+            Self::Workspace => "WORKSPACE",
+            Self::WorkspaceMembers => "WORKSPACE_MEMBERS",
+            Self::Roles => "ROLES",
+            Self::DataModel => "DATA_MODEL",
+            Self::Security => "SECURITY",
+            Self::Workflows => "WORKFLOWS",
+            Self::Impersonate => "IMPERSONATE",
+            Self::SsoBypass => "SSO_BYPASS",
+            Self::Applications => "APPLICATIONS",
+            Self::MarketplaceApps => "MARKETPLACE_APPS",
+            Self::Layouts => "LAYOUTS",
+            Self::Billing => "BILLING",
+            Self::AiSettings => "AI_SETTINGS",
+            Self::Ai => "AI",
+            Self::Views => "VIEWS",
+            Self::UploadFile => "UPLOAD_FILE",
+            Self::DownloadFile => "DOWNLOAD_FILE",
+            Self::SendEmailTool => "SEND_EMAIL_TOOL",
+            Self::CreateCalendarEventTool => "CREATE_CALENDAR_EVENT_TOOL",
+            Self::HttpRequestTool => "HTTP_REQUEST_TOOL",
+            Self::CodeInterpreterTool => "CODE_INTERPRETER_TOOL",
+            Self::ImportCsv => "IMPORT_CSV",
+            Self::ExportCsv => "EXPORT_CSV",
+            Self::ConnectedAccounts => "CONNECTED_ACCOUNTS",
+            Self::ProfileInformation => "PROFILE_INFORMATION",
+            Self::ReadPrivateChannels => "READ_PRIVATE_CHANNELS",
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn permissions(flags: &[&str]) -> PermissionContext {
+        PermissionContext::from_permission_flags(
+            &flags
+                .iter()
+                .map(|flag| Value::String((*flag).to_string()))
+                .collect::<Vec<_>>(),
+        )
+    }
+
+    #[test]
+    fn permission_context_keeps_known_flags_and_ignores_unknown_values() {
+        let context = PermissionContext::from_permission_flags(&[
+            json!("DATA_MODEL"),
+            json!("WORKSPACE_MEMBERS"),
+            json!("FUTURE_FLAG"),
+            json!(42),
+        ]);
+        assert!(context.allows(PermissionFlag::DataModel));
+        assert!(context.allows(PermissionFlag::WorkspaceMembers));
+        assert!(!context.allows(PermissionFlag::Roles));
+    }
+
+    #[test]
+    fn settings_rules_match_the_upstream_permission_vocabulary() {
+        let cases = [
+            (SettingsSection::Profile, PermissionFlag::ProfileInformation),
+            (SettingsSection::DataModel, PermissionFlag::DataModel),
+            (SettingsSection::Members, PermissionFlag::WorkspaceMembers),
+            (SettingsSection::Roles, PermissionFlag::Roles),
+            (SettingsSection::ApiKeys, PermissionFlag::ApiKeysAndWebhooks),
+            (SettingsSection::General, PermissionFlag::Workspace),
+        ];
+        let config = ClientConfig::default();
+        for (section, permission) in cases {
+            let rule = section.access_rule().unwrap();
+            assert_eq!(rule.permission, permission);
+            assert!(!rule.allows(&PermissionContext::default(), &config));
+            assert!(rule.allows(&permissions(&[rule.permission.as_str()]), &config));
+        }
+        assert!(SettingsSection::Experience.access_rule().is_none());
+    }
+
+    #[test]
+    fn settings_rules_honor_an_explicit_feature_requirement() {
+        let rule = SettingsAccessRule {
+            permission: PermissionFlag::Workspace,
+            required_feature: Some("IS_AI_CHAT_INBOX_ENABLED"),
+        };
+        let context = permissions(&["WORKSPACE"]);
+        let enabled = ClientConfig {
+            public_feature_flags: vec![json!({"key": "IS_AI_CHAT_INBOX_ENABLED"})],
+            ..Default::default()
+        };
+        let disabled = ClientConfig::default();
+        assert!(rule.allows(&context, &enabled));
+        assert!(!rule.allows(&context, &disabled));
+        assert!(!rule.allows(&PermissionContext::default(), &enabled));
+    }
+
+    #[test]
+    fn command_menu_availability_uses_object_and_selection_context() {
+        let global = CommandMenuItem {
+            is_active: true,
+            ..Default::default()
+        };
+        let object = CommandMenuItem {
+            is_active: true,
+            availability_type: CommandMenuAvailabilityType::GlobalObjectContext,
+            availability_object_metadata_id: Some("person-id".to_string()),
+            ..Default::default()
+        };
+        let selection = CommandMenuItem {
+            is_active: true,
+            availability_type: CommandMenuAvailabilityType::RecordSelection,
+            ..Default::default()
+        };
+        let fallback = CommandMenuItem {
+            is_active: true,
+            availability_type: CommandMenuAvailabilityType::Fallback,
+            ..Default::default()
+        };
+        let empty = CommandMenuContext::default();
+        let person = CommandMenuContext {
+            page_type: CommandMenuPageType::Index,
+            object_metadata_id: Some("person-id".to_string()),
+            ..Default::default()
+        };
+        let selected = CommandMenuContext {
+            page_type: CommandMenuPageType::Record,
+            object_metadata_id: Some("person-id".to_string()),
+            selected_record_ids: vec!["record-id".to_string()],
+            ..Default::default()
+        };
+        assert!(empty.includes(&global));
+        assert!(empty.includes(&fallback));
+        assert!(!empty.includes(&object));
+        assert!(person.includes(&object));
+        assert!(person.includes(&fallback));
+        assert!(selected.includes(&selection));
+        assert!(!person.includes(&selection));
+    }
+
+    #[test]
+    fn command_menu_filters_match_object_core_name_page_type_and_layout() {
+        let item = CommandMenuItem {
+            is_active: true,
+            availability_type: CommandMenuAvailabilityType::GlobalObjectContext,
+            availability_object_metadata_id: Some("workflow-id".to_string()),
+            availability_core_object_name: Some("workflow".to_string()),
+            page_layout_id: Some("layout-id".to_string()),
+            ..Default::default()
+        };
+        let context = CommandMenuContext {
+            page_type: CommandMenuPageType::Index,
+            object_metadata_id: Some("workflow-id".to_string()),
+            core_object_name: Some("workflow".to_string()),
+            page_layout_id: Some("layout-id".to_string()),
+            ..Default::default()
+        };
+        assert!(context.includes(&item));
+        assert!(!CommandMenuContext {
+            object_metadata_id: Some("other-id".to_string()),
+            ..context.clone()
+        }
+        .includes(&item));
+        assert!(!CommandMenuContext {
+            core_object_name: Some("other".to_string()),
+            ..context.clone()
+        }
+        .includes(&item));
+        assert!(!CommandMenuContext {
+            page_layout_id: Some("other-layout".to_string()),
+            ..context.clone()
+        }
+        .includes(&item));
+        assert!(!CommandMenuContext {
+            page_type: CommandMenuPageType::Standalone,
+            ..context
+        }
+        .includes(&item));
+    }
+}

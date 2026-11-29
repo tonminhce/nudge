@@ -2,9 +2,11 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ObjectMetadata {
+    #[serde(default)]
+    pub id: String,
     pub name_singular: String,
     pub name_plural: String,
     #[serde(default)]
@@ -12,12 +14,22 @@ pub struct ObjectMetadata {
     #[serde(default)]
     pub label_plural: String,
     #[serde(default)]
+    pub label_identifier_field_metadata_id: Option<String>,
+    #[serde(default)]
     pub duplicate_criteria: Option<Value>,
     #[serde(default, alias = "fields")]
     pub fields_list: Vec<FieldMetadata>,
 }
 
 impl ObjectMetadata {
+    pub fn label_identifier_field(&self) -> Option<&FieldMetadata> {
+        let field_id = self.label_identifier_field_metadata_id.as_deref()?;
+        if field_id.is_empty() {
+            return None;
+        }
+        self.fields_list.iter().find(|field| field.id == field_id)
+    }
+
     pub fn from_metadata_response(data: &Value) -> Vec<Self> {
         data.get("objects")
             .or_else(|| data.get("data").and_then(|data| data.get("objects")))
@@ -34,9 +46,11 @@ impl ObjectMetadata {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FieldMetadata {
+    #[serde(default)]
+    pub id: String,
     pub name: String,
     #[serde(rename = "type")]
     pub field_type: String,
@@ -174,6 +188,29 @@ mod tests {
             ]
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn metadata_preserves_ids_and_resolves_the_label_identifier() {
+        let object: ObjectMetadata = serde_json::from_value(json!({
+            "id": "person-id",
+            "nameSingular": "person",
+            "namePlural": "people",
+            "labelIdentifierFieldMetadataId": "title-id",
+            "fieldsList": [
+                {"id": "name-id", "name": "name", "type": "TEXT"},
+                {"id": "title-id", "name": "title", "type": "TEXT"}
+            ]
+        }))
+        .unwrap();
+        assert_eq!(object.id, "person-id");
+        assert_eq!(object.fields_list[1].id, "title-id");
+        assert_eq!(
+            object
+                .label_identifier_field()
+                .map(|field| field.name.as_str()),
+            Some("title")
+        );
     }
 
     #[test]

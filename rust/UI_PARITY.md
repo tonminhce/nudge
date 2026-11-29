@@ -85,11 +85,18 @@ Files: `crates/front-ui/src/components/{dialog,popover,menu,tabs}.rs`,
 
 ### U2: shared metadata/context substrate
 
-Files: `crates/front-core/src/{projection,metadata_store,query_builder}.rs`.
+Files: `crates/front-core/src/{projection,metadata_store,access_context,client_config}.rs`.
 
-- Add object/field IDs and label identifier metadata.
-- Add typed command-menu and settings permission/feature-gate models.
-- Do not reuse old title/favicon captures until authenticated final URLs are asserted.
+- Status: `IMPLEMENTED`. Object and field IDs plus
+  `labelIdentifierFieldMetadataId` are preserved, and record ordering resolves the
+  label field by metadata ID rather than assuming `name`.
+- `MetadataStore::current_typed` extracts command-menu DTOs while skipping malformed
+  rows. Command-menu context models the pinned page type, object/core-object,
+  selection and page-layout filters.
+- Settings sections map to the upstream permission vocabulary and can add an
+  explicit public-feature requirement. Server enforcement remains authoritative.
+- Remaining: wire this substrate into metadata-driven record index/show,
+  contextual command-menu rendering and settings leaves.
 
 ### U4: record index/show
 
