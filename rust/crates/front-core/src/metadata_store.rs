@@ -105,11 +105,87 @@ pub struct MinimalObjectMetadata {
 #[serde(rename_all = "camelCase")]
 pub struct MinimalView {
     pub id: String,
+    #[serde(default)]
+    pub name: String,
     #[serde(rename = "type")]
     pub view_type: String,
     #[serde(default)]
     pub key: Option<String>,
     pub object_metadata_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecordViewField {
+    pub id: String,
+    pub field_metadata_id: String,
+    pub view_id: String,
+    #[serde(default = "record_view_field_default_true")]
+    pub is_visible: bool,
+    #[serde(default)]
+    pub position: f64,
+    #[serde(default = "record_view_field_default_true")]
+    pub is_active: bool,
+}
+
+impl Default for RecordViewField {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            field_metadata_id: String::new(),
+            view_id: String::new(),
+            is_visible: true,
+            position: 0.0,
+            is_active: true,
+        }
+    }
+}
+
+fn record_view_field_default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RecordViewMetadata {
+    pub views: Vec<MinimalView>,
+    pub view_fields: Vec<RecordViewField>,
+}
+
+impl RecordViewMetadata {
+    pub fn from_response(data: &Value) -> Self {
+        let payload = data.get("data").unwrap_or(data);
+
+        Self {
+            views: parse_connection(payload.get("views")),
+            view_fields: parse_connection(payload.get("viewFields")),
+        }
+    }
+}
+
+fn parse_connection<T: DeserializeOwned>(connection: Option<&Value>) -> Vec<T> {
+    let Some(connection) = connection else {
+        return Vec::new();
+    };
+
+    if let Some(items) = connection.as_array() {
+        return items
+            .iter()
+            .filter_map(|item| serde_json::from_value(item.clone()).ok())
+            .collect();
+    }
+
+    connection
+        .get("edges")
+        .and_then(Value::as_array)
+        .map(|edges| {
+            edges
+                .iter()
+                .filter_map(|edge| edge.get("node"))
+                .filter_map(|node| serde_json::from_value(node.clone()).ok())
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -382,6 +458,8 @@ mod tests {
             1
         );
         assert_eq!(store.current(MetadataEntityKey::Views).len(), 1);
+        let views: Vec<MinimalView> = store.current_typed(MetadataEntityKey::Views);
+        assert_eq!(views[0].name, "");
     }
 
     #[test]
@@ -442,6 +520,66 @@ mod tests {
             items[0].availability_type,
             CommandMenuAvailabilityType::Global
         );
+    }
+
+    #[test]
+    fn record_view_metadata_parses_graphql_edges_and_view_field_defaults() {
+        let metadata = RecordViewMetadata::from_response(&json!({
+            "data": {
+                "views": {
+                    "edges": [{"node": {
+                        "id": "index",
+                        "type": "TABLE",
+                        "key": "INDEX",
+                        "objectMetadataId": "person"
+                    }}]
+                },
+                "viewFields": {
+                    "edges": [
+                        {"node": {
+                            "id": "view-name",
+                            "fieldMetadataId": "name",
+                            "viewId": "index",
+                            "position": 2
+                        }},
+                        {"node": {"id": "invalid"}}
+                    ]
+                }
+            }
+        }));
+
+        assert_eq!(metadata.views.len(), 1);
+        assert_eq!(metadata.views[0].name, "");
+        assert_eq!(metadata.view_fields.len(), 1);
+        assert!(metadata.view_fields[0].is_visible);
+        assert!(metadata.view_fields[0].is_active);
+        assert_eq!(metadata.view_fields[0].position, 2.0);
+    }
+
+    #[test]
+    fn record_view_metadata_parses_unwrapped_arrays() {
+        let metadata = RecordViewMetadata::from_response(&json!({
+            "views": [{
+                "id": "record-page",
+                "name": "personRecordPageFields",
+                "type": "FIELDS_WIDGET",
+                "key": null,
+                "objectMetadataId": "person"
+            }],
+            "viewFields": [{
+                "id": "view-email",
+                "fieldMetadataId": "email",
+                "viewId": "record-page",
+                "isVisible": false,
+                "isActive": false,
+                "position": 4
+            }]
+        }));
+
+        assert_eq!(metadata.views[0].name, "personRecordPageFields");
+        assert_eq!(metadata.view_fields[0].field_metadata_id, "email");
+        assert!(!metadata.view_fields[0].is_visible);
+        assert!(!metadata.view_fields[0].is_active);
     }
 
     #[test]

@@ -31,6 +31,8 @@ use super::service::translate_object_identifier_fields;
 use super::service::transpile_create_field;
 use super::service::transpile_create_object;
 use super::service::valid_metadata_name_shape;
+use super::service::view_dto;
+use super::service::view_field_dto;
 use super::service::CreateFieldTranspilation;
 use super::service::OperationContext;
 use super::service::OptionOperation;
@@ -105,6 +107,8 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "webhook" if ctx.is_query => get_webhook(ctx).await,
         "objects" if ctx.is_query => list_objects(ctx).await,
         "fields" if ctx.is_query => list_fields(ctx).await,
+        "views" if ctx.is_query => list_views(ctx).await,
+        "viewFields" if ctx.is_query => list_view_fields(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,
@@ -1233,17 +1237,161 @@ async fn list_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> 
     .await
 }
 
+async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    list_ordered_page(
+        ctx,
+        "view",
+        "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position",
+        &[
+            ("id", "id", "uuid"),
+            ("name", "name", "string"),
+            ("objectMetadataId", "objectMetadataId", "uuid"),
+            ("position", "position", "float"),
+            ("isActive", "isActive", "boolean"),
+        ],
+        MAX_VIEW_PAGE_SIZE,
+        view_dto,
+    )
+    .await
+}
+
+async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    list_ordered_page(
+        ctx,
+        "viewField",
+        "id, \"fieldMetadataId\" AS field_metadata_id, \"viewId\" AS view_id, \
+         \"isVisible\" AS is_visible, position, size, \"isActive\" AS is_active",
+        &[
+            ("id", "id", "uuid"),
+            ("fieldMetadataId", "fieldMetadataId", "uuid"),
+            ("viewId", "viewId", "uuid"),
+            ("isVisible", "isVisible", "boolean"),
+            ("position", "position", "float"),
+            ("size", "size", "integer"),
+            ("isActive", "isActive", "boolean"),
+        ],
+        MAX_VIEW_FIELD_PAGE_SIZE,
+        view_field_dto,
+    )
+    .await
+}
+
+async fn list_ordered_page<R>(
+    ctx: &OperationContext<'_>,
+    table: &str,
+    columns: &str,
+    filter_fields: &[(&str, &str, &str)],
+    max_page_size: i64,
+    dto: impl Fn(&R) -> Value,
+) -> Result<Value, GraphQlError>
+where
+    R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
+{
+    let filter = argument_value(ctx, "filter");
+    let paging = argument_value(ctx, "paging");
+    let pagination = parse_paging_with_max(&paging, max_page_size)?;
+    let mut sql = format!(
+        "SELECT {columns} FROM core.\"{table}\" \
+         WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL"
+    );
+    let mut params: Vec<FilterParam> = Vec::new();
+
+    if let Some(after) = pagination.after_id {
+        let position = pagination.after_position.ok_or_else(|| {
+            GraphQlError::user_input("Invalid cursor: position is required for ordered pages")
+        })?;
+        let position_index = params.len() + 2;
+        let id_index = position_index + 1;
+        sql.push_str(&format!(
+            " AND (position, id) > (${position_index}, ${id_index})"
+        ));
+        params.push(FilterParam::Scalar(json!(position)));
+        params.push(FilterParam::Uuid(after));
+    }
+
+    if let Some(before) = pagination.before_id {
+        let position = pagination.before_position.ok_or_else(|| {
+            GraphQlError::user_input("Invalid cursor: position is required for ordered pages")
+        })?;
+        let position_index = params.len() + 2;
+        let id_index = position_index + 1;
+        sql.push_str(&format!(
+            " AND (position, id) < (${position_index}, ${id_index})"
+        ));
+        params.push(FilterParam::Scalar(json!(position)));
+        params.push(FilterParam::Uuid(before));
+    }
+
+    push_filter_clauses(&filter, &mut sql, &mut params, filter_fields)?;
+
+    let limit_index = params.len() + 2;
+    let order = if pagination.backward { "DESC" } else { "ASC" };
+    sql.push_str(&format!(
+        " ORDER BY position {order}, id {order} LIMIT ${limit_index}"
+    ));
+
+    let mut rows_query = sqlx::query_as::<_, R>(&sql).bind(ctx.workspace_id);
+
+    for param in &params {
+        match param {
+            FilterParam::Uuid(value) => rows_query = rows_query.bind(value),
+            FilterParam::Scalar(Value::Bool(raw)) => rows_query = rows_query.bind(*raw),
+            FilterParam::Scalar(value) if value.as_i64().is_some() => {
+                rows_query = rows_query.bind(value.as_i64().unwrap_or_default())
+            }
+            FilterParam::Scalar(value) if value.as_f64().is_some() => {
+                rows_query = rows_query.bind(value.as_f64().unwrap_or_default())
+            }
+            FilterParam::Scalar(value) if value.is_string() => {
+                rows_query = rows_query.bind(value.as_str().unwrap_or_default().to_string())
+            }
+            FilterParam::Scalar(value) => rows_query = rows_query.bind(value.to_string()),
+        }
+    }
+
+    rows_query = rows_query.bind(pagination.limit + 1);
+
+    let mut rows = rows_query
+        .fetch_all(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let has_more_items = rows.len() as i64 > pagination.limit;
+    rows.truncate(pagination.limit as usize);
+
+    if pagination.backward {
+        rows.reverse();
+    }
+
+    let nodes: Vec<Value> = rows.iter().map(dto).collect();
+
+    Ok(cursor_connection(&nodes, &pagination, has_more_items))
+}
+
 const DEFAULT_METADATA_PAGE_SIZE: i64 = 10;
 const MAX_METADATA_PAGE_SIZE: i64 = 1000;
+const MAX_VIEW_PAGE_SIZE: i64 = 200;
+const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
 
+struct PageCursor {
+    id: Uuid,
+    position: Option<f64>,
+}
+
+#[derive(Debug)]
 struct ParsedPaging {
     limit: i64,
     backward: bool,
     after_id: Option<Uuid>,
     before_id: Option<Uuid>,
+    after_position: Option<f64>,
+    before_position: Option<f64>,
 }
 
 fn parse_paging(paging: &Value) -> Result<ParsedPaging, GraphQlError> {
+    parse_paging_with_max(paging, MAX_METADATA_PAGE_SIZE)
+}
+
+fn parse_paging_with_max(paging: &Value, max_page_size: i64) -> Result<ParsedPaging, GraphQlError> {
     let first = paging.get("first").and_then(Value::as_i64);
     let last = paging.get("last").and_then(Value::as_i64);
     let after = paging.get("after").and_then(Value::as_str);
@@ -1271,17 +1419,22 @@ fn parse_paging(paging: &Value) -> Result<ParsedPaging, GraphQlError> {
 
     let limit = first.or(last).unwrap_or(DEFAULT_METADATA_PAGE_SIZE);
 
-    if limit > MAX_METADATA_PAGE_SIZE {
+    if limit > max_page_size {
         return Err(GraphQlError::user_input(format!(
-            "Requested page size of {limit} exceeds the maximum size of {MAX_METADATA_PAGE_SIZE}"
+            "Requested page size of {limit} exceeds the maximum size of {max_page_size}"
         )));
     }
+
+    let after_cursor = after.map(decode_cursor).transpose()?;
+    let before_cursor = before.map(decode_cursor).transpose()?;
 
     Ok(ParsedPaging {
         limit,
         backward: last.is_some() || before.is_some(),
-        after_id: after.map(decode_cursor_id).transpose()?,
-        before_id: before.map(decode_cursor_id).transpose()?,
+        after_id: after_cursor.as_ref().map(|cursor| cursor.id),
+        before_id: before_cursor.as_ref().map(|cursor| cursor.id),
+        after_position: after_cursor.and_then(|cursor| cursor.position),
+        before_position: before_cursor.and_then(|cursor| cursor.position),
     })
 }
 
@@ -1434,7 +1587,7 @@ fn argument_value(ctx: &OperationContext<'_>, name: &str) -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
-fn decode_cursor_id(cursor: &str) -> Result<Uuid, GraphQlError> {
+fn decode_cursor(cursor: &str) -> Result<PageCursor, GraphQlError> {
     let decoded = base64url_decode(cursor)
         .ok_or_else(|| GraphQlError::user_input(format!("Invalid cursor: {cursor}")))?;
 
@@ -1446,7 +1599,23 @@ fn decode_cursor_id(cursor: &str) -> Result<Uuid, GraphQlError> {
         .and_then(Value::as_str)
         .ok_or_else(|| GraphQlError::user_input(format!("Invalid cursor: {cursor}")))?;
 
-    Uuid::parse_str(id).map_err(|_| GraphQlError::user_input(format!("Invalid cursor: {cursor}")))
+    let id = Uuid::parse_str(id)
+        .map_err(|_| GraphQlError::user_input(format!("Invalid cursor: {cursor}")))?;
+    let position = match value.get("position") {
+        None => None,
+        Some(Value::Number(number)) => Some(
+            number
+                .as_f64()
+                .ok_or_else(|| GraphQlError::user_input(format!("Invalid cursor: {cursor}")))?,
+        ),
+        Some(_) => {
+            return Err(GraphQlError::user_input(format!(
+                "Invalid cursor: {cursor}"
+            )))
+        }
+    };
+
+    Ok(PageCursor { id, position })
 }
 
 fn base64url_decode(input: &str) -> Option<Vec<u8>> {
@@ -1469,10 +1638,15 @@ fn cursor_connection(nodes: &[Value], pagination: &ParsedPaging, has_more_items:
         .iter()
         .map(|node| {
             let id = node.get("id").and_then(Value::as_str).unwrap_or_default();
+            let mut cursor = json!({ "id": id });
+
+            if let Some(position) = node.get("position").and_then(Value::as_f64) {
+                cursor["position"] = json!(position);
+            }
 
             json!({
                 "node": node,
-                "cursor": base64url_encode(json!({ "id": id }).to_string().as_bytes())
+                "cursor": base64url_encode(cursor.to_string().as_bytes())
             })
         })
         .collect();
@@ -2109,13 +2283,159 @@ mod tests {
     use super::is_public_metadata_root_field;
     use super::object_entity;
     use super::origin_hostname;
+    use super::parse_paging;
+    use super::parse_paging_with_max;
+    use super::project;
     use super::workspace_labels_from_origin;
+    use super::MAX_METADATA_PAGE_SIZE;
+    use super::MAX_VIEW_FIELD_PAGE_SIZE;
+    use super::MAX_VIEW_PAGE_SIZE;
     use crate::metadata::actions::MetadataName;
     use crate::metadata::actions::UniversalAction;
     use crate::metadata::actions::UniversalFlatEntity;
+    use crate::metadata::api::graphql::FieldSelection;
     use crate::metadata::api::service::build_options;
     use crate::metadata::api::service::compute_api_from_to_maps;
     use crate::metadata::api::service::infer_deletion_for_deletes;
+    use crate::metadata::api::service::view_dto;
+    use crate::metadata::api::service::view_field_dto;
+    use crate::metadata::api::service::ViewFieldRow;
+    use crate::metadata::api::service::ViewRow;
+
+    #[test]
+    fn view_paging_honors_frontend_limits_and_enforces_collection_caps() {
+        let views = parse_paging_with_max(&json!({ "first": 200 }), MAX_VIEW_PAGE_SIZE)
+            .expect("the frontend view page is accepted");
+        let fields = parse_paging_with_max(&json!({ "first": 2000 }), MAX_VIEW_FIELD_PAGE_SIZE)
+            .expect("the frontend view field page is accepted");
+        let objects = parse_paging(&json!({ "first": 100 })).expect("metadata paging is unchanged");
+
+        assert_eq!(views.limit, 200);
+        assert_eq!(fields.limit, 2000);
+        assert_eq!(objects.limit, 100);
+
+        for (limit, cap) in [(201, MAX_VIEW_PAGE_SIZE), (2001, MAX_VIEW_FIELD_PAGE_SIZE)] {
+            let error = parse_paging_with_max(&json!({ "first": limit }), cap)
+                .expect_err("pages above the collection cap are rejected");
+            assert_eq!(error.code, "BAD_USER_INPUT");
+            assert_eq!(
+                error.message,
+                format!("Requested page size of {limit} exceeds the maximum size of {cap}")
+            );
+        }
+
+        let error = parse_paging(&json!({ "first": MAX_METADATA_PAGE_SIZE + 1 }))
+            .expect_err("the existing metadata cap remains authoritative");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+    }
+
+    #[test]
+    fn view_paging_rejects_invalid_combinations_consistently() {
+        for paging in [
+            json!({ "first": 1, "last": 1 }),
+            json!({ "first": 1, "before": "cursor" }),
+            json!({ "last": 1, "after": "cursor" }),
+            json!({ "after": "cursor", "before": "cursor" }),
+            json!({ "first": -1 }),
+            json!({ "last": -1 }),
+        ] {
+            let existing = parse_paging(&paging).expect_err("invalid metadata paging");
+            let views = parse_paging_with_max(&paging, MAX_VIEW_PAGE_SIZE)
+                .expect_err("invalid view paging");
+            let fields = parse_paging_with_max(&paging, MAX_VIEW_FIELD_PAGE_SIZE)
+                .expect_err("invalid view field paging");
+
+            assert_eq!(views.code, existing.code);
+            assert_eq!(views.message, existing.message);
+            assert_eq!(fields.code, existing.code);
+            assert_eq!(fields.message, existing.message);
+        }
+    }
+
+    #[test]
+    fn record_view_projection_matches_the_frontend_node_shapes() {
+        let view = view_dto(&ViewRow {
+            id: uuid::Uuid::nil(),
+            name: "All people".to_string(),
+            key: Some("INDEX".to_string()),
+            object_metadata_id: uuid::Uuid::from_u128(1),
+            position: 4.0,
+        });
+        let view_field = view_field_dto(&ViewFieldRow {
+            id: uuid::Uuid::from_u128(2),
+            field_metadata_id: uuid::Uuid::from_u128(3),
+            view_id: uuid::Uuid::from_u128(4),
+            is_visible: false,
+            position: 2.5,
+            size: 180,
+            is_active: true,
+        });
+        let node_selection = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let edge_selection = |names: &[&str]| FieldSelection {
+            alias: None,
+            name: "edges".to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: vec![FieldSelection {
+                alias: None,
+                name: "node".to_string(),
+                line: 1,
+                column: 1,
+                arguments: Vec::new(),
+                selection: names.iter().map(|name| node_selection(name)).collect(),
+                spreads: Vec::new(),
+            }],
+            spreads: Vec::new(),
+        };
+
+        let projected_view = project(
+            &json!({ "edges": [{ "node": view }] }),
+            &[edge_selection(&["id", "name", "key", "objectMetadataId"])],
+        );
+        let projected_field = project(
+            &json!({ "edges": [{ "node": view_field }] }),
+            &[edge_selection(&[
+                "id",
+                "fieldMetadataId",
+                "viewId",
+                "isVisible",
+                "position",
+                "size",
+                "isActive",
+            ])],
+        );
+
+        assert_eq!(
+            projected_view,
+            json!({ "edges": [{ "node": {
+                "id": uuid::Uuid::nil().to_string(),
+                "name": "All people",
+                "key": "INDEX",
+                "objectMetadataId": uuid::Uuid::from_u128(1).to_string(),
+            } }] })
+        );
+        assert_eq!(
+            projected_field,
+            json!({ "edges": [{ "node": {
+                "id": uuid::Uuid::from_u128(2).to_string(),
+                "fieldMetadataId": uuid::Uuid::from_u128(3).to_string(),
+                "viewId": uuid::Uuid::from_u128(4).to_string(),
+                "isVisible": false,
+                "position": 2.5,
+                "size": 180,
+                "isActive": true,
+            } }] })
+        );
+    }
 
     #[test]
     fn the_public_workspace_field_is_the_only_unauthenticated_root() {

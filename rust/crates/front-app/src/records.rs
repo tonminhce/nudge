@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
@@ -6,20 +8,42 @@ use front_core::projection::ObjectMetadata;
 use front_core::query_builder::find_many_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
+use front_core::record_fields::editable_fields;
 use serde_json::Value;
 
-const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria fieldsList { id name type settings relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name type } } } morphId } } } } }"#;
+const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
+const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#;
+const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#;
 
-pub async fn load_object_metadata(token: &str) -> Result<Vec<ObjectMetadata>, String> {
-    let response = BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            OBJECTS_QUERY,
-            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
-        )
+#[derive(Debug, Clone)]
+pub struct RecordMetadata {
+    pub objects: Vec<ObjectMetadata>,
+    pub view_metadata: front_core::metadata_store::RecordViewMetadata,
+}
+
+pub async fn load_record_metadata(token: &str) -> Result<RecordMetadata, String> {
+    let options = RequestOptions::new(Endpoint::Metadata).bearer_token(token);
+    let objects_response = BrowserGraphQLClient::new()
+        .execute_data(&crate::app::server_url(), OBJECTS_QUERY, options.clone())
         .await
         .map_err(|error| error.to_string())?;
-    Ok(ObjectMetadata::from_metadata_response(&response))
+    let views_response = BrowserGraphQLClient::new()
+        .execute_data(&crate::app::server_url(), VIEWS_QUERY, options.clone())
+        .await
+        .map_err(|error| error.to_string())?;
+    let view_fields_response = BrowserGraphQLClient::new()
+        .execute_data(&crate::app::server_url(), VIEW_FIELDS_QUERY, options)
+        .await
+        .map_err(|error| error.to_string())?;
+    let mut view_metadata =
+        front_core::metadata_store::RecordViewMetadata::from_response(&views_response);
+    view_metadata.view_fields =
+        front_core::metadata_store::RecordViewMetadata::from_response(&view_fields_response)
+            .view_fields;
+    Ok(RecordMetadata {
+        objects: ObjectMetadata::from_metadata_response(&objects_response),
+        view_metadata,
+    })
 }
 
 pub async fn load_records(
@@ -54,6 +78,28 @@ pub async fn load_records(
         )
         .await
         .map_err(|error| error.to_string())
+}
+
+pub async fn load_relation_options(
+    token: &str,
+    object: &ObjectMetadata,
+) -> Result<HashMap<String, Vec<Value>>, String> {
+    let mut options = HashMap::new();
+    for field in editable_fields(object) {
+        let Some(relation) = &field.relation else {
+            continue;
+        };
+        if relation.relation_type != "MANY_TO_ONE" {
+            continue;
+        }
+        let target = relation.target_object_metadata.as_ref();
+        let response = load_records(token, target, None, None, None, 1, false).await?;
+        options.insert(
+            field.name.clone(),
+            records_from_response(&response, &target.name_plural),
+        );
+    }
+    Ok(options)
 }
 
 pub fn records_from_response(response: &Value, plural: &str) -> Vec<Value> {

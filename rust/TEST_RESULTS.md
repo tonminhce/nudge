@@ -47,6 +47,20 @@ for the behavior it actually exercises.
   not set; the public client-config feature-flag shape was checked against the
   running 2.61.0 reference without credentials.
 
+## Metadata-driven record UI gate
+
+- `cargo test -p nudge-front-core`: 76 passed.
+- `cargo test -p nudge-front-app`: 65 passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `cargo clippy -p nudge-front-core -p nudge-front-app --all-targets -- -D warnings`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `bash tools/test-workspace.sh`: 1,233 passed, 1 ignored, 0 failed.
+- Coverage includes custom label identifiers, ViewField ordering/visibility,
+  composite/relation display, generic create/edit payloads, metadata-driven
+  List/Kanban/Calendar behavior and unchanged 240-slot virtualization.
+- The browser `/object/people` check redirected to `/welcome`; no authenticated
+  record-page E2E or visual parity is claimed.
+
 ## Icon slice
 
 - `cargo check -p nudge-front-ui --all-targets`: passed.

@@ -95,17 +95,19 @@ Files: `crates/front-core/src/{projection,metadata_store,access_context,client_c
   selection and page-layout filters.
 - Settings sections map to the upstream permission vocabulary and can add an
   explicit public-feature requirement. Server enforcement remains authoritative.
-- Remaining: wire this substrate into metadata-driven record index/show,
-  contextual command-menu rendering and settings leaves.
+- Remaining: contextual command-menu rendering and settings leaves.
 
 ### U4: record index/show
 
 Files: `crates/front-app/src/{record_index,record_views,pages,record_order}.rs`.
 
-- Metadata-driven columns, selection, column sorting, named views, filters, groups,
-  aggregates and drag/drop.
-- Generic per-type display/editors; remove static People/Email/Job/Company assumptions.
-- Preserve the 240-slot virtual window and prove no more than 241 rows render.
+- Status: `IMPLEMENTED` for metadata-derived labels, index/show fields, composite and
+  relation display, search/sort, create/edit drafts and generic field editors.
+- The 240-slot virtual window is unchanged; descriptor lists are computed once per
+  metadata response rather than per row.
+- Remaining: standard view seeding, named views/filter builder, groups, aggregates,
+  drag/drop, a shared metadata cache and authenticated visual comparison. The
+  browser record route currently redirects to `/welcome` without a session.
 
 ### Shell: contextual command menu and routed panel
 

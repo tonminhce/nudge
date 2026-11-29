@@ -9,6 +9,7 @@ mod command_menu;
 mod head;
 mod layout;
 mod pages;
+mod record_field_editor;
 mod record_index;
 mod record_order;
 mod record_views;

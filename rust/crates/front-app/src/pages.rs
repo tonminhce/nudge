@@ -1,17 +1,29 @@
+use std::collections::HashMap;
+
 use front_core::client::GraphQLClient;
+use front_core::metadata_store::RecordViewMetadata;
 use front_core::page_title::record_show_title;
+use front_core::projection::FieldMetadata;
+use front_core::projection::ObjectMetadata;
+use front_core::record_fields::create_default_value;
+use front_core::record_fields::editable_fields;
+use front_core::record_fields::field_label;
+use front_core::record_fields::show_fields;
 use front_ui::icons::Icon;
 use front_ui::icons::IconSettings;
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
+use serde_json::Map;
 use serde_json::Value;
-use wasm_bindgen::JsCast;
 
 use crate::app::AuthState;
 use crate::head::PageTitle;
-use crate::records::load_object_metadata;
+use crate::record_field_editor::RecordFieldEditor;
+use crate::record_views::display_record_field;
+use crate::records::load_record_metadata;
+use crate::records::load_relation_options;
 use crate::records::records_from_response;
 use crate::records::update_record;
 use crate::side_panel::RecordSidePanel;
@@ -22,18 +34,14 @@ pub fn RecordShowPage() -> impl IntoView {
     let query = use_query_map();
     let auth = expect_context::<AuthState>();
     let record = RwSignal::new(None::<Value>);
-    let object = RwSignal::new(None::<front_core::projection::ObjectMetadata>);
-    let singular_name = RwSignal::new(String::new());
+    let object = RwSignal::new(None::<ObjectMetadata>);
+    let view_metadata = RwSignal::new(None::<RecordViewMetadata>);
+    let draft = RwSignal::new(Map::<String, Value>::new());
+    let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
     let editing = RwSignal::new(false);
     let show_side_panel = RwSignal::new(false);
-    let draft_first_name = RwSignal::new(String::new());
-    let draft_last_name = RwSignal::new(String::new());
-    let draft_email = RwSignal::new(String::new());
-    let draft_job_title = RwSignal::new(String::new());
-    let draft_company_id = RwSignal::new(String::new());
-    let companies = RwSignal::new(Vec::<Value>::new());
     let saving = RwSignal::new(false);
     let edit_error = RwSignal::new(None::<String>);
     let duplicates = RwSignal::new(Vec::<Value>::new());
@@ -42,21 +50,27 @@ pub fn RecordShowPage() -> impl IntoView {
     let duplicates_searched = RwSignal::new(false);
     let record_generation = RwSignal::new(0_usize);
     let duplicate_generation = RwSignal::new(0_usize);
+    let relation_generation = RwSignal::new(0_usize);
 
     Effect::new(move |_| {
         let singular = params.get().get("singular").unwrap_or_default();
         let id = params.get().get("id").unwrap_or_default();
         record_generation.set(record_generation.get_untracked() + 1);
         duplicate_generation.set(duplicate_generation.get_untracked() + 1);
+        relation_generation.set(relation_generation.get_untracked() + 1);
         let generation = record_generation.get_untracked();
         duplicates.set(Vec::new());
         duplicates_loading.set(false);
         duplicates_error.set(None);
         duplicates_searched.set(false);
         editing.set(false);
+        saving.set(false);
+        edit_error.set(None);
         record.set(None);
         object.set(None);
-        singular_name.set(String::new());
+        view_metadata.set(None);
+        draft.set(Map::new());
+        relation_options.set(HashMap::new());
         let Some(token) = auth.token.get() else {
             return;
         };
@@ -64,8 +78,9 @@ pub fn RecordShowPage() -> impl IntoView {
         error.set(None);
         leptos::task::spawn_local(async move {
             let result = async {
-                let objects = load_object_metadata(&token).await?;
-                let object = objects
+                let metadata = load_record_metadata(&token).await?;
+                let object = metadata
+                    .objects
                     .into_iter()
                     .find(|object| object.name_singular == singular)
                     .ok_or_else(|| format!("Object '{singular}' was not found"))?;
@@ -90,22 +105,17 @@ pub fn RecordShowPage() -> impl IntoView {
                     .await
                     .map_err(|error| error.to_string())?;
                 let records = records_from_response(&response, &object.name_plural);
-                Ok::<_, String>((object.clone(), records.into_iter().next()))
+                Ok::<_, String>((object, metadata.view_metadata, records.into_iter().next()))
             }
             .await;
             if record_generation.get_untracked() != generation {
                 return;
             }
             match result {
-                Ok((found_object, Some(found))) => {
-                    let draft = RecordDraft::from_record(&found);
-                    draft_first_name.set(draft.first_name);
-                    draft_last_name.set(draft.last_name);
-                    draft_email.set(draft.email);
-                    draft_job_title.set(draft.job_title);
-                    draft_company_id.set(draft.company_id);
-                    singular_name.set(found_object.name_singular.clone());
+                Ok((found_object, found_view_metadata, Some(found))) => {
+                    draft.set(record_draft(&found, &found_object));
                     object.set(Some(found_object));
+                    view_metadata.set(Some(found_view_metadata));
                     record.set(Some(found));
                     loading.set(false);
                 }
@@ -122,36 +132,31 @@ pub fn RecordShowPage() -> impl IntoView {
     });
 
     let start_edit = move || {
-        if let Some(current) = record.get_untracked() {
-            let draft = RecordDraft::from_record(&current);
-            draft_first_name.set(draft.first_name);
-            draft_last_name.set(draft.last_name);
-            draft_email.set(draft.email);
-            draft_job_title.set(draft.job_title);
-            draft_company_id.set(draft.company_id);
-        }
+        let Some(current) = record.get_untracked() else {
+            return;
+        };
+        let Some(current_object) = object.get_untracked() else {
+            return;
+        };
+        draft.set(record_draft(&current, &current_object));
         editing.set(true);
         edit_error.set(None);
+        relation_options.set(HashMap::new());
+        relation_generation.set(relation_generation.get_untracked() + 1);
+        let generation = relation_generation.get_untracked();
+        let requested_record_generation = record_generation.get_untracked();
         let Some(token) = auth.token.get_untracked() else {
             return;
         };
-        if !companies.get_untracked().is_empty() {
-            return;
-        }
         leptos::task::spawn_local(async move {
-            let result = async {
-                let objects = load_object_metadata(&token).await?;
-                let company = objects
-                    .into_iter()
-                    .find(|object| object.name_singular == "company")
-                    .ok_or_else(|| "Company metadata was not found".to_string())?;
-                crate::records::load_records(&token, &company, None, None, None, 0, false).await
+            let result = load_relation_options(&token, &current_object).await;
+            if relation_generation.get_untracked() != generation
+                || record_generation.get_untracked() != requested_record_generation
+            {
+                return;
             }
-            .await;
             match result {
-                Ok(response) => {
-                    companies.set(records_from_response(&response, "companies"));
-                }
+                Ok(options) => relation_options.set(options),
                 Err(message) => edit_error.set(Some(message)),
             }
         });
@@ -159,10 +164,7 @@ pub fn RecordShowPage() -> impl IntoView {
 
     Effect::new(move || {
         let query = query.get();
-        if query.get("panel").as_deref() == Some("details") {
-            show_side_panel.set(true);
-        }
-        if query.get("edit").as_deref() == Some("1") && singular_name.get() == "person" {
+        if query.get("edit").as_deref() == Some("1") && object.get().is_some() {
             start_edit();
         }
     });
@@ -171,7 +173,7 @@ pub fn RecordShowPage() -> impl IntoView {
         let Some(token) = auth.token.get() else {
             return;
         };
-        let Some(object) = object.get() else {
+        let Some(current_object) = object.get() else {
             return;
         };
         let Some(current_record) = record.get() else {
@@ -181,46 +183,41 @@ pub fn RecordShowPage() -> impl IntoView {
             .as_str()
             .unwrap_or_default()
             .to_string();
-        let company_id = draft_company_id.get_untracked();
-        let company = companies
-            .get_untracked()
+        let current_draft = draft.get_untracked();
+        let options = relation_options.get_untracked();
+        let fields = editable_fields(&current_object)
             .into_iter()
-            .find(|company| company["id"].as_str() == Some(company_id.as_str()));
-        let edit = RecordEdit {
-            first_name: draft_first_name.get_untracked(),
-            last_name: draft_last_name.get_untracked(),
-            email: draft_email.get_untracked(),
-            job_title: draft_job_title.get_untracked(),
-            company_id,
-            company,
-        };
+            .cloned()
+            .collect::<Vec<_>>();
+        let data = update_payload(&fields, &current_draft);
+        let generation = record_generation.get_untracked();
         saving.set(true);
         edit_error.set(None);
         leptos::task::spawn_local(async move {
-            match update_record(
-                &token,
-                &object,
-                &id,
-                serde_json::json!({
-                    "name": {"firstName": edit.first_name.clone(), "lastName": edit.last_name.clone()},
-                    "emails": {"primaryEmail": edit.email.clone()},
-                    "jobTitle": edit.job_title.clone(),
-                    "companyId": if edit.company_id.is_empty() { Value::Null } else { Value::String(edit.company_id.clone()) }
-                }),
-            )
-            .await
-            {
+            match update_record(&token, &current_object, &id, data).await {
                 Ok(updated) => {
+                    if record_generation.get_untracked() != generation {
+                        return;
+                    }
                     duplicate_generation.set(duplicate_generation.get_untracked() + 1);
                     duplicates.set(Vec::new());
                     duplicates_loading.set(false);
                     duplicates_error.set(None);
                     duplicates_searched.set(false);
-                    record.set(Some(apply_record_edit(&current_record, &updated, &edit)));
+                    record.set(Some(merge_record_update(
+                        &current_record,
+                        &updated,
+                        &current_draft,
+                        &fields,
+                        &options,
+                    )));
                     saving.set(false);
                     editing.set(false);
                 }
                 Err(message) => {
+                    if record_generation.get_untracked() != generation {
+                        return;
+                    }
                     saving.set(false);
                     edit_error.set(Some(message));
                 }
@@ -235,20 +232,20 @@ pub fn RecordShowPage() -> impl IntoView {
         let Some(token) = auth.token.get_untracked() else {
             return;
         };
-        let Some(object) = object.get_untracked() else {
+        let Some(current_object) = object.get_untracked() else {
             return;
         };
         let Some(current_record) = record.get_untracked() else {
             return;
         };
-        if object.duplicate_criteria.is_none() {
+        if current_object.duplicate_criteria.is_none() {
             return;
         }
         let id = current_record["id"]
             .as_str()
             .unwrap_or_default()
             .to_string();
-        let requested_singular = object.name_singular.clone();
+        let requested_singular = current_object.name_singular.clone();
         let requested_record_generation = record_generation.get_untracked();
         duplicate_generation.set(duplicate_generation.get_untracked() + 1);
         let generation = duplicate_generation.get_untracked();
@@ -258,9 +255,11 @@ pub fn RecordShowPage() -> impl IntoView {
         duplicates_error.set(None);
         leptos::task::spawn_local(async move {
             let result = async {
-                let document =
-                    front_core::query_builder::find_duplicates_query(&object, vec![id.clone()])
-                        .map_err(|error| error.to_string())?;
+                let document = front_core::query_builder::find_duplicates_query(
+                    &current_object,
+                    vec![id.clone()],
+                )
+                .map_err(|error| error.to_string())?;
                 let response = front_core::client::BrowserGraphQLClient::new()
                     .execute_data(
                         &crate::app::server_url(),
@@ -272,7 +271,7 @@ pub fn RecordShowPage() -> impl IntoView {
                     .await
                     .map_err(|error| error.to_string())?;
                 Ok::<_, String>(
-                    response[format!("{}Duplicates", object.name_singular).as_str()]
+                    response[format!("{}Duplicates", current_object.name_singular).as_str()]
                         .as_array()
                         .into_iter()
                         .flatten()
@@ -289,7 +288,9 @@ pub fn RecordShowPage() -> impl IntoView {
             if duplicate_generation.get_untracked() != generation
                 || record_generation.get_untracked() != requested_record_generation
                 || current_id.as_deref() != Some(id.as_str())
-                || singular_name.get_untracked() != requested_singular
+                || object
+                    .get_untracked()
+                    .is_none_or(|object| object.name_singular != requested_singular)
             {
                 return;
             }
@@ -308,33 +309,49 @@ pub fn RecordShowPage() -> impl IntoView {
         });
     };
 
+    let can_edit = move || {
+        object
+            .get()
+            .is_some_and(|object| !editable_fields(&object).is_empty())
+    };
+
     view! {
         <div class="record-show">
             {move || object.get().map(|object| {
-                let label = object.label_singular;
+                let label = object.label_singular.clone();
                 view! {
                     <PageTitle title=move || {
-                        let name = record.get().map(|record| display_name(&record)).unwrap_or_default();
+                        let name = record.get().map(|record| record_title(&record, &object)).unwrap_or_default();
                         record_show_title(&name, &label)
                     } />
                 }
             })}
             <header class="record-show-header">
-                <A href="/objects/people" attr:class="breadcrumb">"People"</A>
-                <span>" / "</span>
-                <h1>{move || singular_name.get()}</h1>
+                {move || object.get().map(|object| {
+                    let plural = object.label_plural.clone();
+                    let href = format!("/objects/{}", object.name_plural);
+                    view! {
+                        <A href=href attr:class="breadcrumb">{plural}</A>
+                        <span>" / "</span>
+                        <h1>{move || record.get().map(|record| record_title(&record, &object)).unwrap_or_default()}</h1>
+                    }
+                })}
                 <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                     aria-label="Open record details" on:click=move |_| show_side_panel.set(!show_side_panel.get())>
                     <Icon name="layout-sidebar-right" size=16 />
                 </button>
-                <Show when=move || singular_name.get() == "person" fallback=|| view! { <span /> }>
+                <Show when=can_edit fallback=|| view! { <span /> }>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                         on:click=move |_| start_edit()>"Edit"</button>
                 </Show>
                 <Show when=move || object.get().and_then(|object| object.duplicate_criteria).is_some() fallback=|| view! { <span /> }>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                         on:click=move |_| find_duplicates() disabled=move || loading.get() || duplicates_loading.get()>
-                        {move || if duplicates_loading.get() { "Finding duplicates..." } else { "Find duplicates" }}
+                        {move || if duplicates_loading.get() {
+                            "Finding duplicates...".to_string()
+                        } else {
+                            object.get().map(|object| format!("Find duplicate {}", object.label_singular)).unwrap_or_else(|| String::from("Find duplicates"))
+                        }}
                     </button>
                 </Show>
             </header>
@@ -347,160 +364,200 @@ pub fn RecordShowPage() -> impl IntoView {
                     </div>
                 }
             >
-                {move || record.get().map(|record| view! {
-                    <section class="record-show-card">
-                        <h2>{display_name(&record)}</h2>
-                        <dl class="record-details">
-                            <dt>"Email"</dt><dd>{primary_email(&record)}</dd>
-                            <dt>"Job title"</dt><dd>{record["jobTitle"].as_str().unwrap_or_default().to_string()}</dd>
-                            <dt>"Company"</dt><dd>{record["company"]["name"].as_str().unwrap_or_default().to_string()}</dd>
-                            <dt>"Created at"</dt><dd>{created_at(&record)}</dd>
-                        </dl>
-                        <Show when=move || duplicates_loading.get() || duplicates_searched.get() || duplicates_error.get().is_some() || !duplicates.get().is_empty() fallback=|| view! { <span /> }>
-                            <section class="record-duplicates" aria-live="polite">
-                                <h3>"Duplicates"</h3>
-                                {move || if duplicates_loading.get() {
-                                    view! { <div class="record-loading">"Finding duplicates..."</div> }.into_any()
-                                } else if let Some(message) = duplicates_error.get() {
-                                    view! { <div class="record-error" role="alert">{message}</div> }.into_any()
-                                } else if duplicates.get().is_empty() {
-                                    view! { <div class="record-duplicates-empty">"No duplicates found"</div> }.into_any()
-                                } else {
-                                    view! {
-                                        <div class="record-duplicates-list">
-                                            <For each=move || duplicates.get() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
-                                                <A href=format!("/object/{}/{}", singular_name.get(), record["id"].as_str().unwrap_or_default())>
-                                                    {display_name(&record)}
-                                                </A>
-                                            </For>
-                                        </div>
-                                    }.into_any()
-                                }}
-                            </section>
-                        </Show>
-                        <Show when=move || editing.get() && singular_name.get() == "person" fallback=|| view! { <span /> }>
-                            <form class="record-edit-form" on:submit=move |event| {
-                                event.prevent_default();
-                                save_edit();
-                            } on:keydown=move |event| {
-                                if event.key() == "Enter" && (event.meta_key() || event.ctrl_key()) {
+                {move || {
+                    let Some(current_record) = record.get() else {
+                        return view! { <span /> }.into_any();
+                    };
+                    let Some(current_object) = object.get() else {
+                        return view! { <span /> }.into_any();
+                    };
+                    let Some(current_view_metadata) = view_metadata.get() else {
+                        return view! { <span /> }.into_any();
+                    };
+                    let fields = show_fields(&current_object, &current_view_metadata)
+                        .into_iter()
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    let title = record_title(&current_record, &current_object);
+                    let current_record = StoredValue::new(current_record);
+                    let current_object = StoredValue::new(current_object);
+                    let duplicate_label = RwSignal::new(
+                        current_object.with_value(|object| object.label_singular.clone()),
+                    );
+                    let title = RwSignal::new(title);
+                    view! {
+                        <section class="record-show-card">
+                            <h2>{title.get()}</h2>
+                            <dl class="record-details">
+                                <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
+                                    <dt>{field_label(&field).to_string()}</dt>
+                                    <dd>{current_record.with_value(|record| display_record_field(record, &field))}</dd>
+                                </For>
+                            </dl>
+                            <Show when=move || duplicates_loading.get() || duplicates_searched.get() || duplicates_error.get().is_some() || !duplicates.get().is_empty() fallback=|| view! { <span /> }>
+                                <section class="record-duplicates" aria-live="polite">
+                                    <h3>{move || format!("{} duplicates", duplicate_label.get())}</h3>
+                                    {move || if duplicates_loading.get() {
+                                        view! { <div class="record-loading">"Finding duplicates..."</div> }.into_any()
+                                    } else if let Some(message) = duplicates_error.get() {
+                                        view! { <div class="record-error" role="alert">{message}</div> }.into_any()
+                                    } else if duplicates.get().is_empty() {
+                                        view! { <div class="record-duplicates-empty">{move || format!("No duplicate {} found", duplicate_label.get())}</div> }.into_any()
+                                    } else {
+                                        view! {
+                                            <div class="record-duplicates-list">
+                                                <For each=move || duplicates.get() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(duplicate)>
+                                                    <A href=format!("/object/{}/{}", current_object.with_value(|object| object.name_singular.clone()), duplicate["id"].as_str().unwrap_or_default())>
+                                                        {current_object.with_value(|object| record_title(&duplicate, object))}
+                                                    </A>
+                                                </For>
+                                            </div>
+                                        }.into_any()
+                                    }}
+                                </section>
+                            </Show>
+                            <Show when=move || editing.get() fallback=|| view! { <span /> }>
+                                <form class="record-edit-form" on:submit=move |event| {
                                     event.prevent_default();
                                     save_edit();
-                                }
-                            }>
-                                <div class="record-edit-grid">
-                                    <label>"First name"<input class="t-input" bind:value=draft_first_name /></label>
-                                    <label>"Last name"<input class="t-input" bind:value=draft_last_name /></label>
-                                </div>
-                                <label>"Email"<input class="t-input" type="email" bind:value=draft_email /></label>
-                                <label>"Job title"<input class="t-input" bind:value=draft_job_title /></label>
-                                <label>"Company"
-                                    <select class="record-sort" on:change=move |event| {
-                                        let value = event.target()
-                                            .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
-                                            .map(|select| select.value())
-                                            .unwrap_or_default();
-                                        draft_company_id.set(value);
-                                    }>
-                                        <option value="">"No company"</option>
-                                        <For each=move || companies.get() key=|company| company["id"].as_str().unwrap_or_default().to_string() let(company)>
-                                            {
-                                                let id = company["id"].as_str().unwrap_or_default().to_string();
-                                                let name = company["name"].as_str().unwrap_or_default().to_string();
-                                                view! { <option value=id.clone() selected=move || draft_company_id.get() == id>{name}</option> }
-                                            }
-                                        </For>
-                                    </select>
-                                </label>
-                                {move || edit_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                                <div class="create-dialog-footer">
-                                    <button type="button" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                                        on:click=move |_| editing.set(false)>"Cancel"</button>
-                                    <button type="submit" class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                                        disabled=move || saving.get()>
-                                        {move || if saving.get() { "Saving..." } else { "Save" }}
-                                    </button>
-                                </div>
-                            </form>
-                        </Show>
-                    </section>
-                    <RecordSidePanel record=record.clone() open=show_side_panel />
-                })}
+                                } on:keydown=move |event| {
+                                    if event.key() == "Enter" && (event.meta_key() || event.ctrl_key()) {
+                                        event.prevent_default();
+                                        save_edit();
+                                    }
+                                }>
+                                    {move || object.get().map(|object| {
+                                        let fields = editable_fields(&object).into_iter().cloned().collect::<Vec<_>>();
+                                        view! {
+                                            <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
+                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() />
+                                            </For>
+                                        }
+                                    })}
+                                    {move || edit_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
+                                    <div class="create-dialog-footer">
+                                        <button type="button" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
+                                            on:click=move |_| editing.set(false)>"Cancel"</button>
+                                        <button type="submit" class="t-button" data-variant="solid" data-color="accent" data-size="md"
+                                            disabled=move || saving.get()>
+                                            {move || if saving.get() { "Saving..." } else { "Save" }}
+                                        </button>
+                                    </div>
+                                </form>
+                            </Show>
+                        </section>
+                        <RecordSidePanel record=current_record.with_value(Clone::clone) object=current_object.with_value(Clone::clone) view_metadata=current_view_metadata.clone() open=show_side_panel />
+                    }.into_any()
+                }}
             </Show>
         </div>
     }
 }
 
-struct RecordDraft {
-    first_name: String,
-    last_name: String,
-    email: String,
-    job_title: String,
-    company_id: String,
+fn record_title(record: &Value, object: &ObjectMetadata) -> String {
+    object
+        .label_identifier_field()
+        .map(|field| display_record_field(record, field))
+        .filter(|title| !title.is_empty())
+        .unwrap_or_else(|| record["id"].as_str().unwrap_or_default().to_string())
 }
 
-impl RecordDraft {
-    fn from_record(record: &Value) -> Self {
-        Self {
-            first_name: record["name"]["firstName"]
-                .as_str()
-                .unwrap_or_default()
-                .to_string(),
-            last_name: record["name"]["lastName"]
-                .as_str()
-                .unwrap_or_default()
-                .to_string(),
-            email: primary_email(record),
-            job_title: record["jobTitle"].as_str().unwrap_or_default().to_string(),
-            company_id: record["companyId"]
-                .as_str()
-                .or_else(|| record["company"]["id"].as_str())
-                .unwrap_or_default()
-                .to_string(),
+fn is_many_to_one(field: &FieldMetadata) -> bool {
+    field.field_type == "RELATION"
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+}
+
+fn relation_id_field(field: &FieldMetadata) -> String {
+    format!("{}Id", field.name)
+}
+
+fn draft_relation_id(draft: &Map<String, Value>, field: &FieldMetadata) -> Value {
+    draft
+        .get(&relation_id_field(field))
+        .or_else(|| {
+            draft
+                .get(&field.name)
+                .and_then(Value::as_object)
+                .and_then(|relation| relation.get("id"))
+        })
+        .cloned()
+        .unwrap_or(Value::Null)
+}
+
+fn record_draft(record: &Value, object: &ObjectMetadata) -> Map<String, Value> {
+    let mut draft = record.as_object().cloned().unwrap_or_default();
+    for field in editable_fields(object) {
+        if is_many_to_one(field) {
+            let id = draft_relation_id(&draft, field);
+            draft.entry(relation_id_field(field)).or_insert(id);
+        } else {
+            draft
+                .entry(field.name.clone())
+                .or_insert_with(|| create_default_value(field).unwrap_or(Value::Null));
         }
     }
+    draft
 }
 
-struct RecordEdit {
-    first_name: String,
-    last_name: String,
-    email: String,
-    job_title: String,
-    company_id: String,
-    company: Option<Value>,
+fn update_payload(fields: &[FieldMetadata], draft: &Map<String, Value>) -> Value {
+    let mut data = Map::new();
+    for field in fields {
+        if is_many_to_one(field) {
+            data.insert(relation_id_field(field), draft_relation_id(draft, field));
+        } else {
+            data.insert(
+                field.name.clone(),
+                draft
+                    .get(&field.name)
+                    .cloned()
+                    .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null)),
+            );
+        }
+    }
+    Value::Object(data)
 }
 
-fn apply_record_edit(current: &Value, updated: &Value, edit: &RecordEdit) -> Value {
+fn merge_record_update(
+    current: &Value,
+    updated: &Value,
+    draft: &Map<String, Value>,
+    fields: &[FieldMetadata],
+    relation_options: &HashMap<String, Vec<Value>>,
+) -> Value {
     let mut merged = current.as_object().cloned().unwrap_or_default();
     if let Some(fields) = updated.as_object() {
         for (field, value) in fields {
             merged.insert(field.clone(), value.clone());
         }
     }
-    merged.insert(
-        String::from("name"),
-        serde_json::json!({"firstName": edit.first_name, "lastName": edit.last_name}),
-    );
-    merged.insert(
-        String::from("emails"),
-        serde_json::json!({"primaryEmail": edit.email}),
-    );
-    merged.insert(
-        String::from("jobTitle"),
-        Value::String(edit.job_title.clone()),
-    );
-    merged.insert(
-        String::from("companyId"),
-        if edit.company_id.is_empty() {
-            Value::Null
-        } else {
-            Value::String(edit.company_id.clone())
-        },
-    );
-    merged.insert(
-        String::from("company"),
-        edit.company.clone().unwrap_or(Value::Null),
-    );
+    for field in fields {
+        if is_many_to_one(field) {
+            let id = draft_relation_id(draft, field);
+            let relation = id.as_str().and_then(|id| {
+                relation_options
+                    .get(&field.name)
+                    .and_then(|options| {
+                        options
+                            .iter()
+                            .find(|option| option["id"].as_str() == Some(id))
+                            .cloned()
+                    })
+                    .or_else(|| {
+                        draft
+                            .get(&field.name)
+                            .filter(|relation| relation["id"].as_str() == Some(id))
+                            .cloned()
+                    })
+            });
+            merged.insert(relation_id_field(field), id);
+            merged.insert(field.name.clone(), relation.unwrap_or(Value::Null));
+        } else if let Some(value) = draft.get(&field.name) {
+            merged.insert(field.name.clone(), value.clone());
+        }
+    }
     Value::Object(merged)
 }
 
@@ -548,76 +605,124 @@ pub fn NotFoundPage() -> impl IntoView {
     }
 }
 
-pub(crate) fn display_name(record: &Value) -> String {
-    let first = record["name"]["firstName"].as_str().unwrap_or_default();
-    let last = record["name"]["lastName"].as_str().unwrap_or_default();
-    match (first.is_empty(), last.is_empty()) {
-        (true, true) => record["name"].as_str().unwrap_or_default().to_string(),
-        (true, false) => last.to_string(),
-        (false, true) => first.to_string(),
-        (false, false) => format!("{first} {last}"),
-    }
-}
-
-pub(crate) fn primary_email(record: &Value) -> String {
-    record["emails"]["primaryEmail"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string()
-}
-
-pub(crate) fn created_at(record: &Value) -> String {
-    record["createdAt"].as_str().unwrap_or_default().to_string()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
-    #[test]
-    fn record_edit_preserves_identity_and_updates_the_relation() {
-        let current = serde_json::json!({
-            "id": "person-1",
-            "createdAt": "2026-11-27T09:00:00.000Z",
-            "name": {"firstName": "Ada", "lastName": "Lovelace"},
-            "emails": {"primaryEmail": "ada@example.com"},
-            "jobTitle": "Engineer",
-            "companyId": "company-1",
-            "company": {"id": "company-1", "name": "Old company"}
-        });
-        let updated = serde_json::json!({"jobTitle": "Principal Engineer"});
-        let company = serde_json::json!({"id": "company-2", "name": "New company"});
-        let edit = RecordEdit {
-            first_name: String::from("Ada"),
-            last_name: String::from("Lovelace"),
-            email: String::from("ada@new.example"),
-            job_title: String::from("Principal Engineer"),
-            company_id: String::from("company-2"),
-            company: Some(company.clone()),
-        };
-        let record = apply_record_edit(&current, &updated, &edit);
-        assert_eq!(record["id"], "person-1");
-        assert_eq!(record["createdAt"], "2026-11-27T09:00:00.000Z");
-        assert_eq!(record["name"]["firstName"], "Ada");
-        assert_eq!(record["emails"]["primaryEmail"], "ada@new.example");
-        assert_eq!(record["jobTitle"], "Principal Engineer");
-        assert_eq!(record["companyId"], "company-2");
-        assert_eq!(record["company"], company);
+    fn custom_object() -> ObjectMetadata {
+        serde_json::from_value(json!({
+            "id": "custom-object",
+            "nameSingular": "custom",
+            "namePlural": "customs",
+            "labelSingular": "Custom record",
+            "labelPlural": "Custom records",
+            "labelIdentifierFieldMetadataId": "title-id",
+            "duplicateCriteria": [{"title": "ASC"}],
+            "fieldsList": [
+                {"id": "title-id", "name": "title", "label": "Custom title", "type": "TEXT", "isActive": true},
+                {"id": "stage-id", "name": "stage", "label": "Stage", "type": "SELECT", "isActive": true, "options": [{"value": "new", "label": "New"}]},
+                {"id": "payload-id", "name": "payload", "label": "Payload", "type": "RAW_JSON", "isActive": true},
+                {"id": "owner-id", "name": "owner", "label": "Owner", "type": "RELATION", "isActive": true, "relation": {
+                    "type": "MANY_TO_ONE",
+                    "targetObjectMetadata": {
+                        "id": "person-object",
+                        "nameSingular": "person",
+                        "namePlural": "people",
+                        "labelIdentifierFieldMetadataId": "person-title-id",
+                        "fieldsList": [{"id": "person-title-id", "name": "title", "label": "Title", "type": "TEXT", "isActive": true}]
+                    }
+                }},
+                {"id": "created-id", "name": "createdAt", "label": "Created at", "type": "DATE_TIME", "isActive": true, "isSystem": true}
+            ]
+        }))
+        .unwrap()
     }
 
     #[test]
-    fn record_edit_can_clear_a_relation() {
-        let current = serde_json::json!({"companyId": "company-1", "company": {"id": "company-1"}});
-        let edit = RecordEdit {
-            first_name: String::new(),
-            last_name: String::new(),
-            email: String::new(),
-            job_title: String::new(),
-            company_id: String::new(),
-            company: None,
-        };
-        let record = apply_record_edit(&current, &serde_json::json!({}), &edit);
-        assert!(record["companyId"].is_null());
-        assert!(record["company"].is_null());
+    fn custom_title_and_details_follow_metadata() {
+        let object = custom_object();
+        let record = json!({"id": "custom-1", "title": "Metadata title", "name": "Wrong title", "stage": "new"});
+        assert_eq!(record_title(&record, &object), "Metadata title");
+        let fields = show_fields(&object, &RecordViewMetadata::default())
+            .into_iter()
+            .map(|field| field.name.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(fields, vec!["title", "owner", "payload", "stage"]);
+    }
+
+    #[test]
+    fn generic_update_payload_uses_relation_ids_without_inventing_name() {
+        let object = custom_object();
+        let fields = editable_fields(&object)
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
+        let draft = Map::from_iter([
+            (String::from("title"), json!("Edited title")),
+            (String::from("payload"), json!({"enabled": true})),
+            (String::from("ownerId"), json!("person-2")),
+            (
+                String::from("owner"),
+                json!({"id": "person-2", "title": "Grace"}),
+            ),
+        ]);
+        let payload = update_payload(&fields, &draft);
+        assert_eq!(payload["title"], "Edited title");
+        assert!(payload["payload"]["enabled"].as_bool().unwrap_or(false));
+        assert_eq!(payload["ownerId"], "person-2");
+        assert!(payload.get("owner").is_none());
+        assert!(payload.get("name").is_none());
+    }
+
+    #[test]
+    fn record_update_preserves_identity_timestamps_and_relation_edits() {
+        let object = custom_object();
+        let fields = editable_fields(&object)
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
+        let current = json!({
+            "id": "custom-1",
+            "createdAt": "2026-11-27T09:00:00.000Z",
+            "updatedAt": "2026-11-27T09:00:00.000Z",
+            "title": "Old title",
+            "ownerId": "person-1",
+            "owner": {"id": "person-1", "title": "Ada"}
+        });
+        let updated = json!({"title": "Server title", "updatedAt": "2026-11-28T10:00:00.000Z"});
+        let owner = json!({"id": "person-2", "title": "Grace"});
+        let draft = Map::from_iter([
+            (String::from("title"), json!("Edited title")),
+            (String::from("ownerId"), json!("person-2")),
+            (String::from("owner"), owner.clone()),
+        ]);
+        let options = HashMap::from([(String::from("owner"), vec![owner.clone()])]);
+        let record = merge_record_update(&current, &updated, &draft, &fields, &options);
+        assert_eq!(record["id"], "custom-1");
+        assert_eq!(record["createdAt"], "2026-11-27T09:00:00.000Z");
+        assert_eq!(record["updatedAt"], "2026-11-28T10:00:00.000Z");
+        assert_eq!(record["title"], "Edited title");
+        assert_eq!(record["ownerId"], "person-2");
+        assert_eq!(record["owner"], owner);
+    }
+
+    #[test]
+    fn record_update_can_clear_a_relation() {
+        let object = custom_object();
+        let fields = editable_fields(&object)
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
+        let current = json!({"id": "custom-1", "title": "Title", "ownerId": "person-1", "owner": {"id": "person-1"}});
+        let draft = Map::from_iter([
+            (String::from("title"), json!("Title")),
+            (String::from("ownerId"), Value::Null),
+            (String::from("owner"), Value::Null),
+        ]);
+        let record = merge_record_update(&current, &json!({}), &draft, &fields, &HashMap::new());
+        assert!(record["ownerId"].is_null());
+        assert!(record["owner"].is_null());
+        assert_eq!(record["id"], "custom-1");
     }
 }

@@ -41,7 +41,7 @@ async fn front_core_round_trips_the_live_reference_metadata_and_people_query() {
     store.hydrate_minimal(minimal);
     assert!(store.gate_is_open());
 
-    let objects_query = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name type settings relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name type } } } morphId } } } } }"#;
+    let objects_query = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#;
     let objects_response = client
         .execute_data(
             &base_url,
@@ -51,6 +51,10 @@ async fn front_core_round_trips_the_live_reference_metadata_and_people_query() {
         .await
         .unwrap();
     let objects = ObjectMetadata::from_metadata_response(&objects_response);
+    let view_metadata =
+        front_core::metadata_store::RecordViewMetadata::from_response(&objects_response);
+    assert!(!view_metadata.views.is_empty());
+    assert!(!view_metadata.view_fields.is_empty());
     let person = objects
         .iter()
         .find(|object| object.name_singular == "person")

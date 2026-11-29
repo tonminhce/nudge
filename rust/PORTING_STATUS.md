@@ -28,7 +28,7 @@ Status vocabulary: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLO
 | Runtime title and favicon | IMPLEMENTED | `crates/front-app/src/head.rs`; old `head-*` captures are not current certificates. |
 | Dialog/Popover/Menu/Tabs | IMPLEMENTED | Shared portal/focus/keyboard contracts, nested overlay behavior, Tabs `ResizeObserver` and record-index integration are in place; browser behavior exercised. Authenticated zero-diff visual comparison and release timing remain. |
 | Shared metadata/access context | IMPLEMENTED | Object/field IDs and label identifiers, typed metadata-store extraction, command-menu context filters and settings permission/feature rules are in place. Record UI integration remains. |
-| Record index/show | IN_PROGRESS | Live data paths exist; metadata columns, selection, named views, filters and generic editors remain. |
+| Record index/show | IN_PROGRESS | Metadata-derived labels, columns, show fields, search/sort and generic editors are in place; named views/filters/groups/aggregates/drag-and-drop, standard view seeding and cache remain. |
 | Command menu and routed side panel | IN_PROGRESS | Global search exists; contextual commands, panel route/stack and resize remain. |
 | Settings leaves | NOT_STARTED | Current routes render placeholders. |
 | Full UI/behavior/performance parity | IN_PROGRESS | See [UI_PARITY.md](UI_PARITY.md). |

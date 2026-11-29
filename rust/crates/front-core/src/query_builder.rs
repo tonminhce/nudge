@@ -320,7 +320,7 @@ mod tests {
         serde_json::from_value(json!({
             "nameSingular": "person",
             "namePlural": "people",
-            "fieldsList": [{"name": "id", "type": "UUID"}, {"name": "name", "type": "FULL_NAME"}]
+            "fieldsList": [{"name": "id", "label": "ID", "type": "UUID"}, {"name": "name", "label": "Name", "type": "FULL_NAME"}]
         }))
         .unwrap()
     }

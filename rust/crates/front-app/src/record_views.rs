@@ -1,6 +1,12 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use front_core::metadata_store::RecordViewMetadata;
+use front_core::projection::FieldMetadata;
+use front_core::projection::ObjectMetadata;
+use front_core::record_fields::display_field_value;
+use front_core::record_fields::field_label;
+use front_core::record_fields::index_fields;
 use front_ui::icons::IconCalendar;
 use front_ui::icons::IconChevronLeft;
 use front_ui::icons::IconChevronRight;
@@ -12,11 +18,6 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 use serde_json::Value;
 use wasm_bindgen::JsCast;
-
-use crate::record_index::company_name;
-use crate::record_index::created_at;
-use crate::record_index::display_name;
-use crate::record_index::primary_email;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecordViewType {
@@ -55,38 +56,114 @@ pub fn view_type_icon(view_type: RecordViewType) -> AnyView {
     }
 }
 
-pub fn alternate_view(view_type: RecordViewType, records: Vec<Value>, singular: String) -> AnyView {
+pub fn alternate_view(
+    view_type: RecordViewType,
+    records: Vec<Value>,
+    object: ObjectMetadata,
+    view_metadata: RecordViewMetadata,
+) -> AnyView {
     match view_type {
         RecordViewType::List => {
-            view! { <RecordListView records=records singular=singular /> }.into_any()
+            view! { <RecordListView records=records object=object view_metadata=view_metadata /> }.into_any()
         }
         RecordViewType::Kanban => {
-            view! { <RecordKanbanView records=records singular=singular /> }.into_any()
+            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata /> }.into_any()
         }
         RecordViewType::Calendar => {
-            view! { <RecordCalendarView records=records singular=singular /> }.into_any()
+            view! { <RecordCalendarView records=records object=object view_metadata=view_metadata /> }.into_any()
         }
         RecordViewType::Table => view! { <span /> }.into_any(),
     }
 }
 
+fn label_field(object: &ObjectMetadata) -> FieldMetadata {
+    object
+        .label_identifier_field()
+        .cloned()
+        .unwrap_or_else(|| FieldMetadata {
+            name: String::from("id"),
+            field_type: String::from("UUID"),
+            ..Default::default()
+        })
+}
+
+pub(crate) fn display_record_field(record: &Value, field: &FieldMetadata) -> String {
+    let value = record.get(&field.name);
+    if field.field_type == "RELATION"
+        && value.is_none_or(Value::is_null)
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+    {
+        let id_field = format!("{}Id", field.name);
+        if let Some(id) = record.get(&id_field) {
+            let relation = serde_json::Map::from_iter([(id_field, id.clone())]);
+            return display_field_value(field, &Value::Object(relation));
+        }
+    }
+    display_field_value(field, value.unwrap_or(&Value::Null))
+}
+
+fn record_title(record: &Value, object: &ObjectMetadata) -> String {
+    let field = label_field(object);
+    let value = display_record_field(record, &field);
+    if value.is_empty() {
+        record["id"].as_str().unwrap_or_default().to_string()
+    } else {
+        value
+    }
+}
+
+fn detail_fields(
+    object: &ObjectMetadata,
+    view_metadata: &RecordViewMetadata,
+) -> Vec<FieldMetadata> {
+    index_fields(object, view_metadata)
+        .into_iter()
+        .filter(|field| {
+            field.name != "id"
+                && object
+                    .label_identifier_field()
+                    .is_none_or(|label| label.name != field.name)
+        })
+        .cloned()
+        .collect()
+}
+
 #[component]
-pub fn RecordListView(records: Vec<Value>, singular: String) -> impl IntoView {
-    let singular = RwSignal::new(singular);
+pub fn RecordListView(
+    records: Vec<Value>,
+    object: ObjectMetadata,
+    view_metadata: RecordViewMetadata,
+) -> impl IntoView {
+    let singular = RwSignal::new(object.name_singular.clone());
+    let stored_object = StoredValue::new(object);
+    let aria_label = stored_object.with_value(|object| object.label_plural.clone());
+    let fields = stored_object.with_value(|object| detail_fields(object, &view_metadata));
     view! {
-        <div class="record-list" role="list" aria-label="Records list">
+        <div class="record-list" role="list" aria-label=aria_label>
             <For each=move || records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
                 {
                     let record_id = record["id"].as_str().unwrap_or_default().to_string();
+                    let title = stored_object.with_value(|object| record_title(&record, object));
+                    let values = fields
+                        .iter()
+                        .map(|field| {
+                            (
+                                field.name.clone(),
+                                display_record_field(&record, field),
+                            )
+                        })
+                        .collect::<Vec<_>>();
                     view! {
                         <A href=move || format!("/object/{}/{record_id}", singular.get()) attr:class="record-list-row" attr:role="listitem">
-                            <span class="record-list-name">{display_name(&record)}</span>
+                            <span class="record-list-name">{title}</span>
                             <span class="record-list-fields">
-                                <span>{company_name(&record)}</span>
-                                <span>{primary_email(&record)}</span>
-                                <span>{record["jobTitle"].as_str().unwrap_or_default().to_string()}</span>
+                                <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
+                                    <span>{value}</span>
+                                </For>
                             </span>
-                            <span class="record-list-date">{created_at(&record)}</span>
                         </A>
                     }
                 }
@@ -95,17 +172,26 @@ pub fn RecordListView(records: Vec<Value>, singular: String) -> impl IntoView {
     }
 }
 
-fn group_by_company(records: &[Value]) -> BTreeMap<String, Vec<Value>> {
+fn kanban_group_field(object: &ObjectMetadata) -> FieldMetadata {
+    object
+        .fields_list
+        .iter()
+        .find(|field| field.field_type == "SELECT" && field.is_active && !field.is_system)
+        .cloned()
+        .unwrap_or_else(|| label_field(object))
+}
+
+fn group_records(records: &[Value], field: &FieldMetadata) -> BTreeMap<String, Vec<Value>> {
     let mut groups = BTreeMap::new();
     for record in records {
-        let company = company_name(record);
-        let company = if company.is_empty() {
-            String::from("No company")
+        let value = display_record_field(record, field);
+        let value = if value.is_empty() {
+            format!("No {}", field_label(field))
         } else {
-            company
+            value
         };
         groups
-            .entry(company)
+            .entry(value)
             .or_insert_with(Vec::new)
             .push(record.clone());
     }
@@ -113,9 +199,23 @@ fn group_by_company(records: &[Value]) -> BTreeMap<String, Vec<Value>> {
 }
 
 #[component]
-pub fn RecordKanbanView(records: Vec<Value>, singular: String) -> impl IntoView {
-    let columns = group_by_company(&records).into_iter().collect::<Vec<_>>();
-    let singular = RwSignal::new(singular);
+pub fn RecordKanbanView(
+    records: Vec<Value>,
+    object: ObjectMetadata,
+    view_metadata: RecordViewMetadata,
+) -> impl IntoView {
+    let singular = RwSignal::new(object.name_singular.clone());
+    let label = RwSignal::new(label_field(&object));
+    let group_field = kanban_group_field(&object);
+    let fields = RwSignal::new(
+        detail_fields(&object, &view_metadata)
+            .into_iter()
+            .filter(|field| field.name != group_field.name)
+            .collect::<Vec<_>>(),
+    );
+    let columns = group_records(&records, &group_field)
+        .into_iter()
+        .collect::<Vec<_>>();
     view! {
         <div class="record-kanban" role="region" aria-label="Kanban board">
             <For each=move || columns.clone() key=|(name, _)| name.clone() let((name, group_records))>
@@ -128,11 +228,23 @@ pub fn RecordKanbanView(records: Vec<Value>, singular: String) -> impl IntoView 
                         <For each=move || group_records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
                             {
                                 let record_id = record["id"].as_str().unwrap_or_default().to_string();
+                                let title = display_record_field(&record, &label.get());
+                                let values = fields
+                                    .get()
+                                    .iter()
+                                    .map(|field| {
+                                        (
+                                            field.name.clone(),
+                                            display_record_field(&record, field),
+                                        )
+                                    })
+                                    .collect::<Vec<_>>();
                                 view! {
                                     <A href=move || format!("/object/{}/{record_id}", singular.get()) attr:class="record-kanban-card">
-                                        <span class="record-kanban-card-title">{display_name(&record)}</span>
-                                        <span class="record-kanban-card-email">{primary_email(&record)}</span>
-                                        <span class="record-kanban-card-company">{company_name(&record)}</span>
+                                        <span class="record-kanban-card-title">{title}</span>
+                                        <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
+                                            <span class="record-kanban-card-email">{value}</span>
+                                        </For>
                                     </A>
                                 }
                             }
@@ -260,10 +372,24 @@ fn format_date(date: (i32, u32, u32)) -> String {
     format!("{:04}-{:02}-{:02}", date.0, date.1, date.2)
 }
 
-fn group_by_day(records: &[Value]) -> BTreeMap<String, Vec<Value>> {
+fn calendar_date_field(object: &ObjectMetadata) -> Option<FieldMetadata> {
+    object
+        .fields_list
+        .iter()
+        .find(|field| field.is_active && matches!(field.field_type.as_str(), "DATE" | "DATE_TIME"))
+        .cloned()
+}
+
+fn record_date<'a>(record: &'a Value, field: Option<&FieldMetadata>) -> Option<&'a str> {
+    record
+        .get(field.map_or("createdAt", |field| field.name.as_str()))
+        .and_then(Value::as_str)
+}
+
+fn group_by_day(records: &[Value], field: Option<&FieldMetadata>) -> BTreeMap<String, Vec<Value>> {
     let mut groups = BTreeMap::new();
     for record in records {
-        let Some(date) = record["createdAt"].as_str().and_then(parse_date) else {
+        let Some(date) = record_date(record, field).and_then(parse_date) else {
             continue;
         };
         groups
@@ -286,14 +412,26 @@ fn calendar_weeks(
 }
 
 #[component]
-pub fn RecordCalendarView(records: Vec<Value>, singular: String) -> impl IntoView {
+pub fn RecordCalendarView(
+    records: Vec<Value>,
+    object: ObjectMetadata,
+    view_metadata: RecordViewMetadata,
+) -> impl IntoView {
+    let title_field = index_fields(&object, &view_metadata)
+        .into_iter()
+        .next()
+        .cloned()
+        .unwrap_or_else(|| label_field(&object));
+    let singular = RwSignal::new(object.name_singular.clone());
+    let title_field = RwSignal::new(title_field);
+    let date_field = calendar_date_field(&object);
     let initial = records
         .iter()
-        .find_map(|record| record["createdAt"].as_str().and_then(parse_date))
+        .find_map(|record| record_date(record, date_field.as_ref()).and_then(parse_date))
         .unwrap_or_else(current_date);
     let selected = RwSignal::new(initial);
     let layout = RwSignal::new(CalendarLayout::Month);
-    let records_by_day = Arc::new(group_by_day(&records));
+    let records_by_day = Arc::new(group_by_day(&records, date_field.as_ref()));
     let month_label = move || {
         let date = selected.get();
         format!("{} {}", MONTHS[date.1 as usize - 1], date.0)
@@ -340,7 +478,7 @@ pub fn RecordCalendarView(records: Vec<Value>, singular: String) -> impl IntoVie
             {move || {
                 let weeks = calendar_weeks(layout.get(), selected.get());
                 view! {
-                    <CalendarGrid weeks=weeks records_by_day=records_by_day.clone() selected=selected singular=singular.clone() />
+                    <CalendarGrid weeks=weeks records_by_day=records_by_day.clone() selected=selected singular=singular.get() title_field=title_field.get() />
                 }
             }}
         </div>
@@ -353,9 +491,11 @@ fn CalendarGrid(
     records_by_day: Arc<BTreeMap<String, Vec<Value>>>,
     selected: RwSignal<(i32, u32, u32)>,
     singular: String,
+    title_field: FieldMetadata,
 ) -> impl IntoView {
     let records_by_day = RwSignal::new(records_by_day);
     let singular = RwSignal::new(singular);
+    let label = RwSignal::new(title_field);
     view! {
         <div class="record-calendar-grid">
             <For each=move || weeks.clone() key=|index| index.clone() let(week)>
@@ -375,7 +515,7 @@ fn CalendarGrid(
                                                         let record_id = record["id"].as_str().unwrap_or_default().to_string();
                                                         view! {
                                                             <A href=move || format!("/object/{}/{record_id}", singular.get()) attr:class="record-calendar-card">
-                                                                {display_name(&record)}
+                                                                {display_record_field(&record, &label.get())}
                                                             </A>
                                                         }
                                                     }
@@ -464,15 +604,57 @@ mod tests {
         assert_eq!(shift_days((2026, 12, 31), 1), (2027, 1, 1));
     }
 
+    fn custom_object() -> ObjectMetadata {
+        serde_json::from_value(serde_json::json!({
+            "id": "custom-object",
+            "nameSingular": "custom",
+            "namePlural": "customs",
+            "labelSingular": "Custom record",
+            "labelPlural": "Custom records",
+            "labelIdentifierFieldMetadataId": "title-id",
+            "fieldsList": [
+                {"id": "title-id", "name": "title", "label": "Custom title", "type": "TEXT", "isActive": true},
+                {"id": "legacy-stage-id", "name": "legacyStage", "label": "Legacy stage", "type": "SELECT", "isActive": false},
+                {"id": "stage-id", "name": "stage", "label": "Stage", "type": "SELECT", "isActive": true, "options": [{"value": "QUALIFIED", "label": "Qualified"}]},
+                {"id": "due-id", "name": "dueAt", "label": "Due", "type": "DATE_TIME", "isActive": true},
+                {"id": "created-id", "name": "createdAt", "label": "Created at", "type": "DATE_TIME", "isActive": true, "isSystem": true}
+            ]
+        }))
+        .unwrap()
+    }
+
     #[test]
-    fn kanban_groups_use_company_and_keep_empty_relations() {
+    fn custom_title_uses_the_label_identifier_metadata() {
+        let object = custom_object();
+        let record =
+            serde_json::json!({"id": "1", "title": "Metadata title", "name": "Wrong title"});
+        assert_eq!(record_title(&record, &object), "Metadata title");
+    }
+
+    #[test]
+    fn kanban_uses_the_first_active_select_and_keeps_empty_groups() {
+        let object = custom_object();
         let records = vec![
-            serde_json::json!({"id": "1", "company": {"name": "Acme"}}),
-            serde_json::json!({"id": "2", "company": {"name": "Acme"}}),
-            serde_json::json!({"id": "3", "company": null}),
+            serde_json::json!({"id": "1", "title": "One", "stage": "QUALIFIED", "legacyStage": "Old"}),
+            serde_json::json!({"id": "2", "title": "Two", "stage": "QUALIFIED"}),
+            serde_json::json!({"id": "3", "title": "Three", "stage": null}),
         ];
-        let groups = group_by_company(&records);
-        assert_eq!(groups["Acme"].len(), 2);
-        assert_eq!(groups["No company"].len(), 1);
+        let groups = group_records(&records, &kanban_group_field(&object));
+        assert_eq!(groups["Qualified"].len(), 2);
+        assert_eq!(groups["No Stage"].len(), 1);
+        assert!(!groups.contains_key("Old"));
+    }
+
+    #[test]
+    fn calendar_uses_the_first_metadata_date_field() {
+        let object = custom_object();
+        let field = calendar_date_field(&object);
+        let records = vec![
+            serde_json::json!({"id": "1", "dueAt": "2026-11-20T12:00:00.000Z", "createdAt": "2026-11-27T12:00:00.000Z"}),
+            serde_json::json!({"id": "2", "dueAt": "2026-11-20", "createdAt": "2026-11-28T12:00:00.000Z"}),
+        ];
+        let groups = group_by_day(&records, field.as_ref());
+        assert_eq!(groups["2026-11-20"].len(), 2);
+        assert_eq!(groups.len(), 1);
     }
 }

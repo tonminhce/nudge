@@ -1353,6 +1353,48 @@ pub fn format_timestamp(timestamp: chrono::DateTime<Utc>) -> String {
     timestamp.to_rfc3339_opts(SecondsFormat::Millis, true)
 }
 
+#[derive(sqlx::FromRow)]
+pub struct ViewRow {
+    pub id: Uuid,
+    pub name: String,
+    pub key: Option<String>,
+    pub object_metadata_id: Uuid,
+    pub position: f64,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct ViewFieldRow {
+    pub id: Uuid,
+    pub field_metadata_id: Uuid,
+    pub view_id: Uuid,
+    pub is_visible: bool,
+    pub position: f64,
+    pub size: i32,
+    pub is_active: bool,
+}
+
+pub fn view_dto(view: &ViewRow) -> Value {
+    json!({
+        "id": view.id.to_string(),
+        "name": view.name,
+        "key": view.key,
+        "objectMetadataId": view.object_metadata_id.to_string(),
+        "position": view.position,
+    })
+}
+
+pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
+    json!({
+        "id": view_field.id.to_string(),
+        "fieldMetadataId": view_field.field_metadata_id.to_string(),
+        "viewId": view_field.view_id.to_string(),
+        "isVisible": view_field.is_visible,
+        "position": view_field.position,
+        "size": view_field.size,
+        "isActive": view_field.is_active,
+    })
+}
+
 pub fn object_dto(object: &FlatObjectMetadata) -> Value {
     json!({
         "id": object.id.to_string(),
@@ -1701,10 +1743,14 @@ mod db_tests {
     use uuid::Uuid;
 
     use super::*;
+    use crate::metadata::api::graphql::parse_request;
+    use crate::metadata::api::graphql::select_operation;
     use crate::metadata::api::graphql::FieldSelection;
+    use crate::metadata::api::graphql::GraphqlRequestBody;
     use crate::metadata::api::handlers::dispatch;
     use crate::metadata::api::handlers::ResponsePayload;
     use crate::state::AppState;
+    use base64::Engine;
 
     static TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
@@ -1858,6 +1904,185 @@ mod db_tests {
         dispatch(&ctx).await
     }
 
+    async fn run_query(state: &AppState, workspace_id: Uuid, query: &str) -> ResponsePayload {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the metadata query");
+        let selected = select_operation(&request).expect("selecting the metadata query");
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth: None,
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: true,
+        };
+
+        dispatch(&ctx).await
+    }
+
+    async fn view_fixture(
+        state: &AppState,
+        workspace_id: Uuid,
+        object_name: &str,
+    ) -> (Uuid, Uuid, Uuid) {
+        let application_id: (Uuid,) =
+            sqlx::query_as("SELECT id FROM core.\"application\" WHERE \"workspaceId\" = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the fixture application");
+        let object_id = Uuid::new_v4();
+        let field_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"objectMetadata\" \
+             (id, \"universalIdentifier\", \"nameSingular\", \"namePlural\", \
+              \"labelSingular\", \"labelPlural\", \"targetTableName\", \"workspaceId\", \
+              \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        )
+        .bind(object_id)
+        .bind(object_id)
+        .bind(object_name)
+        .bind(format!("{object_name}s"))
+        .bind(object_name)
+        .bind(format!("{object_name}s"))
+        .bind(format!("_{object_name}"))
+        .bind(workspace_id)
+        .bind(application_id.0)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture object");
+
+        sqlx::query(
+            "INSERT INTO core.\"fieldMetadata\" \
+             (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
+              \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, 'TEXT', 'name', 'Name', $3, $4, $5)",
+        )
+        .bind(field_id)
+        .bind(object_id)
+        .bind(workspace_id)
+        .bind(field_id)
+        .bind(application_id.0)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture field");
+
+        (application_id.0, object_id, field_id)
+    }
+
+    struct ViewSeed<'a> {
+        id: Uuid,
+        name: &'a str,
+        key: Option<&'a str>,
+        position: f64,
+        created_at: chrono::DateTime<chrono::Utc>,
+        deleted: bool,
+    }
+
+    struct ViewFieldSeed {
+        field_id: Uuid,
+        view_id: Uuid,
+        id: Uuid,
+        position: f64,
+        deleted: bool,
+    }
+
+    async fn insert_view(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        object_id: Uuid,
+        seed: ViewSeed<'_>,
+    ) {
+        let ViewSeed {
+            id,
+            name,
+            key,
+            position,
+            created_at,
+            deleted,
+        } = seed;
+        sqlx::query(
+            "INSERT INTO core.\"view\" \
+             (id, \"universalIdentifier\", name, \"objectMetadataId\", type, key, icon, \
+              position, \"workspaceId\", \"applicationId\", \"createdAt\", \"deletedAt\") \
+             VALUES ($1, $2, $3, $4, 'TABLE', $5::core.view_key_enum, 'IconList', $6, \
+                     $7, $8, $9, CASE WHEN $10 THEN now() ELSE NULL END)",
+        )
+        .bind(id)
+        .bind(id)
+        .bind(name)
+        .bind(object_id)
+        .bind(key)
+        .bind(position)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(created_at)
+        .bind(deleted)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture view");
+    }
+
+    async fn insert_view_field(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        seed: ViewFieldSeed,
+    ) {
+        let ViewFieldSeed {
+            field_id,
+            view_id,
+            id,
+            position,
+            deleted,
+        } = seed;
+        sqlx::query(
+            "INSERT INTO core.\"viewField\" \
+             (id, \"universalIdentifier\", \"fieldMetadataId\", \"isVisible\", size, \
+              position, \"viewId\", \"workspaceId\", \"applicationId\", \"isActive\", \
+              \"isCanonical\", \"deletedAt\") \
+             VALUES ($1, $2, $3, false, 180, $4, $5, $6, $7, true, false, \
+                     CASE WHEN $8 THEN now() ELSE NULL END)",
+        )
+        .bind(id)
+        .bind(id)
+        .bind(field_id)
+        .bind(position)
+        .bind(view_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(deleted)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture view field");
+    }
+
+    fn ranked_id(workspace_id: Uuid, rank: u128) -> Uuid {
+        Uuid::from_u128(workspace_id.as_u128().wrapping_add(rank))
+    }
+
+    fn edge_ids(value: &Value) -> Vec<String> {
+        value["edges"]
+            .as_array()
+            .expect("the connection has edges")
+            .iter()
+            .map(|edge| {
+                edge["node"]["id"]
+                    .as_str()
+                    .expect("the node has an id")
+                    .to_string()
+            })
+            .collect()
+    }
+
     fn node(payload: &ResponsePayload, name: &str) -> Value {
         payload
             .data
@@ -1950,6 +2175,466 @@ mod db_tests {
         .await
         .expect("reading the searchVector expression")
         .map(|row| row.0)
+    }
+
+    #[tokio::test]
+    async fn record_view_queries_are_workspace_scoped_and_project_frontend_shapes() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (other_workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let (other_application_id, other_object_id, other_field_id) =
+            view_fixture(&state, other_workspace_id, "company").await;
+        let view_id = ranked_id(workspace_id, 11);
+        let deleted_view_id = ranked_id(workspace_id, 12);
+        let other_view_id = ranked_id(other_workspace_id, 21);
+        let view_field_id = ranked_id(workspace_id, 31);
+        let deleted_view_field_id = ranked_id(workspace_id, 32);
+        let other_view_field_id = ranked_id(other_workspace_id, 41);
+        let now = chrono::Utc::now();
+
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: view_id,
+                name: "All people",
+                key: Some("INDEX"),
+                position: 0.0,
+                created_at: now,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: deleted_view_id,
+                name: "Deleted",
+                key: None,
+                position: -1.0,
+                created_at: now,
+                deleted: true,
+            },
+        )
+        .await;
+        insert_view(
+            &state,
+            other_workspace_id,
+            other_application_id,
+            other_object_id,
+            ViewSeed {
+                id: other_view_id,
+                name: "All companies",
+                key: Some("INDEX"),
+                position: -1.0,
+                created_at: now,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFieldSeed {
+                field_id,
+                view_id,
+                id: view_field_id,
+                position: 0.0,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFieldSeed {
+                field_id,
+                view_id,
+                id: deleted_view_field_id,
+                position: -1.0,
+                deleted: true,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            other_workspace_id,
+            other_application_id,
+            ViewFieldSeed {
+                field_id: other_field_id,
+                view_id: other_view_id,
+                id: other_view_field_id,
+                position: -1.0,
+                deleted: false,
+            },
+        )
+        .await;
+
+        let views = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#,
+        )
+        .await;
+        assert!(views.errors.is_empty(), "views failed: {}", views.to_json());
+        assert_eq!(edge_ids(&node(&views, "views")), vec![view_id.to_string()]);
+        assert_eq!(
+            node(&views, "views")["edges"][0]["node"],
+            json!({
+                "id": view_id.to_string(),
+                "name": "All people",
+                "key": "INDEX",
+                "objectMetadataId": object_id.to_string(),
+            })
+        );
+
+        let fields = run_query(
+            &state,
+            workspace_id,
+            r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#,
+        )
+        .await;
+        assert!(
+            fields.errors.is_empty(),
+            "viewFields failed: {}",
+            fields.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&fields, "viewFields")),
+            vec![view_field_id.to_string()]
+        );
+        assert_eq!(
+            node(&fields, "viewFields")["edges"][0]["node"],
+            json!({
+                "id": view_field_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "viewId": view_id.to_string(),
+                "isVisible": false,
+                "position": 0.0,
+                "size": 180,
+                "isActive": true,
+            })
+        );
+
+        let other_views = run_query(
+            &state,
+            other_workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+        assert_eq!(
+            edge_ids(&node(&other_views, "views")),
+            vec![other_view_id.to_string()]
+        );
+    }
+
+    #[tokio::test]
+    async fn views_use_position_then_id_for_stable_ordering() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let first = ranked_id(workspace_id, 1);
+        let second = ranked_id(workspace_id, 2);
+        let third = ranked_id(workspace_id, 3);
+        let now = chrono::Utc::now();
+
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: third,
+                name: "Alpha",
+                key: None,
+                position: 2.0,
+                created_at: now - chrono::Duration::days(3),
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: first,
+                name: "Zulu",
+                key: None,
+                position: 1.0,
+                created_at: now - chrono::Duration::days(1),
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: second,
+                name: "Middle",
+                key: None,
+                position: 1.0,
+                created_at: now - chrono::Duration::days(2),
+                deleted: false,
+            },
+        )
+        .await;
+
+        let payload = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "views failed: {}",
+            payload.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&payload, "views")),
+            vec![first.to_string(), second.to_string(), third.to_string()]
+        );
+    }
+
+    #[tokio::test]
+    async fn view_fields_use_position_then_id_for_stable_ordering() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 10);
+        let first = ranked_id(workspace_id, 1);
+        let second = ranked_id(workspace_id, 2);
+        let third = ranked_id(workspace_id, 3);
+
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: view_id,
+                name: "All people",
+                key: Some("INDEX"),
+                position: 0.0,
+                created_at: chrono::Utc::now(),
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFieldSeed {
+                field_id,
+                view_id,
+                id: third,
+                position: 2.0,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFieldSeed {
+                field_id,
+                view_id,
+                id: first,
+                position: 1.0,
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFieldSeed {
+                field_id,
+                view_id,
+                id: second,
+                position: 1.0,
+                deleted: false,
+            },
+        )
+        .await;
+
+        let payload = run_query(
+            &state,
+            workspace_id,
+            r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id position } } } }"#,
+        )
+        .await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "viewFields failed: {}",
+            payload.to_json()
+        );
+        assert_eq!(
+            edge_ids(&node(&payload, "viewFields")),
+            vec![first.to_string(), second.to_string(), third.to_string()]
+        );
+    }
+
+    #[tokio::test]
+    async fn ordered_view_cursors_carry_position_and_continue_without_duplicates() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let first = ranked_id(workspace_id, 1);
+        let second = ranked_id(workspace_id, 2);
+        let third = ranked_id(workspace_id, 3);
+        let now = chrono::Utc::now();
+
+        for (id, position) in [(first, 0.0), (second, 0.0), (third, 1.0)] {
+            insert_view(
+                &state,
+                workspace_id,
+                application_id,
+                object_id,
+                ViewSeed {
+                    id,
+                    name: "All people",
+                    key: None,
+                    position,
+                    created_at: now,
+                    deleted: false,
+                },
+            )
+            .await;
+        }
+
+        let first_page = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 2 }, filter: {}) { edges { node { id } cursor } pageInfo { hasNextPage hasPreviousPage endCursor } } }"#,
+        )
+        .await;
+        assert!(
+            first_page.errors.is_empty(),
+            "first page failed: {}",
+            first_page.to_json()
+        );
+        let first_connection = node(&first_page, "views");
+        assert_eq!(
+            edge_ids(&first_connection),
+            vec![first.to_string(), second.to_string()]
+        );
+        assert_eq!(first_connection["pageInfo"]["hasNextPage"], json!(true));
+        assert_eq!(
+            first_connection["pageInfo"]["hasPreviousPage"],
+            json!(false)
+        );
+        let cursor = first_connection["pageInfo"]["endCursor"]
+            .as_str()
+            .expect("the first page has an end cursor");
+        let decoded: Value = serde_json::from_slice(
+            &base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(cursor)
+                .expect("the cursor is base64url"),
+        )
+        .expect("the cursor contains JSON");
+        assert_eq!(decoded["id"], json!(second.to_string()));
+        assert_eq!(decoded["position"], json!(0.0));
+
+        let next_page = run_query(
+            &state,
+            workspace_id,
+            &format!(
+                r#"query {{ views(paging: {{ first: 2, after: "{cursor}" }}, filter: {{}}) {{ edges {{ node {{ id }} }} pageInfo {{ hasNextPage hasPreviousPage }} }} }}"#
+            ),
+        )
+        .await;
+        assert!(
+            next_page.errors.is_empty(),
+            "next page failed: {}",
+            next_page.to_json()
+        );
+        let next_connection = node(&next_page, "views");
+        assert_eq!(edge_ids(&next_connection), vec![third.to_string()]);
+        assert_eq!(next_connection["pageInfo"]["hasNextPage"], json!(false));
+        assert_eq!(next_connection["pageInfo"]["hasPreviousPage"], json!(true));
+    }
+
+    #[tokio::test]
+    async fn view_handlers_enforce_paging_caps_before_querying() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+
+        for (query, maximum) in [
+            (
+                r#"query { views(paging: { first: 201 }, filter: {}) { edges { node { id } } } }"#,
+                200,
+            ),
+            (
+                r#"query { viewFields(paging: { first: 2001 }, filter: {}) { edges { node { id } } } }"#,
+                2000,
+            ),
+        ] {
+            let payload = run_query(&state, workspace_id, query).await;
+            assert!(payload.data.is_none());
+            assert_eq!(payload.errors.len(), 1);
+            assert_eq!(payload.errors[0].code, "BAD_USER_INPUT");
+            assert_eq!(
+                payload.errors[0].message,
+                format!(
+                    "Requested page size of {} exceeds the maximum size of {maximum}",
+                    maximum + 1
+                )
+            );
+        }
+
+        let accepted = run_query(
+            &state,
+            workspace_id,
+            r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id } } } }"#,
+        )
+        .await;
+        assert!(
+            accepted.errors.is_empty(),
+            "the capped page was rejected: {}",
+            accepted.to_json()
+        );
+        assert!(edge_ids(&node(&accepted, "viewFields")).is_empty());
     }
 
     #[tokio::test]

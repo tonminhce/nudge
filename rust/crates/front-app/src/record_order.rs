@@ -266,10 +266,10 @@ mod tests {
         FieldMetadata {
             id: name.to_string(),
             name: name.to_string(),
+            label: name.to_string(),
             field_type: field_type.to_string(),
-            settings: None,
-            relation: None,
-            morph_id: None,
+            is_active: true,
+            ..Default::default()
         }
     }
 

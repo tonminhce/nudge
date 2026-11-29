@@ -1,4 +1,13 @@
+use std::collections::HashMap;
+
+use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
+use front_core::record_fields::create_default_value;
+use front_core::record_fields::display_field_value;
+use front_core::record_fields::editable_fields;
+use front_core::record_fields::field_label;
+use front_core::record_fields::index_fields;
+use front_core::record_fields::searchable_fields;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::register_event_query;
 #[cfg(target_arch = "wasm32")]
@@ -25,6 +34,7 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
+use serde_json::Map;
 use serde_json::Value;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
@@ -35,6 +45,7 @@ use crate::app::server_url;
 use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::head::PageTitle;
+use crate::record_field_editor::RecordFieldEditor;
 use crate::record_order::get_order_by_field_for_object;
 use crate::record_order::turn_sorts_into_order_by;
 use crate::record_order::RecordSortField;
@@ -44,15 +55,16 @@ use crate::record_views::view_type_icon;
 use crate::record_views::RecordViewType;
 use crate::records::create_record;
 use crate::records::end_cursor;
-use crate::records::load_object_metadata;
+use crate::records::load_record_metadata;
 use crate::records::load_records;
+use crate::records::load_relation_options;
 use crate::records::records_from_response;
+use crate::records::RecordMetadata;
 
 pub const ROW_HEIGHT: usize = 32;
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const OVERSCAN_ROWS: usize = 160;
 
-pub const LABEL_IDENTIFIER_FIELD_NAME: &str = "name";
 pub const CREATED_AT_FIELD_NAME: &str = "createdAt";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -73,14 +85,25 @@ impl RecordSort {
         }
     }
 
-    fn sort_fields(self) -> Vec<RecordSortField> {
+    fn sort_fields(self, object: &ObjectMetadata) -> Vec<RecordSortField> {
         let (field_name, direction) = match self {
-            Self::NameAsc => (LABEL_IDENTIFIER_FIELD_NAME, ViewSortDirection::Asc),
-            Self::NameDesc => (LABEL_IDENTIFIER_FIELD_NAME, ViewSortDirection::Desc),
-            Self::Newest => (CREATED_AT_FIELD_NAME, ViewSortDirection::Desc),
-            Self::Oldest => (CREATED_AT_FIELD_NAME, ViewSortDirection::Asc),
+            Self::NameAsc | Self::NameDesc => {
+                let Some(field) = object.label_identifier_field() else {
+                    return Vec::new();
+                };
+                (
+                    field.name.clone(),
+                    if self == Self::NameAsc {
+                        ViewSortDirection::Asc
+                    } else {
+                        ViewSortDirection::Desc
+                    },
+                )
+            }
+            Self::Newest => (CREATED_AT_FIELD_NAME.to_string(), ViewSortDirection::Desc),
+            Self::Oldest => (CREATED_AT_FIELD_NAME.to_string(), ViewSortDirection::Asc),
         };
-        vec![RecordSortField::new(field_name, direction)]
+        vec![RecordSortField::new(&field_name, direction)]
     }
 }
 
@@ -104,14 +127,14 @@ fn registration_is_current(
 
 #[cfg(any(target_arch = "wasm32", test))]
 fn record_operation_signature(
-    object_name_singular: &str,
+    object: &ObjectMetadata,
     applied_search: &str,
     order_by: Option<Value>,
 ) -> RecordOperationSignature {
     RecordOperationSignature {
-        object_name_singular: object_name_singular.to_string(),
+        object_name_singular: object.name_singular.clone(),
         variables: RecordOperationVariables {
-            filter: text_filter(object_name_singular, applied_search),
+            filter: text_filter(object, applied_search),
             order_by,
             limit: Some(200),
             cursor_filter: None,
@@ -150,7 +173,11 @@ pub fn RecordIndexPage() -> impl IntoView {
     let query = use_query_map();
     let auth = expect_context::<AuthState>();
     let records = RwSignal::new(Vec::<Value>::new());
-    let metadata = RwSignal::new(None::<ObjectMetadata>);
+    let metadata = RwSignal::new(None::<RecordMetadata>);
+    let columns = RwSignal::new(Vec::<FieldMetadata>::new());
+    let create_fields = RwSignal::new(Vec::<FieldMetadata>::new());
+    let create_draft = RwSignal::new(Map::<String, Value>::new());
+    let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
     let loaded_order = RwSignal::new(None::<(String, Option<Value>)>);
     let cursor = RwSignal::new(None::<String>);
     let total_count = RwSignal::new(0_i64);
@@ -170,14 +197,6 @@ pub fn RecordIndexPage() -> impl IntoView {
     let stream_session = RwSignal::new(None::<EventStreamSession>);
     #[cfg(target_arch = "wasm32")]
     let registration_generation = RwSignal::new(0_usize);
-    let first_name = RwSignal::new(String::new());
-    let last_name = RwSignal::new(String::new());
-    let record_name = RwSignal::new(String::new());
-    let record_email = RwSignal::new(String::new());
-    let record_job_title = RwSignal::new(String::new());
-    let record_domain = RwSignal::new(String::new());
-    let company_id = RwSignal::new(String::new());
-    let companies = RwSignal::new(Vec::<Value>::new());
     let create_error = RwSignal::new(None::<String>);
     let creating = RwSignal::new(false);
     let scroll_top = RwSignal::new(0_usize);
@@ -216,35 +235,48 @@ pub fn RecordIndexPage() -> impl IntoView {
         scroll_top.set(0);
         leptos::task::spawn_local(async move {
             let result = async {
-                let objects = load_object_metadata(&token).await?;
-                let object = objects
-                    .into_iter()
+                let record_metadata = load_record_metadata(&token).await?;
+                let object = record_metadata
+                    .objects
+                    .iter()
                     .find(|object| object.name_plural == plural)
+                    .cloned()
                     .ok_or_else(|| format!("Object '{plural}' was not found"))?;
-                let depth = if matches!(object.name_singular.as_str(), "person" | "company") {
-                    1
-                } else {
-                    0
-                };
+                let fields = index_fields(&object, &record_metadata.view_metadata)
+                    .into_iter()
+                    .cloned()
+                    .collect::<Vec<_>>();
+                let depth = usize::from(fields.iter().any(|field| {
+                    field
+                        .relation
+                        .as_ref()
+                        .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+                }));
                 let order_by = order_by(&object, sort);
                 let response = load_records(
                     &token,
                     &object,
                     None,
-                    text_filter(&object.name_singular, &query),
+                    text_filter(&object, &query),
                     order_by.clone(),
                     depth,
                     true,
                 )
                 .await?;
-                Ok::<_, String>((object, response, order_by))
+                Ok::<_, String>((
+                    object,
+                    record_metadata.view_metadata,
+                    response,
+                    order_by,
+                    fields,
+                ))
             }
             .await;
             if load_generation.get_untracked() != generation {
                 return;
             }
             match result {
-                Ok((object, response, order_by)) => {
+                Ok((object, view_metadata, response, order_by, fields)) => {
                     let next_order = (object.name_singular.clone(), order_by);
                     if loaded_order.get_untracked().as_ref() != Some(&next_order) {
                         loaded_order.set(Some(next_order));
@@ -256,7 +288,12 @@ pub fn RecordIndexPage() -> impl IntoView {
                     );
                     records.set(records_from_response(&response, &object.name_plural));
                     cursor.set(end_cursor(&response, &object.name_plural));
-                    metadata.set(Some(object));
+                    create_fields.set(editable_fields(&object).into_iter().cloned().collect());
+                    columns.set(fields);
+                    metadata.set(Some(RecordMetadata {
+                        objects: vec![object],
+                        view_metadata,
+                    }));
                     loading.set(false);
                 }
                 Err(message) => {
@@ -269,15 +306,18 @@ pub fn RecordIndexPage() -> impl IntoView {
 
     #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
-        let plural = params.get().get("plural").unwrap_or_default();
         let Some(token) = auth.token.get() else {
             return;
         };
-        if plural != "people" {
+        let Some(metadata) = metadata.get() else {
             return;
-        }
+        };
+        let Some(object) = metadata.objects.first() else {
+            return;
+        };
+        let singular = object.name_singular.clone();
         let event_stream_id = format!("nudge-{}-{}", js_sys::Date::now(), js_sys::Math::random());
-        let query_id = format!("people-{event_stream_id}");
+        let query_id = format!("{singular}-{event_stream_id}");
         let session = EventStreamSession {
             event_stream_id: event_stream_id.clone(),
             base_url: server_url(),
@@ -311,6 +351,7 @@ pub fn RecordIndexPage() -> impl IntoView {
 
         let callback_session = session.clone();
         let callback_query_id = query_id.clone();
+        let callback_singular = singular.clone();
         let (stream_cancellation, subscription) =
             match subscribe_event_stream(&base_url, &token, &event_stream_id, move |event| {
                 if !active.get_untracked() {
@@ -324,7 +365,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     }
                     SseEvent::ObjectRecord { event, query_ids }
                         if matches!(event.action.as_str(), "created" | "updated" | "deleted")
-                            && event.object_name_singular == "person"
+                            && event.object_name_singular == callback_singular
                             && query_ids.iter().any(|id| id == &callback_query_id) =>
                     {
                         revision.update(|revision| *revision += 1);
@@ -359,11 +400,16 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some((object_name_singular, order_by)) = loaded_order.get() else {
             return;
         };
+        let Some(metadata) = metadata.get_untracked() else {
+            return;
+        };
+        let Some(object) = metadata.objects.first() else {
+            return;
+        };
         registration_generation.update(|generation| *generation += 1);
         let generation = registration_generation.get_untracked();
-        let query_id = format!("people-{}", session.event_stream_id);
-        let signature =
-            record_operation_signature(&object_name_singular, &applied_search, order_by);
+        let query_id = format!("{object_name_singular}-{}", session.event_stream_id);
+        let signature = record_operation_signature(object, &applied_search, order_by);
         let expected_session = session.clone();
         leptos::task::spawn_local(async move {
             let result = register_event_query(
@@ -399,7 +445,10 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some(token) = auth.token.get() else {
             return;
         };
-        let Some(object) = metadata.get() else {
+        let Some(object) = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned())
+        else {
             return;
         };
         let Some(after) = cursor.get() else {
@@ -408,11 +457,12 @@ pub fn RecordIndexPage() -> impl IntoView {
         if loading.get() {
             return;
         }
-        let depth = if matches!(object.name_singular.as_str(), "person" | "company") {
-            1
-        } else {
-            0
-        };
+        let depth = usize::from(columns.get_untracked().iter().any(|field| {
+            field
+                .relation
+                .as_ref()
+                .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+        }));
         let generation = load_generation.get_untracked();
         loading.set(true);
         leptos::task::spawn_local(async move {
@@ -420,7 +470,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 &token,
                 &object,
                 Some(after),
-                text_filter(&object.name_singular, &applied_search.get()),
+                text_filter(&object, &applied_search.get()),
                 order_by(&object, sort.get()),
                 depth,
                 false,
@@ -449,24 +499,29 @@ pub fn RecordIndexPage() -> impl IntoView {
     let open_create = move || {
         show_create.set(true);
         create_error.set(None);
+        relation_options.set(HashMap::new());
+        let Some(object) = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned())
+        else {
+            create_draft.set(Map::new());
+            return;
+        };
+        let mut draft = Map::new();
+        for field in editable_fields(&object) {
+            draft.insert(
+                field.name.clone(),
+                create_default_value(field).unwrap_or(Value::Null),
+            );
+        }
+        create_draft.set(draft);
         let Some(token) = auth.token.get() else {
             return;
         };
-        if !companies.get().is_empty() {
-            return;
-        }
         leptos::task::spawn_local(async move {
-            if let Ok(objects) = load_object_metadata(&token).await {
-                if let Some(company) = objects
-                    .into_iter()
-                    .find(|object| object.name_singular == "company")
-                {
-                    if let Ok(response) =
-                        load_records(&token, &company, None, None, None, 0, false).await
-                    {
-                        companies.set(records_from_response(&response, &company.name_plural));
-                    }
-                }
+            match load_relation_options(&token, &object).await {
+                Ok(options) => relation_options.set(options),
+                Err(message) => create_error.set(Some(message)),
             }
         });
     };
@@ -481,45 +536,14 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some(token) = auth.token.get() else {
             return;
         };
-        let Some(object) = metadata.get() else {
+        let Some(object) = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned())
+        else {
             return;
         };
-        let mut data = serde_json::Map::new();
-        match object.name_singular.as_str() {
-            "person" => {
-                data.insert(
-                    String::from("name"),
-                    serde_json::json!({"firstName": first_name.get(), "lastName": last_name.get()}),
-                );
-                if !record_email.get().trim().is_empty() {
-                    data.insert(
-                        String::from("emails"),
-                        serde_json::json!({"primaryEmail": record_email.get()}),
-                    );
-                }
-                if !record_job_title.get().trim().is_empty() {
-                    data.insert(
-                        String::from("jobTitle"),
-                        Value::String(record_job_title.get()),
-                    );
-                }
-                if !company_id.get().is_empty() {
-                    data.insert(String::from("companyId"), Value::String(company_id.get()));
-                }
-            }
-            "company" => {
-                data.insert(String::from("name"), Value::String(record_name.get()));
-                if !record_domain.get().trim().is_empty() {
-                    data.insert(
-                        String::from("domainName"),
-                        serde_json::json!({"primaryLinkUrl": record_domain.get()}),
-                    );
-                }
-            }
-            _ => {
-                data.insert(String::from("name"), Value::String(record_name.get()));
-            }
-        }
+        let fields = create_fields.get_untracked();
+        let data = create_payload(&fields, &create_draft.get_untracked());
         creating.set(true);
         create_error.set(None);
         leptos::task::spawn_local(async move {
@@ -527,13 +551,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                 Ok(_) => {
                     creating.set(false);
                     show_create.set(false);
-                    first_name.set(String::new());
-                    last_name.set(String::new());
-                    record_name.set(String::new());
-                    record_email.set(String::new());
-                    record_job_title.set(String::new());
-                    record_domain.set(String::new());
-                    company_id.set(String::new());
+                    create_draft.set(Map::new());
+                    relation_options.set(HashMap::new());
                     revision.update(|revision| *revision += 1);
                 }
                 Err(message) => {
@@ -548,24 +567,50 @@ pub fn RecordIndexPage() -> impl IntoView {
     let singular = move || {
         metadata
             .get()
-            .map(|object| object.name_singular)
+            .and_then(|metadata| {
+                metadata
+                    .objects
+                    .first()
+                    .map(|object| object.name_singular.clone())
+            })
             .unwrap_or_default()
     };
-    let title = move || match plural().as_str() {
-        "people" => "People".to_string(),
-        "companies" => "Companies".to_string(),
-        "opportunities" => "Opportunities".to_string(),
-        "tasks" => "Tasks".to_string(),
-        "notes" => "Notes".to_string(),
-        other => other.to_string(),
+    let title = move || {
+        metadata
+            .get()
+            .and_then(|metadata| {
+                metadata
+                    .objects
+                    .first()
+                    .map(|object| object.label_plural.clone())
+            })
+            .filter(|label| !label.is_empty())
+            .unwrap_or_else(plural)
     };
-    let create_label = move || match plural().as_str() {
-        "people" => "Add person",
-        "companies" => "Add company",
-        "opportunities" => "Add opportunity",
-        "tasks" => "Add task",
-        "notes" => "Add note",
-        _ => "Add record",
+    let create_label = move || {
+        metadata
+            .get()
+            .and_then(|metadata| {
+                metadata
+                    .objects
+                    .first()
+                    .map(|object| object.label_singular.clone())
+            })
+            .filter(|label| !label.is_empty())
+            .map(|label| format!("Add {}", label.to_lowercase()))
+            .unwrap_or_else(|| String::from("Add record"))
+    };
+    let label_name = move || {
+        metadata
+            .get()
+            .and_then(|metadata| {
+                let object = metadata.objects.first()?;
+                object
+                    .label_identifier_field()
+                    .map(|field| field_label(field).to_string())
+            })
+            .filter(|label| !label.is_empty())
+            .unwrap_or_else(|| String::from("Record"))
     };
     let icon = move || -> AnyView {
         match plural().as_str() {
@@ -576,13 +621,35 @@ pub fn RecordIndexPage() -> impl IntoView {
     let rows = move || {
         records.with(|records| virtual_rows(records, scroll_top.get(), viewport_height.get()))
     };
+    let table_style = move || {
+        let count = columns.get().len().max(1);
+        format!(
+            "--record-columns: 32px repeat({count}, minmax(160px, 1fr)) 32px; --record-min-width: {}px;",
+            count * 160 + 64
+        )
+    };
+    let alternate = move || {
+        metadata
+            .get()
+            .and_then(|metadata| {
+                metadata
+                    .objects
+                    .first()
+                    .cloned()
+                    .map(|object| (object, metadata.view_metadata.clone()))
+            })
+            .map(|(object, view_metadata)| {
+                alternate_view(view_type.get(), records.get(), object, view_metadata)
+            })
+            .unwrap_or_else(|| view! { <span /> }.into_any())
+    };
 
     view! {
         <div class="record-index">
-            {move || metadata.get().map(|object| {
-                let label = object.label_plural;
+            {move || metadata.get().and_then(|metadata| metadata.objects.first().map(|object| {
+                let label = object.label_plural.clone();
                 view! { <PageTitle title=move || label.clone() /> }
-            })}
+            }))}
             <header class="record-index-header">
                 <div class="record-title">{move || icon()}<h1>{title}</h1><span class="record-count">{move || total_count.get()}</span></div>
                 <div class="record-actions">
@@ -606,7 +673,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     applied_search.set(search.get());
                 }>
                     <IconSearch size=16 />
-                    <input class="t-input" placeholder="Search by name or email" bind:value=search />
+                    <input class="t-input" placeholder=move || format!("Search by {}", label_name()) bind:value=search />
                     <select class="record-sort" on:change=move |event| {
                         let value = event
                             .target()
@@ -615,8 +682,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                             .unwrap_or_default();
                         sort.set(RecordSort::parse(&value));
                     }>
-                        <option value="nameAsc" selected=true>"Name A-Z"</option>
-                        <option value="nameDesc">"Name Z-A"</option>
+                        <option value="nameAsc" selected=true>{move || format!("{} A-Z", label_name())}</option>
+                        <option value="nameDesc">{move || format!("{} Z-A", label_name())}</option>
                         <option value="newest">"Newest first"</option>
                         <option value="oldest">"Oldest first"</option>
                     </select>
@@ -685,10 +752,14 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </div>
                 }
             >
-                <Show when=move || view_type.get() == RecordViewType::Table fallback=move || alternate_view(view_type.get(), records.get(), singular())>
-                <div class="record-table" role="table" aria-label="Records">
+                <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
+                <div class="record-table" role="table" aria-label="Records" style=table_style>
                     <div class="record-table-head" role="row">
-                        <span class="cell-checkbox"></span><span>"Name"</span><span>"Company"</span><span>"Emails"</span><span>"Created at"</span><span></span>
+                        <span class="cell-checkbox"></span>
+                        <For each=move || columns.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
+                            <span>{field_label(&field).to_string()}</span>
+                        </For>
+                        <span></span>
                     </div>
                     <div class="record-table-body" role="rowgroup"
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
@@ -710,10 +781,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                                         attr:class="record-table-row record-row-link" attr:role="row"
                                         attr:style=format!("top: {}px", index * ROW_HEIGHT)>
                                         <span class="cell-checkbox"></span>
-                                        <span class="record-name">{display_name(&record)}</span>
-                                        <span>{company_name(&record)}</span>
-                                        <span>{primary_email(&record)}</span>
-                                        <span>{created_at(&record)}</span>
+                                        <For each=move || columns.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
+                                            <span>{display_field_value(&field, &record[field.name.as_str()])}</span>
+                                        </For>
                                         <span>"→"</span>
                                     </A>
                                 }
@@ -747,39 +817,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                     event.prevent_default();
                     submit_create();
                 }>
-                    {move || match singular().as_str() {
-                        "person" => view! {
-                            <label>"First name"<input class="t-input" required bind:value=first_name /></label>
-                            <label>"Last name"<input class="t-input" required bind:value=last_name /></label>
-                            <label>"Email"<input class="t-input" type="email" bind:value=record_email /></label>
-                            <label>"Job title"<input class="t-input" bind:value=record_job_title /></label>
-                            <label>"Company"
-                                <select class="record-sort" on:change=move |event| {
-                                    let value = event.target()
-                                        .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
-                                        .map(|select| select.value())
-                                        .unwrap_or_default();
-                                    company_id.set(value);
-                                }>
-                                    <option value="">"No company"</option>
-                                    <For each=move || companies.get() key=|company| company["id"].as_str().unwrap_or_default().to_string() let(company)>
-                                        {
-                                            let id = company["id"].as_str().unwrap_or_default().to_string();
-                                            let name = company["name"].as_str().unwrap_or_default().to_string();
-                                            view! { <option value=id>{name}</option> }
-                                        }
-                                    </For>
-                                </select>
-                            </label>
-                        }.into_any(),
-                        "company" => view! {
-                            <label>"Name"<input class="t-input" required bind:value=record_name /></label>
-                            <label>"Domain"<input class="t-input" bind:value=record_domain placeholder="example.com" /></label>
-                        }.into_any(),
-                        _ => view! {
-                            <label>"Name"<input class="t-input" required bind:value=record_name /></label>
-                        }.into_any(),
-                    }}
+                    <For each=move || create_fields.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
+                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() />
+                    </For>
                     {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                 </form>
             </Modal>
@@ -787,88 +827,123 @@ pub fn RecordIndexPage() -> impl IntoView {
     }
 }
 
-pub(crate) fn text_filter(object: &str, query: &str) -> Option<Value> {
+pub(crate) fn text_filter(object: &ObjectMetadata, query: &str) -> Option<Value> {
     let query = query.trim();
     if query.is_empty() {
         return None;
     }
     let pattern = format!("%{query}%");
-    if object == "person" {
-        Some(serde_json::json!({
-            "or": [
-                {"name": {"firstName": {"ilike": pattern}}},
-                {"name": {"lastName": {"ilike": pattern}}},
-                {"emails": {"primaryEmail": {"ilike": pattern}}}
-            ]
-        }))
-    } else if object == "company" {
-        Some(serde_json::json!({"name": {"ilike": pattern}}))
-    } else {
-        None
+    let mut predicates = Vec::new();
+    for field in searchable_fields(object) {
+        push_text_filter(field, &pattern, None, &mut predicates);
+    }
+    match predicates.len() {
+        0 => None,
+        1 => predicates.pop(),
+        _ => Some(serde_json::json!({"or": predicates})),
     }
 }
 
-#[cfg(test)]
-fn order_by_from_name(object: &str, sort: RecordSort) -> Option<Value> {
-    let value = match (object, sort) {
-        ("person", RecordSort::NameAsc) => person_name_order_by("AscNullsLast"),
-        ("person", RecordSort::NameDesc) => person_name_order_by("DescNullsLast"),
-        (_, RecordSort::NameAsc) => serde_json::json!([{"name": "AscNullsLast"}]),
-        (_, RecordSort::NameDesc) => serde_json::json!([{"name": "DescNullsLast"}]),
-        (_, RecordSort::Newest) => serde_json::json!([{"createdAt": "DescNullsLast"}]),
-        (_, RecordSort::Oldest) => serde_json::json!([{"createdAt": "AscNullsLast"}]),
+fn push_text_filter(
+    field: &FieldMetadata,
+    pattern: &str,
+    relation_prefix: Option<&str>,
+    predicates: &mut Vec<Value>,
+) {
+    let mut leaf = Map::new();
+    leaf.insert(String::from("ilike"), Value::String(pattern.to_string()));
+    let value = match field.field_type.as_str() {
+        "FULL_NAME" => {
+            for subfield in ["firstName", "lastName"] {
+                let value = serde_json::json!({
+                    (field.name.as_str()): { (subfield): {"ilike": pattern}}
+                });
+                if let Some(prefix) = relation_prefix {
+                    predicates.push(serde_json::json!({ (prefix): value}));
+                } else {
+                    predicates.push(value);
+                }
+            }
+            return;
+        }
+        "EMAILS" => serde_json::json!({ (field.name.as_str()): {"primaryEmail": leaf}}),
+        "LINKS" => serde_json::json!({ (field.name.as_str()): {"primaryLinkUrl": leaf}}),
+        "PHONES" => serde_json::json!({ (field.name.as_str()): {"primaryPhoneNumber": leaf}}),
+        "RELATION" => {
+            let Some(label) = field
+                .relation
+                .as_ref()
+                .and_then(|relation| relation.target_object_metadata.label_identifier_field())
+            else {
+                return;
+            };
+            let mut nested = Vec::new();
+            push_text_filter(label, pattern, Some(&field.name), &mut nested);
+            predicates.extend(nested);
+            return;
+        }
+        "TEXT" | "VARCHAR" | "SELECT" | "MULTI_SELECT" | "UUID" => {
+            serde_json::json!({ (field.name.as_str()): leaf})
+        }
+        _ => return,
     };
-    Some(value)
+    if let Some(prefix) = relation_prefix {
+        predicates.push(serde_json::json!({ (prefix): value}));
+    } else {
+        predicates.push(value);
+    }
+}
+
+fn create_payload(fields: &[FieldMetadata], draft: &Map<String, Value>) -> Map<String, Value> {
+    let mut data = Map::new();
+    for field in fields {
+        let relation = field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE");
+        let id_field = format!("{}Id", field.name);
+        let value = if relation {
+            draft
+                .get(&id_field)
+                .or_else(|| draft.get(&field.name).and_then(|value| value.get("id")))
+                .cloned()
+                .unwrap_or(Value::Null)
+        } else {
+            draft
+                .get(&field.name)
+                .cloned()
+                .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null))
+        };
+        if !is_empty_value(&value) {
+            data.insert(
+                if relation {
+                    id_field
+                } else {
+                    field.name.clone()
+                },
+                value,
+            );
+        }
+    }
+    data
+}
+
+fn is_empty_value(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::String(value) => value.trim().is_empty(),
+        Value::Array(values) => values.is_empty(),
+        Value::Object(values) => values.values().all(is_empty_value),
+        _ => false,
+    }
 }
 
 fn order_by(object: &ObjectMetadata, sort: RecordSort) -> Option<Value> {
-    let mut entries = turn_sorts_into_order_by(object, &sort.sort_fields());
+    let mut entries = turn_sorts_into_order_by(object, &sort.sort_fields(object));
     if entries.is_empty() {
         entries = get_order_by_field_for_object(object, None);
     }
     Some(Value::Array(entries))
-}
-
-#[cfg(test)]
-fn person_name_order_by(direction: &str) -> Value {
-    serde_json::json!([
-        { "name": { "firstName": direction } },
-        { "name": { "lastName": direction } }
-    ])
-}
-
-pub(crate) fn display_name(record: &Value) -> String {
-    let first = record["name"]["firstName"].as_str().unwrap_or_default();
-    let last = record["name"]["lastName"].as_str().unwrap_or_default();
-    match (first.is_empty(), last.is_empty()) {
-        (true, true) => record["name"].as_str().unwrap_or_default().to_string(),
-        (true, false) => last.to_string(),
-        (false, true) => first.to_string(),
-        (false, false) => format!("{first} {last}"),
-    }
-}
-
-pub(crate) fn company_name(record: &Value) -> String {
-    record["company"]["name"]
-        .as_str()
-        .map(str::to_string)
-        .or_else(|| record["companyId"].as_str().map(short_id))
-        .unwrap_or_default()
-}
-
-pub(crate) fn primary_email(record: &Value) -> String {
-    record["emails"]["primaryEmail"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string()
-}
-
-pub(crate) fn created_at(record: &Value) -> String {
-    record["createdAt"].as_str().unwrap_or_default().to_string()
-}
-
-fn short_id(id: &str) -> String {
-    id.chars().take(8).collect()
 }
 
 #[cfg(test)]
@@ -881,10 +956,11 @@ mod tests {
         FieldMetadata {
             id: name.to_string(),
             name: name.to_string(),
+            label: name.to_string(),
             field_type: field_type.to_string(),
-            settings: None,
-            relation: None,
-            morph_id: None,
+            is_active: true,
+            is_searchable: true,
+            ..Default::default()
         }
     }
 
@@ -936,15 +1012,17 @@ mod tests {
 
     #[test]
     fn company_search_uses_a_case_insensitive_contains() {
-        let filter = text_filter("company", "Acme").unwrap();
-        assert_eq!(filter["name"]["ilike"], "%Acme%");
-        assert!(filter["name"].get("startsWith").is_none());
+        let filter = text_filter(&company_metadata(), "Acme").unwrap();
+        let predicates = filter["or"].as_array().unwrap();
+        assert!(predicates.iter().any(|predicate| {
+            predicate["name"]["ilike"] == "%Acme%" && predicate["name"].get("startsWith").is_none()
+        }));
     }
 
     #[test]
     fn an_empty_search_sends_no_filter_at_all() {
-        assert!(text_filter("person", "   ").is_none());
-        assert!(text_filter("company", "").is_none());
+        assert!(text_filter(&person_metadata(), "   ").is_none());
+        assert!(text_filter(&company_metadata(), "").is_none());
     }
 
     #[test]
@@ -978,27 +1056,124 @@ mod tests {
 
     #[test]
     fn person_search_uses_the_upstream_composite_filter_shape() {
-        let filter = text_filter("person", "Ada").unwrap();
-        assert_eq!(filter["or"][0]["name"]["firstName"]["ilike"], "%Ada%");
-        assert_eq!(filter["or"][2]["emails"]["primaryEmail"]["ilike"], "%Ada%");
+        let filter = text_filter(&person_metadata(), "Ada").unwrap();
+        let predicates = filter["or"].as_array().unwrap();
+        assert!(predicates
+            .iter()
+            .any(|predicate| { predicate["name"]["firstName"]["ilike"] == "%Ada%" }));
+        assert!(predicates
+            .iter()
+            .any(|predicate| { predicate["emails"]["primaryEmail"]["ilike"] == "%Ada%" }));
+        assert!(predicates
+            .iter()
+            .any(|predicate| { predicate["company"]["name"]["ilike"] == "%Ada%" }));
+    }
+
+    #[test]
+    fn custom_label_metadata_drives_search_sort_and_payloads() {
+        let object = ObjectMetadata {
+            id: String::from("note-id"),
+            name_singular: String::from("note"),
+            name_plural: String::from("notes"),
+            label_identifier_field_metadata_id: Some(String::from("title-id")),
+            fields_list: vec![
+                FieldMetadata {
+                    id: String::from("title-id"),
+                    name: String::from("title"),
+                    label: String::from("Title"),
+                    field_type: String::from("TEXT"),
+                    is_active: true,
+                    is_searchable: true,
+                    ..Default::default()
+                },
+                metadata_field("name", "TEXT"),
+                metadata_field("createdAt", "DATE_TIME"),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(
+            text_filter(&object, "Roadmap"),
+            Some(serde_json::json!({"or": [
+                {"title": {"ilike": "%Roadmap%"}},
+                {"name": {"ilike": "%Roadmap%"}}
+            ]}))
+        );
+        assert_eq!(
+            order_by(&object, RecordSort::NameAsc),
+            Some(serde_json::json!([
+                {"title": "AscNullsLast"}
+            ]))
+        );
+        let draft = serde_json::json!({
+            "title": "Roadmap",
+            "name": {"firstName": "", "lastName": ""},
+            "empty": null
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert_eq!(
+            create_payload(&object.fields_list, &draft),
+            serde_json::from_value::<Map<String, Value>>(serde_json::json!({
+                "title": "Roadmap"
+            }))
+            .unwrap()
+        );
+    }
+
+    #[test]
+    fn create_payload_uses_relation_join_columns_only() {
+        let target = ObjectMetadata {
+            id: String::from("company-id"),
+            name_singular: String::from("company"),
+            name_plural: String::from("companies"),
+            fields_list: vec![metadata_field("name", "TEXT")],
+            ..Default::default()
+        };
+        let relation = FieldMetadata {
+            name: String::from("company"),
+            label: String::from("Company"),
+            field_type: String::from("RELATION"),
+            relation: Some(RelationMetadata {
+                relation_type: String::from("MANY_TO_ONE"),
+                target_object_metadata: Box::new(target),
+            }),
+            ..Default::default()
+        };
+        let draft = serde_json::json!({
+            "companyId": "company-1",
+            "company": {"id": "company-1", "name": "Acme"}
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert_eq!(
+            create_payload(&[relation], &draft),
+            Map::from_iter([(
+                String::from("companyId"),
+                Value::String(String::from("company-1"))
+            )])
+        );
     }
 
     #[test]
     fn person_name_sort_expands_to_the_composite_sub_fields() {
-        let ascending = order_by_from_name("person", RecordSort::NameAsc).unwrap();
+        let ascending = order_by(&person_metadata(), RecordSort::NameAsc).unwrap();
         assert_eq!(
             ascending,
             serde_json::json!([
                 { "name": { "firstName": "AscNullsLast" } },
-                { "name": { "lastName": "AscNullsLast" } }
+                { "name": { "lastName": "AscNullsLast" } },
+                { "position": "AscNullsFirst" }
             ])
         );
-        let descending = order_by_from_name("person", RecordSort::NameDesc).unwrap();
+        let descending = order_by(&person_metadata(), RecordSort::NameDesc).unwrap();
         assert_eq!(
             descending,
             serde_json::json!([
                 { "name": { "firstName": "DescNullsLast" } },
-                { "name": { "lastName": "DescNullsLast" } }
+                { "name": { "lastName": "DescNullsLast" } },
+                { "position": "AscNullsFirst" }
             ])
         );
     }
@@ -1006,23 +1181,29 @@ mod tests {
     #[test]
     fn scalar_name_sort_keeps_a_single_order_leaf() {
         assert_eq!(
-            order_by_from_name("company", RecordSort::NameAsc).unwrap(),
-            serde_json::json!([{"name": "AscNullsLast"}])
+            order_by(&company_metadata(), RecordSort::NameAsc).unwrap(),
+            serde_json::json!([{"name": "AscNullsLast"}, {"position": "AscNullsFirst"}])
         );
         assert_eq!(
-            order_by_from_name("company", RecordSort::NameDesc).unwrap(),
-            serde_json::json!([{"name": "DescNullsLast"}])
+            order_by(&company_metadata(), RecordSort::NameDesc).unwrap(),
+            serde_json::json!([{"name": "DescNullsLast"}, {"position": "AscNullsFirst"}])
         );
     }
 
     #[test]
     fn recency_sorts_keep_nulls_last_in_both_directions() {
+        let note = ObjectMetadata {
+            name_singular: String::from("note"),
+            name_plural: String::from("notes"),
+            fields_list: vec![metadata_field("createdAt", "DATE_TIME")],
+            ..Default::default()
+        };
         assert_eq!(
-            order_by_from_name("note", RecordSort::Newest).unwrap(),
+            order_by(&note, RecordSort::Newest).unwrap(),
             serde_json::json!([{"createdAt": "DescNullsLast"}])
         );
         assert_eq!(
-            order_by_from_name("note", RecordSort::Oldest).unwrap(),
+            order_by(&note, RecordSort::Oldest).unwrap(),
             serde_json::json!([{"createdAt": "AscNullsLast"}])
         );
     }
@@ -1031,9 +1212,9 @@ mod tests {
     fn event_registration_reuses_the_loading_filter_and_order() {
         let person = person_metadata();
         let order_by = order_by(&person, RecordSort::NameDesc);
-        let signature = record_operation_signature("person", "Ada", order_by.clone());
+        let signature = record_operation_signature(&person, "Ada", order_by.clone());
         assert_eq!(signature.object_name_singular, "person");
-        assert_eq!(signature.variables.filter, text_filter("person", "Ada"));
+        assert_eq!(signature.variables.filter, text_filter(&person, "Ada"));
         assert_eq!(signature.variables.order_by, order_by);
         assert_eq!(signature.variables.limit, Some(200));
     }

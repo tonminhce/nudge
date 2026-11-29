@@ -1,41 +1,39 @@
+use front_core::metadata_store::RecordViewMetadata;
+use front_core::projection::FieldMetadata;
+use front_core::projection::ObjectMetadata;
+use front_core::record_fields::field_label;
+use front_core::record_fields::show_fields;
 use front_ui::icons::IconX;
 use leptos::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use leptos::{ev, leptos_dom::helpers::window_event_listener};
 use serde_json::Value;
-use wasm_bindgen::closure::Closure;
-use wasm_bindgen::JsCast;
-use web_sys::KeyboardEvent;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsValue;
 
-use crate::pages::created_at;
-use crate::pages::display_name;
-use crate::pages::primary_email;
+use crate::record_views::display_record_field;
 
 #[component]
-pub fn RecordSidePanel(record: Value, open: RwSignal<bool>) -> impl IntoView {
+pub fn RecordSidePanel(
+    record: Value,
+    object: ObjectMetadata,
+    view_metadata: RecordViewMetadata,
+    open: RwSignal<bool>,
+) -> impl IntoView {
     let close_ref = NodeRef::<leptos::html::Button>::new();
-    let hotkey_store = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
-        move |event: &KeyboardEvent| {
-            if event.key() == "Escape" && open.get_untracked() {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let key_handle = window_event_listener(ev::keydown, move |event| {
+            let key = js_sys::Reflect::get(event.as_ref(), &JsValue::from_str("key"))
+                .ok()
+                .and_then(|value| value.as_string());
+            if key.as_deref() == Some("Escape") && open.get_untracked() {
                 event.prevent_default();
                 open.set(false);
             }
-        },
-    ));
-    if let Some(window) = web_sys::window() {
-        hotkey_store.with_value(|callback| {
-            let _ = window
-                .add_event_listener_with_callback("keydown", callback.as_ref().unchecked_ref());
         });
+        on_cleanup(move || key_handle.remove());
     }
-    on_cleanup(move || {
-        if let Some(window) = web_sys::window() {
-            hotkey_store.with_value(|callback| {
-                let _ = window.remove_event_listener_with_callback(
-                    "keydown",
-                    callback.as_ref().unchecked_ref(),
-                );
-            });
-        }
-    });
 
     Effect::new(move |_| {
         if open.get() {
@@ -45,22 +43,37 @@ pub fn RecordSidePanel(record: Value, open: RwSignal<bool>) -> impl IntoView {
         }
     });
 
-    let title = RwSignal::new(display_name(&record));
-    let email = RwSignal::new(primary_email(&record));
-    let job_title = RwSignal::new(record["jobTitle"].as_str().unwrap_or_default().to_string());
-    let company = RwSignal::new(
-        record["company"]["name"]
-            .as_str()
-            .unwrap_or_default()
-            .to_string(),
-    );
-    let created = RwSignal::new(created_at(&record));
-    let id = RwSignal::new(record["id"].as_str().unwrap_or_default().to_string());
+    let label = object.label_singular.clone();
+    let title_field = object
+        .label_identifier_field()
+        .cloned()
+        .unwrap_or_else(|| FieldMetadata {
+            name: String::from("id"),
+            field_type: String::from("UUID"),
+            ..Default::default()
+        });
+    let title = display_record_field(&record, &title_field);
+    let title = if title.is_empty() {
+        record["id"].as_str().unwrap_or_default().to_string()
+    } else {
+        title
+    };
+    let fields = show_fields(&object, &view_metadata)
+        .into_iter()
+        .filter(|field| field.name != "id")
+        .cloned()
+        .collect::<Vec<_>>();
+    let id = record["id"].as_str().unwrap_or_default().to_string();
+    let record = StoredValue::new(record);
+    let fields = RwSignal::new(fields);
+    let title = RwSignal::new(title);
+    let id = RwSignal::new(id);
+    let label = RwSignal::new(label);
 
     view! {
         <Show when=move || open.get() fallback=|| view! { <span /> }>
             <div class="side-panel-backdrop" on:click=move |_| open.set(false)>
-                <aside class="record-side-panel" role="dialog" aria-modal="true" aria-label="Record details" on:click=|event| event.stop_propagation()>
+                <aside class="record-side-panel" role="dialog" aria-modal="true" aria-label=move || format!("{} details", label.get()) on:click=|event| event.stop_propagation()>
                     <header class="record-side-panel-header">
                         <div>
                             <span class="record-side-panel-eyebrow">"Record details"</span>
@@ -74,10 +87,10 @@ pub fn RecordSidePanel(record: Value, open: RwSignal<bool>) -> impl IntoView {
                         <section class="record-side-panel-section">
                             <h3>"Details"</h3>
                             <dl class="record-details">
-                                <dt>"Email"</dt><dd>{email.get()}</dd>
-                                <dt>"Job title"</dt><dd>{job_title.get()}</dd>
-                                <dt>"Company"</dt><dd>{company.get()}</dd>
-                                <dt>"Created at"</dt><dd>{created.get()}</dd>
+                                <For each=move || fields.get() key=|field| field.name.clone() let(field)>
+                                    <dt>{field_label(&field).to_string()}</dt>
+                                    <dd>{record.with_value(|record| display_record_field(record, &field))}</dd>
+                                </For>
                             </dl>
                         </section>
                         <section class="record-side-panel-section">

@@ -23,11 +23,12 @@ pub struct ObjectMetadata {
 
 impl ObjectMetadata {
     pub fn label_identifier_field(&self) -> Option<&FieldMetadata> {
-        let field_id = self.label_identifier_field_metadata_id.as_deref()?;
-        if field_id.is_empty() {
-            return None;
+        if let Some(field_id) = self.label_identifier_field_metadata_id.as_deref() {
+            if !field_id.is_empty() {
+                return self.fields_list.iter().find(|field| field.id == field_id);
+            }
         }
-        self.fields_list.iter().find(|field| field.id == field_id)
+        self.fields_list.iter().find(|field| field.name == "name")
     }
 
     pub fn from_metadata_response(data: &Value) -> Vec<Self> {
@@ -52,14 +53,37 @@ pub struct FieldMetadata {
     #[serde(default)]
     pub id: String,
     pub name: String,
+    pub label: String,
     #[serde(rename = "type")]
     pub field_type: String,
     #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub default_value: Option<Value>,
+    #[serde(default)]
+    pub options: Option<Value>,
+    #[serde(default)]
     pub settings: Option<Value>,
+    #[serde(default)]
+    pub is_active: bool,
+    #[serde(default)]
+    pub is_system: bool,
+    #[serde(default = "default_true")]
+    pub is_ui_editable: bool,
+    #[serde(default = "default_true")]
+    pub is_nullable: bool,
+    #[serde(default)]
+    pub is_searchable: bool,
     #[serde(default)]
     pub relation: Option<RelationMetadata>,
     #[serde(default)]
     pub morph_id: Option<String>,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -167,23 +191,23 @@ mod tests {
             "nameSingular": "person",
             "namePlural": "people",
             "fieldsList": [
-                {"name": "id", "type": "UUID"},
-                {"name": "createdAt", "type": "DATE_TIME"},
-                {"name": "name", "type": "FULL_NAME"},
-                {"name": "emails", "type": "EMAILS"},
-                {"name": "phones", "type": "PHONES"},
-                {"name": "linkedinLink", "type": "LINKS"},
-                {"name": "jobTitle", "type": "TEXT"},
-                {"name": "avatarFile", "type": "FILES"},
-                {"name": "position", "type": "POSITION"},
-                {"name": "createdBy", "type": "ACTOR"},
-                {"name": "attachments", "type": "RELATION", "relation": {
+                {"name": "id", "label": "ID", "type": "UUID"},
+                {"name": "createdAt", "label": "Created at", "type": "DATE_TIME"},
+                {"name": "name", "label": "Name", "type": "FULL_NAME"},
+                {"name": "emails", "label": "Emails", "type": "EMAILS"},
+                {"name": "phones", "label": "Phones", "type": "PHONES"},
+                {"name": "linkedinLink", "label": "LinkedIn", "type": "LINKS"},
+                {"name": "jobTitle", "label": "Job title", "type": "TEXT"},
+                {"name": "avatarFile", "label": "Avatar", "type": "FILES"},
+                {"name": "position", "label": "Position", "type": "POSITION"},
+                {"name": "createdBy", "label": "Created by", "type": "ACTOR"},
+                {"name": "attachments", "label": "Attachments", "type": "RELATION", "relation": {
                     "type": "ONE_TO_MANY",
-                    "targetObjectMetadata": {"nameSingular": "attachment", "namePlural": "attachments", "fieldsList": [{"name": "id", "type": "UUID"}]}
+                    "targetObjectMetadata": {"nameSingular": "attachment", "namePlural": "attachments", "fieldsList": [{"name": "id", "label": "ID", "type": "UUID"}]}
                 }},
-                {"name": "company", "type": "RELATION", "relation": {
+                {"name": "company", "label": "Company", "type": "RELATION", "relation": {
                     "type": "MANY_TO_ONE",
-                    "targetObjectMetadata": {"nameSingular": "company", "namePlural": "companies", "fieldsList": [{"name": "id", "type": "UUID"}, {"name": "name", "type": "TEXT"}]}
+                    "targetObjectMetadata": {"nameSingular": "company", "namePlural": "companies", "fieldsList": [{"name": "id", "label": "ID", "type": "UUID"}, {"name": "name", "label": "Name", "type": "TEXT"}]}
                 }}
             ]
         }))
@@ -198,8 +222,8 @@ mod tests {
             "namePlural": "people",
             "labelIdentifierFieldMetadataId": "title-id",
             "fieldsList": [
-                {"id": "name-id", "name": "name", "type": "TEXT"},
-                {"id": "title-id", "name": "title", "type": "TEXT"}
+                {"id": "name-id", "name": "name", "label": "Name", "type": "TEXT"},
+                {"id": "title-id", "name": "title", "label": "Title", "type": "TEXT"}
             ]
         }))
         .unwrap();
@@ -211,6 +235,44 @@ mod tests {
                 .map(|field| field.name.as_str()),
             Some("title")
         );
+    }
+
+    #[test]
+    fn missing_label_identifier_falls_back_to_the_name_field() {
+        let object: ObjectMetadata = serde_json::from_value(json!({
+            "nameSingular": "custom",
+            "namePlural": "customs",
+            "fieldsList": [{"id": "title-id", "name": "title", "label": "Title", "type": "TEXT"}, {"id": "name-id", "name": "name", "label": "Name", "type": "TEXT"}]
+        }))
+        .unwrap();
+        assert_eq!(
+            object
+                .label_identifier_field()
+                .map(|field| field.name.as_str()),
+            Some("name")
+        );
+    }
+
+    #[test]
+    fn field_metadata_uses_upstream_serde_defaults_and_requires_a_label() {
+        let field: FieldMetadata = serde_json::from_value(json!({
+            "name": "title",
+            "label": "Title",
+            "type": "TEXT"
+        }))
+        .unwrap();
+
+        assert_eq!(field.label, "Title");
+        assert!(!field.is_active);
+        assert!(!field.is_system);
+        assert!(field.is_ui_editable);
+        assert!(field.is_nullable);
+        assert!(!field.is_searchable);
+        assert!(serde_json::from_value::<FieldMetadata>(json!({
+            "name": "title",
+            "type": "TEXT"
+        }))
+        .is_err());
     }
 
     #[test]

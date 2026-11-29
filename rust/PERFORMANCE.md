@@ -42,6 +42,15 @@ runs used a debug build; no release WASM size, long-task, frame-time or memory
 result is current. Measure repeated open/close cycles before optimizing listener
 or portal ownership.
 
+## Current record-metadata concern
+
+Record index/show currently load object, view and view-field metadata in three
+authenticated requests per page load, with no shared cross-route cache. Column and
+show-field descriptors are computed once per metadata response, not per row, and
+the 240-slot virtual window is unchanged. Measure navigation refetch cost and cache
+invalidation before optimizing; workspaces without seeded view metadata use the
+label-identifier plus `createdAt` fallback.
+
 ## Current icon-slice concern
 
 The complete 4,187-icon catalog is statically embedded in the frontend crate. This is

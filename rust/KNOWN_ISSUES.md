@@ -16,9 +16,10 @@
 - Overlay/navigation behavior is implemented, including nested Modal-over-Popover
   stacking and Tabs `ResizeObserver` updates, but authenticated side-by-side
   visual parity is still open.
-- Record index is a simplified surrogate: fixed columns, fake checkbox spans, no named
-  views/filter builder/groups/aggregates/drag-and-drop.
-- Record show uses static fields and People-only editing.
+- Record index/show now derive labels, columns, display values and editable fields
+  from object/view metadata, but named views, filter builder,
+  groups/aggregates/drag-and-drop, standard view seeding and a shared metadata cache
+  remain.
 - Command menu is global/static rather than contextual.
 - Side panel is local state rather than a routed stack.
 - Settings routes render placeholders.

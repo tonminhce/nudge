@@ -270,6 +270,8 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "webhook"
             | "objects"
             | "fields"
+            | "views"
+            | "viewFields"
             | "object"
             | "field"
             | "currentUser"
@@ -403,4 +405,47 @@ fn negotiated_content_type(headers: &HeaderMap) -> &'static str {
     }
 
     JSON_CONTENT_TYPE
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn record_view_queries_are_authenticated_metadata_roots() {
+        for (query, root) in [
+            (
+                r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#,
+                "views",
+            ),
+            (
+                r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#,
+                "viewFields",
+            ),
+        ] {
+            let request = parse_request(GraphqlRequestBody {
+                query: Some(query.to_string()),
+                operation_name: None,
+                variables: Some(json!({})),
+                extensions: None,
+            })
+            .expect("parsing the record view query");
+            let selected = select_operation(&request).expect("selecting the query root");
+
+            assert_eq!(selected.kind, OperationKind::Query);
+            assert_eq!(selected.field.name, root);
+            assert!(is_metadata_root_field(root));
+            assert!(!handlers::is_public_metadata_root_field(root));
+        }
+    }
+
+    #[test]
+    fn unrelated_record_view_roots_remain_rejected() {
+        assert!(!is_metadata_root_field("view"));
+        assert!(!is_metadata_root_field("viewField"));
+        assert!(!is_metadata_root_field("recordViews"));
+        assert!(!is_metadata_root_field("unknownMetadataRoot"));
+    }
 }
