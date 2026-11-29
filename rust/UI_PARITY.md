@@ -109,6 +109,12 @@ Files: `crates/front-app/src/{record_index,record_views,pages,record_order}.rs`.
 - The 240-slot virtual window is unchanged; descriptor lists are computed once per
   metadata response rather than per row.
 - Standard INDEX view seeding and the shared metadata cache are in place.
+- The routed record side panel renders a real record for the first time: opening a
+  row deep-links to the record, the field list comes from metadata, and Escape
+  restores the list route with no leftover inert background. The projector no longer
+  turns a relation field without relation metadata into a scalar column, which is what
+  had been answering `Column "accountOwnerForCompanies" does not exist on
+  "workspaceMember"` in the panel body.
 - The record index filter builder is browser-exercised against a live workspace
   session: metadata-driven field list (including many-to-one relations), rule
   add/edit/remove, apply narrowing the server query and the visible rows, and the

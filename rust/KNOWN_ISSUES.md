@@ -24,8 +24,9 @@
   the frontend parse no objects at all; both now resolve with a two-level nesting bound.
   Any other metadata selection that the frontend asks for must be checked the same way,
   because an unresolved nested field fails silently into an empty metadata set.
-- Command menu and routed side panel are implemented, but authenticated record-search,
-  permission/conditional-command and zero-diff browser evidence remains open.
+- Command menu and routed side panel are implemented, and the panel now renders a real
+  record in the browser. Authenticated record-search, permission/conditional-command and
+  zero-diff visual evidence remains open.
 - Settings routes are permission-gated and show real Profile/Data Model data; Members,
   Roles, API keys and General still render explicit unavailable states.
 - File storage/upload code compiles; traversal, symlink, SVG sanitizer and S3

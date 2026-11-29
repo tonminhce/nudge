@@ -139,6 +139,12 @@ fn project_field(field: &FieldMetadata, options: ProjectionOptions) -> Option<St
         return Some(format!("{} {{ {} }}", field.name, properties.join(" ")));
     }
 
+    if matches!(field.field_type.as_str(), "RELATION" | "MORPH_RELATION")
+        && field.relation.is_none()
+    {
+        return None;
+    }
+
     match field
         .relation
         .as_ref()
@@ -248,6 +254,69 @@ mod tests {
                 .label_identifier_field()
                 .map(|field| field.name.as_str()),
             Some("title")
+        );
+    }
+
+    #[test]
+    fn relation_fields_without_metadata_stay_out_of_the_projection() {
+        let object: ObjectMetadata = serde_json::from_value(json!({
+            "nameSingular": "company",
+            "namePlural": "companies",
+            "fieldsList": [
+                {"name": "name", "label": "Name", "type": "TEXT"},
+                {"name": "annualRevenue", "label": "Annual revenue", "type": "CURRENCY"},
+                {"name": "accountOwner", "label": "Account owner", "type": "RELATION"},
+                {"name": "people", "label": "People", "type": "RELATION", "relation": {
+                    "type": "ONE_TO_MANY",
+                    "targetObjectMetadata": {"nameSingular": "person", "namePlural": "people", "fieldsList": [{"name": "id", "label": "ID", "type": "UUID"}]}
+                }}
+            ]
+        }))
+        .unwrap();
+
+        assert_eq!(
+            project_node(
+                &object,
+                ProjectionOptions {
+                    depth: 1,
+                    include_system_fields: false
+                }
+            ),
+            "name annualRevenue { amountMicros currencyCode }"
+        );
+    }
+
+    #[test]
+    fn a_nested_target_keeps_scalars_and_drops_its_own_relations() {
+        let object: ObjectMetadata = serde_json::from_value(json!({
+            "nameSingular": "person",
+            "namePlural": "people",
+            "fieldsList": [
+                {"name": "company", "label": "Company", "type": "RELATION", "relation": {
+                    "type": "MANY_TO_ONE",
+                    "targetObjectMetadata": {
+                        "nameSingular": "company",
+                        "namePlural": "companies",
+                        "fieldsList": [
+                            {"name": "name", "label": "Name", "type": "TEXT"},
+                            {"name": "accountOwner", "label": "Account owner", "type": "RELATION"},
+                            {"name": "opportunity", "label": "Opportunity", "type": "SELECT"}
+                        ]
+                    }
+                }}
+            ]
+        }))
+        .unwrap();
+
+        assert_eq!(
+            project_node(
+                &object,
+                ProjectionOptions {
+                    depth: 1,
+                    include_system_fields: false
+                }
+            ),
+            "company { name opportunity }"
         );
     }
 

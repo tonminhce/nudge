@@ -145,8 +145,8 @@ for the behavior it actually exercises.
 - `cargo fmt --all --check`: passed.
 - `cargo clippy --workspace --all-targets -- -D warnings`: passed.
 - `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
-- `bash tools/test-workspace.sh`: 1,328 passed, 1 ignored, 0 failed against an
-  isolated workspace database. Counts: nudge-core 5, front-app 94, front-core 88,
+- `bash tools/test-workspace.sh`: 1,330 passed, 1 ignored, 0 failed against an
+  isolated workspace database. Counts: nudge-core 5, front-app 94, front-core 90,
   front-ui 150 and server 991.
 - `metadata::api::service::db_tests::object_queries_resolve_nested_fields_and_relation_targets`:
   passed against the isolated database. It asserts the metadata API resolves
@@ -171,6 +171,26 @@ for the behavior it actually exercises.
   metadata refresh and every metadata frame reloaded the list. The effect now
   derives the subscription target from a memo over the object name and ignores a
   repeated `updatedCollectionHash`.
+
+## Routed record panel projection gate
+
+- `cargo test -p nudge-front-core --lib`: 90 passed, including
+  `relation_fields_without_metadata_stay_out_of_the_projection` and
+  `a_nested_target_keeps_scalars_and_drops_its_own_relations`.
+- Browser exercise on release bundle wasm `nudge-front-app-c8ee013d134fa948_bg.wasm`
+  at `/objects/companies` with a live workspace session: opening a row routes to
+  `/objects/companies/b5131124-…` and the panel renders the record fields (Name,
+  Account Owner, Address, Annual Revenue, Domain Name, Linkedin, Created by,
+  Last update, Updated by, Record ID). Escape returns the URL to
+  `/objects/companies`, removes the panel and leaves no `inert` on `main`.
+  Total fetch/XHR after the whole interaction: 28.
+- Before this fix the panel body answered
+  `Column "accountOwnerForCompanies" does not exist on "workspaceMember"`: the
+  metadata now carries the nested target `fieldsList`, whose relation fields have
+  no `relation` payload, and the projector treated a relation field without
+  metadata as a scalar column. The projector now drops `RELATION` and
+  `MORPH_RELATION` fields that have no relation metadata, which is how the
+  reference shapes the same selection.
 
 ## Not yet run for the current slice
 
