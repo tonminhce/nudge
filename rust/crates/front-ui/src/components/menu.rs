@@ -50,6 +50,7 @@ pub const MENU_ITEM_END_CLASS: &str = "t-menu-itemEnd";
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct MenuItemDef {
     pub label: String,
+    pub value: String,
     pub selected: bool,
     pub disabled: bool,
     pub accent: &'static str,
@@ -60,10 +61,18 @@ impl MenuItemDef {
     pub fn new(label: &str) -> Self {
         Self {
             label: label.to_string(),
+            value: label.to_string(),
             selected: false,
             disabled: false,
             accent: "default",
             icon: None,
+        }
+    }
+
+    pub fn with_value(label: &str, value: &str) -> Self {
+        Self {
+            value: value.to_string(),
+            ..Self::new(label)
         }
     }
 
@@ -334,7 +343,7 @@ pub fn Menu(
             let disabled = item.disabled;
             let accent = item.accent;
             let item_ref = item_refs[index];
-            let label_for_click = label.clone();
+            let value_for_click = item.value.clone();
             let selection_mode = items.iter().any(|item| item.selected);
             view! {
                 <button
@@ -356,7 +365,7 @@ pub fn Menu(
                             return;
                         }
                         if let Some(on_select) = on_select {
-                            on_select.run(label_for_click.clone());
+                            on_select.run(value_for_click.clone());
                         }
                     }
                 >

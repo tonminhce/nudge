@@ -298,8 +298,12 @@ pub fn end_cursor(response: &Value, plural: &str) -> Option<String> {
 
 const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }"#;
 const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"#;
+const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
+const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FILTER_MUTATION: &str = r#"mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"#;
 const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
+
+pub const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
 async fn metadata_mutation(token: &str, document: &str, variables: Value) -> Result<Value, String> {
     BrowserGraphQLClient::new()
@@ -321,6 +325,94 @@ pub fn view_icon_for_type(view_type: &str) -> &'static str {
         "LIST" | "LIST_WIDGET" => "IconLayoutList",
         _ => "IconTable",
     }
+}
+
+pub enum ViewFieldVisibilityChange {
+    Update {
+        id: String,
+        is_visible: bool,
+    },
+    Create {
+        view_id: String,
+        field_metadata_id: String,
+        is_visible: bool,
+        size: i32,
+        position: f64,
+    },
+}
+
+pub fn view_field_visibility_change(
+    view_id: &str,
+    field_metadata_id: &str,
+    is_visible: bool,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> ViewFieldVisibilityChange {
+    let existing = view_metadata.view_fields.iter().find(|field| {
+        field.view_id == view_id && field.field_metadata_id == field_metadata_id && field.is_active
+    });
+
+    if let Some(field) = existing {
+        return ViewFieldVisibilityChange::Update {
+            id: field.id.clone(),
+            is_visible,
+        };
+    }
+
+    let last_position = view_metadata
+        .view_fields
+        .iter()
+        .filter(|field| field.view_id == view_id)
+        .map(|field| field.position)
+        .fold(0.0_f64, f64::max);
+
+    ViewFieldVisibilityChange::Create {
+        view_id: view_id.to_string(),
+        field_metadata_id: field_metadata_id.to_string(),
+        is_visible,
+        size: DEFAULT_VIEW_FIELD_SIZE,
+        position: last_position + 1.0,
+    }
+}
+
+pub async fn set_view_field_visibility(
+    token: &str,
+    view_id: &str,
+    field_metadata_id: &str,
+    is_visible: bool,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Result<(), String> {
+    match view_field_visibility_change(view_id, field_metadata_id, is_visible, view_metadata) {
+        ViewFieldVisibilityChange::Update { id, is_visible } => {
+            metadata_mutation(
+                token,
+                UPDATE_VIEW_FIELD_MUTATION,
+                json!({ "input": { "id": id, "isVisible": is_visible } }),
+            )
+            .await?;
+        }
+        ViewFieldVisibilityChange::Create {
+            view_id,
+            field_metadata_id,
+            is_visible,
+            size,
+            position,
+        } => {
+            metadata_mutation(
+                token,
+                CREATE_VIEW_FIELD_MUTATION,
+                json!({ "input": {
+                    "viewId": view_id,
+                    "fieldMetadataId": field_metadata_id,
+                    "isVisible": is_visible,
+                    "size": size,
+                    "position": position,
+                }}),
+            )
+            .await?;
+        }
+    }
+
+    Ok(())
 }
 
 pub async fn create_view_from_current(
@@ -413,6 +505,54 @@ pub async fn create_view_from_current(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn view_metadata() -> front_core::metadata_store::RecordViewMetadata {
+        serde_json::from_value(serde_json::json!({
+            "viewFields": [
+                {"id": "field-1", "viewId": "view-1", "fieldMetadataId": "name", "position": 0, "isVisible": true, "isActive": true},
+                {"id": "field-2", "viewId": "view-1", "fieldMetadataId": "emails", "position": 3, "isVisible": true, "isActive": true},
+                {"id": "field-3", "viewId": "view-2", "fieldMetadataId": "company", "position": 9, "isVisible": true, "isActive": true}
+            ]
+        }))
+        .expect("view metadata")
+    }
+
+    #[test]
+    fn an_existing_view_field_is_updated_in_place() {
+        let change = view_field_visibility_change("view-1", "name", false, &view_metadata());
+
+        assert!(matches!(
+            change,
+            ViewFieldVisibilityChange::Update { id, is_visible }
+                if id == "field-1" && !is_visible
+        ));
+    }
+
+    #[test]
+    fn a_new_column_is_created_after_the_last_position_with_size_one_hundred() {
+        let change = view_field_visibility_change("view-1", "company", true, &view_metadata());
+
+        assert!(matches!(
+            change,
+            ViewFieldVisibilityChange::Create {
+                view_id,
+                field_metadata_id,
+                is_visible: true,
+                size: 100,
+                position: 4.0,
+            } if view_id == "view-1" && field_metadata_id == "company"
+        ));
+    }
+
+    #[test]
+    fn the_last_position_only_counts_the_fields_of_the_same_view() {
+        let change = view_field_visibility_change("view-2", "name", true, &view_metadata());
+
+        assert!(matches!(
+            change,
+            ViewFieldVisibilityChange::Create { position: 10.0, .. }
+        ));
+    }
 
     #[test]
     fn metadata_invalidation_clears_data_errors_and_inflight_markers() {

@@ -282,3 +282,31 @@ for the behavior it actually exercises.
   - `RecordViewType::as_str` returned `table` while the metadata API accepts `TABLE`, so
     `createView` was rejected with `Field "type" must be one of TABLE, KANBAN, ...`, and the type
     select never showed a value (`crates/front-app/src/record_views.rs:41`).
+
+## 2026-11-29 column visibility slice
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,338 passed, 1 ignored, 0 failed. Counts: nudge-core 5,
+  front-app 98, front-core 90, front-ui 150 and server 995
+  (log `/tmp/nudge-workspace-gate-columns.log`).
+- New unit tests in `crates/front-app/src/records.rs`:
+  `an_existing_view_field_is_updated_in_place`,
+  `a_new_column_is_created_after_the_last_position_with_size_one_hundred` and
+  `the_last_position_only_counts_the_fields_of_the_same_view`. They pin the upstream
+  `useChangeRecordFieldVisibility` rules: an existing view field is updated in place, a new one is
+  created with `size: 100` and `position: lastPosition + 1`, and the last position only counts
+  the fields of the same view.
+- Browser exercise in the Qoder in-app browser on `/objects/people`, every entry driven with an
+  accessibility click on the Columns button and on the menu entry:
+  - the Columns menu lists the 24 fields of the person object and marks the eight visible columns
+    as checked;
+  - hiding `Linkedin` sent `updateViewField` and the column disappeared from the table;
+  - adding `Last update` sent `createViewField` and the column appeared; the new `viewField` row
+    has `size: 100` and `position: 8`, the last position plus one;
+  - hiding `Job Title` set `isVisible` false on its `viewField` row and the column disappeared;
+  - showing `Linkedin` again set `isVisible` back to true and the column came back.
+  - Evidence: `parity/ui/column-visibility-evidence.json`.
+- The Menu item now carries a `value` so the record index can address an entry by field id; the
+  label stays the visible text and the two `Emails` fields of the person object stay independent.

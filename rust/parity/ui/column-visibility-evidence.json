@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-11-29T16:08:07.207Z",
+  "surface": "Qoder in-app browser (node_repl SDK), http://127.0.0.1:3000 served by the Nudge server",
+  "route": "/objects/people",
+  "workspaceId": "d8994fba-81a7-4f96-80dd-093e86f9ae01",
+  "viewName": "Browser Verified View",
+  "notes": [
+    "The Columns button next to the view picker lists the fields of the object; a checked entry is a visible column.",
+    "Hiding a column that already has a view field sends updateViewField with isVisible false; adding a field that has no view field sends createViewField with size 100 and position lastPosition + 1, the way upstream useChangeRecordFieldVisibility does.",
+    "Every entry was driven with an accessibility click on the Columns button and on the menu entry."
+  ],
+  "steps": [
+    {
+      "step": "columns-menu-open",
+      "snapshot": {
+        "state": "open",
+        "display": "block",
+        "itemCount": 24,
+        "checked": [
+          "Emails",
+          "Creation date",
+          "Phones",
+          "Name",
+          "Job Title",
+          "Linkedin",
+          "Created by",
+          "Company"
+        ]
+      }
+    },
+    {
+      "step": "hide-linkedin",
+      "snapshot": {
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Job Title"
+        ],
+        "error": null
+      }
+    },
+    {
+      "step": "add-last-update",
+      "snapshot": {
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Job Title",
+          "Last update"
+        ],
+        "error": null
+      }
+    },
+    {
+      "step": "hide-job-title",
+      "snapshot": {
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Last update"
+        ],
+        "error": null
+      }
+    },
+    {
+      "step": "show-linkedin",
+      "snapshot": {
+        "columns": [
+          "Name",
+          "Emails",
+          "Created by",
+          "Company",
+          "Phones",
+          "Creation date",
+          "Linkedin",
+          "Last update"
+        ],
+        "error": null
+      }
+    }
+  ],
+  "viewFieldsAfter": [
+    {
+      "position": 0,
+      "size": 210,
+      "isVisible": true
+    },
+    {
+      "position": 1,
+      "size": 150,
+      "isVisible": true
+    },
+    {
+      "position": 2,
+      "size": 150,
+      "isVisible": true
+    },
+    {
+      "position": 3,
+      "size": 150,
+      "isVisible": true
+    },
+    {
+      "position": 4,
+      "size": 150,
+      "isVisible": true
+    },
+    {
+      "position": 5,
+      "size": 150,
+      "isVisible": true
+    },
+    {
+      "position": 6,
+      "size": 150,
+      "isVisible": false
+    },
+    {
+      "position": 7,
+      "size": 150,
+      "isVisible": true
+    },
+    {
+      "position": 8,
+      "size": 100,
+      "isVisible": true
+    }
+  ],
+  "final": {
+    "columnRects": [
+      {
+        "height": 16,
+        "text": "",
+        "width": 32,
+        "x": 220,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Name",
+        "width": 160,
+        "x": 252,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Emails",
+        "width": 160,
+        "x": 412,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Created by",
+        "width": 160,
+        "x": 572,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Company",
+        "width": 160,
+        "x": 732,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Phones",
+        "width": 160,
+        "x": 892,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Creation date",
+        "width": 160,
+        "x": 1052,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Linkedin",
+        "width": 160,
+        "x": 1212,
+        "y": 200
+      },
+      {
+        "height": 15,
+        "text": "Last update",
+        "width": 160,
+        "x": 1372,
+        "y": 200
+      },
+      {
+        "height": 0,
+        "text": "",
+        "width": 32,
+        "x": 1532,
+        "y": 208
+      }
+    ],
+    "columns": [
+      "Name",
+      "Emails",
+      "Created by",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin",
+      "Last update"
+    ],
+    "error": null,
+    "storage": {
+      "view": "TABLE",
+      "viewId": "4b8feb43-9686-4dc6-8169-89c6bc841daf"
+    },
+    "triggerLabel": "Columns",
+    "triggerRect": {
+      "height": 32,
+      "width": 107,
+      "x": 244,
+      "y": 152
+    },
+    "triggerStyle": {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "4px",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "display": "flex",
+      "fontSize": "13px",
+      "fontWeight": "500",
+      "height": "32px",
+      "padding": "0px 6px"
+    }
+  }
+}

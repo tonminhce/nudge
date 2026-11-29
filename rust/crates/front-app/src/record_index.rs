@@ -10,6 +10,7 @@ use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
 use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
+use front_core::record_fields::is_field_supported;
 use front_core::record_fields::searchable_fields;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::register_event_query;
@@ -28,6 +29,7 @@ use front_core::sse::SseEvent;
 use front_ui::components::{Menu, MenuItemDef, Modal};
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
+use front_ui::icons::IconColumns3;
 use front_ui::icons::IconFilter;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
@@ -68,6 +70,7 @@ use crate::records::end_cursor;
 use crate::records::load_records;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
+use crate::records::set_view_field_visibility;
 use crate::records::RecordMetadata;
 use crate::records::WorkspaceMetadata;
 use crate::view_query::view_filter;
@@ -374,11 +377,14 @@ pub fn RecordIndexPage() -> impl IntoView {
     let sort = RwSignal::new(RecordSort::NameAsc);
     let show_filters = RwSignal::new(false);
     let show_views = RwSignal::new(false);
+    let show_columns = RwSignal::new(false);
+    let saving_columns = RwSignal::new(false);
     let create_view_open = RwSignal::new(false);
     let new_view_name = RwSignal::new(String::new());
     let new_view_type = RwSignal::new(RecordViewType::Table);
     let creating_view = RwSignal::new(false);
     let view_trigger_ref = NodeRef::<leptos::html::Button>::new();
+    let columns_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let view_type = RwSignal::new(RecordViewType::Table);
     let selected_view_id = RwSignal::new(None::<String>);
     let loaded_plural = RwSignal::new(None::<String>);
@@ -408,6 +414,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     });
 
     let metadata_cache_for_create = metadata_cache.clone();
+    let metadata_cache_for_columns = metadata_cache.clone();
     #[cfg(target_arch = "wasm32")]
     let metadata_cache_for_stream = metadata_cache.clone();
     Effect::new(move |_| {
@@ -945,6 +952,76 @@ pub fn RecordIndexPage() -> impl IntoView {
             .filter(|name| !name.is_empty())
             .unwrap_or_else(|| String::from("All"))
     });
+    let column_choices = Memo::new(move |_| {
+        let Some(metadata) = metadata.get() else {
+            return Vec::new();
+        };
+        let Some(object) = metadata.objects.first() else {
+            return Vec::new();
+        };
+        let visible = selected_view_id
+            .get()
+            .map(|view_id| {
+                metadata
+                    .view_metadata
+                    .view_fields
+                    .iter()
+                    .filter(|field| field.view_id == view_id && field.is_visible && field.is_active)
+                    .map(|field| field.field_metadata_id.clone())
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        object
+            .fields_list
+            .iter()
+            .filter(|field| is_field_supported(field))
+            .map(|field| {
+                (
+                    field.id.clone(),
+                    field_label(field).to_string(),
+                    visible.contains(&field.id),
+                )
+            })
+            .collect::<Vec<_>>()
+    });
+    let toggle_column = Callback::new(move |field_id: String| {
+        let Some(token) = auth.token.get_untracked() else {
+            return;
+        };
+        let Some(record_metadata) = metadata.get_untracked() else {
+            return;
+        };
+        let Some(view_id) = selected_view_id.get_untracked() else {
+            error.set(Some(
+                "Select a view before changing the visible columns".to_string(),
+            ));
+            return;
+        };
+        let Some((_, _, is_visible)) = column_choices
+            .get()
+            .into_iter()
+            .find(|(id, _, _)| *id == field_id)
+        else {
+            return;
+        };
+        let view_metadata = record_metadata.view_metadata.clone();
+        let cache = metadata_cache_for_columns.clone();
+        saving_columns.set(true);
+        error.set(None);
+        leptos::task::spawn_local(async move {
+            let result =
+                set_view_field_visibility(&token, &view_id, &field_id, !is_visible, &view_metadata)
+                    .await;
+            saving_columns.set(false);
+            match result {
+                Ok(()) => {
+                    cache.invalidate();
+                    revision.update(|revision| *revision += 1);
+                }
+                Err(message) => error.set(Some(message)),
+            }
+        });
+    });
     let filterable_fields = RwSignal::new(Vec::<FieldMetadata>::new());
     Effect::new(move |_| {
         let fields = metadata
@@ -1217,6 +1294,36 @@ pub fn RecordIndexPage() -> impl IntoView {
                                 },
                             ]);
                             items
+                        }
+                    />
+                </For>
+            </div>
+            <div class="view-picker">
+                <button node_ref=columns_trigger_ref class="view-picker-trigger" aria-label="Columns" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
+                    <IconColumns3 size=14 />
+                    <span>"Columns"</span>
+                    <IconChevronDown size=14 />
+                </button>
+                <For
+                    each=move || [column_choices.get()]
+                    key=|choices| format!("{choices:?}")
+                    let(_)
+                >
+                    <Menu
+                        open=show_columns
+                        trigger_ref=columns_trigger_ref
+                        aria_label="Columns"
+                        on_close=move |_| show_columns.set(false)
+                        on_select=toggle_column
+                        items={
+                            column_choices
+                                .get()
+                                .into_iter()
+                                .map(|(id, label, is_visible)| MenuItemDef {
+                                    selected: is_visible,
+                                    ..MenuItemDef::with_value(&label, &id)
+                                })
+                                .collect::<Vec<_>>()
                         }
                     />
                 </For>
