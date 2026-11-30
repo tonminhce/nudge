@@ -191,7 +191,9 @@ async fn claim_rows(
          ) RETURNING *"
     );
 
-    let mut query = sqlx::query_as(&sql).bind(workspace_id).bind(limit);
+    let mut query = sqlx::query_as(sqlx::AssertSqlSafe(sql.to_owned()))
+        .bind(workspace_id)
+        .bind(limit);
 
     if respect_backoff {
         query = query.bind(INITIAL_BACKOFF_MS as i64);
@@ -416,9 +418,9 @@ pub async fn execute(
 
     let mut connection = state.core_pool.acquire().await?;
 
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "SET statement_timeout = '{DEFERRED_STATEMENT_TIMEOUT_MS}ms'"
-    ))
+    )))
     .execute(&mut *connection)
     .await?;
 
@@ -684,11 +686,11 @@ async fn execute_rebuild_object(
         return Ok(());
     }
 
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "ALTER TABLE {} RENAME TO {}",
         quoted(&runtime.schema_name, &table_name)?,
         quoted_identifier(&rebuilt_table_name)?
-    ))
+    )))
     .execute(&mut **connection)
     .await?;
 
@@ -721,13 +723,13 @@ async fn execute_rebuild_object(
         .join(", ");
 
     if !column_list.is_empty() {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO {} ({}) SELECT {} FROM {}",
             quoted(&runtime.schema_name, &table_name)?,
             column_list,
             column_list,
             quoted(&runtime.schema_name, &rebuilt_table_name)?,
-        ))
+        )))
         .execute(&mut **connection)
         .await?;
     }
@@ -898,19 +900,22 @@ mod integration_tests {
 
         transaction.commit().await.expect("committing the fixture");
 
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{}\"", schema_name))
-            .execute(&state.core_pool)
-            .await
-            .expect("creating the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS \"{}\"",
+            schema_name
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("creating the workspace schema");
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {}.\"{}\" (id uuid PRIMARY KEY DEFAULT public.uuid_generate_v4(), \
              \"createdAt\" timestamptz NOT NULL DEFAULT now(), \
              \"updatedAt\" timestamptz NOT NULL DEFAULT now(), \
              \"deletedAt\" timestamptz, \"codeText\" text)",
             quoted_identifier(&schema_name).unwrap(),
             table_name
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("creating the workspace table");
@@ -1546,11 +1551,11 @@ mod integration_tests {
 
         let workspace = create_test_workspace(&state, "_u8parent").await;
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {}.\"_u8child\" (id uuid PRIMARY KEY DEFAULT public.uuid_generate_v4(), \
              \"ownerId\" uuid)",
             quoted_identifier(&workspace.schema_name).unwrap()
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("creating the child table");
@@ -1642,26 +1647,26 @@ mod integration_tests {
         let object_id = insert_object_metadata(&state, &workspace, "_u8rebuild").await;
         insert_text_field(&state, &workspace, object_id, "codeText").await;
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE {}.\"_u8rebuild\" ADD COLUMN \"extraText\" text",
             quoted_identifier(&workspace.schema_name).unwrap()
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("adding the dropped column");
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO {}.\"_u8rebuild\" (\"codeText\") VALUES ('kept')",
             quoted_identifier(&workspace.schema_name).unwrap()
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("inserting a row");
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE {}.\"_u8rebuild\" DROP COLUMN \"extraText\"",
             quoted_identifier(&workspace.schema_name).unwrap()
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("dropping the column");
@@ -1682,10 +1687,10 @@ mod integration_tests {
         assert_eq!(executed, 1, "a table with dropped columns must be rebuilt");
         assert_eq!(deferred_count(&state, workspace.workspace_id).await, 0);
 
-        let preserved: (i64,) = sqlx::query_as(&format!(
+        let preserved: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM {}.\"_u8rebuild\" WHERE \"codeText\" = 'kept'",
             quoted_identifier(&workspace.schema_name).unwrap()
-        ))
+        )))
         .fetch_one(&state.core_pool)
         .await
         .expect("counting preserved rows");
