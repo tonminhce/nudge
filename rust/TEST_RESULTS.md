@@ -533,3 +533,11 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
     `3 passed; 0 failed; 1070 filtered out` in 11.11s.
 - Metadata Redis stays on database 15 and the general Redis tests stay on their own instance;
   both the gate and the db-tests steps keep `--test-threads=1`.
+- Harness cleanup no longer drops a database. `tools/test-workspace.sh:35-37` removes only the
+  ephemeral Redis container, and the run header reports the retained database. Re-ran
+  `bash tools/test-workspace.sh`: 1,417 passed, 1 ignored, 0 failed (server 1,073 in 67.58s).
+  Log: `/tmp/nodrop-workspace-gate.log`. Header:
+  `Running workspace tests against isolated database nudge_workspace_test_81197 (retained after
+  the run), isolated redis 57719 and metadata redis redis://127.0.0.1:6380/15`. After the run
+  `nudge_workspace_test_81197` still exists on the instance and the
+  `nudge_test_redis_81197` container is gone; `twenty_ref` is untouched at 67 workspaces.
