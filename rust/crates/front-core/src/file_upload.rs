@@ -4,6 +4,7 @@ use crate::client::GraphQLClient;
 use crate::client::RequestOptions;
 use serde::Deserialize;
 use serde_json::json;
+use serde_json::Map;
 use serde_json::Value;
 
 pub const MAX_FILES_FIELD_SIZE_BYTES: u64 = 1024 * 1024 * 1024;
@@ -128,6 +129,27 @@ pub fn files_field_value(uploaded: &CompletedFileUpload, label: &str, extension:
         "extension": extension,
         "url": uploaded.url,
     })
+}
+
+pub fn sanitize_files_field_value(value: &Value) -> Value {
+    let Some(files) = value.as_array() else {
+        return value.clone();
+    };
+    Value::Array(
+        files
+            .iter()
+            .map(|file| {
+                let mut item = Map::new();
+                if let Some(file_id) = file.get("fileId") {
+                    item.insert(String::from("fileId"), file_id.clone());
+                }
+                if let Some(label) = file.get("label") {
+                    item.insert(String::from("label"), label.clone());
+                }
+                Value::Object(item)
+            })
+            .collect(),
+    )
 }
 
 pub fn create_upload_request_options(
@@ -401,6 +423,23 @@ mod tests {
                 "url": "/file/files-field/file-id",
             })
         );
+    }
+
+    #[test]
+    fn files_field_input_keeps_only_file_ids_and_labels() {
+        let value = json!([{
+            "fileId": "file-id",
+            "label": "contract.pdf",
+            "extension": "pdf",
+            "url": "/file/files-field/file-id?token=temporary",
+            "fileCategory": "TEXT_DOCUMENT"
+        }]);
+
+        assert_eq!(
+            sanitize_files_field_value(&value),
+            json!([{"fileId": "file-id", "label": "contract.pdf"}])
+        );
+        assert_eq!(sanitize_files_field_value(&Value::Null), Value::Null);
     }
 
     #[test]

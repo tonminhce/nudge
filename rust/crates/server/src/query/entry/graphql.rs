@@ -795,13 +795,12 @@ async fn execute_workspace(
                     .and_then(|id| order_map.get(id).copied())
                     .unwrap_or(usize::MAX)
             });
-            let signer = file_url_signer(state);
             for record in &mut result.records {
                 sign_record_file_fields(
+                    state,
                     schema,
                     &resolver.object_name_singular,
                     workspace_id,
-                    &signer,
                     record,
                 )
                 .await?;
@@ -971,13 +970,12 @@ async fn find_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
-    let signer = file_url_signer(state);
     for record in &mut result.records {
         sign_record_file_fields(
+            state,
             schema,
             &resolver.object_name_singular,
             workspace_id,
-            &signer,
             record,
         )
         .await?;
@@ -1508,7 +1506,6 @@ async fn find_duplicates_root(
     )
     .await
     .map_err(runner_graphql_error)?;
-    let signer = file_url_signer(state);
     for connection in connections.as_array_mut().into_iter().flatten() {
         let Some(edges) = connection.get_mut("edges").and_then(Value::as_array_mut) else {
             continue;
@@ -1518,10 +1515,10 @@ async fn find_duplicates_root(
                 continue;
             };
             sign_record_file_fields(
+                state,
                 schema,
                 &resolver.object_name_singular,
                 workspace_id,
-                &signer,
                 record,
             )
             .await?;
@@ -1579,12 +1576,11 @@ async fn merge_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
-    let signer = file_url_signer(state);
     sign_record_file_fields(
+        state,
         schema,
         &resolver.object_name_singular,
         workspace_id,
-        &signer,
         &mut record,
     )
     .await?;
@@ -1621,12 +1617,11 @@ async fn find_one_root(
     .await
     .map_err(runner_graphql_error)?
     .ok_or_else(record_not_found_graphql_error)?;
-    let signer = file_url_signer(state);
     sign_record_file_fields(
+        state,
         schema,
         &resolver.object_name_singular,
         workspace_id,
-        &signer,
         &mut record,
     )
     .await?;
@@ -1743,12 +1738,11 @@ async fn find_record(
         .into_iter()
         .next()
         .ok_or_else(record_not_found_graphql_error)?;
-    let signer = file_url_signer(state);
     sign_record_file_fields(
+        state,
         schema,
         &resolver.object_name_singular,
         workspace_id,
-        &signer,
         &mut record,
     )
     .await?;
@@ -1769,12 +1763,13 @@ fn file_url_signer(state: &AppState) -> FileUrlSigner {
 }
 
 async fn sign_record_file_fields(
+    state: &AppState,
     schema: &WorkspaceSchema,
     object_name_singular: &str,
     workspace_id: Uuid,
-    signer: &FileUrlSigner,
     record: &mut Value,
 ) -> Result<(), GraphQlError> {
+    let signer = file_url_signer(state);
     let fields = schema
         .fields(object_name_singular)
         .iter()
@@ -1802,13 +1797,24 @@ async fn sign_record_file_fields(
                     else {
                         continue;
                     };
+                    let stored_path = sqlx::query_scalar::<_, String>(
+                        "SELECT path FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
+                         AND status = 'UPLOADED'::core.file_status_enum \
+                         AND path LIKE 'files-field/%' AND \"deletedAt\" IS NULL",
+                    )
+                    .bind(file_id)
+                    .bind(workspace_id)
+                    .fetch_optional(&state.core_pool)
+                    .await
+                    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+                    let Some(stored_path) = stored_path else {
+                        continue;
+                    };
                     let url = signer
                         .signed_url_in_folder(file_id, workspace_id, FileFolder::FilesField)
                         .await
                         .map_err(|error| auth_error(&error))?;
-                    if let Some(file) = file.as_object_mut() {
-                        file.insert(String::from("url"), Value::String(url));
-                    }
+                    apply_file_preview_metadata(file, &stored_path, url);
                 }
             }
             FieldMetadataType::Relation => {
@@ -1826,10 +1832,10 @@ async fn sign_record_file_fields(
                     Value::Array(records) => {
                         for related_record in records {
                             Box::pin(sign_record_file_fields(
+                                state,
                                 schema,
                                 &target_name,
                                 workspace_id,
-                                signer,
                                 related_record,
                             ))
                             .await?;
@@ -1837,10 +1843,10 @@ async fn sign_record_file_fields(
                     }
                     Value::Object(_) => {
                         Box::pin(sign_record_file_fields(
+                            state,
                             schema,
                             &target_name,
                             workspace_id,
-                            signer,
                             value,
                         ))
                         .await?;
@@ -1853,6 +1859,21 @@ async fn sign_record_file_fields(
     }
 
     Ok(())
+}
+
+fn file_extension_from_stored_path(path: &str) -> String {
+    let filename = path.rsplit('/').next().unwrap_or(path);
+    crate::file::validation::file_extension(filename).to_ascii_lowercase()
+}
+
+fn apply_file_preview_metadata(file: &mut Value, path: &str, url: String) {
+    if let Some(file) = file.as_object_mut() {
+        file.insert(String::from("url"), Value::String(url));
+        file.insert(
+            String::from("extension"),
+            Value::String(file_extension_from_stored_path(path)),
+        );
+    }
 }
 
 fn root_record_fields(

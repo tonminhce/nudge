@@ -1876,10 +1876,15 @@ fn create_payload(fields: &[FieldMetadata], draft: &Map<String, Value>) -> Map<S
                 .cloned()
                 .unwrap_or(Value::Null)
         } else {
-            draft
+            let value = draft
                 .get(&field.name)
                 .cloned()
-                .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null))
+                .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null));
+            if field.field_type == "FILES" {
+                front_core::file_upload::sanitize_files_field_value(&value)
+            } else {
+                value
+            }
         };
         if !is_empty_value(&value) {
             data.insert(
@@ -2213,7 +2218,7 @@ mod tests {
 
         assert_eq!(
             create_payload(std::slice::from_ref(&files_field), &draft)["attachments"],
-            uploaded_files
+            serde_json::json!([{"fileId": "file-1", "label": "contract.pdf"}])
         );
         assert!(
             !create_payload(std::slice::from_ref(&files_field), &Map::new())
