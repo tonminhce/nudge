@@ -2025,9 +2025,10 @@ mod db_tests {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
-        if !s3_replay_test_is_configured() || presigned_url_expires_in() > 5 {
+        if !s3_replay_test_is_configured() {
             return;
         }
+        let _expiry_override = PresignedExpiryOverride::short();
         let _guard = DB_TEST_LOCK.lock().await;
         let seeded = seeded_workspace(&url)
             .await
@@ -2129,6 +2130,26 @@ mod db_tests {
             .await
             .expect("remove the cancelled S3 file row");
         crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    struct PresignedExpiryOverride(Option<std::ffi::OsString>);
+
+    impl PresignedExpiryOverride {
+        fn short() -> Self {
+            let previous = std::env::var_os("STORAGE_S3_PRESIGNED_URL_EXPIRES_IN");
+            std::env::set_var("STORAGE_S3_PRESIGNED_URL_EXPIRES_IN", "5");
+            Self(previous)
+        }
+    }
+
+    impl Drop for PresignedExpiryOverride {
+        fn drop(&mut self) {
+            if let Some(previous) = self.0.take() {
+                std::env::set_var("STORAGE_S3_PRESIGNED_URL_EXPIRES_IN", previous);
+            } else {
+                std::env::remove_var("STORAGE_S3_PRESIGNED_URL_EXPIRES_IN");
+            }
+        }
     }
 
     fn s3_replay_test_is_configured() -> bool {
