@@ -2360,13 +2360,28 @@ mod db_tests {
             .find(|object| object.name_singular == COMPANY_OBJECT_NAME)
             .cloned()
             .expect("company metadata");
+        let schema_name = nudge_core::ids::workspace_schema_name(&seeded.workspace_id);
+        let category_enum = crate::metadata::names::compute_postgres_enum_name(
+            &company_target_table(&company),
+            "category",
+        );
+        sqlx::query(sqlx::AssertSqlSafe(
+            crate::workspace_migrations::ddl::enum_types::create_enum_sql(
+                &schema_name,
+                &category_enum,
+                &["Acme", "Beta", "Other"],
+            )
+            .expect("company select enum statement"),
+        ))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("creating company select enum");
         sqlx::query(sqlx::AssertSqlSafe(format!(
-            "ALTER TABLE {}.{} ADD COLUMN IF NOT EXISTS \"category\" text",
-            quote_identifier(&nudge_core::ids::workspace_schema_name(
-                &seeded.workspace_id
-            ))
-            .unwrap(),
-            quote_identifier(&company_target_table(&company)).unwrap()
+            "ALTER TABLE {}.{} ADD COLUMN IF NOT EXISTS \"category\" {}.{}",
+            quote_identifier(&schema_name).unwrap(),
+            quote_identifier(&company_target_table(&company)).unwrap(),
+            quote_identifier(&schema_name).unwrap(),
+            quote_identifier(&category_enum).unwrap()
         )))
         .execute(&seeded.state.core_pool)
         .await
@@ -2444,6 +2459,17 @@ mod db_tests {
     }
 
     impl CompanyFixture {
+        fn company_table_name(&self) -> String {
+            let company = self
+                .maps
+                .object_metadata_maps
+                .by_universal_identifier
+                .values()
+                .find(|object| object.id == self.company_id)
+                .expect("company metadata");
+            company_target_table(company)
+        }
+
         fn company_table(&self) -> String {
             let company = self
                 .maps
@@ -2629,8 +2655,17 @@ mod db_tests {
 
         async fn insert_company_category(&self, name: &str, category: &str) -> Uuid {
             sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
-                "INSERT INTO {} (name, \"category\") VALUES ($1, $2) RETURNING id",
-                self.company_table()
+                "INSERT INTO {} (name, \"category\") VALUES ($1, $2::{}.{}) RETURNING id",
+                self.company_table(),
+                quote_identifier(&nudge_core::ids::workspace_schema_name(
+                    &self.seeded.workspace_id
+                ))
+                .unwrap(),
+                quote_identifier(&crate::metadata::names::compute_postgres_enum_name(
+                    &self.company_table_name(),
+                    "category"
+                ))
+                .unwrap()
             )))
             .bind(name)
             .bind(category)

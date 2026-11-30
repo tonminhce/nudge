@@ -9,7 +9,6 @@ use crate::query::compile::compile_named_parameters;
 use crate::query::compile::CompiledStatement;
 use crate::workspace_migrations::ddl::escape::escape_identifier;
 
-use super::table_shape::read_column_cast;
 use super::table_shape::ColumnShape;
 use super::table_shape::TableShape;
 use super::RepositoryError;
@@ -700,21 +699,10 @@ pub fn build_mutation_statement(
 
     let mut returning: Vec<String> = Vec::with_capacity(state.returning_columns.len());
     for column_name in &state.returning_columns {
-        let column_reference = format!(
-            "{}.{}",
-            quote_identifier(state.alias)?,
-            quote_identifier(column_name)?
-        );
-        let expression = match state
-            .shape
-            .column(column_name)
-            .and_then(|column| read_column_cast(column.field_metadata_type))
-        {
-            Some(suffix) => format!("{column_reference}{suffix}"),
-            None => column_reference,
-        };
         returning.push(format!(
-            "{expression} AS {}",
+            "{}.{} AS {}",
+            quote_identifier(state.alias)?,
+            quote_identifier(column_name)?,
             quote_identifier(&build_column_result_alias(state.alias, column_name))?
         ));
     }

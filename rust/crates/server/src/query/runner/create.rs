@@ -353,8 +353,8 @@ fn bind_insert_value<'q>(
     sqlx::query::QueryScalar<'q, sqlx::Postgres, Uuid, sqlx::postgres::PgArguments>,
     RunnerError,
 > {
-    let field_type = shape
-        .column(column_name)
+    let column = shape.column(column_name);
+    let field_type = column
         .map(|column| column.field_metadata_type)
         .unwrap_or(FieldMetadataType::Text);
 
@@ -373,6 +373,10 @@ fn bind_insert_value<'q>(
         field_type,
         FieldMetadataType::RawJson | FieldMetadataType::Files
     ) {
+        if column.is_some_and(|column| column.composite_parent_field_name.is_some()) {
+            return Ok(query.bind(value));
+        }
+
         return Ok(query.bind(super::base::raw_json_text(value)));
     }
 

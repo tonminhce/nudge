@@ -430,10 +430,19 @@ async fn run_mutation_inner(
                 column.field_metadata_type,
                 crate::metadata::flat::FieldMetadataType::Select
                     | crate::metadata::flat::FieldMetadataType::TsVector
+                    | crate::metadata::flat::FieldMetadataType::MultiSelect
+                    | crate::metadata::flat::FieldMetadataType::Numeric
             )
         }) {
+            let suffix = if column.field_metadata_type
+                == crate::metadata::flat::FieldMetadataType::MultiSelect
+            {
+                "::text[]"
+            } else {
+                "::text"
+            };
             let expression = format!(
-                "{}::text",
+                "{}{suffix}",
                 quote_identifier(alias)? + "." + &quote_identifier(&column.column_name)?
             );
             let returned = format!(
