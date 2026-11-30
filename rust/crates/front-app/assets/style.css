@@ -381,6 +381,40 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .record-field-editor { display: grid; gap: 6px; font-weight: 500; }
 .record-field-editor-composite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .record-field-editor textarea { min-height: 72px; resize: vertical; }
+.files-field-editor { display: grid; gap: 10px; }
+.files-field-heading { display: flex; justify-content: space-between; gap: 12px; }
+.files-field-count, .files-field-item-extension { color: var(--t-font-color-tertiary); font-size: var(--t-font-size-sm); }
+.files-field-dropzone { display: grid; justify-items: center; gap: 8px; padding: 18px; border: 1px dashed var(--t-color-gray6); border-radius: 6px; background: var(--t-background-secondary); }
+.files-field-dropzone p { margin: 0; color: var(--t-font-color-secondary); }
+.files-field-hint { color: var(--t-font-color-tertiary); font-size: var(--t-font-size-sm); }
+.files-field-dropzone-active { border-color: var(--t-color-blue); background: var(--t-background-tertiary); }
+.files-field-dropzone input { max-width: 100%; font-weight: 400; }
+.files-field-items, .files-field-display, .files-field-upload-list { display: grid; gap: 8px; }
+.files-field-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px; border: 1px solid var(--t-color-gray5); border-radius: 6px; }
+.files-field-preview, .files-field-preview-icon { display: grid; width: 56px; height: 44px; flex: 0 0 auto; place-items: center; overflow: hidden; padding: 0; border: 0; border-radius: 4px; background: var(--t-background-tertiary); color: var(--t-font-color-secondary); cursor: pointer; text-decoration: none; }
+.files-field-preview img { width: 100%; height: 100%; object-fit: cover; }
+.files-field-preview-icon span { max-width: 100%; overflow: hidden; font-size: var(--t-font-size-xs); text-overflow: ellipsis; }
+.files-field-preview-disabled { opacity: 0.6; }
+.files-field-item-info { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.files-field-item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-field-item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.files-field-action, .files-field-dismiss { padding: 4px 6px; border: 0; border-radius: 4px; background: transparent; color: var(--t-font-color-secondary); font: inherit; cursor: pointer; text-decoration: none; }
+.files-field-action:hover, .files-field-dismiss:hover { color: var(--t-font-color-primary); background: var(--t-background-tertiary); }
+.files-field-action:disabled { cursor: not-allowed; opacity: 0.5; }
+.files-field-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.files-field-upload-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-field-upload-state { display: flex; align-items: center; gap: 8px; color: var(--t-font-color-secondary); }
+.files-field-upload-state progress { width: 100px; }
+.files-field-error { color: var(--t-font-color-danger); }
+.files-field-empty { color: var(--t-font-color-tertiary); }
+.files-field-preview-backdrop { position: fixed; z-index: 1200; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 55%); }
+.files-field-preview-dialog { position: relative; inset: auto; display: grid; width: min(1100px, 100%); height: min(760px, 100%); max-width: none; max-height: none; grid-template-rows: auto minmax(0, 1fr); gap: 12px; margin: 0; padding: 16px; border: 1px solid var(--t-color-gray5); border-radius: 8px; background: var(--t-background-primary); color: var(--t-font-color-primary); box-shadow: 0 20px 60px rgb(0 0 0 / 35%); }
+.files-field-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.files-field-preview-header > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-field-preview-image { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.files-field-preview-frame { width: 100%; height: 100%; min-height: 0; border: 0; background: white; }
+.files-field-preview-unavailable { display: grid; align-content: center; justify-items: center; gap: 8px; color: var(--t-font-color-secondary); text-align: center; }
+.files-field-action:not(a) { font: inherit; }
 .record-show-header .t-button { margin-left: auto; }
 
 .record-show { padding: 24px; }

@@ -18,6 +18,12 @@ use serde_json::Map;
 use serde_json::Value;
 
 use crate::app::AuthState;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_all_uploads;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_uploads_missing_from_draft;
+use crate::file_field::FileFieldDisplay;
+use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_views::display_record_field;
@@ -43,6 +49,8 @@ pub fn RecordShowPage() -> impl IntoView {
     let editing = RwSignal::new(false);
     let show_side_panel = RwSignal::new(false);
     let saving = RwSignal::new(false);
+    let pending_uploads = RwSignal::new(0_usize);
+    let unattached_files = RwSignal::new(Vec::<TrackedUpload>::new());
     let edit_error = RwSignal::new(None::<String>);
     let duplicates = RwSignal::new(Vec::<Value>::new());
     let duplicates_loading = RwSignal::new(false);
@@ -67,6 +75,9 @@ pub fn RecordShowPage() -> impl IntoView {
         editing.set(false);
         saving.set(false);
         edit_error.set(None);
+        pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         record.set(None);
         object.set(None);
         view_metadata.set(None);
@@ -143,6 +154,9 @@ pub fn RecordShowPage() -> impl IntoView {
         draft.set(record_draft(&current, &current_object));
         editing.set(true);
         edit_error.set(None);
+        pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         relation_options.set(HashMap::new());
         relation_generation.set(relation_generation.get_untracked() + 1);
         let generation = relation_generation.get_untracked();
@@ -172,6 +186,12 @@ pub fn RecordShowPage() -> impl IntoView {
     });
 
     let save_edit = move || {
+        if pending_uploads.get_untracked() > 0 {
+            edit_error.set(Some(String::from(
+                "Wait for file uploads to finish before saving this record.",
+            )));
+            return;
+        }
         let Some(token) = auth.token.get() else {
             return;
         };
@@ -215,6 +235,7 @@ pub fn RecordShowPage() -> impl IntoView {
                     )));
                     saving.set(false);
                     editing.set(false);
+                    unattached_files.set(Vec::new());
                 }
                 Err(message) => {
                     if record_generation.get_untracked() != generation {
@@ -222,6 +243,12 @@ pub fn RecordShowPage() -> impl IntoView {
                     }
                     saving.set(false);
                     edit_error.set(Some(message));
+                    #[cfg(target_arch = "wasm32")]
+                    abort_uploads_missing_from_draft(
+                        unattached_files,
+                        &current_draft,
+                        Some(token.clone()),
+                    );
                 }
             }
         });
@@ -393,7 +420,14 @@ pub fn RecordShowPage() -> impl IntoView {
                             <dl class="record-details">
                                 <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
                                     <dt>{field_label(&field).to_string()}</dt>
-                                    <dd>{current_record.with_value(|record| display_record_field(record, &field))}</dd>
+                                    <dd>{move || {
+                                        if field.field_type == "FILES" {
+                                            let value = current_record.with_value(|record| record.get(&field.name).cloned().unwrap_or(Value::Null));
+                                            view! { <FileFieldDisplay value=value /> }.into_any()
+                                        } else {
+                                            view! { <span>{current_record.with_value(|record| display_record_field(record, &field))}</span> }.into_any()
+                                        }
+                                    }}</dd>
                                 </For>
                             </dl>
                             <Show when=move || duplicates_loading.get() || duplicates_searched.get() || duplicates_error.get().is_some() || !duplicates.get().is_empty() fallback=|| view! { <span /> }>
@@ -432,17 +466,17 @@ pub fn RecordShowPage() -> impl IntoView {
                                         let fields = editable_fields(&object).into_iter().cloned().collect::<Vec<_>>();
                                         view! {
                                             <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
-                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() />
+                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
                                             </For>
                                         }
                                     })}
                                     {move || edit_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                                     <div class="create-dialog-footer">
                                         <button type="button" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                                            on:click=move |_| editing.set(false)>"Cancel"</button>
+                                            disabled=move || pending_uploads.get().gt(&0) on:click=move |_| editing.set(false)>"Cancel"</button>
                                         <button type="submit" class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                                            disabled=move || saving.get()>
-                                            {move || if saving.get() { "Saving..." } else { "Save" }}
+                                            disabled=move || saving.get() || (pending_uploads.get() > 0)>
+                                            {move || if saving.get() { "Saving..." } else if pending_uploads.get() > 0 { "Uploading..." } else { "Save" }}
                                         </button>
                                     </div>
                                 </form>
@@ -510,12 +544,17 @@ fn update_payload(fields: &[FieldMetadata], draft: &Map<String, Value>) -> Value
         if is_many_to_one(field) {
             data.insert(relation_id_field(field), draft_relation_id(draft, field));
         } else {
+            let value = draft
+                .get(&field.name)
+                .cloned()
+                .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null));
             data.insert(
                 field.name.clone(),
-                draft
-                    .get(&field.name)
-                    .cloned()
-                    .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null)),
+                if field.field_type == "FILES" {
+                    front_core::file_upload::sanitize_files_field_value(&value)
+                } else {
+                    value
+                },
             );
         }
     }
@@ -556,6 +595,10 @@ fn merge_record_update(
             });
             merged.insert(relation_id_field(field), id);
             merged.insert(field.name.clone(), relation.unwrap_or(Value::Null));
+        } else if field.field_type == "FILES" {
+            if let Some(value) = updated.get(&field.name).or_else(|| draft.get(&field.name)) {
+                merged.insert(field.name.clone(), value.clone());
+            }
         } else if let Some(value) = draft.get(&field.name) {
             merged.insert(field.name.clone(), value.clone());
         }
@@ -652,6 +695,65 @@ mod tests {
         assert_eq!(payload["ownerId"], "person-2");
         assert!(payload.get("owner").is_none());
         assert!(payload.get("name").is_none());
+    }
+
+    #[test]
+    fn file_attachment_update_payload_preserves_existing_values_and_clears_removed_files() {
+        let attachments = FieldMetadata {
+            id: String::from("attachments-id"),
+            name: String::from("attachments"),
+            label: String::from("Attachments"),
+            field_type: String::from("FILES"),
+            is_active: true,
+            is_ui_editable: true,
+            ..Default::default()
+        };
+        let values = json!([{
+            "fileId": "file-1",
+            "label": "contract.pdf",
+            "extension": "pdf",
+            "url": "/file/files-field/file-1"
+        }]);
+        let draft = Map::from_iter([(String::from("attachments"), values.clone())]);
+
+        assert_eq!(
+            update_payload(std::slice::from_ref(&attachments), &draft),
+            json!({"attachments": [{"fileId": "file-1", "label": "contract.pdf"}]})
+        );
+        assert_eq!(
+            update_payload(
+                &[attachments],
+                &Map::from_iter([(String::from("attachments"), json!([]))])
+            ),
+            json!({"attachments": []})
+        );
+    }
+
+    #[test]
+    fn record_update_uses_the_freshly_signed_file_urls_from_the_server() {
+        let attachments = FieldMetadata {
+            id: String::from("attachments-id"),
+            name: String::from("attachments"),
+            label: String::from("Attachments"),
+            field_type: String::from("FILES"),
+            is_active: true,
+            is_ui_editable: true,
+            ..Default::default()
+        };
+        let current = json!({"id": "custom-1", "attachments": [{"fileId": "file-1", "label": "contract.pdf", "url": "/file/files-field/file-1?revision=old"}]});
+        let draft = Map::from_iter([(
+            String::from("attachments"),
+            json!([{"fileId": "file-1", "label": "contract.pdf", "url": "/file/files-field/file-1?revision=old"}]),
+        )]);
+        let updated = json!({"attachments": [{"fileId": "file-1", "label": "contract.pdf", "url": "/file/files-field/file-1?revision=fresh"}]});
+
+        let record =
+            merge_record_update(&current, &updated, &draft, &[attachments], &HashMap::new());
+
+        assert_eq!(
+            record["attachments"][0]["url"],
+            "/file/files-field/file-1?revision=fresh"
+        );
     }
 
     #[test]

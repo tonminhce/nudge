@@ -10,6 +10,7 @@ use wasm_bindgen::JsValue;
 mod app;
 mod auth;
 mod command_menu;
+mod file_field;
 mod head;
 mod layout;
 mod pages;

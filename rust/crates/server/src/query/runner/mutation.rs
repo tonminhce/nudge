@@ -22,6 +22,11 @@ use super::base::normalize_record_links;
 use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::files_field_sync::file_field_snapshot_columns;
+use super::files_field_sync::has_file_field_update;
+use super::files_field_sync::has_file_fields;
+use super::files_field_sync::release_file_fields_on_destroy;
+use super::files_field_sync::sync_file_fields_on_update;
 use super::permissions::field_id;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_write;
@@ -230,13 +235,16 @@ async fn run_mutation_inner(
         inject_updated_by_on_update(model, &mut set_columns, actor)?;
     }
 
-    let expanded_columns = if kind == FilteredMutationKind::Update {
+    let mut expanded_columns = if kind == FilteredMutationKind::Update {
         crate::query::repository::expand_record_columns(&model.shape, &set_columns)
             .map_err(RunnerError::from_repository)?
     } else {
         Vec::new()
     };
-    let set_columns = expanded_columns.clone();
+    let mut record_columns = expanded_columns.iter().cloned().collect::<Map<_, _>>();
+    let file_sync_required =
+        kind == FilteredMutationKind::Update && has_file_field_update(model, &record_columns);
+    let destroy_release_required = kind == FilteredMutationKind::Destroy && has_file_fields(model);
     let snapshot_columns = capture_snapshots.then(|| readable_stored_columns(schema, model));
     let returning_columns = if let Some(columns) = &snapshot_columns {
         stored_column_names(columns)
@@ -246,16 +254,16 @@ async fn run_mutation_inner(
         returning_columns
     };
     let return_id = returning_columns.iter().any(|column| column == "id");
-    let data = set_columns.iter().cloned().collect::<Map<String, Value>>();
     validate_write(
         schema,
         model,
         kind.permission_operation(),
-        &data,
+        &record_columns,
         &returning_columns,
     )?;
     let updated_field_ids = if kind == FilteredMutationKind::Update {
-        data.keys()
+        record_columns
+            .keys()
             .filter_map(|name| field_id(model, name))
             .collect::<BTreeSet<_>>()
     } else {
@@ -301,7 +309,11 @@ async fn run_mutation_inner(
         returning_columns.push(String::from("id"));
     }
     let mut owned_transaction = if caller_transaction.is_none()
-        && (validate_update || capture_snapshots || recompute_access_groups)
+        && (validate_update
+            || capture_snapshots
+            || recompute_access_groups
+            || file_sync_required
+            || destroy_release_required)
     {
         let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
         if recompute_access_groups {
@@ -347,6 +359,25 @@ async fn run_mutation_inner(
             )
             .await?;
         }
+        if file_sync_required {
+            let columns = file_field_snapshot_columns(model);
+            let previous_records =
+                read_stored_records(&mut **transaction, model, &columns, &ids).await?;
+            sync_file_fields_on_update(
+                transaction,
+                model,
+                &ids,
+                &previous_records,
+                &mut record_columns,
+            )
+            .await?;
+        }
+        if destroy_release_required {
+            let columns = file_field_snapshot_columns(model);
+            let destroyed_records =
+                read_stored_records(&mut **transaction, model, &columns, &ids).await?;
+            release_file_fields_on_destroy(transaction, model, &destroyed_records).await?;
+        }
         if capture_snapshots {
             let columns = snapshot_columns.as_ref().expect("snapshot columns");
             let before = read_stored_records(&mut **transaction, model, columns, &ids).await?;
@@ -375,6 +406,13 @@ async fn run_mutation_inner(
             parameter_map = id_parameters;
         }
     }
+    expanded_columns = if kind == FilteredMutationKind::Update {
+        crate::query::repository::expand_record_columns(&model.shape, &record_columns)
+            .map_err(RunnerError::from_repository)?
+    } else {
+        Vec::new()
+    };
+    let set_columns = expanded_columns.clone();
     let state = MutationStatementState {
         alias,
         shape: &model.shape,

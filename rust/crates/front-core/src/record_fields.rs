@@ -143,6 +143,7 @@ pub fn display_field_value(field: &FieldMetadata, value: &Value) -> String {
         "ACTOR" => non_empty_string(value.get("name"))
             .unwrap_or_default()
             .to_owned(),
+        "FILES" => display_files(value),
         "SELECT" => display_select(field, value),
         "RELATION" => display_many_to_one(field, value),
         "MORPH_RELATION" => String::new(),
@@ -193,6 +194,7 @@ pub fn create_default_value(field: &FieldMetadata) -> Option<Value> {
             "primaryEmail": "",
             "additionalEmails": null
         })),
+        "FILES" => Some(serde_json::json!([])),
         "LINKS" => Some(serde_json::json!({
             "primaryLinkUrl": "",
             "primaryLinkLabel": "",
@@ -472,6 +474,16 @@ fn display_select(field: &FieldMetadata, value: &Value) -> String {
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_owned()
+}
+
+fn display_files(value: &Value) -> String {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|file| file.get("label").and_then(Value::as_str))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn display_many_to_one(field: &FieldMetadata, value: &Value) -> String {
@@ -825,6 +837,23 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn file_fields_display_attachment_labels_and_default_to_an_empty_list() {
+        let field = active_field("attachments", "attachments", "FILES");
+        assert_eq!(
+            display_field_value(
+                &field,
+                &json!([
+                    {"fileId": "first", "label": "contract.pdf"},
+                    {"fileId": "second", "label": "photo.png"}
+                ])
+            ),
+            "contract.pdf, photo.png"
+        );
+        assert_eq!(display_field_value(&field, &json!([])), "");
+        assert_eq!(create_default_value(&field), Some(json!([])));
     }
 
     #[test]

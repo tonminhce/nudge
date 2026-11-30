@@ -76,6 +76,8 @@ pub enum ClientError {
     MissingData,
     #[error("transport failed: {0}")]
     Transport(String),
+    #[error("File upload was cancelled")]
+    Cancelled,
     #[error("SSE failed: {0}")]
     Sse(#[from] crate::sse::SseError),
     #[cfg(target_arch = "wasm32")]
@@ -94,6 +96,8 @@ pub struct RequestOptions {
     pub variables: Option<Value>,
     pub bearer_token: Option<String>,
     pub session_cookie: Option<String>,
+    #[cfg(target_arch = "wasm32")]
+    pub abort_signal: Option<web_sys::AbortSignal>,
 }
 
 impl RequestOptions {
@@ -104,6 +108,8 @@ impl RequestOptions {
             variables: None,
             bearer_token: None,
             session_cookie: None,
+            #[cfg(target_arch = "wasm32")]
+            abort_signal: None,
         }
     }
 
@@ -124,6 +130,12 @@ impl RequestOptions {
 
     pub fn session_cookie(mut self, cookie: impl Into<String>) -> Self {
         self.session_cookie = Some(cookie.into());
+        self
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn abort_signal(mut self, signal: web_sys::AbortSignal) -> Self {
+        self.abort_signal = Some(signal);
         self
     }
 }
@@ -323,6 +335,8 @@ impl BrowserGraphQLClient {
         }
 
         let mut builder = gloo_net::http::Request::post(&url);
+        let abort_signal = options.abort_signal.clone();
+        builder = builder.abort_signal(options.abort_signal.as_ref());
         let uses_bearer = options.bearer_token.is_some();
         if let Some(token) = options.bearer_token {
             builder = builder.header("authorization", &format!("Bearer {token}"));
@@ -341,7 +355,7 @@ impl BrowserGraphQLClient {
         let response = request
             .send()
             .await
-            .map_err(|error| ClientError::Transport(error.to_string()))?;
+            .map_err(|error| transport_error(&abort_signal, error))?;
         let status = response.status();
         if !(200..300).contains(&status) {
             return Err(ClientError::Transport(format!("HTTP {status}")));
@@ -349,7 +363,7 @@ impl BrowserGraphQLClient {
         let text = response
             .text()
             .await
-            .map_err(|error| ClientError::Transport(error.to_string()))?;
+            .map_err(|error| transport_error(&abort_signal, error))?;
         GraphQlResponse::from_bytes(text.as_bytes())
     }
 }
@@ -365,6 +379,26 @@ impl GraphQLClient for BrowserGraphQLClient {
     ) -> Result<GraphQlResponse, ClientError> {
         self.execute_with_abort_signal(base_url, query, options, None)
             .await
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn transport_error(
+    abort_signal: &Option<web_sys::AbortSignal>,
+    error: gloo_net::Error,
+) -> ClientError {
+    cancelled_error(
+        abort_signal.as_ref().is_some_and(|signal| signal.aborted()),
+        error.to_string(),
+    )
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn cancelled_error(cancelled: bool, message: String) -> ClientError {
+    if cancelled {
+        ClientError::Cancelled
+    } else {
+        ClientError::Transport(message)
     }
 }
 
@@ -386,6 +420,18 @@ fn decode_json_response(status: u16, bytes: &[u8]) -> Result<Value, ClientError>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_aborted_transport_reads_as_cancellation_not_as_a_network_failure() {
+        assert!(matches!(
+            cancelled_error(true, String::from("AbortError")),
+            ClientError::Cancelled
+        ));
+        assert!(matches!(
+            cancelled_error(false, String::from("network down")),
+            ClientError::Transport(message) if message == "network down"
+        ));
+    }
 
     #[test]
     fn graphql_response_matches_the_upstream_error_envelope() {

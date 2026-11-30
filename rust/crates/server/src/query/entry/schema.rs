@@ -157,6 +157,10 @@ impl WorkspaceSchema {
             .find(|object| object.name_singular == name_singular)
     }
 
+    pub fn object_by_id(&self, id: &uuid::Uuid) -> Option<&FlatObjectMetadata> {
+        self.objects.iter().find(|object| object.id == *id)
+    }
+
     pub fn fields(&self, object_name_singular: &str) -> &[FlatFieldMetadata] {
         self.object(object_name_singular)
             .and_then(|object| self.fields_by_object_id.get(&object.id.to_string()))
