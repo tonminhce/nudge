@@ -2047,6 +2047,8 @@ mod db_tests {
             api_rate_limiting_short_limit: 100,
             api_rate_limiting_long_ttl_in_ms: 60000,
             api_rate_limiting_long_limit: 100,
+            application_api_rate_limiting_ttl_in_ms: 60_000,
+            application_api_rate_limiting_limit: 500,
         }
     }
 
@@ -4505,6 +4507,7 @@ mod db_tests {
             api_key_id: None,
             agent_id: None,
             auth_provider: Some("password".to_string()),
+            application: None,
             is_impersonating: false,
         }
     }

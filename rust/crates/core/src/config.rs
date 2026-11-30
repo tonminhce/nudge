@@ -61,6 +61,8 @@ pub struct Config {
     pub api_rate_limiting_short_limit: u64,
     pub api_rate_limiting_long_ttl_in_ms: u64,
     pub api_rate_limiting_long_limit: u64,
+    pub application_api_rate_limiting_ttl_in_ms: u64,
+    pub application_api_rate_limiting_limit: u64,
 }
 
 impl Config {
@@ -128,6 +130,14 @@ impl Config {
                 60_000,
             )?,
             api_rate_limiting_long_limit: positive_u64_or("API_RATE_LIMITING_LONG_LIMIT", 100)?,
+            application_api_rate_limiting_ttl_in_ms: positive_u64_or(
+                "APPLICATION_API_RATE_LIMITING_TTL_IN_MS",
+                60_000,
+            )?,
+            application_api_rate_limiting_limit: positive_u64_or(
+                "APPLICATION_API_RATE_LIMITING_LIMIT",
+                500,
+            )?,
         })
     }
 }

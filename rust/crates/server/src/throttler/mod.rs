@@ -7,6 +7,13 @@ pub const TOKEN_BUCKET_THROTTLE_KEY_PREFIX: &str = "token-bucket";
 pub const TOKEN_BUCKETS_ALLOW_PARTIAL_ARG: &str = "1";
 pub const TOKEN_BUCKETS_DENY_PARTIAL_ARG: &str = "0";
 pub const ABSENT_SPENDER: &str = "-";
+pub const SERVER_SCOPE: &str = "server";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CounterScope {
+    PerWorkspace,
+    CrossWorkspace,
+}
 
 pub const TRY_CONSUME_TOKEN_BUCKETS_SCRIPT: &str = r###"
 local requestedCost = tonumber(ARGV[1])
@@ -99,6 +106,7 @@ impl SpeedBucketOutcome {
 }
 
 pub fn build_speed_bucket_key(
+    counter_scope: CounterScope,
     workspace_id: &str,
     resource_type: &str,
     operation_type: &str,
@@ -106,8 +114,13 @@ pub fn build_speed_bucket_key(
     spender_id: Option<&str>,
     window_seconds: u64,
 ) -> String {
+    let scope = match counter_scope {
+        CounterScope::CrossWorkspace => SERVER_SCOPE,
+        CounterScope::PerWorkspace => workspace_id,
+    };
+
     format!(
-        "{{{workspace_id}}}:speed:{resource_type}:{operation_type}:{spender_type}:{spender}:{window_seconds}",
+        "{{{scope}}}:speed:{resource_type}:{operation_type}:{spender_type}:{spender}:{window_seconds}",
         spender = spender_id
             .filter(|value| !value.is_empty())
             .unwrap_or(ABSENT_SPENDER),
@@ -185,7 +198,15 @@ mod tests {
     #[test]
     fn speed_bucket_key_uses_absent_spender_marker() {
         assert_eq!(
-            build_speed_bucket_key("workspace-1", "API", "API_REQUEST", "apiKey", None, 1,),
+            build_speed_bucket_key(
+                CounterScope::PerWorkspace,
+                "workspace-1",
+                "API",
+                "API_REQUEST",
+                "apiKey",
+                None,
+                1,
+            ),
             "{workspace-1}:speed:API:API_REQUEST:apiKey:-:1"
         );
     }
@@ -194,6 +215,7 @@ mod tests {
     fn speed_bucket_key_carries_the_spender_id_when_present() {
         assert_eq!(
             build_speed_bucket_key(
+                CounterScope::PerWorkspace,
                 "workspace-1",
                 "API",
                 "API_REQUEST",
@@ -208,8 +230,32 @@ mod tests {
     #[test]
     fn empty_spender_id_falls_back_to_the_absent_marker() {
         assert_eq!(
-            build_speed_bucket_key("workspace-1", "API", "API_REQUEST", "apiKey", Some(""), 60,),
+            build_speed_bucket_key(
+                CounterScope::PerWorkspace,
+                "workspace-1",
+                "API",
+                "API_REQUEST",
+                "apiKey",
+                Some(""),
+                60,
+            ),
             "{workspace-1}:speed:API:API_REQUEST:apiKey:-:60"
+        );
+    }
+
+    #[test]
+    fn cross_workspace_buckets_scope_to_the_server_tag() {
+        assert_eq!(
+            build_speed_bucket_key(
+                CounterScope::CrossWorkspace,
+                "workspace-1",
+                "API",
+                "API_REQUEST",
+                "application",
+                Some("app-uid"),
+                60,
+            ),
+            "{server}:speed:API:API_REQUEST:application:app-uid:60"
         );
     }
 

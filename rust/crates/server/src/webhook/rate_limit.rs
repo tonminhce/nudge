@@ -7,6 +7,7 @@ pub use crate::throttler::SpeedBucketOutcome;
 use crate::throttler::bucket_configs_json;
 use crate::throttler::build_speed_bucket_key;
 use crate::throttler::try_consume_token_buckets;
+use crate::throttler::CounterScope;
 use crate::throttler::TokenBucketConfig;
 
 pub const WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS: u64 = 60_000;
@@ -14,6 +15,7 @@ pub const WEBHOOK_CALL_RATE_LIMITING_LIMIT: u64 = 60;
 
 pub fn webhook_speed_bucket_key(workspace_id: &str) -> String {
     build_speed_bucket_key(
+        CounterScope::PerWorkspace,
         workspace_id,
         "WEBHOOK",
         "WEBHOOK_CALL",

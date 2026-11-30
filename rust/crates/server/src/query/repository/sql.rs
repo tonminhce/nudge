@@ -1651,6 +1651,8 @@ mod db_tests {
             api_rate_limiting_short_limit: 100,
             api_rate_limiting_long_ttl_in_ms: 60000,
             api_rate_limiting_long_limit: 100,
+            application_api_rate_limiting_ttl_in_ms: 60_000,
+            application_api_rate_limiting_limit: 500,
         }
     }
 

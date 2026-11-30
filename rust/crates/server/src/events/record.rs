@@ -252,6 +252,7 @@ mod tests {
             api_key_id: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }

@@ -436,6 +436,7 @@ mod tests {
             api_key_id: principal.api_key_id,
             agent_id: principal.application_id,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }

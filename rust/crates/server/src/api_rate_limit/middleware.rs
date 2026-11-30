@@ -126,6 +126,7 @@ mod tests {
 
     use crate::auth::jwt_service::JwtService;
     use crate::auth::jwt_service::TokenType;
+    use crate::auth::middleware::ApplicationIdentity;
     use crate::auth::middleware::AuthContext;
     use crate::auth::signing_keys::SigningKeyManager;
     use crate::events::EventStreamRegistry;
@@ -147,6 +148,8 @@ mod tests {
         short_ttl_ms: u64,
         short_limit: u64,
         long_limit: u64,
+        application_ttl_ms: u64,
+        application_limit: u64,
     ) -> AppState {
         let mut config = crate::query::runner::test_support::test_config(
             "postgres://postgres:postgres@127.0.0.1:5432/nudge_rate_limit_test".to_string(),
@@ -156,6 +159,8 @@ mod tests {
         config.api_rate_limiting_short_limit = short_limit;
         config.api_rate_limiting_long_ttl_in_ms = 60_000;
         config.api_rate_limiting_long_limit = long_limit;
+        config.application_api_rate_limiting_ttl_in_ms = application_ttl_ms;
+        config.application_api_rate_limiting_limit = application_limit;
 
         let pool = PgPoolOptions::new()
             .connect_lazy("postgres://postgres:postgres@127.0.0.1:5432/nudge_rate_limit_test")
@@ -192,6 +197,27 @@ mod tests {
             api_key_id: Some(api_key_id),
             agent_id: None,
             auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn application_auth(workspace_id: Uuid, universal_identifier: &str) -> AuthContext {
+        AuthContext {
+            token_type: TokenType::Application,
+            user_id: None,
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(ApplicationIdentity {
+                application_id: Uuid::new_v4(),
+                application_authorization_id: None,
+                universal_identifier: Some(universal_identifier.to_string()),
+                name: None,
+            }),
             is_impersonating: false,
         }
     }
@@ -242,7 +268,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 30_000, 1, 100);
+        let state = test_state(&url, 30_000, 1, 100, 60_000, 500);
         let workspace_id = Uuid::new_v4();
         let auth = api_key_auth(workspace_id, Uuid::new_v4());
 
@@ -280,7 +306,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 30_000, 1, 100);
+        let state = test_state(&url, 30_000, 1, 100, 60_000, 500);
         let workspace_id = Uuid::new_v4();
         let auth = api_key_auth(workspace_id, Uuid::new_v4());
 
@@ -332,7 +358,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 30_000, 1, 100);
+        let state = test_state(&url, 30_000, 1, 100, 60_000, 500);
         let workspace_id = Uuid::new_v4();
         let api_key_id = Uuid::new_v4();
         let auth = api_key_auth(workspace_id, api_key_id);
@@ -362,7 +388,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 300, 1, 100);
+        let state = test_state(&url, 300, 1, 100, 60_000, 500);
 
         let workspace_id = Uuid::new_v4();
         let auth = api_key_auth(workspace_id, Uuid::new_v4());
@@ -394,7 +420,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 30_000, 1, 100);
+        let state = test_state(&url, 30_000, 1, 100, 60_000, 500);
         let first_workspace = Uuid::new_v4();
         let second_workspace = Uuid::new_v4();
         let first_auth = api_key_auth(first_workspace, Uuid::new_v4());
@@ -425,7 +451,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 30_000, 1, 100);
+        let state = test_state(&url, 30_000, 1, 100, 60_000, 500);
         let workspace_id = Uuid::new_v4();
         let first_auth = api_key_auth(workspace_id, Uuid::new_v4());
         let second_auth = api_key_auth(workspace_id, Uuid::new_v4());
@@ -449,7 +475,7 @@ mod tests {
             return;
         };
 
-        let state = test_state(&url, 30_000, 1, 100);
+        let state = test_state(&url, 30_000, 1, 100, 60_000, 500);
         let auth = AuthContext {
             token_type: TokenType::Access,
             user_id: Some(Uuid::new_v4()),
@@ -459,6 +485,7 @@ mod tests {
             api_key_id: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
 
@@ -470,5 +497,167 @@ mod tests {
 
             assert_eq!(response.status(), StatusCode::OK);
         }
+    }
+
+    #[tokio::test]
+    async fn the_graphql_entry_point_refuses_an_application_past_its_budget() {
+        let Some(url) = test_redis_url() else {
+            return;
+        };
+
+        let state = test_state(&url, 30_000, 100, 100, 30_000, 1);
+        let workspace_id = Uuid::new_v4();
+        let universal_identifier = Uuid::new_v4().to_string();
+        let auth = application_auth(workspace_id, &universal_identifier);
+
+        let admitted = test_router(state.clone())
+            .oneshot(request_with_auth(Method::POST, "/graphql", &auth))
+            .await
+            .expect("sending the first request");
+        assert_eq!(admitted.status(), StatusCode::OK);
+
+        let refused = test_router(state)
+            .oneshot(request_with_auth(Method::POST, "/graphql", &auth))
+            .await
+            .expect("sending the second request");
+        assert_eq!(refused.status(), StatusCode::OK);
+
+        let payload = body_json(refused).await;
+        let extensions = &payload["errors"][0]["extensions"];
+
+        assert_eq!(extensions["code"], "RATE_LIMITED");
+        assert_eq!(extensions["subCode"], "RATE_LIMITED");
+        assert_eq!(extensions["limitKind"], "speed");
+        assert_eq!(extensions["exhaustedKind"], "limit");
+        assert_eq!(extensions["limit"], 1);
+        assert_eq!(extensions["remaining"], 0);
+        assert_eq!(extensions["periodCount"], 30);
+        assert_eq!(extensions["periodUnit"], "second");
+        assert_eq!(extensions["scope"]["spenderType"], "application");
+        assert_eq!(extensions["scope"]["spenderId"], universal_identifier);
+        assert_eq!(extensions["scope"]["operationType"], "API_REQUEST");
+        assert!(extensions["retryAfterMs"].as_u64().unwrap() > 0);
+    }
+
+    #[tokio::test]
+    async fn the_rest_entry_point_refuses_an_application_past_its_budget() {
+        let Some(url) = test_redis_url() else {
+            return;
+        };
+
+        let state = test_state(&url, 30_000, 100, 100, 30_000, 1);
+        let workspace_id = Uuid::new_v4();
+        let universal_identifier = Uuid::new_v4().to_string();
+        let auth = application_auth(workspace_id, &universal_identifier);
+
+        let admitted = test_router(state.clone())
+            .oneshot(request_with_auth(Method::GET, "/rest", &auth))
+            .await
+            .expect("sending the first request");
+        assert_eq!(admitted.status(), StatusCode::OK);
+
+        let refused = test_router(state)
+            .oneshot(request_with_auth(Method::GET, "/rest", &auth))
+            .await
+            .expect("sending the second request");
+
+        assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(refused.headers().get("retry-after").unwrap(), "30");
+        assert_eq!(refused.headers().get("x-ratelimit-limit").unwrap(), "1");
+        assert_eq!(refused.headers().get("x-ratelimit-remaining").unwrap(), "0");
+
+        let payload = body_json(refused).await;
+
+        assert_eq!(payload["statusCode"], 429);
+        assert_eq!(payload["error"], "RATE_LIMITED");
+        assert_eq!(
+            payload["messages"][0],
+            "Rate limit exceeded for application: 1 requests per 30s."
+        );
+        assert_eq!(payload["limitKind"], "speed");
+        assert_eq!(payload["exhaustedKind"], "limit");
+        assert_eq!(payload["limit"], 1);
+        assert_eq!(payload["remaining"], 0);
+        assert_eq!(payload["periodCount"], 30);
+        assert_eq!(payload["periodUnit"], "second");
+        assert_eq!(payload["retryAfterSeconds"], 30);
+        assert_eq!(payload["scope"]["spenderType"], "application");
+        assert_eq!(payload["scope"]["spenderId"], universal_identifier);
+    }
+
+    #[tokio::test]
+    async fn the_application_budget_follows_the_application_across_workspaces() {
+        let Some(url) = test_redis_url() else {
+            return;
+        };
+
+        let state = test_state(&url, 30_000, 100, 100, 30_000, 1);
+        let universal_identifier = Uuid::new_v4().to_string();
+
+        let first = application_auth(Uuid::new_v4(), &universal_identifier);
+        let second = application_auth(Uuid::new_v4(), &universal_identifier);
+
+        let admitted = test_router(state.clone())
+            .oneshot(request_with_auth(Method::GET, "/rest", &first))
+            .await
+            .expect("sending the first request");
+        assert_eq!(admitted.status(), StatusCode::OK);
+
+        let refused = test_router(state)
+            .oneshot(request_with_auth(Method::GET, "/rest", &second))
+            .await
+            .expect("sending the second request");
+        assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    #[tokio::test]
+    async fn an_application_acting_for_a_user_leaves_the_server_bucket_untouched() {
+        let Some(url) = test_redis_url() else {
+            return;
+        };
+
+        let state = test_state(&url, 30_000, 100, 100, 30_000, 1);
+        let universal_identifier = Uuid::new_v4().to_string();
+
+        let user_carried = AuthContext {
+            token_type: TokenType::Application,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: Some(Uuid::new_v4()),
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(ApplicationIdentity {
+                application_id: Uuid::new_v4(),
+                application_authorization_id: None,
+                universal_identifier: Some(universal_identifier.clone()),
+                name: None,
+            }),
+            is_impersonating: false,
+        };
+
+        for _ in 0..3 {
+            let response = test_router(state.clone())
+                .oneshot(request_with_auth(Method::GET, "/rest", &user_carried))
+                .await
+                .expect("sending the user-carried request");
+
+            assert_eq!(response.status(), StatusCode::OK);
+        }
+
+        let own_name = application_auth(Uuid::new_v4(), &universal_identifier);
+
+        let admitted = test_router(state.clone())
+            .oneshot(request_with_auth(Method::GET, "/rest", &own_name))
+            .await
+            .expect("sending the own-name request");
+        assert_eq!(admitted.status(), StatusCode::OK);
+
+        let refused = test_router(state)
+            .oneshot(request_with_auth(Method::GET, "/rest", &own_name))
+            .await
+            .expect("sending the over-budget request");
+        assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
     }
 }
