@@ -91,3 +91,16 @@ Release bundle from `tools/build-frontend.sh` on commit `81f617e`:
 Still required: N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` on record/list/relation paths, queue
 latency and worker throughput, long-list render counts, repeated overlay memory growth, layout
 shifts and network waterfalls.
+
+## Release rebuild checkpoint — 2026-11-30 (concurrent-load, not final)
+
+Release binary built from the `ed4bd77` code state: 15 MiB, SHA-256
+`142317e95e8f86d5c3ecde5aea54ebab9dd6096149f214f37808f8dd658f5e59`. The running release
+server passed `findMany-first2` with 0 differences and the authenticated People page loaded with
+no console errors or failed requests.
+
+A benchmark run while eleven coding agents were compiling produced: healthz Twenty 662.9 rps /
+Nudge 644.5 rps, and unauthenticated GraphQL Twenty 293.2 rps / Nudge 2,917.4 rps, all with zero
+errors. The healthz result is load-noise dominated and is not accepted as the final performance
+gate. Re-run `tools/parity-bench.py` after the builds settle, then measure the release WASM and
+browser frame/long-task metrics on the merged frontend.
