@@ -272,10 +272,8 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   hasNextPage hasPreviousPage startCursor endCursor } totalCount } }` and the
   variables `{"orderBy": [{"name": {"firstName": "AscNullsLast"}}, {"name":
   {"lastName": "AscNullsLast"}}, {"position": "AscNullsFirst"}], "first": 60}`.
-  The same operation and the same URL as upstream, which sends the record
-  query to `${REACT_APP_SERVER_BASE_URL}/graphql`
-  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
-  Twenty 2.61.0).
+  The reference sends the same operation on the same path, with the variable
+  contract of the next section.
 - The date columns of the grid ignored the display format the metadata API
   already serves. The measured `objects` response of the person object carries
   `settings: {"displayFormat": "RELATIVE"}` on `createdAt` (`Creation date`)
@@ -368,11 +366,52 @@ Shared roles, with the measured difference:
 | token exchange | `getAuthTokensFromLoginToken($loginToken, $origin)` | the same operation, arguments inlined in the query text |
 | event stream | `addQueryToEventStream` with `eventStreamId`, `queryId`, `operationSignature` | the same input shape |
 
-Reference-only operations on this route: `TrackAnalytics`,
-`FindManyApplications`, `MyConnectedAccounts`, `FindManyFrontComponents`,
-`FindManyLogicFunctions`, `FindManyNavigationMenuItems`,
-`FindAllRecordPageLayouts`, `FindAllRecordFormPageLayouts`, `CheckUserExists`,
-`AggregatePeople`, `FindOneWorkspaceMember`.
+Reference-only operations on this route, with the query text of the side that
+sends them (`parity/ui/objects-plane-wire-diff-2026-11-30.json`,
+`oneSidedOperations`, holds the full text of every one):
+
+- `CheckUserExists` on `/metadata`:
+  `query CheckUserExists($email: String!, $captchaToken: String) { checkUserExists(email: $email, captchaToken: $captchaToken) { exists availableWorkspacesCount isEmailVerified __typename } }`
+- `GetLoginTokenFromCredentials` on `/metadata` is the reference sign-in
+  operation; the reference surface answers `Cannot query field "signIn" on
+  type "Query"`, so `signIn` is not part of the reference capture, upstream
+  serves it from the core-module schema and Nudge hosts it on its single
+  metadata surface.
+- `FindManyApplications` on `/metadata`:
+  `query FindManyApplications { findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration { id latestAvailableVersion sourceType __typename } requestedRoleId grantRoleId __typename } }`
+- `ObjectMetadataItems` on `/metadata`: the fragment
+  `ObjectMetadataFields on Object { id universalIdentifier nameSingular namePlural labelSingular labelPlural … fieldsList { … } }`
+- `FindAllViews`, `FindFieldsWidgetViews` and `FindTableWidgetViews` on
+  `/metadata`, all of them `getViews(viewTypes: $viewTypes)`:
+  `query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } }`
+- `FindAllRecordPageLayouts` and `FindAllRecordFormPageLayouts` on `/metadata`:
+  `query FindAllRecordPageLayouts { getPageLayouts(pageLayoutType: RECORD_PAGE) { ...PageLayoutFragment __typename } }`
+- `FindManyLogicFunctions` on `/metadata`:
+  `query FindManyLogicFunctions { findManyLogicFunctions { ...LogicFunctionFields __typename } }`
+- `FindManyNavigationMenuItems` on `/metadata`:
+  `query FindManyNavigationMenuItems { navigationMenuItems { ...NavigationMenuItemQueryFields __typename } }`
+- `FindManyFrontComponents` on `/metadata`:
+  `query FindManyFrontComponents { frontComponents { id name applicationId builtComponentChecksum … __typename } }`
+- `MyConnectedAccounts` on `/metadata`:
+  `query MyConnectedAccounts { myConnectedAccounts { id handle provider authFailedAt … __typename } }`
+- `TrackAnalytics` on `/metadata`:
+  `mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) { success __typename } }`
+- `AggregatePeople` on `/graphql`:
+  `query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }`
+- `FindOneWorkspaceMember` on `/graphql`:
+  `query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { … __typename } }`
+
+The record transport, measured with a full network trace of the route on the
+live reference: the rows arrive with `POST /graphql` and the operation
+`FindManyPeople`, the same transport and the same operation name Nudge uses.
+The only request whose URL carries `/people` is the document request of the
+route itself, `GET /objects/people`, which is the page and not a records
+call; the trace of the route lists that document request, `manifest.json`, the
+launcher icons, `POST /metadata` and `POST /graphql`. The capture
+`parity/reference/reference-view-wire-2026-11-30.json` holds four `GET`
+entries and all four are the `/assets/*.js` chunks, and it holds no
+`FindManyPeople` operation because the harness filter of that run did not
+record `/graphql`.
 
 The DOM and pixel comparison reports 601 differences
 (`parity/ui/objects-diff.json`), the reference measuring 1440x900 at a device
@@ -386,12 +425,16 @@ open.
 
 Open tasks, in the order of the plane:
 
-1. The record query does not carry the upstream variable contract.
-   `crates/front-core/src/query_builder.rs:40` declares `$first`; upstream
-   declares `$filter, $orderBy, $lastCursor, $limit, $offset`
-   (`packages/twenty-front/src/modules/object-record/utils/generateFindManyRecordsQuery.ts`).
-2. The record query never sends a filter, so the upstream `filter: $filter`
-   argument is absent (`crates/front-core/src/query_builder.rs:72`).
+1. The record query does not carry the variable contract the reference sends.
+   `crates/front-core/src/query_builder.rs:40` declares `$first`; the reference
+   sends `query FindManyPeople($filter: PersonFilterInput, $orderBy:
+   [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {
+   people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor
+   offset: $offset) { edges { node { … } cursor } pageInfo { hasNextPage
+   hasPreviousPage startCursor endCursor } totalCount } }`
+   (`parity/reference/reference-people-wire-2026-11-30.json`).
+2. The record query never sends a filter, so the `filter: $filter` argument
+   the reference sends is absent (`crates/front-core/src/query_builder.rs:72`).
 3. The total count travels inside the list query; the reference sends a
    separate `AggregatePeople` on `/graphql`.
 4. The `Created by` column is filled from the `createdBy` node embedded in the
@@ -410,8 +453,10 @@ Open tasks, in the order of the plane:
    before the frontend can format in the timezone of the user.
 8. The row order falls back to the label identifier field when the view
    declares no sort (`crates/front-app/src/record_index.rs:754` and
-   `crates/front-app/src/record_index.rs:2554`); upstream orders by the sorts
-   of the view and appends `position: 'AscNullsFirst'`
+   `crates/front-app/src/record_index.rs:2554`); the reference sends
+   `{"orderBy": [{"position": "AscNullsFirst"}]}` for the same view, and the
+   upstream rule that produces it orders by the sorts of the view and appends
+   `position: 'AscNullsFirst'`
    (`packages/twenty-front/src/modules/object-record/object-sort-dropdown/utils/turnSortsIntoOrderBy.ts:96`).
 9. The column widths are `minmax(160px, 1fr)`
    (`crates/front-app/src/record_index.rs:1506` and

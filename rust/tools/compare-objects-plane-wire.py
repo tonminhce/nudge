@@ -166,6 +166,7 @@ def summarize(request):
     return {
         "operation": operation_name(request),
         "endpoint": endpoint(request),
+        "queryText": " ".join(query.split()),
         "variables": variables(request),
         "variableNames": sorted(
             {
@@ -302,6 +303,36 @@ def main():
                 "pairs": pairs,
             }
         )
+    one_sided = []
+    for role in roles:
+        reference_requests = reference_index.get(role, [])
+        nudge_requests = nudge_index.get(role, [])
+        if reference_requests and not nudge_requests:
+            for request in reference_requests:
+                summary = summarize(request)
+                one_sided.append(
+                    {
+                        "role": role,
+                        "side": "reference",
+                        "operation": summary["operation"],
+                        "endpoint": summary["endpoint"],
+                        "variables": summary["variables"],
+                        "queryText": summary["queryText"],
+                    }
+                )
+        if nudge_requests and not reference_requests:
+            for request in nudge_requests:
+                summary = summarize(request)
+                one_sided.append(
+                    {
+                        "role": role,
+                        "side": "nudge",
+                        "operation": summary["operation"],
+                        "endpoint": summary["endpoint"],
+                        "variables": summary["variables"],
+                        "queryText": summary["queryText"],
+                    }
+                )
     report = {
         "referenceCapture": os.path.relpath(REFERENCE_CAPTURE, REPO_ROOT),
         "nudgeCapture": os.path.relpath(NUDGE_CAPTURE, REPO_ROOT),
@@ -322,6 +353,7 @@ def main():
             for entry in comparison
             if entry["nudge"]["count"] and not entry["reference"]["count"]
         ],
+        "oneSidedOperations": one_sided,
         "roles": comparison,
     }
     with open(OUTPUT, "w") as handle:
