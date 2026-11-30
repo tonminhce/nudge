@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+use std::collections::HashSet;
+
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use serde::Serialize;
@@ -5,6 +8,7 @@ use serde_json::Value;
 use sha2::Digest;
 use sha2::Sha256;
 use tokio::task::JoinSet;
+use uuid::Uuid;
 
 use crate::webhook::matching::WebhookSubscription;
 use crate::webhook::payload::{
@@ -421,6 +425,92 @@ pub fn prepare_record_events(
     prepared
 }
 
+pub fn record_event_action(batch: &RecordEventBatchInput) -> &str {
+    batch
+        .name
+        .strip_prefix(&format!("{}.", batch.object_metadata_name_singular))
+        .unwrap_or(batch.name.as_str())
+}
+
+pub fn readable_record_events(
+    batch: &RecordEventBatchInput,
+    mask: &crate::events::record::RecordEventMask,
+    schema: &dyn crate::query::filter::snapshot::SnapshotFilterSchema,
+) -> Vec<Value> {
+    let Ok(object_metadata_id) = Uuid::parse_str(&batch.object_metadata_id) else {
+        return Vec::new();
+    };
+    let action = record_event_action(batch);
+    let hidden_names = mask
+        .unreadable_fields(object_metadata_id)
+        .map_or_else(Vec::new, |unreadable_fields| {
+            schema.event_property_names(unreadable_fields)
+        });
+    let hidden = hidden_names
+        .iter()
+        .map(String::as_str)
+        .collect::<HashSet<&str>>();
+    batch
+        .events
+        .iter()
+        .filter_map(|event| {
+            let record_id = event.get("recordId").and_then(Value::as_str)?;
+            let properties = event.get("properties")?;
+            if !mask.may_read_record(
+                object_metadata_id,
+                &batch.object_metadata_name_singular,
+                action,
+                record_id,
+                properties,
+                schema,
+            ) {
+                return None;
+            }
+            let masked = crate::events::record::mask_event_properties(properties, &hidden)?;
+            let mut readable = event.clone();
+            readable["properties"] = masked.into_owned();
+            Some(readable)
+        })
+        .collect()
+}
+
+pub fn prepare_record_events_for_webhooks(
+    batch: &RecordEventBatchInput,
+    webhooks: &[WebhookSubscription],
+    masks: &HashMap<Uuid, crate::events::record::RecordEventMask>,
+    schema: &dyn crate::query::filter::snapshot::SnapshotFilterSchema,
+) -> Vec<PreparedRecordEvent> {
+    let mut readable_by_role = HashMap::new();
+    let mut prepared = Vec::new();
+
+    for subscription in webhooks {
+        let Some(role_id) = subscription.role_id else {
+            tracing::warn!(
+                webhook_id = subscription.id.as_str(),
+                workspace_id = batch.workspace_id.as_str(),
+                "webhook has no role in the workspace, skipping its events"
+            );
+            continue;
+        };
+        let events = readable_by_role
+            .entry(role_id)
+            .or_insert_with(|| {
+                std::sync::Arc::new(
+                    masks
+                        .get(&role_id)
+                        .map(|mask| readable_record_events(batch, mask, schema))
+                        .unwrap_or_default(),
+                )
+            })
+            .clone();
+        for event in events.iter() {
+            prepared.push(prepare_record_event(batch, subscription, event, Utc::now()));
+        }
+    }
+
+    prepared
+}
+
 pub fn transform_event_batch_to_webhook_requests(
     batch: &RecordEventBatchInput,
     webhooks: &[WebhookSubscription],
@@ -486,6 +576,7 @@ mod tests {
 
     use chrono::TimeZone;
     use chrono::Utc;
+    use serde_json::json;
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
     use tokio::net::TcpListener;
 
@@ -495,6 +586,7 @@ mod tests {
             target_url: "http://127.0.0.1/hook".to_string(),
             operations: vec!["person.created".to_string()],
             secret: "secret".to_string(),
+            role_id: Some(Uuid::new_v4()),
         }
     }
 
@@ -919,5 +1011,287 @@ mod tests {
     #[test]
     fn chunk_size_matches_upstream_job_chunk() {
         assert_eq!(WEBHOOK_JOBS_CHUNK_SIZE, 20);
+    }
+
+    const JOB_TITLE_FIELD_ID: Uuid = Uuid::from_u128(21);
+
+    struct TestFilterSchema {
+        filter_lookups: std::sync::atomic::AtomicUsize,
+    }
+
+    impl TestFilterSchema {
+        fn new() -> Self {
+            Self {
+                filter_lookups: std::sync::atomic::AtomicUsize::new(0),
+            }
+        }
+
+        fn lookups(&self) -> usize {
+            self.filter_lookups
+                .load(std::sync::atomic::Ordering::Relaxed)
+        }
+    }
+
+    impl crate::query::filter::SnapshotFilterSchema for TestFilterSchema {
+        fn snapshot_filter_key(
+            &self,
+            object_name: &str,
+            key: &str,
+        ) -> Option<crate::query::filter::SnapshotFilterKey> {
+            self.filter_lookups
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+
+            match (object_name, key) {
+                ("person", "jobTitle") => Some(crate::query::filter::SnapshotFilterKey::Scalar {
+                    field_type: crate::metadata::flat::FieldMetadataType::Text,
+                    path: vec![String::from("jobTitle")],
+                }),
+                ("person", "deletedAt") => Some(crate::query::filter::SnapshotFilterKey::Scalar {
+                    field_type: crate::metadata::flat::FieldMetadataType::DateTime,
+                    path: vec![String::from("deletedAt")],
+                }),
+                _ => None,
+            }
+        }
+
+        fn event_property_names(&self, field_metadata_ids: &HashSet<Uuid>) -> Vec<String> {
+            field_metadata_ids
+                .contains(&JOB_TITLE_FIELD_ID)
+                .then(|| String::from("jobTitle"))
+                .into_iter()
+                .collect()
+        }
+
+        fn row_level_predicate_field(
+            &self,
+            _object_metadata_id: Uuid,
+            field_metadata_id: Uuid,
+        ) -> Option<crate::query::filter::SnapshotCompositeSubField> {
+            (field_metadata_id == JOB_TITLE_FIELD_ID).then(|| {
+                crate::query::filter::SnapshotCompositeSubField {
+                    name: String::from("jobTitle"),
+                    field_type: crate::metadata::flat::FieldMetadataType::Text,
+                }
+            })
+        }
+    }
+
+    fn role_subscription(role_id: Option<Uuid>) -> WebhookSubscription {
+        WebhookSubscription {
+            id: Uuid::new_v4().to_string(),
+            target_url: "http://127.0.0.1/hook".to_string(),
+            operations: vec!["person.created".to_string()],
+            secret: "secret".to_string(),
+            role_id,
+        }
+    }
+
+    fn created_batch(object_metadata_id: Uuid, events: Vec<Value>) -> RecordEventBatchInput {
+        RecordEventBatchInput {
+            name: "person.created".to_string(),
+            workspace_id: Uuid::new_v4().to_string(),
+            object_metadata_id: object_metadata_id.to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events,
+        }
+    }
+
+    fn created_event(record_id: &str, job_title: &str) -> Value {
+        json!({
+            "eventId": Uuid::new_v4().to_string(),
+            "recordId": record_id,
+            "properties": {
+                "after": { "id": record_id, "name": "Ada", "jobTitle": job_title },
+                "updatedFields": ["name", "jobTitle"],
+            }
+        })
+    }
+
+    fn mask_of(
+        object_metadata_id: Uuid,
+        object: crate::permissions::ObjectRecordsPermissions,
+    ) -> crate::events::record::RecordEventMask {
+        let mut permissions = crate::permissions::RoleRecordsPermissions::default();
+        permissions
+            .objects
+            .insert(object_metadata_id.to_string(), object);
+
+        crate::events::record::RecordEventMask::from_records_permissions(&permissions)
+    }
+
+    fn engineer_only_mask(object_metadata_id: Uuid) -> crate::events::record::RecordEventMask {
+        mask_of(
+            object_metadata_id,
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_metadata_id.to_string(),
+                row_level_records_permissions: Some(vec![
+                    crate::permissions::RowLevelRecordsPermissions {
+                        rule_id: String::from("engineers"),
+                        can_read_records: true,
+                        predicates: vec![json!({
+                            "fieldMetadataId": JOB_TITLE_FIELD_ID.to_string(),
+                            "operand": "IS",
+                            "value": "Engineer",
+                        })],
+                        ..Default::default()
+                    },
+                ]),
+                ..Default::default()
+            },
+        )
+    }
+
+    #[test]
+    fn a_webhook_role_only_receives_the_records_its_row_level_rules_allow() {
+        let object_metadata_id = Uuid::new_v4();
+        let role_id = Uuid::new_v4();
+        let batch = created_batch(
+            object_metadata_id,
+            vec![
+                created_event("person-1", "Engineer"),
+                created_event("person-2", "Designer"),
+            ],
+        );
+        let masks = HashMap::from([(role_id, engineer_only_mask(object_metadata_id))]);
+        let schema = TestFilterSchema::new();
+
+        let prepared = prepare_record_events_for_webhooks(
+            &batch,
+            &[role_subscription(Some(role_id))],
+            &masks,
+            &schema,
+        );
+
+        assert_eq!(prepared.len(), 1);
+        assert_eq!(prepared[0].delivery.record["id"], json!("person-1"));
+        assert_eq!(
+            prepared[0].delivery.workspace_id,
+            batch.workspace_id.clone()
+        );
+    }
+
+    #[test]
+    fn a_webhook_role_payload_drops_the_fields_it_cannot_read() {
+        let object_metadata_id = Uuid::new_v4();
+        let role_id = Uuid::new_v4();
+        let subscription = role_subscription(Some(role_id));
+        let mask = mask_of(
+            object_metadata_id,
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_metadata_id.to_string(),
+                can_read_all_records: true,
+                unreadable_fields: vec![JOB_TITLE_FIELD_ID.to_string()],
+                ..Default::default()
+            },
+        );
+        let batch = created_batch(
+            object_metadata_id,
+            vec![created_event("person-1", "Engineer")],
+        );
+        let masks = HashMap::from([(role_id, mask)]);
+        let schema = TestFilterSchema::new();
+
+        let prepared = prepare_record_events_for_webhooks(
+            &batch,
+            std::slice::from_ref(&subscription),
+            &masks,
+            &schema,
+        );
+
+        assert_eq!(prepared.len(), 1);
+        assert_eq!(prepared[0].delivery.record["name"], json!("Ada"));
+        assert!(prepared[0].delivery.record.get("jobTitle").is_none());
+        assert_eq!(
+            prepared[0].delivery.updated_fields,
+            Some(vec!["name".to_string()])
+        );
+        let payload: Value = serde_json::from_str(
+            &prepared[0]
+                .request_for_subscription(&subscription)
+                .payload_json,
+        )
+        .expect("prepared webhook payload");
+        assert!(payload["record"].get("jobTitle").is_none());
+        assert_eq!(payload["updatedFields"], json!(["name"]));
+    }
+
+    #[test]
+    fn a_webhook_without_a_bound_role_or_without_resolved_permissions_receives_nothing() {
+        let object_metadata_id = Uuid::new_v4();
+        let batch = created_batch(
+            object_metadata_id,
+            vec![created_event("person-1", "Engineer")],
+        );
+        let schema = TestFilterSchema::new();
+        let unbound = prepare_record_events_for_webhooks(
+            &batch,
+            &[role_subscription(None)],
+            &HashMap::new(),
+            &schema,
+        );
+        assert!(unbound.is_empty());
+
+        let unresolved_role = Uuid::new_v4();
+        let without_permissions = prepare_record_events_for_webhooks(
+            &batch,
+            &[role_subscription(Some(unresolved_role))],
+            &HashMap::new(),
+            &schema,
+        );
+        assert!(without_permissions.is_empty());
+        assert_eq!(schema.lookups(), 0);
+    }
+
+    #[test]
+    fn two_webhooks_sharing_a_role_filter_the_batch_once() {
+        let object_metadata_id = Uuid::new_v4();
+        let role_id = Uuid::new_v4();
+        let batch = created_batch(
+            object_metadata_id,
+            vec![
+                created_event("person-1", "Engineer"),
+                created_event("person-2", "Designer"),
+                created_event("person-3", "Engineer"),
+            ],
+        );
+        let masks = HashMap::from([(role_id, engineer_only_mask(object_metadata_id))]);
+        let schema = TestFilterSchema::new();
+        let first = role_subscription(Some(role_id));
+        let second = role_subscription(Some(role_id));
+
+        let single = prepare_record_events_for_webhooks(
+            &batch,
+            std::slice::from_ref(&first),
+            &masks,
+            &schema,
+        );
+        let lookups_for_one_webhook = schema.lookups();
+        assert!(lookups_for_one_webhook > 0);
+
+        let shared = prepare_record_events_for_webhooks(
+            &batch,
+            &[first.clone(), second.clone()],
+            &masks,
+            &schema,
+        );
+
+        assert_eq!(shared.len(), single.len() * 2);
+        assert_eq!(
+            schema.lookups(),
+            lookups_for_one_webhook * 2,
+            "the second webhook of a shared role must reuse the filtered batch"
+        );
+        let first_ids = shared
+            .iter()
+            .filter(|event| event.webhook_id == first.id)
+            .map(|event| event.delivery.record["id"].clone())
+            .collect::<Vec<_>>();
+        let second_ids = shared
+            .iter()
+            .filter(|event| event.webhook_id == second.id)
+            .map(|event| event.delivery.record["id"].clone())
+            .collect::<Vec<_>>();
+        assert_eq!(first_ids, vec![json!("person-1"), json!("person-3")]);
+        assert_eq!(second_ids, first_ids);
     }
 }

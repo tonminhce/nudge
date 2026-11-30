@@ -2880,7 +2880,15 @@ async fn create_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         None => Uuid::new_v4(),
     };
 
-    require_webhook_uuid(&role_id)?;
+    let role_id = require_webhook_uuid(&role_id)?;
+    let role_is_system_side_effect = load_webhook_role(ctx, role_id).await?;
+
+    let mut transaction = ctx
+        .state
+        .core_pool
+        .begin()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     let row: (Uuid, DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
         "INSERT INTO core.webhook (id, \"targetUrl\", operations, description, secret, \
@@ -2896,9 +2904,24 @@ async fn create_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
     .bind(ctx.workspace_id)
     .bind(applications.custom_id)
     .bind(id.to_string())
-    .fetch_one(&ctx.state.core_pool)
+    .fetch_one(&mut *transaction)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    insert_webhook_role_target(
+        &mut transaction,
+        ctx.workspace_id,
+        applications.custom_id,
+        id,
+        role_id,
+        role_is_system_side_effect,
+    )
+    .await?;
+
+    transaction
+        .commit()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(json!({
         "id": row.0.to_string(),
@@ -2961,6 +2984,25 @@ async fn update_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         }
     }
 
+    let requested_role_id = match optional_string(update, "roleId")? {
+        Some(role_id) if !role_id.trim().is_empty() => Some(require_webhook_uuid(&role_id)?),
+        _ => None,
+    };
+    let bound_role_id = find_webhook_role_id(ctx, id).await?;
+    let rebinding = match requested_role_id {
+        Some(role_id) if Some(role_id) != bound_role_id => {
+            Some((role_id, load_webhook_role(ctx, role_id).await?))
+        }
+        _ => None,
+    };
+
+    let mut transaction = ctx
+        .state
+        .core_pool
+        .begin()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
     let updated_at: (DateTime<Utc>,) = sqlx::query_as(
         "UPDATE core.webhook SET \"targetUrl\" = $3, operations = $4, description = $5, \
          secret = $6, \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 \
@@ -2972,9 +3014,36 @@ async fn update_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
     .bind(&operations)
     .bind(&description)
     .bind(&secret)
-    .fetch_one(&ctx.state.core_pool)
+    .fetch_one(&mut *transaction)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if let Some((role_id, is_system_side_effect)) = rebinding {
+        sqlx::query(
+            "DELETE FROM core.\"roleTarget\" WHERE \"webhookId\" = $1 AND \"workspaceId\" = $2 \
+             AND \"isSystemSideEffect\" = false",
+        )
+        .bind(id)
+        .bind(ctx.workspace_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+        insert_webhook_role_target(
+            &mut transaction,
+            ctx.workspace_id,
+            current.application_id,
+            id,
+            role_id,
+            is_system_side_effect,
+        )
+        .await?;
+    }
+
+    transaction
+        .commit()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(json!({
         "id": id.to_string(),
@@ -2999,6 +3068,15 @@ async fn delete_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         .await?
         .ok_or_else(|| GraphQlError::not_found("Webhook not found"))?;
 
+    sqlx::query(
+        "DELETE FROM core.\"roleTarget\" WHERE \"webhookId\" = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(id)
+    .bind(ctx.workspace_id)
+    .execute(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
     sqlx::query("DELETE FROM core.webhook WHERE id = $1 AND \"workspaceId\" = $2")
         .bind(id)
         .bind(ctx.workspace_id)
@@ -3007,6 +3085,77 @@ async fn delete_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(webhook_dto(&current))
+}
+
+async fn load_webhook_role(
+    ctx: &OperationContext<'_>,
+    role_id: Uuid,
+) -> Result<bool, GraphQlError> {
+    let role: Option<(bool,)> = sqlx::query_as(
+        "SELECT \"isSystemSideEffect\" FROM core.role WHERE id = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(role_id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    match role {
+        Some((is_system_side_effect,)) => Ok(is_system_side_effect),
+        None => Err(GraphQlError::user_input(format!(
+            "Role {role_id} not found"
+        ))),
+    }
+}
+
+async fn find_webhook_role_id(
+    ctx: &OperationContext<'_>,
+    webhook_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let bound: Option<(Uuid,)> = sqlx::query_as(
+        "SELECT \"roleId\" FROM core.\"roleTarget\" WHERE \"webhookId\" = $1 \
+         AND \"workspaceId\" = $2 AND \"isSystemSideEffect\" = false \
+         ORDER BY \"createdAt\", id LIMIT 1",
+    )
+    .bind(webhook_id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(bound.map(|(role_id,)| role_id))
+}
+
+async fn insert_webhook_role_target(
+    transaction: &mut sqlx::PgConnection,
+    workspace_id: Uuid,
+    application_id: Uuid,
+    webhook_id: Uuid,
+    role_id: Uuid,
+    is_system_side_effect: bool,
+) -> Result<(), GraphQlError> {
+    let inserted = sqlx::query(
+        "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"webhookId\", \
+         \"universalIdentifier\", \"applicationId\", \"isSystemSideEffect\") \
+         VALUES ($1, $2, $3, $4, $5, $6)",
+    )
+    .bind(workspace_id)
+    .bind(role_id)
+    .bind(webhook_id)
+    .bind(Uuid::new_v4())
+    .bind(application_id)
+    .bind(is_system_side_effect)
+    .execute(&mut *transaction)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if inserted.rows_affected() != 1 {
+        return Err(GraphQlError::internal(
+            "Failed to bind the role to the webhook",
+        ));
+    }
+
+    Ok(())
 }
 
 fn webhook_dto(row: &WebhookRow) -> Value {

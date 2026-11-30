@@ -122,7 +122,9 @@ impl PermissionsContext {
                  AND \"isSystemSideEffect\" = false",
                 context.agent_id,
             ),
-            PermissionPrincipalKind::Application | PermissionPrincipalKind::System => {
+            PermissionPrincipalKind::Application
+            | PermissionPrincipalKind::System
+            | PermissionPrincipalKind::Webhook => {
                 return Ok(context);
             }
         };

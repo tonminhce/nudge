@@ -597,6 +597,7 @@ mod tests {
             target_url: "https://receiver.test/hook".to_string(),
             operations: vec!["person.updated".to_string()],
             secret: "secret".to_string(),
+            role_id: Some(uuid::Uuid::new_v4()),
         };
         let request = job
             .delivery
@@ -888,6 +889,7 @@ mod tests {
             target_url: format!("http://{address}/hook"),
             operations: vec!["person.*".to_string()],
             secret: "local-test-secret".to_string(),
+            role_id: Some(uuid::Uuid::new_v4()),
         };
 
         let claimed = queue.claim(0, 30_000, "lease-1").unwrap();
@@ -1057,6 +1059,7 @@ mod tests {
             target_url: format!("http://{address}/metadata"),
             operations: vec!["metadata.view.updated".to_string()],
             secret: uuid::Uuid::new_v4().to_string(),
+            role_id: Some(uuid::Uuid::new_v4()),
         };
         let batch = crate::webhook::dispatch::MetadataEventBatchInput {
             name: "metadata.view.updated".to_string(),

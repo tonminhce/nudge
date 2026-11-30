@@ -610,6 +610,7 @@ mod tests {
             target_url: "https://receiver.test/hook".to_string(),
             operations: vec!["person.updated".to_string()],
             secret: "secret".to_string(),
+            role_id: Some(Uuid::new_v4()),
         };
         let batch = crate::webhook::dispatch::RecordEventBatchInput {
             name: "person.updated".to_string(),

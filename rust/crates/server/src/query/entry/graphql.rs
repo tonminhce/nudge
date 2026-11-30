@@ -3004,6 +3004,32 @@ mod tests {
         .execute(&state.core_pool)
         .await
         .expect("inserting the bulk event webhook");
+        let webhook_role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.role \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \"canReadAllObjectRecords\") \
+             VALUES ($1, $2, 'Bulk Event Webhook Role', $3, $4, true)",
+        )
+        .bind(webhook_role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the bulk event webhook role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(webhook_role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("binding the bulk event webhook role");
 
         let (receiver_ready, receiver_ready_rx) = oneshot::channel();
         let (receiver_finish, receiver_finish_rx) = oneshot::channel();
@@ -3071,7 +3097,9 @@ mod tests {
         let redis = redis::Client::open(redis_url).expect("opening isolated webhook Redis");
         assert!(crate::webhook::install_webhook_dispatcher(
             state.core_pool.clone(),
-            redis
+            redis,
+            state.metadata_cache.clone(),
+            state.permission_cache.clone(),
         ));
 
         let auth = event_test_auth();

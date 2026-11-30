@@ -40,7 +40,12 @@ async fn main() -> anyhow::Result<()> {
         tracing::info!("email delivery worker installed");
     }
 
-    if crate::webhook::install_webhook_dispatcher(state.core_pool.clone(), state.redis.clone()) {
+    if crate::webhook::install_webhook_dispatcher(
+        state.core_pool.clone(),
+        state.redis.clone(),
+        state.metadata_cache.clone(),
+        state.permission_cache.clone(),
+    ) {
         tracing::info!("webhook dispatcher installed");
     }
 
