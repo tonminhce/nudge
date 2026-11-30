@@ -220,14 +220,6 @@ pub fn aggregate_result_name(aggregate: &Aggregate) -> String {
     }
 }
 
-pub fn aggregate_expression(
-    model: &super::base::ObjectModel,
-    alias: &str,
-    aggregate: &Aggregate,
-) -> Result<String, RunnerError> {
-    aggregate_expression_with_field_expression(model, alias, aggregate, None)
-}
-
 pub fn aggregate_expression_with_field_expression(
     model: &super::base::ObjectModel,
     alias: &str,
@@ -536,7 +528,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("jobTitle"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -571,7 +568,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("createdAt"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::Day,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -593,7 +595,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("createdAt"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::Day,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,

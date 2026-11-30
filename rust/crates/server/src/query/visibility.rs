@@ -1852,7 +1852,9 @@ mod tests {
 #[cfg(test)]
 mod db_tests {
     use super::*;
+    use crate::metadata::api::graphql::FieldSelection;
     use crate::metadata::flat::load_workspace_flat_maps;
+    use crate::query::entry::schema::WorkspaceSchema;
     use crate::query::runner::aggregate::aggregate as run_aggregate;
     use crate::query::runner::aggregate::Aggregate;
     use crate::query::runner::aggregate::AggregateOperation;
@@ -1864,6 +1866,18 @@ mod db_tests {
     use crate::query::runner::GroupByDefinition;
     use crate::query::runner::RunnerSchema;
     use serde_json::json;
+
+    fn graphql_field(name: &str, selection: Vec<FieldSelection>) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection,
+            spreads: Vec::new(),
+        }
+    }
 
     async fn insert_message(
         pool: &sqlx::PgPool,
@@ -2336,12 +2350,22 @@ mod db_tests {
                 GroupByDefinition {
                     field_name: String::from("isDraft"),
                     sub_field_name: None,
+                    relation_target_field_name: None,
+                    relation_target_sub_field_name: None,
                     granularity: Granularity::None,
+                    week_start_day: None,
+                    should_unnest: None,
+                    time_zone: None,
                 },
                 GroupByDefinition {
                     field_name: String::from("subject"),
                     sub_field_name: None,
+                    relation_target_field_name: None,
+                    relation_target_sub_field_name: None,
                     granularity: Granularity::None,
+                    week_start_day: None,
+                    should_unnest: None,
+                    time_zone: None,
                 },
             ],
             &[
@@ -2387,7 +2411,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("isDraft"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[
                 Aggregate {
@@ -2465,7 +2494,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("subject"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -2508,7 +2542,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("subject"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -2520,6 +2559,135 @@ mod db_tests {
         assert_eq!(
             groups_without_message_join[0].group_key,
             json!([FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED])
+        );
+
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let resolver = workspace_schema
+            .resolver("messagesGroupBy")
+            .expect("messages GroupBy resolver");
+        let graphql_group_by = FieldSelection {
+            alias: None,
+            name: String::from("messagesGroupBy"),
+            line: 1,
+            column: 1,
+            arguments: vec![
+                (
+                    String::from("groupBy"),
+                    json!([{"isDraft": true}, {"subject": true}]),
+                ),
+                (String::from("includeRecords"), Value::Bool(true)),
+                (
+                    String::from("orderBy"),
+                    json!([{"isDraft": "DescNullsLast"}]),
+                ),
+                (
+                    String::from("orderByForRecords"),
+                    json!([{"subject": "DescNullsLast"}]),
+                ),
+                (String::from("limit"), json!(10)),
+                (String::from("offsetForRecords"), json!(0)),
+            ],
+            selection: vec![
+                graphql_field("groupByDimensionValues", Vec::new()),
+                graphql_field("totalCount", Vec::new()),
+                graphql_field("maxSubject", Vec::new()),
+                graphql_field("countUniqueValuesText", Vec::new()),
+                graphql_field(
+                    "edges",
+                    vec![
+                        graphql_field(
+                            "node",
+                            vec![
+                                graphql_field("id", Vec::new()),
+                                graphql_field("subject", Vec::new()),
+                                graphql_field("text", Vec::new()),
+                            ],
+                        ),
+                        graphql_field("cursor", Vec::new()),
+                    ],
+                ),
+                graphql_field(
+                    "pageInfo",
+                    vec![
+                        graphql_field("hasNextPage", Vec::new()),
+                        graphql_field("hasPreviousPage", Vec::new()),
+                    ],
+                ),
+            ],
+            spreads: Vec::new(),
+        };
+        let graphql_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &outsider_schema,
+            &graphql_group_by,
+            resolver,
+        )
+        .await
+        .expect("GraphQL GroupBy visibility query");
+        let graphql_groups = graphql_groups.as_array().expect("GroupBy connections");
+        assert_eq!(graphql_groups.len(), 2);
+        assert_eq!(
+            graphql_groups[0]["groupByDimensionValues"],
+            json!([true, FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED])
+        );
+        assert_eq!(graphql_groups[0]["totalCount"], json!(1));
+        assert_eq!(
+            graphql_groups[0]["maxSubject"],
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+        assert_eq!(graphql_groups[0]["pageInfo"]["hasNextPage"], json!(false));
+        assert_eq!(
+            graphql_groups[0]["pageInfo"]["hasPreviousPage"],
+            json!(false)
+        );
+        assert_eq!(
+            graphql_groups[0]["edges"][0]["node"]["text"],
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+        let private_draft_group = graphql_groups
+            .iter()
+            .find(|group| {
+                group["groupByDimensionValues"]
+                    == json!([false, FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED])
+            })
+            .expect("private draft group");
+        assert_eq!(private_draft_group["totalCount"], json!(2));
+        let private_record_ids = private_draft_group["edges"]
+            .as_array()
+            .expect("private records")
+            .iter()
+            .map(|edge| edge["node"]["id"].as_str().expect("record id"))
+            .collect::<Vec<_>>();
+        assert_eq!(private_record_ids.len(), 2);
+        assert!(private_record_ids.windows(2).all(|pair| pair[0] < pair[1]));
+
+        let mut offset_graphql_group_by = graphql_group_by.clone();
+        offset_graphql_group_by
+            .arguments
+            .iter_mut()
+            .find(|(name, _)| name == "offsetForRecords")
+            .expect("records offset argument")
+            .1 = json!(1);
+        let offset_graphql_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &outsider_schema,
+            &offset_graphql_group_by,
+            resolver,
+        )
+        .await
+        .expect("GraphQL GroupBy records offset query");
+        let offset_graphql_groups = offset_graphql_groups
+            .as_array()
+            .expect("offset GroupBy connections");
+        assert!(offset_graphql_groups[0]["edges"]
+            .as_array()
+            .is_some_and(Vec::is_empty));
+        assert_eq!(offset_graphql_groups[1]["totalCount"], json!(2));
+        assert_eq!(
+            offset_graphql_groups[1]["edges"].as_array().map(Vec::len),
+            Some(1)
         );
 
         let attachment = owner_schema.object(ATTACHMENT_OBJECT).expect("attachment");

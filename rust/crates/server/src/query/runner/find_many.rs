@@ -111,6 +111,13 @@ pub async fn find_many(
         args.order_by.as_ref(),
         &mut joins,
     )?;
+    mask_channel_visibility_order_expressions(
+        schema,
+        object_name_singular,
+        alias,
+        &mut orders,
+        &mut parameter_map,
+    )?;
     orders.push(id_order(model, alias)?);
 
     let mut clauses;
@@ -333,6 +340,41 @@ pub async fn find_many(
     }
 
     Ok(result)
+}
+
+fn mask_channel_visibility_order_expressions(
+    schema: &RunnerSchema,
+    object_name: &str,
+    alias: &str,
+    orders: &mut [ResolvedOrder],
+    parameters: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    for order in orders {
+        let Some(field_name) = order.spec.path.last() else {
+            continue;
+        };
+        let mut current_object_name = object_name.to_string();
+        let mut current_alias = alias.to_string();
+        for relation_field_name in order.spec.path.iter().take(order.spec.path.len() - 1) {
+            let model = schema.object(&current_object_name)?;
+            if model.shape.relation(relation_field_name).is_none() {
+                continue;
+            }
+            let (_, _, target) = schema.relation(&current_object_name, relation_field_name)?;
+            current_object_name = target.object.name_singular.clone();
+            current_alias = format!("{current_alias}_{relation_field_name}");
+        }
+        order.expression = crate::query::visibility::mask_channel_restricted_sql_expression(
+            schema,
+            &current_object_name,
+            &current_alias,
+            field_name,
+            &order.expression,
+            parameters,
+        )?;
+    }
+
+    Ok(())
 }
 
 async fn count_matching_records(

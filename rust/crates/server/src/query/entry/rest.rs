@@ -1148,7 +1148,12 @@ fn parse_group_definitions(
             Ok(GroupByDefinition {
                 field_name: field,
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             })
         })
         .collect()
