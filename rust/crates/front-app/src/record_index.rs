@@ -232,11 +232,11 @@ fn actor_member_ids(fields: &[FieldMetadata], records: &[Value]) -> Vec<String> 
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
-fn registration_error(result: Result<bool, String>) -> Option<String> {
+fn registration_error(result: Result<bool, front_core::client::ClientError>) -> Option<String> {
     match result {
         Ok(true) => None,
         Ok(false) => Some(String::from("Event stream query registration failed")),
-        Err(message) => Some(message),
+        Err(message) => Some(message.to_string()),
     }
 }
 
@@ -2888,8 +2888,11 @@ mod tests {
             Some("Event stream query registration failed")
         );
         assert_eq!(
-            registration_error(Err(String::from("stream down"))).as_deref(),
-            Some("stream down")
+            registration_error(Err(front_core::client::ClientError::Transport(
+                String::from("stream down")
+            )))
+            .as_deref(),
+            Some("transport failed: stream down")
         );
     }
 
