@@ -28,8 +28,20 @@ pub fn router(state: AppState) -> Router {
         .route("/healthz", get(health::healthz))
         .merge(auth_routes)
         .nest("/metadata", crate::metadata::api::router())
-        .nest("/graphql", crate::query::entry::graphql::router())
-        .nest("/rest", crate::query::entry::rest::router())
+        .nest(
+            "/graphql",
+            crate::query::entry::graphql::router().layer(middleware::from_fn_with_state(
+                state.clone(),
+                crate::api_rate_limit::middleware::graphql_rate_limit,
+            )),
+        )
+        .nest(
+            "/rest",
+            crate::query::entry::rest::router().layer(middleware::from_fn_with_state(
+                state.clone(),
+                crate::api_rate_limit::middleware::rest_rate_limit,
+            )),
+        )
         .layer(middleware::from_fn_with_state(
             state.clone(),
             auth::csrf::cookie_session_csrf,

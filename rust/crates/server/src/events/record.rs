@@ -250,8 +250,10 @@ mod tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }

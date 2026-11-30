@@ -434,8 +434,10 @@ mod tests {
             user_workspace_id: principal.user_workspace_id,
             workspace_member_id: None,
             api_key_id: principal.api_key_id,
+            api_key_name: None,
             agent_id: principal.application_id,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }
