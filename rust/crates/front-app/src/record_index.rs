@@ -1,12 +1,13 @@
 use std::collections::HashMap;
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use front_core::metadata_store::MinimalView;
 use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_core::record_fields::create_default_value;
-use front_core::record_fields::display_field_value;
+use front_core::record_fields::display_field_value_with_member;
 use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
 use front_core::record_fields::fields_for_view;
@@ -95,6 +96,7 @@ use crate::records::load_record_total_count;
 use crate::records::load_records_cancellable;
 use crate::records::load_relation_group_labels;
 use crate::records::load_relation_options;
+use crate::records::load_workspace_members;
 use crate::records::move_view;
 use crate::records::records_from_response;
 use crate::records::rename_view;
@@ -207,6 +209,34 @@ fn record_operation_signature(
         fields: Some(
             serde_json::from_value(serde_json::json!({"id": true})).expect("field selection"),
         ),
+    }
+}
+
+fn actor_member_ids(fields: &[FieldMetadata], records: &[Value]) -> Vec<String> {
+    let mut ids = Vec::new();
+    for field in fields.iter().filter(|field| field.field_type == "ACTOR") {
+        for record in records {
+            let Some(id) = record[field.name.as_str()]
+                .get("workspaceMemberId")
+                .and_then(Value::as_str)
+                .filter(|id| !id.is_empty())
+            else {
+                continue;
+            };
+            if !ids.iter().any(|existing| existing == id) {
+                ids.push(id.to_string());
+            }
+        }
+    }
+    ids
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn registration_error(result: Result<bool, String>) -> Option<String> {
+    match result {
+        Ok(true) => None,
+        Ok(false) => Some(String::from("Event stream query registration failed")),
+        Err(message) => Some(message),
     }
 }
 
@@ -446,6 +476,7 @@ struct RecordTableState {
     columns: RwSignal<Vec<FieldMetadata>>,
     can_merge: Memo<bool>,
     selected_records: RwSignal<Vec<Value>>,
+    workspace_members: RwSignal<HashMap<String, Value>>,
 }
 
 fn record_table_head(
@@ -502,6 +533,7 @@ fn record_table_row(
     let row_keyboard_id = record_id.clone();
     let checkbox_id = StoredValue::new_local(record_id.clone());
     let selection_record = StoredValue::new_local(record.clone());
+    let row_record = Arc::new(record);
     view! {
         <div
             class="record-table-row record-row-link"
@@ -547,7 +579,25 @@ fn record_table_row(
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
                 let(field)
             >
-                <span role="cell">{display_field_value(&field, &record[field.name.as_str()])}</span>
+                <span role="cell">
+                    {
+                        let cell_field = field.clone();
+                        let cell_record = Arc::clone(&row_record);
+                        move || {
+                            let value = &cell_record[cell_field.name.as_str()];
+                            let member = (cell_field.field_type == "ACTOR")
+                                .then(|| value.get("workspaceMemberId"))
+                                .flatten()
+                                .and_then(Value::as_str)
+                                .and_then(|id| {
+                                    state
+                                        .workspace_members
+                                        .with(|members| members.get(id).cloned())
+                                });
+                            display_field_value_with_member(&cell_field, value, member.as_ref())
+                        }
+                    }
+                </span>
             </For>
             <span role="cell">"→"</span>
         </div>
@@ -577,6 +627,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let kanban_group_pages = RwSignal::new(Vec::<KanbanGroupPage>::new());
     let kanban_more_group = RwSignal::new(None::<Option<String>>);
     let kanban_relation_group_labels = RwSignal::new(HashMap::<String, String>::new());
+    let workspace_members_signal = RwSignal::new(HashMap::<String, Value>::new());
     let total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
@@ -807,7 +858,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                             filter: filter.clone(),
                             order_by: order_by.clone(),
                             depth,
-                            include_total_count: true,
                             ..Default::default()
                         },
                         &cancellation,
@@ -816,12 +866,23 @@ pub fn RecordIndexPage() -> impl IntoView {
                     LoadedRecordPage {
                         records: records_from_response(&response, &object.name_plural),
                         cursor: end_cursor(&response, &object.name_plural),
-                        total_count: response[object.name_plural.as_str()]["totalCount"]
-                            .as_i64()
-                            .unwrap_or(0),
+                        total_count: load_record_total_count(
+                            &token,
+                            &object,
+                            filter.clone(),
+                            &cancellation,
+                        )
+                        .await?,
                         group_pages: Vec::new(),
                     }
                 };
+                let workspace_members = load_workspace_members(
+                    &token,
+                    &record_metadata.objects,
+                    &actor_member_ids(&fields, &page.records),
+                    &cancellation,
+                )
+                .await?;
                 let group_counts = if let Some(group_field) = group_field.as_ref() {
                     load_record_group_counts(
                         &token,
@@ -861,6 +922,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     filter,
                     group_counts,
                     relation_group_labels,
+                    workspace_members,
                 ))
             }
             .await;
@@ -879,6 +941,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     filter,
                     group_counts,
                     relation_group_labels,
+                    workspace_members,
                 )) => {
                     applied_filter.set(filter);
                     applied_order.set(order_by.clone());
@@ -897,6 +960,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     kanban_more_group.set(None);
                     kanban_group_counts.set(group_counts);
                     kanban_relation_group_labels.set(relation_group_labels);
+                    workspace_members_signal.set(workspace_members);
                     create_fields.set(editable_fields(&object).into_iter().cloned().collect());
                     columns.set(fields);
                     metadata.set(Some(RecordMetadata {
@@ -1061,12 +1125,8 @@ pub fn RecordIndexPage() -> impl IntoView {
             ) {
                 return;
             }
-            match result {
-                Ok(true) => revision.update(|revision| *revision += 1),
-                Ok(false) => {
-                    error.set(Some("Event stream query registration failed".to_string()));
-                }
-                Err(message) => error.set(Some(message.to_string())),
+            if let Some(message) = registration_error(result) {
+                error.set(Some(message));
             }
         });
         on_cleanup(move || {
@@ -1110,7 +1170,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     filter: applied_filter.get_untracked(),
                     order_by: applied_order.get_untracked(),
                     depth,
-                    include_total_count: false,
+                    ..Default::default()
                 },
                 &cancellation,
             )
@@ -1329,6 +1389,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         columns,
         can_merge,
         selected_records,
+        workspace_members: workspace_members_signal,
     };
     let can_merge_selected_access = access.clone();
     let can_merge_selected = Memo::new(move |_| {
@@ -2791,6 +2852,7 @@ mod tests {
                 columns,
                 can_merge,
                 selected_records,
+                workspace_members: RwSignal::new(HashMap::new()),
             };
             Memo::new(move |_| {
                 let head = record_table_head(state, all_visible_selected, on_select_all);
@@ -2819,6 +2881,133 @@ mod tests {
     }
 
     #[test]
+    fn a_successful_event_stream_registration_is_not_an_error() {
+        assert_eq!(registration_error(Ok(true)), None);
+        assert_eq!(
+            registration_error(Ok(false)).as_deref(),
+            Some("Event stream query registration failed")
+        );
+        assert_eq!(
+            registration_error(Err(String::from("stream down"))).as_deref(),
+            Some("stream down")
+        );
+    }
+
+    #[test]
+    fn actor_member_ids_collect_the_distinct_workspace_member_references() {
+        let fields = vec![
+            metadata_field("createdBy", "ACTOR"),
+            metadata_field("name", "FULL_NAME"),
+            metadata_field("updatedBy", "ACTOR"),
+        ];
+        let records = vec![
+            serde_json::json!({
+                "id": "person-1",
+                "createdBy": {"source": "MANUAL", "workspaceMemberId": "member-1", "name": "System"},
+                "updatedBy": {"source": "MANUAL", "workspaceMemberId": "member-2", "name": "System"}
+            }),
+            serde_json::json!({
+                "id": "person-2",
+                "createdBy": {"source": "MANUAL", "workspaceMemberId": "member-1", "name": "System"},
+                "updatedBy": {"source": "MANUAL", "workspaceMemberId": null, "name": "System"}
+            }),
+        ];
+        assert_eq!(
+            actor_member_ids(&fields, &records),
+            vec![String::from("member-1"), String::from("member-2")]
+        );
+    }
+
+    #[test]
+    fn the_created_by_cell_renders_the_member_the_reference_resolves_separately() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let columns = RwSignal::new(vec![metadata_field("createdBy", "ACTOR")]);
+            let workspace_members = RwSignal::new(HashMap::from([(
+                String::from("member-1"),
+                serde_json::json!({
+                    "id": "member-1",
+                    "name": {"firstName": "Grace", "lastName": "Hopper"},
+                    "avatarUrl": "https://example.test/grace.png"
+                }),
+            )]));
+            let can_merge = Memo::new(|_| true);
+            let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
+            let state = RecordTableState {
+                columns,
+                can_merge,
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+                workspace_members,
+            };
+            Memo::new(move |_| {
+                let row = record_table_row(
+                    0,
+                    serde_json::json!({
+                        "id": "person-1",
+                        "createdBy": {
+                            "source": "MANUAL",
+                            "workspaceMemberId": "member-1",
+                            "name": "System",
+                            "context": {}
+                        }
+                    }),
+                    String::from("people"),
+                    state,
+                    on_activate,
+                    on_toggle,
+                );
+                view! { <div class="record-table-body" role="rowgroup">{row}</div> }
+                    .into_view()
+                    .to_html()
+            })
+            .get_untracked()
+        });
+        assert!(html.contains("Grace Hopper"), "{html}");
+        assert!(!html.contains("System"), "{html}");
+    }
+
+    #[test]
+    fn the_created_by_cell_falls_back_to_the_embedded_actor_name_without_a_member() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let columns = RwSignal::new(vec![metadata_field("createdBy", "ACTOR")]);
+            let can_merge = Memo::new(|_| true);
+            let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
+            let state = RecordTableState {
+                columns,
+                can_merge,
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+                workspace_members: RwSignal::new(HashMap::new()),
+            };
+            Memo::new(move |_| {
+                let row = record_table_row(
+                    0,
+                    serde_json::json!({
+                        "id": "person-1",
+                        "createdBy": {
+                            "source": "MANUAL",
+                            "workspaceMemberId": "member-1",
+                            "name": "System",
+                            "context": {}
+                        }
+                    }),
+                    String::from("people"),
+                    state,
+                    on_activate,
+                    on_toggle,
+                );
+                view! { <div class="record-table-body" role="rowgroup">{row}</div> }
+                    .into_view()
+                    .to_html()
+            })
+            .get_untracked()
+        });
+        assert!(html.contains("System"), "{html}");
+    }
+
+    #[test]
     fn the_column_header_carries_the_field_icon_before_the_label() {
         let owner = Owner::default();
         let html = owner.with(|| {
@@ -2832,6 +3021,7 @@ mod tests {
                 columns,
                 can_merge,
                 selected_records: RwSignal::new(Vec::<Value>::new()),
+                workspace_members: RwSignal::new(HashMap::new()),
             };
             Memo::new(move |_| {
                 let head = record_table_head(state, all_visible_selected, on_select_all);

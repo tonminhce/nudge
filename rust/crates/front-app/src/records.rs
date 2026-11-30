@@ -8,9 +8,12 @@ use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::projection::ObjectMetadata;
+use front_core::query_builder::aggregate_query;
 use front_core::query_builder::find_many_query;
+use front_core::query_builder::find_one_workspace_member_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
+use front_core::query_builder::GraphQLDocument;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use futures_util::stream::{self, StreamExt, TryStreamExt};
@@ -89,7 +92,7 @@ pub struct RecordPageArgs {
     pub filter: Option<Value>,
     pub order_by: Option<Value>,
     pub depth: usize,
-    pub include_total_count: bool,
+    pub limit: Option<usize>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -249,7 +252,7 @@ pub async fn load_records(
     object: &ObjectMetadata,
     args: RecordPageArgs,
 ) -> Result<Value, String> {
-    load_records_page(token, object, args, 60, None).await
+    load_records_page(token, object, args, None).await
 }
 
 pub async fn load_records_cancellable(
@@ -258,7 +261,7 @@ pub async fn load_records_cancellable(
     args: RecordPageArgs,
     cancellation: &RecordScanCancellation,
 ) -> Result<Value, String> {
-    load_records_page(token, object, args, 60, Some(cancellation.clone())).await
+    load_records_page(token, object, args, Some(cancellation.clone())).await
 }
 
 pub async fn load_record_total_count(
@@ -267,18 +270,9 @@ pub async fn load_record_total_count(
     filter: Option<Value>,
     cancellation: &RecordScanCancellation,
 ) -> Result<i64, String> {
-    let response = load_records_page(
-        token,
-        object,
-        RecordPageArgs {
-            filter,
-            include_total_count: true,
-            ..Default::default()
-        },
-        0,
-        Some(cancellation.clone()),
-    )
-    .await?;
+    cancellation.ensure_active()?;
+    let document = aggregate_query(object, filter).map_err(|error| error.to_string())?;
+    let response = execute_core_document(token, &document, Some(cancellation)).await?;
     cancellation.ensure_active()?;
 
     Ok(response[object.name_plural.as_str()]["totalCount"]
@@ -286,45 +280,48 @@ pub async fn load_record_total_count(
         .unwrap_or(0))
 }
 
-async fn load_records_page(
+pub async fn load_workspace_members(
     token: &str,
-    object: &ObjectMetadata,
-    args: RecordPageArgs,
-    first: usize,
-    cancellation: Option<RecordScanCancellation>,
-) -> Result<Value, String> {
-    let RecordPageArgs {
-        after,
-        filter,
-        order_by,
-        depth,
-        include_total_count,
-    } = args;
-    if let Some(cancellation) = cancellation.as_ref() {
-        cancellation.ensure_active()?;
+    objects: &[ObjectMetadata],
+    ids: &[String],
+    cancellation: &RecordScanCancellation,
+) -> Result<HashMap<String, Value>, String> {
+    let mut members = HashMap::new();
+    if !objects
+        .iter()
+        .any(|object| object.name_singular == "workspaceMember")
+    {
+        return Ok(members);
     }
-    let document = find_many_query(
-        object,
-        FindManyArgs {
-            first: Some(first),
-            after,
-            filter,
-            order_by,
-            depth,
-            include_total_count: Some(include_total_count),
-            ..Default::default()
-        },
-    )
-    .map_err(|error| error.to_string())?;
+    for id in ids {
+        if members.contains_key(id) {
+            continue;
+        }
+        cancellation.ensure_active()?;
+        let document = find_one_workspace_member_query(id.clone());
+        let response = execute_core_document(token, &document, Some(cancellation)).await?;
+        if let Some(member) = response
+            .get("workspaceMember")
+            .filter(|member| !member.is_null())
+        {
+            members.insert(id.clone(), member.clone());
+        }
+    }
+    Ok(members)
+}
+
+async fn execute_core_document(
+    token: &str,
+    document: &GraphQLDocument,
+    cancellation: Option<&RecordScanCancellation>,
+) -> Result<Value, String> {
     let client = BrowserGraphQLClient::new();
     let options = RequestOptions::new(Endpoint::Core)
-        .variables(Value::Object(document.variables))
+        .operation_name(document.operation_name.clone())
+        .variables(Value::Object(document.variables.clone()))
         .bearer_token(token);
     #[cfg(target_arch = "wasm32")]
-    if let Some(signal) = cancellation
-        .as_ref()
-        .and_then(RecordScanCancellation::abort_signal)
-    {
+    if let Some(signal) = cancellation.and_then(RecordScanCancellation::abort_signal) {
         return client
             .execute_data_with_abort_signal(
                 &crate::app::server_url(),
@@ -341,6 +338,37 @@ async fn load_records_page(
         .execute_data(&crate::app::server_url(), &document.query, options)
         .await
         .map_err(|error| error.to_string())
+}
+
+async fn load_records_page(
+    token: &str,
+    object: &ObjectMetadata,
+    args: RecordPageArgs,
+    cancellation: Option<RecordScanCancellation>,
+) -> Result<Value, String> {
+    let RecordPageArgs {
+        after,
+        filter,
+        order_by,
+        depth,
+        limit,
+    } = args;
+    if let Some(cancellation) = cancellation.as_ref() {
+        cancellation.ensure_active()?;
+    }
+    let document = find_many_query(
+        object,
+        FindManyArgs {
+            limit,
+            after,
+            filter,
+            order_by,
+            depth,
+            ..Default::default()
+        },
+    )
+    .map_err(|error| error.to_string())?;
+    execute_core_document(token, &document, cancellation.as_ref()).await
 }
 
 fn record_group_filter(
@@ -414,10 +442,8 @@ pub async fn load_record_group_counts(
                 RecordPageArgs {
                     filter: Some(group_filter),
                     depth: 0,
-                    include_total_count: true,
                     ..Default::default()
                 },
-                0,
                 Some(cancellation.clone()),
             )
             .await?;
@@ -487,9 +513,8 @@ pub async fn load_group_records_page(
             )),
             order_by: query.order_by.clone(),
             depth: query.depth,
-            include_total_count: false,
+            limit: Some(KANBAN_RECORDS_PER_GROUP),
         },
-        KANBAN_RECORDS_PER_GROUP,
         Some(cancellation.clone()),
     )
     .await?;
@@ -620,7 +645,6 @@ pub async fn load_relation_group_labels(
             target,
             RecordPageArgs {
                 filter: Some(json!({ "id": { "in": ids } })),
-                include_total_count: false,
                 ..Default::default()
             },
             cancellation,
@@ -654,7 +678,6 @@ pub async fn load_relation_options(
             target,
             RecordPageArgs {
                 depth: 1,
-                include_total_count: false,
                 ..Default::default()
             },
         )

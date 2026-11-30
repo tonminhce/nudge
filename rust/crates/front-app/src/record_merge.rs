@@ -689,7 +689,6 @@ pub fn RecordMergeDialog(
                     RecordPageArgs {
                         filter: Some(filter),
                         depth: 1,
-                        include_total_count: false,
                         ..Default::default()
                     },
                 )
