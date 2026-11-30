@@ -19,10 +19,16 @@ use model::WorkspacePermissionSet;
 #[cfg(test)]
 pub(crate) use context::PermissionsContext;
 pub use error::PermissionError;
+#[cfg(test)]
+pub(crate) use kernel::compute_role_records_permissions;
+#[cfg(test)]
+pub(crate) use model::FieldPermissionDefinition;
 pub use model::ObjectRecordsOperationType;
 #[cfg(test)]
 pub(crate) use model::PermissionPrincipalKind;
 pub use model::RecordsAccessSource;
+#[cfg(test)]
+pub(crate) use model::RoleDefinition;
 pub use model::RoleRecordsPermissions;
 pub use model::RowLevelRecordsPermissions;
 pub use settings::current_user_workspace_permissions_for_auth;

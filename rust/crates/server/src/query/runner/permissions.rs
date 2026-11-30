@@ -64,6 +64,22 @@ pub(crate) fn validate_named_read(
     )
     .map_err(permission_error)?;
     if schema.masks_unreadable_fields() {
+        let unreadable = unreadable_fields(permissions, model.object.id);
+        for name in field_names {
+            let Some(field_metadata_id) = field_id(model, name) else {
+                continue;
+            };
+            if unreadable.contains(&field_metadata_id)
+                && !crate::query::visibility::is_channel_restricted_field(
+                    &model.object.name_singular,
+                    name,
+                )
+            {
+                return Err(RunnerError::permission_denied(
+                    "Entity performing the request does not have permission",
+                ));
+            }
+        }
         return Ok(());
     }
     let selected = field_names

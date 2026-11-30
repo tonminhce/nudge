@@ -1879,6 +1879,45 @@ mod db_tests {
         }
     }
 
+    async fn groups_by_subject(
+        seeded: &test_support::SeededWorkspace,
+        workspace_schema: &WorkspaceSchema,
+        schema: &RunnerSchema,
+        subject: &str,
+    ) -> Vec<Value> {
+        let resolver = workspace_schema
+            .resolver("messagesGroupBy")
+            .expect("message GroupBy resolver");
+        let field = FieldSelection {
+            alias: None,
+            name: String::from("messagesGroupBy"),
+            line: 1,
+            column: 1,
+            arguments: vec![
+                (String::from("groupBy"), json!([{"isDraft": true}])),
+                (String::from("filter"), json!({"subject": {"eq": subject}})),
+            ],
+            selection: vec![
+                graphql_field("groupByDimensionValues", Vec::new()),
+                graphql_field("totalCount", Vec::new()),
+            ],
+            spreads: Vec::new(),
+        };
+
+        crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            workspace_schema,
+            schema,
+            &field,
+            resolver,
+        )
+        .await
+        .expect("GroupBy filtered by a restricted subject")
+        .as_array()
+        .expect("GroupBy connections")
+        .clone()
+    }
+
     async fn insert_message(
         pool: &sqlx::PgPool,
         schema: &RunnerSchema,
@@ -2937,6 +2976,184 @@ mod db_tests {
         assert!(
             !outsider_dimension.contains(&json!("Relation group subject")),
             "relation group keys must not leak a channel-restricted subject: {outsider_dimension:?}"
+        );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn restricted_field_filters_cannot_reveal_group_counts() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("channel visibility tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded filter oracle workspace");
+        let owner_user_workspace_id = Uuid::new_v4();
+        let outsider_user_workspace_id = Uuid::new_v4();
+        let owner_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(owner_user_workspace_id));
+        let outsider_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(outsider_user_workspace_id));
+        let channel_id = insert_message_channel(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            owner_user_workspace_id,
+            None,
+        )
+        .await;
+        let secret_message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Oracle Secret Subject",
+            "Oracle private body",
+            false,
+        )
+        .await;
+        let other_message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Oracle Other Subject",
+            "Oracle second body",
+            false,
+        )
+        .await;
+        associate_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            secret_message_id,
+            channel_id,
+        )
+        .await;
+        associate_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            other_message_id,
+            channel_id,
+        )
+        .await;
+
+        let maps = load_workspace_flat_maps(&seeded.state.core_pool, seeded.workspace_id)
+            .await
+            .expect("load flat maps for filter oracle workspace");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+
+        let owner_groups = groups_by_subject(
+            &seeded,
+            &workspace_schema,
+            &owner_schema,
+            "Oracle Secret Subject",
+        )
+        .await;
+        assert_eq!(
+            owner_groups
+                .iter()
+                .filter_map(|group| group["totalCount"].as_i64())
+                .sum::<i64>(),
+            1,
+            "the channel owner must be able to count messages by their real subject"
+        );
+
+        let outsider_correct = groups_by_subject(
+            &seeded,
+            &workspace_schema,
+            &outsider_schema,
+            "Oracle Secret Subject",
+        )
+        .await;
+        let outsider_wrong = groups_by_subject(
+            &seeded,
+            &workspace_schema,
+            &outsider_schema,
+            "Oracle Never Used Subject",
+        )
+        .await;
+
+        assert_eq!(
+            outsider_correct, outsider_wrong,
+            "a restricted-field filter must not separate a correct guess from a wrong one"
+        );
+
+        assert!(
+            outsider_correct.is_empty(),
+            "restricted subjects must match no group for an outsider: {outsider_correct:?}"
+        );
+
+        let outsider_hidden = find_one(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            &FindOneArgs {
+                filter: Some(json!({"subject": {"eq": "Oracle Secret Subject"}})),
+                selected_field_names: vec![String::from("id")],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("outsider find one filtered by restricted subject");
+        assert!(
+            outsider_hidden.is_none(),
+            "the read path must not resolve a record through a restricted subject either"
+        );
+        let owner_found = find_one(
+            &seeded.state.core_pool,
+            &owner_schema,
+            MESSAGE_OBJECT,
+            &FindOneArgs {
+                filter: Some(json!({"subject": {"eq": "Oracle Secret Subject"}})),
+                selected_field_names: vec![String::from("id")],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("owner find one filtered by subject")
+        .expect("owner resolves the record by subject");
+        assert_eq!(owner_found["id"], json!(secret_message_id.to_string()));
+
+        let outsider_total = run_aggregate(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            Some(&json!({"subject": {"eq": "Oracle Secret Subject"}})),
+            false,
+            &[Aggregate {
+                operation: AggregateOperation::TotalCount,
+                field_name: None,
+                sub_field_name: None,
+            }],
+        )
+        .await
+        .expect("outsider aggregate filtered by restricted subject");
+        assert!(
+            outsider_total
+                .iter()
+                .any(|aggregate| aggregate.name == "totalCount" && aggregate.value == json!(0)),
+            "an outsider cannot count messages by a restricted subject: {outsider_total:?}"
+        );
+        let owner_total = run_aggregate(
+            &seeded.state.core_pool,
+            &owner_schema,
+            MESSAGE_OBJECT,
+            Some(&json!({"subject": {"eq": "Oracle Secret Subject"}})),
+            false,
+            &[Aggregate {
+                operation: AggregateOperation::TotalCount,
+                field_name: None,
+                sub_field_name: None,
+            }],
+        )
+        .await
+        .expect("owner aggregate filtered by subject");
+        assert!(
+            owner_total
+                .iter()
+                .any(|aggregate| aggregate.name == "totalCount" && aggregate.value == json!(1)),
+            "the owner can still count messages by subject: {owner_total:?}"
         );
 
         test_support::drop_workspace(&seeded).await;

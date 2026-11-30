@@ -158,6 +158,10 @@ pub enum FilterError {
         operator: String,
         relation: String,
     },
+    RestrictedFieldMaskUnavailable {
+        object: String,
+        key: String,
+    },
 }
 
 impl FilterError {
@@ -174,6 +178,7 @@ impl FilterError {
             | FilterError::CompositeFieldReference { .. }
             | FilterError::UseJoinColumn { .. }
             | FilterError::RelationDepth => "INVALID_ARGS_FILTER",
+            FilterError::RestrictedFieldMaskUnavailable { .. } => "FORBIDDEN",
         }
     }
 
@@ -224,6 +229,11 @@ impl FilterError {
             FilterError::FieldReferenceParentScope { operator, relation } => {
                 format!(
                     "Operator \"{operator}\" can only reference \"{relation}\" when it leads back to the record the relation filter starts from"
+                )
+            }
+            FilterError::RestrictedFieldMaskUnavailable { object, key } => {
+                format!(
+                    "Field \"{key}\" of \"{object}\" requires channel visibility permissions that could not be resolved"
                 )
             }
         }
@@ -386,6 +396,21 @@ pub struct CompositeSubFieldInfo {
 
 pub trait FilterSchema {
     fn lookup(&self, object_name: &str, key: &str) -> Option<FilterKeyInfo>;
+
+    /// SQL expression standing in for `"alias"."key"` when reading the column
+    /// directly would leak it, plus any bound parameters the expression needs.
+    /// Compilers leave the raw reference alone unless this returns `Some`; an
+    /// `Err` means the field is restricted and must not be read unmasked.
+    fn masked_column(
+        &self,
+        _object_name: &str,
+        _alias: &str,
+        _key: &str,
+        _expression: &str,
+        _params: &mut Map<String, Value>,
+    ) -> Result<Option<String>, FilterError> {
+        Ok(None)
+    }
 }
 
 #[derive(Default)]
@@ -705,6 +730,15 @@ fn compile_scalar_filter(
 
     let (operator_name, operand) = entries.iter().next().expect("single entry");
 
+    let column_override = masked_key_column(
+        schema,
+        object_name,
+        alias,
+        key,
+        use_direct_table_reference,
+        sink,
+    )?;
+
     if is_field_reference_operator(operator_name) {
         let condition = compute_field_reference_condition(
             operator_name,
@@ -714,6 +748,8 @@ fn compile_scalar_filter(
             object_name,
             schema,
             use_direct_table_reference,
+            column_override.as_deref(),
+            sink,
         )?;
 
         return Ok(WhereClause::sql(JoinOp::And, condition));
@@ -743,6 +779,7 @@ fn compile_scalar_filter(
                 | FieldMetadataType::Relation
                 | FieldMetadataType::MorphRelation
         ),
+        column_override: column_override.as_deref(),
     })?;
 
     let clause = WhereClause::sql(JoinOp::And, parts.sql.clone());
@@ -751,6 +788,7 @@ fn compile_scalar_filter(
     Ok(clause)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn compute_field_reference_condition(
     operator_name: &str,
     operand: &Value,
@@ -759,6 +797,8 @@ pub fn compute_field_reference_condition(
     object_name: &str,
     schema: &dyn FilterSchema,
     use_direct_table_reference: bool,
+    key_column_override: Option<&str>,
+    sink: &mut ParamSink,
 ) -> Result<String, FilterError> {
     let Some(comparison) = field_reference_comparison(operator_name) else {
         return Err(FilterError::FieldReferenceNotFound {
@@ -793,21 +833,56 @@ pub fn compute_field_reference_condition(
         });
     }
 
-    let column_reference = if use_direct_table_reference {
-        format!("\"{key}\"")
-    } else {
-        format!("\"{alias}\".\"{key}\"")
+    let column_reference = match key_column_override {
+        Some(column) => column.to_string(),
+        None if use_direct_table_reference => format!("\"{key}\""),
+        None => format!("\"{alias}\".\"{key}\""),
     };
 
-    let referenced_column_reference = if use_direct_table_reference {
-        format!("\"{}\"", parsed.field_name)
-    } else {
-        format!("\"{alias}\".\"{}\"", parsed.field_name)
+    let referenced_override = masked_key_column(
+        schema,
+        object_name,
+        alias,
+        &parsed.field_name,
+        use_direct_table_reference,
+        sink,
+    )?;
+    let referenced_column_reference = match referenced_override.as_deref() {
+        Some(column) => column.to_string(),
+        None if use_direct_table_reference => format!("\"{}\"", parsed.field_name),
+        None => format!("\"{alias}\".\"{}\"", parsed.field_name),
     };
 
     Ok(format!(
         "{column_reference} {comparison} {referenced_column_reference}"
     ))
+}
+
+fn masked_key_column(
+    schema: &dyn FilterSchema,
+    object_name: &str,
+    alias: &str,
+    key: &str,
+    use_direct_table_reference: bool,
+    sink: &mut ParamSink,
+) -> Result<Option<String>, FilterError> {
+    let mut params = Map::new();
+    let Some(column) = schema.masked_column(
+        object_name,
+        alias,
+        key,
+        &crate::query::filter::sql::field_reference(alias, key, use_direct_table_reference),
+        &mut params,
+    )?
+    else {
+        return Ok(None);
+    };
+
+    for (name, value) in params {
+        sink.params.push((name, value));
+    }
+
+    Ok(Some(column))
 }
 
 fn composite_type_name(field_type: FieldMetadataType) -> String {
@@ -916,6 +991,7 @@ fn compile_composite_filter(
                 second_param_suffix: &suffixes.take(),
                 use_direct_table_reference,
                 cast_uuid_parameters: uuid_sub_field,
+                column_override: None,
             })?;
 
         let sql = parts.sql.clone();
@@ -1202,5 +1278,117 @@ mod tests {
         assert_eq!(capitalize("firstName"), "FirstName");
         assert_eq!(capitalize("additionalEmails"), "AdditionalEmails");
         assert_eq!(capitalize(""), "");
+    }
+
+    struct MaskingTestSchema;
+
+    impl FilterSchema for MaskingTestSchema {
+        fn lookup(&self, object_name: &str, key: &str) -> Option<FilterKeyInfo> {
+            match (object_name, key) {
+                ("message", "subject") | ("message", "isDraft") => {
+                    Some(FilterKeyInfo::Scalar(FieldMetadataType::Text))
+                }
+                _ => None,
+            }
+        }
+
+        fn masked_column(
+            &self,
+            object_name: &str,
+            _alias: &str,
+            key: &str,
+            expression: &str,
+            params: &mut Map<String, Value>,
+        ) -> Result<Option<String>, FilterError> {
+            if object_name != "message" || key != "subject" {
+                return Ok(None);
+            }
+
+            params.insert(
+                String::from("channelVisibilityRestrictedValue"),
+                json!("RESTRICTED"),
+            );
+            Ok(Some(format!(
+                "CASE WHEN TRUE THEN :channelVisibilityRestrictedValue::text ELSE ({expression}) END"
+            )))
+        }
+    }
+
+    #[test]
+    fn restricted_columns_compile_through_the_mask_and_carry_its_parameters() {
+        let mut suffixes = Suffixes::fixed("0000000000");
+        let compiled = compile_filter(
+            &json!({"subject": {"eq": "Secret Alpha"}}),
+            "message",
+            &MaskingTestSchema,
+            &mut suffixes,
+        )
+        .expect("compile masked filter")
+        .expect("compiled");
+        let rendered = compiled.render_wrapped();
+
+        assert!(
+            rendered.contains("CASE WHEN TRUE THEN :channelVisibilityRestrictedValue::text"),
+            "the predicate must compare against the mask: {rendered}"
+        );
+        assert_eq!(
+            rendered.matches("\"message\".\"subject\"").count(),
+            1,
+            "the raw column may only appear inside the mask branch: {rendered}"
+        );
+        assert!(
+            compiled
+                .params
+                .iter()
+                .any(|(name, _)| name == "channelVisibilityRestrictedValue"),
+            "mask parameters must reach the caller: {:?}",
+            compiled.params
+        );
+
+        let plain = compile_filter(
+            &json!({"isDraft": {"eq": "false"}}),
+            "message",
+            &MaskingTestSchema,
+            &mut Suffixes::fixed("0000000000"),
+        )
+        .expect("compile unmasked filter")
+        .expect("compiled");
+
+        assert_eq!(
+            plain.render_wrapped(),
+            "((\"message\".\"isDraft\" = :isDraft0000000000))",
+            "only restricted keys may be rewritten"
+        );
+        assert_eq!(
+            plain.params.len(),
+            1,
+            "no mask parameters for a readable key"
+        );
+    }
+
+    #[test]
+    fn mask_reaches_the_null_widening_branch_of_a_restricted_key() {
+        let mut suffixes = Suffixes::fixed("0000000000");
+        let compiled = compile_filter(
+            &json!({"subject": {"eq": ""}}),
+            "message",
+            &MaskingTestSchema,
+            &mut suffixes,
+        )
+        .expect("compile widened filter")
+        .expect("compiled");
+        let rendered = compiled.render_wrapped();
+        let mask_count = rendered
+            .matches("CASE WHEN TRUE THEN :channelVisibilityRestrictedValue::text")
+            .count();
+
+        assert_eq!(
+            mask_count, 2,
+            "the widening OR branch must not read the raw column: {rendered}"
+        );
+        assert!(
+            !rendered.contains("OR \"message\".\"subject\" IS NULL"),
+            "restricted rows must not satisfy the null-equivalent branch: {rendered}"
+        );
     }
 }
