@@ -1323,7 +1323,8 @@ mod tests {
             .expect("seed a real export test workspace");
         let storage_root = std::env::temp_dir().join(format!("nudge-export-{}", Uuid::new_v4()));
         let mut config = (*seeded.state.config).clone();
-        config.redis_url = "redis://127.0.0.1:6380".to_string();
+        config.redis_url = crate::test_support::test_redis_url()
+            .expect("lifecycle tests require the isolated test redis");
         config.storage_local_path = storage_root.clone();
         let state = AppState::connect(&config)
             .await
