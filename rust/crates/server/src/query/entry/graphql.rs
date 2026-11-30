@@ -40,7 +40,6 @@ use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
 use crate::query::cursor::encode_cursor_data;
 use crate::query::runner::create_many_with_event_snapshots;
-use crate::query::runner::create_one_with_snapshot;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
 use crate::query::runner::find_one;
@@ -694,33 +693,36 @@ async fn execute_workspace(
                 &data,
             )
             .map_err(runner_graphql_error)?;
-            let after = create_one_with_snapshot(
+            let created = create_many_with_event_snapshots(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
-                data,
-                upsert,
-                true,
-                actor.as_ref(),
+                &CreateArgs {
+                    records: vec![data],
+                    upsert,
+                    backfill_position_undefined: true,
+                    actor: actor.clone(),
+                },
             )
             .await
             .map_err(runner_graphql_error)?;
-            let id = after
-                .get("id")
-                .and_then(Value::as_str)
-                .and_then(|id| Uuid::parse_str(id).ok())
+            let id = *created
+                .ids
+                .first()
                 .ok_or_else(record_not_found_graphql_error)?;
-            let object_model = runner_schema
-                .object(&resolver.object_name_singular)
-                .map_err(runner_graphql_error)?;
-            state.event_streams.publish_record(
-                object_model.object.workspace_id,
-                object_model.object.id,
-                "created",
+            super::record_events::publish_mutation_snapshots(
+                state,
+                &runner_schema,
                 &resolver.object_name_singular,
-                &id.to_string(),
-                json!({"after": after}),
-                runner_schema.as_ref(),
+                "updated",
+                created.updated_snapshots,
+                actor.as_ref(),
+            );
+            super::record_events::publish_created_records(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                created.created_records,
                 actor.as_ref(),
             );
 
@@ -3087,7 +3089,8 @@ mod tests {
                 "objectNameSingular": "company",
                 "variables": { "filter": {} }
             }))
-            .expect("company event query signature")
+            .expect("company event query signature"),
+            crate::events::record::RecordFieldMask::default(),
         ));
 
         let graphql_request = parse_request(GraphqlRequestBody {
@@ -3266,5 +3269,485 @@ mod tests {
         assert_eq!(event_names.len(), 2);
         assert_eq!(event_ids.len(), 6);
         assert_ne!(graphql_ids[0], graphql_ids[1]);
+    }
+
+    async fn seed_event_subscriber(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        role_id: Uuid,
+    ) -> AuthContext {
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("events-{}@example.test", user_id.simple()))
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the event subscriber user");
+        let user_workspace_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("inserting the event subscriber membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
+              \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("targeting the role at the event subscriber");
+
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn company_event_signature() -> crate::events::RecordOperationSignature {
+        crate::events::RecordOperationSignature::parse(json!({
+            "objectNameSingular": "company",
+            "variables": { "filter": {} }
+        }))
+        .expect("company event query signature")
+    }
+
+    fn delivered_record_events(payloads: &[Value], query_id: &str) -> Vec<Value> {
+        payloads
+            .iter()
+            .flat_map(|payload| {
+                payload["objectRecordEventsWithQueryIds"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+            })
+            .map(|entry| {
+                assert_eq!(entry["queryIds"], json!([query_id]));
+                entry["objectRecordEvent"].clone()
+            })
+            .collect()
+    }
+
+    async fn run_company_mutation(
+        state: &AppState,
+        workspace_id: Uuid,
+        workspace_schema: &WorkspaceSchema,
+        maps: &FlatWorkspaceMaps,
+        auth: &AuthContext,
+        document: &str,
+    ) -> Value {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(document.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the company mutation");
+        let selected = select_operation(&request).expect("selecting the company mutation");
+
+        execute_workspace(
+            state,
+            workspace_id,
+            workspace_schema,
+            maps,
+            auth,
+            &selected.field,
+            &request,
+            &HeaderMap::new(),
+            false,
+        )
+        .await
+        .expect("executing the company mutation")
+    }
+
+    #[tokio::test]
+    async fn record_event_streams_mask_the_fields_each_subscriber_cannot_read() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping per-subscriber masking regression: NUDGE_TEST_DATABASE_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding the masked event workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading the masked event workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let (application_id, member_role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" FROM core.workspace \
+             WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the masked event workspace role");
+        let (company_object_id, domain_name_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT f.\"objectMetadataId\", f.id FROM core.\"fieldMetadata\" f \
+             JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
+             WHERE f.\"workspaceId\" = $1 AND o.\"nameSingular\" = 'company' \
+             AND f.name = 'domainName'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the company domainName field metadata");
+        let restricted_role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
+              \"canReadAllObjectRecords\", \"canUpdateAllObjectRecords\") \
+             VALUES ($1, $2, 'Masked Member', $3, $4, true, true)",
+        )
+        .bind(restricted_role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the restricted event role");
+        sqlx::query(
+            "INSERT INTO core.\"fieldPermission\" \
+             (\"roleId\", \"objectMetadataId\", \"fieldMetadataId\", \"canReadFieldValue\", \
+              \"workspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, false, $4, $5, $6)",
+        )
+        .bind(restricted_role_id)
+        .bind(company_object_id)
+        .bind(domain_name_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("hiding the domainName value from the restricted role");
+        let open_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, member_role_id).await;
+        let restricted_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, restricted_role_id).await;
+        state.permission_cache.invalidate_workspace(workspace_id);
+
+        let open_mask =
+            crate::metadata::api::handlers::stream_record_field_mask(&state, &open_auth)
+                .await
+                .expect("deriving the open subscriber record mask");
+        let restricted_mask =
+            crate::metadata::api::handlers::stream_record_field_mask(&state, &restricted_auth)
+                .await
+                .expect("deriving the restricted subscriber record mask");
+        assert_eq!(open_mask.unreadable_fields(company_object_id), None);
+        assert_eq!(
+            restricted_mask.unreadable_fields(company_object_id),
+            Some(&std::collections::HashSet::from([domain_name_id]))
+        );
+
+        let open_stream_id = format!("mask-open-{}", Uuid::new_v4().simple());
+        let restricted_stream_id = format!("mask-restricted-{}", Uuid::new_v4().simple());
+        let mut open_stream = state
+            .event_streams
+            .open(workspace_id, open_stream_id.clone(), &open_auth)
+            .expect("opening the readable subscriber stream");
+        let mut restricted_stream = state
+            .event_streams
+            .open(workspace_id, restricted_stream_id.clone(), &restricted_auth)
+            .expect("opening the restricted subscriber stream");
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &open_stream_id,
+            &open_auth,
+            String::from("open-query"),
+            company_event_signature(),
+            open_mask,
+        ));
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &restricted_stream_id,
+            &restricted_auth,
+            String::from("restricted-query"),
+            company_event_signature(),
+            restricted_mask,
+        ));
+
+        let actor = event_test_auth();
+        let batch = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            "mutation { createCompanies(data: [ \
+             { name: \"Masked Origin A\", domainName: { primaryLinkUrl: \"https://masked-a.test\" } }, \
+             { name: \"Masked Origin B\", domainName: { primaryLinkUrl: \"https://masked-b.test\" } } \
+             ], upsert: true) { id name } }",
+        )
+        .await;
+        let created_ids = batch
+            .as_array()
+            .expect("bulk upsert records")
+            .iter()
+            .map(|record| {
+                record["id"]
+                    .as_str()
+                    .expect("upserted record id")
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(created_ids.len(), 2);
+        let open_created =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let restricted_created = delivered_record_events(
+            &drain_record_events(&mut restricted_stream),
+            "restricted-query",
+        );
+        assert_eq!(open_created.len(), 2);
+        assert_eq!(restricted_created.len(), 2);
+        for event in &open_created {
+            assert_eq!(event["action"], json!("created"));
+            assert!(event["properties"]["after"]["domainName"]
+                .get("primaryLinkUrl")
+                .is_some());
+        }
+        for event in &restricted_created {
+            assert_eq!(event["action"], json!("created"));
+            assert!(event["properties"]["after"].get("domainName").is_none());
+        }
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            "mutation { createCompanies(data: [ \
+             { name: \"Masked Renamed A\", domainName: { primaryLinkUrl: \"https://masked-a.test\" } }, \
+             { name: \"Masked Renamed B\", domainName: { primaryLinkUrl: \"https://masked-b.test\" } } \
+             ], upsert: true) { id name } }",
+        )
+        .await;
+        let open_batch =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let restricted_batch = delivered_record_events(
+            &drain_record_events(&mut restricted_stream),
+            "restricted-query",
+        );
+        assert_eq!(open_batch.len(), 2);
+        assert_eq!(restricted_batch.len(), 2);
+        for event in &open_batch {
+            assert_eq!(event["action"], json!("updated"));
+            assert!(event["properties"]["after"]["domainName"]
+                .get("primaryLinkUrl")
+                .is_some());
+            let updated_fields = event["properties"]["updatedFields"]
+                .as_array()
+                .expect("readable updated fields");
+            assert!(updated_fields.contains(&json!("name")));
+        }
+        for event in &restricted_batch {
+            assert_eq!(event["action"], json!("updated"));
+            let properties = &event["properties"];
+            assert!(properties["after"].get("domainName").is_none());
+            assert!(properties["before"].get("domainName").is_none());
+            assert!(properties["diff"].get("domainName").is_none());
+            let updated_fields = properties["updatedFields"]
+                .as_array()
+                .expect("masked updated fields");
+            assert!(!updated_fields.contains(&json!("domainName")));
+            assert!(updated_fields.contains(&json!("name")));
+        }
+
+        let single_id = created_ids[0].clone();
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!(
+                "mutation {{ updateCompany(id: \"{single_id}\", data: {{ \
+                 name: \"Masked Single Update\", \
+                 domainName: {{ primaryLinkUrl: \"https://masked-single.test\" }} \
+                 }}) {{ id name }} }}"
+            ),
+        )
+        .await;
+        let open_single =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let restricted_single = delivered_record_events(
+            &drain_record_events(&mut restricted_stream),
+            "restricted-query",
+        );
+        assert_eq!(open_single.len(), 1);
+        assert_eq!(restricted_single.len(), 1);
+        assert_eq!(
+            open_single[0]["properties"]["after"]["domainName"]["primaryLinkUrl"],
+            json!("masked-single.test")
+        );
+        assert_eq!(
+            open_single[0]["properties"]["before"]["domainName"]["primaryLinkUrl"],
+            json!("masked-a.test")
+        );
+        assert!(open_single[0]["properties"]["diff"]
+            .get("domainName")
+            .is_some());
+        assert!(open_single[0]["properties"]["updatedFields"]
+            .as_array()
+            .expect("readable single updated fields")
+            .contains(&json!("domainName")));
+        assert!(restricted_single[0]["properties"]["after"]
+            .get("domainName")
+            .is_none());
+        assert!(restricted_single[0]["properties"]["before"]
+            .get("domainName")
+            .is_none());
+        assert!(restricted_single[0]["properties"]["diff"]
+            .get("domainName")
+            .is_none());
+        let masked_updated_fields = restricted_single[0]["properties"]["updatedFields"]
+            .as_array()
+            .expect("masked single updated fields");
+        assert!(!masked_updated_fields.contains(&json!("domainName")));
+        assert!(masked_updated_fields.contains(&json!("name")));
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!(
+                "mutation {{ updateCompany(id: \"{single_id}\", data: {{ \
+                 domainName: {{ primaryLinkUrl: \"https://masked-only.test\" }} \
+                 }}) {{ id name }} }}"
+            ),
+        )
+        .await;
+        let hidden_only =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        assert_eq!(hidden_only.len(), 1);
+        assert_eq!(hidden_only[0]["action"], json!("updated"));
+        assert_eq!(
+            hidden_only[0]["properties"]["updatedFields"],
+            json!(["domainName"])
+        );
+        assert!(drain_record_events(&mut restricted_stream).is_empty());
+    }
+
+    #[tokio::test]
+    async fn create_one_upsert_publishes_updated_only_for_existing_records() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping createOne upsert action regression: NUDGE_TEST_DATABASE_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding the createOne upsert workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading the createOne upsert workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let auth = event_test_auth();
+        let stream_id = format!("upsert-action-{}", Uuid::new_v4().simple());
+        let mut stream = state
+            .event_streams
+            .open(workspace_id, stream_id.clone(), &auth)
+            .expect("opening the createOne upsert stream");
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &stream_id,
+            &auth,
+            String::from("upsert-query"),
+            company_event_signature(),
+            crate::events::record::RecordFieldMask::default(),
+        ));
+
+        let inserted = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            "mutation { createCompany(data: { \
+             name: \"Upsert Action Origin\", \
+             domainName: { primaryLinkUrl: \"https://upsert-action.test\" } \
+             }, upsert: true) { id name } }",
+        )
+        .await;
+        let record_id = inserted["id"].as_str().expect("upserted id").to_string();
+        let insert_events =
+            delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
+        assert_eq!(insert_events.len(), 1);
+        assert_eq!(insert_events[0]["action"], json!("created"));
+
+        let updated = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            "mutation { createCompany(data: { \
+             name: \"Upsert Action Renamed\", \
+             domainName: { primaryLinkUrl: \"https://upsert-action.test\" } \
+             }, upsert: true) { id name } }",
+        )
+        .await;
+        assert_eq!(updated["id"].as_str(), Some(record_id.as_str()));
+        let update_events =
+            delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
+        assert_eq!(update_events.len(), 1);
+        assert_eq!(update_events[0]["action"], json!("updated"));
+        assert_eq!(
+            update_events[0]["properties"]["after"]["name"],
+            json!("Upsert Action Renamed")
+        );
+
+        let plain = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            "mutation { createCompany(data: { \
+             name: \"Upsert Action Plain\", \
+             domainName: { primaryLinkUrl: \"https://upsert-plain.test\" } \
+             }) { id name } }",
+        )
+        .await;
+        assert_ne!(plain["id"].as_str(), Some(record_id.as_str()));
+        let plain_events =
+            delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
+        assert_eq!(plain_events.len(), 1);
+        assert_eq!(plain_events[0]["action"], json!("created"));
     }
 }

@@ -44,7 +44,6 @@ pub use create::create_many;
 pub use create::create_many_with_event_snapshots;
 pub use create::create_many_with_snapshots;
 pub use create::create_one;
-pub use create::create_one_with_snapshot;
 pub use create::CreateArgs;
 pub use create::CreateManyEventSnapshots;
 pub use duplicates::find_duplicates;

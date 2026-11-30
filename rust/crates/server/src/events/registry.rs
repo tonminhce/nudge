@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::MutexGuard;
@@ -31,6 +32,8 @@ use super::payload::record_event_batch_payload;
 use super::payload::QueueJobEvent;
 use super::payload::RecordEvent;
 use super::record::actor_ids;
+use super::record::mask_event_properties;
+use super::record::RecordFieldMask;
 use super::record::RecordOperationSignature;
 
 fn webhook_record_event(
@@ -125,8 +128,23 @@ impl StreamPrincipal {
 struct RegisteredStream {
     principal: StreamPrincipal,
     queries: HashMap<String, RecordOperationSignature>,
+    record_masks: RecordFieldMask,
     sender: mpsc::UnboundedSender<Value>,
     expires_at: u64,
+}
+
+impl RegisteredStream {
+    fn hidden_property_names(
+        &self,
+        object_metadata_id: Uuid,
+        schema: &dyn SnapshotFilterSchema,
+    ) -> Vec<String> {
+        self.record_masks
+            .unreadable_fields(object_metadata_id)
+            .map_or_else(Vec::new, |unreadable_fields| {
+                schema.event_property_names(unreadable_fields)
+            })
+    }
 }
 
 #[derive(Clone)]
@@ -200,6 +218,7 @@ impl EventStreamRegistry {
             RegisteredStream {
                 principal,
                 queries: HashMap::new(),
+                record_masks: RecordFieldMask::default(),
                 sender,
                 expires_at: now.saturating_add(EVENT_STREAM_TTL_MS),
             },
@@ -219,6 +238,7 @@ impl EventStreamRegistry {
         auth: &AuthContext,
         query_id: String,
         operation_signature: RecordOperationSignature,
+        record_masks: RecordFieldMask,
     ) -> bool {
         if query_id.is_empty() || operation_signature.validate().is_err() {
             return false;
@@ -235,6 +255,7 @@ impl EventStreamRegistry {
             return false;
         }
         stream.queries.insert(query_id, operation_signature);
+        stream.record_masks = record_masks;
         stream.expires_at = now.saturating_add(EVENT_STREAM_TTL_MS);
         true
     }
@@ -367,14 +388,26 @@ impl EventStreamRegistry {
             );
         }
         let streams = self.locked();
+        let (user_id, workspace_member_id) = actor_ids(actor);
         for ((stream_workspace_id, event_stream_id), stream) in streams.iter() {
             if *stream_workspace_id != workspace_id {
                 continue;
             }
-            let (user_id, workspace_member_id) = actor_ids(actor);
+            let hidden_names = stream.hidden_property_names(object_metadata_id, schema);
+            let hidden = hidden_names
+                .iter()
+                .map(String::as_str)
+                .collect::<HashSet<&str>>();
+            let readable = events
+                .iter()
+                .map(|event| mask_event_properties(&event.properties, &hidden))
+                .collect::<Vec<_>>();
             let record_events = events
                 .iter()
-                .filter_map(|event| {
+                .zip(readable.iter())
+                .filter_map(|(event, readable)| {
+                    let readable = readable.as_ref()?;
+                    let properties: &Value = readable;
                     let query_ids = stream
                         .queries
                         .iter()
@@ -382,7 +415,7 @@ impl EventStreamRegistry {
                             signature.matches_record(
                                 action,
                                 object_name_singular,
-                                &event.properties,
+                                properties,
                                 schema,
                             )
                         })
@@ -392,7 +425,7 @@ impl EventStreamRegistry {
                         action,
                         object_name_singular,
                         record_id: &event.record_id,
-                        properties: &event.properties,
+                        properties,
                         query_ids,
                         user_id: user_id.clone(),
                         workspace_member_id: workspace_member_id.clone(),
@@ -967,6 +1000,7 @@ mod tests {
                 "variables": {}
             }))
             .expect("signature"),
+            RecordFieldMask::default(),
         ));
         assert!(registry.remove_query(workspace_id, "stream-1", &auth, "query-1"));
         clock.advance(EVENT_STREAM_TTL_MS - 1);

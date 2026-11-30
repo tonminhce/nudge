@@ -304,32 +304,6 @@ pub async fn create_many_with_event_snapshots(
     })
 }
 
-pub async fn create_one_with_snapshot(
-    pool: &sqlx::PgPool,
-    schema: &RunnerSchema,
-    object_name_singular: &str,
-    record: Map<String, Value>,
-    upsert: bool,
-    backfill_position_undefined: bool,
-    actor: Option<&ActorContext>,
-) -> Result<Value, RunnerError> {
-    create_many_with_snapshots(
-        pool,
-        schema,
-        object_name_singular,
-        &CreateArgs {
-            records: vec![record],
-            upsert,
-            backfill_position_undefined,
-            actor: actor.cloned(),
-        },
-    )
-    .await?
-    .into_iter()
-    .next()
-    .ok_or_else(RunnerError::record_not_found)
-}
-
 pub async fn create_one(
     pool: &sqlx::PgPool,
     schema: &RunnerSchema,
@@ -669,19 +643,24 @@ mod db_tests {
             Some(Uuid::nil().to_string()),
             Some(String::from("Ada Lovelace")),
         );
-        let created = create_one_with_snapshot(
+        let created = create_many_with_snapshots(
             &seeded.state.core_pool,
             &schema,
             "person",
-            test_support::record(
-                r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "Engineer"}"#,
-            ),
-            false,
-            true,
-            Some(&actor),
+            &CreateArgs {
+                records: vec![test_support::record(
+                    r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "Engineer"}"#,
+                )],
+                upsert: false,
+                backfill_position_undefined: true,
+                actor: Some(actor.clone()),
+            },
         )
         .await
-        .expect("created snapshot");
+        .expect("created snapshot")
+        .into_iter()
+        .next()
+        .expect("created record");
         let id = created["id"].as_str().expect("created id").to_string();
         assert_eq!(created["name"]["firstName"], json!("Ada"));
         assert_eq!(created["jobTitle"], json!("Engineer"));
