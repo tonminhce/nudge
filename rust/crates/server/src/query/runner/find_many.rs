@@ -964,7 +964,7 @@ mod db_tests {
             pg_pool_max_connections: 4,
             redis_url: "redis://127.0.0.1:6398".to_string(),
             redis_cache_prefix: String::new(),
-            app_secret: "runner-db-test-secret".to_string(),
+            app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
             fallback_encryption_key: None,
             access_token_expires_in_secs: 1800,

@@ -4986,7 +4986,7 @@ mod tests {
             redis_url: std::env::var("NUDGE_TEST_REDIS_URL")
                 .unwrap_or_else(|_| "redis://127.0.0.1:6380".to_string()),
             redis_cache_prefix: String::new(),
-            app_secret: "sign-in-graph-ql-test-secret".to_string(),
+            app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
             fallback_encryption_key: None,
             access_token_expires_in_secs: 1800,
