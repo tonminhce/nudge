@@ -2,6 +2,7 @@ use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
+use front_ui::components::avatar::{Avatar, AvatarShape, AvatarSize};
 use front_ui::components::{Toast, ToastTone, ToastViewport};
 use front_ui::icons::Icon;
 use front_ui::icons::IconSun;
@@ -143,11 +144,18 @@ pub fn AuthPage() -> impl IntoView {
                 class=move || if step.get() == AuthStep::Password { "auth-card auth-card-password" } else { "auth-card" }
                 aria-label="Welcome to Nudge"
             >
-                <div class="auth-brand">
+                <div class="auth-brand" data-duration="normal">
                     <a href="/welcome" class="auth-logo" data-discover="true">
                         <div class="auth-logo-mark"></div>
                     </a>
-                    <span class="auth-workspace-badge-wrap"><span class="auth-workspace-badge" data-size="lg" data-shape="square"><span>"N"</span></span></span>
+                    <div class="auth-workspace-badge-wrap">
+                        <Avatar
+                            class="auth-workspace-badge"
+                            name="N"
+                            size=AvatarSize::Lg
+                            shape=AvatarShape::Square
+                        />
+                    </div>
                 </div>
                 <div class="auth-heading"><div class="auth-heading-text" data-duration="normal">"Welcome, Nudge."</div></div>
                 <form class="auth-form" on:submit=move |event| {

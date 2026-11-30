@@ -140,7 +140,7 @@
       "fullPage": false
     }
   },
-  "differenceCount": 137,
+  "differenceCount": 136,
   "differences": [
     {
       "path": "selectors.badge.children[0].rect.bottom",
@@ -192,36 +192,37 @@
     {
       "path": "selectors.badge.style.background",
       "reference": "color(display-p3 0.277 0.087 0.182) none repeat scroll 0% 0% / auto padding-box border-box",
-      "nudge": "color(display-p3 0.896 0.94 0.76) none repeat scroll 0% 0% / auto padding-box border-box"
+      "nudge": "color(display-p3 0.282 0.099 0.077) none repeat scroll 0% 0% / auto padding-box border-box"
     },
     {
       "path": "selectors.badge.style.backgroundColor",
       "reference": "color(display-p3 0.277 0.087 0.182)",
-      "nudge": "color(display-p3 0.896 0.94 0.76)"
+      "nudge": "color(display-p3 0.282 0.099 0.077)"
     },
     {
       "path": "selectors.badge.style.border",
       "reference": "0px none color(display-p3 0.966 0.834 0.906)",
-      "nudge": "0px none color(display-p3 0.222 0.25 0.128)"
+      "nudge": "0px none color(display-p3 0.959 0.833 0.802)"
     },
     {
       "path": "selectors.badge.style.color",
       "reference": "color(display-p3 0.966 0.834 0.906)",
-      "nudge": "color(display-p3 0.222 0.25 0.128)"
+      "nudge": "color(display-p3 0.959 0.833 0.802)"
     },
     {
       "path": "selectors.badge.style.outline",
       "reference": "color(display-p3 0.966 0.834 0.906) none 3px",
-      "nudge": "color(display-p3 0.222 0.25 0.128) none 3px"
+      "nudge": "color(display-p3 0.959 0.833 0.802) none 3px"
+    },
+    {
+      "path": "selectors.badge.tag",
+      "reference": "SPAN",
+      "nudge": "DIV"
     },
     {
       "path": "selectors.badge.text",
       "reference": "M",
       "nudge": "N"
-    },
-    {
-      "path": "selectors.badgeFallback.attributes.aria-hidden",
-      "reference": "true"
     },
     {
       "path": "selectors.badgeFallback.rect.bottom",
@@ -256,17 +257,17 @@
     {
       "path": "selectors.badgeFallback.style.border",
       "reference": "0px none color(display-p3 0.966 0.834 0.906)",
-      "nudge": "0px none color(display-p3 0.222 0.25 0.128)"
+      "nudge": "0px none color(display-p3 0.959 0.833 0.802)"
     },
     {
       "path": "selectors.badgeFallback.style.color",
       "reference": "color(display-p3 0.966 0.834 0.906)",
-      "nudge": "color(display-p3 0.222 0.25 0.128)"
+      "nudge": "color(display-p3 0.959 0.833 0.802)"
     },
     {
       "path": "selectors.badgeFallback.style.outline",
       "reference": "color(display-p3 0.966 0.834 0.906) none 3px",
-      "nudge": "color(display-p3 0.222 0.25 0.128) none 3px"
+      "nudge": "color(display-p3 0.959 0.833 0.802) none 3px"
     },
     {
       "path": "selectors.badgeFallback.style.width",
@@ -284,6 +285,11 @@
       "reference": 318.484375,
       "nudge": 318.5,
       "delta": 0.015625
+    },
+    {
+      "path": "selectors.badgeWrap.children[0].tag",
+      "reference": "SPAN",
+      "nudge": "DIV"
     },
     {
       "path": "selectors.badgeWrap.children[0].text",
@@ -308,18 +314,9 @@
       "nudge": "center"
     },
     {
-      "path": "selectors.badgeWrap.tag",
-      "reference": "DIV",
-      "nudge": "SPAN"
-    },
-    {
       "path": "selectors.badgeWrap.text",
       "reference": "M",
       "nudge": "N"
-    },
-    {
-      "path": "selectors.brand.attributes.data-duration",
-      "reference": "normal"
     },
     {
       "path": "selectors.brand.children[0].rect.bottom",
@@ -369,7 +366,7 @@
     },
     {
       "path": "selectors.brand.children[1].tag",
-      "nudge": "SPAN"
+      "nudge": "DIV"
     },
     {
       "path": "selectors.brand.children[1].text",

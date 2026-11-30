@@ -256,8 +256,6 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   overflow: hidden;
   border: 0;
   border-radius: 4px;
-  color: color(display-p3 .222 .25 .128);
-  background: color(display-p3 .896 .94 .76);
   font-size: 13px;
   font-weight: 400;
   text-align: start;
@@ -480,6 +478,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   animation: _skeletonShimmer_17v1i_1 1.5s ease-in-out infinite;
 }
 .t-icon-animated-loader { display: inline-block; vertical-align: middle; }
+.t-avatar-root { color: var(--tw-avatar-color); background: var(--tw-avatar-background); border: var(--tw-avatar-border); }
 .t-avatar-root[data-pulsing] { animation: _avatarPulsing_1bbob_1 0.8s ease-in-out infinite alternate; }
 .t-progress-ring[data-indeterminate] { animation: _progressRingIndeterminate_14fj6_1 calc(var(--t-animation-duration-normal) * 5s) linear infinite; }
 .t-progress-bar[data-indeterminate] { width: 25%; animation: _progressBarIndeterminate_16agp_1 calc(var(--t-animation-duration-normal) * 5s) ease-in-out infinite; }

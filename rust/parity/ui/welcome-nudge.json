@@ -30,7 +30,7 @@
   },
   "document": {
     "title": "Sign in or Create an account",
-    "url": "http://127.0.0.1:3023/welcome",
+    "url": "http://127.0.0.1:3024/welcome",
     "scrollWidth": 1440,
     "scrollHeight": 900,
     "bodyBackground": "color(display-p3 0.114 0.114 0.114)",
@@ -169,7 +169,8 @@
       "tag": "DIV",
       "text": "N",
       "attributes": {
-        "class": "auth-brand"
+        "class": "auth-brand",
+        "data-duration": "normal"
       },
       "rect": {
         "x": 696,
@@ -249,7 +250,7 @@
           }
         },
         {
-          "tag": "SPAN",
+          "tag": "DIV",
           "text": "N",
           "rect": {
             "x": 728,
@@ -358,7 +359,7 @@
     "badgeWrap": {
       "found": true,
       "matchCount": 1,
-      "tag": "SPAN",
+      "tag": "DIV",
       "text": "N",
       "attributes": {
         "class": "auth-workspace-badge-wrap"
@@ -429,7 +430,7 @@
       },
       "children": [
         {
-          "tag": "SPAN",
+          "tag": "DIV",
           "text": "N",
           "rect": {
             "x": 730,
@@ -447,10 +448,11 @@
     "badge": {
       "found": true,
       "matchCount": 1,
-      "tag": "SPAN",
+      "tag": "DIV",
       "text": "N",
       "attributes": {
-        "class": "auth-workspace-badge",
+        "style": "block-size: 24px; inline-size: 24px; font-size: 13px; --tw-avatar-color: var(--t-color-tomato12); --tw-avatar-background: var(--t-color-tomato4); --tw-avatar-border: none;",
+        "class": "t-avatar-root auth-workspace-badge",
         "data-size": "lg",
         "data-shape": "square"
       },
@@ -487,12 +489,12 @@
         "maxHeight": "none",
         "margin": "0px",
         "padding": "0px",
-        "border": "0px none color(display-p3 0.222 0.25 0.128)",
+        "border": "0px none color(display-p3 0.959 0.833 0.802)",
         "borderRadius": "4px",
-        "outline": "color(display-p3 0.222 0.25 0.128) none 3px",
-        "color": "color(display-p3 0.222 0.25 0.128)",
-        "background": "color(display-p3 0.896 0.94 0.76) none repeat scroll 0% 0% / auto padding-box border-box",
-        "backgroundColor": "color(display-p3 0.896 0.94 0.76)",
+        "outline": "color(display-p3 0.959 0.833 0.802) none 3px",
+        "color": "color(display-p3 0.959 0.833 0.802)",
+        "background": "color(display-p3 0.282 0.099 0.077) none repeat scroll 0% 0% / auto padding-box border-box",
+        "backgroundColor": "color(display-p3 0.282 0.099 0.077)",
         "backgroundImage": "none",
         "boxShadow": "none",
         "opacity": "1",
@@ -540,7 +542,10 @@
       "matchCount": 1,
       "tag": "SPAN",
       "text": "N",
-      "attributes": {},
+      "attributes": {
+        "class": "t-avatar-fallback",
+        "aria-hidden": "true"
+      },
       "rect": {
         "x": 737.078125,
         "y": 322.5,
@@ -574,10 +579,10 @@
         "maxHeight": "none",
         "margin": "0px",
         "padding": "0px",
-        "border": "0px none color(display-p3 0.222 0.25 0.128)",
+        "border": "0px none color(display-p3 0.959 0.833 0.802)",
         "borderRadius": "0px",
-        "outline": "color(display-p3 0.222 0.25 0.128) none 3px",
-        "color": "color(display-p3 0.222 0.25 0.128)",
+        "outline": "color(display-p3 0.959 0.833 0.802) none 3px",
+        "color": "color(display-p3 0.959 0.833 0.802)",
         "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "backgroundImage": "none",

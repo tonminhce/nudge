@@ -19,11 +19,11 @@ function resolveChromeBinary() {
   const cacheRoot = join(process.env.HOME ?? '', '.cache', 'puppeteer', 'chrome');
   if (existsSync(cacheRoot)) {
     for (const entry of readdirSync(cacheRoot)) {
-      for (const arch of ['mac_arm64', 'mac_x64']) {
+      for (const arch of ['chrome-mac-arm64', 'chrome-mac-x64', 'chrome-mac_arm64', 'chrome-mac_x64']) {
         candidates.push(join(
           cacheRoot,
           entry,
-          `chrome-${arch}`,
+          arch,
           'Google Chrome for Testing.app',
           'Contents',
           'MacOS',
