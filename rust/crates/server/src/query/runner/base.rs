@@ -805,7 +805,7 @@ pub async fn execute_json_rows(
     sql: &str,
     parameters: &[Value],
 ) -> Result<Vec<serde_json::Map<String, Value>>, RunnerError> {
-    let mut query = sqlx::query(sql);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()));
 
     for value in parameters {
         query = bind_json_value(query, value)?;

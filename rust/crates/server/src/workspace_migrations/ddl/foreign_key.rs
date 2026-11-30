@@ -78,7 +78,9 @@ pub async fn create_foreign_key(
 ) -> Result<(), DdlError> {
     let sql = create_foreign_key_sql(schema_name, foreign_key, is_not_valid)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -104,7 +106,9 @@ pub async fn validate_foreign_key(
 ) -> Result<(), DdlError> {
     let sql = validate_foreign_key_sql(schema_name, foreign_key)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -130,7 +134,9 @@ pub async fn drop_foreign_key(
 ) -> Result<(), DdlError> {
     let sql = drop_foreign_key_sql(schema_name, table_name, foreign_key_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -156,7 +162,9 @@ pub async fn set_foreign_key_not_deferrable(
 ) -> Result<(), DdlError> {
     let sql = set_foreign_key_not_deferrable_sql(schema_name, table_name, foreign_key_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -182,7 +190,9 @@ pub async fn set_foreign_key_deferrable(
 ) -> Result<(), DdlError> {
     let sql = set_foreign_key_deferrable_sql(schema_name, table_name, foreign_key_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }

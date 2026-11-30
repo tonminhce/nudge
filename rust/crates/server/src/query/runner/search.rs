@@ -515,7 +515,7 @@ async fn ilike_fallback_records(
         .execute(&mut *transaction)
         .await
         .map_err(RunnerError::database)?;
-    let mut query = sqlx::query(&compiled.text);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(compiled.text.to_owned()));
     for value in &compiled.values {
         query = bind_json_value(query, value)?;
     }
@@ -966,24 +966,24 @@ mod db_tests {
             )
             .expect("search schema"),
         );
-        sqlx::query(&format!("CREATE SCHEMA {}", schema_sql))
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {}", schema_sql)))
             .execute(&pool)
             .await
             .map_err(RunnerError::database)?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {} (id uuid PRIMARY KEY, name text NOT NULL, \"{}\" tsvector)",
             table_sql, SEARCH_VECTOR_FIELD_NAME
-        ))
+        )))
         .execute(&pool)
         .await
         .map_err(RunnerError::database)?;
         let first_id = Uuid::from_u128(1);
         let second_id = Uuid::from_u128(2);
         for (id, name) in [(&first_id, "Alice Alpha"), (&second_id, "Bob Alpha")] {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO {} (id, name, \"{}\") VALUES ($1, $2, to_tsvector('simple', $2))",
                 table_sql, SEARCH_VECTOR_FIELD_NAME
-            ))
+            )))
             .bind(id)
             .bind(name)
             .execute(&pool)
@@ -1031,10 +1031,13 @@ mod db_tests {
         .expect("second search page");
         assert_eq!(second["edges"][0]["node"]["label"], json!("Bob Alpha"));
         assert_eq!(second["pageInfo"]["hasNextPage"], json!(false));
-        sqlx::query(&format!("DROP SCHEMA {} CASCADE", schema_sql))
-            .execute(&pool)
-            .await
-            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {} CASCADE",
+            schema_sql
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
         assert_ne!(first_id, second_id);
         Ok(())
     }

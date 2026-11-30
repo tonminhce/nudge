@@ -99,11 +99,18 @@ fn parse_xml(raw: &str) -> AuthResult<XmlElement> {
             }
             Event::Text(text) => {
                 let content = text
-                    .unescape()
+                    .xml10_content()
                     .map_err(|error| saml_parse_error(error.to_string()))?;
 
                 if let Some(top) = stack.last_mut() {
                     top.text.push_str(content.trim());
+                }
+            }
+            Event::GeneralRef(reference) => {
+                let content = resolve_xml_reference(&reference)?;
+
+                if let Some(top) = stack.last_mut() {
+                    top.text.push_str(&content);
                 }
             }
             Event::End(_) => match stack.pop() {
@@ -119,6 +126,23 @@ fn parse_xml(raw: &str) -> AuthResult<XmlElement> {
     }
 
     root.ok_or_else(|| saml_parse_error("empty SAML response".to_string()))
+}
+
+fn resolve_xml_reference(reference: &quick_xml::events::BytesRef<'_>) -> AuthResult<String> {
+    if let Some(character) = reference
+        .resolve_char_ref()
+        .map_err(|error| saml_parse_error(error.to_string()))?
+    {
+        return Ok(character.to_string());
+    }
+
+    let name = reference
+        .decode()
+        .map_err(|error| saml_parse_error(error.to_string()))?;
+
+    quick_xml::escape::resolve_predefined_entity(&name)
+        .map(str::to_string)
+        .ok_or_else(|| saml_parse_error(format!("unknown XML entity: {name}")))
 }
 
 fn read_element(element: &quick_xml::events::BytesStart<'_>) -> AuthResult<XmlElement> {
@@ -645,6 +669,28 @@ mod tests {
                 .with_timezone(&Utc)
         );
         assert_eq!(assertion.email.as_deref(), Some("jane@example.com"));
+    }
+
+    #[test]
+    fn xml_parser_rejects_duplicate_attributes() {
+        let error = parse_xml(r#"<Response ID="first" ID="second"/>"#).unwrap_err();
+
+        assert!(error.messages.join(", ").contains("duplicated attribute"));
+    }
+
+    #[test]
+    fn xml_parser_decodes_text_entities_once() {
+        let document = parse_xml(
+            "<Response><NameID>first&amp;middle&#x26;last@example.com</NameID></Response>",
+        )
+        .unwrap();
+
+        assert_eq!(
+            document
+                .find_first("NameID")
+                .map(|element| element.text.as_str()),
+            Some("first&middle&last@example.com")
+        );
     }
 
     #[test]

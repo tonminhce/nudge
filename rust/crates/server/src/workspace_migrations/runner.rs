@@ -285,9 +285,12 @@ pub async fn run_workspace_migration(
 
     let mut transaction = state.core_pool.begin().await?;
 
-    sqlx::query(&format!("SET LOCAL lock_timeout = '{}'", DDL_LOCK_TIMEOUT))
-        .execute(&mut *transaction)
-        .await?;
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SET LOCAL lock_timeout = '{}'",
+        DDL_LOCK_TIMEOUT
+    )))
+    .execute(&mut *transaction)
+    .await?;
 
     let preallocated = build_preallocated_ids(&input.migration.actions);
     let mut deferred_inputs: Vec<DeferredOperationInput> = Vec::new();
@@ -3241,10 +3244,13 @@ mod integration_tests {
         .await
         .expect("activating the test workspace");
 
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{}\"", schema_name))
-            .execute(&mut *transaction)
-            .await
-            .expect("creating the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS \"{}\"",
+            schema_name
+        )))
+        .execute(&mut *transaction)
+        .await
+        .expect("creating the workspace schema");
 
         transaction.commit().await.expect("committing the fixture");
 

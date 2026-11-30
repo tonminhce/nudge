@@ -115,7 +115,7 @@ async fn position_bounds(
         crate::query::repository::quote_identifier(&model.shape.schema_name)?,
         crate::query::repository::quote_identifier(&model.shape.table_name)?,
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
         .fetch_one(pool)
         .await
         .map_err(RunnerError::database)?;
