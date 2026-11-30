@@ -82,12 +82,12 @@
       "method": "POST",
       "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"Parity-7dbb68da9b28\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $password\\n    captchaToken: $captchaToken\\n    origin: $origin\\n  ) {\\n    loginToken {\\n      ...AuthTokenFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\"}",
+      "postData": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"<redacted>\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $password\\n    captchaToken: $captchaToken\\n    origin: $origin\\n  ) {\\n    loginToken {\\n      ...AuthTokenFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\"}",
       "operationName": "GetLoginTokenFromCredentials",
       "operation": "GetLoginTokenFromCredentials",
       "variables": {
         "email": "parity-probe-55ec671a@refhq.test",
-        "password": "Parity-7dbb68da9b28",
+        "password": "<redacted>",
         "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
       },
       "selectionSet": "mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\n  getLoginTokenFromCredentials(\n    email: $email\n    password: $password\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}"
@@ -101,7 +101,7 @@
       "operationName": "getAuthTokensFromLoginToken",
       "operation": "getAuthTokensFromLoginToken",
       "variables": {
-        "loginToken": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI2OTNiZmZjZi1iZTc2LTQxNmQtOGIyOS0wYmQyMTdkMzFjNmUiLCJpYXQiOjE3OTYwNDc1NzIsImV4cCI6MTc5NjA0ODQ3Mn0.UcRPt1dA2g6mZEjUE402FV5A9MLCRRh1QzFqyRcKSm9P-SoPta3_m4l0ILhTKBEw2EP9UntwbLiCF46O1syf7A",
+        "loginToken": "<redacted>",
         "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
       },
       "selectionSet": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\n    tokens {\n      ...AuthTokenPairFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}\n\nfragment AuthTokenPairFragment on AuthTokenPair {\n  accessOrWorkspaceAgnosticToken {\n    ...AuthTokenFragment\n    __typename\n  }\n  refreshToken {\n    ...AuthTokenFragment\n    __typename\n  }\n  __typename\n}"

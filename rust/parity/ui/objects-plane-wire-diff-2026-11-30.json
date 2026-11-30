@@ -1,0 +1,3894 @@
+{
+  "referenceCapture": "parity/reference/reference-people-wire-2026-11-30.json",
+  "nudgeCapture": "parity/ui/nudge-people-wire-2026-11-30.json",
+  "referenceRequestCount": 49,
+  "nudgeRequestCount": 30,
+  "sharedRoles": [
+    "command-menu-items",
+    "current-user",
+    "event-stream",
+    "login-token",
+    "minimal-metadata",
+    "records",
+    "token-exchange",
+    "unmapped:OnEventSubscription",
+    "views",
+    "workspace-by-domain"
+  ],
+  "referenceOnlyRoles": [
+    "analytics",
+    "applications",
+    "connected-accounts",
+    "front-components",
+    "logic-functions",
+    "navigation-menu-items",
+    "object-metadata",
+    "record-created-by-member",
+    "record-form-page-layouts",
+    "record-page-layouts",
+    "record-total-count",
+    "user-exists"
+  ],
+  "nudgeOnlyRoles": [],
+  "roles": [
+    {
+      "role": "analytics",
+      "reference": {
+        "count": 3,
+        "operations": [
+          "TrackAnalytics"
+        ],
+        "sample": {
+          "operation": "TrackAnalytics",
+          "endpoint": "/metadata",
+          "variables": {
+            "type": "PAGEVIEW",
+            "name": "Sign in or Create an account",
+            "properties": {
+              "pathname": "/welcome",
+              "locale": "en-US",
+              "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+              "referrer": "",
+              "timeZone": "Asia/Saigon",
+              "sessionId": "07ad141c-e866-444d-a31d-4e000964d8c9"
+            }
+          },
+          "variableNames": [
+            "name",
+            "properties",
+            "type"
+          ],
+          "declaredVariables": [
+            "type",
+            "event",
+            "name",
+            "properties"
+          ],
+          "topLevelFields": [
+            "trackAnalytics",
+            "type",
+            "type",
+            "event",
+            "event",
+            "name",
+            "name",
+            "properties",
+            "properties"
+          ],
+          "arguments": [
+            "event",
+            "name",
+            "properties",
+            "type"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "TrackAnalytics",
+          "reference": {
+            "operation": "TrackAnalytics",
+            "endpoint": "/metadata",
+            "variables": {
+              "type": "PAGEVIEW",
+              "name": "Sign in or Create an account",
+              "properties": {
+                "pathname": "/welcome",
+                "locale": "en-US",
+                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+                "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+                "referrer": "",
+                "timeZone": "Asia/Saigon",
+                "sessionId": "07ad141c-e866-444d-a31d-4e000964d8c9"
+              }
+            },
+            "variableNames": [
+              "name",
+              "properties",
+              "type"
+            ],
+            "declaredVariables": [
+              "type",
+              "event",
+              "name",
+              "properties"
+            ],
+            "topLevelFields": [
+              "trackAnalytics",
+              "type",
+              "type",
+              "event",
+              "event",
+              "name",
+              "name",
+              "properties",
+              "properties"
+            ],
+            "arguments": [
+              "event",
+              "name",
+              "properties",
+              "type"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "applications",
+      "reference": {
+        "count": 2,
+        "operations": [
+          "FindManyApplications"
+        ],
+        "sample": {
+          "operation": "FindManyApplications",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "findManyApplications"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindManyApplications",
+          "reference": {
+            "operation": "FindManyApplications",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "findManyApplications"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "command-menu-items",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindManyCommandMenuItems"
+        ],
+        "sample": {
+          "operation": "FindManyCommandMenuItems",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "commandMenuItems",
+            "id",
+            "universalIdentifier",
+            "applicationId",
+            "coreWorkflowVersionId",
+            "workflowVersionId",
+            "frontComponentId",
+            "frontComponent",
+            "engineComponentKey",
+            "label",
+            "icon",
+            "shortLabel",
+            "position",
+            "isPinned",
+            "payload",
+            "hotKeys",
+            "conditionalAvailabilityExpression",
+            "conditionalPinnedExpression",
+            "availabilityType",
+            "availabilityObjectMetadataId",
+            "availabilityCoreObjectName",
+            "navigationTargetObjectMetadataId",
+            "pageLayoutId",
+            "isActive",
+            "__typename"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 2,
+        "operations": [
+          "commandMenuItems"
+        ],
+        "sample": {
+          "operation": "commandMenuItems",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "commandMenuItems",
+            "paging",
+            "filter"
+          ],
+          "arguments": [
+            "filter",
+            "first",
+            "paging"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "FindManyCommandMenuItems",
+          "nudge": "commandMenuItems"
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "commandMenuItems",
+            "id",
+            "universalIdentifier",
+            "applicationId",
+            "coreWorkflowVersionId",
+            "workflowVersionId",
+            "frontComponentId",
+            "frontComponent",
+            "engineComponentKey",
+            "label",
+            "icon",
+            "shortLabel",
+            "position",
+            "isPinned",
+            "payload",
+            "hotKeys",
+            "conditionalAvailabilityExpression",
+            "conditionalPinnedExpression",
+            "availabilityType",
+            "availabilityObjectMetadataId",
+            "availabilityCoreObjectName",
+            "navigationTargetObjectMetadataId",
+            "pageLayoutId",
+            "isActive",
+            "__typename"
+          ],
+          "nudge": [
+            "commandMenuItems",
+            "paging",
+            "filter"
+          ]
+        },
+        {
+          "kind": "arguments",
+          "reference": [],
+          "nudge": [
+            "filter",
+            "first",
+            "paging"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindManyCommandMenuItems",
+          "reference": {
+            "operation": "FindManyCommandMenuItems",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "commandMenuItems",
+              "id",
+              "universalIdentifier",
+              "applicationId",
+              "coreWorkflowVersionId",
+              "workflowVersionId",
+              "frontComponentId",
+              "frontComponent",
+              "engineComponentKey",
+              "label",
+              "icon",
+              "shortLabel",
+              "position",
+              "isPinned",
+              "payload",
+              "hotKeys",
+              "conditionalAvailabilityExpression",
+              "conditionalPinnedExpression",
+              "availabilityType",
+              "availabilityObjectMetadataId",
+              "availabilityCoreObjectName",
+              "navigationTargetObjectMetadataId",
+              "pageLayoutId",
+              "isActive",
+              "__typename"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "commandMenuItems",
+          "reference": null,
+          "nudge": {
+            "operation": "commandMenuItems",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "commandMenuItems",
+              "paging",
+              "filter"
+            ],
+            "arguments": [
+              "filter",
+              "first",
+              "paging"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "connected-accounts",
+      "reference": {
+        "count": 2,
+        "operations": [
+          "MyConnectedAccounts"
+        ],
+        "sample": {
+          "operation": "MyConnectedAccounts",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "myConnectedAccounts"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "MyConnectedAccounts",
+          "reference": {
+            "operation": "MyConnectedAccounts",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "myConnectedAccounts"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "current-user",
+      "reference": {
+        "count": 2,
+        "operations": [
+          "GetCurrentUser"
+        ],
+        "sample": {
+          "operation": "GetCurrentUser",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "currentUser",
+            "id",
+            "name",
+            "colorScheme",
+            "uiScale",
+            "openRecordIn",
+            "avatarUrl",
+            "locale",
+            "userEmail",
+            "userId",
+            "userWorkspaceId",
+            "timeZone",
+            "dateFormat",
+            "timeFormat",
+            "calendarStartDay",
+            "numberFormat",
+            "__typename",
+            "id",
+            "name",
+            "avatarUrl",
+            "userEmail",
+            "userId",
+            "userWorkspaceId",
+            "__typename",
+            "id",
+            "name",
+            "avatarUrl",
+            "userEmail",
+            "__typename",
+            "id",
+            "fieldMetadataId",
+            "relationFieldMetadataId",
+            "objectMetadataId",
+            "operand",
+            "subFieldName",
+            "workspaceMemberFieldMetadataId",
+            "workspaceMemberSubFieldName",
+            "rowLevelPermissionPredicateGroupId",
+            "positionInRowLevelPermissionPredicateGroup",
+            "rowLevelPermissionRuleId",
+            "roleId",
+            "value",
+            "__typename",
+            "id",
+            "parentRowLevelPermissionPredicateGroupId",
+            "logicalOperator",
+            "positionInRowLevelPermissionPredicateGroup",
+            "rowLevelPermissionRuleId",
+            "canReadRecords",
+            "canUpdateRecords",
+            "canSoftDeleteRecords",
+            "canDestroyRecords",
+            "roleId",
+            "objectMetadataId",
+            "__typename",
+            "subdomainUrl",
+            "customUrl",
+            "__typename",
+            "price",
+            "quantity",
+            "__typename",
+            "start_date",
+            "end_date",
+            "items",
+            "__typename",
+            "id",
+            "status",
+            "interval",
+            "metadata",
+            "currentPeriodEnd",
+            "cancelAt",
+            "collectionMethod",
+            "hasUserCredits",
+            "phases",
+            "billingSubscriptionItems",
+            "__typename",
+            "id",
+            "status",
+            "metadata",
+            "cancelAt",
+            "phases",
+            "__typename",
+            "id",
+            "label",
+            "description",
+            "icon",
+            "canUpdateAllSettings",
+            "canAccessAllTools",
+            "canAccessAllAgentChatChannels",
+            "isEditable",
+            "canReadAllObjectRecords",
+            "canUpdateAllObjectRecords",
+            "canSoftDeleteAllObjectRecords",
+            "canDestroyAllObjectRecords",
+            "canBeAssignedToUsers",
+            "canBeAssignedToAgents",
+            "canBeAssignedToApiKeys",
+            "applicationId",
+            "universalIdentifier",
+            "__typename",
+            "id",
+            "displayName",
+            "loginToken",
+            "inviteHash",
+            "personalInviteToken",
+            "workspaceUrls",
+            "logo",
+            "sso",
+            "__typename",
+            "availableWorkspacesForSignIn",
+            "availableWorkspacesForSignUp",
+            "__typename",
+            "id",
+            "firstName",
+            "lastName",
+            "email",
+            "hasPassword",
+            "canAccessFullAdminPanel",
+            "canImpersonate",
+            "supportUserHash",
+            "onboardingStatus",
+            "previousOnboardingStatus",
+            "isWorkspaceCreator",
+            "workspaceMember",
+            "workspaceMembers",
+            "deletedWorkspaceMembers",
+            "currentUserWorkspace",
+            "currentWorkspace",
+            "availableWorkspaces",
+            "userVars",
+            "__typename"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 5,
+        "operations": [
+          "currentUser"
+        ],
+        "sample": {
+          "operation": "currentUser",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "currentUser"
+          ],
+          "arguments": []
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "GetCurrentUser",
+          "nudge": "currentUser"
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "currentUser",
+            "id",
+            "name",
+            "colorScheme",
+            "uiScale",
+            "openRecordIn",
+            "avatarUrl",
+            "locale",
+            "userEmail",
+            "userId",
+            "userWorkspaceId",
+            "timeZone",
+            "dateFormat",
+            "timeFormat",
+            "calendarStartDay",
+            "numberFormat",
+            "__typename",
+            "id",
+            "name",
+            "avatarUrl",
+            "userEmail",
+            "userId",
+            "userWorkspaceId",
+            "__typename",
+            "id",
+            "name",
+            "avatarUrl",
+            "userEmail",
+            "__typename",
+            "id",
+            "fieldMetadataId",
+            "relationFieldMetadataId",
+            "objectMetadataId",
+            "operand",
+            "subFieldName",
+            "workspaceMemberFieldMetadataId",
+            "workspaceMemberSubFieldName",
+            "rowLevelPermissionPredicateGroupId",
+            "positionInRowLevelPermissionPredicateGroup",
+            "rowLevelPermissionRuleId",
+            "roleId",
+            "value",
+            "__typename",
+            "id",
+            "parentRowLevelPermissionPredicateGroupId",
+            "logicalOperator",
+            "positionInRowLevelPermissionPredicateGroup",
+            "rowLevelPermissionRuleId",
+            "canReadRecords",
+            "canUpdateRecords",
+            "canSoftDeleteRecords",
+            "canDestroyRecords",
+            "roleId",
+            "objectMetadataId",
+            "__typename",
+            "subdomainUrl",
+            "customUrl",
+            "__typename",
+            "price",
+            "quantity",
+            "__typename",
+            "start_date",
+            "end_date",
+            "items",
+            "__typename",
+            "id",
+            "status",
+            "interval",
+            "metadata",
+            "currentPeriodEnd",
+            "cancelAt",
+            "collectionMethod",
+            "hasUserCredits",
+            "phases",
+            "billingSubscriptionItems",
+            "__typename",
+            "id",
+            "status",
+            "metadata",
+            "cancelAt",
+            "phases",
+            "__typename",
+            "id",
+            "label",
+            "description",
+            "icon",
+            "canUpdateAllSettings",
+            "canAccessAllTools",
+            "canAccessAllAgentChatChannels",
+            "isEditable",
+            "canReadAllObjectRecords",
+            "canUpdateAllObjectRecords",
+            "canSoftDeleteAllObjectRecords",
+            "canDestroyAllObjectRecords",
+            "canBeAssignedToUsers",
+            "canBeAssignedToAgents",
+            "canBeAssignedToApiKeys",
+            "applicationId",
+            "universalIdentifier",
+            "__typename",
+            "id",
+            "displayName",
+            "loginToken",
+            "inviteHash",
+            "personalInviteToken",
+            "workspaceUrls",
+            "logo",
+            "sso",
+            "__typename",
+            "availableWorkspacesForSignIn",
+            "availableWorkspacesForSignUp",
+            "__typename",
+            "id",
+            "firstName",
+            "lastName",
+            "email",
+            "hasPassword",
+            "canAccessFullAdminPanel",
+            "canImpersonate",
+            "supportUserHash",
+            "onboardingStatus",
+            "previousOnboardingStatus",
+            "isWorkspaceCreator",
+            "workspaceMember",
+            "workspaceMembers",
+            "deletedWorkspaceMembers",
+            "currentUserWorkspace",
+            "currentWorkspace",
+            "availableWorkspaces",
+            "userVars",
+            "__typename"
+          ],
+          "nudge": [
+            "currentUser"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "GetCurrentUser",
+          "reference": {
+            "operation": "GetCurrentUser",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "currentUser",
+              "id",
+              "name",
+              "colorScheme",
+              "uiScale",
+              "openRecordIn",
+              "avatarUrl",
+              "locale",
+              "userEmail",
+              "userId",
+              "userWorkspaceId",
+              "timeZone",
+              "dateFormat",
+              "timeFormat",
+              "calendarStartDay",
+              "numberFormat",
+              "__typename",
+              "id",
+              "name",
+              "avatarUrl",
+              "userEmail",
+              "userId",
+              "userWorkspaceId",
+              "__typename",
+              "id",
+              "name",
+              "avatarUrl",
+              "userEmail",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "relationFieldMetadataId",
+              "objectMetadataId",
+              "operand",
+              "subFieldName",
+              "workspaceMemberFieldMetadataId",
+              "workspaceMemberSubFieldName",
+              "rowLevelPermissionPredicateGroupId",
+              "positionInRowLevelPermissionPredicateGroup",
+              "rowLevelPermissionRuleId",
+              "roleId",
+              "value",
+              "__typename",
+              "id",
+              "parentRowLevelPermissionPredicateGroupId",
+              "logicalOperator",
+              "positionInRowLevelPermissionPredicateGroup",
+              "rowLevelPermissionRuleId",
+              "canReadRecords",
+              "canUpdateRecords",
+              "canSoftDeleteRecords",
+              "canDestroyRecords",
+              "roleId",
+              "objectMetadataId",
+              "__typename",
+              "subdomainUrl",
+              "customUrl",
+              "__typename",
+              "price",
+              "quantity",
+              "__typename",
+              "start_date",
+              "end_date",
+              "items",
+              "__typename",
+              "id",
+              "status",
+              "interval",
+              "metadata",
+              "currentPeriodEnd",
+              "cancelAt",
+              "collectionMethod",
+              "hasUserCredits",
+              "phases",
+              "billingSubscriptionItems",
+              "__typename",
+              "id",
+              "status",
+              "metadata",
+              "cancelAt",
+              "phases",
+              "__typename",
+              "id",
+              "label",
+              "description",
+              "icon",
+              "canUpdateAllSettings",
+              "canAccessAllTools",
+              "canAccessAllAgentChatChannels",
+              "isEditable",
+              "canReadAllObjectRecords",
+              "canUpdateAllObjectRecords",
+              "canSoftDeleteAllObjectRecords",
+              "canDestroyAllObjectRecords",
+              "canBeAssignedToUsers",
+              "canBeAssignedToAgents",
+              "canBeAssignedToApiKeys",
+              "applicationId",
+              "universalIdentifier",
+              "__typename",
+              "id",
+              "displayName",
+              "loginToken",
+              "inviteHash",
+              "personalInviteToken",
+              "workspaceUrls",
+              "logo",
+              "sso",
+              "__typename",
+              "availableWorkspacesForSignIn",
+              "availableWorkspacesForSignUp",
+              "__typename",
+              "id",
+              "firstName",
+              "lastName",
+              "email",
+              "hasPassword",
+              "canAccessFullAdminPanel",
+              "canImpersonate",
+              "supportUserHash",
+              "onboardingStatus",
+              "previousOnboardingStatus",
+              "isWorkspaceCreator",
+              "workspaceMember",
+              "workspaceMembers",
+              "deletedWorkspaceMembers",
+              "currentUserWorkspace",
+              "currentWorkspace",
+              "availableWorkspaces",
+              "userVars",
+              "__typename"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "currentUser",
+          "reference": null,
+          "nudge": {
+            "operation": "currentUser",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "currentUser"
+            ],
+            "arguments": []
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "event-stream",
+      "reference": {
+        "count": 6,
+        "operations": [
+          "AddQueryToEventStream"
+        ],
+        "sample": {
+          "operation": "AddQueryToEventStream",
+          "endpoint": "/metadata",
+          "variables": {
+            "input": {
+              "eventStreamId": "794b9394-af61-4254-b8a2-14dbdfea9a5e",
+              "queryId": "agent-chat-thread-participant-operations",
+              "operationSignature": {
+                "objectNameSingular": "agentChatThreadParticipant",
+                "variables": {
+                  "filter": {
+                    "workspaceMemberId": {
+                      "eq": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variableNames": [
+            "input"
+          ],
+          "declaredVariables": [
+            "input"
+          ],
+          "topLevelFields": [
+            "addQueryToEventStream",
+            "input",
+            "input"
+          ],
+          "arguments": [
+            "input"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 2,
+        "operations": [
+          "AddQueryToEventStream"
+        ],
+        "sample": {
+          "operation": "AddQueryToEventStream",
+          "endpoint": "/metadata",
+          "variables": {
+            "input": {
+              "eventStreamId": "nudge-1796054698102-0.9064329486261289",
+              "queryId": "person-nudge-1796054698102-0.9064329486261289",
+              "operationSignature": {
+                "objectNameSingular": "person",
+                "variables": {
+                  "filter": null,
+                  "orderBy": [
+                    {
+                      "name": {
+                        "firstName": "AscNullsLast"
+                      }
+                    },
+                    {
+                      "name": {
+                        "lastName": "AscNullsLast"
+                      }
+                    },
+                    {
+                      "position": "AscNullsFirst"
+                    }
+                  ],
+                  "limit": 200,
+                  "cursorFilter": null
+                },
+                "fields": {
+                  "id": true
+                }
+              }
+            }
+          },
+          "variableNames": [
+            "input"
+          ],
+          "declaredVariables": [
+            "input"
+          ],
+          "topLevelFields": [
+            "addQueryToEventStream",
+            "input",
+            "input"
+          ],
+          "arguments": [
+            "input"
+          ]
+        }
+      },
+      "differences": [],
+      "pairs": [
+        {
+          "operation": "AddQueryToEventStream",
+          "reference": {
+            "operation": "AddQueryToEventStream",
+            "endpoint": "/metadata",
+            "variables": {
+              "input": {
+                "eventStreamId": "794b9394-af61-4254-b8a2-14dbdfea9a5e",
+                "queryId": "agent-chat-thread-participant-operations",
+                "operationSignature": {
+                  "objectNameSingular": "agentChatThreadParticipant",
+                  "variables": {
+                    "filter": {
+                      "workspaceMemberId": {
+                        "eq": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "variableNames": [
+              "input"
+            ],
+            "declaredVariables": [
+              "input"
+            ],
+            "topLevelFields": [
+              "addQueryToEventStream",
+              "input",
+              "input"
+            ],
+            "arguments": [
+              "input"
+            ]
+          },
+          "nudge": {
+            "operation": "AddQueryToEventStream",
+            "endpoint": "/metadata",
+            "variables": {
+              "input": {
+                "eventStreamId": "nudge-1796054698102-0.9064329486261289",
+                "queryId": "person-nudge-1796054698102-0.9064329486261289",
+                "operationSignature": {
+                  "objectNameSingular": "person",
+                  "variables": {
+                    "filter": null,
+                    "orderBy": [
+                      {
+                        "name": {
+                          "firstName": "AscNullsLast"
+                        }
+                      },
+                      {
+                        "name": {
+                          "lastName": "AscNullsLast"
+                        }
+                      },
+                      {
+                        "position": "AscNullsFirst"
+                      }
+                    ],
+                    "limit": 200,
+                    "cursorFilter": null
+                  },
+                  "fields": {
+                    "id": true
+                  }
+                }
+              }
+            },
+            "variableNames": [
+              "input"
+            ],
+            "declaredVariables": [
+              "input"
+            ],
+            "topLevelFields": [
+              "addQueryToEventStream",
+              "input",
+              "input"
+            ],
+            "arguments": [
+              "input"
+            ]
+          },
+          "differences": []
+        }
+      ]
+    },
+    {
+      "role": "front-components",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindManyFrontComponents"
+        ],
+        "sample": {
+          "operation": "FindManyFrontComponents",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "frontComponents"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindManyFrontComponents",
+          "reference": {
+            "operation": "FindManyFrontComponents",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "frontComponents"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "logic-functions",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindManyLogicFunctions"
+        ],
+        "sample": {
+          "operation": "FindManyLogicFunctions",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "findManyLogicFunctions",
+            "id",
+            "name",
+            "description",
+            "runtime",
+            "timeoutSeconds",
+            "executionMode",
+            "sourceHandlerPath",
+            "handlerName",
+            "cronTriggerSettings",
+            "databaseEventTriggerSettings",
+            "httpRouteTriggerSettings",
+            "toolTriggerSettings",
+            "workflowActionTriggerSettings",
+            "applicationId",
+            "universalIdentifier",
+            "createdAt",
+            "updatedAt",
+            "__typename"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindManyLogicFunctions",
+          "reference": {
+            "operation": "FindManyLogicFunctions",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "findManyLogicFunctions",
+              "id",
+              "name",
+              "description",
+              "runtime",
+              "timeoutSeconds",
+              "executionMode",
+              "sourceHandlerPath",
+              "handlerName",
+              "cronTriggerSettings",
+              "databaseEventTriggerSettings",
+              "httpRouteTriggerSettings",
+              "toolTriggerSettings",
+              "workflowActionTriggerSettings",
+              "applicationId",
+              "universalIdentifier",
+              "createdAt",
+              "updatedAt",
+              "__typename"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "login-token",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "GetLoginTokenFromCredentials"
+        ],
+        "sample": {
+          "operation": "GetLoginTokenFromCredentials",
+          "endpoint": "/metadata",
+          "variables": {
+            "email": "parity-probe-55ec671a@refhq.test",
+            "password": "<redacted>",
+            "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+          },
+          "variableNames": [
+            "email",
+            "origin",
+            "password"
+          ],
+          "declaredVariables": [
+            "email",
+            "password",
+            "captchaToken",
+            "origin"
+          ],
+          "topLevelFields": [
+            "getLoginTokenFromCredentials",
+            "email",
+            "email",
+            "password",
+            "password",
+            "captchaToken",
+            "captchaToken",
+            "origin",
+            "origin",
+            "token",
+            "expiresAt",
+            "__typename"
+          ],
+          "arguments": [
+            "captchaToken",
+            "email",
+            "origin",
+            "password"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 1,
+        "operations": [
+          "signIn"
+        ],
+        "sample": {
+          "operation": "signIn",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "signIn",
+            "email",
+            "password"
+          ],
+          "arguments": [
+            "email",
+            "password"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "GetLoginTokenFromCredentials",
+          "nudge": "signIn"
+        },
+        {
+          "kind": "declared-variables",
+          "reference": [
+            "email",
+            "password",
+            "captchaToken",
+            "origin"
+          ],
+          "nudge": []
+        },
+        {
+          "kind": "variable-keys",
+          "reference": [
+            "email",
+            "origin",
+            "password"
+          ],
+          "nudge": []
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "getLoginTokenFromCredentials",
+            "email",
+            "email",
+            "password",
+            "password",
+            "captchaToken",
+            "captchaToken",
+            "origin",
+            "origin",
+            "token",
+            "expiresAt",
+            "__typename"
+          ],
+          "nudge": [
+            "signIn",
+            "email",
+            "password"
+          ]
+        },
+        {
+          "kind": "arguments",
+          "reference": [
+            "captchaToken",
+            "email",
+            "origin",
+            "password"
+          ],
+          "nudge": [
+            "email",
+            "password"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "GetLoginTokenFromCredentials",
+          "reference": {
+            "operation": "GetLoginTokenFromCredentials",
+            "endpoint": "/metadata",
+            "variables": {
+              "email": "parity-probe-55ec671a@refhq.test",
+              "password": "<redacted>",
+              "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+            },
+            "variableNames": [
+              "email",
+              "origin",
+              "password"
+            ],
+            "declaredVariables": [
+              "email",
+              "password",
+              "captchaToken",
+              "origin"
+            ],
+            "topLevelFields": [
+              "getLoginTokenFromCredentials",
+              "email",
+              "email",
+              "password",
+              "password",
+              "captchaToken",
+              "captchaToken",
+              "origin",
+              "origin",
+              "token",
+              "expiresAt",
+              "__typename"
+            ],
+            "arguments": [
+              "captchaToken",
+              "email",
+              "origin",
+              "password"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "signIn",
+          "reference": null,
+          "nudge": {
+            "operation": "signIn",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "signIn",
+              "email",
+              "password"
+            ],
+            "arguments": [
+              "email",
+              "password"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "minimal-metadata",
+      "reference": {
+        "count": 2,
+        "operations": [
+          "FindMinimalMetadata"
+        ],
+        "sample": {
+          "operation": "FindMinimalMetadata",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "minimalMetadata"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 2,
+        "operations": [
+          "objects"
+        ],
+        "sample": {
+          "operation": "objects",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "objects",
+            "paging",
+            "filter"
+          ],
+          "arguments": [
+            "filter",
+            "first",
+            "paging"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "FindMinimalMetadata",
+          "nudge": "objects"
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "minimalMetadata"
+          ],
+          "nudge": [
+            "objects",
+            "paging",
+            "filter"
+          ]
+        },
+        {
+          "kind": "arguments",
+          "reference": [],
+          "nudge": [
+            "filter",
+            "first",
+            "paging"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindMinimalMetadata",
+          "reference": {
+            "operation": "FindMinimalMetadata",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "minimalMetadata"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "objects",
+          "reference": null,
+          "nudge": {
+            "operation": "objects",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "objects",
+              "paging",
+              "filter"
+            ],
+            "arguments": [
+              "filter",
+              "first",
+              "paging"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "navigation-menu-items",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindManyNavigationMenuItems"
+        ],
+        "sample": {
+          "operation": "FindManyNavigationMenuItems",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "navigationMenuItems",
+            "id",
+            "type",
+            "userWorkspaceId",
+            "targetRecordId",
+            "targetObjectMetadataId",
+            "viewId",
+            "parentId",
+            "name",
+            "link",
+            "nativePageKey",
+            "builtInSectionKey",
+            "icon",
+            "color",
+            "pageLayoutId",
+            "agentChatChannelId",
+            "workflowId",
+            "agentId",
+            "position",
+            "applicationId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "__typename",
+            "NavigationMenuItemFields",
+            "targetRecordIdentifier",
+            "__typename"
+          ],
+          "arguments": []
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindManyNavigationMenuItems",
+          "reference": {
+            "operation": "FindManyNavigationMenuItems",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "navigationMenuItems",
+              "id",
+              "type",
+              "userWorkspaceId",
+              "targetRecordId",
+              "targetObjectMetadataId",
+              "viewId",
+              "parentId",
+              "name",
+              "link",
+              "nativePageKey",
+              "builtInSectionKey",
+              "icon",
+              "color",
+              "pageLayoutId",
+              "agentChatChannelId",
+              "workflowId",
+              "agentId",
+              "position",
+              "applicationId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "__typename",
+              "NavigationMenuItemFields",
+              "targetRecordIdentifier",
+              "__typename"
+            ],
+            "arguments": []
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "object-metadata",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "ObjectMetadataItems"
+        ],
+        "sample": {
+          "operation": "ObjectMetadataItems",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "id",
+            "universalIdentifier",
+            "nameSingular",
+            "namePlural",
+            "labelSingular",
+            "labelPlural",
+            "color",
+            "description",
+            "icon",
+            "isRemote",
+            "isActive",
+            "isSystem",
+            "isAuditLogged",
+            "isUIEditable",
+            "isUICreatable",
+            "createdAt",
+            "updatedAt",
+            "labelIdentifierFieldMetadataId",
+            "imageIdentifierFieldMetadataId",
+            "applicationId",
+            "shortcut",
+            "isLabelSyncedWithName",
+            "isSearchable",
+            "openRecordIn",
+            "duplicateCriteria",
+            "disabledObjectPermissionActions",
+            "searchFieldMetadataList",
+            "indexMetadataList",
+            "fieldsList",
+            "__typename",
+            "objects",
+            "paging"
+          ],
+          "arguments": [
+            "first",
+            "paging"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "ObjectMetadataItems",
+          "reference": {
+            "operation": "ObjectMetadataItems",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "id",
+              "universalIdentifier",
+              "nameSingular",
+              "namePlural",
+              "labelSingular",
+              "labelPlural",
+              "color",
+              "description",
+              "icon",
+              "isRemote",
+              "isActive",
+              "isSystem",
+              "isAuditLogged",
+              "isUIEditable",
+              "isUICreatable",
+              "createdAt",
+              "updatedAt",
+              "labelIdentifierFieldMetadataId",
+              "imageIdentifierFieldMetadataId",
+              "applicationId",
+              "shortcut",
+              "isLabelSyncedWithName",
+              "isSearchable",
+              "openRecordIn",
+              "duplicateCriteria",
+              "disabledObjectPermissionActions",
+              "searchFieldMetadataList",
+              "indexMetadataList",
+              "fieldsList",
+              "__typename",
+              "objects",
+              "paging"
+            ],
+            "arguments": [
+              "first",
+              "paging"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "record-created-by-member",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindOneWorkspaceMember"
+        ],
+        "sample": {
+          "operation": "FindOneWorkspaceMember",
+          "endpoint": "/graphql",
+          "variables": {
+            "objectRecordId": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+          },
+          "variableNames": [
+            "objectRecordId"
+          ],
+          "declaredVariables": [
+            "objectRecordId"
+          ],
+          "topLevelFields": [
+            "workspaceMember",
+            "filter"
+          ],
+          "arguments": [
+            "eq",
+            "filter",
+            "id",
+            "objectRecordId"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindOneWorkspaceMember",
+          "reference": {
+            "operation": "FindOneWorkspaceMember",
+            "endpoint": "/graphql",
+            "variables": {
+              "objectRecordId": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+            },
+            "variableNames": [
+              "objectRecordId"
+            ],
+            "declaredVariables": [
+              "objectRecordId"
+            ],
+            "topLevelFields": [
+              "workspaceMember",
+              "filter"
+            ],
+            "arguments": [
+              "eq",
+              "filter",
+              "id",
+              "objectRecordId"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "record-form-page-layouts",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindAllRecordFormPageLayouts"
+        ],
+        "sample": {
+          "operation": "FindAllRecordFormPageLayouts",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "getPageLayouts",
+            "pageLayoutType",
+            "RECORD_FORM",
+            "id",
+            "applicationId",
+            "universalIdentifier",
+            "isSystemSideEffect",
+            "title",
+            "type",
+            "objectMetadataId",
+            "createdAt",
+            "updatedAt",
+            "isActive",
+            "deletedAt",
+            "conditionalDisplay",
+            "conditionalAvailabilityExpression",
+            "gridPosition",
+            "position",
+            "configuration",
+            "pageLayoutTabId",
+            "__typename",
+            "id",
+            "applicationId",
+            "universalIdentifier",
+            "isSystemSideEffect",
+            "title",
+            "icon",
+            "position",
+            "layoutMode",
+            "widgets",
+            "pageLayoutId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "__typename",
+            "id",
+            "applicationId",
+            "name",
+            "objectMetadataId",
+            "type",
+            "universalIdentifier",
+            "isSystemSideEffect",
+            "isFirstTabPinned",
+            "defaultTabToFocusOnMobileAndSidePanelId",
+            "createdAt",
+            "updatedAt",
+            "tabs",
+            "__typename"
+          ],
+          "arguments": [
+            "pageLayoutType"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindAllRecordFormPageLayouts",
+          "reference": {
+            "operation": "FindAllRecordFormPageLayouts",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "getPageLayouts",
+              "pageLayoutType",
+              "RECORD_FORM",
+              "id",
+              "applicationId",
+              "universalIdentifier",
+              "isSystemSideEffect",
+              "title",
+              "type",
+              "objectMetadataId",
+              "createdAt",
+              "updatedAt",
+              "isActive",
+              "deletedAt",
+              "conditionalDisplay",
+              "conditionalAvailabilityExpression",
+              "gridPosition",
+              "position",
+              "configuration",
+              "pageLayoutTabId",
+              "__typename",
+              "id",
+              "applicationId",
+              "universalIdentifier",
+              "isSystemSideEffect",
+              "title",
+              "icon",
+              "position",
+              "layoutMode",
+              "widgets",
+              "pageLayoutId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "__typename",
+              "id",
+              "applicationId",
+              "name",
+              "objectMetadataId",
+              "type",
+              "universalIdentifier",
+              "isSystemSideEffect",
+              "isFirstTabPinned",
+              "defaultTabToFocusOnMobileAndSidePanelId",
+              "createdAt",
+              "updatedAt",
+              "tabs",
+              "__typename"
+            ],
+            "arguments": [
+              "pageLayoutType"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "record-page-layouts",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindAllRecordPageLayouts"
+        ],
+        "sample": {
+          "operation": "FindAllRecordPageLayouts",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "getPageLayouts",
+            "pageLayoutType",
+            "RECORD_PAGE",
+            "id",
+            "applicationId",
+            "universalIdentifier",
+            "isSystemSideEffect",
+            "title",
+            "type",
+            "objectMetadataId",
+            "createdAt",
+            "updatedAt",
+            "isActive",
+            "deletedAt",
+            "conditionalDisplay",
+            "conditionalAvailabilityExpression",
+            "gridPosition",
+            "position",
+            "configuration",
+            "pageLayoutTabId",
+            "__typename",
+            "id",
+            "applicationId",
+            "universalIdentifier",
+            "isSystemSideEffect",
+            "title",
+            "icon",
+            "position",
+            "layoutMode",
+            "widgets",
+            "pageLayoutId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "__typename",
+            "id",
+            "applicationId",
+            "name",
+            "objectMetadataId",
+            "type",
+            "universalIdentifier",
+            "isSystemSideEffect",
+            "isFirstTabPinned",
+            "defaultTabToFocusOnMobileAndSidePanelId",
+            "createdAt",
+            "updatedAt",
+            "tabs",
+            "__typename"
+          ],
+          "arguments": [
+            "pageLayoutType"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindAllRecordPageLayouts",
+          "reference": {
+            "operation": "FindAllRecordPageLayouts",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "getPageLayouts",
+              "pageLayoutType",
+              "RECORD_PAGE",
+              "id",
+              "applicationId",
+              "universalIdentifier",
+              "isSystemSideEffect",
+              "title",
+              "type",
+              "objectMetadataId",
+              "createdAt",
+              "updatedAt",
+              "isActive",
+              "deletedAt",
+              "conditionalDisplay",
+              "conditionalAvailabilityExpression",
+              "gridPosition",
+              "position",
+              "configuration",
+              "pageLayoutTabId",
+              "__typename",
+              "id",
+              "applicationId",
+              "universalIdentifier",
+              "isSystemSideEffect",
+              "title",
+              "icon",
+              "position",
+              "layoutMode",
+              "widgets",
+              "pageLayoutId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "__typename",
+              "id",
+              "applicationId",
+              "name",
+              "objectMetadataId",
+              "type",
+              "universalIdentifier",
+              "isSystemSideEffect",
+              "isFirstTabPinned",
+              "defaultTabToFocusOnMobileAndSidePanelId",
+              "createdAt",
+              "updatedAt",
+              "tabs",
+              "__typename"
+            ],
+            "arguments": [
+              "pageLayoutType"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "record-total-count",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "AggregatePeople"
+        ],
+        "sample": {
+          "operation": "AggregatePeople",
+          "endpoint": "/graphql",
+          "variables": {
+            "filter": {}
+          },
+          "variableNames": [
+            "filter"
+          ],
+          "declaredVariables": [
+            "filter"
+          ],
+          "topLevelFields": [
+            "people",
+            "filter",
+            "filter"
+          ],
+          "arguments": [
+            "filter"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "AggregatePeople",
+          "reference": {
+            "operation": "AggregatePeople",
+            "endpoint": "/graphql",
+            "variables": {
+              "filter": {}
+            },
+            "variableNames": [
+              "filter"
+            ],
+            "declaredVariables": [
+              "filter"
+            ],
+            "topLevelFields": [
+              "people",
+              "filter",
+              "filter"
+            ],
+            "arguments": [
+              "filter"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "records",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "FindManyPeople"
+        ],
+        "sample": {
+          "operation": "FindManyPeople",
+          "endpoint": "/graphql",
+          "variables": {
+            "filter": {},
+            "limit": 60,
+            "orderBy": [
+              {
+                "position": "AscNullsFirst"
+              }
+            ]
+          },
+          "variableNames": [
+            "filter",
+            "limit",
+            "orderBy"
+          ],
+          "declaredVariables": [
+            "filter",
+            "orderBy",
+            "lastCursor",
+            "limit",
+            "offset"
+          ],
+          "topLevelFields": [
+            "people",
+            "filter",
+            "filter",
+            "orderBy",
+            "orderBy",
+            "first",
+            "limit",
+            "after",
+            "lastCursor",
+            "offset",
+            "offset"
+          ],
+          "arguments": [
+            "after",
+            "filter",
+            "first",
+            "lastCursor",
+            "limit",
+            "offset",
+            "orderBy"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 4,
+        "operations": [
+          "FindManyPeople"
+        ],
+        "sample": {
+          "operation": "FindManyPeople",
+          "endpoint": "/graphql",
+          "variables": {
+            "orderBy": [
+              {
+                "name": {
+                  "firstName": "AscNullsLast"
+                }
+              },
+              {
+                "name": {
+                  "lastName": "AscNullsLast"
+                }
+              },
+              {
+                "position": "AscNullsFirst"
+              }
+            ],
+            "first": 60
+          },
+          "variableNames": [
+            "first",
+            "orderBy"
+          ],
+          "declaredVariables": [
+            "orderBy",
+            "first"
+          ],
+          "topLevelFields": [
+            "people",
+            "orderBy",
+            "orderBy",
+            "first",
+            "first"
+          ],
+          "arguments": [
+            "first",
+            "orderBy"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "declared-variables",
+          "reference": [
+            "filter",
+            "orderBy",
+            "lastCursor",
+            "limit",
+            "offset"
+          ],
+          "nudge": [
+            "orderBy",
+            "first"
+          ]
+        },
+        {
+          "kind": "variable-keys",
+          "reference": [
+            "filter",
+            "limit",
+            "orderBy"
+          ],
+          "nudge": [
+            "first",
+            "orderBy"
+          ]
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "people",
+            "filter",
+            "filter",
+            "orderBy",
+            "orderBy",
+            "first",
+            "limit",
+            "after",
+            "lastCursor",
+            "offset",
+            "offset"
+          ],
+          "nudge": [
+            "people",
+            "orderBy",
+            "orderBy",
+            "first",
+            "first"
+          ]
+        },
+        {
+          "kind": "arguments",
+          "reference": [
+            "after",
+            "filter",
+            "first",
+            "lastCursor",
+            "limit",
+            "offset",
+            "orderBy"
+          ],
+          "nudge": [
+            "first",
+            "orderBy"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindManyPeople",
+          "reference": {
+            "operation": "FindManyPeople",
+            "endpoint": "/graphql",
+            "variables": {
+              "filter": {},
+              "limit": 60,
+              "orderBy": [
+                {
+                  "position": "AscNullsFirst"
+                }
+              ]
+            },
+            "variableNames": [
+              "filter",
+              "limit",
+              "orderBy"
+            ],
+            "declaredVariables": [
+              "filter",
+              "orderBy",
+              "lastCursor",
+              "limit",
+              "offset"
+            ],
+            "topLevelFields": [
+              "people",
+              "filter",
+              "filter",
+              "orderBy",
+              "orderBy",
+              "first",
+              "limit",
+              "after",
+              "lastCursor",
+              "offset",
+              "offset"
+            ],
+            "arguments": [
+              "after",
+              "filter",
+              "first",
+              "lastCursor",
+              "limit",
+              "offset",
+              "orderBy"
+            ]
+          },
+          "nudge": {
+            "operation": "FindManyPeople",
+            "endpoint": "/graphql",
+            "variables": {
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "first": 60
+            },
+            "variableNames": [
+              "first",
+              "orderBy"
+            ],
+            "declaredVariables": [
+              "orderBy",
+              "first"
+            ],
+            "topLevelFields": [
+              "people",
+              "orderBy",
+              "orderBy",
+              "first",
+              "first"
+            ],
+            "arguments": [
+              "first",
+              "orderBy"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "declared-variables",
+              "reference": [
+                "filter",
+                "orderBy",
+                "lastCursor",
+                "limit",
+                "offset"
+              ],
+              "nudge": [
+                "orderBy",
+                "first"
+              ]
+            },
+            {
+              "kind": "variable-keys",
+              "reference": [
+                "filter",
+                "limit",
+                "orderBy"
+              ],
+              "nudge": [
+                "first",
+                "orderBy"
+              ]
+            },
+            {
+              "kind": "top-level-fields",
+              "reference": [
+                "people",
+                "filter",
+                "filter",
+                "orderBy",
+                "orderBy",
+                "first",
+                "limit",
+                "after",
+                "lastCursor",
+                "offset",
+                "offset"
+              ],
+              "nudge": [
+                "people",
+                "orderBy",
+                "orderBy",
+                "first",
+                "first"
+              ]
+            },
+            {
+              "kind": "arguments",
+              "reference": [
+                "after",
+                "filter",
+                "first",
+                "lastCursor",
+                "limit",
+                "offset",
+                "orderBy"
+              ],
+              "nudge": [
+                "first",
+                "orderBy"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "token-exchange",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "getAuthTokensFromLoginToken"
+        ],
+        "sample": {
+          "operation": "getAuthTokensFromLoginToken",
+          "endpoint": "/metadata",
+          "variables": {
+            "loginToken": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI1YWJlZmQ2Yy05ZGNlLTRmNDgtYWU3Mi1iYmIxOTBjYzI0NGQiLCJpYXQiOjE3OTYwNTY0OTksImV4cCI6MTc5NjA1NzM5OX0.mhVqwlBgA-hcPM8cj7kw3iva3sFUkjDs4q-nmIKauNi8jGSLxOBJ5tfqbAXd4C7YhdVmo_dbcfo9YDHJyI29uQ",
+            "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+          },
+          "variableNames": [
+            "loginToken",
+            "origin"
+          ],
+          "declaredVariables": [
+            "loginToken",
+            "origin"
+          ],
+          "topLevelFields": [
+            "getAuthTokensFromLoginToken",
+            "loginToken",
+            "loginToken",
+            "origin",
+            "origin",
+            "token",
+            "expiresAt",
+            "__typename",
+            "accessOrWorkspaceAgnosticToken",
+            "refreshToken",
+            "__typename"
+          ],
+          "arguments": [
+            "loginToken",
+            "origin"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 1,
+        "operations": [
+          "ex"
+        ],
+        "sample": {
+          "operation": "ex",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "getAuthTokensFromLoginToken",
+            "loginToken",
+            "origin"
+          ],
+          "arguments": [
+            "loginToken",
+            "origin"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "getAuthTokensFromLoginToken",
+          "nudge": "ex"
+        },
+        {
+          "kind": "declared-variables",
+          "reference": [
+            "loginToken",
+            "origin"
+          ],
+          "nudge": []
+        },
+        {
+          "kind": "variable-keys",
+          "reference": [
+            "loginToken",
+            "origin"
+          ],
+          "nudge": []
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "getAuthTokensFromLoginToken",
+            "loginToken",
+            "loginToken",
+            "origin",
+            "origin",
+            "token",
+            "expiresAt",
+            "__typename",
+            "accessOrWorkspaceAgnosticToken",
+            "refreshToken",
+            "__typename"
+          ],
+          "nudge": [
+            "getAuthTokensFromLoginToken",
+            "loginToken",
+            "origin"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "ex",
+          "reference": null,
+          "nudge": {
+            "operation": "ex",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "getAuthTokensFromLoginToken",
+              "loginToken",
+              "origin"
+            ],
+            "arguments": [
+              "loginToken",
+              "origin"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "getAuthTokensFromLoginToken",
+          "reference": {
+            "operation": "getAuthTokensFromLoginToken",
+            "endpoint": "/metadata",
+            "variables": {
+              "loginToken": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI1YWJlZmQ2Yy05ZGNlLTRmNDgtYWU3Mi1iYmIxOTBjYzI0NGQiLCJpYXQiOjE3OTYwNTY0OTksImV4cCI6MTc5NjA1NzM5OX0.mhVqwlBgA-hcPM8cj7kw3iva3sFUkjDs4q-nmIKauNi8jGSLxOBJ5tfqbAXd4C7YhdVmo_dbcfo9YDHJyI29uQ",
+              "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+            },
+            "variableNames": [
+              "loginToken",
+              "origin"
+            ],
+            "declaredVariables": [
+              "loginToken",
+              "origin"
+            ],
+            "topLevelFields": [
+              "getAuthTokensFromLoginToken",
+              "loginToken",
+              "loginToken",
+              "origin",
+              "origin",
+              "token",
+              "expiresAt",
+              "__typename",
+              "accessOrWorkspaceAgnosticToken",
+              "refreshToken",
+              "__typename"
+            ],
+            "arguments": [
+              "loginToken",
+              "origin"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "unmapped:OnEventSubscription",
+      "reference": {
+        "count": 2,
+        "operations": [
+          "OnEventSubscription"
+        ],
+        "sample": {
+          "operation": "OnEventSubscription",
+          "endpoint": "/metadata",
+          "variables": {
+            "eventStreamId": "794b9394-af61-4254-b8a2-14dbdfea9a5e"
+          },
+          "variableNames": [
+            "eventStreamId"
+          ],
+          "declaredVariables": [
+            "eventStreamId"
+          ],
+          "topLevelFields": [
+            "onEventSubscription",
+            "eventStreamId",
+            "eventStreamId"
+          ],
+          "arguments": [
+            "eventStreamId"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 2,
+        "operations": [
+          "OnEventSubscription"
+        ],
+        "sample": {
+          "operation": "OnEventSubscription",
+          "endpoint": "/metadata",
+          "variables": {
+            "eventStreamId": "nudge-1796054698102-0.9064329486261289"
+          },
+          "variableNames": [
+            "eventStreamId"
+          ],
+          "declaredVariables": [
+            "eventStreamId"
+          ],
+          "topLevelFields": [
+            "onEventSubscription",
+            "eventStreamId",
+            "eventStreamId"
+          ],
+          "arguments": [
+            "eventStreamId"
+          ]
+        }
+      },
+      "differences": [],
+      "pairs": [
+        {
+          "operation": "OnEventSubscription",
+          "reference": {
+            "operation": "OnEventSubscription",
+            "endpoint": "/metadata",
+            "variables": {
+              "eventStreamId": "794b9394-af61-4254-b8a2-14dbdfea9a5e"
+            },
+            "variableNames": [
+              "eventStreamId"
+            ],
+            "declaredVariables": [
+              "eventStreamId"
+            ],
+            "topLevelFields": [
+              "onEventSubscription",
+              "eventStreamId",
+              "eventStreamId"
+            ],
+            "arguments": [
+              "eventStreamId"
+            ]
+          },
+          "nudge": {
+            "operation": "OnEventSubscription",
+            "endpoint": "/metadata",
+            "variables": {
+              "eventStreamId": "nudge-1796054698102-0.9064329486261289"
+            },
+            "variableNames": [
+              "eventStreamId"
+            ],
+            "declaredVariables": [
+              "eventStreamId"
+            ],
+            "topLevelFields": [
+              "onEventSubscription",
+              "eventStreamId",
+              "eventStreamId"
+            ],
+            "arguments": [
+              "eventStreamId"
+            ]
+          },
+          "differences": []
+        }
+      ]
+    },
+    {
+      "role": "user-exists",
+      "reference": {
+        "count": 1,
+        "operations": [
+          "CheckUserExists"
+        ],
+        "sample": {
+          "operation": "CheckUserExists",
+          "endpoint": "/metadata",
+          "variables": {
+            "email": "parity-probe-55ec671a@refhq.test"
+          },
+          "variableNames": [
+            "email"
+          ],
+          "declaredVariables": [
+            "email",
+            "captchaToken"
+          ],
+          "topLevelFields": [
+            "checkUserExists",
+            "email",
+            "email",
+            "captchaToken",
+            "captchaToken"
+          ],
+          "arguments": [
+            "captchaToken",
+            "email"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 0,
+        "operations": [],
+        "sample": null
+      },
+      "differences": [
+        {
+          "kind": "sent-by-one-side-only"
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "CheckUserExists",
+          "reference": {
+            "operation": "CheckUserExists",
+            "endpoint": "/metadata",
+            "variables": {
+              "email": "parity-probe-55ec671a@refhq.test"
+            },
+            "variableNames": [
+              "email"
+            ],
+            "declaredVariables": [
+              "email",
+              "captchaToken"
+            ],
+            "topLevelFields": [
+              "checkUserExists",
+              "email",
+              "email",
+              "captchaToken",
+              "captchaToken"
+            ],
+            "arguments": [
+              "captchaToken",
+              "email"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "views",
+      "reference": {
+        "count": 3,
+        "operations": [
+          "FindAllViews",
+          "FindFieldsWidgetViews",
+          "FindTableWidgetViews"
+        ],
+        "sample": {
+          "operation": "FindAllViews",
+          "endpoint": "/metadata",
+          "variables": {
+            "viewTypes": [
+              "TABLE",
+              "KANBAN",
+              "CALENDAR",
+              "LIST"
+            ]
+          },
+          "variableNames": [
+            "viewTypes"
+          ],
+          "declaredVariables": [
+            "viewTypes"
+          ],
+          "topLevelFields": [
+            "getViews",
+            "viewTypes",
+            "viewTypes",
+            "id",
+            "fieldMetadataId",
+            "viewId",
+            "isVisible",
+            "isCanonical",
+            "relationTargetFieldMetadataId",
+            "position",
+            "size",
+            "aggregateOperation",
+            "viewFieldGroupId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "__typename",
+            "id",
+            "name",
+            "position",
+            "isVisible",
+            "viewId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "viewFields",
+            "__typename",
+            "id",
+            "fieldMetadataId",
+            "operand",
+            "value",
+            "viewFilterGroupId",
+            "positionInViewFilterGroup",
+            "subFieldName",
+            "relationTargetFieldMetadataId",
+            "viewId",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "__typename",
+            "id",
+            "parentViewFilterGroupId",
+            "logicalOperator",
+            "positionInViewFilterGroup",
+            "viewId",
+            "__typename",
+            "id",
+            "fieldMetadataId",
+            "direction",
+            "subFieldName",
+            "relationTargetFieldMetadataId",
+            "viewId",
+            "createdAt",
+            "deletedAt",
+            "updatedAt",
+            "__typename",
+            "id",
+            "isVisible",
+            "fieldValue",
+            "position",
+            "viewId",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "__typename",
+            "id",
+            "name",
+            "objectMetadataId",
+            "type",
+            "key",
+            "icon",
+            "position",
+            "isCompact",
+            "kanbanAggregateOperation",
+            "kanbanAggregateOperationFieldMetadataId",
+            "mainGroupByFieldMetadataId",
+            "shouldHideEmptyGroups",
+            "shouldDisplayGroupsAsTabs",
+            "kanbanColumnWidth",
+            "groupLoadLimit",
+            "anyFieldFilterValue",
+            "calendarFieldMetadataId",
+            "calendarEndFieldMetadataId",
+            "calendarLayout",
+            "visibility",
+            "createdByUserWorkspaceId",
+            "applicationId",
+            "universalIdentifier",
+            "isActive",
+            "viewFields",
+            "viewFieldGroups",
+            "viewFilters",
+            "viewFilterGroups",
+            "viewSorts",
+            "viewGroups",
+            "__typename"
+          ],
+          "arguments": [
+            "viewTypes"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 8,
+        "operations": [
+          "viewFields",
+          "viewFilters",
+          "viewSorts",
+          "views"
+        ],
+        "sample": {
+          "operation": "views",
+          "endpoint": "/metadata",
+          "variables": {},
+          "variableNames": [],
+          "declaredVariables": [],
+          "topLevelFields": [
+            "views",
+            "paging",
+            "filter"
+          ],
+          "arguments": [
+            "filter",
+            "first",
+            "paging"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "FindAllViews",
+          "nudge": "views"
+        },
+        {
+          "kind": "declared-variables",
+          "reference": [
+            "viewTypes"
+          ],
+          "nudge": []
+        },
+        {
+          "kind": "variable-keys",
+          "reference": [
+            "viewTypes"
+          ],
+          "nudge": []
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "getViews",
+            "viewTypes",
+            "viewTypes",
+            "id",
+            "fieldMetadataId",
+            "viewId",
+            "isVisible",
+            "isCanonical",
+            "relationTargetFieldMetadataId",
+            "position",
+            "size",
+            "aggregateOperation",
+            "viewFieldGroupId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "__typename",
+            "id",
+            "name",
+            "position",
+            "isVisible",
+            "viewId",
+            "isActive",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "viewFields",
+            "__typename",
+            "id",
+            "fieldMetadataId",
+            "operand",
+            "value",
+            "viewFilterGroupId",
+            "positionInViewFilterGroup",
+            "subFieldName",
+            "relationTargetFieldMetadataId",
+            "viewId",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "__typename",
+            "id",
+            "parentViewFilterGroupId",
+            "logicalOperator",
+            "positionInViewFilterGroup",
+            "viewId",
+            "__typename",
+            "id",
+            "fieldMetadataId",
+            "direction",
+            "subFieldName",
+            "relationTargetFieldMetadataId",
+            "viewId",
+            "createdAt",
+            "deletedAt",
+            "updatedAt",
+            "__typename",
+            "id",
+            "isVisible",
+            "fieldValue",
+            "position",
+            "viewId",
+            "createdAt",
+            "updatedAt",
+            "deletedAt",
+            "__typename",
+            "id",
+            "name",
+            "objectMetadataId",
+            "type",
+            "key",
+            "icon",
+            "position",
+            "isCompact",
+            "kanbanAggregateOperation",
+            "kanbanAggregateOperationFieldMetadataId",
+            "mainGroupByFieldMetadataId",
+            "shouldHideEmptyGroups",
+            "shouldDisplayGroupsAsTabs",
+            "kanbanColumnWidth",
+            "groupLoadLimit",
+            "anyFieldFilterValue",
+            "calendarFieldMetadataId",
+            "calendarEndFieldMetadataId",
+            "calendarLayout",
+            "visibility",
+            "createdByUserWorkspaceId",
+            "applicationId",
+            "universalIdentifier",
+            "isActive",
+            "viewFields",
+            "viewFieldGroups",
+            "viewFilters",
+            "viewFilterGroups",
+            "viewSorts",
+            "viewGroups",
+            "__typename"
+          ],
+          "nudge": [
+            "views",
+            "paging",
+            "filter"
+          ]
+        },
+        {
+          "kind": "arguments",
+          "reference": [
+            "viewTypes"
+          ],
+          "nudge": [
+            "filter",
+            "first",
+            "paging"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "FindAllViews",
+          "reference": {
+            "operation": "FindAllViews",
+            "endpoint": "/metadata",
+            "variables": {
+              "viewTypes": [
+                "TABLE",
+                "KANBAN",
+                "CALENDAR",
+                "LIST"
+              ]
+            },
+            "variableNames": [
+              "viewTypes"
+            ],
+            "declaredVariables": [
+              "viewTypes"
+            ],
+            "topLevelFields": [
+              "getViews",
+              "viewTypes",
+              "viewTypes",
+              "id",
+              "fieldMetadataId",
+              "viewId",
+              "isVisible",
+              "isCanonical",
+              "relationTargetFieldMetadataId",
+              "position",
+              "size",
+              "aggregateOperation",
+              "viewFieldGroupId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "name",
+              "position",
+              "isVisible",
+              "viewId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "viewFields",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "operand",
+              "value",
+              "viewFilterGroupId",
+              "positionInViewFilterGroup",
+              "subFieldName",
+              "relationTargetFieldMetadataId",
+              "viewId",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "parentViewFilterGroupId",
+              "logicalOperator",
+              "positionInViewFilterGroup",
+              "viewId",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "direction",
+              "subFieldName",
+              "relationTargetFieldMetadataId",
+              "viewId",
+              "createdAt",
+              "deletedAt",
+              "updatedAt",
+              "__typename",
+              "id",
+              "isVisible",
+              "fieldValue",
+              "position",
+              "viewId",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "name",
+              "objectMetadataId",
+              "type",
+              "key",
+              "icon",
+              "position",
+              "isCompact",
+              "kanbanAggregateOperation",
+              "kanbanAggregateOperationFieldMetadataId",
+              "mainGroupByFieldMetadataId",
+              "shouldHideEmptyGroups",
+              "shouldDisplayGroupsAsTabs",
+              "kanbanColumnWidth",
+              "groupLoadLimit",
+              "anyFieldFilterValue",
+              "calendarFieldMetadataId",
+              "calendarEndFieldMetadataId",
+              "calendarLayout",
+              "visibility",
+              "createdByUserWorkspaceId",
+              "applicationId",
+              "universalIdentifier",
+              "isActive",
+              "viewFields",
+              "viewFieldGroups",
+              "viewFilters",
+              "viewFilterGroups",
+              "viewSorts",
+              "viewGroups",
+              "__typename"
+            ],
+            "arguments": [
+              "viewTypes"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "FindFieldsWidgetViews",
+          "reference": {
+            "operation": "FindFieldsWidgetViews",
+            "endpoint": "/metadata",
+            "variables": {
+              "viewTypes": [
+                "FIELDS_WIDGET"
+              ]
+            },
+            "variableNames": [
+              "viewTypes"
+            ],
+            "declaredVariables": [
+              "viewTypes"
+            ],
+            "topLevelFields": [
+              "getViews",
+              "viewTypes",
+              "viewTypes",
+              "id",
+              "fieldMetadataId",
+              "viewId",
+              "isVisible",
+              "isCanonical",
+              "relationTargetFieldMetadataId",
+              "position",
+              "size",
+              "aggregateOperation",
+              "viewFieldGroupId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "name",
+              "position",
+              "isVisible",
+              "viewId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "viewFields",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "operand",
+              "value",
+              "viewFilterGroupId",
+              "positionInViewFilterGroup",
+              "subFieldName",
+              "relationTargetFieldMetadataId",
+              "viewId",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "parentViewFilterGroupId",
+              "logicalOperator",
+              "positionInViewFilterGroup",
+              "viewId",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "direction",
+              "subFieldName",
+              "relationTargetFieldMetadataId",
+              "viewId",
+              "createdAt",
+              "deletedAt",
+              "updatedAt",
+              "__typename",
+              "id",
+              "isVisible",
+              "fieldValue",
+              "position",
+              "viewId",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "name",
+              "objectMetadataId",
+              "type",
+              "key",
+              "icon",
+              "position",
+              "isCompact",
+              "kanbanAggregateOperation",
+              "kanbanAggregateOperationFieldMetadataId",
+              "mainGroupByFieldMetadataId",
+              "shouldHideEmptyGroups",
+              "shouldDisplayGroupsAsTabs",
+              "kanbanColumnWidth",
+              "groupLoadLimit",
+              "anyFieldFilterValue",
+              "calendarFieldMetadataId",
+              "calendarEndFieldMetadataId",
+              "calendarLayout",
+              "visibility",
+              "createdByUserWorkspaceId",
+              "applicationId",
+              "universalIdentifier",
+              "isActive",
+              "viewFields",
+              "viewFieldGroups",
+              "viewFilters",
+              "viewFilterGroups",
+              "viewSorts",
+              "viewGroups",
+              "__typename"
+            ],
+            "arguments": [
+              "viewTypes"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "FindTableWidgetViews",
+          "reference": {
+            "operation": "FindTableWidgetViews",
+            "endpoint": "/metadata",
+            "variables": {
+              "viewTypes": [
+                "TABLE_WIDGET",
+                "KANBAN_WIDGET",
+                "LIST_WIDGET",
+                "CALENDAR_WIDGET"
+              ]
+            },
+            "variableNames": [
+              "viewTypes"
+            ],
+            "declaredVariables": [
+              "viewTypes"
+            ],
+            "topLevelFields": [
+              "getViews",
+              "viewTypes",
+              "viewTypes",
+              "id",
+              "fieldMetadataId",
+              "viewId",
+              "isVisible",
+              "isCanonical",
+              "relationTargetFieldMetadataId",
+              "position",
+              "size",
+              "aggregateOperation",
+              "viewFieldGroupId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "name",
+              "position",
+              "isVisible",
+              "viewId",
+              "isActive",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "viewFields",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "operand",
+              "value",
+              "viewFilterGroupId",
+              "positionInViewFilterGroup",
+              "subFieldName",
+              "relationTargetFieldMetadataId",
+              "viewId",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "parentViewFilterGroupId",
+              "logicalOperator",
+              "positionInViewFilterGroup",
+              "viewId",
+              "__typename",
+              "id",
+              "fieldMetadataId",
+              "direction",
+              "subFieldName",
+              "relationTargetFieldMetadataId",
+              "viewId",
+              "createdAt",
+              "deletedAt",
+              "updatedAt",
+              "__typename",
+              "id",
+              "isVisible",
+              "fieldValue",
+              "position",
+              "viewId",
+              "createdAt",
+              "updatedAt",
+              "deletedAt",
+              "__typename",
+              "id",
+              "name",
+              "objectMetadataId",
+              "type",
+              "key",
+              "icon",
+              "position",
+              "isCompact",
+              "kanbanAggregateOperation",
+              "kanbanAggregateOperationFieldMetadataId",
+              "mainGroupByFieldMetadataId",
+              "shouldHideEmptyGroups",
+              "shouldDisplayGroupsAsTabs",
+              "kanbanColumnWidth",
+              "groupLoadLimit",
+              "anyFieldFilterValue",
+              "calendarFieldMetadataId",
+              "calendarEndFieldMetadataId",
+              "calendarLayout",
+              "visibility",
+              "createdByUserWorkspaceId",
+              "applicationId",
+              "universalIdentifier",
+              "isActive",
+              "viewFields",
+              "viewFieldGroups",
+              "viewFilters",
+              "viewFilterGroups",
+              "viewSorts",
+              "viewGroups",
+              "__typename"
+            ],
+            "arguments": [
+              "viewTypes"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "viewFields",
+          "reference": null,
+          "nudge": {
+            "operation": "viewFields",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "viewFields",
+              "paging",
+              "filter"
+            ],
+            "arguments": [
+              "filter",
+              "first",
+              "paging"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "viewFilters",
+          "reference": null,
+          "nudge": {
+            "operation": "viewFilters",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "viewFilters",
+              "paging",
+              "filter"
+            ],
+            "arguments": [
+              "filter",
+              "first",
+              "paging"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "viewSorts",
+          "reference": null,
+          "nudge": {
+            "operation": "viewSorts",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "viewSorts",
+              "paging",
+              "filter"
+            ],
+            "arguments": [
+              "filter",
+              "first",
+              "paging"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "views",
+          "reference": null,
+          "nudge": {
+            "operation": "views",
+            "endpoint": "/metadata",
+            "variables": {},
+            "variableNames": [],
+            "declaredVariables": [],
+            "topLevelFields": [
+              "views",
+              "paging",
+              "filter"
+            ],
+            "arguments": [
+              "filter",
+              "first",
+              "paging"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "workspace-by-domain",
+      "reference": {
+        "count": 2,
+        "operations": [
+          "GetPublicWorkspaceDataByDomain"
+        ],
+        "sample": {
+          "operation": "GetPublicWorkspaceDataByDomain",
+          "endpoint": "/metadata",
+          "variables": {
+            "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+          },
+          "variableNames": [
+            "origin"
+          ],
+          "declaredVariables": [
+            "origin"
+          ],
+          "topLevelFields": [
+            "getPublicWorkspaceDataByDomain",
+            "origin",
+            "origin",
+            "subdomainUrl",
+            "customUrl",
+            "__typename"
+          ],
+          "arguments": [
+            "origin"
+          ]
+        }
+      },
+      "nudge": {
+        "count": 3,
+        "operations": [
+          "PublicWorkspaceData"
+        ],
+        "sample": {
+          "operation": "PublicWorkspaceData",
+          "endpoint": "/metadata",
+          "variables": {
+            "origin": "http://127.0.0.1:3000"
+          },
+          "variableNames": [
+            "origin"
+          ],
+          "declaredVariables": [
+            "origin"
+          ],
+          "topLevelFields": [
+            "getPublicWorkspaceDataByDomain",
+            "origin",
+            "origin"
+          ],
+          "arguments": [
+            "origin"
+          ]
+        }
+      },
+      "differences": [
+        {
+          "kind": "operation-name",
+          "reference": "GetPublicWorkspaceDataByDomain",
+          "nudge": "PublicWorkspaceData"
+        },
+        {
+          "kind": "top-level-fields",
+          "reference": [
+            "getPublicWorkspaceDataByDomain",
+            "origin",
+            "origin",
+            "subdomainUrl",
+            "customUrl",
+            "__typename"
+          ],
+          "nudge": [
+            "getPublicWorkspaceDataByDomain",
+            "origin",
+            "origin"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "operation": "GetPublicWorkspaceDataByDomain",
+          "reference": {
+            "operation": "GetPublicWorkspaceDataByDomain",
+            "endpoint": "/metadata",
+            "variables": {
+              "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+            },
+            "variableNames": [
+              "origin"
+            ],
+            "declaredVariables": [
+              "origin"
+            ],
+            "topLevelFields": [
+              "getPublicWorkspaceDataByDomain",
+              "origin",
+              "origin",
+              "subdomainUrl",
+              "customUrl",
+              "__typename"
+            ],
+            "arguments": [
+              "origin"
+            ]
+          },
+          "nudge": null,
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        },
+        {
+          "operation": "PublicWorkspaceData",
+          "reference": null,
+          "nudge": {
+            "operation": "PublicWorkspaceData",
+            "endpoint": "/metadata",
+            "variables": {
+              "origin": "http://127.0.0.1:3000"
+            },
+            "variableNames": [
+              "origin"
+            ],
+            "declaredVariables": [
+              "origin"
+            ],
+            "topLevelFields": [
+              "getPublicWorkspaceDataByDomain",
+              "origin",
+              "origin"
+            ],
+            "arguments": [
+              "origin"
+            ]
+          },
+          "differences": [
+            {
+              "kind": "sent-by-one-side-only"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

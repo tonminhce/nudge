@@ -1,0 +1,2815 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.container.attributes.class",
+    "selectors.container.attributes.for",
+    "selectors.container.attributes.id",
+    "selectors.container.attributes.style",
+    "selectors.container.svg.markup.innerHTML",
+    "selectors.headerAddColumn.attributes.class",
+    "selectors.headerAddColumn.attributes.for",
+    "selectors.headerAddColumn.attributes.id",
+    "selectors.headerAddColumn.attributes.style",
+    "selectors.headerAddColumn.svg.markup.innerHTML",
+    "selectors.headerCreated.attributes.class",
+    "selectors.headerCreated.attributes.for",
+    "selectors.headerCreated.attributes.id",
+    "selectors.headerCreated.attributes.style",
+    "selectors.headerCreated.svg.markup.innerHTML",
+    "selectors.headerEmails.attributes.class",
+    "selectors.headerEmails.attributes.for",
+    "selectors.headerEmails.attributes.id",
+    "selectors.headerEmails.attributes.style",
+    "selectors.headerEmails.svg.markup.innerHTML",
+    "selectors.headerName.attributes.class",
+    "selectors.headerName.attributes.for",
+    "selectors.headerName.attributes.id",
+    "selectors.headerName.attributes.style",
+    "selectors.headerName.svg.markup.innerHTML",
+    "selectors.rowCreated.attributes.class",
+    "selectors.rowCreated.attributes.for",
+    "selectors.rowCreated.attributes.id",
+    "selectors.rowCreated.attributes.style",
+    "selectors.rowCreated.svg.markup.innerHTML",
+    "selectors.rowEmails.attributes.class",
+    "selectors.rowEmails.attributes.for",
+    "selectors.rowEmails.attributes.id",
+    "selectors.rowEmails.attributes.style",
+    "selectors.rowEmails.svg.markup.innerHTML",
+    "selectors.rowFirst.attributes.class",
+    "selectors.rowFirst.attributes.for",
+    "selectors.rowFirst.attributes.id",
+    "selectors.rowFirst.attributes.style",
+    "selectors.rowFirst.svg.markup.innerHTML",
+    "selectors.rowName.attributes.class",
+    "selectors.rowName.attributes.for",
+    "selectors.rowName.attributes.id",
+    "selectors.rowName.attributes.style",
+    "selectors.rowName.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "container": "[class*=\"record-index-container\"]",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": "[id^=\"record-table-cell-people\"][id*=\"-0-\"]",
+        "rowName": ".table-cell-0-0 .record-table-cell-display",
+        "rowEmails": ".table-cell-0-1 .record-table-cell-display",
+        "rowCreated": ".table-cell-0-5 .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "container": ".record-index",
+        "headerName": ".record-table-head [role=columnheader]:nth-of-type(2)",
+        "headerEmails": ".record-table-head [role=columnheader]:nth-of-type(3)",
+        "headerCreated": ".record-table-head [role=columnheader]:nth-of-type(7)",
+        "headerAddColumn": ".record-table-head [role=columnheader]:last-of-type",
+        "rowFirst": ".record-table-row",
+        "rowName": ".record-table-row [role=cell]:nth-of-type(2)",
+        "rowEmails": ".record-table-row [role=cell]:nth-of-type(3)",
+        "rowCreated": ".record-table-row [role=cell]:nth-of-type(7)"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 601,
+  "differences": [
+    {
+      "path": "selectors.container.children[0].rect.bottom",
+      "reference": 0,
+      "nudge": 788,
+      "delta": 788
+    },
+    {
+      "path": "selectors.container.children[0].rect.height",
+      "reference": 812,
+      "nudge": 64,
+      "delta": -748
+    },
+    {
+      "path": "selectors.container.children[0].rect.width",
+      "reference": 1219,
+      "nudge": 1220,
+      "delta": 1
+    },
+    {
+      "path": "selectors.container.children[0].rect.x",
+      "reference": 221,
+      "nudge": 220,
+      "delta": -1
+    },
+    {
+      "path": "selectors.container.children[0].rect.y",
+      "reference": 88,
+      "nudge": 48,
+      "delta": -40
+    },
+    {
+      "path": "selectors.container.children[0].tag",
+      "reference": "DIV",
+      "nudge": "HEADER"
+    },
+    {
+      "path": "selectors.container.children[0].text",
+      "reference": "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--re",
+      "nudge": "People2SearchFilterAdd person"
+    },
+    {
+      "path": "selectors.container.children[10].rect.bottom",
+      "nudge": 900
+    },
+    {
+      "path": "selectors.container.children[10].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[10].rect.right",
+      "nudge": 1440
+    },
+    {
+      "path": "selectors.container.children[10].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[10].rect.x",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[10].rect.y",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[10].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[10].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[1].rect.bottom",
+      "nudge": 788
+    },
+    {
+      "path": "selectors.container.children[1].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[1].rect.right",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[1].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[1].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[1].rect.y",
+      "nudge": 112
+    },
+    {
+      "path": "selectors.container.children[1].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[1].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[2].rect.bottom",
+      "nudge": 788
+    },
+    {
+      "path": "selectors.container.children[2].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[2].rect.right",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[2].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[2].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[2].rect.y",
+      "nudge": 112
+    },
+    {
+      "path": "selectors.container.children[2].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[2].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[3].rect.bottom",
+      "nudge": 788
+    },
+    {
+      "path": "selectors.container.children[3].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[3].rect.right",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[3].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[3].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[3].rect.y",
+      "nudge": 112
+    },
+    {
+      "path": "selectors.container.children[3].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[3].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[4].rect.bottom",
+      "nudge": 748
+    },
+    {
+      "path": "selectors.container.children[4].rect.height",
+      "nudge": 40
+    },
+    {
+      "path": "selectors.container.children[4].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[4].rect.width",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[4].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[4].rect.y",
+      "nudge": 112
+    },
+    {
+      "path": "selectors.container.children[4].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[4].text",
+      "nudge": "All· 2All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarList"
+    },
+    {
+      "path": "selectors.container.children[5].rect.bottom",
+      "nudge": 708
+    },
+    {
+      "path": "selectors.container.children[5].rect.height",
+      "nudge": 40
+    },
+    {
+      "path": "selectors.container.children[5].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[5].rect.width",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[5].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[5].rect.y",
+      "nudge": 152
+    },
+    {
+      "path": "selectors.container.children[5].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[5].text",
+      "nudge": "ColumnsAttachmentsOpportunitiesLinkedinCalendar eventsDeleted atAvatar FileEventsChatsTasksMessage ParticipantsListsCreated byCompanyCalendar Event Participants"
+    },
+    {
+      "path": "selectors.container.children[6].rect.bottom",
+      "nudge": 708
+    },
+    {
+      "path": "selectors.container.children[6].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[6].rect.right",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[6].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[6].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[6].rect.y",
+      "nudge": 192
+    },
+    {
+      "path": "selectors.container.children[6].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[6].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[7].rect.bottom",
+      "nudge": 612
+    },
+    {
+      "path": "selectors.container.children[7].rect.height",
+      "nudge": 96
+    },
+    {
+      "path": "selectors.container.children[7].rect.right",
+      "nudge": -124
+    },
+    {
+      "path": "selectors.container.children[7].rect.width",
+      "nudge": 1344
+    },
+    {
+      "path": "selectors.container.children[7].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[7].rect.y",
+      "nudge": 192
+    },
+    {
+      "path": "selectors.container.children[7].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[7].text",
+      "nudge": "NameEmailsCreated byCompanyPhonesCreation dateJob TitleLinkedinabout 1 hour ago→123@gmail.comabout 1 hour agohttp://127.0.0.1:3000→"
+    },
+    {
+      "path": "selectors.container.children[8].rect.bottom",
+      "nudge": 540
+    },
+    {
+      "path": "selectors.container.children[8].rect.height",
+      "nudge": 72
+    },
+    {
+      "path": "selectors.container.children[8].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[8].rect.width",
+      "nudge": 1220
+    },
+    {
+      "path": "selectors.container.children[8].rect.x",
+      "nudge": 220
+    },
+    {
+      "path": "selectors.container.children[8].rect.y",
+      "nudge": 288
+    },
+    {
+      "path": "selectors.container.children[8].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[8].text",
+      "nudge": "Showing 2 of 2Load more"
+    },
+    {
+      "path": "selectors.container.children[9].rect.bottom",
+      "nudge": 900
+    },
+    {
+      "path": "selectors.container.children[9].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].rect.right",
+      "nudge": 1440
+    },
+    {
+      "path": "selectors.container.children[9].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].rect.x",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].rect.y",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[9].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.rect.bottom",
+      "reference": 0,
+      "nudge": 15,
+      "delta": 15
+    },
+    {
+      "path": "selectors.container.rect.height",
+      "reference": 812,
+      "nudge": 837,
+      "delta": 25
+    },
+    {
+      "path": "selectors.container.rect.width",
+      "reference": 1219,
+      "nudge": 1220,
+      "delta": 1
+    },
+    {
+      "path": "selectors.container.rect.x",
+      "reference": 221,
+      "nudge": 220,
+      "delta": -1
+    },
+    {
+      "path": "selectors.container.rect.y",
+      "reference": 88,
+      "nudge": 48,
+      "delta": -40
+    },
+    {
+      "path": "selectors.container.style.display",
+      "reference": "flex",
+      "nudge": "block"
+    },
+    {
+      "path": "selectors.container.style.height",
+      "reference": "812px",
+      "nudge": "837px"
+    },
+    {
+      "path": "selectors.container.style.minHeight",
+      "reference": "0px",
+      "nudge": "100%"
+    },
+    {
+      "path": "selectors.container.style.minWidth",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.container.style.width",
+      "reference": "1219px",
+      "nudge": "1220px"
+    },
+    {
+      "path": "selectors.container.svg.height",
+      "reference": "16",
+      "nudge": "20"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-user ",
+      "nudge": "tabler-icon tabler-icon-users "
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.height",
+      "reference": "16",
+      "nudge": "20"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.width",
+      "reference": "16",
+      "nudge": "20"
+    },
+    {
+      "path": "selectors.container.svg.rect.bottom",
+      "reference": 788,
+      "nudge": 810,
+      "delta": 22
+    },
+    {
+      "path": "selectors.container.svg.rect.height",
+      "reference": 16,
+      "nudge": 20,
+      "delta": 4
+    },
+    {
+      "path": "selectors.container.svg.rect.right",
+      "reference": 1155,
+      "nudge": 1176,
+      "delta": 21
+    },
+    {
+      "path": "selectors.container.svg.rect.width",
+      "reference": 16,
+      "nudge": 20,
+      "delta": 4
+    },
+    {
+      "path": "selectors.container.svg.rect.x",
+      "reference": 269,
+      "nudge": 244,
+      "delta": -25
+    },
+    {
+      "path": "selectors.container.svg.rect.y",
+      "reference": 96,
+      "nudge": 70,
+      "delta": -26
+    },
+    {
+      "path": "selectors.container.svg.width",
+      "reference": "16",
+      "nudge": "20"
+    },
+    {
+      "path": "selectors.container.text",
+      "reference": "[id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-0 { width: var(--record-table-column-field-0); min-width: var(--record-table-column-field-0); max-width: var(--record-table-column-field-0); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-1 { width: var(--record-table-column-field-1); min-width: var(--record-table-column-field-1); max-width: var(--record-table-column-field-1); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-2 { width: var(--record-table-column-field-2); min-width: var(--record-table-column-field-2); max-width: var(--record-table-column-field-2); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-3 { width: var(--record-table-column-field-3); min-width: var(--record-table-column-field-3); max-width: var(--record-table-column-field-3); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-4 { width: var(--record-table-column-field-4); min-width: var(--record-table-column-field-4); max-width: var(--record-table-column-field-4); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-5 { width: var(--record-table-column-field-5); min-width: var(--record-table-column-field-5); max-width: var(--record-table-column-field-5); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-6 { width: var(--record-table-column-field-6); min-width: var(--record-table-column-field-6); max-width: var(--record-table-column-field-6); } [id=\"record-table-people-538996b0-c9a9-5aa3-984b-d089e618e53e\"] div.record-table-column-field-7 { width: var(--record-table-column-field-7); min-width: var(--record-table-column-field-7); max-width: var(--record-table-column-field-7); }NameContact's nameEmailsContact's EmailsCreated byThe creator of the recordCompanyContact's companyPhonesContact's phone numbersCreation dateCreation dateJob TitleContact's job titleLinkedinContact's Linkedin accountBBob Diaz- 2 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date2 days ago",
+      "nudge": "People2SearchFilterAdd personAll· 2All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarListColumnsAttachmentsOpportunitiesLinkedinCalendar eventsDeleted atAvatar FileEventsChatsTasksMessage ParticipantsListsCreated byCompanyCalendar Event ParticipantsEmailsCreation dateAvatarJob TitleNotesPhonesLast updateEmailsNameUpdated byNameEmailsCreated byCompanyPhonesCreation dateJob TitleLinkedinabout 1 hour ago→123@gmail.comabout 1 hour agohttp://127.0.0.1:3000→Showing 2 of 2Load more"
+    },
+    {
+      "path": "selectors.headerAddColumn.attributes.role",
+      "nudge": "columnheader"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.bottom",
+      "reference": 779
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.height",
+      "reference": 33
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.right",
+      "reference": 1210
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.x",
+      "reference": 220
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[0].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.bottom",
+      "reference": 780
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.right",
+      "reference": -113
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.width",
+      "reference": 32
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.x",
+      "reference": 1521
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerAddColumn.children[1].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.bottom",
+      "reference": 780,
+      "nudge": 692.5,
+      "delta": -87.5
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.height",
+      "reference": 32,
+      "nudge": 0,
+      "delta": -32
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.right",
+      "reference": -113,
+      "nudge": -124,
+      "delta": -11
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.x",
+      "reference": 1521,
+      "nudge": 1532,
+      "delta": 11
+    },
+    {
+      "path": "selectors.headerAddColumn.rect.y",
+      "reference": 88,
+      "nudge": 207.5,
+      "delta": 119.5
+    },
+    {
+      "path": "selectors.headerAddColumn.style.alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.border",
+      "reference": "",
+      "nudge": "0px none color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.gap",
+      "reference": "normal",
+      "nudge": "4px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.height",
+      "reference": "32px",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.maxHeight",
+      "reference": "32px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.maxWidth",
+      "reference": "32px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.minWidth",
+      "reference": "32px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.overflow",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.overflowX",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.overflowY",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.padding",
+      "reference": "0px",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.whiteSpace",
+      "reference": "normal",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.headerAddColumn.style.zIndex",
+      "reference": "10",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg",
+      "nudge": null
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.class",
+      "reference": "tabler-icon tabler-icon-plus "
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.fill",
+      "reference": "none"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.height",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke-linecap",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke-linejoin",
+      "reference": "round"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.stroke-width",
+      "reference": "2"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.viewBox",
+      "reference": "0 0 24 24"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.markup.attributes.xmlns",
+      "reference": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.bottom",
+      "reference": 788
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.height",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.right",
+      "reference": -105
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.width",
+      "reference": 16
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.x",
+      "reference": 1529
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.rect.y",
+      "reference": 96
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.stroke",
+      "reference": "currentColor"
+    },
+    {
+      "path": "selectors.headerAddColumn.svg.width",
+      "reference": "16"
+    },
+    {
+      "path": "selectors.headerAddColumn.tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerCreated.attributes.role",
+      "nudge": "columnheader"
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.bottom",
+      "reference": 781,
+      "nudge": 684.5,
+      "delta": -96.5
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.height",
+      "reference": 31,
+      "nudge": 16,
+      "delta": -15
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.right",
+      "reference": 360,
+      "nudge": 364,
+      "delta": 4
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.width",
+      "reference": 10,
+      "nudge": 16,
+      "delta": 6
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.x",
+      "reference": 1070,
+      "nudge": 1060,
+      "delta": -10
+    },
+    {
+      "path": "selectors.headerCreated.children[0].rect.y",
+      "reference": 88,
+      "nudge": 199.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.headerCreated.children[0].tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.right",
+      "reference": 220
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.x",
+      "reference": 1071
+    },
+    {
+      "path": "selectors.headerCreated.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[1].text",
+      "reference": "Creation dateCreation date"
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.right",
+      "reference": 219
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.x",
+      "reference": 1211
+    },
+    {
+      "path": "selectors.headerCreated.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerCreated.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerCreated.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerCreated.rect.bottom",
+      "reference": 780,
+      "nudge": 684.5,
+      "delta": -95.5
+    },
+    {
+      "path": "selectors.headerCreated.rect.height",
+      "reference": 32,
+      "nudge": 16,
+      "delta": -16
+    },
+    {
+      "path": "selectors.headerCreated.rect.right",
+      "reference": 219,
+      "nudge": 228,
+      "delta": 9
+    },
+    {
+      "path": "selectors.headerCreated.rect.width",
+      "reference": 150,
+      "nudge": 160,
+      "delta": 10
+    },
+    {
+      "path": "selectors.headerCreated.rect.x",
+      "reference": 1071,
+      "nudge": 1052,
+      "delta": -19
+    },
+    {
+      "path": "selectors.headerCreated.rect.y",
+      "reference": 88,
+      "nudge": 199.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.headerCreated.style.alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headerCreated.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerCreated.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.headerCreated.style.border",
+      "reference": "",
+      "nudge": "0px none color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerCreated.style.bottom",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.headerCreated.style.gap",
+      "reference": "normal",
+      "nudge": "4px"
+    },
+    {
+      "path": "selectors.headerCreated.style.height",
+      "reference": "32px",
+      "nudge": "16px"
+    },
+    {
+      "path": "selectors.headerCreated.style.inset",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.left",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.maxHeight",
+      "reference": "32px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.maxWidth",
+      "reference": "150px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerCreated.style.minHeight",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.minWidth",
+      "reference": "150px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.overflow",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerCreated.style.overflowX",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerCreated.style.overflowY",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerCreated.style.padding",
+      "reference": "0px",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.headerCreated.style.position",
+      "reference": "relative",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.headerCreated.style.right",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.textAlign",
+      "reference": "left",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.headerCreated.style.top",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.style.whiteSpace",
+      "reference": "normal",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.headerCreated.style.width",
+      "reference": "150px",
+      "nudge": "160px"
+    },
+    {
+      "path": "selectors.headerCreated.style.zIndex",
+      "reference": "10",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.bottom",
+      "reference": 788,
+      "nudge": 684.5,
+      "delta": -103.5
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.right",
+      "reference": 345,
+      "nudge": 364,
+      "delta": 19
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.x",
+      "reference": 1079,
+      "nudge": 1060,
+      "delta": -19
+    },
+    {
+      "path": "selectors.headerCreated.svg.rect.y",
+      "reference": 96,
+      "nudge": 199.5,
+      "delta": 103.5
+    },
+    {
+      "path": "selectors.headerCreated.tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerCreated.text",
+      "reference": "Creation dateCreation date",
+      "nudge": "Creation date"
+    },
+    {
+      "path": "selectors.headerEmails.attributes.role",
+      "nudge": "columnheader"
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.bottom",
+      "reference": 781,
+      "nudge": 684.5,
+      "delta": -96.5
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.height",
+      "reference": 31,
+      "nudge": 16,
+      "delta": -15
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.right",
+      "reference": 960,
+      "nudge": 1004,
+      "delta": 44
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.width",
+      "reference": 10,
+      "nudge": 16,
+      "delta": 6
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.x",
+      "reference": 470,
+      "nudge": 420,
+      "delta": -50
+    },
+    {
+      "path": "selectors.headerEmails.children[0].rect.y",
+      "reference": 88,
+      "nudge": 199.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.headerEmails.children[0].tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.right",
+      "reference": 820
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.width",
+      "reference": 149
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.x",
+      "reference": 471
+    },
+    {
+      "path": "selectors.headerEmails.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[1].text",
+      "reference": "EmailsContact's Emails"
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.right",
+      "reference": 819
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.x",
+      "reference": 611
+    },
+    {
+      "path": "selectors.headerEmails.children[2].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerEmails.children[2].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerEmails.children[2].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerEmails.rect.bottom",
+      "reference": 780,
+      "nudge": 684.5,
+      "delta": -95.5
+    },
+    {
+      "path": "selectors.headerEmails.rect.height",
+      "reference": 32,
+      "nudge": 16,
+      "delta": -16
+    },
+    {
+      "path": "selectors.headerEmails.rect.right",
+      "reference": 819,
+      "nudge": 868,
+      "delta": 49
+    },
+    {
+      "path": "selectors.headerEmails.rect.width",
+      "reference": 150,
+      "nudge": 160,
+      "delta": 10
+    },
+    {
+      "path": "selectors.headerEmails.rect.x",
+      "reference": 471,
+      "nudge": 412,
+      "delta": -59
+    },
+    {
+      "path": "selectors.headerEmails.rect.y",
+      "reference": 88,
+      "nudge": 199.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.headerEmails.style.alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headerEmails.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerEmails.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.headerEmails.style.border",
+      "reference": "",
+      "nudge": "0px none color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerEmails.style.bottom",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.headerEmails.style.gap",
+      "reference": "normal",
+      "nudge": "4px"
+    },
+    {
+      "path": "selectors.headerEmails.style.height",
+      "reference": "32px",
+      "nudge": "16px"
+    },
+    {
+      "path": "selectors.headerEmails.style.inset",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.left",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.maxHeight",
+      "reference": "32px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.maxWidth",
+      "reference": "150px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerEmails.style.minHeight",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.minWidth",
+      "reference": "150px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.overflow",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerEmails.style.overflowX",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerEmails.style.overflowY",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerEmails.style.padding",
+      "reference": "0px",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.headerEmails.style.position",
+      "reference": "relative",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.headerEmails.style.right",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.textAlign",
+      "reference": "left",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.headerEmails.style.top",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.style.whiteSpace",
+      "reference": "normal",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.headerEmails.style.width",
+      "reference": "150px",
+      "nudge": "160px"
+    },
+    {
+      "path": "selectors.headerEmails.style.zIndex",
+      "reference": "10",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.bottom",
+      "reference": 788,
+      "nudge": 684.5,
+      "delta": -103.5
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.right",
+      "reference": 945,
+      "nudge": 1004,
+      "delta": 59
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.x",
+      "reference": 479,
+      "nudge": 420,
+      "delta": -59
+    },
+    {
+      "path": "selectors.headerEmails.svg.rect.y",
+      "reference": 96,
+      "nudge": 199.5,
+      "delta": 103.5
+    },
+    {
+      "path": "selectors.headerEmails.tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerEmails.text",
+      "reference": "EmailsContact's Emails",
+      "nudge": "Emails"
+    },
+    {
+      "path": "selectors.headerName.attributes.role",
+      "nudge": "columnheader"
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.bottom",
+      "reference": 780,
+      "nudge": 684.5,
+      "delta": -95.5
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.height",
+      "reference": 32,
+      "nudge": 16,
+      "delta": -16
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.right",
+      "reference": 970,
+      "nudge": 1164,
+      "delta": 194
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.width",
+      "reference": 209,
+      "nudge": 16,
+      "delta": -193
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.x",
+      "reference": 261,
+      "nudge": 260,
+      "delta": -1
+    },
+    {
+      "path": "selectors.headerName.children[0].rect.y",
+      "reference": 88,
+      "nudge": 199.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.headerName.children[0].tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerName.children[0].text",
+      "reference": "NameContact's name",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.bottom",
+      "reference": 781
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.height",
+      "reference": 31
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.right",
+      "reference": 969
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.width",
+      "reference": 10
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.x",
+      "reference": 461
+    },
+    {
+      "path": "selectors.headerName.children[1].rect.y",
+      "reference": 88
+    },
+    {
+      "path": "selectors.headerName.children[1].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.headerName.children[1].text",
+      "reference": ""
+    },
+    {
+      "path": "selectors.headerName.rect.bottom",
+      "reference": 780,
+      "nudge": 684.5,
+      "delta": -95.5
+    },
+    {
+      "path": "selectors.headerName.rect.height",
+      "reference": 32,
+      "nudge": 16,
+      "delta": -16
+    },
+    {
+      "path": "selectors.headerName.rect.right",
+      "reference": 969,
+      "nudge": 1028,
+      "delta": 59
+    },
+    {
+      "path": "selectors.headerName.rect.width",
+      "reference": 210,
+      "nudge": 160,
+      "delta": -50
+    },
+    {
+      "path": "selectors.headerName.rect.x",
+      "reference": 261,
+      "nudge": 252,
+      "delta": -9
+    },
+    {
+      "path": "selectors.headerName.rect.y",
+      "reference": 88,
+      "nudge": 199.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.headerName.style.alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headerName.style.background",
+      "reference": "color(display-p3 0.09 0.09 0.09) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.headerName.style.backgroundColor",
+      "reference": "color(display-p3 0.09 0.09 0.09)",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.headerName.style.border",
+      "reference": "",
+      "nudge": "0px none color(display-p3 0.506 0.506 0.506)"
+    },
+    {
+      "path": "selectors.headerName.style.display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.headerName.style.gap",
+      "reference": "normal",
+      "nudge": "4px"
+    },
+    {
+      "path": "selectors.headerName.style.height",
+      "reference": "32px",
+      "nudge": "16px"
+    },
+    {
+      "path": "selectors.headerName.style.inset",
+      "reference": "auto 0px auto 40px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.left",
+      "reference": "40px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.maxHeight",
+      "reference": "32px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerName.style.maxWidth",
+      "reference": "210px",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.headerName.style.minWidth",
+      "reference": "210px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.overflow",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerName.style.overflowX",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerName.style.overflowY",
+      "reference": "visible",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.headerName.style.padding",
+      "reference": "0px",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.headerName.style.position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.headerName.style.right",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerName.style.textAlign",
+      "reference": "left",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.headerName.style.whiteSpace",
+      "reference": "normal",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.headerName.style.width",
+      "reference": "210px",
+      "nudge": "160px"
+    },
+    {
+      "path": "selectors.headerName.style.zIndex",
+      "reference": "14",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headerName.svg.rect.bottom",
+      "reference": 788,
+      "nudge": 684.5,
+      "delta": -103.5
+    },
+    {
+      "path": "selectors.headerName.svg.rect.right",
+      "reference": 1155,
+      "nudge": 1164,
+      "delta": 9
+    },
+    {
+      "path": "selectors.headerName.svg.rect.x",
+      "reference": 269,
+      "nudge": 260,
+      "delta": -9
+    },
+    {
+      "path": "selectors.headerName.svg.rect.y",
+      "reference": 96,
+      "nudge": 199.5,
+      "delta": 103.5
+    },
+    {
+      "path": "selectors.headerName.tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.headerName.text",
+      "reference": "NameContact's name",
+      "nudge": "Name"
+    },
+    {
+      "path": "selectors.rowCreated.attributes.role",
+      "nudge": "cell"
+    },
+    {
+      "path": "selectors.rowCreated.found",
+      "reference": false,
+      "nudge": true
+    },
+    {
+      "path": "selectors.rowCreated.matchCount",
+      "reference": 0,
+      "nudge": 2,
+      "delta": 2
+    },
+    {
+      "path": "selectors.rowCreated.rect.bottom",
+      "nudge": 652.5
+    },
+    {
+      "path": "selectors.rowCreated.rect.height",
+      "nudge": 16
+    },
+    {
+      "path": "selectors.rowCreated.rect.right",
+      "nudge": 228
+    },
+    {
+      "path": "selectors.rowCreated.rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowCreated.rect.x",
+      "nudge": 1052
+    },
+    {
+      "path": "selectors.rowCreated.rect.y",
+      "nudge": 231.5
+    },
+    {
+      "path": "selectors.rowCreated.style.alignItems",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.alignSelf",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationDelay",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationDuration",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationFillMode",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationName",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationPlayState",
+      "nudge": "running"
+    },
+    {
+      "path": "selectors.rowCreated.style.animationTimingFunction",
+      "nudge": "ease"
+    },
+    {
+      "path": "selectors.rowCreated.style.background",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowCreated.style.backgroundColor",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowCreated.style.backgroundImage",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.border",
+      "nudge": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowCreated.style.borderRadius",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowCreated.style.bottom",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.boxShadow",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.color",
+      "nudge": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowCreated.style.display",
+      "nudge": "block"
+    },
+    {
+      "path": "selectors.rowCreated.style.flexDirection",
+      "nudge": "row"
+    },
+    {
+      "path": "selectors.rowCreated.style.flexWrap",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontFamily",
+      "nudge": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontSize",
+      "nudge": "13px"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontStyle",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.fontWeight",
+      "nudge": "400"
+    },
+    {
+      "path": "selectors.rowCreated.style.gap",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.gridTemplateColumns",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.gridTemplateRows",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.height",
+      "nudge": "16px"
+    },
+    {
+      "path": "selectors.rowCreated.style.inset",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.justifyContent",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.left",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.letterSpacing",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.lineHeight",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowCreated.style.margin",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowCreated.style.maxHeight",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.maxWidth",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.minHeight",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.minWidth",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.opacity",
+      "nudge": "1"
+    },
+    {
+      "path": "selectors.rowCreated.style.outline",
+      "nudge": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowCreated.style.overflow",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.rowCreated.style.overflowX",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.rowCreated.style.overflowY",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.rowCreated.style.padding",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.rowCreated.style.position",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.rowCreated.style.right",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.textAlign",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.rowCreated.style.textDecoration",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.textTransform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.top",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.style.transform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowCreated.style.transition",
+      "nudge": "all"
+    },
+    {
+      "path": "selectors.rowCreated.style.whiteSpace",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.rowCreated.style.width",
+      "nudge": "160px"
+    },
+    {
+      "path": "selectors.rowCreated.style.zIndex",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowCreated.svg",
+      "nudge": null
+    },
+    {
+      "path": "selectors.rowCreated.tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowCreated.text",
+      "nudge": "about 1 hour ago"
+    },
+    {
+      "path": "selectors.rowEmails.attributes.role",
+      "nudge": "cell"
+    },
+    {
+      "path": "selectors.rowEmails.found",
+      "reference": false,
+      "nudge": true
+    },
+    {
+      "path": "selectors.rowEmails.matchCount",
+      "reference": 0,
+      "nudge": 2,
+      "delta": 2
+    },
+    {
+      "path": "selectors.rowEmails.rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowEmails.rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowEmails.rect.right",
+      "nudge": 868
+    },
+    {
+      "path": "selectors.rowEmails.rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowEmails.rect.x",
+      "nudge": 412
+    },
+    {
+      "path": "selectors.rowEmails.rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowEmails.style.alignItems",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.alignSelf",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationDelay",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationDuration",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationFillMode",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationName",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationPlayState",
+      "nudge": "running"
+    },
+    {
+      "path": "selectors.rowEmails.style.animationTimingFunction",
+      "nudge": "ease"
+    },
+    {
+      "path": "selectors.rowEmails.style.background",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowEmails.style.backgroundColor",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowEmails.style.backgroundImage",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.border",
+      "nudge": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowEmails.style.borderRadius",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowEmails.style.bottom",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.boxShadow",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.color",
+      "nudge": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowEmails.style.display",
+      "nudge": "block"
+    },
+    {
+      "path": "selectors.rowEmails.style.flexDirection",
+      "nudge": "row"
+    },
+    {
+      "path": "selectors.rowEmails.style.flexWrap",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontFamily",
+      "nudge": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontSize",
+      "nudge": "13px"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontStyle",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.fontWeight",
+      "nudge": "400"
+    },
+    {
+      "path": "selectors.rowEmails.style.gap",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.gridTemplateColumns",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.gridTemplateRows",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.height",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowEmails.style.inset",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.justifyContent",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.left",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.letterSpacing",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.lineHeight",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowEmails.style.margin",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowEmails.style.maxHeight",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.maxWidth",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.minHeight",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.minWidth",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.opacity",
+      "nudge": "1"
+    },
+    {
+      "path": "selectors.rowEmails.style.outline",
+      "nudge": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowEmails.style.overflow",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.rowEmails.style.overflowX",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.rowEmails.style.overflowY",
+      "nudge": "hidden"
+    },
+    {
+      "path": "selectors.rowEmails.style.padding",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.rowEmails.style.position",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.rowEmails.style.right",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.textAlign",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.rowEmails.style.textDecoration",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.textTransform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.top",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.style.transform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowEmails.style.transition",
+      "nudge": "all"
+    },
+    {
+      "path": "selectors.rowEmails.style.whiteSpace",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.rowEmails.style.width",
+      "nudge": "160px"
+    },
+    {
+      "path": "selectors.rowEmails.style.zIndex",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowEmails.svg",
+      "nudge": null
+    },
+    {
+      "path": "selectors.rowEmails.tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowEmails.text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-click-outside-id",
+      "reference": "record-chip-click-outside-id"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-record-table-col",
+      "reference": "0"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-record-table-record-id",
+      "reference": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.role",
+      "nudge": "row"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.tabindex",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.bottom",
+      "reference": 747,
+      "nudge": 653.5,
+      "delta": -93.5
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.height",
+      "reference": 32,
+      "nudge": 14,
+      "delta": -18
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.right",
+      "reference": 970,
+      "nudge": 1188,
+      "delta": 218
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.width",
+      "reference": 209,
+      "nudge": 32,
+      "delta": -177
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.x",
+      "reference": 261,
+      "nudge": 220,
+      "delta": -41
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.y",
+      "reference": 121,
+      "nudge": 232.5,
+      "delta": 111.5
+    },
+    {
+      "path": "selectors.rowFirst.children[0].tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[0].text",
+      "reference": "BBob Diaz",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.right",
+      "nudge": 1028
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.x",
+      "nudge": 252
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[1].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[1].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.right",
+      "nudge": 868
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.x",
+      "nudge": 412
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[2].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[2].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.right",
+      "nudge": 708
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.x",
+      "nudge": 572
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[3].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[3].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.right",
+      "nudge": 548
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.x",
+      "nudge": 732
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[4].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[4].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.right",
+      "nudge": 388
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.x",
+      "nudge": 892
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[5].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[5].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.bottom",
+      "nudge": 652.5
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.height",
+      "nudge": 16
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.right",
+      "nudge": 228
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.x",
+      "nudge": 1052
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.y",
+      "nudge": 231.5
+    },
+    {
+      "path": "selectors.rowFirst.children[6].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[6].text",
+      "nudge": "about 1 hour ago"
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.right",
+      "nudge": 68
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.x",
+      "nudge": 1212
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[7].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[7].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.bottom",
+      "nudge": 660.5
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.right",
+      "nudge": -92
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.width",
+      "nudge": 160
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.x",
+      "nudge": 1372
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.y",
+      "nudge": 239.5
+    },
+    {
+      "path": "selectors.rowFirst.children[8].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[8].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.bottom",
+      "nudge": 652.5
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.height",
+      "nudge": 16
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.right",
+      "nudge": -124
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.width",
+      "nudge": 32
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.x",
+      "nudge": 1532
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.y",
+      "nudge": 231.5
+    },
+    {
+      "path": "selectors.rowFirst.children[9].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowFirst.children[9].text",
+      "nudge": "→"
+    },
+    {
+      "path": "selectors.rowFirst.matchCount",
+      "reference": 1,
+      "nudge": 2,
+      "delta": 1
+    },
+    {
+      "path": "selectors.rowFirst.rect.bottom",
+      "reference": 747,
+      "nudge": 644,
+      "delta": -103
+    },
+    {
+      "path": "selectors.rowFirst.rect.right",
+      "reference": 970,
+      "nudge": -124,
+      "delta": -1094
+    },
+    {
+      "path": "selectors.rowFirst.rect.width",
+      "reference": 209,
+      "nudge": 1344,
+      "delta": 1135
+    },
+    {
+      "path": "selectors.rowFirst.rect.x",
+      "reference": 261,
+      "nudge": 220,
+      "delta": -41
+    },
+    {
+      "path": "selectors.rowFirst.rect.y",
+      "reference": 121,
+      "nudge": 224,
+      "delta": 103
+    },
+    {
+      "path": "selectors.rowFirst.style.border",
+      "reference": "0px none color(display-p3 0.922 0.922 0.922)",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.style.bottom",
+      "reference": "0px",
+      "nudge": "32px"
+    },
+    {
+      "path": "selectors.rowFirst.style.display",
+      "reference": "flex",
+      "nudge": "grid"
+    },
+    {
+      "path": "selectors.rowFirst.style.gridTemplateColumns",
+      "reference": "none",
+      "nudge": "32px 160px 160px 160px 160px 160px 160px 160px 160px 32px"
+    },
+    {
+      "path": "selectors.rowFirst.style.gridTemplateRows",
+      "reference": "none",
+      "nudge": "31px"
+    },
+    {
+      "path": "selectors.rowFirst.style.inset",
+      "reference": "0px",
+      "nudge": "0px 0px 32px"
+    },
+    {
+      "path": "selectors.rowFirst.style.position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "path": "selectors.rowFirst.style.textAlign",
+      "reference": "left",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.rowFirst.style.transition",
+      "reference": "all",
+      "nudge": "background-color 0.3s"
+    },
+    {
+      "path": "selectors.rowFirst.style.width",
+      "reference": "209px",
+      "nudge": "1344px"
+    },
+    {
+      "path": "selectors.rowFirst.text",
+      "reference": "BBob Diaz",
+      "nudge": "about 1 hour ago→"
+    },
+    {
+      "path": "selectors.rowName.attributes.data-testid",
+      "reference": "editable-cell-display-mode"
+    },
+    {
+      "path": "selectors.rowName.attributes.role",
+      "nudge": "cell"
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.bottom",
+      "reference": 747
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.height",
+      "reference": 32
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.right",
+      "reference": 970
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.width",
+      "reference": 201
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.x",
+      "reference": 269
+    },
+    {
+      "path": "selectors.rowName.children[0].rect.y",
+      "reference": 121
+    },
+    {
+      "path": "selectors.rowName.children[0].tag",
+      "reference": "DIV"
+    },
+    {
+      "path": "selectors.rowName.children[0].text",
+      "reference": "BBob Diaz"
+    },
+    {
+      "path": "selectors.rowName.matchCount",
+      "reference": 1,
+      "nudge": 2,
+      "delta": 1
+    },
+    {
+      "path": "selectors.rowName.rect.bottom",
+      "reference": 747,
+      "nudge": 660.5,
+      "delta": -86.5
+    },
+    {
+      "path": "selectors.rowName.rect.height",
+      "reference": 32,
+      "nudge": 0,
+      "delta": -32
+    },
+    {
+      "path": "selectors.rowName.rect.right",
+      "reference": 970,
+      "nudge": 1028,
+      "delta": 58
+    },
+    {
+      "path": "selectors.rowName.rect.width",
+      "reference": 209,
+      "nudge": 160,
+      "delta": -49
+    },
+    {
+      "path": "selectors.rowName.rect.x",
+      "reference": 261,
+      "nudge": 252,
+      "delta": -9
+    },
+    {
+      "path": "selectors.rowName.rect.y",
+      "reference": 121,
+      "nudge": 239.5,
+      "delta": 118.5
+    },
+    {
+      "path": "selectors.rowName.style.alignItems",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowName.style.display",
+      "reference": "flex",
+      "nudge": "block"
+    },
+    {
+      "path": "selectors.rowName.style.height",
+      "reference": "32px",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowName.style.padding",
+      "reference": "0px 0px 0px 8px",
+      "nudge": "0px 8px"
+    },
+    {
+      "path": "selectors.rowName.style.textAlign",
+      "reference": "left",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.rowName.style.whiteSpace",
+      "reference": "normal",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.rowName.style.width",
+      "reference": "209px",
+      "nudge": "160px"
+    },
+    {
+      "path": "selectors.rowName.tag",
+      "reference": "DIV",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.rowName.text",
+      "reference": "BBob Diaz",
+      "nudge": ""
+    }
+  ]
+}
