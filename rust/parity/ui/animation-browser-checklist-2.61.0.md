@@ -1,12 +1,12 @@
 # Animation parity browser checklist
 
-Upstream: Twenty CRM 2.61.0 at `4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0`, checked out at `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`. Directory paths below are relative to `packages/twenty-ui/src`; a bare file name is the module that first defines the behavior.
+Upstream: Twenty CRM 2.61.0 at `4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0`, checked out at `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`. Paths below are relative to that checkout; module paths identify the source behavior.
 Local target: Nudge `/gallery` served from the `feature/animation-parity` worktree.
-Inventory: [animation-inventory-2.61.0.md](animation-inventory-2.61.0.md), 40 blocks across 39 unique names and 804 motion declaration lines.
+Inventory: [animation-inventory-2.61.0.md](animation-inventory-2.61.0.md), 40 blocks across 39 unique names and 960 animation, transition, reduced-motion, and declarative motion lines.
 
 This checklist records the browser evidence needed to compare computed styles and animation timelines. Collect the samples in the browser devtools console with reduced motion both disabled and enabled. Compare the CSS property tuple and frame elapsed times, not screenshots alone.
 
-Run `node rust/tools/test-animation-browser.mjs` to start the Rust gallery in Trunk, open a fresh headless Chrome profile, and execute the live lifecycle assertions against the portal DOM and computed styles. Set `CHROME_BIN` if Chrome is not at the standard macOS path.
+Run `node rust/tools/test-animation-browser.mjs` to start the Rust gallery in Trunk, open a fresh headless Chrome profile, and execute the live lifecycle assertions against the portal DOM and computed styles. The passing run writes the captured values to [animation-browser-evidence.json](animation-browser-evidence.json). Set `CHROME_BIN` if Chrome is not at the standard macOS path.
 
 ## Computed style and frame capture
 
@@ -52,8 +52,8 @@ Collected from actual click, mouse-enter/leave, and focus-capable DOM interactio
 | Collapsible close, after about 325 ms | hidden |
 | Dialog close, about 150 ms | opacity 0.376993; transition `opacity 0.3s ease-out`; pointer-events none |
 | Dialog close, after about 325 ms | node removed |
-| Toast on gallery, pointer hover | countdown has `data-paused`; animation name `_toastCountdown_1vuo8_1`, duration `5s`, timing `linear`, fill `forwards` |
-| Toast after pointer leave | `data-paused` removed and countdown resumes |
+| Toast on the gallery | main toast countdown has animation name `_toastCountdown_1vuo8_1`, duration `5s`, timing `linear`, fill `forwards` |
+| One-second auto-dismiss toast while its dismiss button has focus | after 1.2 s the toast remains mounted and countdown is paused; moving focus away resumes the remaining duration tracked with `performance.now()`; resume-to-removal is about 1.43 s including its 500 ms exit |
 | Select open, portal target | `position: fixed`, parent chain reaches `document.body`, `closest('.gallery')` is null, z-index 2147483647 |
 | Select close, about 75 ms | `data-state="closed"`, `data-ending-style` present, opacity 0, pointer-events none, `inert` true, node removed after the 150 ms exit |
 | Tooltip open, portal target | `position: fixed`, attached to `document.body`, outside `.gallery`, transition durations `0.15s, 0.15s` |
@@ -68,8 +68,12 @@ Collected from actual click, mouse-enter/leave, and focus-capable DOM interactio
 | Backdrop-less dialog outside click | `elementFromPoint(2, 2)` resolves to `BODY`, so the click reaches the page; the dialog stays mounted at opacity 1 with no `data-ending-style` |
 | Backdrop-less dialog Escape | Escape dismisses it: `data-ending-style` present, opacity 0.315142 mid-ramp, node removed after the exit |
 | Skeleton shimmer, animated | animation name `_skeletonShimmer_17v1i_1`, duration `1.5s`, timing `ease-in-out`, iteration `infinite`, first-frame transform `matrix(1, 0, 0, 1, -120, 0)` |
+| Side panel width, about 150 ms after open | width `296.406px`, transition `width 0.3s ease` toward `400px` |
+| Side panel width, about 150 ms after close | width `32.016px`, transition `width 0.3s ease`, wrapper inert during close |
+| Navigation drawer width, about 150 ms after expand | width `175.453px`, transition `width 0.3s ease` from collapsed 48 px toward 220 px |
+| Mobile toast viewport at 390×844 | matched mobile rule declares `--toaster-offset: -40px`, inset block start `0px`, inset block end `auto`, inline insets `0px`; Chrome computed style resolves block end to `829px`, with viewport bounds top `0`, left `0`, right `375` |
 
-The portal rows and the dialog enter/exit pair come from `node rust/tools/test-animation-browser.mjs`, which drives the gallery through Chrome DevTools Protocol, asserts the lifecycle with a `MutationObserver` on `data-starting-style` / `data-ending-style`, and prints the collected JSON.
+The portal rows, skeleton frame, toast focus/pause/auto-exit timing, side-panel/drawer frames, and dialog enter/exit pair come from `node rust/tools/test-animation-browser.mjs`, which drives the gallery through Chrome DevTools Protocol, asserts the lifecycle with a `MutationObserver` on `data-starting-style` / `data-ending-style`, and writes the computed-style rows to [animation-browser-evidence.json](animation-browser-evidence.json).
 
 Three things surfaced while making that step reliable, and all are now covered:
 
@@ -113,7 +117,7 @@ With reduced motion emulated in Chrome, the button and switch-thumb computed tra
 
 ## Rust interactions without an upstream comparison target
 
-The current Rust record list and board render links and cards but do not create sortable drag sources, drop targets, or drag overlays. The side-panel record details also do not render upstream `displayOnHover` row actions. Do not treat static CSS or forced attributes as interaction evidence; verify these only when the corresponding live interaction is implemented.
+The current Rust record list and board render links and cards but do not create sortable drag sources, drop targets, or drag overlays. The side-panel record details also do not render upstream `displayOnHover` row actions (`RecordDetailRecordsListItemContainer.tsx:19-36`), and the Rust settings UI has no status/type cell matching `SettingsApplicationTypeOrStatusCell.tsx:7-30`. Do not treat static CSS or forced attributes as interaction evidence; verify these only when the corresponding live interaction is implemented.
 
 The current Rust router also has no onboarding outlet or route-level presence transition. In-panel record navigation swaps loaded data for a loading state immediately, while upstream `SidePanelRouter` keeps route content through a 100 ms delay and 75 ms opacity transition (`SidePanelRouter.tsx:89-94`). Auth logo and title entrance motion, the empty-record state, and side-panel shell open/close are the available page-entry interactions to sample.
 

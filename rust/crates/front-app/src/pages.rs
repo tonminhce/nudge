@@ -12,14 +12,29 @@ use front_core::record_fields::show_fields;
 use front_ui::icons::Icon;
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
 use serde_json::Map;
 use serde_json::Value;
 
 use crate::app::AuthState;
+use crate::app::WorkspaceAccess;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_all_uploads;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_uploads_missing_from_draft;
+use crate::file_field::FileFieldDisplay;
+use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
+use crate::record_merge::fetch_record_permissions;
+use crate::record_merge::merged_record_path;
+use crate::record_merge::next_merge_refresh_revision;
+use crate::record_merge::object_allows_merge;
+use crate::record_merge::record_allows_merge_permissions;
+use crate::record_merge::record_with_permissions;
+use crate::record_merge::RecordMergeDialog;
 use crate::record_views::display_record_field;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
@@ -32,6 +47,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let params = use_params_map();
     let query = use_query_map();
     let auth = expect_context::<AuthState>();
+    let access = expect_context::<WorkspaceAccess>();
     let metadata_cache = expect_context::<WorkspaceMetadata>();
     let record = RwSignal::new(None::<Value>);
     let object = RwSignal::new(None::<ObjectMetadata>);
@@ -43,6 +59,8 @@ pub fn RecordShowPage() -> impl IntoView {
     let editing = RwSignal::new(false);
     let show_side_panel = RwSignal::new(false);
     let saving = RwSignal::new(false);
+    let pending_uploads = RwSignal::new(0_usize);
+    let unattached_files = RwSignal::new(Vec::<TrackedUpload>::new());
     let edit_error = RwSignal::new(None::<String>);
     let duplicates = RwSignal::new(Vec::<Value>::new());
     let duplicates_loading = RwSignal::new(false);
@@ -51,9 +69,17 @@ pub fn RecordShowPage() -> impl IntoView {
     let record_generation = RwSignal::new(0_usize);
     let duplicate_generation = RwSignal::new(0_usize);
     let relation_generation = RwSignal::new(0_usize);
+    let merge_open = RwSignal::new(false);
+    let merge_reload = RwSignal::new(0_usize);
+    let merge_permission_generation = RwSignal::new(0_usize);
+    let merge_permission =
+        RwSignal::new(None::<front_core::access_context::RecordAccessPermissions>);
+    let merge_permission_loading = RwSignal::new(false);
+    let navigate = StoredValue::new_local(use_navigate());
 
     Effect::new(move |_| {
         let _ = metadata_cache.revision.get();
+        let _ = merge_reload.get();
         let singular = params.get().get("singular").unwrap_or_default();
         let id = params.get().get("id").unwrap_or_default();
         record_generation.set(record_generation.get_untracked() + 1);
@@ -67,6 +93,9 @@ pub fn RecordShowPage() -> impl IntoView {
         editing.set(false);
         saving.set(false);
         edit_error.set(None);
+        pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         record.set(None);
         object.set(None);
         view_metadata.set(None);
@@ -133,6 +162,43 @@ pub fn RecordShowPage() -> impl IntoView {
         });
     });
 
+    Effect::new(move |_| {
+        let Some(current_record) = record.get() else {
+            merge_permission_generation.update(|generation| *generation += 1);
+            merge_permission.set(None);
+            merge_permission_loading.set(false);
+            return;
+        };
+        let Some(current_object) = object.get() else {
+            return;
+        };
+        let Some(token) = auth.token.get() else {
+            return;
+        };
+        merge_permission.set(None);
+        merge_permission_loading.set(true);
+        merge_permission_generation.update(|generation| *generation += 1);
+        let generation = merge_permission_generation.get_untracked();
+        crate::app::spawn_scoped(async move {
+            let result = fetch_record_permissions(
+                &token,
+                &current_object,
+                std::slice::from_ref(&current_record),
+            )
+            .await;
+            if merge_permission_generation.get_untracked() != generation {
+                return;
+            }
+            merge_permission_loading.set(false);
+            let record_id = current_record["id"].as_str().unwrap_or_default();
+            merge_permission.set(
+                result
+                    .ok()
+                    .and_then(|permissions| permissions.get(record_id).copied()),
+            );
+        });
+    });
+
     let start_edit = move || {
         let Some(current) = record.get_untracked() else {
             return;
@@ -143,6 +209,9 @@ pub fn RecordShowPage() -> impl IntoView {
         draft.set(record_draft(&current, &current_object));
         editing.set(true);
         edit_error.set(None);
+        pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         relation_options.set(HashMap::new());
         relation_generation.set(relation_generation.get_untracked() + 1);
         let generation = relation_generation.get_untracked();
@@ -172,6 +241,12 @@ pub fn RecordShowPage() -> impl IntoView {
     });
 
     let save_edit = move || {
+        if pending_uploads.get_untracked() > 0 {
+            edit_error.set(Some(String::from(
+                "Wait for file uploads to finish before saving this record.",
+            )));
+            return;
+        }
         let Some(token) = auth.token.get() else {
             return;
         };
@@ -215,6 +290,7 @@ pub fn RecordShowPage() -> impl IntoView {
                     )));
                     saving.set(false);
                     editing.set(false);
+                    unattached_files.set(Vec::new());
                 }
                 Err(message) => {
                     if record_generation.get_untracked() != generation {
@@ -222,6 +298,12 @@ pub fn RecordShowPage() -> impl IntoView {
                     }
                     saving.set(false);
                     edit_error.set(Some(message));
+                    #[cfg(target_arch = "wasm32")]
+                    abort_uploads_missing_from_draft(
+                        unattached_files,
+                        &current_draft,
+                        Some(token.clone()),
+                    );
                 }
             }
         });
@@ -316,6 +398,48 @@ pub fn RecordShowPage() -> impl IntoView {
             .get()
             .is_some_and(|object| !editable_fields(&object).is_empty())
     };
+    let merge_object = Signal::derive(move || object.get());
+    let initial_merge_records =
+        Signal::derive(move || match (record.get(), merge_permission.get()) {
+            (Some(record), Some(permissions)) => {
+                vec![record_with_permissions(record, permissions)]
+            }
+            (Some(record), None) => vec![record],
+            (None, _) => Vec::new(),
+        });
+    let merge_access = access.clone();
+    let can_merge_record = Memo::new(move |_| {
+        let (Some(object), Some(record), Some(record_permissions)) =
+            (object.get(), record.get(), merge_permission.get())
+        else {
+            return false;
+        };
+        !merge_permission_loading.get()
+            && object_allows_merge(&merge_access.permissions.get(), &object)
+            && record_allows_merge_permissions(record_permissions)
+            && record["deletedAt"].is_null()
+    });
+    let merge_open_signal = merge_open;
+    let merge_reload_signal = merge_reload;
+    let merge_object_for_success = object;
+    let success_navigate = navigate;
+    let on_merge_success = Callback::new(move |record_id: String| {
+        merge_reload_signal
+            .update(|generation| *generation = next_merge_refresh_revision(*generation));
+        if let Some(object) = merge_object_for_success.get_untracked() {
+            let path = merged_record_path(&object.name_singular, &record_id);
+            success_navigate.with_value(|navigate| navigate(&path, Default::default()));
+        }
+    });
+    let merged_navigate = navigate;
+    let merged_object = object;
+    let on_open_merged = Callback::new(move |record_id: String| {
+        merge_open_signal.set(false);
+        if let Some(object) = merged_object.get_untracked() {
+            let path = merged_record_path(&object.name_singular, &record_id);
+            merged_navigate.with_value(|navigate| navigate(&path, Default::default()));
+        }
+    });
 
     view! {
         <div class="record-show">
@@ -345,6 +469,18 @@ pub fn RecordShowPage() -> impl IntoView {
                 <Show when=can_edit fallback=|| view! { <span /> }>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                         on:click=move |_| start_edit()>"Edit"</button>
+                </Show>
+                <Show when=move || can_merge_record.get() fallback=|| view! { <span /> }>
+                    <button
+                        class="t-button"
+                        data-variant="outline"
+                        data-color="neutral"
+                        data-size="md"
+                        disabled=move || loading.get() || merge_permission_loading.get()
+                        on:click=move |_| merge_open.set(true)
+                    >
+                        "Merge with another record"
+                    </button>
                 </Show>
                 <Show when=move || object.get().and_then(|object| object.duplicate_criteria).is_some() fallback=|| view! { <span /> }>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
@@ -393,7 +529,14 @@ pub fn RecordShowPage() -> impl IntoView {
                             <dl class="record-details">
                                 <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
                                     <dt>{field_label(&field).to_string()}</dt>
-                                    <dd>{current_record.with_value(|record| display_record_field(record, &field))}</dd>
+                                    <dd>{move || {
+                                        if field.field_type == "FILES" {
+                                            let value = current_record.with_value(|record| record.get(&field.name).cloned().unwrap_or(Value::Null));
+                                            view! { <FileFieldDisplay value=value /> }.into_any()
+                                        } else {
+                                            view! { <span>{current_record.with_value(|record| display_record_field(record, &field))}</span> }.into_any()
+                                        }
+                                    }}</dd>
                                 </For>
                             </dl>
                             <Show when=move || duplicates_loading.get() || duplicates_searched.get() || duplicates_error.get().is_some() || !duplicates.get().is_empty() fallback=|| view! { <span /> }>
@@ -432,17 +575,17 @@ pub fn RecordShowPage() -> impl IntoView {
                                         let fields = editable_fields(&object).into_iter().cloned().collect::<Vec<_>>();
                                         view! {
                                             <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
-                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() />
+                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
                                             </For>
                                         }
                                     })}
                                     {move || edit_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                                     <div class="create-dialog-footer">
                                         <button type="button" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                                            on:click=move |_| editing.set(false)>"Cancel"</button>
+                                            disabled=move || pending_uploads.get().gt(&0) on:click=move |_| editing.set(false)>"Cancel"</button>
                                         <button type="submit" class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                                            disabled=move || saving.get()>
-                                            {move || if saving.get() { "Saving..." } else { "Save" }}
+                                            disabled=move || saving.get() || (pending_uploads.get() > 0)>
+                                            {move || if saving.get() { "Saving..." } else if pending_uploads.get() > 0 { "Uploading..." } else { "Save" }}
                                         </button>
                                     </div>
                                 </form>
@@ -452,6 +595,13 @@ pub fn RecordShowPage() -> impl IntoView {
                     }.into_any()
                 }}
             </Show>
+            <RecordMergeDialog
+                object=merge_object
+                initial_records=initial_merge_records
+                open=merge_open
+                on_merge_success=on_merge_success
+                on_open_merged=on_open_merged
+            />
         </div>
     }
 }
@@ -510,12 +660,17 @@ fn update_payload(fields: &[FieldMetadata], draft: &Map<String, Value>) -> Value
         if is_many_to_one(field) {
             data.insert(relation_id_field(field), draft_relation_id(draft, field));
         } else {
+            let value = draft
+                .get(&field.name)
+                .cloned()
+                .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null));
             data.insert(
                 field.name.clone(),
-                draft
-                    .get(&field.name)
-                    .cloned()
-                    .unwrap_or_else(|| create_default_value(field).unwrap_or(Value::Null)),
+                if field.field_type == "FILES" {
+                    front_core::file_upload::sanitize_files_field_value(&value)
+                } else {
+                    value
+                },
             );
         }
     }
@@ -556,6 +711,10 @@ fn merge_record_update(
             });
             merged.insert(relation_id_field(field), id);
             merged.insert(field.name.clone(), relation.unwrap_or(Value::Null));
+        } else if field.field_type == "FILES" {
+            if let Some(value) = updated.get(&field.name).or_else(|| draft.get(&field.name)) {
+                merged.insert(field.name.clone(), value.clone());
+            }
         } else if let Some(value) = draft.get(&field.name) {
             merged.insert(field.name.clone(), value.clone());
         }
@@ -652,6 +811,65 @@ mod tests {
         assert_eq!(payload["ownerId"], "person-2");
         assert!(payload.get("owner").is_none());
         assert!(payload.get("name").is_none());
+    }
+
+    #[test]
+    fn file_attachment_update_payload_preserves_existing_values_and_clears_removed_files() {
+        let attachments = FieldMetadata {
+            id: String::from("attachments-id"),
+            name: String::from("attachments"),
+            label: String::from("Attachments"),
+            field_type: String::from("FILES"),
+            is_active: true,
+            is_ui_editable: true,
+            ..Default::default()
+        };
+        let values = json!([{
+            "fileId": "file-1",
+            "label": "contract.pdf",
+            "extension": "pdf",
+            "url": "/file/files-field/file-1"
+        }]);
+        let draft = Map::from_iter([(String::from("attachments"), values.clone())]);
+
+        assert_eq!(
+            update_payload(std::slice::from_ref(&attachments), &draft),
+            json!({"attachments": [{"fileId": "file-1", "label": "contract.pdf"}]})
+        );
+        assert_eq!(
+            update_payload(
+                &[attachments],
+                &Map::from_iter([(String::from("attachments"), json!([]))])
+            ),
+            json!({"attachments": []})
+        );
+    }
+
+    #[test]
+    fn record_update_uses_the_freshly_signed_file_urls_from_the_server() {
+        let attachments = FieldMetadata {
+            id: String::from("attachments-id"),
+            name: String::from("attachments"),
+            label: String::from("Attachments"),
+            field_type: String::from("FILES"),
+            is_active: true,
+            is_ui_editable: true,
+            ..Default::default()
+        };
+        let current = json!({"id": "custom-1", "attachments": [{"fileId": "file-1", "label": "contract.pdf", "url": "/file/files-field/file-1?revision=old"}]});
+        let draft = Map::from_iter([(
+            String::from("attachments"),
+            json!([{"fileId": "file-1", "label": "contract.pdf", "url": "/file/files-field/file-1?revision=old"}]),
+        )]);
+        let updated = json!({"attachments": [{"fileId": "file-1", "label": "contract.pdf", "url": "/file/files-field/file-1?revision=fresh"}]});
+
+        let record =
+            merge_record_update(&current, &updated, &draft, &[attachments], &HashMap::new());
+
+        assert_eq!(
+            record["attachments"][0]["url"],
+            "/file/files-field/file-1?revision=fresh"
+        );
     }
 
     #[test]

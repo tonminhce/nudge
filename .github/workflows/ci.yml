@@ -74,6 +74,32 @@ jobs:
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379
+      - name: permission, auth, create and webhook database suites
+        run: |
+          set -o pipefail
+          cargo test -p nudge-server -- --test-threads=1 \
+            permissions::kernel::db_tests \
+            auth::middleware::tests \
+            query::runner::create::db_tests \
+            webhook::service::tests \
+            | tee /tmp/nudge-db-suite.log
+          for name in \
+            permissions::kernel::db_tests::an_application_token_collapses_the_main_roles_when_the_member_holds_the_application_role \
+            permissions::kernel::db_tests::a_member_without_roles_is_denied_record_access \
+            auth::middleware::tests::the_application_authorization_gates_the_access_token \
+            query::runner::create::db_tests::an_api_key_actor_persists_the_api_source_and_the_key_name \
+            webhook::service::tests::a_record_webhook_burst_is_metered_and_dropped_at_enqueue \
+            webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker \
+            ; do
+            grep -q "test $name ... ok" /tmp/nudge-db-suite.log || {
+              echo "required database test did not run: $name"
+              exit 1
+            }
+          done
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+          NUDGE_REQUIRE_REDIS_TESTS: "1"
       - run: cargo test -p nudge-server bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci

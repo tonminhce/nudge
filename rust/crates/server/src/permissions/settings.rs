@@ -251,10 +251,7 @@ fn permission_flags(
     workspace: &WorkspacePermissionSet,
     context: &PermissionsContext,
 ) -> BTreeMap<String, bool> {
-    let mut main_role_ids = context.main_role_ids.clone();
-    if main_role_ids.is_empty() {
-        main_role_ids = context.role_ids().into_iter().collect();
-    }
+    let main_role_ids = context.main_role_ids.clone();
     ALL_PERMISSION_FLAGS
         .iter()
         .map(|key| {

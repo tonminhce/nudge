@@ -12,7 +12,7 @@ use crate::permissions::PermissionCache;
 use crate::webhook::dispatch::{
     prepare_metadata_events, prepare_record_events_for_webhooks,
     transform_event_batch_to_webhook_requests, transform_metadata_event_batch_to_webhook_requests,
-    MetadataEventBatchInput, PreparedMetadataEvent, RecordEventBatchInput,
+    MetadataEventBatchInput, RecordEventBatchInput,
 };
 use crate::webhook::matching::{
     find_webhooks_matching_event_name, find_webhooks_matching_metadata_event_name,
@@ -478,9 +478,7 @@ impl WebhookDispatcher {
             .cloned()
             .collect::<Vec<_>>();
         let prepared = prepare_metadata_events(batch, &matched);
-        let admitted = self
-            .admit_metadata_events(&batch.workspace_id, prepared)
-            .await;
+        let admitted = self.admit_events(&batch.workspace_id, prepared).await;
 
         self.queue
             .enqueue_metadata_many(&admitted)
@@ -488,11 +486,7 @@ impl WebhookDispatcher {
             .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
     }
 
-    async fn admit_metadata_events(
-        &self,
-        workspace_id: &str,
-        events: Vec<PreparedMetadataEvent>,
-    ) -> Vec<PreparedMetadataEvent> {
+    async fn admit_events<T>(&self, workspace_id: &str, events: Vec<T>) -> Vec<T> {
         if events.is_empty() {
             return events;
         }
@@ -518,13 +512,13 @@ impl WebhookDispatcher {
                 }
                 admitted_count
             }
-            Err(_) => {
+            Err(error) => {
                 tracing::error!(
                     workspace_id,
-                    error_kind = "redis",
-                    "Usage limit enforcement degraded: the webhook speed bucket is unavailable"
+                    %error,
+                    "the webhook speed bucket is unavailable; dropping the batch"
                 );
-                requested
+                0
             }
         }
     }
@@ -857,6 +851,7 @@ mod tests {
         let event = prepared_record_event(workspace_id, webhook_id);
         let dispatcher = WebhookDispatcher::new(pool, redis.clone());
         let mut connection = dispatcher.queue.connection().await.unwrap();
+        drain_webhook_queue(&dispatcher, &mut connection, "receiver-http-failure").await;
         dispatcher
             .queue
             .enqueue_many_with_connection(
@@ -1032,7 +1027,7 @@ mod tests {
             webhook_id: prepared.webhook_id,
             event_name: prepared.event_name,
             delivery: crate::webhook::dispatch::PreparedWebhookDelivery::Record(prepared.delivery),
-            rate_limit_admitted: false,
+            rate_limit_admitted: true,
             attempts: 0,
             state: crate::webhook::queue::QueuedWebhookState::Pending,
             lease_token: None,
@@ -1159,20 +1154,312 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_unavailable_bucket_admits_every_request() {
+    async fn an_unavailable_bucket_drops_the_webhook_batch() {
         let pool = PgPool::connect_lazy("postgresql://nudge-test@127.0.0.1:55432/nudge_test")
             .expect("a lazy pool never connects");
         let redis = Client::open("redis://127.0.0.1:56379/0").expect("the test url is parseable");
         let dispatcher = WebhookDispatcher::new(pool, redis);
-        let requests = record_requests_for_webhooks(
-            &record_batch(vec![json!({ "properties": { "after": { "id": "1" } } })]),
-            &[subscription("wildcard", &["*.*"])],
-        );
+        let events: Vec<crate::webhook::dispatch::PreparedRecordEvent> = (0..3)
+            .map(|index| {
+                let webhook_id = Uuid::new_v4();
+                let mut batch = record_batch(vec![json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "properties": { "after": { "id": index.to_string() } }
+                })]);
+                batch.workspace_id = format!("22222222-2222-2222-2222-{index:012}");
+                prepare_record_events(
+                    &batch,
+                    &[WebhookSubscription {
+                        id: webhook_id.to_string(),
+                        target_url: String::new(),
+                        operations: vec!["person.updated".to_string()],
+                        secret: String::new(),
+                        role_id: None,
+                    }],
+                )
+                .pop()
+                .expect("preparing the unavailable bucket event")
+            })
+            .collect();
         let admitted = dispatcher
-            .admitted_event_count("workspace-1", requests.len())
+            .admit_events("11111111-1111-1111-1111-111111111111", events)
             .await;
 
-        assert_eq!(admitted, requests.len() as u64);
+        assert!(admitted.is_empty());
+    }
+
+    async fn drain_webhook_queue(
+        dispatcher: &WebhookDispatcher,
+        connection: &mut MultiplexedConnection,
+        lease_token: &str,
+    ) {
+        while let Some(claimed) = dispatcher
+            .queue
+            .claim_with_connection(
+                connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                format!("{lease_token}-drain"),
+            )
+            .await
+            .expect("draining the webhook queue")
+        {
+            dispatcher
+                .queue
+                .finish_with_connection(connection, &claimed, "discarded")
+                .await
+                .expect("discarding the stale webhook job");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_record_webhook_burst_is_metered_and_dropped_at_enqueue() {
+        let Some(redis) = test_redis() else {
+            return;
+        };
+        let pool = PgPool::connect_lazy("postgresql://nudge-test@127.0.0.1:55432/nudge_test")
+            .expect("a lazy pool never connects");
+        let workspace_id = Uuid::new_v4().to_string();
+        let dispatcher = WebhookDispatcher::new(pool, redis);
+        let mut connection = dispatcher
+            .queue
+            .connection()
+            .await
+            .expect("queue connection");
+        drain_webhook_queue(&dispatcher, &mut connection, "burst").await;
+
+        let burst = |workspace: &str| -> Vec<crate::webhook::dispatch::PreparedRecordEvent> {
+            let webhook_id = Uuid::new_v4();
+            (0..WEBHOOK_CALL_RATE_LIMITING_LIMIT + 10)
+                .map(|index| {
+                    let mut batch = record_batch(vec![json!({
+                        "eventId": Uuid::new_v4().to_string(),
+                        "properties": { "after": { "id": index.to_string() } }
+                    })]);
+                    batch.workspace_id = workspace.to_string();
+                    prepare_record_events(
+                        &batch,
+                        &[WebhookSubscription {
+                            id: webhook_id.to_string(),
+                            target_url: String::new(),
+                            operations: vec!["person.updated".to_string()],
+                            secret: String::new(),
+                            role_id: None,
+                        }],
+                    )
+                    .pop()
+                    .expect("preparing the burst event")
+                })
+                .collect::<Vec<_>>()
+        };
+
+        let admitted = dispatcher
+            .admit_events(&workspace_id, burst(&workspace_id))
+            .await;
+        assert_eq!(admitted.len() as u64, WEBHOOK_CALL_RATE_LIMITING_LIMIT);
+
+        let counts = dispatcher
+            .queue
+            .enqueue_many_with_connection(&mut connection, &admitted, unix_millis())
+            .await
+            .expect("enqueueing the admitted burst");
+        assert_eq!(counts.enqueued, WEBHOOK_CALL_RATE_LIMITING_LIMIT as usize);
+
+        let queued = dispatcher
+            .queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "burst-first".to_string(),
+            )
+            .await
+            .expect("claiming the burst queue")
+            .expect("the admitted burst is queued");
+        assert_eq!(queued.job.workspace_id, workspace_id);
+        assert!(dispatcher
+            .queue
+            .finish_with_connection(&mut connection, &queued, "discarded")
+            .await
+            .expect("finishing the workspace assertion claim"));
+
+        let refused = dispatcher
+            .admit_events(&workspace_id, burst(&workspace_id))
+            .await;
+        assert!(refused.is_empty());
+        drain_webhook_queue(&dispatcher, &mut connection, "burst").await;
+    }
+
+    #[tokio::test]
+    async fn an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker() {
+        let Some(redis) = test_redis() else {
+            return;
+        };
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .connect(&database_url)
+            .await
+            .expect("connecting to isolated webhook test database");
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let received = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let request_count = Arc::clone(&received);
+        let receiver = tokio::spawn(async move {
+            while request_count.load(std::sync::atomic::Ordering::SeqCst)
+                < WEBHOOK_CALL_RATE_LIMITING_LIMIT as usize
+            {
+                let Ok(accepted) =
+                    tokio::time::timeout(Duration::from_secs(30), listener.accept()).await
+                else {
+                    break;
+                };
+                let Ok((mut socket, _)) = accepted else {
+                    break;
+                };
+                let mut request = Vec::new();
+                let mut buffer = [0_u8; 4096];
+                while let Ok(read) = socket.read(&mut buffer).await {
+                    if read == 0 {
+                        break;
+                    }
+                    request.extend_from_slice(&buffer[..read]);
+                    if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                        request_count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                        socket
+                            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+                            .await
+                            .unwrap();
+                        break;
+                    }
+                }
+            }
+        });
+        let seeded = crate::query::runner::test_support::seeded_workspace(&database_url)
+            .await
+            .expect("seeding the exhausted bucket workspace");
+        let workspace_id = seeded.workspace_id;
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("loading the seeded workspace application");
+        let webhook_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.webhook \
+             (id, \"targetUrl\", operations, secret, \"workspaceId\", \"applicationId\", \"universalIdentifier\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(webhook_id)
+        .bind(format!("http://{address}/hook"))
+        .bind(vec!["company.*"])
+        .bind("exhausted-bucket-secret")
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(webhook_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the exhausted bucket webhook");
+        let role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.role \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \"canReadAllObjectRecords\") \
+             VALUES ($1, $2, 'Exhausted Bucket Role', $3, $4, true)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the exhausted bucket webhook role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&pool)
+        .await
+        .expect("binding the exhausted bucket webhook role");
+        let company_metadata_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'company'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("loading the seeded company metadata");
+        let dispatcher = WebhookDispatcher::new(pool.clone(), redis);
+        let mut connection = dispatcher.queue.connection().await.unwrap();
+        drain_webhook_queue(&dispatcher, &mut connection, "exhausted-bucket").await;
+        let mut batch = record_batch(
+            (0..WEBHOOK_CALL_RATE_LIMITING_LIMIT + 10)
+                .map(|index| {
+                    json!({
+                        "eventId": Uuid::new_v4().to_string(),
+                        "recordId": index.to_string(),
+                        "properties": { "after": { "id": index.to_string() } }
+                    })
+                })
+                .collect::<Vec<_>>(),
+        );
+        batch.name = "company.created".to_string();
+        batch.object_metadata_id = company_metadata_id.to_string();
+        batch.object_metadata_name_singular = "company".to_string();
+        batch.workspace_id = workspace_id.to_string();
+        let counts = dispatcher
+            .dispatch_record_events(&batch)
+            .await
+            .expect("dispatching the burst");
+        assert_eq!(counts.enqueued, WEBHOOK_CALL_RATE_LIMITING_LIMIT as usize);
+
+        let mut delivered_jobs = Vec::new();
+        while let Some(claimed) = dispatcher
+            .queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "exhausted-bucket-worker".to_string(),
+            )
+            .await
+            .expect("claiming the exhausted bucket queue")
+        {
+            dispatcher
+                .process_claimed(&mut connection, &claimed)
+                .await
+                .expect("delivering the claimed webhook");
+            delivered_jobs.push(claimed.job.id);
+        }
+
+        receiver.await.unwrap();
+        assert_eq!(
+            delivered_jobs.len() as u64,
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT
+        );
+        for job_id in &delivered_jobs {
+            assert_eq!(
+                finish_receipt(&mut connection, job_id).await.as_deref(),
+                Some("delivered")
+            );
+        }
+        assert_eq!(
+            received.load(std::sync::atomic::Ordering::SeqCst),
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT as usize
+        );
+        pool.close().await;
     }
 
     #[test]
@@ -1504,6 +1791,14 @@ mod tests {
         let Some(redis) = isolated_queue_client(8) else {
             return;
         };
+        let mut isolated = redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting to the isolated webhook queue");
+        let _: () = redis::cmd("FLUSHDB")
+            .query_async(&mut isolated)
+            .await
+            .expect("clearing the isolated webhook queue");
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };

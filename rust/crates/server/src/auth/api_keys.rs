@@ -94,7 +94,7 @@ pub async fn validate_api_key_for_auth(
     state: &AppState,
     workspace_id: Option<Uuid>,
     api_key_id: Option<Uuid>,
-) -> AuthResult<()> {
+) -> AuthResult<Option<String>> {
     let Some(workspace_id) = workspace_id else {
         return Err(AuthError::forbidden("This API Key is revoked"));
     };
@@ -125,7 +125,7 @@ pub async fn validate_api_key_for_auth(
         return Err(AuthError::forbidden("This API Key is expired"));
     }
 
-    Ok(())
+    Ok(Some(api_key.name))
 }
 
 async fn validate_api_key_for_minting(

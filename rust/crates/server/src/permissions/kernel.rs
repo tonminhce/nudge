@@ -459,10 +459,7 @@ pub fn compute_context_records_permissions(
             context,
         );
     }
-    let mut main_role_ids = context.main_role_ids.clone();
-    if main_role_ids.is_empty() {
-        main_role_ids = context.role_ids().into_iter().collect();
-    }
+    let main_role_ids = context.main_role_ids.clone();
     let (Some(main_roles), Some(limiting_roles)) = (
         cached_role_permissions(workspace, &main_role_ids),
         cached_role_permissions(workspace, &context.limiting_role_ids),
@@ -504,10 +501,7 @@ fn attach_company_access(
     let Some(company_object_id) = workspace.company_object_id else {
         return permissions;
     };
-    let mut main_role_ids = context.main_role_ids.clone();
-    if main_role_ids.is_empty() && !context.is_system {
-        main_role_ids = context.role_ids().into_iter().collect();
-    }
+    let main_role_ids = context.main_role_ids.clone();
     let role_permissions = main_role_ids
         .iter()
         .filter_map(|role_id| workspace.role(*role_id))
@@ -1956,8 +1950,10 @@ mod db_tests {
             user_workspace_id: Some(member.user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
         let readable =
@@ -1999,6 +1995,655 @@ mod db_tests {
             error.message,
             "Entity performing the request does not have permission"
         );
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn seed_granted_application(
+        pool: &sqlx::PgPool,
+        workspace_id: Uuid,
+        company_object_id: Uuid,
+    ) -> Uuid {
+        let application_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.application \
+             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \"workspaceId\") \
+             VALUES ($1, $2, 'Kernel Granted Application', 'LOCAL', 'INSTALLED', '', $3)",
+        )
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .execute(pool)
+        .await
+        .expect("inserting granted application");
+
+        let requested_role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Requested Role', $3, $4)",
+        )
+        .bind(requested_role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(pool)
+        .await
+        .expect("inserting the requested application role");
+
+        let grant_role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Application Role', $3, $4)",
+        )
+        .bind(grant_role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(pool)
+        .await
+        .expect("inserting the granted application role");
+        grant_company_read(
+            pool,
+            grant_role_id,
+            workspace_id,
+            application_id,
+            company_object_id,
+        )
+        .await;
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"targetApplicationId\", \"universalIdentifier\", \
+              \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(grant_role_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(pool)
+        .await
+        .expect("granting the application its role");
+
+        sqlx::query("UPDATE core.application SET \"requestedRoleId\" = $2 WHERE id = $1")
+            .bind(application_id)
+            .bind(requested_role_id)
+            .execute(pool)
+            .await
+            .expect("setting the requested role");
+        application_id
+    }
+
+    fn own_name_application_auth(workspace_id: Uuid, application_id: Uuid) -> AuthContext {
+        AuthContext {
+            token_type: TokenType::Application,
+            user_id: None,
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
+            is_impersonating: false,
+        }
+    }
+
+    #[tokio::test]
+    async fn an_own_name_application_token_reads_through_its_application_roles() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded application workspace");
+        let company_object_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind("company")
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading company object metadata");
+        let application_id = seed_granted_application(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            company_object_id,
+        )
+        .await;
+        let auth = own_name_application_auth(seeded.workspace_id, application_id);
+        let readable =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &auth)
+                .await
+                .expect("loading readable permissions")
+                .expect("readable permissions");
+        assert!(readable.can_read_all_records);
+        assert!(readable
+            .object(company_object_id)
+            .is_some_and(|object| object.can_read_all_records));
+        assert_operation_allowed(
+            &readable,
+            company_object_id,
+            ObjectRecordsOperationType::Read,
+        )
+        .expect("company read is allowed through the application role");
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_user_bearing_application_token_cannot_borrow_the_application_roles() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded borrowing workspace");
+        let (seeded_application_id,): (Uuid,) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading seeded custom application");
+        let (seeded_role_id,): (Uuid,) =
+            sqlx::query_as("SELECT id FROM core.role WHERE \"applicationId\" = $1 LIMIT 1")
+                .bind(seeded_application_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("loading seeded member role");
+        let company_object_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind("company")
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading company object metadata");
+        let application_id = seed_granted_application(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            company_object_id,
+        )
+        .await;
+        let member = seed_member(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            seeded_application_id,
+            seeded_role_id,
+        )
+        .await;
+        let auth = AuthContext {
+            token_type: TokenType::Application,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
+            is_impersonating: false,
+        };
+        let denied =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &auth)
+                .await
+                .expect("loading denied permissions")
+                .expect("denied permissions");
+        assert!(!denied.can_read_all_records);
+        assert!(!denied.can_update_all_records);
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_user_context_application_token_intersects_its_oauth_role_with_the_member_roles() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded intersection workspace");
+        let (seeded_application_id,): (Uuid,) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading seeded custom application");
+
+        let broad_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
+              \"canReadAllObjectRecords\", \"canUpdateAllObjectRecords\") \
+             VALUES ($1, $2, 'Broad Role', $3, $4, true, true) RETURNING id",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the broad member role");
+
+        let narrow_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Narrow OAuth Role', $3, $4) RETURNING id",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the narrow oauth role");
+
+        let oauth_application_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.application \
+             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
+             \"workspaceId\", \"requestedRoleId\") \
+             VALUES ($1, $2, 'Narrow OAuth Application', 'oauth-only', 'INSTALLED', '', $3, $4)",
+        )
+        .bind(oauth_application_id)
+        .bind(Uuid::new_v4())
+        .bind(seeded.workspace_id)
+        .bind(narrow_role_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("inserting the oauth-only application");
+
+        let member = seed_member(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            seeded_application_id,
+            broad_role_id,
+        )
+        .await;
+
+        let member_auth = AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let member_only =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &member_auth)
+                .await
+                .expect("loading member permissions")
+                .expect("member permissions");
+        assert!(member_only.can_read_all_records);
+        assert!(member_only.can_update_all_records);
+
+        let application_auth = AuthContext {
+            token_type: TokenType::Application,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id: oauth_application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
+            is_impersonating: false,
+        };
+        let intersected = crate::permissions::settings::records_permissions_for_auth(
+            &seeded.state,
+            &application_auth,
+        )
+        .await
+        .expect("loading intersected permissions")
+        .expect("intersected permissions");
+        assert!(!intersected.can_read_all_records);
+        assert!(!intersected.can_update_all_records);
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_pending_workspace_grants_its_members_no_record_permissions() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded pending workspace");
+        let (seeded_application_id,): (Uuid,) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading seeded custom application");
+        let broad_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
+              \"canReadAllObjectRecords\") \
+             VALUES ($1, $2, 'Pending Broad Role', $3, $4, true) RETURNING id",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the pending broad role");
+        let member = seed_member(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            seeded_application_id,
+            broad_role_id,
+        )
+        .await;
+        let auth = AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let active =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &auth)
+                .await
+                .expect("loading active workspace permissions")
+                .expect("active workspace permissions");
+        assert!(active.can_read_all_records);
+
+        sqlx::query(
+            "UPDATE core.\"workspace\" SET \"activationStatus\" = 'PENDING_CREATION' WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("reverting the workspace to pending creation");
+
+        let pending =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &auth)
+                .await
+                .expect("loading pending workspace permissions")
+                .expect("pending workspace permissions");
+        assert!(!pending.can_read_some_records);
+        let (company_object_id,): (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind("company")
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading company object metadata");
+        let error = assert_operation_allowed(
+            &pending,
+            company_object_id,
+            ObjectRecordsOperationType::Read,
+        )
+        .expect_err("a pending workspace denies record reads");
+        assert_eq!(error.code, PermissionErrorCode::PermissionDenied);
+
+        sqlx::query(
+            "UPDATE core.\"workspace\" SET \"activationStatus\" = 'ONGOING_CREATION' WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("moving the workspace to ongoing creation");
+
+        let ongoing =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &auth)
+                .await
+                .expect("loading ongoing workspace permissions")
+                .expect("ongoing workspace permissions");
+        assert!(!ongoing.can_read_some_records);
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn an_application_token_collapses_the_main_roles_when_the_member_holds_the_application_role(
+    ) {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded collapse workspace");
+        let (seeded_application_id,): (Uuid,) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading seeded custom application");
+
+        let broad_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
+              \"canReadAllObjectRecords\", \"canUpdateAllObjectRecords\") \
+             VALUES ($1, $2, 'Collapse Broad Role', $3, $4, true, true) RETURNING id",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the broad member role");
+
+        let narrow_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Collapse Narrow Role', $3, $4) RETURNING id",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the narrow application role");
+
+        let oauth_application_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.application \
+             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
+             \"workspaceId\", \"requestedRoleId\") \
+             VALUES ($1, $2, 'Collapse OAuth Application', 'oauth-only', 'INSTALLED', '', $3, $4)",
+        )
+        .bind(oauth_application_id)
+        .bind(Uuid::new_v4())
+        .bind(seeded.workspace_id)
+        .bind(narrow_role_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("inserting the oauth-only application");
+
+        let member = seed_member(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            seeded_application_id,
+            broad_role_id,
+        )
+        .await;
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
+              \"applicationId\", \"isSystemSideEffect\") \
+             VALUES ($1, $2, $3, $4, $5, true)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(narrow_role_id)
+        .bind(member.user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the member the application role");
+
+        let member_auth = AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let member_only =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &member_auth)
+                .await
+                .expect("loading member permissions")
+                .expect("member permissions");
+        assert!(member_only.can_read_all_records);
+        assert!(member_only.can_update_all_records);
+
+        let application_auth = AuthContext {
+            token_type: TokenType::Application,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id: oauth_application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
+            is_impersonating: false,
+        };
+        let collapsed = crate::permissions::settings::records_permissions_for_auth(
+            &seeded.state,
+            &application_auth,
+        )
+        .await
+        .expect("loading collapsed permissions")
+        .expect("collapsed permissions");
+        assert!(!collapsed.can_read_all_records);
+        assert!(!collapsed.can_update_all_records);
+        let strategy = collapsed
+            .company_access
+            .as_ref()
+            .expect("company access strategy");
+        assert!(!strategy.limiting_roles);
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_member_without_roles_is_denied_record_access() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded roleless workspace");
+        let (seeded_application_id,): (Uuid,) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading seeded custom application");
+        let spare_role_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Roleless Spare Role', $3, $4) RETURNING id",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(seeded_application_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the spare role");
+        let member = seed_member(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            seeded_application_id,
+            spare_role_id,
+        )
+        .await;
+        sqlx::query("DELETE FROM core.\"roleTarget\" WHERE id = $1")
+            .bind(member.role_target_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("removing the member's role target");
+        seeded
+            .state
+            .permission_cache
+            .invalidate_workspace(seeded.workspace_id);
+        let auth = AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(member.user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(member.user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let denied =
+            crate::permissions::settings::records_permissions_for_auth(&seeded.state, &auth)
+                .await
+                .expect("loading roleless permissions")
+                .expect("roleless permissions");
+        assert!(!denied.can_read_some_records);
+        let (company_object_id,): (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind("company")
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading company object metadata");
+        let error =
+            assert_operation_allowed(&denied, company_object_id, ObjectRecordsOperationType::Read)
+                .expect_err("a member without roles denies record reads");
+        assert_eq!(error.code, PermissionErrorCode::PermissionDenied);
         crate::query::runner::test_support::drop_workspace(&seeded).await;
     }
 }

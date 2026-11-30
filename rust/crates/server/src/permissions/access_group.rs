@@ -2470,8 +2470,10 @@ mod db_tests {
                 user_workspace_id: Some(self.user_workspace_id),
                 workspace_member_id: Some(self.member_id),
                 api_key_id: None,
+                api_key_name: None,
                 agent_id: None,
                 auth_provider: None,
+                application: None,
                 is_impersonating: false,
             }
         }

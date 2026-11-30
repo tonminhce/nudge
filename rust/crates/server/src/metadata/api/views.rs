@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use serde_json::{json, Map, Value};
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::events::gate::MetadataEventType;
@@ -202,6 +203,25 @@ fn view_node_dto(view: &ViewNodeRow) -> Value {
     })
 }
 
+async fn view_node_dto_with_groups(
+    ctx: &OperationContext<'_>,
+    view: &ViewNodeRow,
+) -> Result<Value, GraphQlError> {
+    let groups: Vec<ViewGroupRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {VIEW_GROUP_NODE_COLUMNS} FROM core.\"viewGroup\" WHERE \"workspaceId\" = $1 \
+         AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY position, id"
+    )))
+    .bind(ctx.workspace_id)
+    .bind(view.id)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let mut dto = view_node_dto(view);
+    dto["viewGroups"] = Value::Array(groups.iter().map(view_group_dto).collect());
+    Ok(dto)
+}
+
 fn invalid_view_data(message: impl Into<String>) -> GraphQlError {
     GraphQlError::user_input(message).with_sub_code("INVALID_VIEW_DATA")
 }
@@ -316,6 +336,9 @@ fn defaulted_enum(
 struct ViewOwnerRow {
     object_metadata_id: Uuid,
     application_id: Uuid,
+    main_group_by_field_metadata_id: Option<Uuid>,
+    visibility: String,
+    created_by_user_workspace_id: Option<Uuid>,
 }
 
 async fn view_owner(
@@ -323,7 +346,9 @@ async fn view_owner(
     view_id: Uuid,
 ) -> Result<ViewOwnerRow, GraphQlError> {
     sqlx::query_as(
-        "SELECT \"objectMetadataId\" AS object_metadata_id, \"applicationId\" AS application_id \
+        "SELECT \"objectMetadataId\" AS object_metadata_id, \"applicationId\" AS application_id, \
+         \"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, \
+         visibility::text AS visibility, \"createdByUserWorkspaceId\" AS created_by_user_workspace_id \
          FROM core.view WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
     )
     .bind(view_id)
@@ -332,6 +357,23 @@ async fn view_owner(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View not found"))
+}
+
+pub(super) async fn assert_view_visible(
+    ctx: &OperationContext<'_>,
+    view_id: Uuid,
+) -> Result<(), GraphQlError> {
+    let owner = view_owner(ctx, view_id).await?;
+    let caller = ctx.auth.and_then(|auth| auth.user_workspace_id);
+    if owner.visibility == "WORKSPACE"
+        || (owner.visibility == "UNLISTED"
+            && caller.is_some()
+            && owner.created_by_user_workspace_id == caller)
+    {
+        Ok(())
+    } else {
+        Err(GraphQlError::not_found("View not found"))
+    }
 }
 
 async fn load_view_node(ctx: &OperationContext<'_>, id: Uuid) -> Result<ViewNodeRow, GraphQlError> {
@@ -585,9 +627,15 @@ async fn validate_view(
 
 const VIEWS_PERMISSION_FLAG: &str = "VIEWS";
 
+fn views_principal_id(ctx: &OperationContext<'_>) -> Option<Uuid> {
+    let auth = ctx.auth?;
+
+    auth.user_workspace_id.or(auth.api_key_id)
+}
+
 async fn caller_has_views_flag(ctx: &OperationContext<'_>) -> Result<bool, GraphQlError> {
-    let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) else {
-        return Ok(true);
+    let Some(principal_id) = views_principal_id(ctx) else {
+        return Ok(ctx.auth.is_none());
     };
     let acl = crate::events::acl::load_permission_flag_acl(
         &ctx.state.core_pool,
@@ -597,7 +645,7 @@ async fn caller_has_views_flag(ctx: &OperationContext<'_>) -> Result<bool, Graph
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    Ok(acl.allows(VIEWS_PERMISSION_FLAG, user_workspace_id))
+    Ok(acl.allows(VIEWS_PERMISSION_FLAG, principal_id))
 }
 
 async fn assert_can_create_view(
@@ -626,27 +674,17 @@ async fn assert_can_create_view(
 async fn assert_can_modify_view(
     ctx: &OperationContext<'_>,
     view_id: Option<Uuid>,
-    next_is_private: Option<bool>,
+    next_visibility: Option<&str>,
 ) -> Result<(), GraphQlError> {
     let Some(view_id) = view_id else {
         return Ok(());
     };
-    let row: Option<(String, Option<Uuid>)> = sqlx::query_as(
-        "SELECT visibility::text, \"createdByUserWorkspaceId\" FROM core.view \
-         WHERE id = $1 AND \"workspaceId\" = $2",
-    )
-    .bind(view_id)
-    .bind(ctx.workspace_id)
-    .fetch_optional(&ctx.state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
-
-    let Some((visibility, created_by)) = row else {
-        return Ok(());
-    };
+    let owner = view_owner(ctx, view_id).await?;
     let caller = ctx.auth.and_then(|auth| auth.user_workspace_id);
-    let is_own_unlisted_view = visibility == "UNLISTED" && caller.is_some() && created_by == caller;
-    let is_staying_unlisted = next_is_private.unwrap_or(true);
+    let is_own_unlisted_view = owner.visibility == "UNLISTED"
+        && caller.is_some()
+        && owner.created_by_user_workspace_id == caller;
+    let is_staying_unlisted = next_visibility.unwrap_or(&owner.visibility) == "UNLISTED";
 
     if is_own_unlisted_view && is_staying_unlisted {
         return Ok(());
@@ -866,28 +904,46 @@ pub async fn create_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     apply_view_input(&mut view, &input)?;
     validate_view(ctx, &view).await?;
 
-    let created = insert_view(ctx, &view).await?;
+    let mut transaction = ctx
+        .state
+        .core_pool
+        .begin()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let created = insert_view(ctx, &mut transaction, &view).await?;
 
-    if is_kanban(&view.view_type) {
-        seed_view_groups(ctx, &created, view.main_group_by_field_metadata_id).await?;
+    if view.main_group_by_field_metadata_id.is_some() {
+        seed_view_groups(
+            ctx,
+            &mut transaction,
+            &created,
+            view.main_group_by_field_metadata_id,
+        )
+        .await?;
     }
+    transaction
+        .commit()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
+    let created_dto = view_node_dto_with_groups(ctx, &created).await?;
     publish_metadata_event(
         ctx,
         "view",
         MetadataEventType::Created,
         &created.id.to_string(),
         None,
-        Some(view_node_dto(&created)),
+        Some(created_dto.clone()),
         None,
     )
     .await;
 
-    Ok(view_node_dto(&created))
+    Ok(created_dto)
 }
 
 async fn insert_view(
     ctx: &OperationContext<'_>,
+    connection: &mut PgConnection,
     view: &ResolvedView,
 ) -> Result<ViewNodeRow, GraphQlError> {
     sqlx::query_as::<_, ViewNodeRow>(sqlx::AssertSqlSafe(format!(
@@ -933,13 +989,14 @@ async fn insert_view(
     .bind(view.kanban_column_width)
     .bind(view.group_load_limit as i32)
     .bind(view.should_display_groups_as_tabs)
-    .fetch_one(&ctx.state.core_pool)
+    .fetch_one(&mut *connection)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))
 }
 
 async fn seed_view_groups(
     ctx: &OperationContext<'_>,
+    connection: &mut PgConnection,
     created: &ViewNodeRow,
     main_group_by: Option<Uuid>,
 ) -> Result<(), GraphQlError> {
@@ -952,7 +1009,7 @@ async fn seed_view_groups(
     )
     .bind(main_group_by)
     .bind(ctx.workspace_id)
-    .fetch_optional(&ctx.state.core_pool)
+    .fetch_optional(&mut *connection)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
     let Some((is_nullable,)) = field else {
@@ -967,7 +1024,7 @@ async fn seed_view_groups(
     )
     .bind(main_group_by)
     .bind(ctx.workspace_id)
-    .fetch_all(&ctx.state.core_pool)
+    .fetch_all(&mut *connection)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
@@ -998,7 +1055,7 @@ async fn seed_view_groups(
         .bind(created.id)
         .bind(ctx.workspace_id)
         .bind(created.application_id)
-        .execute(&ctx.state.core_pool)
+        .execute(&mut *connection)
         .await
         .map_err(|error| GraphQlError::internal(error.to_string()))?;
     }
@@ -1018,10 +1075,16 @@ fn resolve_view_id(
 pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_view_id(ctx, &input)?;
-    let next_is_private = optional_bool(&input, "isPrivate")?;
-    assert_can_modify_view(ctx, Some(id), next_is_private).await?;
+    let next_visibility = match optional_bool(&input, "isPrivate")? {
+        Some(true) => Some(String::from("UNLISTED")),
+        Some(false) => Some(String::from("WORKSPACE")),
+        None => enum_value(&input, "visibility", VIEW_VISIBILITIES)?,
+    };
+    assert_can_modify_view(ctx, Some(id), next_visibility.as_deref()).await?;
     let current = load_view_node(ctx, id).await?;
-    let before = view_node_dto(&current);
+    let before = view_node_dto_with_groups(ctx, &current).await?;
+    let previous_group_field = current.main_group_by_field_metadata_id;
+    let previous_visibility = current.visibility.clone();
     let mut view = ResolvedView {
         id: current.id,
         universal_identifier: current.universal_identifier,
@@ -1053,8 +1116,21 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     };
 
     apply_view_input(&mut view, &input)?;
+
+    if previous_visibility == "WORKSPACE" && view.visibility == "UNLISTED" {
+        if let Some(caller) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+            view.created_by_user_workspace_id = Some(caller);
+        }
+    }
+
     validate_view(ctx, &view).await?;
 
+    let mut transaction = ctx
+        .state
+        .core_pool
+        .begin()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
     let updated = sqlx::query_as::<_, ViewNodeRow>(sqlx::AssertSqlSafe(format!(
         "UPDATE core.view SET name = $3, type = $4::core.view_type_enum, icon = $5, \
          position = $6, \"isCompact\" = $7, \"openRecordIn\" = $8::core.view_openrecordin_enum, \
@@ -1065,7 +1141,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
          \"mainGroupByFieldMetadataId\" = $15, \"shouldHideEmptyGroups\" = $16, \
          \"shouldDisplayGroupsAsTabs\" = $17, \"kanbanColumnWidth\" = $18, \
          \"groupLoadLimit\" = $19, visibility = $20::core.view_visibility_enum, \
-         \"isActive\" = $21, \"updatedAt\" = now() \
+         \"isActive\" = $21, \"createdByUserWorkspaceId\" = $22, \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          RETURNING {VIEW_NODE_COLUMNS}"
     )))
@@ -1090,10 +1166,37 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     .bind(view.group_load_limit as i32)
     .bind(&view.visibility)
     .bind(view.is_active)
-    .fetch_optional(&ctx.state.core_pool)
+    .bind(view.created_by_user_workspace_id)
+    .fetch_optional(&mut *transaction)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View not found"))?;
+
+    if previous_group_field != view.main_group_by_field_metadata_id {
+        sqlx::query(
+            "DELETE FROM core.\"viewGroup\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(updated.id)
+        .bind(ctx.workspace_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+        if view.main_group_by_field_metadata_id.is_some() {
+            seed_view_groups(
+                ctx,
+                &mut transaction,
+                &updated,
+                view.main_group_by_field_metadata_id,
+            )
+            .await?;
+        }
+    }
+    transaction
+        .commit()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let updated_dto = view_node_dto_with_groups(ctx, &updated).await?;
 
     publish_metadata_event(
         ctx,
@@ -1101,12 +1204,12 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
         MetadataEventType::Updated,
         &updated.id.to_string(),
         Some(before),
-        Some(view_node_dto(&updated)),
+        Some(updated_dto.clone()),
         None,
     )
     .await;
 
-    Ok(view_node_dto(&updated))
+    Ok(updated_dto)
 }
 
 pub async fn destroy_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1400,6 +1503,7 @@ async fn load_view_field(
 pub async fn destroy_view_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewField", &input).await?;
+    assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewField", id).await?, None).await?;
     let row: Option<ViewFieldRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewField\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FIELD_NODE_COLUMNS}"
@@ -1432,6 +1536,7 @@ pub async fn create_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(&input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
     let owner = view_owner(ctx, view_id).await?;
     let field_metadata_id = optional_uuid(&input, "fieldMetadataId")?
         .ok_or_else(|| GraphQlError::user_input("fieldMetadataId is required"))?;
@@ -1632,6 +1737,12 @@ async fn load_view_filter(
 pub async fn destroy_view_filter(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilter", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFilter", id).await?,
+        None,
+    )
+    .await?;
     let row: Option<ViewFilterRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewFilter\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FILTER_NODE_COLUMNS}"
@@ -1749,6 +1860,12 @@ pub async fn create_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
 pub async fn update_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilterGroup", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFilterGroup", id).await?,
+        None,
+    )
+    .await?;
     let before = sqlx::query_as::<_, ViewFilterGroupRow>(
         "SELECT id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
          \"logicalOperator\"::text AS logical_operator, \
@@ -1789,6 +1906,12 @@ pub async fn update_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
 pub async fn destroy_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilterGroup", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFilterGroup", id).await?,
+        None,
+    )
+    .await?;
     let before = sqlx::query_as::<_, ViewFilterGroupRow>(
         "SELECT id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
          \"logicalOperator\"::text AS logical_operator, \
@@ -1829,6 +1952,7 @@ pub async fn create_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(&input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
     let owner = view_owner(ctx, view_id).await?;
     let field_metadata_id = optional_uuid(&input, "fieldMetadataId")?
         .ok_or_else(|| GraphQlError::user_input("fieldMetadataId is required"))?;
@@ -1946,6 +2070,7 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
 pub async fn destroy_view_sort(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewSort", &input).await?;
+    assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewSort", id).await?, None).await?;
     let before = sqlx::query_as::<_, ViewSortRow>(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_SORT_NODE_COLUMNS} FROM core.\"viewSort\" WHERE id = $1 \
          AND \"workspaceId\" = $2"
@@ -2042,7 +2167,14 @@ async fn create_view_group_entry(
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
-    let _ = view_owner(ctx, view_id).await?;
+    let owner = view_owner(ctx, view_id).await?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
+    if owner.main_group_by_field_metadata_id.is_none() {
+        return Err(GraphQlError::user_input(
+            "The associated view is not a grouped view: mainGroupByFieldMetadataId is missing.",
+        )
+        .with_sub_code("MISSING_MAIN_GROUP_BY_FIELD_METADATA_ID"));
+    }
     let id = optional_uuid(input, "id")?.unwrap_or_else(Uuid::new_v4);
 
     let row: ViewGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
@@ -2166,6 +2298,7 @@ pub async fn update_many_view_groups(ctx: &OperationContext<'_>) -> Result<Value
 pub async fn destroy_view_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewGroup", &input).await?;
+    assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewGroup", id).await?, None).await?;
     let row: Option<ViewGroupRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewGroup\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_GROUP_NODE_COLUMNS}"
@@ -2206,6 +2339,7 @@ async fn create_view_field_group_entry(
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
     let _ = view_owner(ctx, view_id).await?;
     let id = optional_uuid(input, "id")?.unwrap_or_else(Uuid::new_v4);
 
@@ -2319,6 +2453,12 @@ pub async fn update_view_field_group(ctx: &OperationContext<'_>) -> Result<Value
 pub async fn destroy_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFieldGroup", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFieldGroup", id).await?,
+        None,
+    )
+    .await?;
     let row: Option<ViewFieldGroupRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewFieldGroup\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FIELD_GROUP_NODE_COLUMNS}"

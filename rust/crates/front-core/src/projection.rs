@@ -112,6 +112,7 @@ pub struct RelationMetadata {
 pub struct ProjectionOptions {
     pub depth: usize,
     pub include_system_fields: bool,
+    pub include_to_many_relations: bool,
 }
 
 impl Default for ProjectionOptions {
@@ -119,6 +120,7 @@ impl Default for ProjectionOptions {
         Self {
             depth: 0,
             include_system_fields: true,
+            include_to_many_relations: false,
         }
     }
 }
@@ -155,15 +157,37 @@ fn project_field(field: &FieldMetadata, options: ProjectionOptions) -> Option<St
                 &field.relation.as_ref().unwrap().target_object_metadata,
                 ProjectionOptions {
                     depth: options.depth - 1,
-                    include_system_fields: options.include_system_fields,
+                    ..options
                 },
             );
             Some(format!("{} {{ {target} }}", field.name))
         }
         Some("MANY_TO_ONE") => Some(format!("{}Id", field.name)),
+        Some("ONE_TO_MANY") if options.include_to_many_relations && options.depth > 0 => Some(
+            format!("{} {{ {} }}", field.name, to_many_child_selection(field)),
+        ),
         Some("ONE_TO_MANY") => None,
         _ => Some(field.name.clone()),
     }
+}
+
+fn to_many_child_selection(field: &FieldMetadata) -> String {
+    let Some(relation) = field.relation.as_ref() else {
+        return String::from("edges { node { id } }");
+    };
+    let target = &relation.target_object_metadata;
+    let mut columns = vec![String::from("id")];
+    if let Some(label) = target.label_identifier_field() {
+        if label.name != "id" {
+            match composite_properties(&label.field_type) {
+                Some(properties) => {
+                    columns.push(format!("{} {{ {} }}", label.name, properties.join(" ")))
+                }
+                None => columns.push(label.name.clone()),
+            }
+        }
+    }
+    format!("edges {{ node {{ {} }} }}", columns.join(" "))
 }
 
 fn composite_properties(field_type: &str) -> Option<&'static [&'static str]> {
@@ -279,7 +303,8 @@ mod tests {
                 &object,
                 ProjectionOptions {
                     depth: 1,
-                    include_system_fields: false
+                    include_system_fields: false,
+                    include_to_many_relations: false
                 }
             ),
             "name annualRevenue { amountMicros currencyCode }"
@@ -313,7 +338,8 @@ mod tests {
                 &object,
                 ProjectionOptions {
                     depth: 1,
-                    include_system_fields: false
+                    include_system_fields: false,
+                    include_to_many_relations: false
                 }
             ),
             "company { name opportunity }"
@@ -400,9 +426,63 @@ mod tests {
             ProjectionOptions {
                 depth: 1,
                 include_system_fields: true,
+                include_to_many_relations: false,
             },
         );
         assert!(projection.contains("company { id name }"));
+    }
+
+    #[test]
+    fn to_many_children_join_the_projection_only_when_the_preview_asks_for_them() {
+        let preview = ProjectionOptions {
+            depth: 1,
+            include_system_fields: true,
+            include_to_many_relations: true,
+        };
+        let company: ObjectMetadata = serde_json::from_value(json!({
+            "nameSingular": "company",
+            "namePlural": "companies",
+            "fieldsList": [
+                {"name": "people", "label": "People", "type": "RELATION", "relation": {
+                    "type": "ONE_TO_MANY",
+                    "targetObjectMetadata": {
+                        "nameSingular": "person",
+                        "namePlural": "people",
+                        "fieldsList": [
+                            {"name": "id", "label": "ID", "type": "UUID"},
+                            {"name": "name", "label": "Name", "type": "FULL_NAME"}
+                        ]
+                    }
+                }}
+            ]
+        }))
+        .unwrap();
+
+        assert_eq!(
+            project_node(&company, preview),
+            "people { edges { node { id name { firstName lastName } } } }"
+        );
+        assert_eq!(
+            project_node(
+                &company,
+                ProjectionOptions {
+                    include_to_many_relations: false,
+                    ..preview
+                }
+            ),
+            ""
+        );
+        assert_eq!(
+            project_node(
+                &company,
+                ProjectionOptions {
+                    depth: 0,
+                    ..preview
+                }
+            ),
+            ""
+        );
+        assert!(project_node(&person(), preview).contains("attachments { edges { node { id } } }"));
     }
 
     #[test]
@@ -412,6 +492,7 @@ mod tests {
             ProjectionOptions {
                 depth: 0,
                 include_system_fields: false,
+                include_to_many_relations: false,
             },
         );
         assert!(!projection.contains("createdAt"));

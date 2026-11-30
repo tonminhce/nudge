@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use axum::extract::FromRequestParts;
@@ -21,6 +22,7 @@ use uuid::Uuid;
 
 use crate::auth::error::AuthError;
 use crate::auth::middleware::AuthContext;
+use crate::file::folder::FileFolder;
 use crate::file::sign_search_avatars;
 use crate::file::FileUrlSigner;
 use crate::metadata::api::errors::GraphQlError;
@@ -38,7 +40,10 @@ use crate::metadata::names::pascal_case;
 use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
+use crate::permissions::user_workspace_permissions_for_auth;
+use crate::permissions::ObjectRecordsOperationType;
 use crate::query::cursor::encode_cursor_data;
+use crate::query::runner::accessible_record_ids;
 use crate::query::runner::create_many_with_event_snapshots;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
@@ -289,7 +294,8 @@ async fn execute_graphql(
                 );
             }
 
-            match core_operation(&state, workspace_id, &auth, &selected.field).await {
+            match core_operation(&state, workspace_id, &schema, &maps, &auth, &selected.field).await
+            {
                 Ok(value) => data_response(&parts.headers, selected.field.response_key(), value),
                 Err(error) => error_response_for_key(
                     &parts.headers,
@@ -676,13 +682,13 @@ async fn execute_workspace(
 
     match resolver.method {
         ResolverMethod::FindMany => {
-            find_many_root(state, schema, &runner_schema, field, resolver).await
+            find_many_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::FindOne => {
-            find_one_root(state, schema, &runner_schema, field, resolver).await
+            find_one_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::FindDuplicates => {
-            find_duplicates_root(state, schema, &runner_schema, field, resolver).await
+            find_duplicates_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::CreateOne => {
             let data = required_object(field, "data")?;
@@ -727,7 +733,17 @@ async fn execute_workspace(
                 actor.as_ref(),
             );
 
-            find_record(state, schema, &runner_schema, field, resolver, id, false).await
+            find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                false,
+            )
+            .await
         }
         ResolverMethod::CreateMany => {
             let data = field
@@ -777,7 +793,7 @@ async fn execute_workspace(
             let ids = created.ids;
             let filters = ids.iter().map(|id| id_filter(*id)).collect::<Vec<_>>();
 
-            find_many(
+            let mut result = find_many(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -790,23 +806,30 @@ async fn execute_workspace(
                 &nested_relations(schema, field, resolver),
             )
             .await
-            .map(|result| {
-                let mut records = result.records;
-                let order_map = ids
-                    .iter()
-                    .enumerate()
-                    .map(|(index, id)| (id.to_string(), index))
-                    .collect::<std::collections::HashMap<_, _>>();
-                records.sort_by_key(|record| {
-                    record
-                        .get("id")
-                        .and_then(Value::as_str)
-                        .and_then(|id| order_map.get(id).copied())
-                        .unwrap_or(usize::MAX)
-                });
-                Value::Array(records)
-            })
-            .map_err(runner_graphql_error)
+            .map_err(runner_graphql_error)?;
+            let order_map = ids
+                .iter()
+                .enumerate()
+                .map(|(index, id)| (id.to_string(), index))
+                .collect::<std::collections::HashMap<_, _>>();
+            result.records.sort_by_key(|record| {
+                record
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .and_then(|id| order_map.get(id).copied())
+                    .unwrap_or(usize::MAX)
+            });
+            for record in &mut result.records {
+                sign_record_file_fields(
+                    state,
+                    schema,
+                    &resolver.object_name_singular,
+                    workspace_id,
+                    record,
+                )
+                .await?;
+            }
+            Ok(Value::Array(result.records))
         }
         ResolverMethod::UpdateOne => {
             mutate_existing_record(
@@ -815,6 +838,7 @@ async fn execute_workspace(
                 &runner_schema,
                 field,
                 resolver,
+                workspace_id,
                 FilteredMutationKind::Update,
                 field.argument("data").cloned(),
                 actor.as_ref(),
@@ -943,12 +967,31 @@ async fn execute_workspace(
                 actor.as_ref(),
             );
 
-            find_record(state, schema, &runner_schema, field, resolver, id, true).await
+            find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                true,
+            )
+            .await
         }
         ResolverMethod::DestroyOne => {
             let id = required_id(field)?;
-            let before =
-                find_record(state, schema, &runner_schema, field, resolver, id, true).await?;
+            let before = find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                true,
+            )
+            .await?;
 
             run_mutation_one(
                 &state.core_pool,
@@ -973,6 +1016,7 @@ async fn execute_workspace(
                 &runner_schema,
                 field,
                 resolver,
+                workspace_id,
                 FilteredMutationKind::Restore,
                 None,
                 actor.as_ref(),
@@ -988,6 +1032,7 @@ async fn execute_workspace(
                 field,
                 resolver,
                 actor.as_ref(),
+                workspace_id,
             )
             .await
         }
@@ -1003,6 +1048,7 @@ async fn find_many_root(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let mut args = FindManyArgs {
         filter: field.argument("filter").cloned(),
@@ -1024,7 +1070,7 @@ async fn find_many_root(
         .selection
         .iter()
         .any(|selection| selection.name == "totalCount");
-    let result = find_many(
+    let mut result = find_many(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -1034,6 +1080,16 @@ async fn find_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    for record in &mut result.records {
+        sign_record_file_fields(
+            state,
+            schema,
+            &resolver.object_name_singular,
+            workspace_id,
+            record,
+        )
+        .await?;
+    }
     let object_type = pascal_case(&resolver.object_name_singular);
     let edges = result
         .records
@@ -1420,6 +1476,21 @@ fn project_plain(value: Option<&Value>, selections: &[FieldSelection], type_name
     Value::Object(output)
 }
 
+fn file_object_selection(child: &Value, selections: &[FieldSelection]) -> bool {
+    if !selections.iter().all(|selection| {
+        matches!(
+            selection.name.as_str(),
+            "fileId" | "label" | "extension" | "url" | "__typename"
+        )
+    }) {
+        return false;
+    }
+
+    child
+        .as_array()
+        .is_some_and(|items| items.iter().all(|item| item.get("fileId").is_some()))
+}
+
 fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str) -> Value {
     let mut output = Map::new();
 
@@ -1445,6 +1516,17 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                         .is_some_and(|items| items.iter().any(|item| !item.is_object()))
                 {
                     child
+                } else if file_object_selection(&child, &selection.selection) {
+                    Value::Array(
+                        child
+                            .as_array()
+                            .expect("array checked")
+                            .iter()
+                            .map(|item| {
+                                project_record(item, &selection.selection, "FileObject")
+                            })
+                            .collect(),
+                    )
                 } else if selection.selection.iter().any(|s| {
                     s.name == "edges"
                         || s.name == "totalCount"
@@ -1515,6 +1597,7 @@ async fn find_duplicates_root(
     runner_schema: &Arc<RunnerSchema>,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let ids = optional_uuid_list_arg(field, "ids")?;
     let data = field
@@ -1548,7 +1631,7 @@ async fn find_duplicates_root(
         }
         _ => {}
     }
-    let connections = find_duplicates(
+    let mut connections = find_duplicates(
         &state.core_pool,
         runner_schema.clone(),
         &resolver.object_name_singular,
@@ -1559,6 +1642,24 @@ async fn find_duplicates_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    for connection in connections.as_array_mut().into_iter().flatten() {
+        let Some(edges) = connection.get_mut("edges").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for edge in edges {
+            let Some(record) = edge.get_mut("node") else {
+                continue;
+            };
+            sign_record_file_fields(
+                state,
+                schema,
+                &resolver.object_name_singular,
+                workspace_id,
+                record,
+            )
+            .await?;
+        }
+    }
     let object_type = pascal_case(&resolver.object_name_singular);
     Ok(Value::Array(
         connections
@@ -1577,6 +1678,7 @@ async fn merge_many_root(
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
     actor: Option<&ActorContext>,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let ids = field
         .argument("ids")
@@ -1595,14 +1697,14 @@ async fn merge_many_root(
         .and_then(Value::as_u64)
         .and_then(|value| usize::try_from(value).ok())
         .ok_or_else(|| GraphQlError::user_input("conflictPriorityIndex is required"))?;
-    let record = merge_many(
+    let mut record = merge_many(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
         &MergeManyArgs {
             ids,
             conflict_priority_index,
-            dry_run: optional_bool_arg(field, "dryRun"),
+            dry_run: checked_bool_arg(field, "dryRun")?,
         },
         actor,
         root_record_fields_schemaless(field),
@@ -1610,6 +1712,14 @@ async fn merge_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    sign_record_file_fields(
+        state,
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &mut record,
+    )
+    .await?;
     Ok(project_record(
         &record,
         &field.selection,
@@ -1623,12 +1733,13 @@ async fn find_one_root(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let filter = field
         .argument("filter")
         .cloned()
         .ok_or_else(|| GraphQlError::user_input("Missing filter argument"))?;
-    let record = find_one(
+    let mut record = find_one(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -1642,6 +1753,14 @@ async fn find_one_root(
     .await
     .map_err(runner_graphql_error)?
     .ok_or_else(record_not_found_graphql_error)?;
+    sign_record_file_fields(
+        state,
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &mut record,
+    )
+    .await?;
 
     Ok(project_record(
         &record,
@@ -1657,6 +1776,7 @@ async fn mutate_existing_record(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
     kind: FilteredMutationKind,
     data: Option<Value>,
     actor: Option<&ActorContext>,
@@ -1716,18 +1836,21 @@ async fn mutate_existing_record(
         runner_schema,
         field,
         resolver,
+        workspace_id,
         id,
         with_deleted,
     )
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn find_record(
     state: &AppState,
     schema: &WorkspaceSchema,
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
     id: Uuid,
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
@@ -1746,17 +1869,147 @@ async fn find_record(
     )
     .await
     .map_err(runner_graphql_error)?;
-    let record = result
+    let mut record = result
         .records
         .into_iter()
         .next()
         .ok_or_else(record_not_found_graphql_error)?;
+    sign_record_file_fields(
+        state,
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &mut record,
+    )
+    .await?;
 
     Ok(project_record(
         &record,
         &field.selection,
         &pascal_case(&resolver.object_name_singular),
     ))
+}
+
+fn file_url_signer(state: &AppState) -> FileUrlSigner {
+    FileUrlSigner::new(
+        state.jwt.clone(),
+        state.config.server_url.clone(),
+        state.config.file_token_expires_in_secs,
+    )
+}
+
+async fn sign_record_file_fields(
+    state: &AppState,
+    schema: &WorkspaceSchema,
+    object_name_singular: &str,
+    workspace_id: Uuid,
+    record: &mut Value,
+) -> Result<(), GraphQlError> {
+    let signer = file_url_signer(state);
+    let fields = schema
+        .fields(object_name_singular)
+        .iter()
+        .map(|field| {
+            (
+                field.name.clone(),
+                field.field_type,
+                field.relation_target_object_metadata_id,
+            )
+        })
+        .collect::<Vec<_>>();
+
+    for (field_name, field_type, relation_target_id) in fields {
+        match field_type {
+            FieldMetadataType::Files => {
+                let Some(files) = record.get_mut(&field_name).and_then(Value::as_array_mut) else {
+                    continue;
+                };
+
+                for file in files {
+                    let Some(file_id) = file
+                        .get("fileId")
+                        .and_then(Value::as_str)
+                        .and_then(|file_id| Uuid::parse_str(file_id).ok())
+                    else {
+                        continue;
+                    };
+                    let stored_path = sqlx::query_scalar::<_, String>(
+                        "SELECT path FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
+                         AND status = 'UPLOADED'::core.file_status_enum \
+                         AND path LIKE 'files-field/%' AND \"deletedAt\" IS NULL",
+                    )
+                    .bind(file_id)
+                    .bind(workspace_id)
+                    .fetch_optional(&state.core_pool)
+                    .await
+                    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+                    let Some(stored_path) = stored_path else {
+                        continue;
+                    };
+                    let url = signer
+                        .signed_url_in_folder(file_id, workspace_id, FileFolder::FilesField)
+                        .await
+                        .map_err(|error| auth_error(&error))?;
+                    apply_file_preview_metadata(file, &stored_path, url);
+                }
+            }
+            FieldMetadataType::Relation => {
+                let Some(target_id) = relation_target_id else {
+                    continue;
+                };
+                let Some(target_object) = schema.object_by_id(&target_id) else {
+                    continue;
+                };
+                let target_name = target_object.name_singular.clone();
+                let Some(value) = record.get_mut(&field_name) else {
+                    continue;
+                };
+                match value {
+                    Value::Array(records) => {
+                        for related_record in records {
+                            Box::pin(sign_record_file_fields(
+                                state,
+                                schema,
+                                &target_name,
+                                workspace_id,
+                                related_record,
+                            ))
+                            .await?;
+                        }
+                    }
+                    Value::Object(_) => {
+                        Box::pin(sign_record_file_fields(
+                            state,
+                            schema,
+                            &target_name,
+                            workspace_id,
+                            value,
+                        ))
+                        .await?;
+                    }
+                    _ => {}
+                }
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
+}
+
+fn file_extension_from_stored_path(path: &str) -> String {
+    let filename = path.rsplit('/').next().unwrap_or(path);
+    crate::file::validation::extname(filename)
+}
+
+fn apply_file_preview_metadata(file: &mut Value, path: &str, url: String) {
+    if let Some(file) = file.as_object_mut() {
+        file.insert(String::from("url"), Value::String(url));
+        file.insert(
+            String::from("extension"),
+            Value::String(file_extension_from_stored_path(path)),
+        );
+    }
 }
 
 fn root_record_fields(
@@ -1936,6 +2189,16 @@ fn optional_bool_arg(field: &FieldSelection, name: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn checked_bool_arg(field: &FieldSelection, name: &str) -> Result<bool, GraphQlError> {
+    match field.argument(name) {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(GraphQlError::user_input(format!(
+            "{name} must be a boolean"
+        ))),
+    }
+}
+
 fn optional_string_arg(field: &FieldSelection, name: &str) -> Option<String> {
     field
         .argument(name)
@@ -1968,17 +2231,51 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
 async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
+    schema: &WorkspaceSchema,
+    maps: &crate::metadata::flat::FlatWorkspaceMaps,
     auth: &AuthContext,
     field: &FieldSelection,
 ) -> Result<Value, GraphQlError> {
     match field.name.as_str() {
         "currentUser" => current_user(state, auth, &field.selection).await,
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
+        "recordPermissions" => {
+            record_permissions(state, workspace_id, schema, maps, auth, field).await
+        }
         "createFileUpload" => {
-            crate::file::upload::graphql_create_file_upload(state, workspace_id, field).await
+            let raw_folder = field
+                .argument("fileFolder")
+                .and_then(Value::as_str)
+                .ok_or_else(|| GraphQlError::user_input("Argument \"fileFolder\" is required"))?;
+            let folder = FileFolder::parse(raw_folder).ok_or_else(|| {
+                GraphQlError::user_input(format!(
+                    "Argument \"fileFolder\" got invalid value \"{raw_folder}\""
+                ))
+            })?;
+            require_file_upload_permission(state, workspace_id, auth, Some(folder), true).await?;
+            let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
+            crate::file::upload::graphql_create_file_upload(
+                state,
+                workspace_id,
+                field,
+                principal.as_deref(),
+            )
+            .await
         }
         "completeFileUpload" => {
+            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
             crate::file::upload::graphql_complete_file_upload(state, workspace_id, field).await
+        }
+        "abortFileUpload" => {
+            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
+            let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
+            crate::file::upload::graphql_abort_file_upload(
+                state,
+                workspace_id,
+                field,
+                principal.as_deref(),
+            )
+            .await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
         _ => Err(GraphQlError::user_input(format!(
@@ -1986,6 +2283,254 @@ async fn core_operation(
             field.name
         ))),
     }
+}
+
+fn permission_flag_denied() -> GraphQlError {
+    GraphQlError::forbidden("Entity performing the request does not have permission")
+        .with_extensions(json!({
+            "subCode": "PERMISSION_DENIED",
+            "userFriendlyMessage": "You do not have permission to access this feature. Please contact your workspace administrator for access."
+        }))
+}
+
+async fn require_file_upload_permission(
+    state: &AppState,
+    workspace_id: Uuid,
+    auth: &AuthContext,
+    folder: Option<FileFolder>,
+    allow_workspace_activation: bool,
+) -> Result<(), GraphQlError> {
+    if allow_workspace_activation {
+        let activation_status = sqlx::query_scalar::<_, String>(
+            "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_optional(&state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?
+        .ok_or_else(|| GraphQlError::not_found("Workspace not found"))?;
+        if matches!(
+            activation_status.as_str(),
+            "PENDING_CREATION" | "ONGOING_CREATION"
+        ) {
+            return Ok(());
+        }
+    }
+
+    let accepted_flags: &[&str] = match folder {
+        Some(FileFolder::CorePicture) => &[
+            "UPLOAD_FILE",
+            "WORKSPACE",
+            "WORKSPACE_MEMBERS",
+            "PROFILE_INFORMATION",
+        ],
+        _ => &["UPLOAD_FILE"],
+    };
+    let permission_set = user_workspace_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?
+        .ok_or_else(permission_flag_denied)?;
+    let flags = permission_set
+        .get("permissionFlags")
+        .and_then(Value::as_object);
+    if accepted_flags.iter().any(|flag| {
+        flags
+            .and_then(|flags| flags.get(*flag))
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    }) {
+        Ok(())
+    } else {
+        Err(permission_flag_denied())
+    }
+}
+
+async fn record_permissions(
+    state: &AppState,
+    workspace_id: Uuid,
+    schema: &WorkspaceSchema,
+    maps: &crate::metadata::flat::FlatWorkspaceMaps,
+    auth: &AuthContext,
+    field: &FieldSelection,
+) -> Result<Value, GraphQlError> {
+    const MAX_TARGETS: usize = 100;
+    if auth.user_id.is_none() {
+        return Err(GraphQlError::forbidden("User authentication required"));
+    }
+    let targets = field
+        .argument("targets")
+        .and_then(Value::as_array)
+        .ok_or_else(|| GraphQlError::user_input("targets must be a list"))?;
+    if targets.len() > MAX_TARGETS {
+        return Err(GraphQlError::user_input("Too many permission targets"));
+    }
+    let mut target_keys = HashSet::new();
+    let mut targets_by_object = BTreeMap::<Uuid, Vec<Uuid>>::new();
+    let mut targets_in_order = Vec::new();
+    for target in targets {
+        let object_metadata_id = target
+            .get("objectMetadataId")
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| GraphQlError::user_input("objectMetadataId must be a UUID"))?;
+        let record_id = target
+            .get("recordId")
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| GraphQlError::user_input("recordId must be a UUID"))?;
+        if target_keys.insert((object_metadata_id, record_id)) {
+            targets_by_object
+                .entry(object_metadata_id)
+                .or_default()
+                .push(record_id);
+            targets_in_order.push((object_metadata_id, record_id));
+        }
+    }
+    if targets_in_order.is_empty() {
+        return Ok(Value::Array(Vec::new()));
+    }
+
+    let permissions = records_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?;
+    let Some(permissions) = permissions else {
+        return Ok(denied_record_permissions(&targets_in_order));
+    };
+    let runner_schema = RunnerSchema::build_with_permissions(
+        &workspace_id,
+        schema.objects(),
+        &maps.field_metadata_maps,
+        &maps.index_metadata_maps,
+        permissions,
+        auth.workspace_member_id,
+    )
+    .map_err(runner_graphql_error)?
+    .with_user_workspace_id(auth.user_workspace_id);
+
+    let mut granted = BTreeMap::<(Uuid, Uuid), (bool, bool, bool, bool)>::new();
+    for (object_metadata_id, record_ids) in targets_by_object {
+        let Some(object) = schema
+            .objects()
+            .iter()
+            .find(|object| object.id == object_metadata_id)
+        else {
+            continue;
+        };
+        let readable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Read,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let updatable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Update,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let deletable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Destroy,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let soft_deletable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::SoftDelete,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        for record_id in record_ids {
+            let can_read = readable.contains(&record_id);
+            granted.insert(
+                (object_metadata_id, record_id),
+                effective_record_permissions(
+                    can_read,
+                    updatable.contains(&record_id),
+                    deletable.contains(&record_id),
+                    soft_deletable.contains(&record_id),
+                ),
+            );
+        }
+    }
+
+    Ok(serialize_record_permission_results(
+        &targets_in_order,
+        &granted,
+    ))
+}
+
+fn denied_record_permissions(targets: &[(Uuid, Uuid)]) -> Value {
+    Value::Array(
+        targets
+            .iter()
+            .map(|(object_metadata_id, record_id)| {
+                json!({
+                    "objectMetadataId": object_metadata_id,
+                    "recordId": record_id,
+                    "permissions": {
+                        "canRead": false,
+                        "canUpdate": false,
+                        "canDelete": false,
+                        "canSoftDelete": false
+                    }
+                })
+            })
+            .collect(),
+    )
+}
+
+fn serialize_record_permission_results(
+    targets: &[(Uuid, Uuid)],
+    granted: &BTreeMap<(Uuid, Uuid), (bool, bool, bool, bool)>,
+) -> Value {
+    Value::Array(
+        targets
+            .iter()
+            .map(|(object_metadata_id, record_id)| {
+                let (can_read, can_update, can_delete, can_soft_delete) = granted
+                    .get(&(*object_metadata_id, *record_id))
+                    .copied()
+                    .unwrap_or_default();
+                json!({
+                    "objectMetadataId": object_metadata_id,
+                    "recordId": record_id,
+                    "permissions": {
+                        "canRead": can_read,
+                        "canUpdate": can_update,
+                        "canDelete": can_delete,
+                        "canSoftDelete": can_soft_delete
+                    }
+                })
+            })
+            .collect(),
+    )
+}
+
+fn effective_record_permissions(
+    can_read: bool,
+    can_update: bool,
+    can_delete: bool,
+    can_soft_delete: bool,
+) -> (bool, bool, bool, bool) {
+    (
+        can_read,
+        can_read && can_update,
+        can_read && can_delete,
+        can_read && can_soft_delete,
+    )
 }
 
 async fn current_user(
@@ -2187,6 +2732,34 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
     }));
 
     specs.push(json!({
+        "kind": "INPUT_OBJECT",
+        "name": "RecordTargetInput",
+        "inputFields": [
+            input_value_entry("objectMetadataId", non_null(scalar_type("UUID"))),
+            input_value_entry("recordId", non_null(scalar_type("UUID"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RecordPermissionsDTO",
+        "fields": [
+            field_entry("canRead", non_null(scalar_type("Boolean"))),
+            field_entry("canUpdate", non_null(scalar_type("Boolean"))),
+            field_entry("canDelete", non_null(scalar_type("Boolean"))),
+            field_entry("canSoftDelete", non_null(scalar_type("Boolean"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RecordPermissionsResult",
+        "fields": [
+            field_entry("objectMetadataId", non_null(scalar_type("UUID"))),
+            field_entry("recordId", non_null(scalar_type("UUID"))),
+            field_entry("permissions", non_null(named_type("RecordPermissionsDTO"))),
+        ],
+    }));
+
+    specs.push(json!({
         "kind": "OBJECT",
         "name": "SearchRecord",
         "fields": [
@@ -2242,10 +2815,22 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             list(non_null(scalar_type("String"))),
         ),
     ]);
+    let mut record_permissions_field = field_entry(
+        "recordPermissions",
+        non_null(list(non_null(named_type("RecordPermissionsResult")))),
+    );
+    record_permissions_field["args"] = Value::Array(vec![input_value_entry(
+        "targets",
+        non_null(list(non_null(schema_type(
+            "INPUT_OBJECT",
+            "RecordTargetInput",
+        )))),
+    )]);
     let mut query_fields = vec![
         field_entry("currentUser", non_null(named_type("User"))),
         field_entry("currentWorkspace", non_null(named_type("Workspace"))),
         search_field,
+        record_permissions_field,
     ];
     let mut mutation_fields = Vec::new();
 
@@ -2696,8 +3281,10 @@ mod tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }
@@ -2764,6 +3351,614 @@ mod tests {
             }
         }
         received
+    }
+
+    fn core_field(name: &str, arguments: &[(&str, Value)]) -> FieldSelection {
+        core_field_with_selection(name, arguments, &[])
+    }
+
+    fn core_field_with_selection(
+        name: &str,
+        arguments: &[(&str, Value)],
+        selections: &[&str],
+    ) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: arguments
+                .iter()
+                .map(|(key, value)| (String::from(*key), value.clone()))
+                .collect(),
+            selection: selections
+                .iter()
+                .map(|selection| FieldSelection {
+                    alias: None,
+                    name: selection.to_string(),
+                    line: 1,
+                    column: 1,
+                    arguments: Vec::new(),
+                    selection: Vec::new(),
+                    spreads: Vec::new(),
+                })
+                .collect(),
+            spreads: Vec::new(),
+        }
+    }
+
+    #[tokio::test]
+    async fn direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded upload authorization workspace");
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("file-upload-{}@example.test", user_id.simple()))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("upload authorization user");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("upload authorization membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload authorization role target");
+
+        let auth = AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let before = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file count before denied requests");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        let create = core_field(
+            "createFileUpload",
+            &[
+                ("filename", json!("contract.pdf")),
+                ("size", json!(12.0)),
+                ("fileFolder", json!("files-field")),
+                ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
+            ],
+        );
+        let create_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &create,
+        )
+        .await
+        .expect_err("create upload is forbidden without UPLOAD_FILE");
+        let complete = core_field(
+            "completeFileUpload",
+            &[("fileId", json!(Uuid::new_v4().to_string()))],
+        );
+        let complete_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &complete,
+        )
+        .await
+        .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        let abort = core_field(
+            "abortFileUpload",
+            &[("fileId", json!(Uuid::new_v4().to_string()))],
+        );
+        let abort_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &abort,
+        )
+        .await
+        .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
+
+        for error in [create_error, complete_error, abort_error] {
+            assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
+            assert_eq!(error.extensions["subCode"], "PERMISSION_DENIED");
+        }
+        let after = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file count after denied requests");
+        assert_eq!(after, before);
+    }
+
+    async fn files_field_row(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        status: &str,
+        is_temporary: bool,
+    ) -> Uuid {
+        let file_id = Uuid::new_v4();
+        let mime_type = match status {
+            "PENDING" => "application/octet-stream",
+            _ => "application/pdf",
+        };
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
+              \"contentSha256\") \
+             VALUES ($1, 12, $2, $3, $4, $5, $6::core.file_status_enum, \
+                     CASE WHEN $7 THEN '{\"isTemporaryFile\": true, \"toDelete\": false}'::jsonb \
+                          ELSE '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb END, NULL)",
+        )
+        .bind(file_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(format!("files-field/{file_id}.pdf"))
+        .bind(mime_type)
+        .bind(status)
+        .bind(is_temporary)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting a files-field row");
+        file_id
+    }
+
+    #[tokio::test]
+    async fn the_abort_file_upload_graphql_mutation_cancels_unattached_files_only() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded cancellation workspace");
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("file-cancel-{}@example.test", user_id.simple()))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("cancellation user");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("cancellation membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("cancellation role target");
+        let flag_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the upload flag to the role");
+
+        let auth = AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let pending = files_field_row(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "PENDING",
+            true,
+        )
+        .await;
+        let temporary = files_field_row(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "UPLOADED",
+            true,
+        )
+        .await;
+        let attached = files_field_row(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "UPLOADED",
+            false,
+        )
+        .await;
+
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        for file_id in [pending, temporary] {
+            let cancelled = core_operation(
+                &seeded.state,
+                seeded.workspace_id,
+                &schema,
+                &maps,
+                &auth,
+                &core_field("abortFileUpload", &[("fileId", json!(file_id.to_string()))]),
+            )
+            .await
+            .expect("an authorized member cancels their own upload");
+            assert_eq!(cancelled, Value::Bool(true));
+            assert_eq!(
+                sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                    .bind(file_id)
+                    .fetch_one(&seeded.state.core_pool)
+                    .await
+                    .expect("counting the cancelled row"),
+                0
+            );
+        }
+
+        let attached_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &core_field(
+                "abortFileUpload",
+                &[("fileId", json!(attached.to_string()))],
+            ),
+        )
+        .await
+        .expect_err("a file already attached to a record is not cancellable");
+        assert_eq!(attached_error.extensions["subCode"], "BAD_REQUEST");
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(attached)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the attached row"),
+            1
+        );
+
+        let foreign = core_operation(
+            &seeded.state,
+            Uuid::new_v4(),
+            &schema,
+            &maps,
+            &auth,
+            &core_field(
+                "abortFileUpload",
+                &[("fileId", json!(attached.to_string()))],
+            ),
+        )
+        .await
+        .expect_err("another workspace cannot cancel the upload");
+        assert_eq!(foreign.extensions["subCode"], "FILE_NOT_FOUND");
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(attached)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the row after a foreign cancellation"),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let mut seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded principal workspace");
+        let storage_root =
+            std::env::temp_dir().join(format!("nudge-upload-owner-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = storage_root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let flag_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the upload flag to the role");
+        let owner = upload_member(
+            &seeded.state,
+            seeded.workspace_id,
+            role_id,
+            application_id,
+            "upload-owner",
+        )
+        .await;
+        let co_worker = upload_member(
+            &seeded.state,
+            seeded.workspace_id,
+            role_id,
+            application_id,
+            "upload-co-worker",
+        )
+        .await;
+
+        let field_metadata_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"fieldMetadata\" WHERE \"workspaceId\" = $1 LIMIT 1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("a field the upload can be declared against");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        let created = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &owner,
+            &core_field_with_selection(
+                "createFileUpload",
+                &[
+                    ("filename", json!("quote.txt")),
+                    ("size", json!(9.0)),
+                    ("fileFolder", json!("files-field")),
+                    ("fieldMetadataId", json!(field_metadata_id.to_string())),
+                ],
+                &["fileId"],
+            ),
+        )
+        .await
+        .expect("an authorized member declares an upload");
+        let file_id = created["fileId"]
+            .as_str()
+            .expect("the create response carries the file id")
+            .to_string();
+        let file_uuid = Uuid::parse_str(&file_id).expect("the file id is a uuid");
+        assert_eq!(
+            sqlx::query_scalar::<_, Option<String>>(
+                "SELECT settings->>'uploader' FROM core.file WHERE id = $1",
+            )
+            .bind(file_uuid)
+            .fetch_one(&seeded.state.core_pool)
+            .await
+            .expect("reading the persisted uploader"),
+            Some(format!("user:{}", owner.user_id.expect("owner identity"))),
+            "creation records the principal that declared the upload"
+        );
+
+        let refused = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &co_worker,
+            &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
+        )
+        .await
+        .expect_err("a co-worker with UPLOAD_FILE cannot cancel someone else's upload");
+        assert_eq!(refused.extensions["subCode"], "FILE_NOT_FOUND");
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM core.file WHERE id = $1 AND \"deletedAt\" IS NULL",
+            )
+            .bind(file_uuid)
+            .fetch_one(&seeded.state.core_pool)
+            .await
+            .expect("counting the untouched upload"),
+            1
+        );
+
+        let cancelled = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &owner,
+            &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
+        )
+        .await
+        .expect("the uploader cancels their own upload");
+
+        assert_eq!(cancelled, Value::Bool(true));
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(file_uuid)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the cancelled upload"),
+            0
+        );
+        let _ = std::fs::remove_dir_all(&storage_root);
+    }
+
+    async fn upload_member(
+        state: &AppState,
+        workspace_id: Uuid,
+        role_id: Uuid,
+        application_id: Uuid,
+        label: &str,
+    ) -> AuthContext {
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("{label}-{}@example.test", user_id.simple()))
+            .execute(&state.core_pool)
+            .await
+            .expect("member row");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("membership row");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("role target row");
+
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
     }
 
     #[test]
@@ -2873,6 +4068,81 @@ mod tests {
         assert_eq!(args[1]["type"]["kind"], "NON_NULL");
         assert_eq!(args[4]["type"]["kind"], "INPUT_OBJECT");
         assert_eq!(args[4]["type"]["name"], "ObjectRecordFilterInput");
+    }
+
+    #[test]
+    fn record_permissions_introspection_matches_the_frontend_target_contract() {
+        let schema = WorkspaceSchema::build(&FlatWorkspaceMaps::default());
+        let specs = schema_type_specs(&schema);
+        let query = specs
+            .iter()
+            .find(|spec| spec["name"] == "Query")
+            .expect("Query");
+        let field = query["fields"]
+            .as_array()
+            .expect("query fields")
+            .iter()
+            .find(|field| field["name"] == "recordPermissions")
+            .expect("recordPermissions");
+        assert_eq!(field["type"]["kind"], "NON_NULL");
+        assert_eq!(field["type"]["ofType"]["kind"], "LIST");
+        assert_eq!(field["args"][0]["name"], "targets");
+        assert_eq!(field["args"][0]["type"]["kind"], "NON_NULL");
+
+        let target = specs
+            .iter()
+            .find(|spec| spec["name"] == "RecordTargetInput")
+            .expect("RecordTargetInput");
+        let target_fields = target["inputFields"].as_array().expect("target fields");
+        assert_eq!(target["kind"], "INPUT_OBJECT");
+        assert_eq!(target_fields[0]["name"], "objectMetadataId");
+        assert_eq!(target_fields[1]["name"], "recordId");
+        assert_eq!(
+            field["args"][0]["type"]["ofType"]["ofType"]["kind"],
+            "NON_NULL"
+        );
+
+        let permissions = specs
+            .iter()
+            .find(|spec| spec["name"] == "RecordPermissionsDTO")
+            .expect("RecordPermissionsDTO");
+        let permission_names = permissions["fields"]
+            .as_array()
+            .expect("permission fields")
+            .iter()
+            .filter_map(|field| field["name"].as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            permission_names,
+            ["canRead", "canUpdate", "canDelete", "canSoftDelete"]
+        );
+    }
+
+    #[test]
+    fn record_permission_results_require_read_access_for_update_and_delete() {
+        let object_id = Uuid::new_v4();
+        let readable = Uuid::new_v4();
+        let unreadable = Uuid::new_v4();
+        let targets = [(object_id, readable), (object_id, unreadable)];
+        let grants = BTreeMap::from([
+            (
+                (object_id, readable),
+                effective_record_permissions(true, true, false, false),
+            ),
+            (
+                (object_id, unreadable),
+                effective_record_permissions(false, true, true, true),
+            ),
+        ]);
+        let result = serialize_record_permission_results(&targets, &grants);
+        let results = result.as_array().expect("record permission results");
+
+        assert_eq!(results[0]["permissions"]["canRead"], true);
+        assert_eq!(results[0]["permissions"]["canUpdate"], true);
+        assert_eq!(results[0]["permissions"]["canDelete"], false);
+        assert_eq!(results[1]["permissions"]["canRead"], false);
+        assert_eq!(results[1]["permissions"]["canUpdate"], false);
+        assert_eq!(results[1]["permissions"]["canDelete"], false);
     }
 
     #[test]
@@ -3009,6 +4279,168 @@ mod tests {
                 "text": null
             })
         );
+    }
+
+    #[test]
+    fn the_upstream_files_selection_projects_file_objects_instead_of_nulls() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f708";
+        let record = json!({
+            "id": "11111111-1111-1111-1111-111111111111",
+            "avatarFile": [
+                {
+                    "fileId": file_id,
+                    "label": "portrait.PNG",
+                    "extension": ".PNG",
+                    "url": format!("/file/files-field/{file_id}")
+                }
+            ],
+            "emptyFile": []
+        });
+        let selection = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let avatar_selection = FieldSelection {
+            alias: None,
+            name: "avatarFile".to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: vec![
+                selection("__typename"),
+                selection("fileId"),
+                selection("label"),
+                selection("extension"),
+                selection("url"),
+            ],
+            spreads: Vec::new(),
+        };
+        let empty_selection = FieldSelection {
+            selection: avatar_selection.selection.clone(),
+            ..empty_field_selection("emptyFile")
+        };
+
+        let projected = project_record(
+            &record,
+            &[selection("id"), avatar_selection, empty_selection],
+            "Person",
+        );
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([{
+                "__typename": "FileObject",
+                "fileId": file_id,
+                "label": "portrait.PNG",
+                "extension": ".PNG",
+                "url": format!("/file/files-field/{file_id}")
+            }])
+        );
+        assert_eq!(projected["emptyFile"], json!([]));
+    }
+
+    #[test]
+    fn a_files_selection_without_file_id_still_projects_the_upstream_file_object() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f709";
+        let record = json!({
+            "avatarFile": [
+                {
+                    "fileId": file_id,
+                    "label": "portrait.png",
+                    "extension": ".png",
+                    "url": format!("/file/files-field/{file_id}")
+                },
+                {
+                    "fileId": "9a8b7c6d-5e4f-3210-fedc-ba9876543210",
+                    "label": "second.pdf",
+                    "extension": ".pdf",
+                    "url": "/file/files-field/9a8b7c6d-5e4f-3210-fedc-ba9876543210"
+                }
+            ],
+            "documents": []
+        });
+        let leaf = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let partial = FieldSelection {
+            name: "avatarFile".to_string(),
+            selection: vec![leaf("label"), leaf("url")],
+            ..empty_field_selection("avatarFile")
+        };
+        let typename_only = FieldSelection {
+            name: "documents".to_string(),
+            selection: vec![leaf("__typename")],
+            ..empty_field_selection("documents")
+        };
+
+        let projected = project_record(&record, &[partial, typename_only], "Person");
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([
+                {
+                    "label": "portrait.png",
+                    "url": format!("/file/files-field/{file_id}")
+                },
+                {
+                    "label": "second.pdf",
+                    "url": "/file/files-field/9a8b7c6d-5e4f-3210-fedc-ba9876543210"
+                }
+            ]),
+            "fileId must not be required in the selection"
+        );
+        assert_eq!(projected["documents"], json!([]));
+    }
+
+    #[test]
+    fn a_typename_only_files_selection_reports_the_upstream_file_object_type() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f70a";
+        let record = json!({
+            "avatarFile": [{ "fileId": file_id, "label": "portrait.png" }]
+        });
+        let typename_only = FieldSelection {
+            name: "avatarFile".to_string(),
+            selection: vec![FieldSelection {
+                alias: None,
+                name: "__typename".to_string(),
+                line: 1,
+                column: 1,
+                arguments: Vec::new(),
+                selection: Vec::new(),
+                spreads: Vec::new(),
+            }],
+            ..empty_field_selection("avatarFile")
+        };
+
+        let projected = project_record(&record, &[typename_only], "Person");
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([{ "__typename": "FileObject" }])
+        );
+    }
+
+    fn empty_field_selection(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
     }
 
     #[test]
@@ -3489,8 +4921,10 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }
@@ -4224,5 +5658,97 @@ mod tests {
             delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
         assert_eq!(plain_events.len(), 1);
         assert_eq!(plain_events[0]["action"], json!("created"));
+    }
+
+    #[test]
+    fn file_preview_metadata_is_derived_from_the_persisted_filename() {
+        let mut file = json!({"fileId": "file-id", "label": "contract.pdf"});
+        apply_file_preview_metadata(
+            &mut file,
+            "files-field/file-id.PDF",
+            String::from("/file/files-field/file-id"),
+        );
+        assert_eq!(file["extension"], ".PDF");
+        assert_eq!(file["url"], "/file/files-field/file-id");
+
+        let mut hidden_file = json!({"fileId": "file-id", "label": ".env"});
+        apply_file_preview_metadata(
+            &mut hidden_file,
+            "files-field/file-id.env",
+            String::from("/file/files-field/file-id"),
+        );
+        assert_eq!(hidden_file["extension"], ".env");
+    }
+
+    fn merge_field_selection(query: &str, variables: Value) -> FieldSelection {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parses the merge document");
+        request
+            .document
+            .expect("document")
+            .operations
+            .first()
+            .expect("operation")
+            .fields
+            .first()
+            .expect("merge field")
+            .clone()
+    }
+
+    #[test]
+    fn dry_run_reads_booleans_from_variables_and_literals() {
+        let query = "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }";
+        let ids = json!(["11111111-1111-4111-8111-111111111111"]);
+        let preview = merge_field_selection(query, json!({"ids": ids, "dryRun": true}));
+        assert!(checked_bool_arg(&preview, "dryRun").expect("boolean dry run"));
+        let commit = merge_field_selection(query, json!({"ids": ids, "dryRun": false}));
+        assert!(!checked_bool_arg(&commit, "dryRun").expect("boolean dry run"));
+
+        let literal = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: true) { id } }",
+            json!({}),
+        );
+        assert!(checked_bool_arg(&literal, "dryRun").expect("boolean dry run"));
+
+        let omitted = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"]) { id } }",
+            json!({}),
+        );
+        assert!(!checked_bool_arg(&omitted, "dryRun").expect("boolean dry run"));
+        assert!(!optional_bool_arg(&omitted, "dryRun"));
+    }
+
+    #[test]
+    fn a_non_boolean_dry_run_is_rejected_before_the_merge_runs() {
+        let typed = merge_field_selection(
+            "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }",
+            json!({"ids": ["11111111-1111-4111-8111-111111111111"], "dryRun": "true"}),
+        );
+        assert_eq!(
+            checked_bool_arg(&typed, "dryRun")
+                .expect_err("a string cannot be a dry run flag")
+                .message,
+            "dryRun must be a boolean"
+        );
+
+        for literal in ["\"true\"", "1", "[true]", "{value: true}"] {
+            let field = merge_field_selection(
+                &format!(
+                    "mutation {{ mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: {literal}) {{ id }} }}"
+                ),
+                json!({}),
+            );
+            assert_eq!(
+                checked_bool_arg(&field, "dryRun")
+                    .expect_err("a non-boolean cannot be a dry run flag")
+                    .message,
+                "dryRun must be a boolean"
+            );
+        }
     }
 }

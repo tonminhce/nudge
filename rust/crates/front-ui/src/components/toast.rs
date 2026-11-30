@@ -224,7 +224,18 @@ pub fn Toast(
             inert=move || exiting.get().then_some("")
             aria-hidden=move || exiting.get().then_some("true")
             on:mouseenter=move |_| is_paused.set(true)
+            on:mouseover=move |_| is_paused.set(true)
             on:mouseleave=move |_| is_paused.set(false)
+            on:mouseout=move |event| {
+                let related_target = event.related_target().and_then(|target| {
+                    target.dyn_into::<leptos::web_sys::Element>().ok()
+                });
+                if !related_target.is_some_and(|target| {
+                    item_ref.get().is_some_and(|root| root.contains(Some(&target)))
+                }) {
+                    is_paused.set(false);
+                }
+            }
             on:focusin=move |_| is_paused.set(true)
             on:focusout=move |event| {
                 let related_target = event.related_target().and_then(|target| {
