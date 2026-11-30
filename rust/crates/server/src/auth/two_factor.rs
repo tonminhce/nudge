@@ -733,7 +733,7 @@ async fn revoke_app_tokens(
          WHERE \"userId\" = $1 AND \"workspaceId\" = $2 AND type = $3 AND \"revokedAt\" IS NULL{filter}"
     );
 
-    let affected = sqlx::query(&statement)
+    let affected = sqlx::query(sqlx::AssertSqlSafe(statement.to_owned()))
         .bind(user_id)
         .bind(workspace_id)
         .bind(token_type)

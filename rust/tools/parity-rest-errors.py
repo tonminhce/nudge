@@ -16,9 +16,60 @@ spec = importlib.util.spec_from_file_location(
 pc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pc)
 
-TOKEN = os.environ.get("RUST_TOKEN", "")
-if not TOKEN:
-    raise SystemExit("RUST_TOKEN env is required")
+
+def authorization_header(server, node_token, rust_token):
+    if server == "node":
+        token = node_token
+    elif server == "rust":
+        token = rust_token
+    else:
+        raise ValueError("unknown parity server")
+    return f"Bearer {token}"
+
+
+def build_request(server, base, method, path, node_token, rust_token):
+    req = urllib.request.Request(base + path, method=method)
+    req.add_header("content-type", "application/json")
+    req.add_header(
+        "authorization", authorization_header(server, node_token, rust_token)
+    )
+    return req
+
+
+def load_tokens():
+    node_token = os.environ.get("NODE_TOKEN")
+    rust_token = os.environ.get("RUST_TOKEN")
+    if node_token and rust_token:
+        return node_token, rust_token
+    try:
+        pair_node, pair_rust, _ = pc.fetch_parity_pair()
+    except Exception:
+        raise SystemExit("could not load token pair from the parity pair loader")
+    node_token = node_token or pair_node
+    rust_token = rust_token or pair_rust
+    if not node_token or not rust_token:
+        raise SystemExit("parity pair loader returned an incomplete token pair")
+    return node_token, rust_token
+
+
+def selftest():
+    node_token = "node-selftest-token"
+    rust_token = "rust-selftest-token"
+    node_request = build_request(
+        "node", pc.NODE_BASE, "GET", "/rest/people", node_token, rust_token
+    )
+    rust_request = build_request(
+        "rust", pc.RUST_BASE, "GET", "/rest/people", node_token, rust_token
+    )
+    matches = (
+        node_request.full_url == pc.NODE_BASE + "/rest/people"
+        and node_request.get_header("Authorization") == "Bearer node-selftest-token"
+        and rust_request.full_url == pc.RUST_BASE + "/rest/people"
+        and rust_request.get_header("Authorization") == "Bearer rust-selftest-token"
+    )
+    print("selftest token routing -> %s" % ("MATCH" if matches else "DIFF"))
+    return 0 if matches else 1
+
 
 CASES = [
     ("GET", "/rest/people?limit=bogus"),
@@ -42,10 +93,8 @@ CASES = [
 ]
 
 
-def fetch(base, method, path):
-    req = urllib.request.Request(base + path, method=method)
-    req.add_header("content-type", "application/json")
-    req.add_header("authorization", f"Bearer {TOKEN}")
+def fetch(server, base, method, path, node_token, rust_token):
+    req = build_request(server, base, method, path, node_token, rust_token)
     try:
         with urllib.request.urlopen(req, timeout=60) as response:
             return response.status, json.loads(response.read().decode())
@@ -73,18 +122,36 @@ def deep_diff(path, node, rust, out):
             for index, (left, right) in enumerate(zip(node, rust)):
                 deep_diff(f"{path}[{index}]", left, right, out)
     else:
-        normalized_node = pc.normalize(json.dumps(node))
-        normalized_rust = pc.normalize(json.dumps(rust))
+        normalized_node = redact_credentials(pc.normalize(json.dumps(node)))
+        normalized_rust = redact_credentials(pc.normalize(json.dumps(rust)))
         if normalized_node != normalized_rust:
             out.append(
-                f"{path}: node={normalized_node[:80]} rust={normalized_rust[:80]}"
+                f"{redact_credentials(path)}: node={normalized_node[:80]} "
+                f"rust={normalized_rust[:80]}"
             )
 
 
+def redact_credentials(value):
+    value = str(value)
+    for credential in CREDENTIALS:
+        value = value.replace(credential, "<redacted>")
+    return value
+
+
+if "--selftest" in sys.argv:
+    sys.exit(selftest())
+
+NODE_TOKEN, RUST_TOKEN = load_tokens()
+CREDENTIALS = (NODE_TOKEN, RUST_TOKEN)
+
 failures = 0
 for method, path in CASES:
-    node_status, node_body = fetch(pc.NODE_BASE, method, path)
-    rust_status, rust_body = fetch(pc.RUST_BASE, method, path)
+    node_status, node_body = fetch(
+        "node", pc.NODE_BASE, method, path, NODE_TOKEN, RUST_TOKEN
+    )
+    rust_status, rust_body = fetch(
+        "rust", pc.RUST_BASE, method, path, NODE_TOKEN, RUST_TOKEN
+    )
     diffs = []
     if node_status != rust_status:
         diffs.append(f"status: node={node_status} rust={rust_status}")

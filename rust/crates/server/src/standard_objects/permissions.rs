@@ -114,20 +114,20 @@ pub async fn create_permission_tables(
         )
     {
         if !enum_exists(&mut *connection, schema_name, enum_name).await? {
-            sqlx::query(&render(statement, schema_name)?)
+            sqlx::query(sqlx::AssertSqlSafe(render(statement, schema_name)?))
                 .execute(&mut *connection)
                 .await?;
         }
     }
 
     for statement in RECORD_SHARE_STATEMENTS.iter().skip(3) {
-        sqlx::query(&render(statement, schema_name)?)
+        sqlx::query(sqlx::AssertSqlSafe(render(statement, schema_name)?))
             .execute(&mut *connection)
             .await?;
     }
 
     for statement in ACCESS_GROUP_STATEMENTS.iter().skip(1) {
-        sqlx::query(&render(statement, schema_name)?)
+        sqlx::query(sqlx::AssertSqlSafe(render(statement, schema_name)?))
             .execute(&mut *connection)
             .await?;
     }
@@ -142,9 +142,11 @@ pub async fn drop_permission_tables(pool: &PgPool, schema_name: &str) -> Result<
         let table =
             escape_identifier(table).map_err(|error| sqlx::Error::Protocol(error.to_string()))?;
 
-        sqlx::query(&format!("DROP TABLE IF EXISTS {schema}.{table} CASCADE"))
-            .execute(pool)
-            .await?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP TABLE IF EXISTS {schema}.{table} CASCADE"
+        )))
+        .execute(pool)
+        .await?;
     }
 
     Ok(())
@@ -201,7 +203,7 @@ mod tests {
         let pool = sqlx::PgPool::connect(&url).await.expect("connecting");
         let schema = format!("perm_{}", &Uuid::new_v4().simple().to_string()[..12]);
 
-        sqlx::query(&format!("CREATE SCHEMA \"{schema}\""))
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA \"{schema}\"")))
             .execute(&pool)
             .await
             .expect("creating the schema");
@@ -239,9 +241,11 @@ mod tests {
 
         drop(connection);
 
-        sqlx::query(&format!("DROP SCHEMA \"{schema}\" CASCADE"))
-            .execute(&pool)
-            .await
-            .expect("dropping the schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{schema}\" CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .expect("dropping the schema");
     }
 }

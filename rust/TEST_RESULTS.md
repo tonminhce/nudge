@@ -402,6 +402,18 @@ shared select builder used by `findMany`; the company-edge divergence reported a
 is not present on the current HEAD. Evidence: `parity/reference/find-many-first2-verification.json`.
 No database rows were deleted or modified.
 
+### Email templates and webhook delivery merge (2026-11-30)
+
+`feature/email-templates` was reviewed against exact Twenty 2.61.0 source and merged at
+`3d2ffcc`. All production upstream email templates are covered by rendered-output/hash tests;
+the upstream non-production test email is not exposed. Webhook event IDs are generated at
+event production, receiver HTTP failures are terminal, processing failures retain bounded
+queue retries, and legacy queued payloads without `eventId` remain readable. Main gates passed:
+fmt, workspace clippy with `-D warnings`, wasm check and 1,025 server tests (0 failed). After
+rebuilding and restarting Nudge, `findMany-first2` and the API shell comparison both reported
+0 differences; the authenticated People page loaded with no console errors or failed requests.
+Live reference webhook delivery and Redis integration remain follow-up gates.
+
 ### Read-only record parity sweep (2026-11-30)
 
 All 11 read-only `record-parity.py` scenarios matched Twenty 2.61.0 on commit `8375393` with
@@ -409,3 +421,31 @@ All 11 read-only `record-parity.py` scenarios matched Twenty 2.61.0 on commit `8
 error-bad-filter, rest-findMany, filter-operators, bad-cursor, reverse-relation,
 order-nulls-first and rest-detail. Mutation/merge scenarios were excluded because they create
 and destroy records. Evidence: `parity/reference/read-only-record-parity-2026-11-30.json`.
+
+### Dual-token REST parity harness (2026-11-30)
+
+`feature/parity-harness-token-fix` was merged at `ed4bd77`. The harness now routes `NODE_TOKEN`
+only to the Twenty reference and `RUST_TOKEN` only to Nudge, with an offline token-routing
+selftest. The selftest passed and all 18 live REST error/shape cases matched with 0 differences.
+The existing parity-pair loader remains the only credential fallback and keeps its `/tmp` mode
+0600 handle; no credentials were printed or committed.
+
+### Webhook replay and worker regression coverage (2026-11-30)
+
+`feature/webhook-regression-coverage` was reviewed and merged at `5c12d48`. The new tests prove
+canonical fallback event IDs are stable across recursively reordered producer-ID-less events,
+receiver HTTP failures finish terminally through `process_claimed`, and subscription-reload
+failures retain bounded queue retries. The branch passed full workspace gates with 1,028 server
+tests; the focused webhook suite passed 71 tests, including explicit isolated Redis integration.
+
+### Dependency security upgrade (2026-11-30)
+
+`feature/security-advisory-fixes` was reviewed and merged. `cargo audit` now reports zero
+vulnerabilities (three unmaintained warnings remain): crypto-bigint 0.7.11, libsqlite3-sys 0.39.0,
+quick-xml 0.41.0 and rsa 0.10.0. OIDC remains RS256/PKCS#1 v1.5 with issuer/audience/expiry checks,
+XML entity handling remains bounded, and SVG attribute decoding strengthens sanitization. Main
+fmt, workspace Clippy with `-D warnings`, wasm check and 1,033 server tests passed after the merge.
+
+The security-updated release server also re-passed all 11 read-only record parity scenarios with
+0 gaps and 0 diffs, and the authenticated People page loaded with no console errors or failed
+requests. Evidence: `parity/reference/read-only-record-parity-security-release-2026-11-30.json`.

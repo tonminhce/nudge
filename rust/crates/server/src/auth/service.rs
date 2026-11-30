@@ -252,19 +252,22 @@ pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedU
     .execute(&mut *transaction)
     .await?;
 
-    sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{}\"", schema_name))
-        .execute(&mut *transaction)
-        .await?;
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "CREATE SCHEMA IF NOT EXISTS \"{}\"",
+        schema_name
+    )))
+    .execute(&mut *transaction)
+    .await?;
 
     transaction.commit().await?;
 
     match crate::standard_objects::seed_standard_objects(state, workspace_id).await {
         Ok(_) => {
-            if let Err(error) = sqlx::query(&format!(
+            if let Err(error) = sqlx::query(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO \"{}\".\"workspaceMember\" (\"userId\", \"userEmail\", locale) \
                  VALUES ($1, $2, $3)",
                 schema_name
-            ))
+            )))
             .bind(user_id.0)
             .bind(&email)
             .bind(&locale)

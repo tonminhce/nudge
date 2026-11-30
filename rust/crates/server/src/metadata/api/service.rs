@@ -2121,10 +2121,12 @@ mod db_tests {
         .await
         .expect("activating the workspace");
 
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""))
-            .execute(&mut *transaction)
-            .await
-            .expect("creating the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""
+        )))
+        .execute(&mut *transaction)
+        .await
+        .expect("creating the workspace schema");
 
         transaction.commit().await.expect("committing the fixture");
 
@@ -2689,7 +2691,7 @@ mod db_tests {
     }
 
     async fn count_bound(state: &AppState, sql: &str, first: Uuid, second: Uuid) -> i64 {
-        let row: (i64,) = sqlx::query_as(sql)
+        let row: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(sql.to_owned()))
             .bind(first)
             .bind(second)
             .fetch_one(&state.core_pool)
@@ -4167,10 +4169,12 @@ mod db_tests {
             "metadataVersion bumped from {before} to {after}"
         );
 
-        sqlx::query(&format!("DROP SCHEMA \"{schema_name}\" CASCADE"))
-            .execute(&state.core_pool)
-            .await
-            .expect("dropping the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{schema_name}\" CASCADE"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the workspace schema");
     }
 
     #[tokio::test]
@@ -4364,10 +4368,12 @@ mod db_tests {
             "the surviving field keeps its options"
         );
 
-        sqlx::query(&format!("DROP SCHEMA \"{schema_name}\" CASCADE"))
-            .execute(&state.core_pool)
-            .await
-            .expect("dropping the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{schema_name}\" CASCADE"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the workspace schema");
     }
 
     async fn seed_search_vector_fixture(
@@ -4439,12 +4445,12 @@ mod db_tests {
             .expect("seeding a search field row");
         }
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE \"{schema}\".\"_gadget\" ADD COLUMN \"searchVector\" tsvector \
              GENERATED ALWAYS AS (to_tsvector('simple', \
              COALESCE(public.unaccent_immutable(\"name\"), '') || ' ' || \
              COALESCE(public.unaccent_immutable(\"title\"), ''))) STORED"
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("adding the searchVector generated column");
@@ -5977,9 +5983,9 @@ mod db_tests {
         let (workspace_id, _) = create_workspace(&state).await;
         let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
         let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE \"{schema_name}\".\"_person\" (id uuid PRIMARY KEY, name text)"
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("creating the person table for the index");
