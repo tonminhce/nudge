@@ -33,7 +33,10 @@ pub fn is_channel_restricted_field(object_name: &str, field_name: &str) -> bool 
     match object_name {
         MESSAGE_OBJECT => RESTRICTED_MESSAGE_FIELDS.contains(&field_name),
         ATTACHMENT_OBJECT => RESTRICTED_ATTACHMENT_FIELDS.contains(&field_name),
-        CALENDAR_EVENT_OBJECT => RESTRICTED_CALENDAR_EVENT_FIELDS.contains(&field_name),
+        CALENDAR_EVENT_OBJECT => {
+            RESTRICTED_CALENDAR_EVENT_FIELDS.contains(&field_name)
+                || RESTRICTED_CALENDAR_EVENT_RELATIONS.contains(&field_name)
+        }
         _ => false,
     }
 }
@@ -51,6 +54,7 @@ const CONNECTED_ACCOUNT_TABLE: &str = "connectedAccount";
 const RESTRICTED_MESSAGE_FIELDS: [&str; 3] = ["subject", "text", "attachments"];
 const RESTRICTED_ATTACHMENT_FIELDS: [&str; 3] = ["name", "fullPath", "file"];
 const RESTRICTED_CALENDAR_EVENT_FIELDS: [&str; 2] = ["title", "description"];
+const RESTRICTED_CALENDAR_EVENT_RELATIONS: [&str; 1] = ["callRecordings"];
 
 const ATTACHMENT_TARGET_FIELD: &str = "targetMessage";
 const SHARE_EVERYTHING_VISIBILITY: &str = "SHARE_EVERYTHING";
@@ -384,7 +388,10 @@ fn scan_record(record: &Value, object_name: &str, scan: &mut VisibilityScan) {
             }
         }
         CALENDAR_EVENT_OBJECT => match record_id(record) {
-            Some(id) if holds_any_field(record, &RESTRICTED_CALENDAR_EVENT_FIELDS) => {
+            Some(id)
+                if holds_any_field(record, &RESTRICTED_CALENDAR_EVENT_FIELDS)
+                    || holds_any_field(record, &RESTRICTED_CALENDAR_EVENT_RELATIONS) =>
+            {
                 scan.calendar_event_ids.insert(id);
             }
             _ => {}
@@ -417,7 +424,7 @@ fn redact_message(record: &mut Value, visibility: &MessageVisibility) {
     }
 
     if entries.contains_key("attachments") {
-        entries.insert(String::from("attachments"), Value::Array(Vec::new()));
+        entries.insert(String::from("attachments"), Value::Null);
     }
 
     if !subject_visible && entries.contains_key("subject") {
@@ -450,7 +457,9 @@ fn redact_attachment(record: &mut Value, restricted_ids: &HashSet<Uuid>) {
 }
 
 fn redact_calendar_event(record: &mut Value, restricted_ids: &HashSet<Uuid>) {
-    if !holds_any_field(record, &RESTRICTED_CALENDAR_EVENT_FIELDS) {
+    if !holds_any_field(record, &RESTRICTED_CALENDAR_EVENT_FIELDS)
+        && !holds_any_field(record, &RESTRICTED_CALENDAR_EVENT_RELATIONS)
+    {
         return;
     }
 
@@ -465,6 +474,12 @@ fn redact_calendar_event(record: &mut Value, restricted_ids: &HashSet<Uuid>) {
     for field_name in RESTRICTED_CALENDAR_EVENT_FIELDS {
         if entries.contains_key(field_name) {
             entries.insert(field_name.to_string(), sentinel.clone());
+        }
+    }
+
+    for field_name in RESTRICTED_CALENDAR_EVENT_RELATIONS {
+        if entries.contains_key(field_name) {
+            entries.insert(field_name.to_string(), Value::Null);
         }
     }
 }
@@ -538,6 +553,254 @@ fn column_for_field(model: &ObjectModel, field_name: &str) -> String {
                 .and_then(|relation| relation.join_column_name.clone())
         })
         .unwrap_or_else(|| format!("{field_name}Id"))
+}
+
+fn relation_join_column(
+    schema: &RunnerSchema,
+    object_name: &str,
+    field_name: &str,
+) -> Option<String> {
+    schema
+        .object(object_name)
+        .ok()?
+        .shape
+        .relation(field_name)?
+        .join_column_name
+        .clone()
+}
+
+fn any_channel_association_exists_sql(
+    schema: &RunnerSchema,
+    association_object: &str,
+    association_record_field: &str,
+    record_id_expression: &str,
+) -> Result<Option<String>, RunnerError> {
+    let Some(association_table) = qualified_table(schema, association_object) else {
+        return Ok(None);
+    };
+    let Some(record_column) =
+        relation_join_column(schema, association_object, association_record_field)
+    else {
+        return Ok(None);
+    };
+    let association_alias = quoted_identifier("channelVisibilityAssociation")?;
+    let model = schema.object(association_object)?;
+    let deleted_filter = if model.shape.has_deleted_at_column {
+        format!(
+            " AND {association_alias}.{} IS NULL",
+            quoted_identifier("deletedAt")?
+        )
+    } else {
+        String::new()
+    };
+
+    Ok(Some(format!(
+        "EXISTS (SELECT 1 FROM {association_table} AS {association_alias} WHERE {association_alias}.{} = {record_id_expression}{deleted_filter})",
+        quoted_identifier(&record_column)?
+    )))
+}
+
+fn visible_channel_association_exists_sql(
+    schema: &RunnerSchema,
+    association_object: &str,
+    association_record_field: &str,
+    association_channel_field: &str,
+    channel_table_name: &str,
+    record_id_expression: &str,
+    allow_subject: bool,
+) -> Result<Option<String>, RunnerError> {
+    let Some(association_table) = qualified_table(schema, association_object) else {
+        return Ok(None);
+    };
+    let Some(record_column) =
+        relation_join_column(schema, association_object, association_record_field)
+    else {
+        return Ok(None);
+    };
+    let Some(channel_column) =
+        relation_join_column(schema, association_object, association_channel_field)
+    else {
+        return Ok(None);
+    };
+    let association_alias = quoted_identifier("channelVisibilityAssociation")?;
+    let channel_alias = quoted_identifier("channelVisibilityChannel")?;
+    let account_alias = quoted_identifier("channelVisibilityConnectedAccount")?;
+    let channel_table_name = quoted_identifier(channel_table_name)?;
+    let connected_account_table = quoted_identifier(CONNECTED_ACCOUNT_TABLE)?;
+    let visibility = if allow_subject {
+        format!(
+            "{channel_alias}.{} IN ('SUBJECT', 'SHARE_EVERYTHING')",
+            quoted_identifier("visibility")?
+        )
+    } else {
+        format!(
+            "{channel_alias}.{} = 'SHARE_EVERYTHING'",
+            quoted_identifier("visibility")?
+        )
+    };
+    let owner_visibility = if schema.user_workspace_id().is_some() {
+        format!(
+            " OR {account_alias}.{} = :channelVisibilityUserWorkspaceId::uuid",
+            quoted_identifier("userWorkspaceId")?
+        )
+    } else {
+        String::new()
+    };
+    let model = schema.object(association_object)?;
+    let deleted_filter = if model.shape.has_deleted_at_column {
+        format!(
+            " AND {association_alias}.{} IS NULL",
+            quoted_identifier("deletedAt")?
+        )
+    } else {
+        String::new()
+    };
+
+    Ok(Some(format!(
+        "EXISTS (SELECT 1 FROM {association_table} AS {association_alias} \
+         JOIN core.{channel_table_name} AS {channel_alias} ON {channel_alias}.{} = {association_alias}.{} \
+         LEFT JOIN core.{connected_account_table} AS {account_alias} ON {account_alias}.{} = {channel_alias}.{} \
+         WHERE {association_alias}.{} = {record_id_expression}{deleted_filter} \
+         AND {channel_alias}.{} = :channelVisibilityWorkspaceId::uuid \
+         AND ({visibility}{owner_visibility}))",
+        quoted_identifier("id")?,
+        quoted_identifier(&channel_column)?,
+        quoted_identifier("id")?,
+        quoted_identifier("connectedAccountId")?,
+        quoted_identifier(&record_column)?,
+        quoted_identifier("workspaceId")?,
+    )))
+}
+
+fn channel_visibility_restriction_sql(
+    schema: &RunnerSchema,
+    object_name: &str,
+    alias: &str,
+    field_name: &str,
+) -> Result<Option<String>, RunnerError> {
+    let record_id = format!("{}.{}", quoted_identifier(alias)?, quoted_identifier("id")?);
+
+    let (
+        association_object,
+        association_record_field,
+        association_channel_field,
+        channel_table,
+        target_id,
+        allow_subject,
+    ) = match (object_name, field_name) {
+        (MESSAGE_OBJECT, "subject") => (
+            MESSAGE_CHANNEL_ASSOCIATION_OBJECT,
+            "message",
+            "messageChannel",
+            MESSAGE_CHANNEL_TABLE,
+            record_id,
+            true,
+        ),
+        (MESSAGE_OBJECT, "text" | "attachments") => (
+            MESSAGE_CHANNEL_ASSOCIATION_OBJECT,
+            "message",
+            "messageChannel",
+            MESSAGE_CHANNEL_TABLE,
+            record_id,
+            false,
+        ),
+        (ATTACHMENT_OBJECT, "name" | "fullPath" | "file") => {
+            let Some(target_column) =
+                relation_join_column(schema, ATTACHMENT_OBJECT, ATTACHMENT_TARGET_FIELD)
+            else {
+                return Ok(None);
+            };
+            let target_message_id = format!(
+                "{}.{}",
+                quoted_identifier(alias)?,
+                quoted_identifier(&target_column)?
+            );
+            (
+                MESSAGE_CHANNEL_ASSOCIATION_OBJECT,
+                "message",
+                "messageChannel",
+                MESSAGE_CHANNEL_TABLE,
+                target_message_id,
+                false,
+            )
+        }
+        (CALENDAR_EVENT_OBJECT, "title" | "description") => (
+            CALENDAR_CHANNEL_ASSOCIATION_OBJECT,
+            "calendarEvent",
+            "calendarChannel",
+            CALENDAR_CHANNEL_TABLE,
+            record_id,
+            false,
+        ),
+        _ => return Ok(None),
+    };
+    let any_association = any_channel_association_exists_sql(
+        schema,
+        association_object,
+        association_record_field,
+        &target_id,
+    )?;
+    let visible_association = visible_channel_association_exists_sql(
+        schema,
+        association_object,
+        association_record_field,
+        association_channel_field,
+        channel_table,
+        &target_id,
+        allow_subject,
+    )?;
+
+    match (any_association, visible_association) {
+        (Some(any_association), Some(visible_association)) => Ok(Some(format!(
+            "({target_id} IS NOT NULL AND {any_association} AND NOT ({visible_association}))"
+        ))),
+        _ => Ok(None),
+    }
+}
+
+pub fn mask_channel_restricted_sql_expression(
+    schema: &RunnerSchema,
+    object_name: &str,
+    alias: &str,
+    field_name: &str,
+    expression: &str,
+    parameters: &mut Map<String, Value>,
+) -> Result<String, RunnerError> {
+    if !is_channel_restricted_field(object_name, field_name) {
+        return Ok(expression.to_string());
+    }
+    let model = schema.object(object_name)?;
+    if model
+        .fields_by_name
+        .get(field_name)
+        .is_none_or(|field| field.field_type != FieldMetadataType::Text)
+    {
+        return Ok(expression.to_string());
+    }
+    let Some(restriction) =
+        channel_visibility_restriction_sql(schema, object_name, alias, field_name)?
+    else {
+        return Ok(expression.to_string());
+    };
+
+    parameters.insert(
+        String::from("channelVisibilityWorkspaceId"),
+        Value::String(model.object.workspace_id.to_string()),
+    );
+    if let Some(user_workspace_id) = schema.user_workspace_id() {
+        parameters.insert(
+            String::from("channelVisibilityUserWorkspaceId"),
+            Value::String(user_workspace_id.to_string()),
+        );
+    }
+    parameters.insert(
+        String::from("channelVisibilityRestrictedValue"),
+        restricted_sentinel(),
+    );
+
+    Ok(format!(
+        "CASE WHEN {restriction} THEN :channelVisibilityRestrictedValue::text ELSE ({expression}) END"
+    ))
 }
 
 async fn fetch_associations(
@@ -1207,7 +1470,7 @@ mod tests {
             record["text"],
             json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
         );
-        assert_eq!(record["attachments"], json!([]));
+        assert_eq!(record["attachments"], Value::Null);
     }
 
     #[test]
@@ -1223,7 +1486,7 @@ mod tests {
             record["text"],
             json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
         );
-        assert_eq!(record["attachments"], json!([]));
+        assert_eq!(record["attachments"], Value::Null);
     }
 
     #[test]
