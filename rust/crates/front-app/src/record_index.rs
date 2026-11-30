@@ -9,10 +9,10 @@ use front_core::record_fields::create_default_value;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
-use front_core::record_fields::fields_for_view;
-use front_core::record_fields::index_fields;
 use front_core::record_fields::is_field_supported;
 use front_core::record_fields::searchable_fields;
+use front_core::record_fields::table_fields;
+use front_core::record_fields::TableField;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::register_event_query;
 #[cfg(target_arch = "wasm32")]
@@ -62,6 +62,8 @@ use crate::file_field::abort_all_uploads;
 use crate::file_field::abort_uploads_missing_from_draft;
 use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
+use crate::record_aggregates::aggregate_label;
+use crate::record_aggregates::aggregate_value;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
@@ -121,6 +123,8 @@ struct LoadedRecordPage {
 pub const ROW_HEIGHT: usize = 32;
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const OVERSCAN_ROWS: usize = 160;
+pub const RECORD_COLUMN_CHECKBOX_WIDTH: usize = 32;
+pub const RECORD_COLUMN_ADD_COLUMN_WIDTH: usize = 32;
 
 pub const CREATED_AT_FIELD_NAME: &str = "createdAt";
 
@@ -443,15 +447,37 @@ fn FilterRuleRow(
 
 #[derive(Clone, Copy)]
 struct RecordTableState {
-    columns: RwSignal<Vec<FieldMetadata>>,
+    columns: RwSignal<Vec<TableField>>,
     can_merge: Memo<bool>,
     selected_records: RwSignal<Vec<Value>>,
+}
+
+fn table_grid_style(columns: &[TableField]) -> String {
+    let widths = columns
+        .iter()
+        .map(|column| column.width)
+        .collect::<Vec<_>>();
+    let tracks = std::iter::once(RECORD_COLUMN_CHECKBOX_WIDTH)
+        .chain(widths.iter().copied())
+        .chain(std::iter::once(RECORD_COLUMN_ADD_COLUMN_WIDTH))
+        .map(|width| format!("{width}px"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let min_width = widths.iter().sum::<usize>()
+        + RECORD_COLUMN_CHECKBOX_WIDTH
+        + RECORD_COLUMN_ADD_COLUMN_WIDTH;
+    format!("--record-columns: {tracks}; --record-min-width: {min_width}px;")
+}
+
+fn column_resize_handle(position: &'static str) -> AnyView {
+    view! { <span class="record-column-resize" data-position=position></span> }.into_any()
 }
 
 fn record_table_head(
     state: RecordTableState,
     all_visible_selected: Memo<bool>,
     on_select_all: UnsyncCallback<bool>,
+    on_add_column: Callback<()>,
 ) -> AnyView {
     view! {
         <div class="record-table-head" role="row">
@@ -471,17 +497,42 @@ fn record_table_head(
                     />
                 </Show>
             </span>
-            <For
-                each=move || state.columns.get()
-                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
-                let(field)
-            >
-                <span role="columnheader">
-                    {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
-                    {field_label(&field).to_string()}
-                </span>
-            </For>
-            <span role="columnheader"></span>
+            {move || {
+                state
+                    .columns
+                    .get()
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, column)| {
+                        let icon = field_icon(&column.field)
+                            .map(|icon| view! { <span class="record-column-icon" inner_html=icon /> });
+                        let label = field_label(&column.field).to_string();
+                        let start = (index > 0).then(|| column_resize_handle("start"));
+                        let end = column_resize_handle("end");
+                        view! {
+                            <span role="columnheader">
+                                {start}
+                                <span class="record-column-head">
+                                    {icon}
+                                    {label}
+                                </span>
+                                {end}
+                            </span>
+                        }
+                    })
+                    .collect::<Vec<_>>()
+            }}
+            <span class="record-table-add-column" role="columnheader">
+                <span class="record-column-resize" data-position="start"></span>
+                <button
+                    type="button"
+                    class="record-add-column-button"
+                    aria-label="Add column"
+                    on:click=move |_| on_add_column.run(())
+                >
+                    <IconPlus size=16 />
+                </button>
+            </span>
         </div>
     }
     .into_any()
@@ -544,12 +595,71 @@ fn record_table_row(
             </span>
             <For
                 each=move || state.columns.get()
-                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
-                let(field)
+                key=|column| if column.field.id.is_empty() { column.field.name.clone() } else { column.field.id.clone() }
+                let(column)
             >
-                <span role="cell">{display_field_value(&field, &record[field.name.as_str()])}</span>
+                <span role="cell">{display_field_value(&column.field, &record[column.field.name.as_str()])}</span>
             </For>
             <span role="cell">"→"</span>
+        </div>
+    }
+    .into_any()
+}
+
+fn record_table_add_new(column_count: usize, on_add_new: Callback<()>) -> AnyView {
+    let filler = (column_count > 1).then(|| {
+        view! {
+            <span
+                role="cell"
+                class="record-table-row-filler"
+                style=format!("grid-column: span {};", column_count - 1)
+            ></span>
+        }
+        .into_any()
+    });
+    view! {
+        <div class="record-table-add-new" role="row" on:click=move |_| on_add_new.run(())>
+            <span class="cell-checkbox" role="cell">
+                <IconPlus size=16 />
+            </span>
+            <span role="cell">
+                <button type="button" class="record-add-new-button">"Add New"</button>
+            </span>
+            {filler}
+            <span role="cell"></span>
+        </div>
+    }
+    .into_any()
+}
+
+fn record_table_aggregates(state: RecordTableState, records: RwSignal<Vec<Value>>) -> AnyView {
+    view! {
+        <div class="record-table-aggregates" role="row">
+            <span class="cell-checkbox" role="cell"></span>
+            <For
+                each=move || state.columns.get()
+                key=|column| if column.field.id.is_empty() { column.field.name.clone() } else { column.field.id.clone() }
+                let(column)
+            >
+                <span role="cell">
+                    {
+                        let operation = column.aggregate_operation.clone();
+                        let field = column.field.clone();
+                        move || match aggregate_value(operation.as_deref(), &field, &records.get()) {
+                            None => view! {
+                                <span class="record-aggregate-label">{aggregate_label(operation.as_deref(), &field)}</span>
+                            }.into_any(),
+                            Some(value) => view! {
+                                <span class="record-aggregate-computed">
+                                    <span class="record-aggregate-label">{aggregate_label(operation.as_deref(), &field)}</span>
+                                    <span class="record-aggregate-value">{value}</span>
+                                </span>
+                            }.into_any(),
+                        }
+                    }
+                </span>
+            </For>
+            <span role="cell"></span>
         </div>
     }
     .into_any()
@@ -565,7 +675,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let metadata_cache = expect_context::<WorkspaceMetadata>();
     let records = RwSignal::new(Vec::<Value>::new());
     let metadata = RwSignal::new(None::<RecordMetadata>);
-    let columns = RwSignal::new(Vec::<FieldMetadata>::new());
+    let columns = RwSignal::new(Vec::<TableField>::new());
     let create_fields = RwSignal::new(Vec::<FieldMetadata>::new());
     let create_draft = RwSignal::new(Map::<String, Value>::new());
     let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
@@ -726,22 +836,13 @@ pub fn RecordIndexPage() -> impl IntoView {
                         selected_view_id.as_deref(),
                     )
                 });
-                let fields = selected_view
-                    .as_ref()
-                    .and_then(|view| {
-                        let fields = if view.key.as_deref() == Some("INDEX") {
-                            index_fields(&object, &record_metadata.view_metadata)
-                        } else {
-                            fields_for_view(&object, &record_metadata.view_metadata, &view.id)
-                        };
-                        (!fields.is_empty()).then_some(fields)
-                    })
-                    .unwrap_or_else(|| index_fields(&object, &record_metadata.view_metadata))
-                    .into_iter()
-                    .cloned()
-                    .collect::<Vec<_>>();
+                let fields = table_fields(
+                    &object,
+                    &record_metadata.view_metadata,
+                    selected_view.as_ref().map(|view| view.id.as_str()),
+                );
                 let depth = usize::from(
-                    fields.iter().any(field_has_many_to_one_relation)
+                    fields.iter().any(TableField::has_many_to_one_relation)
                         || group_field
                             .as_ref()
                             .is_some_and(field_has_many_to_one_relation),
@@ -1093,12 +1194,12 @@ pub fn RecordIndexPage() -> impl IntoView {
         if loading.get() {
             return;
         }
-        let depth = usize::from(columns.get_untracked().iter().any(|field| {
-            field
-                .relation
-                .as_ref()
-                .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
-        }));
+        let depth = usize::from(
+            columns
+                .get_untracked()
+                .iter()
+                .any(TableField::has_many_to_one_relation),
+        );
         let generation = load_generation.get_untracked();
         loading.set(true);
         crate::app::spawn_scoped(async move {
@@ -1170,7 +1271,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             columns
                 .get_untracked()
                 .iter()
-                .any(field_has_many_to_one_relation)
+                .any(TableField::has_many_to_one_relation)
                 || field_has_many_to_one_relation(&group_field),
         );
         let group_query = KanbanGroupQuery {
@@ -1441,6 +1542,12 @@ pub fn RecordIndexPage() -> impl IntoView {
     let on_row_activate = UnsyncCallback::new(move |path: String| {
         navigate.with_value(|navigate| navigate(&path, Default::default()));
     });
+    let on_add_column = Callback::new(move |_: ()| {
+        show_columns.set(true);
+    });
+    let on_add_new_record = Callback::new(move |_: ()| {
+        open_create();
+    });
     let on_merge_success = Callback::new(move |_: String| {
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
@@ -1503,13 +1610,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let rows = move || {
         records.with(|records| virtual_rows(records, scroll_top.get(), viewport_height.get()))
     };
-    let table_style = move || {
-        let count = columns.get().len().max(1);
-        format!(
-            "--record-columns: 32px repeat({count}, minmax(160px, 1fr)) 32px; --record-min-width: {}px;",
-            count * 160 + 64
-        )
-    };
+    let table_style = move || table_grid_style(&columns.get());
     let alternate = move || {
         metadata
             .get()
@@ -1820,12 +1921,11 @@ pub fn RecordIndexPage() -> impl IntoView {
             write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
             if let Some(metadata) = metadata.get() {
                 if let Some(object) = metadata.objects.first() {
-                    columns.set(
-                        fields_for_view(object, &metadata.view_metadata, &view.id)
-                            .into_iter()
-                            .cloned()
-                            .collect(),
-                    );
+                    columns.set(table_fields(
+                        object,
+                        &metadata.view_metadata,
+                        Some(view.id.as_str()),
+                    ));
                 }
             }
         } else {
@@ -2367,7 +2467,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
                 <div class="record-table" role="table" aria-label="Records" style=table_style>
-                    {move || record_table_head(table_state, all_visible_selected, on_select_all)}
+                    {move || record_table_head(table_state, all_visible_selected, on_select_all, on_add_column)}
                     <div class="record-table-body" role="rowgroup"
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
                         on:scroll=move |event| {
@@ -2387,6 +2487,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                             }
                         </For>
                     </div>
+                    {move || record_table_add_new(columns.get().len(), on_add_new_record)}
+                    {move || record_table_aggregates(table_state, records)}
                 </div>
                 <div class="record-pagination">
                     <span>{move || format!("Showing {} of {}", records.with(|records| records.len()), total_count.get())}</span>
@@ -2774,18 +2876,41 @@ mod tests {
         assert!(!row_keydown_activates(" ", true));
     }
 
+    fn table_column(name: &str, field_type: &str) -> TableField {
+        table_column_sized(name, field_type, 150, None)
+    }
+
+    fn table_column_sized(
+        name: &str,
+        field_type: &str,
+        width: usize,
+        aggregate_operation: Option<&str>,
+    ) -> TableField {
+        TableField {
+            field: metadata_field(name, field_type),
+            width,
+            aggregate_operation: aggregate_operation.map(str::to_string),
+        }
+    }
+
     fn rendered_record_table() -> String {
         let owner = Owner::default();
         owner.with(|| {
             let columns = RwSignal::new(vec![
-                metadata_field("name", "FULL_NAME"),
-                metadata_field("company", "RELATION"),
+                table_column_sized("name", "FULL_NAME", 210, None),
+                table_column("company", "RELATION"),
             ]);
+            let records = RwSignal::new(vec![serde_json::json!({
+                "id": "person-1",
+                "name": {"firstName": "Ada", "lastName": "Lovelace"}
+            })]);
             let can_merge = Memo::new(|_| true);
             let all_visible_selected = Memo::new(|_| false);
             let on_select_all = UnsyncCallback::new(|_: bool| {});
             let on_activate = UnsyncCallback::new(|_: String| {});
             let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
+            let on_add_column = Callback::new(|_: ()| {});
+            let on_add_new = Callback::new(|_: ()| {});
             let selected_records = RwSignal::new(Vec::<Value>::new());
             let state = RecordTableState {
                 columns,
@@ -2793,7 +2918,8 @@ mod tests {
                 selected_records,
             };
             Memo::new(move |_| {
-                let head = record_table_head(state, all_visible_selected, on_select_all);
+                let head =
+                    record_table_head(state, all_visible_selected, on_select_all, on_add_column);
                 let row = record_table_row(
                     0,
                     serde_json::json!({
@@ -2809,6 +2935,8 @@ mod tests {
                     <div class="record-table" role="table" aria-label="Records">
                         {head}
                         <div class="record-table-body" role="rowgroup">{row}</div>
+                        {record_table_add_new(columns.get_untracked().len(), on_add_new)}
+                        {record_table_aggregates(state, records)}
                     </div>
                 }
                 .into_view()
@@ -2824,17 +2952,23 @@ mod tests {
         let html = owner.with(|| {
             let mut emails = metadata_field("emails", "EMAILS");
             emails.icon = Some(String::from("IconMail"));
-            let columns = RwSignal::new(vec![emails]);
+            let columns = RwSignal::new(vec![TableField {
+                field: emails,
+                width: 150,
+                aggregate_operation: None,
+            }]);
             let can_merge = Memo::new(|_| true);
             let all_visible_selected = Memo::new(|_| false);
             let on_select_all = UnsyncCallback::new(|_: bool| {});
+            let on_add_column = Callback::new(|_: ()| {});
             let state = RecordTableState {
                 columns,
                 can_merge,
                 selected_records: RwSignal::new(Vec::<Value>::new()),
             };
             Memo::new(move |_| {
-                let head = record_table_head(state, all_visible_selected, on_select_all);
+                let head =
+                    record_table_head(state, all_visible_selected, on_select_all, on_add_column);
                 view! {
                     <div class="record-table" role="table" aria-label="Records">
                         {head}
@@ -2852,7 +2986,8 @@ mod tests {
             .expect("rendered field icon");
         assert_eq!(icon.tag, "svg");
         assert!(nodes.iter().any(|node| node.has_class("record-column-icon")
-            && node.parent_role.as_deref() == Some("columnheader")));
+            && node.parent_has_class("record-column-head")
+            && node.has_ancestor_role("columnheader")));
         let icon_at = html.find("tabler-icon-mail").expect("icon markup");
         let label_at = html.find("emails").expect("column label");
         assert!(icon_at < label_at, "the icon must precede the column label");
@@ -2900,7 +3035,7 @@ mod tests {
                 .iter()
                 .filter(|node| node.role.as_deref() == Some("cell"))
                 .count(),
-            4
+            12
         );
         assert!(nodes.iter().all(|node| {
             node.role.as_deref() != Some("columnheader")
@@ -2909,6 +3044,127 @@ mod tests {
         assert!(nodes.iter().all(|node| {
             node.role.as_deref() != Some("cell") || node.parent_role.as_deref() == Some("row")
         }));
+    }
+
+    #[test]
+    fn the_grid_tracks_the_view_sizes_of_every_visible_column() {
+        let columns = vec![
+            table_column_sized("name", "FULL_NAME", 210, None),
+            table_column("emails", "EMAILS"),
+            table_column("createdAt", "DATE_TIME"),
+        ];
+        assert_eq!(
+            table_grid_style(&columns),
+            "--record-columns: 32px 210px 150px 150px 32px; --record-min-width: 574px;"
+        );
+    }
+
+    #[test]
+    fn a_table_without_columns_keeps_the_flanking_tracks() {
+        assert_eq!(
+            table_grid_style(&[]),
+            "--record-columns: 32px 32px; --record-min-width: 64px;"
+        );
+    }
+
+    #[test]
+    fn every_column_header_offers_a_resize_separator_and_the_row_ends_with_add_column() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+        let separators = nodes
+            .iter()
+            .filter(|node| node.has_class("record-column-resize"))
+            .collect::<Vec<_>>();
+        assert!(separators
+            .iter()
+            .all(|node| node.parent_role.as_deref() == Some("columnheader")));
+        let positions = separators
+            .iter()
+            .map(|node| node.attribute("data-position"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            positions,
+            vec![Some("end"), Some("start"), Some("end"), Some("start")],
+            "the first column has no leading separator and the add column cell keeps one"
+        );
+        let add_column = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-add-column"))
+            .expect("add column header cell");
+        assert_eq!(add_column.role.as_deref(), Some("columnheader"));
+        assert!(nodes
+            .iter()
+            .any(|node| node.attribute("aria-label") == Some("Add column")
+                && node.parent_role.as_deref() == Some("columnheader")));
+    }
+
+    #[test]
+    fn the_grid_adds_a_new_record_row_and_an_aggregate_row_under_the_records() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+        let add_new = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-add-new"))
+            .expect("add new row");
+        assert_eq!(add_new.role.as_deref(), Some("row"));
+        assert_eq!(add_new.parent_role.as_deref(), Some("table"));
+        let aggregates = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-aggregates"))
+            .expect("aggregate row");
+        assert_eq!(aggregates.role.as_deref(), Some("row"));
+        assert_eq!(aggregates.parent_role.as_deref(), Some("table"));
+        assert!(html.contains("Add New"));
+        assert!(
+            html.contains("record-table-add-new"),
+            "the add new row is rendered"
+        );
+        assert!(
+            html.find("record-table-add-new") < html.find("record-table-aggregates"),
+            "the aggregate row follows the add new row"
+        );
+        assert!(
+            html.find("record-table-body") < html.find("record-table-add-new"),
+            "both rows sit under the records"
+        );
+        assert!(
+            html.contains("Calculate"),
+            "a column without an aggregate operation offers to calculate"
+        );
+    }
+
+    #[test]
+    fn an_aggregate_column_renders_the_operation_label_and_the_value() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let columns = RwSignal::new(vec![
+                table_column_sized("emails", "EMAILS", 150, Some("COUNT_UNIQUE_VALUES")),
+                table_column_sized("phones", "PHONES", 150, Some("PERCENTAGE_EMPTY")),
+            ]);
+            let records = RwSignal::new(vec![
+                serde_json::json!({ "emails": { "primaryEmail": "ada@example.com" } }),
+                serde_json::json!({ "emails": { "primaryEmail": "ada@example.com" } }),
+            ]);
+            let state = RecordTableState {
+                columns,
+                can_merge: Memo::new(|_| false),
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+            };
+            Memo::new(move |_| {
+                record_table_aggregates(state, records)
+                    .into_view()
+                    .to_html()
+            })
+            .get_untracked()
+        });
+        assert!(html.contains("Unique of emails"));
+        assert!(html.contains("Empty of phones"));
+        assert!(
+            html.contains("record-aggregate-value\">1<"),
+            "both rows share one email: {html}"
+        );
+        assert!(html.contains("record-aggregate-value\">100%<"));
+        assert!(!html.contains("Calculate"));
     }
 
     #[test]

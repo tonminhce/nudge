@@ -16,6 +16,7 @@ leptos_meta = "0.8"
 leptos_router = "0.8"
 nudge-front-core = { path = "../front-core" }
 nudge-front-ui = { path = "../front-ui" }
+chrono = { workspace = true }
 gloo-timers = { version = "0.3", features = ["futures"] }
 futures-util = "0.3"
 serde_json = { workspace = true }
