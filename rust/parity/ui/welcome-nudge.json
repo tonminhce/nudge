@@ -29,7 +29,7 @@
     "dpr": 2
   },
   "document": {
-    "title": "Nudge",
+    "title": "Sign in or Create an account",
     "url": "http://127.0.0.1:3023/welcome",
     "scrollWidth": 1440,
     "scrollHeight": 900,
@@ -228,7 +228,7 @@
         "overflowY": "visible",
         "transform": "none",
         "transition": "all",
-        "animationName": "auth-fade-in",
+        "animationName": "animated-ease-in-animatedEaseInFadeIn-f5jqen4",
         "animationDuration": "0.3s",
         "animationTimingFunction": "linear",
         "animationDelay": "0s",
@@ -764,7 +764,7 @@
         "overflowY": "visible",
         "transform": "none",
         "transition": "all",
-        "animationName": "auth-fade-in",
+        "animationName": "animated-ease-in-animatedEaseInFadeIn-f5jqen4",
         "animationDuration": "0.3s",
         "animationTimingFunction": "linear",
         "animationDelay": "0s",
