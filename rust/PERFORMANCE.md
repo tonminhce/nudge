@@ -92,15 +92,20 @@ Still required: N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` on record/list/relat
 latency and worker throughput, long-list render counts, repeated overlay memory growth, layout
 shifts and network waterfalls.
 
-## Release rebuild checkpoint — 2026-11-30 (concurrent-load, not final)
+## Security-updated release measurement — 2026-11-30
 
-Release binary built from the `ed4bd77` code state: 15 MiB, SHA-256
-`142317e95e8f86d5c3ecde5aea54ebab9dd6096149f214f37808f8dd658f5e59`. The running release
+Release binary built after the dependency-security merge: 15 MiB, SHA-256
+`4a86f2de57d3a0b00abac59c0368b746f0ea6e880e4c72d5d808f24438e2dcb9`. The running release
 server passed `findMany-first2` with 0 differences and the authenticated People page loaded with
 no console errors or failed requests.
 
-A benchmark run while eleven coding agents were compiling produced: healthz Twenty 662.9 rps /
-Nudge 644.5 rps, and unauthenticated GraphQL Twenty 293.2 rps / Nudge 2,917.4 rps, all with zero
-errors. The healthz result is load-noise dominated and is not accepted as the final performance
-gate. Re-run `tools/parity-bench.py` after the builds settle, then measure the release WASM and
-browser frame/long-task metrics on the merged frontend.
+Quiet-host benchmark (`tools/parity-bench.py`, 8 workers x 250 requests per scenario):
+
+| Scenario | Twenty rps | Nudge rps | Throughput | Twenty p99 | Nudge p99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `GET /healthz` | 2,492.0 | 3,398.8 | 1.36x | 15.52 ms | 5.35 ms |
+| unauthenticated `POST /graphql { __typename }` | 1,313.2 | 8,845.8 | 6.74x | 92.53 ms | 1.86 ms |
+
+Both sides returned zero errors. An earlier concurrent-build run was load-noise dominated and
+is superseded by these quiet-host numbers. Frontend release WASM size, frame/long-task metrics,
+N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` remain required on the final merged frontend.
