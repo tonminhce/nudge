@@ -408,7 +408,11 @@ async fn record_export_download(
         match crate::auth::middleware::AuthContext::from_request_parts(&mut parts, &state).await {
             Ok(auth) => auth,
             Err(error) => {
-                let status = StatusCode::from_u16(error.status).unwrap_or(StatusCode::FORBIDDEN);
+                let status = if error.status == StatusCode::UNAUTHORIZED.as_u16() {
+                    StatusCode::FORBIDDEN
+                } else {
+                    StatusCode::from_u16(error.status).unwrap_or(StatusCode::FORBIDDEN)
+                };
                 return record_export_error(
                     status,
                     error
@@ -424,6 +428,9 @@ async fn record_export_download(
     )
     .await
     {
+        if error.message == "Access permissions have changed. Please create a new export." {
+            cleanup_record_export(&state, file_id, token_workspace_id(&payload)).await;
+        }
         let status = match error.code {
             crate::metadata::api::errors::FORBIDDEN
             | crate::metadata::api::errors::UNAUTHENTICATED => StatusCode::FORBIDDEN,
@@ -540,6 +547,15 @@ async fn record_export_download(
             return record_export_error(status, "Export not found.");
         }
     };
+    if let Err(error) = crate::query::record_export::validate_export_download(
+        &state, &auth, &payload, &headers, file_id,
+    )
+    .await
+    {
+        drop(body);
+        cleanup_record_export(&state, file_id, Some(workspace_id)).await;
+        return record_export_error(StatusCode::FORBIDDEN, &error.message);
+    }
     let cleanup = RecordExportDownloadCleanup {
         state,
         workspace_id,
@@ -570,6 +586,36 @@ async fn record_export_download(
     response_headers.insert(CACHE_CONTROL, HeaderValue::from_static("private, no-store"));
     response_headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     response
+}
+
+fn token_workspace_id(payload: &Value) -> Option<Uuid> {
+    payload
+        .get("workspaceId")
+        .and_then(Value::as_str)
+        .and_then(|value| Uuid::parse_str(value).ok())
+}
+
+async fn cleanup_record_export(state: &AppState, file_id: Uuid, workspace_id: Option<Uuid>) {
+    let Some(workspace_id) = workspace_id else {
+        return;
+    };
+    let Ok(application_universal_identifier) =
+        Uuid::parse_str(crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER)
+    else {
+        return;
+    };
+    crate::query::record_export::delete_export_file(
+        state,
+        workspace_id,
+        file_id,
+        &FileLocation {
+            workspace_id,
+            application_universal_identifier,
+            folder: FileFolder::RecordExport,
+        },
+        &format!("{file_id}.csv"),
+    )
+    .await;
 }
 
 fn safe_record_export_filename(filename: &str) -> String {

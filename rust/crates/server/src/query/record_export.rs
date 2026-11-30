@@ -18,6 +18,7 @@ use crate::auth::jwt_service::TokenType;
 use crate::auth::middleware::AuthContext;
 use crate::file::folder::FileFolder;
 use crate::file::storage::FileLocation;
+use crate::file::storage::StorageError;
 use crate::file::storage::Writer;
 use crate::file::upload::file_storage;
 use crate::metadata::api::errors::GraphQlError;
@@ -745,19 +746,6 @@ async fn assert_permissions_unchanged(
     Ok(())
 }
 
-async fn ensure_export_permission(
-    state: &AppState,
-    auth: &AuthContext,
-) -> Result<Value, GraphQlError> {
-    let snapshot = permission_snapshot(state, auth).await?;
-    if !has_export_permission(&snapshot) {
-        return Err(GraphQlError::forbidden(
-            "You do not have permission to export records.",
-        ));
-    }
-    Ok(snapshot)
-}
-
 fn has_export_permission(snapshot: &Value) -> bool {
     snapshot
         .get("permissionFlags")
@@ -811,10 +799,15 @@ pub async fn validate_export_download(
         .get("permissionsHash")
         .and_then(Value::as_str)
         .ok_or_else(|| GraphQlError::forbidden("Invalid or expired export download link."))?;
-    let snapshot = ensure_export_permission(state, auth).await?;
+    let snapshot = permission_snapshot(state, auth).await?;
     if hash_json(&snapshot)? != expected_hash {
         return Err(GraphQlError::forbidden(
             "Access permissions have changed. Please create a new export.",
+        ));
+    }
+    if !has_export_permission(&snapshot) {
+        return Err(GraphQlError::forbidden(
+            "You do not have permission to export records.",
         ));
     }
     if workspace_id != auth.workspace_id.unwrap_or_default() {
@@ -956,9 +949,7 @@ fn build_export_columns(
             continue;
         }
         if field.field_type == FieldMetadataType::MorphRelation {
-            let morph_id = field.morph_id.ok_or_else(|| {
-                GraphQlError::user_input("An export field is no longer available.")
-            })?;
+            let morph_id = field.morph_id.ok_or_else(morph_target_not_found)?;
             let targets = object_fields
                 .iter()
                 .filter(|candidate| {
@@ -975,9 +966,7 @@ fn build_export_columns(
                 let target_object = target
                     .relation_target_object_metadata_id
                     .and_then(|id| object_maps.find_by_id(&id.to_string()))
-                    .ok_or_else(|| {
-                        GraphQlError::user_input("An export field is no longer available.")
-                    })?;
+                    .ok_or_else(morph_target_not_found)?;
                 append_field_columns(
                     &mut columns,
                     target.name.clone(),
@@ -999,6 +988,11 @@ fn build_export_columns(
         );
     }
     Ok(columns)
+}
+
+fn morph_target_not_found() -> GraphQlError {
+    GraphQlError::validation("An export field is no longer available.")
+        .with_sub_code("MORPH_TARGET_NOT_FOUND")
 }
 
 fn is_morph_relation_head(field: &FlatFieldMetadata) -> bool {
@@ -1247,8 +1241,14 @@ pub(crate) async fn delete_export_file(
     location: &FileLocation,
     resource_path: &str,
 ) {
-    if let Ok(storage) = file_storage(state) {
-        let _ = storage.delete_file(location, resource_path).await;
+    let storage_cleanup = match file_storage(state) {
+        Ok(storage) => storage.delete_file(location, resource_path).await,
+        Err(error) => Err(error),
+    };
+    if let Err(error) = storage_cleanup {
+        if error != StorageError::FileNotFound {
+            return;
+        }
     }
     let _ =
         sqlx::query("DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 AND path = $3")
@@ -1282,6 +1282,24 @@ mod tests {
     use crate::query::runner::RunnerSchema;
     use serde_json::json;
     use serde_json::Map;
+    use std::path::PathBuf;
+    use tokio::task::JoinHandle;
+
+    struct HttpExportFixture {
+        seeded: crate::query::runner::test_support::SeededWorkspace,
+        state: AppState,
+        api_token: String,
+        role_id: Uuid,
+        base_url: String,
+        storage_root: PathBuf,
+        server: JoinHandle<()>,
+    }
+
+    impl Drop for HttpExportFixture {
+        fn drop(&mut self) {
+            self.server.abort();
+        }
+    }
 
     fn column(
         field_name: &str,
@@ -1295,6 +1313,218 @@ mod tests {
             field_type,
             sub_field_name: sub_field_name.map(str::to_string),
         }
+    }
+
+    async fn http_export_fixture() -> HttpExportFixture {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("lifecycle tests require the isolated workspace test database");
+        let mut seeded = seeded_workspace(&url)
+            .await
+            .expect("seed a real export test workspace");
+        let storage_root = std::env::temp_dir().join(format!("nudge-export-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.redis_url = "redis://127.0.0.1:6380".to_string();
+        config.storage_local_path = storage_root.clone();
+        let state = AppState::connect(&config)
+            .await
+            .expect("connect lifecycle test state");
+        seeded.state = state.clone();
+        let (role_id, application_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"defaultRoleId\", \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("workspace role and custom application");
+        sqlx::query(
+            "UPDATE core.role SET \"canAccessAllTools\" = true, \"canReadAllObjectRecords\" = true WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("grant fixture export and record read permissions");
+        let api_key_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") VALUES ($1, 'Record export fixture', now() + interval '1 hour', NULL, $2)",
+        )
+        .bind(api_key_id)
+        .bind(seeded.workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("create fixture API key");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"apiKeyId\", \"universalIdentifier\", \"applicationId\") VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(api_key_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("bind API key to fixture role");
+        let api_token = state
+            .jwt
+            .sign(
+                json!({"workspaceId":seeded.workspace_id,"sub":seeded.workspace_id}),
+                TokenType::ApiKey,
+                3600,
+                Some(&api_key_id),
+            )
+            .await
+            .expect("sign fixture API key");
+        let app = axum::Router::new()
+            .nest("/metadata", crate::metadata::api::router())
+            .merge(crate::file::router())
+            .with_state(state.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind fixture HTTP listener");
+        let address = listener.local_addr().expect("fixture listener address");
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app)
+                .await
+                .expect("fixture HTTP server");
+        });
+        HttpExportFixture {
+            seeded,
+            state,
+            api_token,
+            role_id,
+            base_url: format!("http://{address}"),
+            storage_root,
+            server,
+        }
+    }
+
+    async fn fixture_company_metadata(
+        fixture: &HttpExportFixture,
+    ) -> (FlatObjectMetadata, FlatFieldMetadata, FlatFieldMetadata) {
+        let maps = load_workspace_flat_maps(&fixture.state.core_pool, fixture.seeded.workspace_id)
+            .await
+            .expect("fixture metadata maps");
+        let objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let company = object_named(&objects, "company");
+        let id_field = field_named(&company, &maps.field_metadata_maps, "id");
+        let name_field = field_named(&company, &maps.field_metadata_maps, "name");
+        (company, id_field, name_field)
+    }
+
+    async fn export_input(fixture: &HttpExportFixture, company_id: Uuid) -> Value {
+        let maps = load_workspace_flat_maps(&fixture.state.core_pool, fixture.seeded.workspace_id)
+            .await
+            .expect("fixture metadata");
+        let objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let company = object_named(&objects, "company");
+        let id_field = field_named(&company, &maps.field_metadata_maps, "id");
+        let name_field = field_named(&company, &maps.field_metadata_maps, "name");
+        json!({
+            "objectMetadataId": company.id,
+            "fieldMetadataIds": [id_field.id, name_field.id],
+            "filter": {"id":{"eq":company_id}},
+            "orderBy": [{"name":"AscNullsLast"}]
+        })
+    }
+
+    async fn subscribe_over_http(fixture: &HttpExportFixture, input: Value) -> (String, String) {
+        let query = "subscription ExportRecords($input: CreateRecordExportInput!) { exportRecords(input: $input) { id filename progress errorMessage downloadPath } }";
+        let response = reqwest::Client::new()
+            .post(format!("{}/metadata", fixture.base_url))
+            .bearer_auth(&fixture.api_token)
+            .header(reqwest::header::ACCEPT, "text/event-stream")
+            .json(&json!({"query":query,"variables":{"input":input}}))
+            .send()
+            .await
+            .expect("post real export subscription");
+        assert_eq!(response.status(), reqwest::StatusCode::OK);
+        let content_type = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_string();
+        let body = response.text().await.expect("read export SSE stream");
+        (content_type, body)
+    }
+
+    fn export_updates(body: &str) -> Vec<Value> {
+        body.split("\n\n")
+            .filter_map(|event| {
+                event
+                    .lines()
+                    .find_map(|line| line.strip_prefix("data:"))
+                    .map(str::trim)
+                    .filter(|data| !data.is_empty())
+            })
+            .filter_map(|data| serde_json::from_str::<Value>(data).ok())
+            .filter_map(|payload| {
+                payload
+                    .get("data")
+                    .and_then(|data| data.get("exportRecords"))
+                    .cloned()
+            })
+            .collect()
+    }
+
+    async fn create_fixture_company(fixture: &HttpExportFixture, name: &str) -> Uuid {
+        let schema = crate::query::runner::test_support::runner_schema(&fixture.seeded).await;
+        create_one(
+            &fixture.state.core_pool,
+            &schema,
+            "company",
+            json!({"name":name}).as_object().unwrap().clone(),
+            false,
+            true,
+            None,
+        )
+        .await
+        .expect("create real export fixture company")
+    }
+
+    async fn file_row_exists(fixture: &HttpExportFixture, file_id: Uuid) -> bool {
+        sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS(SELECT 1 FROM core.file WHERE id = $1 AND \"workspaceId\" = $2)",
+        )
+        .bind(file_id)
+        .bind(fixture.seeded.workspace_id)
+        .fetch_one(&fixture.state.core_pool)
+        .await
+        .expect("query export file row")
+    }
+
+    async fn wait_for_file_row(fixture: &HttpExportFixture, file_id: Uuid, exists: bool) {
+        for _ in 0..100 {
+            if file_row_exists(fixture, file_id).await == exists {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert_eq!(file_row_exists(fixture, file_id).await, exists);
+    }
+
+    async fn download_response(
+        fixture: &HttpExportFixture,
+        path: &str,
+        authenticate: bool,
+    ) -> reqwest::Response {
+        let request = reqwest::Client::new().get(format!("{}{path}", fixture.base_url));
+        let request = if authenticate {
+            request.bearer_auth(&fixture.api_token)
+        } else {
+            request
+        };
+        request.send().await.expect("GET export download")
     }
 
     #[test]
@@ -1409,6 +1639,172 @@ mod tests {
         })));
     }
 
+    #[test]
+    fn missing_morph_targets_use_the_upstream_validation_error_shape() {
+        let error = morph_target_not_found();
+        assert_eq!(
+            error.code,
+            crate::metadata::api::errors::GRAPHQL_VALIDATION_FAILED
+        );
+        assert_eq!(error.extensions["subCode"], "MORPH_TARGET_NOT_FOUND");
+        assert_eq!(error.message, "An export field is no longer available.");
+    }
+
+    #[tokio::test]
+    async fn fixture_http_sse_download_is_bound_to_auth_single_use_and_cleans_up() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = http_export_fixture().await;
+        let name = "Acme, \"Quoted\"\nNorth";
+        let company_id = create_fixture_company(&fixture, name).await;
+        let input = export_input(&fixture, company_id).await;
+        let (content_type, stream) = subscribe_over_http(&fixture, input).await;
+        assert!(content_type.starts_with("text/event-stream"));
+        let updates = export_updates(&stream);
+        let ready = updates
+            .iter()
+            .find(|update| update["downloadPath"].is_string())
+            .expect("completed export update");
+        assert_eq!(ready["filename"], "company.csv");
+        assert_eq!(ready["progress"], 100);
+        let id = Uuid::parse_str(ready["id"].as_str().expect("export id")).expect("UUID export id");
+        let path = ready["downloadPath"].as_str().expect("download path");
+        let unauthenticated = download_response(&fixture, path, false).await;
+        assert_eq!(unauthenticated.status(), reqwest::StatusCode::FORBIDDEN);
+        assert!(file_row_exists(&fixture, id).await);
+        let response = download_response(&fixture, path, true).await;
+        assert_eq!(response.status(), reqwest::StatusCode::OK);
+        assert_eq!(
+            response
+                .headers()
+                .get(reqwest::header::CONTENT_DISPOSITION)
+                .and_then(|value| value.to_str().ok()),
+            Some("attachment; filename=company.csv")
+        );
+        assert_eq!(
+            response
+                .headers()
+                .get(reqwest::header::CACHE_CONTROL)
+                .and_then(|value| value.to_str().ok()),
+            Some("private, no-store")
+        );
+        assert_eq!(
+            response
+                .headers()
+                .get(reqwest::header::CONTENT_TYPE)
+                .and_then(|value| value.to_str().ok()),
+            Some("text/csv; charset=utf-8")
+        );
+        let csv = response.text().await.expect("read generated CSV");
+        assert_eq!(
+            csv,
+            format!("\u{feff}Id,Name\n{company_id},\"Acme, \"\"Quoted\"\"\nNorth\"\n")
+        );
+        wait_for_file_row(&fixture, id, false).await;
+        let repeated = download_response(&fixture, path, true).await;
+        assert_eq!(repeated.status(), reqwest::StatusCode::NOT_FOUND);
+        crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
+        let _ = tokio::fs::remove_dir_all(&fixture.storage_root).await;
+    }
+
+    #[tokio::test]
+    async fn fixture_download_rechecks_changed_permissions_and_removes_the_export() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = http_export_fixture().await;
+        let company_id = create_fixture_company(&fixture, "Permission race company").await;
+        let input = export_input(&fixture, company_id).await;
+        let (_, stream) = subscribe_over_http(&fixture, input).await;
+        let ready = export_updates(&stream)
+            .into_iter()
+            .find(|update| update["downloadPath"].is_string())
+            .expect("completed export update");
+        let id = Uuid::parse_str(ready["id"].as_str().expect("export id")).expect("UUID export id");
+        sqlx::query("UPDATE core.role SET \"canAccessAllTools\" = false WHERE id = $1")
+            .bind(fixture.role_id)
+            .execute(&fixture.state.core_pool)
+            .await
+            .expect("revoke the export permission");
+        fixture
+            .state
+            .permission_cache
+            .invalidate_workspace(fixture.seeded.workspace_id);
+        let denied =
+            download_response(&fixture, ready["downloadPath"].as_str().unwrap(), true).await;
+        assert_eq!(denied.status(), reqwest::StatusCode::FORBIDDEN);
+        assert!(denied
+            .text()
+            .await
+            .unwrap()
+            .contains("Access permissions have changed"));
+        wait_for_file_row(&fixture, id, false).await;
+        crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
+        let _ = tokio::fs::remove_dir_all(&fixture.storage_root).await;
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn fixture_cleanup_retains_the_file_row_when_storage_delete_fails() {
+        use std::os::unix::fs::symlink;
+
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = http_export_fixture().await;
+        let company_id = create_fixture_company(&fixture, "Cleanup failure company").await;
+        let input = export_input(&fixture, company_id).await;
+        let (_, stream) = subscribe_over_http(&fixture, input).await;
+        let ready = export_updates(&stream)
+            .into_iter()
+            .find(|update| update["downloadPath"].is_string())
+            .expect("completed export update");
+        let id = Uuid::parse_str(ready["id"].as_str().expect("export id")).expect("UUID export id");
+        let standard_application =
+            Uuid::parse_str(TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER)
+                .expect("standard application UUID");
+        let location = FileLocation {
+            workspace_id: fixture.seeded.workspace_id,
+            application_universal_identifier: standard_application,
+            folder: FileFolder::RecordExport,
+        };
+        let workspace_path = fixture
+            .storage_root
+            .join(fixture.seeded.workspace_id.to_string())
+            .join(standard_application.to_string());
+        let export_directory = workspace_path.join("record-export");
+        let parked_directory = workspace_path.join("record-export-parked");
+        let outside_directory = fixture.storage_root.join("outside-record-export");
+        tokio::fs::create_dir_all(&outside_directory)
+            .await
+            .expect("create outside storage path");
+        tokio::fs::rename(&export_directory, &parked_directory)
+            .await
+            .expect("park export storage directory");
+        symlink(&outside_directory, &export_directory).expect("block export storage cleanup");
+        delete_export_file(
+            &fixture.state,
+            fixture.seeded.workspace_id,
+            id,
+            &location,
+            &format!("{id}.csv"),
+        )
+        .await;
+        assert!(file_row_exists(&fixture, id).await);
+        tokio::fs::remove_file(&export_directory)
+            .await
+            .expect("remove blocking symlink");
+        tokio::fs::rename(&parked_directory, &export_directory)
+            .await
+            .expect("restore export storage directory");
+        delete_export_file(
+            &fixture.state,
+            fixture.seeded.workspace_id,
+            id,
+            &location,
+            &format!("{id}.csv"),
+        )
+        .await;
+        wait_for_file_row(&fixture, id, false).await;
+        crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
+        let _ = tokio::fs::remove_dir_all(&fixture.storage_root).await;
+    }
+
     async fn seeded_data_model() -> Option<(
         crate::query::runner::test_support::SeededWorkspace,
         crate::metadata::flat::FlatWorkspaceMaps,
@@ -1479,59 +1875,35 @@ mod tests {
             &maps.object_metadata_maps,
         )
         .expect("CSV columns");
-        let records = (0..425)
+        let records = (0..2205)
             .map(|index| {
                 let mut record = Map::new();
                 let name = if index == 0 {
                     "North, \"Quoted\"\nGroup".to_string()
                 } else {
-                    format!("Export company {index:03}")
+                    format!("Export company {index:04}")
                 };
                 record.insert("name".to_string(), Value::String(name));
                 record
             })
             .collect::<Vec<_>>();
-        let ids = create_many(
-            &seeded.state.core_pool,
-            &schema,
-            "company",
-            &CreateArgs {
-                records: records[..200].to_vec(),
-                backfill_position_undefined: true,
-                ..Default::default()
-            },
-        )
-        .await
-        .expect("create first company batch");
-        let mut all_ids = ids;
-        all_ids.extend(
-            create_many(
-                &seeded.state.core_pool,
-                &schema,
-                "company",
-                &CreateArgs {
-                    records: records[200..400].to_vec(),
-                    backfill_position_undefined: true,
-                    ..Default::default()
-                },
-            )
-            .await
-            .expect("create second company batch"),
-        );
-        all_ids.extend(
-            create_many(
-                &seeded.state.core_pool,
-                &schema,
-                "company",
-                &CreateArgs {
-                    records: records[400..].to_vec(),
-                    backfill_position_undefined: true,
-                    ..Default::default()
-                },
-            )
-            .await
-            .expect("create final company batch"),
-        );
+        let mut all_ids = Vec::with_capacity(records.len());
+        for batch in records.chunks(200) {
+            all_ids.extend(
+                create_many(
+                    &seeded.state.core_pool,
+                    &schema,
+                    "company",
+                    &CreateArgs {
+                        records: batch.to_vec(),
+                        backfill_position_undefined: true,
+                        ..Default::default()
+                    },
+                )
+                .await
+                .expect("create export fixture batch"),
+            );
+        }
         let ids_filter = json!({"id":{"in":[all_ids[0],all_ids[1]]}});
         let count = find_many(
             &seeded.state.core_pool,
@@ -1554,6 +1926,7 @@ mod tests {
             &schema,
             "company",
             &FindManyArgs {
+                order_by: Some(json!([{"id":"AscNullsLast"}])),
                 first: Some(RECORD_EXPORT_PAGE_SIZE),
                 selected_field_names: vec!["id".to_string(), "name".to_string()],
                 should_bypass_query_max_records: true,
@@ -1564,13 +1937,57 @@ mod tests {
         )
         .await
         .expect("large export page");
-        assert_eq!(page.records.len(), 425);
-        assert!(!page.page_info.has_next_page);
+        assert_eq!(page.records.len(), RECORD_EXPORT_PAGE_SIZE);
+        assert!(page.page_info.has_next_page);
+        let second_page = find_many(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            &FindManyArgs {
+                order_by: Some(json!([{"id":"AscNullsLast"}])),
+                first: Some(RECORD_EXPORT_PAGE_SIZE),
+                after: page.page_info.end_cursor.clone(),
+                selected_field_names: vec!["id".to_string(), "name".to_string()],
+                should_bypass_query_max_records: true,
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("second large export page");
+        assert_eq!(second_page.records.len(), RECORD_EXPORT_PAGE_SIZE);
+        assert!(second_page.page_info.has_next_page);
+        let third_page = find_many(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            &FindManyArgs {
+                order_by: Some(json!([{"id":"AscNullsLast"}])),
+                first: Some(RECORD_EXPORT_PAGE_SIZE),
+                after: second_page.page_info.end_cursor.clone(),
+                selected_field_names: vec!["id".to_string(), "name".to_string()],
+                should_bypass_query_max_records: true,
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("third large export page");
+        assert_eq!(third_page.records.len(), 205);
+        assert!(!third_page.page_info.has_next_page);
         let csv = page
             .records
             .iter()
+            .chain(&second_page.records)
+            .chain(&third_page.records)
             .map(|record| format_record_export_row(&columns, record))
             .collect::<String>();
+        assert_eq!(
+            page.records.len() + second_page.records.len() + third_page.records.len(),
+            2205
+        );
         assert!(csv.contains("\"North, \"\"Quoted\"\"\nGroup\""));
 
         let mut denied = crate::permissions::RoleRecordsPermissions::default();
@@ -1974,9 +2391,9 @@ mod tests {
             crate::query::repository::quote_identifier(&model.shape.table_name)
                 .expect("metadata-derived table name")
         );
-        let raw_rows = sqlx::query(&format!(
+        let raw_rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {selected_sql} FROM {table_sql} WHERE \"deletedAt\" IS NULL ORDER BY \"id\" ASC LIMIT 200"
-        ))
+        )))
         .fetch_all(&state.core_pool)
         .await
         .expect("read-only Twenty fixture rows");
