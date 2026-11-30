@@ -12,6 +12,9 @@ path = "src/main.rs"
 
 [dependencies]
 nudge-core = { workspace = true }
+oxixml-c14n = { workspace = true }
+oxixml-dsig = { workspace = true }
+oxixml-dom = { workspace = true }
 
 anyhow = { workspace = true }
 crypto-bigint = { workspace = true }
