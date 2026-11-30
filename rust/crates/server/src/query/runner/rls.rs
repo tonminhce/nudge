@@ -760,7 +760,7 @@ where
     );
     let compiled = crate::query::compile::compile_named_parameters(&sql, &parameters)
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
-    let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+    let mut query = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
     for value in &compiled.values {
         query = bind_access_value(query, value)?;
     }
@@ -1246,9 +1246,9 @@ async fn resolve_member_value(
             quote_identifier(&member_model.shape.schema_name)?,
             quote_identifier(&member_model.shape.table_name)?
         );
-        sqlx::query_scalar::<_, Option<Value>>(&format!(
+        sqlx::query_scalar::<_, Option<Value>>(sqlx::AssertSqlSafe(format!(
             "SELECT to_jsonb(member)->$2 FROM {member_table} member WHERE member.id = $1"
-        ))
+        )))
         .bind(member_id)
         .bind(column_name)
         .fetch_optional(pool)
@@ -1296,7 +1296,7 @@ async fn resolve_member_relation_value(
              FROM {target_table} target \
              WHERE target.id = (SELECT member.{join_column} FROM {member_table} member WHERE member.id = $1)"
         );
-        sqlx::query_scalar::<_, Value>(&sql)
+        sqlx::query_scalar::<_, Value>(sqlx::AssertSqlSafe(sql.to_owned()))
             .bind(member_id)
             .fetch_one(pool)
             .await
@@ -1309,7 +1309,7 @@ async fn resolve_member_relation_value(
             "SELECT COALESCE(jsonb_agg(target.{target_column}) FILTER (WHERE target.{target_column} IS NOT NULL), '[]'::jsonb) \
              FROM {target_table} target WHERE target.{child_join_column} = $1"
         );
-        sqlx::query_scalar::<_, Value>(&sql)
+        sqlx::query_scalar::<_, Value>(sqlx::AssertSqlSafe(sql.to_owned()))
             .bind(member_id)
             .fetch_one(pool)
             .await
@@ -1605,14 +1605,14 @@ mod tests {
                 schema_sql,
                 quote_identifier("item").expect("table")
             );
-            sqlx::query(&format!("CREATE SCHEMA {}", schema_sql))
+            sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {}", schema_sql)))
                 .execute(&pool)
                 .await
                 .expect("create morph schema");
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "CREATE TABLE {} (id uuid PRIMARY KEY, \"ownerCompanyId\" uuid, \"ownerPersonId\" uuid)",
                 table_sql
-            ))
+            )))
             .execute(&pool)
             .await
             .expect("create morph table");
@@ -1625,10 +1625,10 @@ mod tests {
                 (person_match, None, Some(owner_uuid)),
                 (no_match, None, None),
             ] {
-                sqlx::query(&format!(
+                sqlx::query(sqlx::AssertSqlSafe(format!(
                     "INSERT INTO {} (id, \"ownerCompanyId\", \"ownerPersonId\") VALUES ($1, $2, $3)",
                     table_sql
-                ))
+                )))
                 .bind(id)
                 .bind(company_id)
                 .bind(person_id)
@@ -1642,7 +1642,7 @@ mod tests {
                 &parameters,
             )
             .expect("compile morph query");
-            let mut query = sqlx::query(&compiled.text);
+            let mut query = sqlx::query(sqlx::AssertSqlSafe(compiled.text.to_owned()));
             for value in &compiled.values {
                 query =
                     super::super::base::bind_json_value(query, value).expect("bind morph value");
@@ -1653,10 +1653,13 @@ mod tests {
                 .map(|row| row.try_get::<Uuid, _>(0).expect("morph row id"))
                 .collect::<Vec<_>>();
             ids.sort();
-            sqlx::query(&format!("DROP SCHEMA {} CASCADE", schema_sql))
-                .execute(&pool)
-                .await
-                .expect("drop morph schema");
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "DROP SCHEMA {} CASCADE",
+                schema_sql
+            )))
+            .execute(&pool)
+            .await
+            .expect("drop morph schema");
             let mut expected = vec![company_match, person_match];
             expected.sort();
             assert_eq!(ids, expected);
