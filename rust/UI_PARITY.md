@@ -160,24 +160,34 @@ File: `crates/front-app/src/settings.rs`.
 - `parity/people-index/` and `parity/record-show/` contain only Nudge PNGs.
 - Existing UI JSON omits candidate commit/build, fixture and authenticated state.
 
-## Live reference capture: view plane (2026-11-30)
+## Live reference measurement: objects/people view plane (2026-11-30)
 
-Reference: `twentycrm/twenty:v2.61.0` container `twenty-ref`, health 200. The capture
-was read-only from the reference core schema; no reference rows were written or deleted.
+Reference: `twentycrm/twenty:v2.61.0` container `twenty-ref`, origin
+`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`. Tool: `rust/tools/capture-reference-wire.mjs`
+(Chrome for Testing, real mouse/keyboard input, `Network.requestWillBeSent` capture).
+The reference database was read only; the only writes were additive measurement-account
+rows, and the reference's own rows were never modified or deleted.
 
-- Rows: `parity/reference/reference-view-rows-2026-11-30.json` contains the selected
-  `Reference Probe View` (type `TABLE`, 8 `viewField` rows, 0 filter/sort/group rows)
-  and every column from `core.view`, `core.viewField`, `core.viewFilter`,
-  `core.viewFilterGroup`, `core.viewSort`, and `core.viewGroup`.
-- Wire request: **unverified**. The built-in Browser had no authenticated tab, so the
-  reference GraphQL operation name, variables and selection set for a real view action
-  have not been recorded. Do not infer them.
-- Nudge comparison: **unverified**. No Nudge server was running on `:3000` during this
-  capture, so there is no Nudge row, DOM, geometry or computed-style capture to place
-  beside the reference rows.
-- Pixels/DOM: **unverified**. Reference panel DOM and computed styles were not captured
-  because the reference UI requires an authenticated tab.
-- Open tasks: start Nudge `:3000` with an isolated workspace, perform the same view
-  action on both apps, append the wire capture and side-by-side pixel evidence under
-  `parity/reference/`, and only then mark the view plane measured. The row capture above
-  is reference-side evidence only, not a parity claim.
+- Wire: `parity/reference/reference-view-wire-2026-11-30.json` holds every request the
+  reference front sent while opening `/objects/people`, with operation name, variables
+  and the GraphQL selection set (38 requests,
+  20 distinct operations).
+- Rows: `parity/reference/reference-view-rows-2026-11-30.json` holds the reference
+  `core.view` row for `Reference Probe View` plus its 8
+  `viewField` rows and the empty filter/sort/group sets.
+- Pixels and DOM: `parity/reference/reference-people-2026-11-30.png` and the `dom` and
+  `table` blocks of the wire capture, at viewport 756x356
+  dpr 1. Rendered columns:
+  not captured. Visible actions:
+  Filter, Sort, Options.
+
+### Measured API gap
+
+- 0 of the 16 measured operations has no counterpart in Nudge:
+  none.
+- 3 operations match by name in Nudge, the rest are served under different
+  names; that equivalence is code-level only and is still unverified at the API level
+  until the same requests are replayed against Nudge.
+- The Nudge side of this comparison is not captured yet: no Nudge server was running
+  with the same workspace, so there is no Nudge rows, DOM or pixel capture to place
+  beside the reference artifacts.

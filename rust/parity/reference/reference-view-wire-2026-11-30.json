@@ -1,0 +1,767 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-11-30T14:06:29.933Z",
+  "source": "live reference front at http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "browser": "Chrome for Testing",
+  "action": "view label not found",
+  "viewport": {
+    "width": 756,
+    "height": 356,
+    "devicePixelRatio": 1
+  },
+  "requests": [
+    {
+      "at": 1796047569531,
+      "method": "GET",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadataStoreState-CGi0t9Mb.js",
+      "resourceType": "Script",
+      "postData": null,
+      "operation": null,
+      "variables": null
+    },
+    {
+      "at": 1796047569571,
+      "method": "GET",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadata-label-placeholder-dcD4vkE1.js",
+      "resourceType": "Script",
+      "postData": null,
+      "operation": null,
+      "variables": null
+    },
+    {
+      "at": 1796047570849,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n        id\\n        name\\n        type\\n        status\\n        issuer\\n        __typename\\n      }\\n      google\\n      magicLink\\n      password\\n      microsoft\\n      __typename\\n    }\\n    authBypassProviders {\\n      google\\n      password\\n      microsoft\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}",
+      "operationName": "GetPublicWorkspaceDataByDomain",
+      "operation": "GetPublicWorkspaceDataByDomain",
+      "variables": {
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "selectionSet": "query GetPublicWorkspaceDataByDomain($origin: String!) {\n  getPublicWorkspaceDataByDomain(origin: $origin) {\n    id\n    logo\n    displayName\n    workspaceUrls {\n      ...WorkspaceUrlsFragment\n      __typename\n    }\n    authProviders {\n      sso {\n        id\n        name\n        type\n        status\n        issuer\n        __typename\n      }\n      google\n      magicLink\n      password\n      microsoft\n      __typename\n    }\n    authBypassProviders {\n      google\n      password\n      microsoft\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}"
+    },
+    {
+      "at": 1796047571345,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Sign in or Create an account\",\"properties\":{\"pathname\":\"/welcome\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"9a227258-83d0-4d37-9b3a-5ef915495492\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}",
+      "operationName": "TrackAnalytics",
+      "operation": "TrackAnalytics",
+      "variables": {
+        "type": "PAGEVIEW",
+        "name": "Sign in or Create an account",
+        "properties": {
+          "pathname": "/welcome",
+          "locale": "en-US",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+          "referrer": "",
+          "timeZone": "Asia/Saigon",
+          "sessionId": "9a227258-83d0-4d37-9b3a-5ef915495492"
+        }
+      },
+      "selectionSet": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\n    success\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047571682,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"CheckUserExists\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\"},\"query\":\"query CheckUserExists($email: String!, $captchaToken: String) {\\n  checkUserExists(email: $email, captchaToken: $captchaToken) {\\n    exists\\n    availableWorkspacesCount\\n    isEmailVerified\\n    __typename\\n  }\\n}\"}",
+      "operationName": "CheckUserExists",
+      "operation": "CheckUserExists",
+      "variables": {
+        "email": "parity-probe-55ec671a@refhq.test"
+      },
+      "selectionSet": "query CheckUserExists($email: String!, $captchaToken: String) {\n  checkUserExists(email: $email, captchaToken: $captchaToken) {\n    exists\n    availableWorkspacesCount\n    isEmailVerified\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047572318,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"Parity-7dbb68da9b28\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $password\\n    captchaToken: $captchaToken\\n    origin: $origin\\n  ) {\\n    loginToken {\\n      ...AuthTokenFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\"}",
+      "operationName": "GetLoginTokenFromCredentials",
+      "operation": "GetLoginTokenFromCredentials",
+      "variables": {
+        "email": "parity-probe-55ec671a@refhq.test",
+        "password": "Parity-7dbb68da9b28",
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "selectionSet": "mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\n  getLoginTokenFromCredentials(\n    email: $email\n    password: $password\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}"
+    },
+    {
+      "at": 1796047572432,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"getAuthTokensFromLoginToken\",\"variables\":{\"loginToken\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI2OTNiZmZjZi1iZTc2LTQxNmQtOGIyOS0wYmQyMTdkMzFjNmUiLCJpYXQiOjE3OTYwNDc1NzIsImV4cCI6MTc5NjA0ODQ3Mn0.UcRPt1dA2g6mZEjUE402FV5A9MLCRRh1QzFqyRcKSm9P-SoPta3_m4l0ILhTKBEw2EP9UntwbLiCF46O1syf7A\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\\n    tokens {\\n      ...AuthTokenPairFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\\n\\nfragment AuthTokenPairFragment on AuthTokenPair {\\n  accessOrWorkspaceAgnosticToken {\\n    ...AuthTokenFragment\\n    __typename\\n  }\\n  refreshToken {\\n    ...AuthTokenFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "getAuthTokensFromLoginToken",
+      "operation": "getAuthTokensFromLoginToken",
+      "variables": {
+        "loginToken": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI2OTNiZmZjZi1iZTc2LTQxNmQtOGIyOS0wYmQyMTdkMzFjNmUiLCJpYXQiOjE3OTYwNDc1NzIsImV4cCI6MTc5NjA0ODQ3Mn0.UcRPt1dA2g6mZEjUE402FV5A9MLCRRh1QzFqyRcKSm9P-SoPta3_m4l0ILhTKBEw2EP9UntwbLiCF46O1syf7A",
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "selectionSet": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\n    tokens {\n      ...AuthTokenPairFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}\n\nfragment AuthTokenPairFragment on AuthTokenPair {\n  accessOrWorkspaceAgnosticToken {\n    ...AuthTokenFragment\n    __typename\n  }\n  refreshToken {\n    ...AuthTokenFragment\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "at": 1796047572469,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  dateFormat\\n  timeFormat\\n  calendarStartDay\\n  numberFormat\\n  __typename\\n}\\n\\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  __typename\\n}\\n\\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\\n  id\\n  fieldMetadataId\\n  relationFieldMetadataId\\n  objectMetadataId\\n  operand\\n  subFieldName\\n  workspaceMemberFieldMetadataId\\n  workspaceMemberSubFieldName\\n  rowLevelPermissionPredicateGroupId\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  roleId\\n  value\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\\n  id\\n  parentRowLevelPermissionPredicateGroupId\\n  logicalOperator\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  canReadRecords\\n  canUpdateRecords\\n  canSoftDeleteRecords\\n  canDestroyRecords\\n  roleId\\n  objectMetadataId\\n  __typename\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\\n  price\\n  quantity\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\\n  start_date\\n  end_date\\n  items {\\n    ...BillingSubscriptionSchedulePhaseItemFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  interval\\n  metadata\\n  currentPeriodEnd\\n  cancelAt\\n  collectionMethod\\n  hasUserCredits\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  billingSubscriptionItems {\\n    id\\n    hasReachedCurrentPeriodCap\\n    quantity\\n    stripePriceId\\n    unitAmount\\n    creditAmount\\n    billingProduct {\\n      name\\n      description\\n      images\\n      metadata {\\n        productKey\\n        planKey\\n        isLegacy\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment BillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  metadata\\n  cancelAt\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment RoleFragment on Role {\\n  id\\n  label\\n  description\\n  icon\\n  canUpdateAllSettings\\n  canAccessAllTools\\n  canAccessAllAgentChatChannels\\n  isEditable\\n  canReadAllObjectRecords\\n  canUpdateAllObjectRecords\\n  canSoftDeleteAllObjectRecords\\n  canDestroyAllObjectRecords\\n  canBeAssignedToUsers\\n  canBeAssignedToAgents\\n  canBeAssignedToApiKeys\\n  applicationId\\n  universalIdentifier\\n  __typename\\n}\\n\\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\\n  id\\n  displayName\\n  loginToken\\n  inviteHash\\n  personalInviteToken\\n  workspaceUrls {\\n    subdomainUrl\\n    customUrl\\n    __typename\\n  }\\n  logo\\n  sso {\\n    type\\n    id\\n    issuer\\n    name\\n    status\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\\n  availableWorkspacesForSignIn {\\n    ...AvailableWorkspaceFragment\\n    __typename\\n  }\\n  availableWorkspacesForSignUp {\\n    ...AvailableWorkspaceFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment UserQueryFragment on User {\\n  id\\n  firstName\\n  lastName\\n  email\\n  hasPassword\\n  canAccessFullAdminPanel\\n  canImpersonate\\n  supportUserHash\\n  onboardingStatus\\n  previousOnboardingStatus\\n  isWorkspaceCreator\\n  workspaceMember {\\n    ...WorkspaceMemberQueryFragment\\n    __typename\\n  }\\n  workspaceMembers {\\n    ...PartialWorkspaceMemberQueryFragment\\n    __typename\\n  }\\n  deletedWorkspaceMembers {\\n    ...DeletedWorkspaceMemberQueryFragment\\n    __typename\\n  }\\n  currentUserWorkspace {\\n    id\\n    permissionFlags\\n    isImpersonating\\n    inboxNotificationLevel\\n    isInboxNotificationPreviewEnabled\\n    objectRecordsPermissions {\\n      objectMetadataId\\n      canCreateAllRecords\\n      canReadAllRecords\\n      canUpdateAllRecords\\n      canSoftDeleteAllRecords\\n      canDestroyAllRecords\\n      unreadableFields\\n      uneditableFields\\n      canReadSomeRecords\\n      rowLevelRecordsPermissions {\\n        ruleId\\n        canCreateRecords\\n        canReadRecords\\n        canUpdateRecords\\n        canSoftDeleteRecords\\n        canDestroyRecords\\n        predicates {\\n          ...RowLevelPermissionPredicateFragment\\n          __typename\\n        }\\n        predicateGroups {\\n          ...RowLevelPermissionPredicateGroupFragment\\n          __typename\\n        }\\n        unreadableFields\\n        uneditableFields\\n        __typename\\n      }\\n      __typename\\n    }\\n    twoFactorAuthenticationMethodSummary {\\n      twoFactorAuthenticationMethodId\\n      status\\n      strategy\\n      __typename\\n    }\\n    __typename\\n  }\\n  currentWorkspace {\\n    id\\n    displayName\\n    logo\\n    inviteHash\\n    allowImpersonation\\n    activationStatus\\n    isPublicInviteLinkEnabled\\n    isCampaignClickTrackingEnabled\\n    isCampaignOpenTrackingEnabled\\n    workspaceDiscoverability\\n    isGoogleAuthEnabled\\n    isMicrosoftAuthEnabled\\n    isPasswordAuthEnabled\\n    isGoogleAuthBypassEnabled\\n    isMicrosoftAuthBypassEnabled\\n    isPasswordAuthBypassEnabled\\n    subdomain\\n    customDomain\\n    hasValidSignedEnterpriseKey\\n    hasValidEnterpriseValidityToken\\n    workspaceCustomApplication {\\n      id\\n      __typename\\n    }\\n    installedApplications {\\n      runHealthCheckOnUserPreferences\\n      id\\n      name\\n      description\\n      universalIdentifier\\n      logoUrl\\n      createdAt\\n      __typename\\n    }\\n    isCustomDomainEnabled\\n    iframeMediaPermissions {\\n      origin\\n      microphone\\n      camera\\n      __typename\\n    }\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    featureFlags {\\n      key\\n      value\\n      __typename\\n    }\\n    currentBillingSubscription {\\n      ...CurrentBillingSubscriptionFragment\\n      __typename\\n    }\\n    billingCustomer {\\n      id\\n      hasPaymentMethod\\n      userCreditsFallback\\n      __typename\\n    }\\n    billingSubscriptions {\\n      ...BillingSubscriptionFragment\\n      __typename\\n    }\\n    billingEntitlements {\\n      key\\n      value\\n      __typename\\n    }\\n    isTrialAvailable\\n    workspaceMembersCount\\n    defaultRole {\\n      ...RoleFragment\\n      __typename\\n    }\\n    aiChatModelTier\\n    aiChatAssistantProfile {\\n      displayName\\n      avatarShape\\n      avatarColor\\n      avatarFace\\n      isAvatarAnimated\\n      __typename\\n    }\\n    aiChatDirectMessageAssistantMode\\n    aiChatInboxAssistantMode\\n    aiAgentModelTier\\n    isAutoModelSelectionEnabled\\n    aiModelIdByTier\\n    aiAdditionalInstructions\\n    aiDataPolicy {\\n      requiredDataResidencyRegion\\n      isZeroDataRetentionRequired\\n      isProductImprovementDataSharingEnabled\\n      __typename\\n    }\\n    isTwoFactorAuthenticationEnforced\\n    trashRetentionDays\\n    eventLogRetentionDays\\n    editableProfileFields\\n    isInternalImportEnabled\\n    __typename\\n  }\\n  availableWorkspaces {\\n    ...AvailableWorkspacesFragment\\n    __typename\\n  }\\n  userVars\\n  __typename\\n}\"}",
+      "operationName": "GetCurrentUser",
+      "operation": "GetCurrentUser",
+      "variables": {},
+      "selectionSet": "query GetCurrentUser {\n  currentUser {\n    ...UserQueryFragment\n    __typename\n  }\n}\n\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  colorScheme\n  uiScale\n  openRecordIn\n  avatarUrl\n  locale\n  userEmail\n  userId\n  userWorkspaceId\n  timeZone\n  dateFormat\n  timeFormat\n  calendarStartDay\n  numberFormat\n  __typename\n}\n\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  userId\n  userWorkspaceId\n  __typename\n}\n\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  __typename\n}\n\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\n  id\n  fieldMetadataId\n  relationFieldMetadataId\n  objectMetadataId\n  operand\n  subFieldName\n  workspaceMemberFieldMetadataId\n  workspaceMemberSubFieldName\n  rowLevelPermissionPredicateGroupId\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  roleId\n  value\n  __typename\n}\n\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\n  id\n  parentRowLevelPermissionPredicateGroupId\n  logicalOperator\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  canReadRecords\n  canUpdateRecords\n  canSoftDeleteRecords\n  canDestroyRecords\n  roleId\n  objectMetadataId\n  __typename\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}\n\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\n  price\n  quantity\n  __typename\n}\n\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\n  start_date\n  end_date\n  items {\n    ...BillingSubscriptionSchedulePhaseItemFragment\n    __typename\n  }\n  __typename\n}\n\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\n  id\n  status\n  interval\n  metadata\n  currentPeriodEnd\n  cancelAt\n  collectionMethod\n  hasUserCredits\n  phases {\n    ...BillingSubscriptionSchedulePhaseFragment\n    __typename\n  }\n  billingSubscriptionItems {\n    id\n    hasReachedCurrentPeriodCap\n    quantity\n    stripePriceId\n    unitAmount\n    creditAmount\n    billingProduct {\n      name\n      description\n      images\n      metadata {\n        productKey\n        planKey\n        isLegacy\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n  __typename\n}\n\nfragment BillingSubscriptionFragment on BillingSubscription {\n  id\n  status\n  metadata\n  cancelAt\n  phases {\n    ...BillingSubscriptionSchedulePhaseFragment\n    __typename\n  }\n  __typename\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllAgentChatChannels\n  isEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}\n\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\n  id\n  displayName\n  loginToken\n  inviteHash\n  personalInviteToken\n  workspaceUrls {\n    subdomainUrl\n    customUrl\n    __typename\n  }\n  logo\n  sso {\n    type\n    id\n    issuer\n    name\n    status\n    __typename\n  }\n  __typename\n}\n\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\n  availableWorkspacesForSignIn {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  availableWorkspacesForSignUp {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  __typename\n}\n\nfragment UserQueryFragment on User {\n  id\n  firstName\n  lastName\n  email\n  hasPassword\n  canAccessFullAdminPanel\n  canImpersonate\n  supportUserHash\n  onboardingStatus\n  previousOnboardingStatus\n  isWorkspaceCreator\n  workspaceMember {\n    ...WorkspaceMemberQueryFragment\n    __typename\n  }\n  workspaceMembers {\n    ...PartialWorkspaceMemberQueryFragment\n    __"
+    },
+    {
+      "at": 1796047572605,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameters {\\n      IMAP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      SMTP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      CALDAV {\\n        host\\n        username\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    updatedAt\\n    __typename\\n  }\\n}\"}",
+      "operationName": "MyConnectedAccounts",
+      "operation": "MyConnectedAccounts",
+      "variables": {},
+      "selectionSet": "query MyConnectedAccounts {\n  myConnectedAccounts {\n    id\n    handle\n    provider\n    authFailedAt\n    authFailedReason\n    archivedAt\n    scopes\n    handleAliases\n    lastSignedInAt\n    userWorkspaceId\n    connectionProviderId\n    applicationId\n    name\n    scope\n    lastCredentialsRefreshedAt\n    connectionParameters {\n      IMAP {\n        host\n        port\n        connectionSecurity\n        username\n        __typename\n      }\n      SMTP {\n        host\n        port\n        connectionSecurity\n        username\n        __typename\n      }\n      CALDAV {\n        host\n        username\n        __typename\n      }\n      __typename\n    }\n    createdAt\n    updatedAt\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047572606,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\n    }\\n    collectionHashes {\\n      collectionName\\n      hash\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
+      "operationName": "FindMinimalMetadata",
+      "operation": "FindMinimalMetadata",
+      "variables": {},
+      "selectionSet": "query FindMinimalMetadata {\n  minimalMetadata {\n    objectMetadataItems {\n      id\n      nameSingular\n      namePlural\n      labelSingular\n      labelPlural\n      icon\n      isActive\n      isSystem\n      isRemote\n      __typename\n    }\n    views {\n      id\n      type\n      key\n      objectMetadataId\n      __typename\n    }\n    collectionHashes {\n      collectionName\n      hash\n      __typename\n    }\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047572606,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typename\\n  }\\n}\"}",
+      "operationName": "FindManyApplications",
+      "operation": "FindManyApplications",
+      "variables": {},
+      "selectionSet": "query FindManyApplications {\n  findManyApplications {\n    id\n    name\n    description\n    logoUrl\n    version\n    universalIdentifier\n    applicationRegistrationId\n    applicationRegistration {\n      id\n      latestAvailableVersion\n      sourceType\n      __typename\n    }\n    requestedRoleId\n    grantRoleId\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047572632,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"ObjectMetadataItems\",\"variables\":{},\"query\":\"fragment ObjectMetadataFields on Object {\\n  id\\n  universalIdentifier\\n  nameSingular\\n  namePlural\\n  labelSingular\\n  labelPlural\\n  color\\n  description\\n  icon\\n  isRemote\\n  isActive\\n  isSystem\\n  isAuditLogged\\n  isUIEditable\\n  isUICreatable\\n  createdAt\\n  updatedAt\\n  labelIdentifierFieldMetadataId\\n  imageIdentifierFieldMetadataId\\n  applicationId\\n  shortcut\\n  isLabelSyncedWithName\\n  isSearchable\\n  openRecordIn\\n  duplicateCriteria\\n  disabledObjectPermissionActions\\n  searchFieldMetadataList {\\n    id\\n    fieldMetadataId\\n    tsVectorFieldMetadataId\\n    position\\n    createdAt\\n    updatedAt\\n    __typename\\n  }\\n  indexMetadataList {\\n    id\\n    createdAt\\n    updatedAt\\n    name\\n    indexWhereClause\\n    indexType\\n    isUnique\\n    applicationId\\n    isSystemSideEffect\\n    indexFieldMetadataList {\\n      id\\n      fieldMetadataId\\n      subFieldName\\n      createdAt\\n      updatedAt\\n      order\\n      __typename\\n    }\\n    __typename\\n  }\\n  fieldsList {\\n    id\\n    universalIdentifier\\n    type\\n    name\\n    label\\n    description\\n    icon\\n    isActive\\n    isSystem\\n    isUIEditable\\n    isSystemSideEffect\\n    isNullable\\n    isUnique\\n    isSearchable\\n    createdAt\\n    updatedAt\\n    defaultValue\\n    options\\n    settings\\n    isLabelSyncedWithName\\n    morphId\\n    applicationId\\n    relation {\\n      type\\n      sourceObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      targetObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      sourceFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      targetFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      __typename\\n    }\\n    morphRelations {\\n      type\\n      sourceObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      targetObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      sourceFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      targetFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\\n\\nquery ObjectMetadataItems {\\n  objects(paging: {first: 1000}) {\\n    edges {\\n      node {\\n        ...ObjectMetadataFields\\n        __typename\\n      }\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      hasPreviousPage\\n      startCursor\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
+      "operationName": "ObjectMetadataItems",
+      "operation": null,
+      "variables": {},
+      "selectionSet": "fragment ObjectMetadataFields on Object {\n  id\n  universalIdentifier\n  nameSingular\n  namePlural\n  labelSingular\n  labelPlural\n  color\n  description\n  icon\n  isRemote\n  isActive\n  isSystem\n  isAuditLogged\n  isUIEditable\n  isUICreatable\n  createdAt\n  updatedAt\n  labelIdentifierFieldMetadataId\n  imageIdentifierFieldMetadataId\n  applicationId\n  shortcut\n  isLabelSyncedWithName\n  isSearchable\n  openRecordIn\n  duplicateCriteria\n  disabledObjectPermissionActions\n  searchFieldMetadataList {\n    id\n    fieldMetadataId\n    tsVectorFieldMetadataId\n    position\n    createdAt\n    updatedAt\n    __typename\n  }\n  indexMetadataList {\n    id\n    createdAt\n    updatedAt\n    name\n    indexWhereClause\n    indexType\n    isUnique\n    applicationId\n    isSystemSideEffect\n    indexFieldMetadataList {\n      id\n      fieldMetadataId\n      subFieldName\n      createdAt\n      updatedAt\n      order\n      __typename\n    }\n    __typename\n  }\n  fieldsList {\n    id\n    universalIdentifier\n    type\n    name\n    label\n    description\n    icon\n    isActive\n    isSystem\n    isUIEditable\n    isSystemSideEffect\n    isNullable\n    isUnique\n    isSearchable\n    createdAt\n    updatedAt\n    defaultValue\n    options\n    settings\n    isLabelSyncedWithName\n    morphId\n    applicationId\n    relation {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    morphRelations {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n  __typename\n}\n\nquery ObjectMetadataItems {\n  objects(paging: {first: 1000}) {\n    edges {\n      node {\n        ...ObjectMetadataFields\n        __typename\n      }\n      __typename\n    }\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n      __typename\n    }\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047572632,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindAllViews\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"query\":\"query FindAllViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggregateOperation\\n  viewFieldGroupId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFieldGroupFragment on ViewFieldGroup {\\n  id\\n  name\\n  position\\n  isVisible\\n  viewId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment ViewFilterFragment on ViewFilter {\\n  id\\n  fieldMetadataId\\n  operand\\n  value\\n  viewFilterGroupId\\n  positionInViewFilterGroup\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFilterGroupFragment on ViewFilterGroup {\\n  id\\n  parentViewFilterGroupId\\n  logicalOperator\\n  positionInViewFilterGroup\\n  viewId\\n  __typename\\n}\\n\\nfragment ViewSortFragment on ViewSort {\\n  id\\n  fieldMetadataId\\n  direction\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  deletedAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment ViewGroupFragment on ViewGroup {\\n  id\\n  isVisible\\n  fieldValue\\n  position\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFragment on View {\\n  id\\n  name\\n  objectMetadataId\\n  type\\n  key\\n  icon\\n  position\\n  isCompact\\n  kanbanAggregateOperation\\n  kanbanAggregateOperationFieldMetadataId\\n  mainGroupByFieldMetadataId\\n  shouldHideEmptyGroups\\n  shouldDisplayGroupsAsTabs\\n  kanbanColumnWidth\\n  groupLoadLimit\\n  anyFieldFilterValue\\n  calendarFieldMetadataId\\n  calendarEndFieldMetadataId\\n  calendarLayout\\n  visibility\\n  createdByUserWorkspaceId\\n  applicationId\\n  universalIdentifier\\n  isActive\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  viewFieldGroups {\\n    ...ViewFieldGroupFragment\\n    __typename\\n  }\\n  viewFilters {\\n    ...ViewFilterFragment\\n    __typename\\n  }\\n  viewFilterGroups {\\n    ...ViewFilterGroupFragment\\n    __typename\\n  }\\n  viewSorts {\\n    ...ViewSortFragment\\n    __typename\\n  }\\n  viewGroups {\\n    ...ViewGroupFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "FindAllViews",
+      "operation": "FindAllViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE",
+          "KANBAN",
+          "CALENDAR",
+          "LIST"
+        ]
+      },
+      "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) {\n  getViews(viewTypes: $viewTypes) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  relationTargetFieldMetadataId\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "at": 1796047572632,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindFieldsWidgetViews\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggregateOperation\\n  viewFieldGroupId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFieldGroupFragment on ViewFieldGroup {\\n  id\\n  name\\n  position\\n  isVisible\\n  viewId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment ViewFilterFragment on ViewFilter {\\n  id\\n  fieldMetadataId\\n  operand\\n  value\\n  viewFilterGroupId\\n  positionInViewFilterGroup\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFilterGroupFragment on ViewFilterGroup {\\n  id\\n  parentViewFilterGroupId\\n  logicalOperator\\n  positionInViewFilterGroup\\n  viewId\\n  __typename\\n}\\n\\nfragment ViewSortFragment on ViewSort {\\n  id\\n  fieldMetadataId\\n  direction\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  deletedAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment ViewGroupFragment on ViewGroup {\\n  id\\n  isVisible\\n  fieldValue\\n  position\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFragment on View {\\n  id\\n  name\\n  objectMetadataId\\n  type\\n  key\\n  icon\\n  position\\n  isCompact\\n  kanbanAggregateOperation\\n  kanbanAggregateOperationFieldMetadataId\\n  mainGroupByFieldMetadataId\\n  shouldHideEmptyGroups\\n  shouldDisplayGroupsAsTabs\\n  kanbanColumnWidth\\n  groupLoadLimit\\n  anyFieldFilterValue\\n  calendarFieldMetadataId\\n  calendarEndFieldMetadataId\\n  calendarLayout\\n  visibility\\n  createdByUserWorkspaceId\\n  applicationId\\n  universalIdentifier\\n  isActive\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  viewFieldGroups {\\n    ...ViewFieldGroupFragment\\n    __typename\\n  }\\n  viewFilters {\\n    ...ViewFilterFragment\\n    __typename\\n  }\\n  viewFilterGroups {\\n    ...ViewFilterGroupFragment\\n    __typename\\n  }\\n  viewSorts {\\n    ...ViewSortFragment\\n    __typename\\n  }\\n  viewGroups {\\n    ...ViewGroupFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "FindFieldsWidgetViews",
+      "operation": "FindFieldsWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "FIELDS_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) {\n  getViews(viewTypes: $viewTypes) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  relationTargetFieldMetadataId\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "at": 1796047572632,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindTableWidgetViews\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggregateOperation\\n  viewFieldGroupId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFieldGroupFragment on ViewFieldGroup {\\n  id\\n  name\\n  position\\n  isVisible\\n  viewId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment ViewFilterFragment on ViewFilter {\\n  id\\n  fieldMetadataId\\n  operand\\n  value\\n  viewFilterGroupId\\n  positionInViewFilterGroup\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFilterGroupFragment on ViewFilterGroup {\\n  id\\n  parentViewFilterGroupId\\n  logicalOperator\\n  positionInViewFilterGroup\\n  viewId\\n  __typename\\n}\\n\\nfragment ViewSortFragment on ViewSort {\\n  id\\n  fieldMetadataId\\n  direction\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  deletedAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment ViewGroupFragment on ViewGroup {\\n  id\\n  isVisible\\n  fieldValue\\n  position\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFragment on View {\\n  id\\n  name\\n  objectMetadataId\\n  type\\n  key\\n  icon\\n  position\\n  isCompact\\n  kanbanAggregateOperation\\n  kanbanAggregateOperationFieldMetadataId\\n  mainGroupByFieldMetadataId\\n  shouldHideEmptyGroups\\n  shouldDisplayGroupsAsTabs\\n  kanbanColumnWidth\\n  groupLoadLimit\\n  anyFieldFilterValue\\n  calendarFieldMetadataId\\n  calendarEndFieldMetadataId\\n  calendarLayout\\n  visibility\\n  createdByUserWorkspaceId\\n  applicationId\\n  universalIdentifier\\n  isActive\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  viewFieldGroups {\\n    ...ViewFieldGroupFragment\\n    __typename\\n  }\\n  viewFilters {\\n    ...ViewFilterFragment\\n    __typename\\n  }\\n  viewFilterGroups {\\n    ...ViewFilterGroupFragment\\n    __typename\\n  }\\n  viewSorts {\\n    ...ViewSortFragment\\n    __typename\\n  }\\n  viewGroups {\\n    ...ViewGroupFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "FindTableWidgetViews",
+      "operation": "FindTableWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE_WIDGET",
+          "KANBAN_WIDGET",
+          "LIST_WIDGET",
+          "CALENDAR_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) {\n  getViews(viewTypes: $viewTypes) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  relationTargetFieldMetadataId\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "at": 1796047572632,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindAllRecordPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n  isActive\\n  deletedAt\\n  conditionalDisplay\\n  conditionalAvailabilityExpression\\n  gridPosition {\\n    column\\n    columnSpan\\n    row\\n    rowSpan\\n    __typename\\n  }\\n  position {\\n    ... on PageLayoutWidgetGridPosition {\\n      layoutMode\\n      row\\n      column\\n      rowSpan\\n      columnSpan\\n      __typename\\n    }\\n    ... on PageLayoutWidgetVerticalListPosition {\\n      layoutMode\\n      index\\n      heightBehavior\\n      __typename\\n    }\\n    ... on PageLayoutWidgetCanvasPosition {\\n      layoutMode\\n      __typename\\n    }\\n    __typename\\n  }\\n  configuration {\\n    ... on BarChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      groupMode\\n      layout\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on LineChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      isStacked\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on PieChartConfiguration {\\n      configurationType\\n      groupByFieldMetadataId\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      groupBySubFieldName\\n      dateGranularity\\n      orderBy\\n      manualSortOrder\\n      displayDataLabel\\n      showCenterMetric\\n      displayLegend\\n      numberFormat\\n      hideEmptyCategory\\n      splitMultiValueFields\\n      color\\n      description\\n      filter\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on AggregateChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      label\\n      displayDataLabel\\n      numberFormat\\n      description\\n      filter\\n      prefix\\n      suffix\\n      timezone\\n      firstDayOfTheWeek\\n      ratioAggregateConfig {\\n        fieldMetadataId\\n        optionValue\\n        __typename\\n      }\\n      __typename\\n    }\\n    ... on IframeConfiguration {\\n      configurationType\\n      url\\n      __typename\\n    }\\n    ... on StandaloneRichTextConfiguration {\\n      configurationType\\n      body {\\n        blocknote\\n        markdown\\n        tiptap\\n        __typename\\n      }\\n      __typename\\n    }\\n    ... on CalendarConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on EmailsConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on EmailThreadConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on CallRecordingSummaryConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on CallRecordingTranscriptConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on ChatThreadsConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on ChatConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on MessageCampaignBodyConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on MessageCampaignDetailsConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on FieldConfiguration {\\n      configurationType\\n      fieldDisplayMode\\n      fieldMetadataId\\n      viewId\\n      nestedRelationFieldMetadataId\\n      isUIEditable\\n      __typename\\n    }\\n    ... on FieldRichTextConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on FieldsConfiguration {\\n      configurationType\\n      viewId\\n      newFieldDefaultVisibility\\n      shouldAllowUserToSeeHiddenFields\\n      __typename\\n    }\\n    ... on FormFieldConfiguration {\\n      configurationType\\n      fieldMetadataId\\n      __typename\\n    }\\n    ... on FilesConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on NotesConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on TasksConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on TimelineConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on ViewConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on RecordTableConfiguration {\\n      configurationType\\n      viewId\\n      recordLimit\\n      isUIEditable\\n      __typename\\n    }\\n    ... on WorkflowConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on WorkflowRunConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on WorkflowVersionConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on FrontComponentConfiguration {\\n      configurationType\\n      frontComponentId\\n      headerCommandMenuItemUniversalIdentifiers\\n      __typename\\n    }\\n    __typename\\n  }\\n  pageLayoutTabId\\n  __typename\\n}\\n\\nfragment PageLayoutTabFragment on PageLayoutTab {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  icon\\n  position\\n  layoutMode\\n  widgets {\\n    ...PageLayoutWidgetFragment\\n    __typename\\n  }\\n  pageLayoutId\\n  isActive\\n  createdAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment PageLayoutFragment on PageLayout {\\n  id\\n  applicationId\\n  name\\n  objectMetadataId\\n  type\\n  universalIdentifier\\n  isSystemSideEffect\\n  isFirstTabPinned\\n  defaultTabToFocusOnMobileAndSidePanelId\\n  createdAt\\n  updatedAt\\n  tabs {\\n    ...PageLayoutTabFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "FindAllRecordPageLayouts",
+      "operation": "FindAllRecordPageLayouts",
+      "variables": {},
+      "selectionSet": "query FindAllRecordPageLayouts {\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\n    ...PageLayoutFragment\n    __typename\n  }\n}\n\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\n  id\n  applicationId\n  universalIdentifier\n  isSystemSideEffect\n  title\n  type\n  objectMetadataId\n  createdAt\n  updatedAt\n  isActive\n  deletedAt\n  conditionalDisplay\n  conditionalAvailabilityExpression\n  gridPosition {\n    column\n    columnSpan\n    row\n    rowSpan\n    __typename\n  }\n  position {\n    ... on PageLayoutWidgetGridPosition {\n      layoutMode\n      row\n      column\n      rowSpan\n      columnSpan\n      __typename\n    }\n    ... on PageLayoutWidgetVerticalListPosition {\n      layoutMode\n      index\n      heightBehavior\n      __typename\n    }\n    ... on PageLayoutWidgetCanvasPosition {\n      layoutMode\n      __typename\n    }\n    __typename\n  }\n  configuration {\n    ... on BarChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      primaryAxisGroupByFieldMetadataId\n      primaryAxisGroupBySubFieldName\n      primaryAxisDateGranularity\n      primaryAxisOrderBy\n      primaryAxisManualSortOrder\n      secondaryAxisGroupByFieldMetadataId\n      secondaryAxisGroupBySubFieldName\n      secondaryAxisGroupByDateGranularity\n      secondaryAxisOrderBy\n      secondaryAxisManualSortOrder\n      omitNullValues\n      axisNameDisplay\n      displayDataLabel\n      displayLegend\n      numberFormat\n      rangeMin\n      rangeMax\n      color\n      description\n      filter\n      groupMode\n      layout\n      isCumulative\n      splitMultiValueFields\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on LineChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      primaryAxisGroupByFieldMetadataId\n      primaryAxisGroupBySubFieldName\n      primaryAxisDateGranularity\n      primaryAxisOrderBy\n      primaryAxisManualSortOrder\n      secondaryAxisGroupByFieldMetadataId\n      secondaryAxisGroupBySubFieldName\n      secondaryAxisGroupByDateGranularity\n      secondaryAxisOrderBy\n      secondaryAxisManualSortOrder\n      omitNullValues\n      axisNameDisplay\n      displayDataLabel\n      displayLegend\n      numberFormat\n      rangeMin\n      rangeMax\n      color\n      description\n      filter\n      isStacked\n      isCumulative\n      splitMultiValueFields\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on PieChartConfiguration {\n      configurationType\n      groupByFieldMetadataId\n      aggregateFieldMetadataId\n      aggregateOperation\n      groupBySubFieldName\n      dateGranularity\n      orderBy\n      manualSortOrder\n      displayDataLabel\n      showCenterMetric\n      displayLegend\n      numberFormat\n      hideEmptyCategory\n      splitMultiValueFields\n      color\n      description\n      filter\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on AggregateChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      label\n      displayDataLabel\n      numberFormat\n      description\n      filter\n      prefix\n      suffix\n      timezone\n      firstDayOfTheWeek\n      ratioAggregateConfig {\n        fieldMetadataId\n        optionValue\n        __typename\n      }\n      __typename\n    }\n    ... on IframeConfiguration {\n      configurationType\n      url\n      __typename\n    }\n    ... on StandaloneRichTextConfiguration {\n      configurationType\n      body {\n        blocknote\n        markdown\n        tiptap\n        __typename\n      }\n      __typename\n    }\n    ... on CalendarConfiguration {\n      configurationType\n      __typename\n    }\n    ... on EmailsConfiguration {\n      configurationType\n      __typename\n    }\n    ... on EmailThreadConfiguration {\n      configurationType\n      __typename\n    }\n    ... on CallRecordingSummaryConfiguration {\n      configurationType\n      __typename\n    }\n    ... on CallRecordingTranscriptConfiguration {\n      configurationType\n      __typename\n    }\n    ... "
+    },
+    {
+      "at": 1796047572633,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindAllRecordFormPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordFormPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_FORM) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n  isActive\\n  deletedAt\\n  conditionalDisplay\\n  conditionalAvailabilityExpression\\n  gridPosition {\\n    column\\n    columnSpan\\n    row\\n    rowSpan\\n    __typename\\n  }\\n  position {\\n    ... on PageLayoutWidgetGridPosition {\\n      layoutMode\\n      row\\n      column\\n      rowSpan\\n      columnSpan\\n      __typename\\n    }\\n    ... on PageLayoutWidgetVerticalListPosition {\\n      layoutMode\\n      index\\n      heightBehavior\\n      __typename\\n    }\\n    ... on PageLayoutWidgetCanvasPosition {\\n      layoutMode\\n      __typename\\n    }\\n    __typename\\n  }\\n  configuration {\\n    ... on BarChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      groupMode\\n      layout\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on LineChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      isStacked\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on PieChartConfiguration {\\n      configurationType\\n      groupByFieldMetadataId\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      groupBySubFieldName\\n      dateGranularity\\n      orderBy\\n      manualSortOrder\\n      displayDataLabel\\n      showCenterMetric\\n      displayLegend\\n      numberFormat\\n      hideEmptyCategory\\n      splitMultiValueFields\\n      color\\n      description\\n      filter\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on AggregateChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      label\\n      displayDataLabel\\n      numberFormat\\n      description\\n      filter\\n      prefix\\n      suffix\\n      timezone\\n      firstDayOfTheWeek\\n      ratioAggregateConfig {\\n        fieldMetadataId\\n        optionValue\\n        __typename\\n      }\\n      __typename\\n    }\\n    ... on IframeConfiguration {\\n      configurationType\\n      url\\n      __typename\\n    }\\n    ... on StandaloneRichTextConfiguration {\\n      configurationType\\n      body {\\n        blocknote\\n        markdown\\n        tiptap\\n        __typename\\n      }\\n      __typename\\n    }\\n    ... on CalendarConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on EmailsConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on EmailThreadConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on CallRecordingSummaryConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on CallRecordingTranscriptConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on ChatThreadsConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on ChatConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on MessageCampaignBodyConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on MessageCampaignDetailsConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on FieldConfiguration {\\n      configurationType\\n      fieldDisplayMode\\n      fieldMetadataId\\n      viewId\\n      nestedRelationFieldMetadataId\\n      isUIEditable\\n      __typename\\n    }\\n    ... on FieldRichTextConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on FieldsConfiguration {\\n      configurationType\\n      viewId\\n      newFieldDefaultVisibility\\n      shouldAllowUserToSeeHiddenFields\\n      __typename\\n    }\\n    ... on FormFieldConfiguration {\\n      configurationType\\n      fieldMetadataId\\n      __typename\\n    }\\n    ... on FilesConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on NotesConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on TasksConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on TimelineConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on ViewConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on RecordTableConfiguration {\\n      configurationType\\n      viewId\\n      recordLimit\\n      isUIEditable\\n      __typename\\n    }\\n    ... on WorkflowConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on WorkflowRunConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on WorkflowVersionConfiguration {\\n      configurationType\\n      __typename\\n    }\\n    ... on FrontComponentConfiguration {\\n      configurationType\\n      frontComponentId\\n      headerCommandMenuItemUniversalIdentifiers\\n      __typename\\n    }\\n    __typename\\n  }\\n  pageLayoutTabId\\n  __typename\\n}\\n\\nfragment PageLayoutTabFragment on PageLayoutTab {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  icon\\n  position\\n  layoutMode\\n  widgets {\\n    ...PageLayoutWidgetFragment\\n    __typename\\n  }\\n  pageLayoutId\\n  isActive\\n  createdAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment PageLayoutFragment on PageLayout {\\n  id\\n  applicationId\\n  name\\n  objectMetadataId\\n  type\\n  universalIdentifier\\n  isSystemSideEffect\\n  isFirstTabPinned\\n  defaultTabToFocusOnMobileAndSidePanelId\\n  createdAt\\n  updatedAt\\n  tabs {\\n    ...PageLayoutTabFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "FindAllRecordFormPageLayouts",
+      "operation": "FindAllRecordFormPageLayouts",
+      "variables": {},
+      "selectionSet": "query FindAllRecordFormPageLayouts {\n  getPageLayouts(pageLayoutType: RECORD_FORM) {\n    ...PageLayoutFragment\n    __typename\n  }\n}\n\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\n  id\n  applicationId\n  universalIdentifier\n  isSystemSideEffect\n  title\n  type\n  objectMetadataId\n  createdAt\n  updatedAt\n  isActive\n  deletedAt\n  conditionalDisplay\n  conditionalAvailabilityExpression\n  gridPosition {\n    column\n    columnSpan\n    row\n    rowSpan\n    __typename\n  }\n  position {\n    ... on PageLayoutWidgetGridPosition {\n      layoutMode\n      row\n      column\n      rowSpan\n      columnSpan\n      __typename\n    }\n    ... on PageLayoutWidgetVerticalListPosition {\n      layoutMode\n      index\n      heightBehavior\n      __typename\n    }\n    ... on PageLayoutWidgetCanvasPosition {\n      layoutMode\n      __typename\n    }\n    __typename\n  }\n  configuration {\n    ... on BarChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      primaryAxisGroupByFieldMetadataId\n      primaryAxisGroupBySubFieldName\n      primaryAxisDateGranularity\n      primaryAxisOrderBy\n      primaryAxisManualSortOrder\n      secondaryAxisGroupByFieldMetadataId\n      secondaryAxisGroupBySubFieldName\n      secondaryAxisGroupByDateGranularity\n      secondaryAxisOrderBy\n      secondaryAxisManualSortOrder\n      omitNullValues\n      axisNameDisplay\n      displayDataLabel\n      displayLegend\n      numberFormat\n      rangeMin\n      rangeMax\n      color\n      description\n      filter\n      groupMode\n      layout\n      isCumulative\n      splitMultiValueFields\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on LineChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      primaryAxisGroupByFieldMetadataId\n      primaryAxisGroupBySubFieldName\n      primaryAxisDateGranularity\n      primaryAxisOrderBy\n      primaryAxisManualSortOrder\n      secondaryAxisGroupByFieldMetadataId\n      secondaryAxisGroupBySubFieldName\n      secondaryAxisGroupByDateGranularity\n      secondaryAxisOrderBy\n      secondaryAxisManualSortOrder\n      omitNullValues\n      axisNameDisplay\n      displayDataLabel\n      displayLegend\n      numberFormat\n      rangeMin\n      rangeMax\n      color\n      description\n      filter\n      isStacked\n      isCumulative\n      splitMultiValueFields\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on PieChartConfiguration {\n      configurationType\n      groupByFieldMetadataId\n      aggregateFieldMetadataId\n      aggregateOperation\n      groupBySubFieldName\n      dateGranularity\n      orderBy\n      manualSortOrder\n      displayDataLabel\n      showCenterMetric\n      displayLegend\n      numberFormat\n      hideEmptyCategory\n      splitMultiValueFields\n      color\n      description\n      filter\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on AggregateChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      label\n      displayDataLabel\n      numberFormat\n      description\n      filter\n      prefix\n      suffix\n      timezone\n      firstDayOfTheWeek\n      ratioAggregateConfig {\n        fieldMetadataId\n        optionValue\n        __typename\n      }\n      __typename\n    }\n    ... on IframeConfiguration {\n      configurationType\n      url\n      __typename\n    }\n    ... on StandaloneRichTextConfiguration {\n      configurationType\n      body {\n        blocknote\n        markdown\n        tiptap\n        __typename\n      }\n      __typename\n    }\n    ... on CalendarConfiguration {\n      configurationType\n      __typename\n    }\n    ... on EmailsConfiguration {\n      configurationType\n      __typename\n    }\n    ... on EmailThreadConfiguration {\n      configurationType\n      __typename\n    }\n    ... on CallRecordingSummaryConfiguration {\n      configurationType\n      __typename\n    }\n    ... on CallRecordingTranscriptConfiguration {\n      configurationType\n      __typename\n    }\n    "
+    },
+    {
+      "at": 1796047572633,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindManyLogicFunctions\",\"variables\":{},\"query\":\"query FindManyLogicFunctions {\\n  findManyLogicFunctions {\\n    ...LogicFunctionFields\\n    __typename\\n  }\\n}\\n\\nfragment LogicFunctionFields on LogicFunction {\\n  id\\n  name\\n  description\\n  runtime\\n  timeoutSeconds\\n  executionMode\\n  sourceHandlerPath\\n  handlerName\\n  cronTriggerSettings\\n  databaseEventTriggerSettings\\n  httpRouteTriggerSettings\\n  toolTriggerSettings\\n  workflowActionTriggerSettings\\n  applicationId\\n  universalIdentifier\\n  createdAt\\n  updatedAt\\n  __typename\\n}\"}",
+      "operationName": "FindManyLogicFunctions",
+      "operation": "FindManyLogicFunctions",
+      "variables": {},
+      "selectionSet": "query FindManyLogicFunctions {\n  findManyLogicFunctions {\n    ...LogicFunctionFields\n    __typename\n  }\n}\n\nfragment LogicFunctionFields on LogicFunction {\n  id\n  name\n  description\n  runtime\n  timeoutSeconds\n  executionMode\n  sourceHandlerPath\n  handlerName\n  cronTriggerSettings\n  databaseEventTriggerSettings\n  httpRouteTriggerSettings\n  toolTriggerSettings\n  workflowActionTriggerSettings\n  applicationId\n  universalIdentifier\n  createdAt\n  updatedAt\n  __typename\n}"
+    },
+    {
+      "at": 1796047572633,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindManyNavigationMenuItems\",\"variables\":{},\"query\":\"query FindManyNavigationMenuItems {\\n  navigationMenuItems {\\n    ...NavigationMenuItemQueryFields\\n    __typename\\n  }\\n}\\n\\nfragment NavigationMenuItemFields on NavigationMenuItem {\\n  id\\n  type\\n  userWorkspaceId\\n  targetRecordId\\n  targetObjectMetadataId\\n  viewId\\n  parentId\\n  name\\n  link\\n  nativePageKey\\n  builtInSectionKey\\n  icon\\n  color\\n  pageLayoutId\\n  agentChatChannelId\\n  workflowId\\n  agentId\\n  position\\n  applicationId\\n  isActive\\n  createdAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment NavigationMenuItemQueryFields on NavigationMenuItem {\\n  ...NavigationMenuItemFields\\n  targetRecordIdentifier {\\n    id\\n    labelIdentifier\\n    imageIdentifier\\n    __typename\\n  }\\n  __typename\\n}\"}",
+      "operationName": "FindManyNavigationMenuItems",
+      "operation": "FindManyNavigationMenuItems",
+      "variables": {},
+      "selectionSet": "query FindManyNavigationMenuItems {\n  navigationMenuItems {\n    ...NavigationMenuItemQueryFields\n    __typename\n  }\n}\n\nfragment NavigationMenuItemFields on NavigationMenuItem {\n  id\n  type\n  userWorkspaceId\n  targetRecordId\n  targetObjectMetadataId\n  viewId\n  parentId\n  name\n  link\n  nativePageKey\n  builtInSectionKey\n  icon\n  color\n  pageLayoutId\n  agentChatChannelId\n  workflowId\n  agentId\n  position\n  applicationId\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment NavigationMenuItemQueryFields on NavigationMenuItem {\n  ...NavigationMenuItemFields\n  targetRecordIdentifier {\n    id\n    labelIdentifier\n    imageIdentifier\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "at": 1796047572633,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindManyCommandMenuItems\",\"variables\":{},\"query\":\"query FindManyCommandMenuItems {\\n  commandMenuItems {\\n    ...CommandMenuItemFields\\n    __typename\\n  }\\n}\\n\\nfragment CommandMenuItemFields on CommandMenuItem {\\n  id\\n  universalIdentifier\\n  applicationId\\n  coreWorkflowVersionId\\n  workflowVersionId\\n  frontComponentId\\n  frontComponent {\\n    id\\n    name\\n    isHeadless\\n    __typename\\n  }\\n  engineComponentKey\\n  label\\n  icon\\n  shortLabel\\n  position\\n  isPinned\\n  payload {\\n    ... on PathCommandMenuItemPayload {\\n      path\\n      __typename\\n    }\\n    __typename\\n  }\\n  hotKeys\\n  conditionalAvailabilityExpression\\n  conditionalPinnedExpression\\n  availabilityType\\n  availabilityObjectMetadataId\\n  availabilityCoreObjectName\\n  navigationTargetObjectMetadataId\\n  pageLayoutId\\n  isActive\\n  __typename\\n}\"}",
+      "operationName": "FindManyCommandMenuItems",
+      "operation": "FindManyCommandMenuItems",
+      "variables": {},
+      "selectionSet": "query FindManyCommandMenuItems {\n  commandMenuItems {\n    ...CommandMenuItemFields\n    __typename\n  }\n}\n\nfragment CommandMenuItemFields on CommandMenuItem {\n  id\n  universalIdentifier\n  applicationId\n  coreWorkflowVersionId\n  workflowVersionId\n  frontComponentId\n  frontComponent {\n    id\n    name\n    isHeadless\n    __typename\n  }\n  engineComponentKey\n  label\n  icon\n  shortLabel\n  position\n  isPinned\n  payload {\n    ... on PathCommandMenuItemPayload {\n      path\n      __typename\n    }\n    __typename\n  }\n  hotKeys\n  conditionalAvailabilityExpression\n  conditionalPinnedExpression\n  availabilityType\n  availabilityObjectMetadataId\n  availabilityCoreObjectName\n  navigationTargetObjectMetadataId\n  pageLayoutId\n  isActive\n  __typename\n}"
+    },
+    {
+      "at": 1796047572633,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindManyFrontComponents\",\"variables\":{},\"query\":\"query FindManyFrontComponents {\\n  frontComponents {\\n    id\\n    name\\n    applicationId\\n    builtComponentChecksum\\n    builtComponentPath\\n    componentName\\n    createdAt\\n    description\\n    isHeadless\\n    widgetAvailability {\\n      pageLayoutType\\n      objectMetadataId\\n      __typename\\n    }\\n    sourceComponentPath\\n    universalIdentifier\\n    updatedAt\\n    usesSdkClient\\n    frontComponentSharedDependenciesChecksum\\n    __typename\\n  }\\n}\"}",
+      "operationName": "FindManyFrontComponents",
+      "operation": "FindManyFrontComponents",
+      "variables": {},
+      "selectionSet": "query FindManyFrontComponents {\n  frontComponents {\n    id\n    name\n    applicationId\n    builtComponentChecksum\n    builtComponentPath\n    componentName\n    createdAt\n    description\n    isHeadless\n    widgetAvailability {\n      pageLayoutType\n      objectMetadataId\n      __typename\n    }\n    sourceComponentPath\n    universalIdentifier\n    updatedAt\n    usesSdkClient\n    frontComponentSharedDependenciesChecksum\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047572938,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n          diff\\n        }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties {\\n        updatedFields\\n        before\\n        after\\n        diff\\n      }\\n    }\\n    queueJobEvents {\\n      jobId\\n      state\\n      attemptsMade\\n      failedReason\\n      progress\\n      enqueuedAt\\n      startedAt\\n      finishedAt\\n    }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"132114c3-00ae-4e79-afed-300c7543f559\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "132114c3-00ae-4e79-afed-300c7543f559"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties {\n          updatedFields\n          before\n          after\n          diff\n        }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties {\n        updatedFields\n        before\n        after\n        diff\n      }\n    }\n    queueJobEvents {\n      jobId\n      state\n      attemptsMade\n      failedReason\n      progress\n      enqueuedAt\n      startedAt\n      finishedAt\n    }\n  }\n}"
+    },
+    {
+      "at": 1796047572962,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"132114c3-00ae-4e79-afed-300c7543f559\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "132114c3-00ae-4e79-afed-300c7543f559",
+          "queryId": "agent-chat-thread-participant-operations",
+          "operationSignature": {
+            "objectNameSingular": "agentChatThreadParticipant",
+            "variables": {
+              "filter": {
+                "workspaceMemberId": {
+                  "eq": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+                }
+              }
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+    },
+    {
+      "at": 1796047572973,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"132114c3-00ae-4e79-afed-300c7543f559\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "132114c3-00ae-4e79-afed-300c7543f559",
+          "queryId": "agent-chat-thread-record-operations",
+          "operationSignature": {
+            "objectNameSingular": "agentChatThread",
+            "variables": {}
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+    },
+    {
+      "at": 1796047573075,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/home\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/home\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"9a227258-83d0-4d37-9b3a-5ef915495492\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}",
+      "operationName": "TrackAnalytics",
+      "operation": "TrackAnalytics",
+      "variables": {
+        "type": "PAGEVIEW",
+        "name": "Twenty",
+        "properties": {
+          "pathname": "/home",
+          "locale": "en-US",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/home",
+          "referrer": "",
+          "timeZone": "Asia/Saigon",
+          "sessionId": "9a227258-83d0-4d37-9b3a-5ef915495492"
+        }
+      },
+      "selectionSet": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\n    success\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047576936,
+      "method": "GET",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadataStoreState-CGi0t9Mb.js",
+      "resourceType": "Script",
+      "postData": null,
+      "operation": null,
+      "variables": null
+    },
+    {
+      "at": 1796047576975,
+      "method": "GET",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadata-label-placeholder-dcD4vkE1.js",
+      "resourceType": "Script",
+      "postData": null,
+      "operation": null,
+      "variables": null
+    },
+    {
+      "at": 1796047578456,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n          diff\\n        }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties {\\n        updatedFields\\n        before\\n        after\\n        diff\\n      }\\n    }\\n    queueJobEvents {\\n      jobId\\n      state\\n      attemptsMade\\n      failedReason\\n      progress\\n      enqueuedAt\\n      startedAt\\n      finishedAt\\n    }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"c396f1e9-dba5-459f-8005-8bfc78d6532f\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "c396f1e9-dba5-459f-8005-8bfc78d6532f"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties {\n          updatedFields\n          before\n          after\n          diff\n        }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties {\n        updatedFields\n        before\n        after\n        diff\n      }\n    }\n    queueJobEvents {\n      jobId\n      state\n      attemptsMade\n      failedReason\n      progress\n      enqueuedAt\n      startedAt\n      finishedAt\n    }\n  }\n}"
+    },
+    {
+      "at": 1796047578456,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  dateFormat\\n  timeFormat\\n  calendarStartDay\\n  numberFormat\\n  __typename\\n}\\n\\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  __typename\\n}\\n\\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\\n  id\\n  fieldMetadataId\\n  relationFieldMetadataId\\n  objectMetadataId\\n  operand\\n  subFieldName\\n  workspaceMemberFieldMetadataId\\n  workspaceMemberSubFieldName\\n  rowLevelPermissionPredicateGroupId\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  roleId\\n  value\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\\n  id\\n  parentRowLevelPermissionPredicateGroupId\\n  logicalOperator\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  canReadRecords\\n  canUpdateRecords\\n  canSoftDeleteRecords\\n  canDestroyRecords\\n  roleId\\n  objectMetadataId\\n  __typename\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\\n  price\\n  quantity\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\\n  start_date\\n  end_date\\n  items {\\n    ...BillingSubscriptionSchedulePhaseItemFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  interval\\n  metadata\\n  currentPeriodEnd\\n  cancelAt\\n  collectionMethod\\n  hasUserCredits\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  billingSubscriptionItems {\\n    id\\n    hasReachedCurrentPeriodCap\\n    quantity\\n    stripePriceId\\n    unitAmount\\n    creditAmount\\n    billingProduct {\\n      name\\n      description\\n      images\\n      metadata {\\n        productKey\\n        planKey\\n        isLegacy\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment BillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  metadata\\n  cancelAt\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment RoleFragment on Role {\\n  id\\n  label\\n  description\\n  icon\\n  canUpdateAllSettings\\n  canAccessAllTools\\n  canAccessAllAgentChatChannels\\n  isEditable\\n  canReadAllObjectRecords\\n  canUpdateAllObjectRecords\\n  canSoftDeleteAllObjectRecords\\n  canDestroyAllObjectRecords\\n  canBeAssignedToUsers\\n  canBeAssignedToAgents\\n  canBeAssignedToApiKeys\\n  applicationId\\n  universalIdentifier\\n  __typename\\n}\\n\\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\\n  id\\n  displayName\\n  loginToken\\n  inviteHash\\n  personalInviteToken\\n  workspaceUrls {\\n    subdomainUrl\\n    customUrl\\n    __typename\\n  }\\n  logo\\n  sso {\\n    type\\n    id\\n    issuer\\n    name\\n    status\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\\n  availableWorkspacesForSignIn {\\n    ...AvailableWorkspaceFragment\\n    __typename\\n  }\\n  availableWorkspacesForSignUp {\\n    ...AvailableWorkspaceFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment UserQueryFragment on User {\\n  id\\n  firstName\\n  lastName\\n  email\\n  hasPassword\\n  canAccessFullAdminPanel\\n  canImpersonate\\n  supportUserHash\\n  onboardingStatus\\n  previousOnboardingStatus\\n  isWorkspaceCreator\\n  workspaceMember {\\n    ...WorkspaceMemberQueryFragment\\n    __typename\\n  }\\n  workspaceMembers {\\n    ...PartialWorkspaceMemberQueryFragment\\n    __typename\\n  }\\n  deletedWorkspaceMembers {\\n    ...DeletedWorkspaceMemberQueryFragment\\n    __typename\\n  }\\n  currentUserWorkspace {\\n    id\\n    permissionFlags\\n    isImpersonating\\n    inboxNotificationLevel\\n    isInboxNotificationPreviewEnabled\\n    objectRecordsPermissions {\\n      objectMetadataId\\n      canCreateAllRecords\\n      canReadAllRecords\\n      canUpdateAllRecords\\n      canSoftDeleteAllRecords\\n      canDestroyAllRecords\\n      unreadableFields\\n      uneditableFields\\n      canReadSomeRecords\\n      rowLevelRecordsPermissions {\\n        ruleId\\n        canCreateRecords\\n        canReadRecords\\n        canUpdateRecords\\n        canSoftDeleteRecords\\n        canDestroyRecords\\n        predicates {\\n          ...RowLevelPermissionPredicateFragment\\n          __typename\\n        }\\n        predicateGroups {\\n          ...RowLevelPermissionPredicateGroupFragment\\n          __typename\\n        }\\n        unreadableFields\\n        uneditableFields\\n        __typename\\n      }\\n      __typename\\n    }\\n    twoFactorAuthenticationMethodSummary {\\n      twoFactorAuthenticationMethodId\\n      status\\n      strategy\\n      __typename\\n    }\\n    __typename\\n  }\\n  currentWorkspace {\\n    id\\n    displayName\\n    logo\\n    inviteHash\\n    allowImpersonation\\n    activationStatus\\n    isPublicInviteLinkEnabled\\n    isCampaignClickTrackingEnabled\\n    isCampaignOpenTrackingEnabled\\n    workspaceDiscoverability\\n    isGoogleAuthEnabled\\n    isMicrosoftAuthEnabled\\n    isPasswordAuthEnabled\\n    isGoogleAuthBypassEnabled\\n    isMicrosoftAuthBypassEnabled\\n    isPasswordAuthBypassEnabled\\n    subdomain\\n    customDomain\\n    hasValidSignedEnterpriseKey\\n    hasValidEnterpriseValidityToken\\n    workspaceCustomApplication {\\n      id\\n      __typename\\n    }\\n    installedApplications {\\n      runHealthCheckOnUserPreferences\\n      id\\n      name\\n      description\\n      universalIdentifier\\n      logoUrl\\n      createdAt\\n      __typename\\n    }\\n    isCustomDomainEnabled\\n    iframeMediaPermissions {\\n      origin\\n      microphone\\n      camera\\n      __typename\\n    }\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    featureFlags {\\n      key\\n      value\\n      __typename\\n    }\\n    currentBillingSubscription {\\n      ...CurrentBillingSubscriptionFragment\\n      __typename\\n    }\\n    billingCustomer {\\n      id\\n      hasPaymentMethod\\n      userCreditsFallback\\n      __typename\\n    }\\n    billingSubscriptions {\\n      ...BillingSubscriptionFragment\\n      __typename\\n    }\\n    billingEntitlements {\\n      key\\n      value\\n      __typename\\n    }\\n    isTrialAvailable\\n    workspaceMembersCount\\n    defaultRole {\\n      ...RoleFragment\\n      __typename\\n    }\\n    aiChatModelTier\\n    aiChatAssistantProfile {\\n      displayName\\n      avatarShape\\n      avatarColor\\n      avatarFace\\n      isAvatarAnimated\\n      __typename\\n    }\\n    aiChatDirectMessageAssistantMode\\n    aiChatInboxAssistantMode\\n    aiAgentModelTier\\n    isAutoModelSelectionEnabled\\n    aiModelIdByTier\\n    aiAdditionalInstructions\\n    aiDataPolicy {\\n      requiredDataResidencyRegion\\n      isZeroDataRetentionRequired\\n      isProductImprovementDataSharingEnabled\\n      __typename\\n    }\\n    isTwoFactorAuthenticationEnforced\\n    trashRetentionDays\\n    eventLogRetentionDays\\n    editableProfileFields\\n    isInternalImportEnabled\\n    __typename\\n  }\\n  availableWorkspaces {\\n    ...AvailableWorkspacesFragment\\n    __typename\\n  }\\n  userVars\\n  __typename\\n}\"}",
+      "operationName": "GetCurrentUser",
+      "operation": "GetCurrentUser",
+      "variables": {},
+      "selectionSet": "query GetCurrentUser {\n  currentUser {\n    ...UserQueryFragment\n    __typename\n  }\n}\n\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  colorScheme\n  uiScale\n  openRecordIn\n  avatarUrl\n  locale\n  userEmail\n  userId\n  userWorkspaceId\n  timeZone\n  dateFormat\n  timeFormat\n  calendarStartDay\n  numberFormat\n  __typename\n}\n\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  userId\n  userWorkspaceId\n  __typename\n}\n\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  __typename\n}\n\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\n  id\n  fieldMetadataId\n  relationFieldMetadataId\n  objectMetadataId\n  operand\n  subFieldName\n  workspaceMemberFieldMetadataId\n  workspaceMemberSubFieldName\n  rowLevelPermissionPredicateGroupId\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  roleId\n  value\n  __typename\n}\n\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\n  id\n  parentRowLevelPermissionPredicateGroupId\n  logicalOperator\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  canReadRecords\n  canUpdateRecords\n  canSoftDeleteRecords\n  canDestroyRecords\n  roleId\n  objectMetadataId\n  __typename\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}\n\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\n  price\n  quantity\n  __typename\n}\n\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\n  start_date\n  end_date\n  items {\n    ...BillingSubscriptionSchedulePhaseItemFragment\n    __typename\n  }\n  __typename\n}\n\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\n  id\n  status\n  interval\n  metadata\n  currentPeriodEnd\n  cancelAt\n  collectionMethod\n  hasUserCredits\n  phases {\n    ...BillingSubscriptionSchedulePhaseFragment\n    __typename\n  }\n  billingSubscriptionItems {\n    id\n    hasReachedCurrentPeriodCap\n    quantity\n    stripePriceId\n    unitAmount\n    creditAmount\n    billingProduct {\n      name\n      description\n      images\n      metadata {\n        productKey\n        planKey\n        isLegacy\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n  __typename\n}\n\nfragment BillingSubscriptionFragment on BillingSubscription {\n  id\n  status\n  metadata\n  cancelAt\n  phases {\n    ...BillingSubscriptionSchedulePhaseFragment\n    __typename\n  }\n  __typename\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllAgentChatChannels\n  isEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}\n\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\n  id\n  displayName\n  loginToken\n  inviteHash\n  personalInviteToken\n  workspaceUrls {\n    subdomainUrl\n    customUrl\n    __typename\n  }\n  logo\n  sso {\n    type\n    id\n    issuer\n    name\n    status\n    __typename\n  }\n  __typename\n}\n\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\n  availableWorkspacesForSignIn {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  availableWorkspacesForSignUp {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  __typename\n}\n\nfragment UserQueryFragment on User {\n  id\n  firstName\n  lastName\n  email\n  hasPassword\n  canAccessFullAdminPanel\n  canImpersonate\n  supportUserHash\n  onboardingStatus\n  previousOnboardingStatus\n  isWorkspaceCreator\n  workspaceMember {\n    ...WorkspaceMemberQueryFragment\n    __typename\n  }\n  workspaceMembers {\n    ...PartialWorkspaceMemberQueryFragment\n    __"
+    },
+    {
+      "at": 1796047578456,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\n    }\\n    collectionHashes {\\n      collectionName\\n      hash\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
+      "operationName": "FindMinimalMetadata",
+      "operation": "FindMinimalMetadata",
+      "variables": {},
+      "selectionSet": "query FindMinimalMetadata {\n  minimalMetadata {\n    objectMetadataItems {\n      id\n      nameSingular\n      namePlural\n      labelSingular\n      labelPlural\n      icon\n      isActive\n      isSystem\n      isRemote\n      __typename\n    }\n    views {\n      id\n      type\n      key\n      objectMetadataId\n      __typename\n    }\n    collectionHashes {\n      collectionName\n      hash\n      __typename\n    }\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047578456,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n        id\\n        name\\n        type\\n        status\\n        issuer\\n        __typename\\n      }\\n      google\\n      magicLink\\n      password\\n      microsoft\\n      __typename\\n    }\\n    authBypassProviders {\\n      google\\n      password\\n      microsoft\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}",
+      "operationName": "GetPublicWorkspaceDataByDomain",
+      "operation": "GetPublicWorkspaceDataByDomain",
+      "variables": {
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "selectionSet": "query GetPublicWorkspaceDataByDomain($origin: String!) {\n  getPublicWorkspaceDataByDomain(origin: $origin) {\n    id\n    logo\n    displayName\n    workspaceUrls {\n      ...WorkspaceUrlsFragment\n      __typename\n    }\n    authProviders {\n      sso {\n        id\n        name\n        type\n        status\n        issuer\n        __typename\n      }\n      google\n      magicLink\n      password\n      microsoft\n      __typename\n    }\n    authBypassProviders {\n      google\n      password\n      microsoft\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}"
+    },
+    {
+      "at": 1796047578457,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typename\\n  }\\n}\"}",
+      "operationName": "FindManyApplications",
+      "operation": "FindManyApplications",
+      "variables": {},
+      "selectionSet": "query FindManyApplications {\n  findManyApplications {\n    id\n    name\n    description\n    logoUrl\n    version\n    universalIdentifier\n    applicationRegistrationId\n    applicationRegistration {\n      id\n      latestAvailableVersion\n      sourceType\n      __typename\n    }\n    requestedRoleId\n    grantRoleId\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047578457,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameters {\\n      IMAP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      SMTP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      CALDAV {\\n        host\\n        username\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    updatedAt\\n    __typename\\n  }\\n}\"}",
+      "operationName": "MyConnectedAccounts",
+      "operation": "MyConnectedAccounts",
+      "variables": {},
+      "selectionSet": "query MyConnectedAccounts {\n  myConnectedAccounts {\n    id\n    handle\n    provider\n    authFailedAt\n    authFailedReason\n    archivedAt\n    scopes\n    handleAliases\n    lastSignedInAt\n    userWorkspaceId\n    connectionProviderId\n    applicationId\n    name\n    scope\n    lastCredentialsRefreshedAt\n    connectionParameters {\n      IMAP {\n        host\n        port\n        connectionSecurity\n        username\n        __typename\n      }\n      SMTP {\n        host\n        port\n        connectionSecurity\n        username\n        __typename\n      }\n      CALDAV {\n        host\n        username\n        __typename\n      }\n      __typename\n    }\n    createdAt\n    updatedAt\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047578616,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c396f1e9-dba5-459f-8005-8bfc78d6532f\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "c396f1e9-dba5-459f-8005-8bfc78d6532f",
+          "queryId": "agent-chat-thread-participant-operations",
+          "operationSignature": {
+            "objectNameSingular": "agentChatThreadParticipant",
+            "variables": {
+              "filter": {
+                "workspaceMemberId": {
+                  "eq": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+                }
+              }
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+    },
+    {
+      "at": 1796047578718,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c396f1e9-dba5-459f-8005-8bfc78d6532f\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "c396f1e9-dba5-459f-8005-8bfc78d6532f",
+          "queryId": "agent-chat-thread-record-operations",
+          "operationSignature": {
+            "objectNameSingular": "agentChatThread",
+            "variables": {}
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+    },
+    {
+      "at": 1796047578724,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/people\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"9a227258-83d0-4d37-9b3a-5ef915495492\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}",
+      "operationName": "TrackAnalytics",
+      "operation": "TrackAnalytics",
+      "variables": {
+        "type": "PAGEVIEW",
+        "name": "Twenty",
+        "properties": {
+          "pathname": "/objects/people",
+          "locale": "en-US",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+          "referrer": "",
+          "timeZone": "Asia/Saigon",
+          "sessionId": "9a227258-83d0-4d37-9b3a-5ef915495492"
+        }
+      },
+      "selectionSet": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\n    success\n    __typename\n  }\n}"
+    },
+    {
+      "at": 1796047578810,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c396f1e9-dba5-459f-8005-8bfc78d6532f\",\"queryId\":\"record-table-empty-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "c396f1e9-dba5-459f-8005-8bfc78d6532f",
+          "queryId": "record-table-empty-person",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": {},
+              "orderBy": [
+                {
+                  "position": "AscNullsFirst"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+    },
+    {
+      "at": 1796047578887,
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c396f1e9-dba5-459f-8005-8bfc78d6532f\",\"queryId\":\"record-table-virtualized-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "c396f1e9-dba5-459f-8005-8bfc78d6532f",
+          "queryId": "record-table-virtualized-person",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": {},
+              "orderBy": [
+                {
+                  "position": "AscNullsFirst"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+    }
+  ],
+  "requestsAfterViewOpen": [],
+  "dom": {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "viewport": {
+      "width": 756,
+      "height": 356,
+      "devicePixelRatio": 1
+    },
+    "title": "All People - People",
+    "icons": [],
+    "panels": [],
+    "bodyText": "People\nAll People\n\u00b7 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n2 days ago\nAdd New"
+  },
+  "table": {
+    "headers": [],
+    "rows": [],
+    "buttons": [
+      "Filter",
+      "Sort",
+      "Options"
+    ]
+  },
+  "screenshot": "rust/parity/reference/reference-people-2026-11-30.png",
+  "nudgeOperationCoverage": {
+    "captured": [
+      "GetPublicWorkspaceDataByDomain",
+      "TrackAnalytics",
+      "CheckUserExists",
+      "GetLoginTokenFromCredentials",
+      "getAuthTokensFromLoginToken",
+      "GetCurrentUser",
+      "MyConnectedAccounts",
+      "FindMinimalMetadata",
+      "FindManyApplications",
+      "ObjectMetadataItems",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindAllRecordPageLayouts",
+      "FindAllRecordFormPageLayouts",
+      "FindManyLogicFunctions",
+      "FindManyNavigationMenuItems",
+      "FindManyCommandMenuItems",
+      "FindManyFrontComponents",
+      "AddQueryToEventStream"
+    ],
+    "presentInNudge": [
+      "getAuthTokensFromLoginToken",
+      "FindMinimalMetadata",
+      "ObjectMetadataItems",
+      "AddQueryToEventStream"
+    ],
+    "missingInNudge": [
+      "GetPublicWorkspaceDataByDomain",
+      "TrackAnalytics",
+      "CheckUserExists",
+      "GetLoginTokenFromCredentials",
+      "GetCurrentUser",
+      "MyConnectedAccounts",
+      "FindManyApplications",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindAllRecordPageLayouts",
+      "FindAllRecordFormPageLayouts",
+      "FindManyLogicFunctions",
+      "FindManyNavigationMenuItems",
+      "FindManyCommandMenuItems",
+      "FindManyFrontComponents"
+    ]
+  },
+  "nudgeCapabilityCoverage": {
+    "GetPublicWorkspaceDataByDomain": {
+      "keywords": [
+        "subdomain"
+      ],
+      "matches": 51
+    },
+    "TrackAnalytics": {
+      "keywords": [
+        "analytics",
+        "track"
+      ],
+      "matches": 51
+    },
+    "CheckUserExists": {
+      "keywords": [
+        "user_exists",
+        "check_user"
+      ],
+      "matches": 51
+    },
+    "GetLoginTokenFromCredentials": {
+      "keywords": [
+        "login_token",
+        "loginToken",
+        "sign_in",
+        "signIn"
+      ],
+      "matches": 51
+    },
+    "GetCurrentUser": {
+      "keywords": [
+        "current_user",
+        "currentUser"
+      ],
+      "matches": 51
+    },
+    "MyConnectedAccounts": {
+      "keywords": [
+        "connected_account",
+        "connectedAccount"
+      ],
+      "matches": 51
+    },
+    "FindManyApplications": {
+      "keywords": [
+        "applications"
+      ],
+      "matches": 51
+    },
+    "FindAllViews": {
+      "keywords": [
+        "views",
+        "view_fields",
+        "viewFields",
+        "view_filter",
+        "viewFilter",
+        "view_sort",
+        "viewSort",
+        "view_group",
+        "viewGroup"
+      ],
+      "matches": 51
+    },
+    "FindFieldsWidgetViews": {
+      "keywords": [
+        "widget",
+        "field_metadata",
+        "fieldMetadata"
+      ],
+      "matches": 51
+    },
+    "FindTableWidgetViews": {
+      "keywords": [
+        "table_widget",
+        "widget"
+      ],
+      "matches": 51
+    },
+    "FindAllRecordPageLayouts": {
+      "keywords": [
+        "page_layout",
+        "pageLayout",
+        "record_page",
+        "recordPage"
+      ],
+      "matches": 51
+    },
+    "FindAllRecordFormPageLayouts": {
+      "keywords": [],
+      "matches": 51
+    },
+    "FindManyLogicFunctions": {
+      "keywords": [
+        "logicFunction"
+      ],
+      "matches": 51
+    },
+    "FindManyNavigationMenuItems": {
+      "keywords": [
+        "navigation_menu",
+        "navigationMenu",
+        "navigation"
+      ],
+      "matches": 51
+    },
+    "FindManyCommandMenuItems": {
+      "keywords": [
+        "command_menu",
+        "commandMenu"
+      ],
+      "matches": 51
+    },
+    "FindManyFrontComponents": {
+      "keywords": [
+        "front_component",
+        "frontComponent"
+      ],
+      "matches": 51
+    }
+  }
+}
