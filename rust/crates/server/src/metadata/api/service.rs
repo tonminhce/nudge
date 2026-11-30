@@ -5924,6 +5924,300 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn get_views_serves_the_upstream_operation_name_and_view_types_argument() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 311);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Find all views",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+
+        let payload = run_query_with_variables(
+            &state,
+            workspace_id,
+            "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) \
+             { id type isCompact shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit \
+             anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId \
+             calendarLayout applicationId universalIdentifier isActive } }",
+            json!({ "viewTypes": ["TABLE"] }),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "getViews failed: {}",
+            payload.to_json()
+        );
+        let views = node(&payload, "getViews");
+        let items = views
+            .as_array()
+            .expect("the upstream root returns a plain list");
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["id"], view_id.to_string());
+        assert_eq!(items[0]["type"], "TABLE");
+        assert_eq!(items[0]["isCompact"], json!(false));
+        assert_eq!(items[0]["shouldDisplayGroupsAsTabs"], json!(false));
+        assert_eq!(items[0]["groupLoadLimit"], json!(8));
+        assert_eq!(items[0]["isActive"], json!(true));
+        assert_eq!(items[0]["universalIdentifier"], view_id.to_string());
+
+        let widgets = run_query_with_variables(
+            &state,
+            workspace_id,
+            "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id type } }",
+            json!({ "viewTypes": ["FIELDS_WIDGET"] }),
+        )
+        .await;
+        assert!(
+            node(&widgets, "getViews")
+                .as_array()
+                .map(|items| items.is_empty())
+                .unwrap_or(false),
+            "the FIELDS_WIDGET batch must stay empty without widget views"
+        );
+    }
+
+    #[tokio::test]
+    async fn get_views_nests_the_view_children_into_the_view_selection() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 321);
+        let plain_view_id = ranked_id(workspace_id, 322);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Nested children",
+                "icon": "IconTable",
+                "mainGroupByFieldMetadataId": field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+
+        let plain_view = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": plain_view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Bare view",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            plain_view.errors.is_empty(),
+            "the bare createView failed: {}",
+            plain_view.to_json()
+        );
+
+        let view_field = run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id.to_string(), "fieldMetadataId": field_id.to_string() }),
+        )
+        .await;
+        assert!(
+            view_field.errors.is_empty(),
+            "createViewField failed: {}",
+            view_field.to_json()
+        );
+        let view_field_id = node(&view_field, "createViewField")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let field_group = run_operation(
+            &state,
+            workspace_id,
+            "createViewFieldGroup",
+            json!({ "viewId": view_id.to_string(), "name": "Contact" }),
+        )
+        .await;
+        assert!(
+            field_group.errors.is_empty(),
+            "createViewFieldGroup failed: {}",
+            field_group.to_json()
+        );
+        let field_group_id = node(&field_group, "createViewFieldGroup")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let grouped_field = run_operation(
+            &state,
+            workspace_id,
+            "updateViewField",
+            json!({ "id": view_field_id, "viewFieldGroupId": field_group_id }),
+        )
+        .await;
+        assert!(
+            grouped_field.errors.is_empty(),
+            "updateViewField failed: {}",
+            grouped_field.to_json()
+        );
+
+        let filter_group = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilterGroup",
+            json!({ "viewId": view_id.to_string(), "logicalOperator": "OR" }),
+        )
+        .await;
+        assert!(
+            filter_group.errors.is_empty(),
+            "createViewFilterGroup failed: {}",
+            filter_group.to_json()
+        );
+        let filter_group_id = node(&filter_group, "createViewFilterGroup")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let grouped_filter = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id.to_string(),
+                "viewFilterGroupId": filter_group_id,
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "IS_EMPTY",
+                "value": true,
+            }),
+        )
+        .await;
+        assert!(
+            grouped_filter.errors.is_empty(),
+            "createViewFilter failed: {}",
+            grouped_filter.to_json()
+        );
+
+        let sort = run_operation(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "DESC",
+            }),
+        )
+        .await;
+        assert!(
+            sort.errors.is_empty(),
+            "createViewSort failed: {}",
+            sort.to_json()
+        );
+
+        let payload = run_query_with_variables(
+            &state,
+            workspace_id,
+            "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) \
+             { id viewFields { id viewFieldGroupId } \
+             viewFieldGroups { id name viewFields { id } } \
+             viewFilters { id operand viewFilterGroupId } \
+             viewFilterGroups { id logicalOperator } \
+             viewSorts { id direction } \
+             viewGroups { id fieldValue } } }",
+            json!({ "viewTypes": ["TABLE"] }),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "the nested getViews failed: {}",
+            payload.to_json()
+        );
+        let views = node(&payload, "getViews")
+            .as_array()
+            .expect("the nested getViews returns a plain list")
+            .clone();
+
+        let nested = views
+            .iter()
+            .find(|view| view["id"] == view_id.to_string())
+            .expect("the grouped view");
+        assert_eq!(
+            nested["viewFields"][0]["id"],
+            Value::String(view_field_id.clone())
+        );
+        assert_eq!(nested["viewFields"][0]["viewFieldGroupId"], field_group_id);
+        assert_eq!(nested["viewFieldGroups"][0]["id"], field_group_id);
+        assert_eq!(nested["viewFieldGroups"][0]["name"], "Contact");
+        assert_eq!(
+            nested["viewFieldGroups"][0]["viewFields"][0]["id"],
+            Value::String(view_field_id)
+        );
+        assert_eq!(
+            nested["viewFilters"][0]["viewFilterGroupId"],
+            filter_group_id
+        );
+        assert_eq!(nested["viewFilters"][0]["operand"], "IS_EMPTY");
+        assert_eq!(
+            nested["viewFilterGroups"][0]["id"],
+            Value::String(filter_group_id)
+        );
+        assert_eq!(nested["viewFilterGroups"][0]["logicalOperator"], "OR");
+        assert_eq!(nested["viewSorts"][0]["direction"], "DESC");
+        assert!(!nested["viewGroups"]
+            .as_array()
+            .expect("the seeded groups travel in the view selection")
+            .is_empty());
+
+        let bare = views
+            .iter()
+            .find(|view| view["id"] == plain_view_id.to_string())
+            .expect("the bare view");
+        assert_eq!(
+            bare["viewFields"].as_array().map(|items| items.len()),
+            Some(0)
+        );
+        assert_eq!(
+            bare["viewFilters"].as_array().map(|items| items.len()),
+            Some(0)
+        );
+        assert_eq!(
+            bare["viewSorts"].as_array().map(|items| items.len()),
+            Some(0)
+        );
+    }
+
+    #[tokio::test]
     async fn view_updates_accept_the_upstream_nested_payload() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;

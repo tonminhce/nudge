@@ -24,10 +24,39 @@ use serde_json::Value;
 use crate::record_filters::combine_filters;
 
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
-const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"#;
-const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"#;
-const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
-const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
+const VIEWS_OPERATION_NAMES: &[&str] = &[
+    "FindAllViews",
+    "FindFieldsWidgetViews",
+    "FindTableWidgetViews",
+];
+const VIEW_TYPE_BATCHES: &[&[&str]] = &[
+    &["TABLE", "KANBAN", "CALENDAR", "LIST"],
+    &["FIELDS_WIDGET"],
+    &[
+        "TABLE_WIDGET",
+        "KANBAN_WIDGET",
+        "LIST_WIDGET",
+        "CALENDAR_WIDGET",
+    ],
+];
+const VIEWS_SELECTION: &str = "id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible }";
+
+fn views_query(operation_name: &str) -> String {
+    format!("query {operation_name}($viewTypes: [ViewType!]) {{ getViews(viewTypes: $viewTypes) {{ {VIEWS_SELECTION} }} }}")
+}
+
+fn view_types_for(operation_name: &str) -> Value {
+    let index = VIEWS_OPERATION_NAMES
+        .iter()
+        .position(|name| *name == operation_name)
+        .unwrap_or(0);
+    let types: Vec<Value> = VIEW_TYPE_BATCHES[index]
+        .iter()
+        .map(|view_type| Value::String((*view_type).to_string()))
+        .collect();
+
+    Value::Array(types)
+}
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
 const GROUP_COUNT_CONCURRENCY: usize = 4;
 const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
@@ -189,41 +218,25 @@ async fn fetch_record_metadata(token: &str) -> Result<RecordMetadata, String> {
         .execute_data(&crate::app::server_url(), OBJECTS_QUERY, options.clone())
         .await
         .map_err(|error| error.to_string())?;
-    let views_response = BrowserGraphQLClient::new()
-        .execute_data(&crate::app::server_url(), VIEWS_QUERY, options.clone())
-        .await
-        .map_err(|error| error.to_string())?;
-    let view_fields_response = BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            VIEW_FIELDS_QUERY,
-            options.clone(),
-        )
-        .await
-        .map_err(|error| error.to_string())?;
-    let view_filters_response = BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            VIEW_FILTERS_QUERY,
-            options.clone(),
-        )
-        .await
-        .map_err(|error| error.to_string())?;
-    let view_sorts_response = BrowserGraphQLClient::new()
-        .execute_data(&crate::app::server_url(), VIEW_SORTS_QUERY, options)
-        .await
-        .map_err(|error| error.to_string())?;
-    let mut view_metadata =
-        front_core::metadata_store::RecordViewMetadata::from_response(&views_response);
-    view_metadata.view_fields =
-        front_core::metadata_store::RecordViewMetadata::from_response(&view_fields_response)
-            .view_fields;
-    view_metadata.view_filters =
-        front_core::metadata_store::RecordViewMetadata::from_response(&view_filters_response)
-            .view_filters;
-    view_metadata.view_sorts =
-        front_core::metadata_store::RecordViewMetadata::from_response(&view_sorts_response)
-            .view_sorts;
+    let mut view_metadata = front_core::metadata_store::RecordViewMetadata::default();
+
+    for operation_name in VIEWS_OPERATION_NAMES {
+        let response = BrowserGraphQLClient::new()
+            .execute_data(
+                &crate::app::server_url(),
+                &views_query(operation_name),
+                options
+                    .clone()
+                    .operation_name(*operation_name)
+                    .variables(json!({ "viewTypes": view_types_for(operation_name) })),
+            )
+            .await
+            .map_err(|error| error.to_string())?;
+
+        view_metadata
+            .merge(front_core::metadata_store::RecordViewMetadata::from_response(&response));
+    }
+
     Ok(RecordMetadata {
         objects: ObjectMetadata::from_metadata_response(&objects_response),
         view_metadata,
@@ -1352,6 +1365,68 @@ mod tests {
             ]
         }))
         .expect("view metadata")
+    }
+
+    #[test]
+    fn the_views_document_matches_the_upstream_operation_and_nested_selection() {
+        assert_eq!(
+            VIEWS_OPERATION_NAMES,
+            &[
+                "FindAllViews",
+                "FindFieldsWidgetViews",
+                "FindTableWidgetViews"
+            ]
+        );
+        assert_eq!(VIEWS_OPERATION_NAMES.len(), VIEW_TYPE_BATCHES.len());
+        assert_eq!(
+            view_types_for("FindAllViews"),
+            json!(["TABLE", "KANBAN", "CALENDAR", "LIST"])
+        );
+        assert_eq!(
+            view_types_for("FindFieldsWidgetViews"),
+            json!(["FIELDS_WIDGET"])
+        );
+        assert_eq!(
+            view_types_for("FindTableWidgetViews"),
+            json!([
+                "TABLE_WIDGET",
+                "KANBAN_WIDGET",
+                "LIST_WIDGET",
+                "CALENDAR_WIDGET"
+            ])
+        );
+
+        for operation_name in VIEWS_OPERATION_NAMES {
+            let document = views_query(operation_name);
+            assert!(
+                document.starts_with(&format!(
+                    "query {operation_name}($viewTypes: [ViewType!]) {{ \
+                     getViews(viewTypes: $viewTypes) {{ "
+                )),
+                "{operation_name} must send the upstream root and argument"
+            );
+
+            for collection in [
+                "viewFields",
+                "viewFieldGroups",
+                "viewFilters",
+                "viewFilterGroups",
+                "viewSorts",
+                "viewGroups",
+            ] {
+                assert!(
+                    document.contains(&format!("{collection} {{ ")),
+                    "the view selection must nest {collection}"
+                );
+            }
+
+            for legacy_root in ["views(paging", "viewFields(paging", "viewSorts(paging"] {
+                assert!(
+                    !document.contains(legacy_root),
+                    "the client no longer sends {legacy_root}"
+                );
+            }
+        }
     }
 
     #[test]

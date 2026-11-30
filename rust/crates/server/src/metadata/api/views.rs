@@ -72,7 +72,7 @@ const DEFAULT_GROUP_LOAD_LIMIT: i64 = 8;
 const VIEW_GROUP_VISIBLE_OPTIONS_MAX: i64 = 40;
 const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
-const VIEW_NODE_COLUMNS: &str = concat!(
+pub(super) const VIEW_NODE_COLUMNS: &str = concat!(
     "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, ",
     "type::text AS view_type, icon, visibility::text AS visibility, ",
     "\"isCompact\" AS is_compact, \"openRecordIn\"::text AS open_record_in, ",
@@ -124,7 +124,7 @@ const VIEW_SORT_NODE_COLUMNS: &str = concat!(
 );
 
 #[derive(sqlx::FromRow)]
-struct ViewNodeRow {
+pub(super) struct ViewNodeRow {
     id: Uuid,
     name: String,
     key: Option<String>,
@@ -164,7 +164,7 @@ fn uuid_text(value: Option<Uuid>) -> Value {
         .unwrap_or(Value::Null)
 }
 
-fn view_node_dto(view: &ViewNodeRow) -> Value {
+pub(super) fn view_node_dto(view: &ViewNodeRow) -> Value {
     json!({
         "id": view.id.to_string(),
         "name": resolve_view_name(
