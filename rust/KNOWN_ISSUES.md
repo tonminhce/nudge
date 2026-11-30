@@ -8,6 +8,22 @@
 - Webhook record delivery uses a Redis-backed queue; enqueue/retry/finish,
   deduplication and lease fencing passed against isolated Redis 7. Live failover,
   receipt expiry and reference delivery parity have not been measured.
+- Webhook record delivery is not role-filtered. `EventStreamRegistry::publish_record_batch`
+  (`crates/server/src/events/registry.rs:375-389`) hands the raw event snapshot to
+  `webhook::service::spawn_record_event_batch` before any `RecordEventMask` is consulted.
+  2.61.0 filters that path by the webhook's role: `CallWebhookJobsJob.handle`
+  (`packages/twenty-server/src/engine/metadata-modules/webhook/jobs/call-webhook-jobs.job.ts:81-118`)
+  resolves each webhook's role and awaits
+  `RecordEventPermissionsReadService.filterReadableEvents` before it chunks and queues
+  deliveries, skipping a webhook with no role. `filterReadableEvents`
+  (`packages/twenty-server/src/engine/permissions/record-event-permissions-read.service.ts:60-84`)
+  resolves principals, returns `[]` when they are undefined, and intersects readable record ids;
+  a `webhook` auth context does hold roles (`.../internal/principal/utils/can-auth-context-hold-roles.util.ts:5-8`
+  excludes only `system` and `pendingActivationUser`), and webhook role targets are loaded for that
+  type alone (`.../principal-permissions-read.service.ts:126-128`). So a webhook bound to a role
+  that cannot read the record still receives the event in this port.
+  Scope decision for the bulk-event lane: the per-subscriber SSE mask is the deliverable, the
+  webhook queue path stays workspace-level and this gap stays open pending a product call.
 - Existing UI evidence includes stale or mis-route captures; do not cite it as current
   parity proof.
 

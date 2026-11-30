@@ -276,9 +276,10 @@ impl RecordEventMask {
                 .iter()
                 .filter_map(|(object_metadata_id, object)| {
                     let object_metadata_id = Uuid::parse_str(object_metadata_id).ok()?;
-                    let access = record_read_access(permissions, object_metadata_id, object);
-                    (!matches!(access, RecordReadAccess::All))
-                        .then_some((object_metadata_id, access))
+                    Some((
+                        object_metadata_id,
+                        record_read_access(permissions, object_metadata_id, object),
+                    ))
                 })
                 .collect(),
         }
@@ -298,8 +299,8 @@ impl RecordEventMask {
         schema: &dyn SnapshotFilterSchema,
     ) -> bool {
         match self.record_access.get(&object_metadata_id) {
-            None | Some(RecordReadAccess::All) => true,
-            Some(RecordReadAccess::Denied) => false,
+            None | Some(RecordReadAccess::Denied) => false,
+            Some(RecordReadAccess::All) => true,
             Some(RecordReadAccess::Rules(rules)) => {
                 let Some(record) = readable_record(record_id, properties) else {
                     return false;
@@ -522,6 +523,28 @@ mod tests {
         role_with_unreadable_field(object_metadata_id, &JOB_TITLE_FIELD_ID.to_string())
     }
 
+    fn readable_mask_for(object_metadata_ids: &[Uuid]) -> RecordEventMask {
+        RecordEventMask::from_records_permissions(&RoleRecordsPermissions {
+            objects: object_metadata_ids
+                .iter()
+                .map(|object_metadata_id| {
+                    (
+                        object_metadata_id.to_string(),
+                        ObjectRecordsPermissions {
+                            can_read_all_records: true,
+                            ..Default::default()
+                        },
+                    )
+                })
+                .collect(),
+            ..Default::default()
+        })
+    }
+
+    fn readable_mask(object_metadata_id: Uuid) -> RecordEventMask {
+        readable_mask_for(&[object_metadata_id])
+    }
+
     fn delivered_event(receiver: &mut UnboundedReceiver<Value>, query_id: &str) -> Value {
         let payload = receiver.try_recv().expect("delivered record event");
         let events = payload["objectRecordEventsWithQueryIds"]
@@ -534,7 +557,7 @@ mod tests {
     }
 
     #[test]
-    fn record_field_masks_carry_only_readable_objects_and_parseable_field_ids() {
+    fn record_event_masks_carry_parseable_field_ids_and_deny_an_unlisted_object() {
         let object_id = Uuid::new_v4();
         let mask = RecordEventMask::from_records_permissions(&role_hiding_job_title(object_id));
         assert_eq!(
@@ -542,6 +565,27 @@ mod tests {
             Some(&HashSet::from([JOB_TITLE_FIELD_ID]))
         );
         assert_eq!(mask.unreadable_fields(Uuid::new_v4()), None);
+        assert_eq!(
+            mask.record_access.get(&object_id),
+            Some(&RecordReadAccess::All)
+        );
+        let properties = json!({ "after": { "id": "person-1", "jobTitle": "Engineer" } });
+        assert!(mask.may_read_record(
+            object_id,
+            "person",
+            "created",
+            "person-1",
+            &properties,
+            &TestSchema
+        ));
+        assert!(!mask.may_read_record(
+            Uuid::new_v4(),
+            "person",
+            "created",
+            "person-1",
+            &properties,
+            &TestSchema
+        ));
 
         let unreadable_object_id = Uuid::new_v4();
         let readable_object_id = Uuid::new_v4();
@@ -553,10 +597,195 @@ mod tests {
                 ..Default::default()
             },
         );
+        let parsed = RecordEventMask::from_records_permissions(&permissions);
+        assert_eq!(parsed.unreadable_fields(unreadable_object_id), None);
         assert_eq!(
-            RecordEventMask::from_records_permissions(&permissions),
-            RecordEventMask::default()
+            parsed.record_access.keys().copied().collect::<HashSet<_>>(),
+            HashSet::from([readable_object_id, unreadable_object_id])
         );
+    }
+
+    #[test]
+    fn a_role_wide_grant_never_overrides_an_object_level_denial_or_hidden_field() {
+        let registry = crate::events::EventStreamRegistry::default();
+        let workspace_id = Uuid::new_v4();
+        let denied_object_id = Uuid::new_v4();
+        let masked_object_id = Uuid::new_v4();
+        let principal = auth(Uuid::new_v4());
+        let mut stream = registry
+            .open(workspace_id, String::from("role-wide"), &principal)
+            .expect("open stream");
+        let mut permissions = RoleRecordsPermissions {
+            can_read_all_records: true,
+            can_update_all_records: true,
+            ..Default::default()
+        };
+        permissions.objects.insert(
+            denied_object_id.to_string(),
+            ObjectRecordsPermissions {
+                object_metadata_id: denied_object_id.to_string(),
+                ..Default::default()
+            },
+        );
+        permissions.objects.insert(
+            masked_object_id.to_string(),
+            ObjectRecordsPermissions {
+                object_metadata_id: masked_object_id.to_string(),
+                can_read_all_records: true,
+                unreadable_fields: vec![JOB_TITLE_FIELD_ID.to_string()],
+                ..Default::default()
+            },
+        );
+        assert!(registry.add_query(
+            workspace_id,
+            "role-wide",
+            &principal,
+            String::from("role-wide-query"),
+            signature(json!({})),
+            RecordEventMask::from_records_permissions(&permissions),
+        ));
+
+        registry.publish_record(
+            workspace_id,
+            denied_object_id,
+            "updated",
+            "person",
+            "person-12",
+            json!({
+                "before": {"id": "person-12", "name": {"firstName": "Ada"}},
+                "after": {"id": "person-12", "name": {"firstName": "Grace"}},
+                "updatedFields": ["name"],
+                "diff": {
+                    "name": {"before": {"firstName": "Ada"}, "after": {"firstName": "Grace"}}
+                }
+            }),
+            &TestSchema,
+            None,
+        );
+        assert!(stream.try_recv().is_err());
+
+        registry.publish_record(
+            workspace_id,
+            masked_object_id,
+            "updated",
+            "person",
+            "person-13",
+            json!({
+                "before": {"id": "person-13", "jobTitle": "Engineer", "name": {"firstName": "Ada"}},
+                "after": {"id": "person-13", "jobTitle": "Manager", "name": {"firstName": "Grace"}},
+                "updatedFields": ["jobTitle", "name"],
+                "diff": {
+                    "jobTitle": {"before": "Engineer", "after": "Manager"},
+                    "name": {"before": {"firstName": "Ada"}, "after": {"firstName": "Grace"}}
+                }
+            }),
+            &TestSchema,
+            None,
+        );
+        let event = delivered_event(&mut stream, "role-wide-query");
+        assert!(event["properties"]["after"].get("jobTitle").is_none());
+        assert_eq!(event["properties"]["updatedFields"], json!(["name"]));
+        assert_eq!(
+            event["properties"]["after"]["name"],
+            json!({"firstName": "Grace"})
+        );
+    }
+
+    #[test]
+    fn a_restricted_role_receives_no_event_for_an_object_its_permissions_never_listed() {
+        let registry = crate::events::EventStreamRegistry::default();
+        let workspace_id = Uuid::new_v4();
+        let listed_object_id = Uuid::new_v4();
+        let unlisted_object_id = Uuid::new_v4();
+        let principal = auth(Uuid::new_v4());
+        let mut stream = registry
+            .open(workspace_id, String::from("restricted"), &principal)
+            .expect("open stream");
+        let mut permissions = RoleRecordsPermissions {
+            can_read_all_records: false,
+            ..Default::default()
+        };
+        permissions.objects.insert(
+            listed_object_id.to_string(),
+            ObjectRecordsPermissions {
+                can_read_all_records: true,
+                ..Default::default()
+            },
+        );
+        assert!(registry.add_query(
+            workspace_id,
+            "restricted",
+            &principal,
+            String::from("restricted-query"),
+            signature(json!({})),
+            RecordEventMask::from_records_permissions(&permissions),
+        ));
+
+        registry.publish_record(
+            workspace_id,
+            unlisted_object_id,
+            "created",
+            "person",
+            "person-9",
+            json!({ "after": { "id": "person-9", "jobTitle": "Engineer" } }),
+            &TestSchema,
+            None,
+        );
+        assert!(stream.try_recv().is_err());
+
+        registry.publish_record(
+            workspace_id,
+            listed_object_id,
+            "created",
+            "person",
+            "person-10",
+            json!({ "after": { "id": "person-10", "jobTitle": "Engineer" } }),
+            &TestSchema,
+            None,
+        );
+        let event = delivered_event(&mut stream, "restricted-query");
+        assert_eq!(event["properties"]["after"]["id"], "person-10");
+    }
+
+    #[test]
+    fn a_role_wide_grant_receives_no_event_for_an_object_the_mask_never_listed() {
+        let registry = crate::events::EventStreamRegistry::default();
+        let workspace_id = Uuid::new_v4();
+        let principal = auth(Uuid::new_v4());
+        let mut stream = registry
+            .open(workspace_id, String::from("admin"), &principal)
+            .expect("open stream");
+        let permissions = RoleRecordsPermissions {
+            can_read_all_records: true,
+            ..Default::default()
+        };
+        assert!(registry.add_query(
+            workspace_id,
+            "admin",
+            &principal,
+            String::from("admin-query"),
+            signature(json!({})),
+            RecordEventMask::from_records_permissions(&permissions),
+        ));
+
+        registry.publish_record(
+            workspace_id,
+            Uuid::new_v4(),
+            "updated",
+            "person",
+            "person-11",
+            json!({
+                "before": {"id": "person-11", "name": {"firstName": "Ada"}},
+                "after": {"id": "person-11", "name": {"firstName": "Grace"}},
+                "updatedFields": ["name"],
+                "diff": {
+                    "name": {"before": {"firstName": "Ada"}, "after": {"firstName": "Grace"}}
+                }
+            }),
+            &TestSchema,
+            None,
+        );
+        assert!(stream.try_recv().is_err());
     }
 
     #[test]
@@ -578,7 +807,7 @@ mod tests {
             &unrestricted,
             String::from("open-query"),
             signature(json!({})),
-            RecordEventMask::default(),
+            readable_mask(object_id),
         ));
         assert!(registry.add_query(
             workspace_id,
@@ -947,6 +1176,8 @@ mod tests {
         let registry = crate::events::EventStreamRegistry::default();
         let workspace_id = Uuid::new_v4();
         let other_workspace_id = Uuid::new_v4();
+        let person_object_id = Uuid::new_v4();
+        let company_object_id = Uuid::new_v4();
         let user = auth(Uuid::new_v4());
         let mut receiver = registry
             .open(workspace_id, String::from("stream-1"), &user)
@@ -960,7 +1191,7 @@ mod tests {
             &user,
             String::from("people-query"),
             signature(json!({"name": {"firstName": {"eq": "Ada"}}})),
-            RecordEventMask::default(),
+            readable_mask(person_object_id),
         ));
         assert!(registry.add_query(
             workspace_id,
@@ -972,7 +1203,7 @@ mod tests {
                 "variables": {}
             }))
             .unwrap(),
-            RecordEventMask::default(),
+            readable_mask_for(&[person_object_id, company_object_id]),
         ));
         assert!(registry.add_query(
             other_workspace_id,
@@ -980,12 +1211,12 @@ mod tests {
             &user,
             String::from("people-query"),
             signature(json!({})),
-            RecordEventMask::default(),
+            readable_mask(person_object_id),
         ));
 
         registry.publish_record(
             workspace_id,
-            Uuid::new_v4(),
+            person_object_id,
             "updated",
             "person",
             "person-1",
@@ -1012,14 +1243,29 @@ mod tests {
             signature(json!({})),
             RecordEventMask::default(),
         ));
-        assert!(registry.remove_query(workspace_id, "stream-1", &user, "people-query"));
         registry.publish_record(
             workspace_id,
-            Uuid::new_v4(),
+            company_object_id,
             "updated",
-            "person",
-            "person-1",
-            json!({}),
+            "company",
+            "company-1",
+            json!({ "after": { "id": "company-1" } }),
+            &TestSchema,
+            None,
+        );
+        let company_payload = receiver.try_recv().expect("company event");
+        assert_eq!(
+            company_payload["objectRecordEventsWithQueryIds"][0]["queryIds"],
+            json!(["other-object-query"])
+        );
+        assert!(registry.remove_query(workspace_id, "stream-1", &user, "other-object-query"));
+        registry.publish_record(
+            workspace_id,
+            company_object_id,
+            "updated",
+            "company",
+            "company-1",
+            json!({ "after": { "id": "company-1" } }),
             &TestSchema,
             None,
         );
@@ -1064,6 +1310,7 @@ mod tests {
     fn relation_filters_do_not_publish_events() {
         let registry = crate::events::EventStreamRegistry::default();
         let workspace_id = Uuid::new_v4();
+        let person_object_id = Uuid::new_v4();
         let user = auth(Uuid::new_v4());
         let mut receiver = registry
             .open(workspace_id, String::from("stream"), &user)
@@ -1077,11 +1324,11 @@ mod tests {
                 {"jobTitle": {"eq": "Engineer"}},
                 {"company": {"name": {"eq": "Acme"}}}
             ]})),
-            RecordEventMask::default(),
+            readable_mask(person_object_id),
         ));
         registry.publish_record(
             workspace_id,
-            Uuid::new_v4(),
+            person_object_id,
             "updated",
             "person",
             "person-1",

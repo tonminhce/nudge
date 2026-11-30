@@ -3090,7 +3090,7 @@ mod tests {
                 "variables": { "filter": {} }
             }))
             .expect("company event query signature"),
-            crate::events::record::RecordEventMask::default(),
+            company_readable_mask(&state, workspace_id).await,
         ));
 
         let graphql_request = parse_request(GraphqlRequestBody {
@@ -3353,6 +3353,30 @@ mod tests {
             "variables": { "filter": {} }
         }))
         .expect("company event query signature")
+    }
+
+    async fn company_readable_mask(
+        state: &AppState,
+        workspace_id: Uuid,
+    ) -> crate::events::record::RecordEventMask {
+        let object_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'company'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the company object metadata");
+        let mut permissions = crate::permissions::RoleRecordsPermissions::default();
+        permissions.objects.insert(
+            object_id.to_string(),
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_id.to_string(),
+                can_read_all_records: true,
+                ..Default::default()
+            },
+        );
+        crate::events::record::RecordEventMask::from_records_permissions(&permissions)
     }
 
     fn delivered_record_events(payloads: &[Value], query_id: &str) -> Vec<Value> {
@@ -3805,6 +3829,7 @@ mod tests {
         let open_stream_id = format!("access-open-{}", Uuid::new_v4().simple());
         let denied_stream_id = format!("access-denied-{}", Uuid::new_v4().simple());
         let criteria_stream_id = format!("access-criteria-{}", Uuid::new_v4().simple());
+        let orphan_stream_id = format!("access-orphan-{}", Uuid::new_v4().simple());
         let mut open_stream = state
             .event_streams
             .open(workspace_id, open_stream_id.clone(), &open_auth)
@@ -3817,6 +3842,12 @@ mod tests {
             .event_streams
             .open(workspace_id, criteria_stream_id.clone(), &criteria_auth)
             .expect("opening the criteria subscriber stream");
+        let orphan_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, reader_role_id).await;
+        let mut orphan_stream = state
+            .event_streams
+            .open(workspace_id, orphan_stream_id.clone(), &orphan_auth)
+            .expect("opening the unlisted-object subscriber stream");
         for (stream_id, auth, query_id) in [
             (open_stream_id.as_str(), &open_auth, "open-query"),
             (denied_stream_id.as_str(), &denied_auth, "denied-query"),
@@ -3838,6 +3869,19 @@ mod tests {
                 mask,
             ));
         }
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &orphan_stream_id,
+            &orphan_auth,
+            String::from("orphan-query"),
+            company_event_signature(),
+            crate::events::record::RecordEventMask::from_records_permissions(
+                &crate::permissions::RoleRecordsPermissions {
+                    can_read_all_records: true,
+                    ..Default::default()
+                }
+            ),
+        ));
 
         let actor = event_test_auth();
         let batch = run_company_mutation(
@@ -3881,6 +3925,10 @@ mod tests {
         assert!(criteria_created[0]["properties"]["after"]
             .get("domainName")
             .is_some());
+        assert!(
+            delivered_record_events(&drain_record_events(&mut orphan_stream), "orphan-query")
+                .is_empty()
+        );
 
         run_company_mutation(
             &state,
@@ -3904,6 +3952,10 @@ mod tests {
         assert_eq!(open_hidden[0]["action"], json!("updated"));
         assert!(denied_hidden.is_empty());
         assert!(criteria_hidden.is_empty());
+        assert!(
+            delivered_record_events(&drain_record_events(&mut orphan_stream), "orphan-query")
+                .is_empty()
+        );
 
         run_company_mutation(
             &state,
@@ -3926,6 +3978,9 @@ mod tests {
         assert_eq!(criteria_deleted.len(), 1);
         assert_eq!(criteria_deleted[0]["action"], json!("deleted"));
         assert_eq!(criteria_deleted[0]["recordId"], json!(visible_id));
+        let orphan_deleted =
+            delivered_record_events(&drain_record_events(&mut orphan_stream), "orphan-query");
+        assert!(orphan_deleted.is_empty());
     }
 
     #[tokio::test]
@@ -3961,7 +4016,7 @@ mod tests {
             &auth,
             String::from("upsert-query"),
             company_event_signature(),
-            crate::events::record::RecordEventMask::default(),
+            company_readable_mask(&state, workspace_id).await,
         ));
 
         let inserted = run_company_mutation(
