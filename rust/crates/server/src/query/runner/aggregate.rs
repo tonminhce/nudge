@@ -279,9 +279,6 @@ pub fn aggregate_expression_with_field_expression(
             | AggregateOperation::Average
             | AggregateOperation::Sum
     );
-    // Postgres returns NUMERIC in a binary form the row decoder cannot read as
-    // text, so numeric aggregate results are projected like NUMERIC record
-    // columns already are in `render_select_list`.
     let project_as_text = ratios || (numeric_family && sums);
     let project = |expression: String| -> String {
         if project_as_text {
@@ -413,61 +410,20 @@ fn capitalize(value: &str) -> String {
 #[cfg(test)]
 mod db_tests {
     use super::*;
-    use crate::query::compile::compile_named_parameters;
     use crate::query::repository::build_insert_rows;
     use crate::query::repository::build_insert_statement;
     use crate::query::runner::group_by;
     use crate::query::runner::test_support;
+    use crate::query::runner::test_support::insert_rows;
     use crate::query::runner::Granularity;
     use crate::query::runner::GroupByDefinition;
     use serde_json::json;
     use uuid::Uuid;
 
-    async fn insert_rows(
-        state: &crate::state::AppState,
-        shape: &crate::query::repository::table_shape::TableShape,
-        sql: &str,
-        parameters: &serde_json::Map<String, Value>,
-        column_names: &[String],
-    ) -> Vec<Uuid> {
-        let compiled = compile_named_parameters(sql, parameters).expect("compiled insert");
-        let mut query =
-            sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
-
-        for (index, value) in compiled.values.iter().enumerate() {
-            let column_name = &column_names[index % column_names.len()];
-            let column_type = shape
-                .column(column_name)
-                .map(|column| column.field_metadata_type)
-                .unwrap_or(crate::metadata::flat::FieldMetadataType::Text);
-
-            if matches!(
-                column_type,
-                crate::metadata::flat::FieldMetadataType::Uuid
-                    | crate::metadata::flat::FieldMetadataType::Relation
-                    | crate::metadata::flat::FieldMetadataType::MorphRelation
-            ) {
-                let value = value
-                    .as_str()
-                    .and_then(|value| Uuid::parse_str(value).ok())
-                    .expect("uuid insert value");
-                query = query.bind(value);
-            } else {
-                query = query.bind(value.as_str().expect("text insert value").to_string());
-            }
-        }
-
-        query
-            .fetch_all(&state.core_pool)
-            .await
-            .expect("aggregate insert executes")
-    }
-
     #[tokio::test]
     async fn aggregate_and_group_by_match_the_upstream_field_names_and_limits() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("aggregate database tests require the isolated workspace test database");
 
         let _guard = test_support::DB_TEST_LOCK.lock().await;
         let seeded = test_support::seeded_workspace(&url)
@@ -669,9 +625,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn percentage_aggregates_decode_as_numbers_in_aggregate_and_group_by() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("aggregate database tests require the isolated workspace test database");
 
         let _guard = test_support::DB_TEST_LOCK.lock().await;
         let seeded = test_support::seeded_workspace(&url)
@@ -803,9 +758,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn group_by_rejects_fields_the_role_cannot_read_before_running_sql() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("aggregate database tests require the isolated workspace test database");
 
         let _guard = test_support::DB_TEST_LOCK.lock().await;
         let seeded = test_support::seeded_workspace(&url)

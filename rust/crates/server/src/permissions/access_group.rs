@@ -2742,9 +2742,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn materialization_overlap_fail_closed_and_mutation_recompute() {
-        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
         let _guard = DB_TEST_LOCK.lock().await;
         let fixture = fixture(&url).await.expect("company fixture");
         fixture.set_feature("IS_ACCESS_GROUPS_ENABLED", true).await;
@@ -2904,9 +2903,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn read_check_fails_closed_on_generation_drift_and_dirty_row() {
-        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
         let _guard = DB_TEST_LOCK.lock().await;
         let fixture = fixture(&url).await.expect("fail-closed company fixture");
         fixture.set_feature("IS_ACCESS_GROUPS_ENABLED", true).await;
@@ -3082,9 +3080,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn member_values_materialize_and_stale_groups_are_removed() {
-        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
         let _guard = DB_TEST_LOCK.lock().await;
         let fixture = fixture(&url).await.expect("member company fixture");
         fixture.set_feature("IS_ACCESS_GROUPS_ENABLED", true).await;
@@ -3159,9 +3156,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn overlays_deny_and_relation_rules_stay_on_live_rls() {
-        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
         let _guard = DB_TEST_LOCK.lock().await;
         let fixture = fixture(&url).await.expect("fail-closed company fixture");
         fixture.set_feature("IS_ACCESS_GROUPS_ENABLED", true).await;
@@ -3273,9 +3269,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn relation_filters_fold_the_target_objects_row_level_permissions() {
-        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
         let _guard = DB_TEST_LOCK.lock().await;
         let fixture = fixture(&url).await.expect("relation filter fixture");
         fixture
@@ -3360,9 +3355,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn relation_filters_on_a_denied_target_object_match_nothing() {
-        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
         let _guard = DB_TEST_LOCK.lock().await;
         let fixture = fixture(&url).await.expect("denied relation fixture");
         fixture.set_feature("IS_ACCESS_GROUPS_ENABLED", true).await;

@@ -209,11 +209,6 @@ fn validate_filter_value(
                     }
                 }
 
-                // Nested keys describe the related record, not the root one, so
-                // they must be checked against the target object's field
-                // permissions. A target object the role cannot read is not
-                // rejected here: upstream folds its access predicates into the
-                // subquery so the relation filter matches nothing.
                 let target = schema
                     .relation(&model.object.name_singular, name)
                     .ok()

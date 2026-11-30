@@ -364,7 +364,7 @@ pub async fn find_many(
     Ok(result)
 }
 
-fn mask_channel_visibility_order_expressions(
+pub(crate) fn mask_channel_visibility_order_expressions(
     schema: &RunnerSchema,
     object_name: &str,
     alias: &str,
@@ -478,9 +478,6 @@ pub struct RelationJoins {
 struct RelationJoin {
     alias: String,
     sql: String,
-    /// Object whose row-level access still owes this alias a predicate. Joins
-    /// that already folded it in report `None` so the runner does not apply the
-    /// same predicate twice.
     access_object: Option<String>,
     conditions: Vec<String>,
 }
@@ -812,7 +809,10 @@ fn scalar_order(
     })
 }
 
-fn id_order(model: &super::base::ObjectModel, alias: &str) -> Result<ResolvedOrder, RunnerError> {
+pub(crate) fn id_order(
+    model: &super::base::ObjectModel,
+    alias: &str,
+) -> Result<ResolvedOrder, RunnerError> {
     let id_column = model
         .shape
         .column("id")

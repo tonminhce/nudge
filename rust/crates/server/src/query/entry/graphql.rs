@@ -986,7 +986,7 @@ async fn find_many_root(
     ))
 }
 
-const GROUP_BY_RECORDS_PER_GROUP_LIMIT: usize = 10;
+pub(crate) const GROUP_BY_RECORDS_PER_GROUP_LIMIT: usize = 10;
 
 pub(crate) async fn group_by_root(
     state: &AppState,
@@ -1052,6 +1052,7 @@ pub(crate) async fn group_by_root(
         timezone,
         &order_by,
         include_records,
+        field.argument("orderByForRecords"),
     )
     .await
     .map_err(runner_graphql_error)?;
@@ -1060,7 +1061,7 @@ pub(crate) async fn group_by_root(
         .argument("offsetForRecords")
         .and_then(Value::as_i64)
         .unwrap_or_default()
-        .max(0);
+        .max(0) as usize;
     let selected_record_fields = if include_records {
         root_record_fields(schema, &record_field, resolver)
     } else {
@@ -1072,48 +1073,73 @@ pub(crate) async fn group_by_root(
         Vec::new()
     };
     let object_type = pascal_case(&resolver.object_name_singular);
-    let mut connections = Vec::with_capacity(groups.len().min(group_limit));
-
-    for group in groups.into_iter().take(group_limit) {
-        let mut records = Vec::new();
-        if include_records && !group.record_ids.is_empty() {
-            let ids = group
+    let groups = groups.into_iter().take(group_limit).collect::<Vec<_>>();
+    let pages = groups
+        .iter()
+        .map(|group| {
+            group
                 .record_ids
                 .iter()
-                .map(|id| Value::String(id.to_string()))
-                .collect::<Vec<_>>();
-            let result = find_many(
-                &state.core_pool,
-                runner_schema,
-                &resolver.object_name_singular,
-                &FindManyArgs {
-                    filter: Some(json!({"id": {"in": ids}})),
-                    order_by: field.argument("orderByForRecords").cloned(),
-                    first: Some(GROUP_BY_RECORDS_PER_GROUP_LIMIT),
-                    offset: Some(offset_for_records),
-                    selected_field_names: selected_record_fields.clone(),
-                    ..Default::default()
-                },
-                false,
-                &nested,
-            )
-            .await
-            .map_err(runner_graphql_error)?;
-            records = result
-                .records
-                .into_iter()
-                .map(|record| {
-                    let id = record.get("id").and_then(Value::as_str).unwrap_or_default();
-                    let cursor = result.cursors.get(id).cloned().unwrap_or_else(|| {
-                        encode_cursor_data(&Map::from_iter([(
-                            String::from("id"),
-                            Value::String(id.to_string()),
-                        )]))
-                    });
-                    json!({"node": record, "cursor": cursor})
-                })
-                .collect();
+                .copied()
+                .skip(offset_for_records)
+                .take(GROUP_BY_RECORDS_PER_GROUP_LIMIT)
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    let page_ids = pages.iter().flatten().copied().collect::<Vec<uuid::Uuid>>();
+    let mut records_by_id = HashMap::<String, Value>::new();
+    let mut cursors_by_id = HashMap::<String, String>::new();
+
+    for chunk in page_ids.chunks(crate::query::runner::QUERY_MAX_RECORDS) {
+        let ids = chunk
+            .iter()
+            .map(|id| Value::String(id.to_string()))
+            .collect::<Vec<_>>();
+        let result = find_many(
+            &state.core_pool,
+            runner_schema,
+            &resolver.object_name_singular,
+            &FindManyArgs {
+                filter: Some(json!({"id": {"in": ids}})),
+                order_by: field.argument("orderByForRecords").cloned(),
+                first: Some(chunk.len()),
+                selected_field_names: selected_record_fields.clone(),
+                ..Default::default()
+            },
+            false,
+            &nested,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let cursors = result.cursors;
+
+        for record in result.records {
+            if let Some(id) = record.get("id").and_then(Value::as_str) {
+                if let Some(cursor) = cursors.get(id) {
+                    cursors_by_id.insert(id.to_string(), cursor.clone());
+                }
+                records_by_id.insert(id.to_string(), record);
+            }
         }
+    }
+
+    let mut connections = Vec::with_capacity(pages.len());
+
+    for (group_index, group) in groups.into_iter().enumerate() {
+        let records = pages[group_index]
+            .iter()
+            .filter_map(|id| records_by_id.get(&id.to_string()))
+            .map(|record| {
+                let id = record.get("id").and_then(Value::as_str).unwrap_or_default();
+                let cursor = cursors_by_id.get(id).cloned().unwrap_or_else(|| {
+                    encode_cursor_data(&Map::from_iter([(
+                        String::from("id"),
+                        Value::String(id.to_string()),
+                    )]))
+                });
+                json!({"node": record, "cursor": cursor})
+            })
+            .collect::<Vec<_>>();
 
         let mut connection = Map::new();
         for (name, value) in group.values {
@@ -1229,7 +1255,7 @@ fn validate_group_by_arguments(field: &FieldSelection) -> Result<(), GraphQlErro
     Ok(())
 }
 
-fn parse_group_by_definitions(
+pub(crate) fn parse_group_by_definitions(
     schema: &WorkspaceSchema,
     runner_schema: &RunnerSchema,
     object_name: &str,
@@ -1492,7 +1518,10 @@ fn apply_group_by_value(
     Ok(())
 }
 
-fn group_by_aggregate_candidates(schema: &WorkspaceSchema, object_name: &str) -> Vec<Aggregate> {
+pub(crate) fn group_by_aggregate_candidates(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+) -> Vec<Aggregate> {
     let mut aggregates = Vec::new();
     for field in schema.fields(object_name) {
         if !super::schema::is_group_by_aggregatable_field(field) {
@@ -1599,7 +1628,7 @@ fn selected_group_by_aggregates(
     Ok(selected)
 }
 
-fn parse_group_by_order(
+pub(crate) fn parse_group_by_order(
     value: Option<&Value>,
     definitions: &[GroupByDefinition],
     candidates: &[Aggregate],

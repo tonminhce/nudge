@@ -43,6 +43,46 @@ pub(crate) fn test_config(pg_database_url: String) -> nudge_core::Config {
     }
 }
 
+pub(crate) async fn insert_rows(
+    state: &AppState,
+    shape: &crate::query::repository::table_shape::TableShape,
+    sql: &str,
+    parameters: &serde_json::Map<String, Value>,
+    column_names: &[String],
+) -> Vec<Uuid> {
+    let compiled =
+        crate::query::compile::compile_named_parameters(sql, parameters).expect("compiled insert");
+    let mut query = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
+
+    for (index, value) in compiled.values.iter().enumerate() {
+        let column_name = &column_names[index % column_names.len()];
+        let column_type = shape
+            .column(column_name)
+            .map(|column| column.field_metadata_type)
+            .unwrap_or(crate::metadata::flat::FieldMetadataType::Text);
+
+        if matches!(
+            column_type,
+            crate::metadata::flat::FieldMetadataType::Uuid
+                | crate::metadata::flat::FieldMetadataType::Relation
+                | crate::metadata::flat::FieldMetadataType::MorphRelation
+        ) {
+            let value = value
+                .as_str()
+                .and_then(|value| Uuid::parse_str(value).ok())
+                .expect("uuid insert value");
+            query = query.bind(value);
+        } else {
+            query = query.bind(value.as_str().expect("text insert value").to_string());
+        }
+    }
+
+    query
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("insert executes")
+}
+
 pub(crate) async fn seeded_workspace(url: &str) -> Option<SeededWorkspace> {
     let state = AppState::connect(&test_config(url.to_string()))
         .await

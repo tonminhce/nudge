@@ -140,10 +140,6 @@ pub(super) async fn row_access_filter_with_alias(
     Ok(filter)
 }
 
-/// Upstream folds the related object's access predicates into the relation
-/// filter's subquery (`existsFilterClause.additionalOnConditions`), so a
-/// relation the actor cannot read matches nothing instead of leaking that the
-/// target rows exist.
 pub(crate) async fn attach_relation_access_conditions(
     pool: &PgPool,
     schema: &RunnerSchema,
@@ -177,9 +173,6 @@ pub(crate) async fn attach_relation_access_conditions(
     Ok(())
 }
 
-/// Upstream folds the same predicate into the join it builds for a to-one
-/// relation filter (`addJoinCondition`), so a record linked to a row the actor
-/// cannot read joins to nothing instead of matching on hidden columns.
 pub(crate) async fn attach_relation_join_access_conditions(
     pool: &PgPool,
     schema: &RunnerSchema,
@@ -209,10 +202,6 @@ pub(crate) async fn attach_relation_join_access_conditions(
     Ok(())
 }
 
-/// The condition a non-root alias must satisfy for the actor to see its rows,
-/// mirroring upstream's `applyRowLevelPermissionPredicateForAlias`: an object
-/// the operation is disabled for denies, a restricted one contributes its
-/// predicate, and an unrestricted one contributes nothing.
 async fn alias_access_condition(
     pool: &PgPool,
     schema: &RunnerSchema,
