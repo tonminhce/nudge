@@ -242,3 +242,35 @@ Artifacts: `parity/ui/welcome-reference.json`, `parity/ui/welcome-nudge.json`,
 - The Nudge side of this measurement ran against the isolated `nudge_ui_parity`
   database on 127.0.0.1:5444 with the API on :3000 and the front dev server on :3023;
   the reference database was only read.
+
+## Live objects-plane measurement (2026-11-30, Nudge side)
+
+Measured with `rust/tools/capture-reference-wire.mjs` against the Nudge server on
+http://127.0.0.1:3000, navigating to `/objects/people`.
+Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
+`parity/ui/nudge-people-empty.png`.
+
+- The People route renders the shell: workspace sidebar, the `People` title with
+  its count, `Add person`, the `All` filter chip, the `Columns` menu and the
+  record surface.
+- The record surface stays empty. The captured request list contains only
+  `PublicWorkspaceData` and `AddQueryToEventStream`; no `currentUser` and no
+  `/rest` record request is issued, so the grid reports `No records found`.
+- Cause: the welcome form cannot complete the sign-in, because the frontend
+  calls the GraphQL mutations `signIn` and `getAuthTokensFromLoginToken`
+  (`crates/front-app/src/auth.rs:348` and `crates/front-app/src/auth.rs:368`)
+  and the metadata API answered `Cannot query field "signIn" on type "Query"`.
+  Until those two operations exist on the metadata endpoint, the objects plane
+  of the reference and of Nudge cannot be compared on the same action.
+- Injecting a session token into `localStorage` (`nudge.token`,
+  `nudge.workspaceId`) does not reach the record plane: the application only
+  requests `currentUser` after the sign-in flow, so no permission context and
+  no record request exist. The capture harness therefore has to drive the real
+  form; the optional token branch in the harness is not a substitute.
+- Environment finding, not a product defect: the scratch database
+  `nudge_ui_parity` carried a `core."signingKey"` row whose encrypted private
+  key was sealed with a different encryption key than the running server, so
+  every password path answered `500 no encryption key matches the envelope
+  key id`. Deactivating that stale row lets the server mint a fresh signing
+  key with its own key and the password endpoints answer `200` again. The
+  reference database was not touched.

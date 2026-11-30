@@ -1,0 +1,371 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-11-30T15:44:45.514Z",
+  "source": "live reference front at http://127.0.0.1:3000",
+  "browser": "Chrome for Testing",
+  "action": "view label not found",
+  "viewport": {
+    "width": 756,
+    "height": 356,
+    "devicePixelRatio": 1
+  },
+  "requests": [
+    {
+      "at": 1796053481541,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796053481541,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796053481541,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796053481542,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796053481968,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"
+    },
+    {
+      "at": 1796053481983,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796053482023,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796053482030,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796053482071,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796053482128,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796053482124-0.10869136133483459\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "nudge-1796053482124-0.10869136133483459"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+    },
+    {
+      "at": 1796053482135,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796053482124-0.10869136133483459\",\"queryId\":\"person-nudge-1796053482124-0.10869136133483459\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "nudge-1796053482124-0.10869136133483459",
+          "queryId": "person-nudge-1796053482124-0.10869136133483459",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": null,
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "limit": 200,
+              "cursorFilter": null
+            },
+            "fields": {
+              "id": true
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
+    }
+  ],
+  "requestsAfterViewOpen": [
+    {
+      "at": 1796053481541,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796053481541,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796053481541,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796053481542,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796053481968,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"
+    },
+    {
+      "at": 1796053481983,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796053482023,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796053482030,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796053482071,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796053482128,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796053482124-0.10869136133483459\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "nudge-1796053482124-0.10869136133483459"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+    },
+    {
+      "at": 1796053482135,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796053482124-0.10869136133483459\",\"queryId\":\"person-nudge-1796053482124-0.10869136133483459\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "nudge-1796053482124-0.10869136133483459",
+          "queryId": "person-nudge-1796053482124-0.10869136133483459",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": null,
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "limit": 200,
+              "cursorFilter": null
+            },
+            "fields": {
+              "id": true
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
+    }
+  ],
+  "dom": {
+    "url": "http://127.0.0.1:3000/objects/people",
+    "viewport": {
+      "width": 756,
+      "height": 356,
+      "devicePixelRatio": 1
+    },
+    "title": "People",
+    "icons": [],
+    "panels": [],
+    "bodyText": "P\nPeople\n0\nAdd person\nAll\n\u00b7 0\nColumns\nNo records found"
+  },
+  "table": {
+    "headers": "[redacted]",
+    "rows": [],
+    "buttons": [
+      "NNudge workspace",
+      "Search\u2318 K",
+      "P",
+      "Create new",
+      "Search",
+      "Filter",
+      "Add person",
+      "All\u00b7 0",
+      "All People",
+      "Person Record Page Fields",
+      "List Members Table",
+      "Table",
+      "Kanban",
+      "Calendar",
+      "List",
+      "Columns",
+      "Attachments",
+      "Opportunities",
+      "Linkedin",
+      "Calendar events",
+      "Deleted at",
+      "Avatar File",
+      "Events",
+      "Chats"
+    ]
+  },
+  "screenshot": "/tmp/nudge-people.png"
+}
