@@ -14,7 +14,11 @@ pub struct GraphQLDocument {
 }
 
 impl GraphQLDocument {
-    fn new(query: String, operation_name: impl Into<String>, variables: Map<String, Value>) -> Self {
+    fn new(
+        query: String,
+        operation_name: impl Into<String>,
+        variables: Map<String, Value>,
+    ) -> Self {
         Self {
             query,
             operation_name: operation_name.into(),

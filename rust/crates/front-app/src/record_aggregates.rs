@@ -1,3 +1,5 @@
+#![expect(dead_code)]
+
 use front_core::date_format::format_date;
 use front_core::date_format::format_date_time;
 use front_core::projection::FieldMetadata;
