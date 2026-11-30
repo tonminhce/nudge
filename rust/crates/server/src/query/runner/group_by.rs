@@ -492,7 +492,10 @@ async fn group_by_internal(
             for aggregate in aggregates {
                 let name = aggregate_result_name(aggregate);
                 let alias = super::base::column_result_alias(alias, &name);
-                values.push((name, row.get(&alias).cloned().unwrap_or(Value::Null)));
+                values.push((
+                    name,
+                    super::base::coerce_aggregate_number(row.get(&alias).unwrap_or(&Value::Null)),
+                ));
             }
 
             values.push((

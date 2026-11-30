@@ -954,7 +954,7 @@ fn number(value: i64) -> Value {
     serde_json::Number::from(value).into()
 }
 
-fn number_f64(value: f64) -> Value {
+pub(crate) fn number_f64(value: f64) -> Value {
     if value.fract() == 0.0 && value.abs() < 9.007_199_254_740_992e15 {
         return serde_json::Number::from(value as i64).into();
     }
@@ -962,6 +962,18 @@ fn number_f64(value: f64) -> Value {
     serde_json::Number::from_f64(value)
         .unwrap_or_else(|| serde_json::Number::from(0))
         .into()
+}
+
+/// `AVG`, `SUM` and the percentage casts come back as NUMERIC text, which
+/// upstream `GraphQLFloat`/`BigFloat` serialize as numbers.
+pub(crate) fn coerce_aggregate_number(value: &Value) -> Value {
+    match value {
+        Value::String(text) => match text.parse::<f64>() {
+            Ok(parsed) if parsed.is_finite() => number_f64(parsed),
+            _ => value.clone(),
+        },
+        other => other.clone(),
+    }
 }
 
 pub fn validate_complexity(
@@ -1220,6 +1232,22 @@ mod tests {
 
         let readable = [String::from("id")];
         assert!(validate_named_read(&masked, model, &readable).is_ok());
+    }
+
+    #[test]
+    fn numeric_aggregate_text_becomes_a_json_number_without_touching_dates() {
+        assert_eq!(
+            coerce_aggregate_number(&json!("33.3333333333333333")),
+            json!(33.333_333_333_333_333)
+        );
+        assert_eq!(coerce_aggregate_number(&json!("100")), json!(100));
+        assert_eq!(
+            coerce_aggregate_number(&json!("2026-11-30T09:00:00.000Z")),
+            json!("2026-11-30T09:00:00.000Z")
+        );
+        assert_eq!(coerce_aggregate_number(&json!("NaN")), json!("NaN"));
+        assert_eq!(coerce_aggregate_number(&Value::Null), Value::Null);
+        assert_eq!(coerce_aggregate_number(&json!(7)), json!(7));
     }
 
     fn select_sql(model: &ObjectModel, field_names: &[&str]) -> String {

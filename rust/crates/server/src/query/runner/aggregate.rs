@@ -204,7 +204,9 @@ pub async fn aggregate(
 
             AggregateValue {
                 name,
-                value: row.get(&result_alias).cloned().unwrap_or(Value::Null),
+                value: super::base::coerce_aggregate_number(
+                    row.get(&result_alias).unwrap_or(&Value::Null),
+                ),
             }
         })
         .collect())
@@ -237,6 +239,37 @@ pub fn aggregate_expression_with_field_expression(
         None => super::base::quoted_column(alias, &column_name)?,
     };
 
+    let numeric_family = matches!(
+        field_type,
+        FieldMetadataType::Number
+            | FieldMetadataType::Numeric
+            | FieldMetadataType::Position
+            | FieldMetadataType::Rating
+            | FieldMetadataType::Currency
+    );
+    let ratios = matches!(
+        aggregate.operation,
+        AggregateOperation::PercentageEmpty | AggregateOperation::PercentageNotEmpty
+    );
+    let sums = matches!(
+        aggregate.operation,
+        AggregateOperation::Min
+            | AggregateOperation::Max
+            | AggregateOperation::Average
+            | AggregateOperation::Sum
+    );
+    // Postgres returns NUMERIC in a binary form the row decoder cannot read as
+    // text, so numeric aggregate results are projected like NUMERIC record
+    // columns already are in `render_select_list`.
+    let project_as_text = ratios || (numeric_family && sums);
+    let project = |expression: String| -> String {
+        if project_as_text {
+            format!("{expression}::text")
+        } else {
+            expression
+        }
+    };
+
     match aggregate.operation {
         AggregateOperation::TotalCount => Ok(String::from("count(*)::bigint")),
         AggregateOperation::CountEmpty => Ok(format!(
@@ -248,47 +281,47 @@ pub fn aggregate_expression_with_field_expression(
         AggregateOperation::CountUniqueValues => Ok(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE count(DISTINCT {column}) END"
         )),
-        AggregateOperation::PercentageEmpty => Ok(format!(
+        AggregateOperation::PercentageEmpty => Ok(project(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE CAST((count(*) - count({column})::decimal) / count(*) AS decimal) END"
-        )),
-        AggregateOperation::PercentageNotEmpty => Ok(format!(
+        ))),
+        AggregateOperation::PercentageNotEmpty => Ok(project(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE CAST(count({column})::decimal / count(*) AS decimal) END"
-        )),
+        ))),
         AggregateOperation::CountTrue => Ok(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {column}::boolean = TRUE THEN 1 END) END"
         )),
         AggregateOperation::CountFalse => Ok(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {column}::boolean = FALSE THEN 1 END) END"
         )),
-        AggregateOperation::Min | AggregateOperation::Max => Ok(format!(
+        AggregateOperation::Min | AggregateOperation::Max => Ok(project(format!(
             "{}({column})",
             if aggregate.operation == AggregateOperation::Min {
                 "min"
             } else {
                 "max"
             }
-        )),
+        ))),
         AggregateOperation::Average | AggregateOperation::Sum => {
             if field_type == FieldMetadataType::Rating {
                 let cast = format!("CAST(SPLIT_PART({column}::text, '_', 2) AS INTEGER)");
-                return Ok(format!(
+                return Ok(project(format!(
                     "{}({cast})",
                     if aggregate.operation == AggregateOperation::Average {
                         "avg"
                     } else {
                         "sum"
                     }
-                ));
+                )));
             }
 
-            Ok(format!(
+            Ok(project(format!(
                 "{}({column})",
                 if aggregate.operation == AggregateOperation::Average {
                     "avg"
                 } else {
                     "sum"
                 }
-            ))
+            )))
         }
     }
 }
@@ -609,6 +642,140 @@ mod db_tests {
         .await
         .unwrap_err();
         assert_eq!(invalid_timezone.code(), "INVALID_TIMEZONE");
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn percentage_aggregates_decode_as_numbers_in_aggregate_and_group_by() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded percentage workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let person_shape = schema.object("person").expect("person").shape.clone();
+
+        let raw_people = [
+            r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "Engineer"}"#,
+            r#"{"name": {"firstName": "Grace", "lastName": "Hopper"}, "jobTitle": "Engineer"}"#,
+            r#"{"name": {"firstName": "Alan", "lastName": "Turing"}}"#,
+        ];
+        let person_rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|json| test_support::record(json))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let person_sql = build_insert_statement(
+            &person_shape,
+            &person_rows.column_names,
+            &person_rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person sql");
+        let inserted = insert_rows(
+            &seeded.state,
+            &person_shape,
+            &person_sql,
+            &person_rows.parameters,
+            &person_rows.column_names,
+        )
+        .await;
+        assert_eq!(inserted.len(), 3);
+
+        let percentages = [
+            Aggregate {
+                operation: AggregateOperation::PercentageNotEmpty,
+                field_name: Some(String::from("jobTitle")),
+                sub_field_name: None,
+            },
+            Aggregate {
+                operation: AggregateOperation::PercentageEmpty,
+                field_name: Some(String::from("jobTitle")),
+                sub_field_name: None,
+            },
+        ];
+        let aggregates = aggregate(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &percentages,
+        )
+        .await
+        .expect("person percentage aggregates");
+        let by_name = aggregates
+            .iter()
+            .map(|value| (value.name.as_str(), value.value.clone()))
+            .collect::<std::collections::HashMap<_, _>>();
+
+        assert_eq!(
+            by_name.get("percentageNotEmptyJobTitle"),
+            Some(&json!(2.0 / 3.0)),
+            "a NUMERIC ratio must reach the client as a JSON number like GraphQLFloat"
+        );
+        assert_eq!(
+            by_name.get("percentageEmptyJobTitle"),
+            Some(&json!(1.0 / 3.0))
+        );
+
+        let groups = group_by(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("jobTitle"),
+                sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
+                granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
+            }],
+            &percentages,
+            None,
+            None,
+        )
+        .await
+        .expect("person group by with percentages");
+        let engineers = groups
+            .iter()
+            .find(|row| {
+                row.group_key
+                    .as_array()
+                    .and_then(|values| values.first())
+                    .and_then(Value::as_str)
+                    == Some("Engineer")
+            })
+            .expect("engineer group");
+
+        assert!(
+            engineers
+                .values
+                .iter()
+                .all(|(_, value)| value.is_number() || value.is_null()),
+            "group aggregate values reached the client as strings: {:?}",
+            engineers.values
+        );
+        assert_eq!(
+            engineers
+                .values
+                .iter()
+                .find(|(name, _)| name == "percentageNotEmptyJobTitle")
+                .map(|(_, value)| value.clone()),
+            Some(json!(1))
+        );
 
         test_support::drop_workspace(&seeded).await;
     }
