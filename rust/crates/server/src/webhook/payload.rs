@@ -3,6 +3,7 @@ use serde_json::{Map, Value};
 
 pub struct RecordWebhookEventInput {
     pub target_url: String,
+    pub event_id: String,
     pub event_name: String,
     pub object_metadata_id: String,
     pub object_metadata_name_singular: String,
@@ -52,6 +53,7 @@ pub fn record_event_payload(input: &RecordWebhookEventInput) -> Value {
         "targetUrl".to_string(),
         Value::String(input.target_url.clone()),
     );
+    payload.insert("eventId".to_string(), Value::String(input.event_id.clone()));
     payload.insert(
         "eventName".to_string(),
         Value::String(input.event_name.clone()),
@@ -170,6 +172,7 @@ mod tests {
 
         RecordWebhookEventInput {
             target_url: "https://example.com/hooks/twenty".to_string(),
+            event_id: "7e5a2a10-1111-4a2b-9c3d-4e5f6a7b8c9d".to_string(),
             event_name: "person.created".to_string(),
             object_metadata_id: "b0e2f2a6-3f1c-4d5e-8f7a-1c2b3d4e5f60".to_string(),
             object_metadata_name_singular: "person".to_string(),
@@ -189,7 +192,7 @@ mod tests {
 
         assert_eq!(
             json,
-            "{\"targetUrl\":\"https://example.com/hooks/twenty\",\"eventName\":\"person.created\",\"objectMetadata\":{\"id\":\"b0e2f2a6-3f1c-4d5e-8f7a-1c2b3d4e5f60\",\"nameSingular\":\"person\"},\"workspaceId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\"webhookId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"eventDate\":\"2026-07-02T10:00:00.000Z\",\"userId\":\"0e4c4b1a-6f3a-4b5c-9d2e-1a2b3c4d5e6f\",\"record\":{\"id\":\"8f14e45f-ea0c-4b1a-9c3d-2e5f7a9c1d3b\",\"name\":{\"first\":\"Ada\",\"last\":\"O'Brien-Smith\"},\"email\":\"ada@example.com\",\"jobTitle\":\"CEO & Founder <dev/null>\",\"linkedinLink\":{\"label\":\"\",\"href\":\"https://linkedin.com/in/ada\"},\"description\":\"line1\\nline2\\ttab backslash \\\\ quote \\\" grüße 😀\",\"isPersonal\":true,\"numEmployees\":42,\"oppAmount\":1234567.891,\"tags\":[\"vip\",\"éè\"],\"createdAt\":\"2026-07-01T08:30:00.000Z\",\"settings\":{\"visibility\":\"workspace\"}},\"updatedFields\":[\"email\",\"name\"]}"
+            "{\"targetUrl\":\"https://example.com/hooks/twenty\",\"eventId\":\"7e5a2a10-1111-4a2b-9c3d-4e5f6a7b8c9d\",\"eventName\":\"person.created\",\"objectMetadata\":{\"id\":\"b0e2f2a6-3f1c-4d5e-8f7a-1c2b3d4e5f60\",\"nameSingular\":\"person\"},\"workspaceId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\"webhookId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"eventDate\":\"2026-07-02T10:00:00.000Z\",\"userId\":\"0e4c4b1a-6f3a-4b5c-9d2e-1a2b3c4d5e6f\",\"record\":{\"id\":\"8f14e45f-ea0c-4b1a-9c3d-2e5f7a9c1d3b\",\"name\":{\"first\":\"Ada\",\"last\":\"O'Brien-Smith\"},\"email\":\"ada@example.com\",\"jobTitle\":\"CEO & Founder <dev/null>\",\"linkedinLink\":{\"label\":\"\",\"href\":\"https://linkedin.com/in/ada\"},\"description\":\"line1\\nline2\\ttab backslash \\\\ quote \\\" grüße 😀\",\"isPersonal\":true,\"numEmployees\":42,\"oppAmount\":1234567.891,\"tags\":[\"vip\",\"éè\"],\"createdAt\":\"2026-07-01T08:30:00.000Z\",\"settings\":{\"visibility\":\"workspace\"}},\"updatedFields\":[\"email\",\"name\"]}"
         );
     }
 
@@ -202,7 +205,7 @@ mod tests {
 
         assert_eq!(
             generate_signature(secret, timestamp, &json),
-            "4c124648d8982db9b83d3eb5e9cc442a4370dbf2508040445805c98d5d93fd78"
+            "85e39d0fb36cce70755cbd139f783b993089be8e9804ab7f962dc61d1410b293"
         );
     }
 

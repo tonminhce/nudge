@@ -520,13 +520,28 @@ pub fn spawn_record_event_batch(
     })
 }
 
-pub fn spawn_record_event_delivery(batch: RecordEventBatchInput) -> bool {
+pub fn spawn_record_event_delivery(mut batch: RecordEventBatchInput) -> bool {
     let Some(dispatcher) = dispatcher() else {
         return false;
     };
 
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
+    }
+
+    for event in &mut batch.events {
+        if event
+            .get("eventId")
+            .and_then(serde_json::Value::as_str)
+            .is_none_or(str::is_empty)
+        {
+            if let serde_json::Value::Object(properties) = event {
+                properties.insert(
+                    "eventId".to_string(),
+                    serde_json::Value::String(Uuid::new_v4().to_string()),
+                );
+            }
+        }
     }
 
     tokio::spawn(async move {
