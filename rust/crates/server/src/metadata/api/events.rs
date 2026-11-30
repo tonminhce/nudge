@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use serde_json::{json, Map, Value};
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::events::acl::load_permission_flag_acl;
@@ -10,9 +9,9 @@ use crate::events::gate::{
     resolve_broadcast_events, MetadataBroadcastContext, MetadataBroadcastEvent, MetadataEventType,
 };
 use crate::events::registry::MetadataEventBatch;
+use crate::metadata::names::capitalize;
 use crate::webhook::dispatch::MetadataEventBatchInput;
 use crate::webhook::service::spawn_metadata_event_delivery;
-use sqlx::PgPool;
 
 use super::service::OperationContext;
 
@@ -40,74 +39,74 @@ fn workspace_visible_metadata_events<'a>(
         .collect()
 }
 
-fn metadata_collection_table(metadata_name: &str) -> Option<&'static str> {
-    match metadata_name {
-        "objectMetadata" => Some("\"objectMetadata\""),
-        "fieldMetadata" => Some("\"fieldMetadata\""),
-        "index" | "indexMetadata" => Some("\"indexMetadata\""),
-        "view" => Some("view"),
-        "viewField" => Some("\"viewField\""),
-        "viewFieldGroup" => Some("\"viewFieldGroup\""),
-        "viewFilter" => Some("\"viewFilter\""),
-        "viewFilterGroup" => Some("\"viewFilterGroup\""),
-        "viewGroup" => Some("\"viewGroup\""),
-        "viewSort" => Some("\"viewSort\""),
-        _ => None,
-    }
+fn metadata_collection_hash_key(workspace_id: Uuid, metadata_name: &str) -> Option<String> {
+    let supported = matches!(
+        metadata_name,
+        "fieldMetadataOption"
+            | "objectMetadata"
+            | "fieldMetadata"
+            | "view"
+            | "viewField"
+            | "viewFieldGroup"
+            | "viewGroup"
+            | "viewSort"
+            | "rowLevelPermissionPredicate"
+            | "rowLevelPermissionPredicateGroup"
+            | "rowLevelPermissionRule"
+            | "viewFilterGroup"
+            | "index"
+            | "logicFunction"
+            | "viewFilter"
+            | "role"
+            | "roleTarget"
+            | "agent"
+            | "skill"
+            | "pageLayout"
+            | "pageLayoutWidget"
+            | "pageLayoutTab"
+            | "commandMenuItem"
+            | "navigationMenuItem"
+            | "rolePermissionFlag"
+            | "permissionFlag"
+            | "objectPermission"
+            | "fieldPermission"
+            | "frontComponent"
+            | "webhook"
+            | "applicationVariable"
+            | "connectionProvider"
+            | "messagingProvider"
+            | "mcpServer"
+            | "searchFieldMetadata"
+            | "timelineActivityType"
+            | "settingsMenuItem"
+            | "relatedRecordPath"
+            | "validationRule"
+            | "workflow"
+            | "workflowVersion"
+            | "agentChatChannel"
+            | "agentChatChannelRole"
+    );
+
+    supported.then(|| format!("flat{}Maps:{workspace_id}:hash", capitalize(metadata_name)))
 }
 
-fn hash_metadata_collection(metadata_name: &str, rows: &mut [Value]) -> String {
-    rows.sort_by(|left, right| {
-        left.get("id")
-            .and_then(Value::as_str)
-            .cmp(&right.get("id").and_then(Value::as_str))
-    });
-    let payload = serde_json::to_vec(&(metadata_name, rows))
-        .expect("metadata collection rows are JSON serializable");
-    hex::encode(Sha256::digest(payload))
-}
-
-async fn load_updated_collection_hash(
-    pool: &PgPool,
+async fn rotate_updated_collection_hash(
+    redis: &redis::Client,
     workspace_id: Uuid,
     metadata_name: &str,
-) -> Result<Option<String>, sqlx::Error> {
-    if metadata_name == "index" {
-        let statement = "SELECT COALESCE(jsonb_agg( \
-             to_jsonb(index_entity) || jsonb_build_object( \
-                 'universalFlatIndexFieldMetadatas', \
-                 COALESCE((SELECT jsonb_agg(to_jsonb(index_field) \
-                     ORDER BY index_field.\"order\", index_field.id) \
-                     FROM core.\"indexFieldMetadata\" AS index_field \
-                     WHERE index_field.\"indexMetadataId\" = index_entity.id \
-                       AND index_field.\"workspaceId\" = index_entity.\"workspaceId\"), \
-                     '[]'::jsonb) \
-             ) ORDER BY index_entity.id), '[]'::jsonb) \
-             FROM core.\"indexMetadata\" AS index_entity \
-             WHERE index_entity.\"workspaceId\" = $1";
-        let rows: Value = sqlx::query_scalar(statement)
-            .bind(workspace_id)
-            .fetch_one(pool)
-            .await?;
-        let mut rows = rows.as_array().cloned().unwrap_or_default();
-        return Ok(Some(hash_metadata_collection(metadata_name, &mut rows)));
-    }
-
-    let Some(table_name) = metadata_collection_table(metadata_name) else {
+) -> Result<Option<String>, redis::RedisError> {
+    let Some(key) = metadata_collection_hash_key(workspace_id, metadata_name) else {
         return Ok(None);
     };
-    let statement = format!(
-        "SELECT COALESCE(jsonb_agg(to_jsonb(metadata_entity) ORDER BY metadata_entity.id), \
-         '[]'::jsonb) FROM core.{table_name} AS metadata_entity \
-         WHERE metadata_entity.\"workspaceId\" = $1"
-    );
-    let rows: Value = sqlx::query_scalar(&statement)
-        .bind(workspace_id)
-        .fetch_one(pool)
+    let token = Uuid::new_v4().to_string();
+    let mut connection = redis.get_multiplexed_async_connection().await?;
+    let _: String = redis::cmd("SET")
+        .arg(key)
+        .arg(&token)
+        .query_async(&mut connection)
         .await?;
-    let mut rows = rows.as_array().cloned().unwrap_or_default();
 
-    Ok(Some(hash_metadata_collection(metadata_name, &mut rows)))
+    Ok(Some(token))
 }
 
 pub async fn publish_metadata_event(
@@ -128,9 +127,31 @@ pub async fn publish_metadata_event(
         properties.insert(String::from("after"), after);
     }
 
-    let event = MetadataBroadcastEvent::new(event_type, record_id, Value::Object(properties));
+    publish_metadata_events(
+        ctx,
+        metadata_name,
+        vec![MetadataBroadcastEvent::new(
+            event_type,
+            record_id,
+            Value::Object(properties),
+        )],
+        parent_views,
+    )
+    .await;
+}
+
+pub async fn publish_metadata_events(
+    ctx: &OperationContext<'_>,
+    metadata_name: &str,
+    events: Vec<MetadataBroadcastEvent>,
+    parent_views: Option<&HashMap<String, Value>>,
+) {
+    if events.is_empty() {
+        return;
+    }
+
     let updated_collection_hash =
-        match load_updated_collection_hash(&ctx.state.core_pool, ctx.workspace_id, metadata_name)
+        match rotate_updated_collection_hash(&ctx.state.redis, ctx.workspace_id, metadata_name)
             .await
         {
             Ok(hash) => hash,
@@ -147,7 +168,7 @@ pub async fn publish_metadata_event(
     let batch = metadata_event_batch(
         ctx.workspace_id,
         metadata_name,
-        event,
+        events,
         parent_views,
         updated_collection_hash.as_deref(),
     );
@@ -176,7 +197,12 @@ pub async fn publish_metadata_event(
         .collect::<Vec<_>>();
 
     if !webhook_events.is_empty() {
-        let operation = batch.events[0].event_type.as_str();
+        let operation = batch
+            .events
+            .first()
+            .expect("non-empty metadata event batches have an operation")
+            .event_type
+            .as_str();
         let name = format!("metadata.{metadata_name}.{operation}");
         let user_id = ctx
             .auth
@@ -198,11 +224,11 @@ pub async fn publish_metadata_event(
 fn metadata_event_batch<'a>(
     workspace_id: Uuid,
     metadata_name: &'a str,
-    event: MetadataBroadcastEvent,
+    events: Vec<MetadataBroadcastEvent>,
     parent_views: Option<&'a HashMap<String, Value>>,
     updated_collection_hash: Option<&'a str>,
 ) -> MetadataEventBatch<'a> {
-    MetadataEventBatch::new(workspace_id, metadata_name, vec![event])
+    MetadataEventBatch::new(workspace_id, metadata_name, events)
         .with_context(MetadataBroadcastContext::workspace_wide().with_parent_views(parent_views))
         .with_updated_collection_hash(updated_collection_hash)
 }
@@ -212,23 +238,27 @@ mod tests {
     use super::*;
     use crate::events::payload::metadata_event_json;
 
+    fn assert_uuid_v4(token: &str) {
+        assert_eq!(
+            Uuid::parse_str(token)
+                .expect("collection token is a UUID")
+                .get_version_num(),
+            4
+        );
+    }
+
     #[test]
     fn metadata_collection_hash_reaches_the_sse_event_payload() {
-        let hash = hash_metadata_collection(
-            "view",
-            &mut [
-                json!({ "id": "view-2", "name": "People" }),
-                json!({ "id": "view-1", "name": "Accounts" }),
-            ],
-        );
+        let hash = Uuid::new_v4().to_string();
+        assert_uuid_v4(&hash);
         let batch = metadata_event_batch(
             Uuid::new_v4(),
             "view",
-            MetadataBroadcastEvent::new(
+            vec![MetadataBroadcastEvent::new(
                 MetadataEventType::Created,
                 Uuid::new_v4().to_string(),
                 json!({ "after": { "name": "Accounts" } }),
-            ),
+            )],
             None,
             Some(&hash),
         );
@@ -257,14 +287,11 @@ mod tests {
                 }
             }),
         );
-        let private_hash = hash_metadata_collection(
-            "view",
-            &mut [json!({ "id": "private-view", "visibility": "UNLISTED" })],
-        );
+        let private_hash = Uuid::new_v4().to_string();
         let private_batch = metadata_event_batch(
             workspace_id,
             "view",
-            private_event,
+            vec![private_event],
             None,
             Some(&private_hash),
         );
@@ -287,14 +314,11 @@ mod tests {
             Uuid::new_v4().to_string(),
             json!({ "after": { "visibility": "WORKSPACE" } }),
         );
-        let workspace_hash = hash_metadata_collection(
-            "view",
-            &mut [json!({ "id": "workspace-view", "visibility": "WORKSPACE" })],
-        );
+        let workspace_hash = Uuid::new_v4().to_string();
         let workspace_batch = metadata_event_batch(
             workspace_id,
             "view",
-            workspace_event,
+            vec![workspace_event],
             None,
             Some(&workspace_hash),
         );
@@ -312,18 +336,71 @@ mod tests {
         );
     }
 
-    #[test]
-    fn metadata_collection_hash_is_stable_and_changes_with_persisted_rows() {
-        let mut first = [
-            json!({ "id": "row-2", "updatedAt": "2026-11-30T00:00:00Z" }),
-            json!({ "id": "row-1", "updatedAt": "2026-11-29T00:00:00Z" }),
-        ];
-        let mut reordered = [first[1].clone(), first[0].clone()];
-        let expected = hash_metadata_collection("view", &mut first);
+    #[tokio::test]
+    async fn redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation() {
+        let url = std::env::var("TEST_METADATA_REDIS_URL")
+            .expect("test-workspace.sh configures metadata token Redis");
+        let redis = redis::Client::open(url).expect("opening metadata token Redis");
+        let workspace_id = Uuid::new_v4();
+        let first_view = rotate_updated_collection_hash(&redis, workspace_id, "view")
+            .await
+            .expect("rotating view collection token")
+            .expect("view collection is supported");
+        assert_uuid_v4(&first_view);
+        let expected_view_key = format!("flatViewMaps:{workspace_id}:hash");
+        assert_eq!(
+            metadata_collection_hash_key(workspace_id, "view").as_deref(),
+            Some(expected_view_key.as_str())
+        );
 
-        assert_eq!(hash_metadata_collection("view", &mut reordered), expected);
-        reordered[0]["updatedAt"] = json!("2026-11-30T01:00:00Z");
-        assert_ne!(hash_metadata_collection("view", &mut reordered), expected);
-        assert_ne!(hash_metadata_collection("index", &mut reordered), expected);
+        let field_token = rotate_updated_collection_hash(&redis, workspace_id, "fieldMetadata")
+            .await
+            .expect("rotating field metadata collection token")
+            .expect("field metadata collection is supported");
+        assert_uuid_v4(&field_token);
+        assert_ne!(first_view, field_token);
+
+        let mut connection = redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting to metadata token Redis");
+        let stored_view_token: String = redis::cmd("GET")
+            .arg(&expected_view_key)
+            .query_async(&mut connection)
+            .await
+            .expect("reading the unchanged view token");
+        assert_eq!(stored_view_token, first_view);
+
+        let second_view = rotate_updated_collection_hash(&redis, workspace_id, "view")
+            .await
+            .expect("rotating view token after mutation")
+            .expect("view collection is supported");
+        assert_uuid_v4(&second_view);
+        assert_ne!(first_view, second_view);
+
+        let stored_field_token: String = redis::cmd("GET")
+            .arg(metadata_collection_hash_key(workspace_id, "fieldMetadata").unwrap())
+            .query_async(&mut connection)
+            .await
+            .expect("reading field metadata token");
+        assert_eq!(stored_field_token, field_token);
+        let stored_view_token: String = redis::cmd("GET")
+            .arg(expected_view_key)
+            .query_async(&mut connection)
+            .await
+            .expect("reading the rotated view token");
+        assert_eq!(stored_view_token, second_view);
+
+        assert!(
+            rotate_updated_collection_hash(&redis, workspace_id, "unsupportedName")
+                .await
+                .expect("unsupported names do not need a cache token")
+                .is_none()
+        );
+        assert!(metadata_collection_hash_key(workspace_id, "indexMetadata").is_none());
+        assert_eq!(
+            metadata_collection_hash_key(workspace_id, "agent").as_deref(),
+            Some(format!("flatAgentMaps:{workspace_id}:hash").as_str())
+        );
     }
 }

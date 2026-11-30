@@ -1000,9 +1000,8 @@ mod tests {
 
     #[tokio::test]
     async fn redis_metadata_jobs_are_enqueued_claimed_and_delivered() {
-        let Ok(url) = std::env::var("TEST_METADATA_REDIS_URL") else {
-            return;
-        };
+        let url = std::env::var("TEST_METADATA_REDIS_URL")
+            .expect("the standard test harness configures metadata test Redis");
         use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
         use tokio::net::TcpListener;
 

@@ -7,7 +7,7 @@ use url::Url;
 use uuid::Uuid;
 
 use super::errors::GraphQlError;
-use super::events::publish_metadata_event;
+use super::events::{publish_metadata_event, publish_metadata_events};
 use super::graphql::FieldSelection;
 use super::input::optional_string;
 use super::service::build_options;
@@ -45,7 +45,7 @@ use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
 use super::views::view_group_dto;
-use crate::events::gate::MetadataEventType;
+use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
 use crate::file::FileUrlSigner;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -418,18 +418,17 @@ async fn update_many_objects(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
 
     let results = update_objects(ctx, inputs).await?;
 
-    for node in &results {
-        publish_metadata_event(
-            ctx,
-            "objectMetadata",
-            MetadataEventType::Updated,
-            node["id"].as_str().unwrap_or_default(),
-            None,
-            Some(node.clone()),
-            None,
-        )
-        .await;
-    }
+    let events = results
+        .iter()
+        .map(|node| {
+            MetadataBroadcastEvent::new(
+                MetadataEventType::Updated,
+                node["id"].as_str().unwrap_or_default(),
+                json!({"after": node}),
+            )
+        })
+        .collect();
+    publish_metadata_events(ctx, "objectMetadata", events, None).await;
 
     Ok(Value::Array(results))
 }
