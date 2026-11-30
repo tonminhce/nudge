@@ -15,6 +15,7 @@ pub enum ResolverMethod {
     CreateOne,
     CreateMany,
     UpdateOne,
+    UpdateMany,
     DeleteOne,
     DestroyOne,
     RestoreOne,
@@ -38,6 +39,7 @@ impl ResolverMethod {
             Self::CreateOne => "createOne",
             Self::CreateMany => "createMany",
             Self::UpdateOne => "updateOne",
+            Self::UpdateMany => "updateMany",
             Self::DeleteOne => "deleteOne",
             Self::DestroyOne => "destroyOne",
             Self::RestoreOne => "restoreOne",
@@ -102,6 +104,10 @@ impl WorkspaceSchema {
                     format!("update{}", pascal_case(&object.name_singular)),
                 ),
                 (
+                    ResolverMethod::UpdateMany,
+                    format!("updateMany{}", pascal_case(&object.name_plural)),
+                ),
+                (
                     ResolverMethod::DeleteOne,
                     format!("delete{}", pascal_case(&object.name_singular)),
                 ),
@@ -158,6 +164,10 @@ impl WorkspaceSchema {
             .find(|object| object.name_singular == name_singular)
     }
 
+    pub fn object_by_id(&self, id: &uuid::Uuid) -> Option<&FlatObjectMetadata> {
+        self.objects.iter().find(|object| object.id == *id)
+    }
+
     pub fn fields(&self, object_name_singular: &str) -> &[FlatFieldMetadata] {
         self.object(object_name_singular)
             .and_then(|object| self.fields_by_object_id.get(&object.id.to_string()))
@@ -203,6 +213,7 @@ impl WorkspaceSchema {
                     format!("create{}", pascal_case(&object.name_singular)),
                     format!("create{}", pascal_case(&object.name_plural)),
                     format!("update{}", pascal_case(&object.name_singular)),
+                    format!("updateMany{}", pascal_case(&object.name_plural)),
                     format!("delete{}", pascal_case(&object.name_singular)),
                     format!("destroy{}", pascal_case(&object.name_singular)),
                     format!("restore{}", pascal_case(&object.name_singular)),
@@ -405,6 +416,9 @@ impl WorkspaceSchema {
             let name = format!("create{plural}");
             sdl.push_str(&format!(
                 "  {name}(data: [JSON!]!, upsert: Boolean): [{type_name}!]!\n"
+            ));
+            sdl.push_str(&format!(
+                "  updateMany{plural}(filter: JSON!, data: JSON!): [{type_name}!]!\n"
             ));
             sdl.push_str(&format!(
                 "  merge{plural}(ids: [UUID!]!, conflictPriorityIndex: Int!, dryRun: Boolean = false): {type_name}!\n"
@@ -743,7 +757,7 @@ fn graphql_scalar(field_type: crate::metadata::flat::FieldMetadataType) -> &'sta
 
 pub const INTROSPECTION_FIELDS: [&str; 2] = ["__schema", "__type"];
 
-pub const CORE_FIELDS: [&str; 11] = [
+pub const CORE_FIELDS: [&str; 12] = [
     "currentUser",
     "currentWorkspace",
     "workspaceMember",
@@ -754,6 +768,7 @@ pub const CORE_FIELDS: [&str; 11] = [
     "validateWorkspaceInviteHash",
     "apiKey",
     "apiKeys",
+    "recordPermissions",
     "__typename",
 ];
 
@@ -815,6 +830,7 @@ mod tests {
             ("createPerson", ResolverMethod::CreateOne),
             ("createPeople", ResolverMethod::CreateMany),
             ("updatePerson", ResolverMethod::UpdateOne),
+            ("updateManyPeople", ResolverMethod::UpdateMany),
             ("deletePerson", ResolverMethod::DeleteOne),
             ("destroyPerson", ResolverMethod::DestroyOne),
             ("restorePerson", ResolverMethod::RestoreOne),
@@ -858,6 +874,11 @@ mod tests {
             classify_root("currentUser", &schema),
             RootClassification::Core
         );
+        assert_eq!(
+            classify_root("recordPermissions", &schema),
+            RootClassification::Core
+        );
+        assert!(CORE_FIELDS.contains(&"recordPermissions"));
     }
 
     #[test]
@@ -877,6 +898,7 @@ mod tests {
             "upstream publishes includeRecords only in the direct-execution argument allowlist"
         );
         assert!(sdl.contains("person(filter: JSON!"));
+        assert!(sdl.contains("updateManyPeople(filter: JSON!, data: JSON!): [Person!]!"));
         assert!(sdl.contains(
             "personDuplicates(ids: [UUID], data: [PersonCreateInput]): [PersonConnection!]"
         ));

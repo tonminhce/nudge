@@ -1,3 +1,4 @@
+mod api_rate_limit;
 mod auth;
 mod db;
 mod email;
@@ -8,12 +9,15 @@ mod permissions;
 pub mod query;
 mod routes;
 mod secure_http;
+mod standard_application;
 mod standard_objects;
 mod state;
 #[cfg(test)]
 mod test_support;
+mod throttler;
 mod validation;
 mod webhook;
+mod workflow;
 mod workspace_migrations;
 
 use anyhow::Context;
@@ -40,8 +44,17 @@ async fn main() -> anyhow::Result<()> {
         tracing::info!("email delivery worker installed");
     }
 
-    if crate::webhook::install_webhook_dispatcher(state.core_pool.clone(), state.redis.clone()) {
+    if crate::webhook::install_webhook_dispatcher(
+        state.core_pool.clone(),
+        state.redis.clone(),
+        state.metadata_cache.clone(),
+        state.permission_cache.clone(),
+    ) {
         tracing::info!("webhook dispatcher installed");
+    }
+
+    if crate::workflow::install_workflow_trigger_dispatcher(state.clone()) {
+        tracing::info!("workflow trigger dispatcher installed");
     }
 
     if crate::standard_objects::backfill_is_enabled() {

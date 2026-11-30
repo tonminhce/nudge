@@ -6,6 +6,7 @@ pub mod graphql;
 pub mod handlers;
 pub mod input;
 pub mod service;
+pub mod validation_rules;
 pub mod views;
 
 use std::collections::HashMap;
@@ -382,6 +383,11 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "deleteFieldMetadata"
             | "createOneIndex"
             | "deleteOneIndex"
+            | "validationRules"
+            | "validationRulesReadingField"
+            | "createValidationRule"
+            | "updateValidationRule"
+            | "deleteValidationRule"
             | "createWebhook"
             | "updateWebhook"
             | "deleteWebhook"
@@ -596,6 +602,14 @@ mod tests {
                 r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label isActive availabilityType engineComponentKey } } } }"#,
                 "commandMenuItems",
             ),
+            (
+                r#"query { validationRules(objectMetadataId: "00000000-0000-4000-8000-000000000001") { id name expression message isActive } }"#,
+                "validationRules",
+            ),
+            (
+                r#"query { validationRulesReadingField(fieldMetadataId: "00000000-0000-4000-8000-000000000001") { id } }"#,
+                "validationRulesReadingField",
+            ),
         ] {
             let request = parse_request(GraphqlRequestBody {
                 query: Some(query.to_string()),
@@ -619,6 +633,17 @@ mod tests {
         assert!(!is_metadata_root_field("viewField"));
         assert!(!is_metadata_root_field("recordViews"));
         assert!(!is_metadata_root_field("unknownMetadataRoot"));
+    }
+
+    #[test]
+    fn validation_rule_mutations_are_accepted_metadata_roots() {
+        for root in [
+            "createValidationRule",
+            "updateValidationRule",
+            "deleteValidationRule",
+        ] {
+            assert!(is_metadata_root_field(root));
+        }
     }
 
     #[test]

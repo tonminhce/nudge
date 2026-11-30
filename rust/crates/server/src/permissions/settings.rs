@@ -14,6 +14,7 @@ use super::error::PermissionError;
 use super::error::PermissionErrorCode;
 use super::kernel::compute_context_records_permissions;
 use super::loader::load_workspace_permission_set;
+use super::model::PermissionPrincipalKind;
 use super::model::RoleDefinition;
 use super::model::RoleRecordsPermissions;
 use super::model::WorkspacePermissionSet;
@@ -58,6 +59,126 @@ pub async fn records_permissions_for_auth(
     let mut permissions = compute_context_records_permissions(&workspace, &context);
     super::access_group::prepare_company_read(state, &maps, &mut permissions).await?;
     Ok(Some(permissions))
+}
+
+pub async fn webhook_record_read_access(
+    pool: &sqlx::PgPool,
+    workspace_id: Uuid,
+    role_ids: &[Uuid],
+    metadata_cache: &crate::metadata::cache::WorkspaceFlatMapsCache,
+    permission_cache: &super::PermissionCache,
+) -> Result<
+    (
+        crate::query::runner::base::RunnerSchema,
+        std::collections::HashMap<Uuid, Option<RoleRecordsPermissions>>,
+    ),
+    PermissionError,
+> {
+    let maps = metadata_cache
+        .get_or_recompute(pool, workspace_id)
+        .await
+        .map_err(|error| {
+            PermissionError::new(
+                PermissionErrorCode::RecordPermissionQueryFailed,
+                error.to_string(),
+            )
+        })?;
+    let runner_schema =
+        super::access_group::build_runner_schema(&workspace_id, &maps).map_err(|error| {
+            PermissionError::new(
+                PermissionErrorCode::RecordPermissionQueryFailed,
+                error.to_string(),
+            )
+        })?;
+    let objects = maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let fields = maps
+        .field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let workspace = super::loader::load_workspace_permission_set(
+        pool,
+        workspace_id,
+        &objects,
+        &fields,
+        permission_cache,
+    )
+    .await?;
+    Ok((
+        runner_schema,
+        role_ids
+            .iter()
+            .copied()
+            .map(|role_id| {
+                (
+                    role_id,
+                    super::kernel::webhook_role_records_permissions(
+                        &workspace,
+                        workspace_id,
+                        role_id,
+                    ),
+                )
+            })
+            .collect(),
+    ))
+}
+
+pub async fn records_permissions_for_workflow_trigger(
+    state: &AppState,
+    workspace_id: Uuid,
+    role_id: Uuid,
+    application_id: Uuid,
+) -> Result<RoleRecordsPermissions, PermissionError> {
+    let maps = load_flat_maps(state, workspace_id).await.map_err(|error| {
+        PermissionError::new(
+            PermissionErrorCode::RecordPermissionQueryFailed,
+            error.message,
+        )
+    })?;
+    let objects = maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let fields = maps
+        .field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let workspace = load_workspace_permission_set(
+        &state.core_pool,
+        workspace_id,
+        &objects,
+        &fields,
+        &state.permission_cache,
+    )
+    .await?;
+    let context = PermissionsContext {
+        workspace_id: Some(workspace_id),
+        principal_kind: PermissionPrincipalKind::Application,
+        user_id: None,
+        user_workspace_id: None,
+        workspace_member_id: None,
+        api_key_id: None,
+        agent_id: None,
+        application_id: Some(application_id),
+        main_role_ids: vec![role_id],
+        limiting_role_ids: Vec::new(),
+        is_system: false,
+    };
+    let mut permissions = super::kernel::records_permissions_for_application_role(
+        &workspace, &context, &objects, &fields,
+    );
+    super::access_group::prepare_company_read(state, &maps, &mut permissions).await?;
+    Ok(permissions)
 }
 
 pub async fn current_user_workspace_permissions_for_auth(
@@ -183,10 +304,7 @@ fn permission_flags(
     workspace: &WorkspacePermissionSet,
     context: &PermissionsContext,
 ) -> BTreeMap<String, bool> {
-    let mut main_role_ids = context.main_role_ids.clone();
-    if main_role_ids.is_empty() {
-        main_role_ids = context.role_ids().into_iter().collect();
-    }
+    let main_role_ids = context.main_role_ids.clone();
     ALL_PERMISSION_FLAGS
         .iter()
         .map(|key| {

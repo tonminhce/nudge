@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use serde_json::Map;
 use serde_json::Value;
 use sqlx::Column;
@@ -20,9 +22,19 @@ use super::base::normalize_record_links;
 use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::files_field_sync::file_field_snapshot_columns;
+use super::files_field_sync::has_file_field_update;
+use super::files_field_sync::has_file_fields;
+use super::files_field_sync::release_file_fields_on_destroy;
+use super::files_field_sync::sync_file_fields_on_update;
+use super::permissions::field_id;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_write;
 use super::relation_nested::resolve_relation_nested_queries;
+use super::relation_nested::resolve_relation_nested_queries_in_transaction;
+use super::rls::assert_locked_fields_were_unlocked;
+use super::rls::attach_relation_access_conditions;
+use super::rls::row_locked_field_filter;
 use super::rls::row_write_access_filter;
 use super::rls::validate_updated_rows;
 use super::snapshots::read_stored_records;
@@ -96,6 +108,7 @@ pub async fn run_mutation(
         returning_columns,
         false,
         None,
+        None,
     )
     .await?
     .records)
@@ -125,6 +138,7 @@ pub async fn run_mutation_with_snapshots(
         returning_columns,
         true,
         None,
+        None,
     )
     .await?
     .snapshots)
@@ -143,6 +157,7 @@ pub async fn run_mutation_in_transaction(
     with_deleted: bool,
     returning_columns: Vec<String>,
     capture_snapshots: bool,
+    input_index: Option<usize>,
 ) -> Result<MutationExecution, RunnerError> {
     run_mutation_inner(
         pool,
@@ -155,6 +170,7 @@ pub async fn run_mutation_in_transaction(
         with_deleted,
         returning_columns,
         capture_snapshots,
+        input_index,
         Some(transaction),
     )
     .await
@@ -172,16 +188,55 @@ async fn run_mutation_inner(
     with_deleted: bool,
     returning_columns: Vec<String>,
     capture_snapshots: bool,
-    caller_transaction: Option<&mut PgConnection>,
+    input_index: Option<usize>,
+    mut caller_transaction: Option<&mut PgConnection>,
 ) -> Result<MutationExecution, RunnerError> {
     let model = schema.object(object_name_singular)?;
+    if kind == FilteredMutationKind::Update {
+        if let Some(data) = data.as_ref().and_then(Value::as_object) {
+            crate::validation::record::validate_record_data(model, data)
+                .map_err(RunnerError::from)?;
+        }
+    }
+    let validate_rules = kind == FilteredMutationKind::Update
+        && !schema
+            .validation_rules_for_object(model.object.id)
+            .is_empty();
+    let recompute_access_groups = caller_transaction.is_none()
+        && schema.requires_access_group_recompute(object_name_singular);
+    let has_nested_relation_create = kind == FilteredMutationKind::Update
+        && data
+            .as_ref()
+            .and_then(Value::as_object)
+            .is_some_and(|record| {
+                record.iter().any(|(key, value)| {
+                    model.shape.relation(key).is_some()
+                        && value.get("create").is_some_and(|create| !create.is_null())
+                })
+            });
+    let mut owned_transaction = if caller_transaction.is_none()
+        && (validate_rules || recompute_access_groups || has_nested_relation_create)
+    {
+        Some(pool.begin().await.map_err(RunnerError::database)?)
+    } else {
+        None
+    };
+    if recompute_access_groups {
+        if let Some(transaction) = owned_transaction.as_mut() {
+            crate::permissions::access_group::lock_company_access_groups(transaction, schema)
+                .await
+                .map_err(|error| {
+                    RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
+                })?;
+        }
+    }
     let alias = object_name_singular;
     validate_filter_read(schema, model, filter.as_ref())?;
     let mut suffixes = Suffixes::new();
     let compiled_filter =
         compile_runner_filter(schema, object_name_singular, filter.as_ref(), &mut suffixes)?;
     let mut parameter_map = serde_json::Map::new();
-    let clauses;
+    let mut clauses;
 
     if let Some(compiled_filter) = compiled_filter {
         clauses = compiled_filter.clauses;
@@ -189,6 +244,16 @@ async fn run_mutation_inner(
     } else {
         clauses = Vec::new();
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        kind.permission_operation(),
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
 
     let mut user_where = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let where_clauses = if user_where.is_empty() {
@@ -207,31 +272,57 @@ async fn run_mutation_inner(
     }
 
     if kind == FilteredMutationKind::Update {
+        crate::validation::record::normalize_record_data(model, &mut set_columns)?;
         normalize_record_links(model, &mut set_columns);
 
         if !set_columns.is_empty() {
             let mut relation_records = vec![set_columns];
-            resolve_relation_nested_queries(
-                pool,
-                schema,
-                object_name_singular,
-                &mut relation_records,
-                actor,
-            )
-            .await?;
+            if let Some(transaction) = caller_transaction.as_deref_mut() {
+                resolve_relation_nested_queries_in_transaction(
+                    pool,
+                    transaction,
+                    schema,
+                    object_name_singular,
+                    &mut relation_records,
+                    actor,
+                )
+                .await?;
+            } else if let Some(transaction) = owned_transaction.as_mut() {
+                resolve_relation_nested_queries_in_transaction(
+                    pool,
+                    transaction,
+                    schema,
+                    object_name_singular,
+                    &mut relation_records,
+                    actor,
+                )
+                .await?;
+            } else {
+                resolve_relation_nested_queries(
+                    pool,
+                    schema,
+                    object_name_singular,
+                    &mut relation_records,
+                    actor,
+                )
+                .await?;
+            }
             set_columns = relation_records.swap_remove(0);
         }
 
         inject_updated_by_on_update(model, &mut set_columns, actor)?;
     }
 
-    let expanded_columns = if kind == FilteredMutationKind::Update {
+    let mut expanded_columns = if kind == FilteredMutationKind::Update {
         crate::query::repository::expand_record_columns(&model.shape, &set_columns)
             .map_err(RunnerError::from_repository)?
     } else {
         Vec::new()
     };
-    let set_columns = expanded_columns.clone();
+    let mut record_columns = expanded_columns.iter().cloned().collect::<Map<_, _>>();
+    let file_sync_required =
+        kind == FilteredMutationKind::Update && has_file_field_update(model, &record_columns);
+    let destroy_release_required = kind == FilteredMutationKind::Destroy && has_file_fields(model);
     let snapshot_columns = capture_snapshots.then(|| readable_stored_columns(schema, model));
     let returning_columns = if let Some(columns) = &snapshot_columns {
         stored_column_names(columns)
@@ -241,14 +332,21 @@ async fn run_mutation_inner(
         returning_columns
     };
     let return_id = returning_columns.iter().any(|column| column == "id");
-    let data = set_columns.iter().cloned().collect::<Map<String, Value>>();
     validate_write(
         schema,
         model,
         kind.permission_operation(),
-        &data,
+        &record_columns,
         &returning_columns,
     )?;
+    let updated_field_ids = if kind == FilteredMutationKind::Update {
+        record_columns
+            .keys()
+            .filter_map(|name| field_id(model, name))
+            .collect::<BTreeSet<_>>()
+    } else {
+        BTreeSet::new()
+    };
     let access = row_write_access_filter(
         pool,
         schema,
@@ -262,6 +360,18 @@ async fn run_mutation_inner(
     } else {
         None
     };
+    let field_lock = if kind == FilteredMutationKind::Update {
+        row_locked_field_filter(
+            pool,
+            schema,
+            object_name_singular,
+            &updated_field_ids,
+            &mut suffixes,
+        )
+        .await?
+    } else {
+        None
+    };
     let mut row_access_conditions = Vec::new();
     if let Some(access) = access {
         let condition =
@@ -270,14 +380,18 @@ async fn run_mutation_inner(
         parameter_map.extend(access.params);
     }
     let validate_update = update_access.is_some();
-    let recompute_access_groups = caller_transaction.is_none()
-        && schema.requires_access_group_recompute(object_name_singular);
     let mut returning_columns = returning_columns;
-    if (validate_update || recompute_access_groups) && !return_id {
+    if (validate_update || recompute_access_groups || validate_rules) && !return_id {
         returning_columns.push(String::from("id"));
     }
-    let mut owned_transaction = if caller_transaction.is_none()
-        && (validate_update || capture_snapshots || recompute_access_groups)
+    if owned_transaction.is_none()
+        && caller_transaction.is_none()
+        && (validate_update
+            || capture_snapshots
+            || recompute_access_groups
+            || validate_rules
+            || file_sync_required
+            || destroy_release_required)
     {
         let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
         if recompute_access_groups {
@@ -287,10 +401,8 @@ async fn run_mutation_inner(
                     RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
                 })?;
         }
-        Some(transaction)
-    } else {
-        None
-    };
+        owned_transaction = Some(transaction);
+    }
     let mut connection: Option<&mut PgConnection> =
         match (&mut owned_transaction, caller_transaction) {
             (Some(transaction), _) => Some(&mut **transaction),
@@ -300,6 +412,7 @@ async fn run_mutation_inner(
     let mut where_clauses = where_clauses;
     let mut parameter_map = parameter_map;
     let mut snapshots = Vec::new();
+    let mut validation_before_records = std::collections::HashMap::new();
     if let Some(transaction) = connection.as_mut() {
         let access_condition = row_access_conditions.first().cloned().unwrap_or_default();
         let ids = lock_update_candidates(
@@ -313,6 +426,35 @@ async fn run_mutation_inner(
             with_deleted,
         )
         .await?;
+        if let Some(field_lock) = field_lock.as_ref() {
+            assert_locked_fields_were_unlocked(
+                &mut **transaction,
+                schema,
+                object_name_singular,
+                &ids,
+                field_lock,
+            )
+            .await?;
+        }
+        if file_sync_required {
+            let columns = file_field_snapshot_columns(model);
+            let previous_records =
+                read_stored_records(&mut **transaction, model, &columns, &ids).await?;
+            sync_file_fields_on_update(
+                transaction,
+                model,
+                &ids,
+                &previous_records,
+                &mut record_columns,
+            )
+            .await?;
+        }
+        if destroy_release_required {
+            let columns = file_field_snapshot_columns(model);
+            let destroyed_records =
+                read_stored_records(&mut **transaction, model, &columns, &ids).await?;
+            release_file_fields_on_destroy(transaction, model, &destroyed_records).await?;
+        }
         if capture_snapshots {
             let columns = snapshot_columns.as_ref().expect("snapshot columns");
             let before = read_stored_records(&mut **transaction, model, columns, &ids).await?;
@@ -326,7 +468,11 @@ async fn run_mutation_inner(
                 })
                 .collect();
         }
-        if validate_update || capture_snapshots {
+        if validate_rules {
+            validation_before_records =
+                read_stored_records(&mut **transaction, model, &model.shape.columns, &ids).await?;
+        }
+        if validate_update || capture_snapshots || validate_rules {
             let mut id_parameters = Map::new();
             id_parameters.insert(
                 String::from("rlsIds"),
@@ -341,6 +487,13 @@ async fn run_mutation_inner(
             parameter_map = id_parameters;
         }
     }
+    expanded_columns = if kind == FilteredMutationKind::Update {
+        crate::query::repository::expand_record_columns(&model.shape, &record_columns)
+            .map_err(RunnerError::from_repository)?
+    } else {
+        Vec::new()
+    };
+    let set_columns = expanded_columns.clone();
     let state = MutationStatementState {
         alias,
         shape: &model.shape,
@@ -361,10 +514,19 @@ async fn run_mutation_inner(
                 column.field_metadata_type,
                 crate::metadata::flat::FieldMetadataType::Select
                     | crate::metadata::flat::FieldMetadataType::TsVector
+                    | crate::metadata::flat::FieldMetadataType::MultiSelect
+                    | crate::metadata::flat::FieldMetadataType::Numeric
             )
         }) {
+            let suffix = if column.field_metadata_type
+                == crate::metadata::flat::FieldMetadataType::MultiSelect
+            {
+                "::text[]"
+            } else {
+                "::text"
+            };
             let expression = format!(
-                "{}::text",
+                "{}{suffix}",
                 quote_identifier(alias)? + "." + &quote_identifier(&column.column_name)?
             );
             let returned = format!(
@@ -411,6 +573,24 @@ async fn run_mutation_inner(
             .map(|row| row.try_get::<Uuid, _>(id_alias.as_str()))
             .collect::<Result<Vec<_>, _>>()
             .map_err(RunnerError::database)?;
+        if validate_rules {
+            let input_index_by_record_id = input_index
+                .map(|input_index| {
+                    ids.iter()
+                        .map(|id| (*id, input_index))
+                        .collect::<std::collections::HashMap<_, _>>()
+                })
+                .unwrap_or_default();
+            crate::validation::rules::validate_written_records(
+                transaction,
+                schema,
+                model,
+                &ids,
+                &validation_before_records,
+                &input_index_by_record_id,
+            )
+            .await?;
+        }
         if let Some(update_access) = update_access.as_ref() {
             validate_updated_rows(
                 &mut **transaction,
@@ -646,6 +826,43 @@ pub async fn require_filtered_mutation(
     Ok(results.len())
 }
 
+#[allow(clippy::too_many_arguments)]
+pub async fn require_filtered_mutation_with_snapshots(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+) -> Result<Vec<MutationSnapshot>, RunnerError> {
+    if filter
+        .as_ref()
+        .and_then(Value::as_object)
+        .is_none_or(|filter| filter.is_empty())
+    {
+        return Err(RunnerError::new(
+            "INVALID_ARGS_FILTER",
+            "A filtered mutation requires a non-empty filter",
+        ));
+    }
+
+    run_mutation_with_snapshots(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+    )
+    .await
+}
+
 #[cfg(test)]
 mod db_tests {
     use super::*;
@@ -810,6 +1027,310 @@ mod db_tests {
             allowed?,
             json!({ "item_jobTitle": "Engineer" }),
             "internal id must not leak into mutation results"
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn update_denies_locked_rows_before_writing_and_keeps_valid_moves(
+    ) -> Result<(), RunnerError> {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return Ok(());
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .map_err(RunnerError::database)?;
+        let workspace_id = Uuid::new_v4();
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let schema_sql = quote_identifier(&schema_name)?;
+        let table_sql = format!("{schema_sql}.{}", quote_identifier("task")?);
+        let object_id = Uuid::new_v4();
+        let stage_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("stage"),
+            label: String::from("stage"),
+            ..Default::default()
+        };
+        let title_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("title"),
+            label: String::from("title"),
+            ..Default::default()
+        };
+        let fields = vec![
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Uuid,
+                name: String::from("id"),
+                label: String::from("id"),
+                ..Default::default()
+            },
+            stage_field.clone(),
+            title_field.clone(),
+        ];
+        let mut field_maps = FlatEntityMaps::default();
+        for field in &fields {
+            field_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            name_singular: String::from("task"),
+            name_plural: String::from("tasks"),
+            label_singular: String::from("task"),
+            label_plural: String::from("tasks"),
+            target_table_name: Some(String::from("task")),
+            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
+            ..Default::default()
+        };
+        let stage_rule =
+            |value: &str, uneditable: Vec<Uuid>| crate::permissions::RowLevelRecordsPermissions {
+                rule_id: Uuid::new_v4().to_string(),
+                can_update_records: true,
+                predicates: vec![json!({
+                    "id": Uuid::new_v4().to_string(),
+                    "fieldMetadataId": stage_field.id.to_string(),
+                    "objectMetadataId": object_id.to_string(),
+                    "operand": "IS",
+                    "value": value
+                })],
+                uneditable_fields: uneditable.iter().map(|id| id.to_string()).collect(),
+                ..Default::default()
+            };
+        let title_rule = || crate::permissions::RowLevelRecordsPermissions {
+            rule_id: Uuid::new_v4().to_string(),
+            can_update_records: true,
+            predicates: vec![json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": title_field.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS",
+                "value": "shared"
+            })],
+            ..Default::default()
+        };
+        let mut permissions = crate::permissions::RoleRecordsPermissions {
+            objects: [(object_id.to_string(), Default::default())]
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        };
+        let object_permission = permissions
+            .objects
+            .get_mut(&object_id.to_string())
+            .expect("object permission");
+        object_permission.object_metadata_id = object_id.to_string();
+        object_permission.row_level_records_permissions = Some(vec![
+            stage_rule("CLOSED", vec![stage_field.id]),
+            stage_rule("OPEN", Vec::new()),
+            stage_rule("IN_PROGRESS", Vec::new()),
+            title_rule(),
+        ]);
+        let schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[object],
+            &field_maps,
+            &FlatEntityMaps::default(),
+            permissions,
+            None,
+        )?;
+
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema_sql}")))
+            .execute(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE TABLE {table_sql} (id uuid PRIMARY KEY, stage text NOT NULL, title text NOT NULL)"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let locked_row = Uuid::new_v4();
+        let movable_row = Uuid::new_v4();
+        let closing_row = Uuid::new_v4();
+        let overlap_row = Uuid::new_v4();
+        for (id, stage, title) in [
+            (locked_row, "CLOSED", "before"),
+            (movable_row, "OPEN", "before"),
+            (closing_row, "OPEN", "before"),
+            (overlap_row, "CLOSED", "shared"),
+        ] {
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "INSERT INTO {table_sql} (id, stage, title) VALUES ($1, $2, $3)"
+            )))
+            .bind(id)
+            .bind(stage)
+            .bind(title)
+            .execute(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        }
+
+        async fn stored_stage_and_title(
+            pool: &sqlx::PgPool,
+            table_sql: &str,
+            id: Uuid,
+        ) -> Result<(String, String), RunnerError> {
+            sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
+                "SELECT stage, title FROM {table_sql} WHERE id = $1"
+            )))
+            .bind(id)
+            .fetch_one(pool)
+            .await
+            .map_err(RunnerError::database)
+        }
+
+        let locked_move = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": locked_row.to_string() } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let bulk_move = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "in": [movable_row.to_string(), locked_row.to_string()] } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let stored_locked_after_denials =
+            stored_stage_and_title(&pool, &table_sql, locked_row).await?;
+        let stored_movable_after_denials =
+            stored_stage_and_title(&pool, &table_sql, movable_row).await?;
+        let other_field = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": locked_row.to_string() } })),
+            Some(json!({ "title": "after" })),
+            None,
+            false,
+            vec![String::from("title")],
+        )
+        .await;
+        let moved = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": movable_row.to_string() } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let closing = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": closing_row.to_string() } })),
+            Some(json!({ "stage": "CLOSED" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let overlapped = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": overlap_row.to_string() } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let stored_movable = stored_stage_and_title(&pool, &table_sql, movable_row).await?;
+        let stored_closing = stored_stage_and_title(&pool, &table_sql, closing_row).await?;
+        let stored_overlap = stored_stage_and_title(&pool, &table_sql, overlap_row).await?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {schema_sql} CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+
+        let locked_move = locked_move.expect_err("a locked stage move must not apply");
+        assert_eq!(
+            locked_move.code(),
+            "PERMISSION_DENIED",
+            "a locked row must be reported as a permission failure"
+        );
+        let bulk_move = bulk_move.expect_err("a bulk update must not skip the locked row");
+        assert_eq!(bulk_move.code(), "PERMISSION_DENIED");
+        assert_eq!(
+            stored_locked_after_denials,
+            (String::from("CLOSED"), String::from("before")),
+            "the denied row keeps both columns"
+        );
+        assert_eq!(
+            stored_movable_after_denials,
+            (String::from("OPEN"), String::from("before")),
+            "a bulk update containing a locked row must not partially apply"
+        );
+        assert_eq!(
+            other_field?,
+            json!({ "task_title": "after" }),
+            "fields outside the rule list stay editable"
+        );
+        assert_eq!(
+            moved?,
+            json!({ "task_stage": "IN_PROGRESS" }),
+            "rows matched by rules without the field stay movable"
+        );
+        assert_eq!(
+            closing?,
+            json!({ "task_stage": "CLOSED" }),
+            "the before image decides field authorization"
+        );
+        assert_eq!(
+            stored_movable,
+            (String::from("IN_PROGRESS"), String::from("before")),
+            "the row matched by a rule without the field moves"
+        );
+        assert_eq!(
+            stored_closing,
+            (String::from("CLOSED"), String::from("before")),
+            "a valid move into a locked stage is persisted"
+        );
+        assert_eq!(
+            overlapped?,
+            json!({ "task_stage": "IN_PROGRESS" }),
+            "every matching rule must restrict the field before the write is denied"
+        );
+        assert_eq!(
+            stored_overlap,
+            (String::from("IN_PROGRESS"), String::from("shared")),
+            "the overlapping row moves despite the locking rule"
         );
         Ok(())
     }

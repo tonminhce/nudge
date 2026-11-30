@@ -27,7 +27,7 @@ jobs:
           workspaces: rust
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip query::record_export::tests::fixture_ --skip query::visibility::db_tests
+      - run: 'cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip query::record_export::tests::fixture_ --skip ::db_tests::'
         env:
           TEST_METADATA_REDIS_URL: redis://127.0.0.1:6379/15
           TEST_REDIS_URL: redis://127.0.0.1:6379
@@ -74,10 +74,46 @@ jobs:
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379
-      - run: cargo test -p nudge-server -- --test-threads=1 query::visibility::db_tests
+      - name: permission, auth, create and webhook database suites
+        run: |
+          set -o pipefail
+          cargo test -p nudge-server -- --test-threads=1 \
+            permissions::kernel::db_tests \
+            auth::middleware::tests \
+            query::runner::create::db_tests \
+            webhook::service::tests \
+            | tee /tmp/nudge-db-suite.log
+          for name in \
+            permissions::kernel::db_tests::an_application_token_collapses_the_main_roles_when_the_member_holds_the_application_role \
+            permissions::kernel::db_tests::a_member_without_roles_is_denied_record_access \
+            auth::middleware::tests::the_application_authorization_gates_the_access_token \
+            query::runner::create::db_tests::an_api_key_actor_persists_the_api_source_and_the_key_name \
+            webhook::service::tests::a_record_webhook_burst_is_metered_and_dropped_at_enqueue \
+            webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker \
+            ; do
+            grep -q "test $name ... ok" /tmp/nudge-db-suite.log || {
+              echo "required database test did not run: $name"
+              exit 1
+            }
+          done
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379
+          NUDGE_REQUIRE_REDIS_TESTS: "1"
+      - run: cargo test -p nudge-server bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+          NUDGE_REQUIRE_REDIS_TESTS: "1"
+      - run: cargo test -p nudge-server -- --test-threads=1 query::entry::graphql::tests::record_event_streams_mask_the_fields_each_subscriber_cannot_read query::entry::graphql::tests::record_event_streams_drop_records_each_subscriber_cannot_read query::entry::graphql::tests::create_one_upsert_publishes_updated_only_for_existing_records
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+      - name: visibility, group by, aggregate and rest database suites
+        run: cargo test -p nudge-server -- --test-threads=1 query::visibility::db_tests query::runner::group_by::db_tests query::runner::aggregate::db_tests permissions::access_group::db_tests query::entry::rest::db_tests
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+          TEST_METADATA_REDIS_URL: redis://127.0.0.1:6379/15
 
   e2e:
     name: auth end to end

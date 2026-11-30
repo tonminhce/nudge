@@ -30,6 +30,7 @@ pub struct ColumnShape {
     pub field_metadata_type: FieldMetadataType,
     pub composite_parent_field_name: Option<String>,
     pub is_array: bool,
+    pub is_enum_column: bool,
     pub empty_string_default: bool,
 }
 
@@ -96,6 +97,46 @@ fn target_table_name(object: &FlatObjectMetadata) -> String {
     }
 }
 
+pub fn read_column_cast(field_type: FieldMetadataType) -> Option<&'static str> {
+    match field_type {
+        FieldMetadataType::Numeric
+        | FieldMetadataType::Text
+        | FieldMetadataType::Select
+        | FieldMetadataType::Rating
+        | FieldMetadataType::TsVector => Some("::text"),
+        FieldMetadataType::MultiSelect => Some("::text[]"),
+        _ => None,
+    }
+}
+
+fn enum_backed_field(field_type: FieldMetadataType, options: Option<&Value>) -> bool {
+    is_enum_column_type(field_type)
+        && options.is_some_and(|value| {
+            value
+                .as_array()
+                .is_some_and(|values| values.iter().any(enum_backed_option))
+        })
+}
+
+fn enum_backed_property(field_type: FieldMetadataType, options: &[&str]) -> bool {
+    is_enum_column_type(field_type) && !options.is_empty()
+}
+
+fn is_enum_column_type(field_type: FieldMetadataType) -> bool {
+    matches!(
+        field_type,
+        FieldMetadataType::Select | FieldMetadataType::MultiSelect | FieldMetadataType::Rating
+    )
+}
+
+fn enum_backed_option(value: &Value) -> bool {
+    match value {
+        Value::String(_) => true,
+        Value::Object(object) => object.get("value").is_some_and(Value::is_string),
+        _ => false,
+    }
+}
+
 pub fn build_workspace_table_shape(
     workspace_id: &Uuid,
     flat_object_metadata: &FlatObjectMetadata,
@@ -146,6 +187,7 @@ pub fn build_workspace_table_shape(
                     field_metadata_type: field.field_type,
                     composite_parent_field_name: None,
                     is_array: false,
+                    is_enum_column: false,
                     empty_string_default: field.field_type == FieldMetadataType::Text,
                 });
             }
@@ -171,6 +213,7 @@ pub fn build_workspace_table_shape(
                             | FieldMetadataType::Phones
                             | FieldMetadataType::Links
                     ) && property.field_type.as_str() == "RAW_JSON",
+                    is_enum_column: enum_backed_property(property_type, property.options),
                     empty_string_default: property.field_type.as_str() == "TEXT"
                         && !(field.field_type == FieldMetadataType::Currency
                             && property.name == "currencyCode"),
@@ -187,6 +230,7 @@ pub fn build_workspace_table_shape(
             field_metadata_type: field.field_type,
             composite_parent_field_name: None,
             is_array: false,
+            is_enum_column: enum_backed_field(field.field_type, field.options.as_ref()),
             empty_string_default: field.field_type == FieldMetadataType::Text,
         });
     }
@@ -602,6 +646,75 @@ mod tests {
             );
         }
         assert_eq!(shape.column_names.len(), expected_columns.len());
+    }
+
+    fn column_is_enum_backed(field_type: FieldMetadataType, options: Value) -> bool {
+        let mut maps = person_fixture_maps();
+        let mut field = fixture_field(8, field_type, "favoriteColor", None, None, None);
+        field.options = Some(options);
+        let id = field.id.to_string();
+        let universal_identifier = field.universal_identifier.clone();
+        maps.add(id, field, universal_identifier, "application-id");
+
+        let mut object = person_fixture_object(
+            crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+        );
+        object
+            .field_ids
+            .push("20202020-0000-4000-8000-000000000008".to_string());
+
+        build_workspace_table_shape(&Uuid::nil(), &object, &maps)
+            .column("favoriteColor")
+            .expect("favoriteColor column")
+            .is_enum_column
+    }
+
+    #[test]
+    fn a_select_column_is_enum_backed_only_when_its_options_carry_string_values() {
+        let from_objects = column_is_enum_backed(
+            FieldMetadataType::Select,
+            serde_json::json!([{"value": "RED"}, {"value": "BLUE"}]),
+        );
+        assert!(from_objects);
+
+        let from_strings =
+            column_is_enum_backed(FieldMetadataType::Select, serde_json::json!(["RED"]));
+        assert!(from_strings);
+
+        let without_options =
+            column_is_enum_backed(FieldMetadataType::Select, serde_json::json!([]));
+        assert!(!without_options);
+
+        let numeric_options =
+            column_is_enum_backed(FieldMetadataType::Rating, serde_json::json!([{"value": 1}]));
+        assert!(!numeric_options);
+
+        let multi_select = column_is_enum_backed(
+            FieldMetadataType::MultiSelect,
+            serde_json::json!([{"value": "TAG"}]),
+        );
+        assert!(multi_select);
+
+        let plain_text = column_is_enum_backed(
+            FieldMetadataType::Text,
+            serde_json::json!([{"value": "RED"}]),
+        );
+        assert!(!plain_text);
+    }
+
+    #[test]
+    fn enum_and_numeric_columns_take_a_text_read_cast_and_the_rest_none() {
+        assert_eq!(read_column_cast(FieldMetadataType::Select), Some("::text"));
+        assert_eq!(read_column_cast(FieldMetadataType::Rating), Some("::text"));
+        assert_eq!(
+            read_column_cast(FieldMetadataType::MultiSelect),
+            Some("::text[]")
+        );
+        assert_eq!(read_column_cast(FieldMetadataType::Numeric), Some("::text"));
+        assert_eq!(read_column_cast(FieldMetadataType::Text), Some("::text"));
+        assert_eq!(read_column_cast(FieldMetadataType::Uuid), None);
+        assert_eq!(read_column_cast(FieldMetadataType::Relation), None);
+        assert_eq!(read_column_cast(FieldMetadataType::DateTime), None);
     }
 
     #[test]

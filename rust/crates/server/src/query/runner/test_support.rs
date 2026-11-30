@@ -40,7 +40,53 @@ pub(crate) fn test_config(pg_database_url: String) -> nudge_core::Config {
         allow_requests_to_twenty_icons: true,
         file_token_expires_in_secs: 86400,
         storage_local_path: ".local-storage".into(),
+        api_rate_limiting_short_ttl_in_ms: 1000,
+        api_rate_limiting_short_limit: 100,
+        api_rate_limiting_long_ttl_in_ms: 60000,
+        api_rate_limiting_long_limit: 100,
+        application_api_rate_limiting_ttl_in_ms: 60_000,
+        application_api_rate_limiting_limit: 500,
     }
+}
+
+pub(crate) async fn insert_rows(
+    state: &AppState,
+    shape: &crate::query::repository::table_shape::TableShape,
+    sql: &str,
+    parameters: &serde_json::Map<String, Value>,
+    column_names: &[String],
+) -> Vec<Uuid> {
+    let compiled =
+        crate::query::compile::compile_named_parameters(sql, parameters).expect("compiled insert");
+    let mut query = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
+
+    for (index, value) in compiled.values.iter().enumerate() {
+        let column_name = &column_names[index % column_names.len()];
+        let column_type = shape
+            .column(column_name)
+            .map(|column| column.field_metadata_type)
+            .unwrap_or(crate::metadata::flat::FieldMetadataType::Text);
+
+        if matches!(
+            column_type,
+            crate::metadata::flat::FieldMetadataType::Uuid
+                | crate::metadata::flat::FieldMetadataType::Relation
+                | crate::metadata::flat::FieldMetadataType::MorphRelation
+        ) {
+            let value = value
+                .as_str()
+                .and_then(|value| Uuid::parse_str(value).ok())
+                .expect("uuid insert value");
+            query = query.bind(value);
+        } else {
+            query = query.bind(value.as_str().expect("text insert value").to_string());
+        }
+    }
+
+    query
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("insert executes")
 }
 
 pub(crate) async fn seeded_workspace(url: &str) -> Option<SeededWorkspace> {
@@ -102,6 +148,22 @@ pub(crate) async fn seeded_workspace(url: &str) -> Option<SeededWorkspace> {
     .expect("insert aggregate role");
 
     sqlx::query(
+        "INSERT INTO core.\"role\" \
+         (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+         VALUES ($1, $2, 'Admin', $3, $4)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(
+        Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+            .expect("standard admin role identifier"),
+    )
+    .bind(application_id)
+    .bind(workspace_id)
+    .execute(&mut *fixture)
+    .await
+    .expect("insert aggregate admin role");
+
+    sqlx::query(
         "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \
             \"defaultRoleId\" = $2 WHERE id = $1",
     )
@@ -154,11 +216,18 @@ pub(crate) async fn runner_schema(seeded: &SeededWorkspace) -> crate::query::run
         .cloned()
         .collect::<Vec<_>>();
 
-    crate::query::runner::RunnerSchema::build(
+    crate::query::runner::RunnerSchema::build_with_validation_rules(
         &seeded.workspace_id,
         &objects,
         &maps.field_metadata_maps,
         &maps.index_metadata_maps,
+        crate::query::runner::RunnerValidationMetadata {
+            validation_rules: &maps.validation_rules,
+            field_options: &maps.field_metadata_option_maps,
+            workspace_custom_application_universal_identifier: maps
+                .workspace_custom_application_universal_identifier
+                .as_deref(),
+        },
     )
     .expect("build aggregate schema")
 }

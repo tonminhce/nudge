@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use axum::extract::FromRequestParts;
@@ -21,6 +22,7 @@ use uuid::Uuid;
 
 use crate::auth::error::AuthError;
 use crate::auth::middleware::AuthContext;
+use crate::file::folder::FileFolder;
 use crate::file::sign_search_avatars;
 use crate::file::FileUrlSigner;
 use crate::metadata::api::errors::GraphQlError;
@@ -38,13 +40,15 @@ use crate::metadata::names::pascal_case;
 use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
+use crate::permissions::user_workspace_permissions_for_auth;
+use crate::permissions::ObjectRecordsOperationType;
 use crate::query::cursor::encode_cursor_data;
 use crate::query::order::OrderByDirection;
+use crate::query::runner::accessible_record_ids;
 use crate::query::runner::aggregate::aggregate_result_name;
 use crate::query::runner::aggregate::Aggregate;
 use crate::query::runner::aggregate::AggregateOperation;
-use crate::query::runner::create_many;
-use crate::query::runner::create_one_with_snapshot;
+use crate::query::runner::create_many_with_event_snapshots;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
 use crate::query::runner::find_one;
@@ -53,6 +57,7 @@ use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
 use crate::query::runner::run_mutation_one;
 use crate::query::runner::run_mutation_one_with_snapshot;
+use crate::query::runner::run_mutation_with_snapshots;
 use crate::query::runner::search;
 use crate::query::runner::ActorContext;
 use crate::query::runner::CreateArgs;
@@ -65,12 +70,10 @@ use crate::query::runner::GroupByOrderTarget;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
+use crate::query::runner::RunnerValidationMetadata;
 use crate::query::runner::SearchArgs;
 use crate::query::runner::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 use crate::state::AppState;
-use crate::validation::validate_data_for_runner;
-use crate::validation::validate_for_runner;
-use crate::validation::validate_record_for_runner;
 
 use super::schema::classify_root;
 use super::schema::ResolverMethod;
@@ -299,7 +302,8 @@ async fn execute_graphql(
                 );
             }
 
-            match core_operation(&state, workspace_id, &auth, &selected.field).await {
+            match core_operation(&state, workspace_id, &schema, &maps, &auth, &selected.field).await
+            {
                 Ok(value) => data_response(&parts.headers, selected.field.response_key(), value),
                 Err(error) => error_response_for_key(
                     &parts.headers,
@@ -384,6 +388,27 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
     let message = error.message().to_string();
     let code = error.code();
     let user_friendly = error.user_friendly_message();
+
+    if matches!(
+        code,
+        "VALIDATION_RULE_VIOLATION" | "VALIDATION_RULE_EVALUATION_FAILED"
+    ) {
+        let mut extensions = error.extensions().cloned().unwrap_or_else(|| json!({}));
+        if let Some(object) = extensions.as_object_mut() {
+            object.insert("subCode".to_string(), json!(code));
+            if let Some(user_friendly) = user_friendly {
+                object.insert("userFriendlyMessage".to_string(), json!(user_friendly));
+            }
+        }
+
+        let mut graphql_error = if code == "VALIDATION_RULE_EVALUATION_FAILED" {
+            GraphQlError::internal(message)
+        } else {
+            GraphQlError::user_input(message)
+        };
+        graphql_error.extensions = extensions;
+        return graphql_error;
+    }
 
     if code == "RECORD_NOT_FOUND" {
         if let Some(user_friendly) = user_friendly {
@@ -624,32 +649,50 @@ async fn execute_workspace(
         .await
         .map_err(GraphQlError::from)?;
     let runner_schema = Arc::new(match permissions {
-        Some(permissions) => RunnerSchema::build_with_permissions(
+        Some(permissions) => RunnerSchema::build_with_permissions_and_validation_rules(
             &workspace_id,
             schema.objects(),
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
             permissions,
             auth.workspace_member_id,
+            RunnerValidationMetadata {
+                validation_rules: &maps.validation_rules,
+                field_options: &maps.field_metadata_option_maps,
+                workspace_custom_application_universal_identifier: maps
+                    .workspace_custom_application_universal_identifier
+                    .as_deref(),
+            },
         )
         .map_err(runner_graphql_error)?
         .with_user_workspace_id(auth.user_workspace_id)
-        .with_application_id(auth.application_id)
-        .with_application_auth(
-            auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
-        ),
-        None => RunnerSchema::build(
+        .with_application_id(
+            auth.application
+                .as_ref()
+                .map(|application| application.application_id),
+        )
+        .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
+        None => RunnerSchema::build_with_validation_rules(
             &workspace_id,
             schema.objects(),
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
+            RunnerValidationMetadata {
+                validation_rules: &maps.validation_rules,
+                field_options: &maps.field_metadata_option_maps,
+                workspace_custom_application_universal_identifier: maps
+                    .workspace_custom_application_universal_identifier
+                    .as_deref(),
+            },
         )
         .map_err(runner_graphql_error)?
         .with_user_workspace_id(auth.user_workspace_id)
-        .with_application_id(auth.application_id)
-        .with_application_auth(
-            auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
-        ),
+        .with_application_id(
+            auth.application
+                .as_ref()
+                .map(|application| application.application_id),
+        )
+        .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
     });
     let actor = Some(ActorContext::from_auth(auth));
 
@@ -694,55 +737,61 @@ async fn execute_workspace(
 
     match resolver.method {
         ResolverMethod::FindMany => {
-            find_many_root(state, schema, &runner_schema, field, resolver).await
+            find_many_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::FindOne => {
-            find_one_root(state, schema, &runner_schema, field, resolver).await
+            find_one_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::FindDuplicates => {
-            find_duplicates_root(state, schema, &runner_schema, field, resolver).await
+            find_duplicates_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::CreateOne => {
             let data = required_object(field, "data")?;
             let upsert = optional_bool_arg(field, "upsert");
-            validate_record_for_runner(
-                runner_schema
-                    .object(&resolver.object_name_singular)
-                    .map_err(runner_graphql_error)?,
-                &data,
-            )
-            .map_err(runner_graphql_error)?;
-            let after = create_one_with_snapshot(
+            let created = create_many_with_event_snapshots(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
-                data,
-                upsert,
-                true,
-                actor.as_ref(),
+                &CreateArgs {
+                    records: vec![data],
+                    upsert,
+                    backfill_position_undefined: true,
+                    actor: actor.clone(),
+                },
             )
             .await
             .map_err(runner_graphql_error)?;
-            let id = after
-                .get("id")
-                .and_then(Value::as_str)
-                .and_then(|id| Uuid::parse_str(id).ok())
+            let id = *created
+                .ids
+                .first()
                 .ok_or_else(record_not_found_graphql_error)?;
-            let object_model = runner_schema
-                .object(&resolver.object_name_singular)
-                .map_err(runner_graphql_error)?;
-            state.event_streams.publish_record(
-                object_model.object.workspace_id,
-                object_model.object.id,
-                "created",
+            super::record_events::publish_mutation_snapshots(
+                state,
+                &runner_schema,
                 &resolver.object_name_singular,
-                &id.to_string(),
-                json!({"after": after}),
-                runner_schema.as_ref(),
+                "updated",
+                created.updated_snapshots,
+                actor.as_ref(),
+            );
+            super::record_events::publish_created_records(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                created.created_records,
                 actor.as_ref(),
             );
 
-            find_record(state, schema, &runner_schema, field, resolver, id, false).await
+            find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                false,
+            )
+            .await
         }
         ResolverMethod::CreateMany => {
             let data = field
@@ -754,14 +803,7 @@ async fn execute_workspace(
                 .into_iter()
                 .filter_map(|value| value.as_object().cloned())
                 .collect::<Vec<_>>();
-            validate_for_runner(
-                runner_schema
-                    .object(&resolver.object_name_singular)
-                    .map_err(runner_graphql_error)?,
-                &records,
-            )
-            .map_err(runner_graphql_error)?;
-            let ids = create_many(
+            let created = create_many_with_event_snapshots(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -774,7 +816,124 @@ async fn execute_workspace(
             )
             .await
             .map_err(runner_graphql_error)?;
+            super::record_events::publish_mutation_snapshots(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                "updated",
+                created.updated_snapshots,
+                actor.as_ref(),
+            );
+            super::record_events::publish_created_records(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                created.created_records,
+                actor.as_ref(),
+            );
+            let ids = created.ids;
             let filters = ids.iter().map(|id| id_filter(*id)).collect::<Vec<_>>();
+
+            let mut result = find_many(
+                &state.core_pool,
+                &runner_schema,
+                &resolver.object_name_singular,
+                &FindManyArgs {
+                    filter: Some(Value::Object(single_entry("or", Value::Array(filters)))),
+                    selected_field_names: root_record_fields(schema, field, resolver),
+                    ..Default::default()
+                },
+                false,
+                &nested_relations(schema, field, resolver),
+            )
+            .await
+            .map_err(runner_graphql_error)?;
+            let order_map = ids
+                .iter()
+                .enumerate()
+                .map(|(index, id)| (id.to_string(), index))
+                .collect::<std::collections::HashMap<_, _>>();
+            result.records.sort_by_key(|record| {
+                record
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .and_then(|id| order_map.get(id).copied())
+                    .unwrap_or(usize::MAX)
+            });
+            for record in &mut result.records {
+                sign_record_file_fields(
+                    state,
+                    schema,
+                    &resolver.object_name_singular,
+                    workspace_id,
+                    record,
+                )
+                .await?;
+            }
+            Ok(Value::Array(result.records))
+        }
+        ResolverMethod::UpdateOne => {
+            mutate_existing_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                FilteredMutationKind::Update,
+                field.argument("data").cloned(),
+                actor.as_ref(),
+                false,
+            )
+            .await
+        }
+        ResolverMethod::UpdateMany => {
+            let filter = field
+                .argument("filter")
+                .and_then(Value::as_object)
+                .cloned()
+                .ok_or_else(|| GraphQlError::user_input("UpdateMany requires filter"))?;
+            let data = required_object(field, "data")?;
+            let snapshots = run_mutation_with_snapshots(
+                &state.core_pool,
+                &runner_schema,
+                &resolver.object_name_singular,
+                FilteredMutationKind::Update,
+                Some(Value::Object(filter)),
+                Some(Value::Object(data)),
+                actor.as_ref(),
+                false,
+                vec![String::from("id")],
+            )
+            .await
+            .map_err(runner_graphql_error)?;
+            let updated_ids = snapshots
+                .iter()
+                .filter_map(|snapshot| {
+                    snapshot
+                        .after
+                        .as_ref()?
+                        .get("id")?
+                        .as_str()?
+                        .parse::<Uuid>()
+                        .ok()
+                })
+                .collect::<Vec<_>>();
+            super::record_events::publish_mutation_snapshots(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                "updated",
+                snapshots,
+                actor.as_ref(),
+            );
+            if updated_ids.is_empty() {
+                return Ok(Value::Array(Vec::new()));
+            }
+            let filters = updated_ids
+                .iter()
+                .map(|id| id_filter(*id))
+                .collect::<Vec<_>>();
 
             find_many(
                 &state.core_pool,
@@ -791,7 +950,7 @@ async fn execute_workspace(
             .await
             .map(|result| {
                 let mut records = result.records;
-                let order_map = ids
+                let order_map = updated_ids
                     .iter()
                     .enumerate()
                     .map(|(index, id)| (id.to_string(), index))
@@ -806,20 +965,6 @@ async fn execute_workspace(
                 Value::Array(records)
             })
             .map_err(runner_graphql_error)
-        }
-        ResolverMethod::UpdateOne => {
-            mutate_existing_record(
-                state,
-                schema,
-                &runner_schema,
-                field,
-                resolver,
-                FilteredMutationKind::Update,
-                field.argument("data").cloned(),
-                actor.as_ref(),
-                false,
-            )
-            .await
         }
         ResolverMethod::DeleteOne => {
             let id = required_id(field)?;
@@ -856,12 +1001,31 @@ async fn execute_workspace(
                 actor.as_ref(),
             );
 
-            find_record(state, schema, &runner_schema, field, resolver, id, true).await
+            find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                true,
+            )
+            .await
         }
         ResolverMethod::DestroyOne => {
             let id = required_id(field)?;
-            let before =
-                find_record(state, schema, &runner_schema, field, resolver, id, true).await?;
+            let before = find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                true,
+            )
+            .await?;
 
             run_mutation_one(
                 &state.core_pool,
@@ -886,6 +1050,7 @@ async fn execute_workspace(
                 &runner_schema,
                 field,
                 resolver,
+                workspace_id,
                 FilteredMutationKind::Restore,
                 None,
                 actor.as_ref(),
@@ -901,6 +1066,7 @@ async fn execute_workspace(
                 field,
                 resolver,
                 actor.as_ref(),
+                workspace_id,
             )
             .await
         }
@@ -916,6 +1082,7 @@ async fn find_many_root(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let mut args = FindManyArgs {
         filter: field.argument("filter").cloned(),
@@ -937,7 +1104,7 @@ async fn find_many_root(
         .selection
         .iter()
         .any(|selection| selection.name == "totalCount");
-    let result = find_many(
+    let mut result = find_many(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -947,6 +1114,16 @@ async fn find_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    for record in &mut result.records {
+        sign_record_file_fields(
+            state,
+            schema,
+            &resolver.object_name_singular,
+            workspace_id,
+            record,
+        )
+        .await?;
+    }
     let object_type = pascal_case(&resolver.object_name_singular);
     let edges = result
         .records
@@ -2255,6 +2432,21 @@ fn project_plain(value: Option<&Value>, selections: &[FieldSelection], type_name
     Value::Object(output)
 }
 
+fn file_object_selection(child: &Value, selections: &[FieldSelection]) -> bool {
+    if !selections.iter().all(|selection| {
+        matches!(
+            selection.name.as_str(),
+            "fileId" | "label" | "extension" | "url" | "__typename"
+        )
+    }) {
+        return false;
+    }
+
+    child
+        .as_array()
+        .is_some_and(|items| items.iter().all(|item| item.get("fileId").is_some()))
+}
+
 fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str) -> Value {
     let mut output = Map::new();
 
@@ -2280,6 +2472,17 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                         .is_some_and(|items| items.iter().any(|item| !item.is_object()))
                 {
                     child
+                } else if file_object_selection(&child, &selection.selection) {
+                    Value::Array(
+                        child
+                            .as_array()
+                            .expect("array checked")
+                            .iter()
+                            .map(|item| {
+                                project_record(item, &selection.selection, "FileObject")
+                            })
+                            .collect(),
+                    )
                 } else if selection.selection.iter().any(|s| {
                     s.name == "edges"
                         || s.name == "totalCount"
@@ -2350,6 +2553,7 @@ async fn find_duplicates_root(
     runner_schema: &Arc<RunnerSchema>,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let ids = optional_uuid_list_arg(field, "ids")?;
     let data = field
@@ -2383,7 +2587,7 @@ async fn find_duplicates_root(
         }
         _ => {}
     }
-    let connections = find_duplicates(
+    let mut connections = find_duplicates(
         &state.core_pool,
         runner_schema.clone(),
         &resolver.object_name_singular,
@@ -2394,6 +2598,24 @@ async fn find_duplicates_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    for connection in connections.as_array_mut().into_iter().flatten() {
+        let Some(edges) = connection.get_mut("edges").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for edge in edges {
+            let Some(record) = edge.get_mut("node") else {
+                continue;
+            };
+            sign_record_file_fields(
+                state,
+                schema,
+                &resolver.object_name_singular,
+                workspace_id,
+                record,
+            )
+            .await?;
+        }
+    }
     let object_type = pascal_case(&resolver.object_name_singular);
     Ok(Value::Array(
         connections
@@ -2412,6 +2634,7 @@ async fn merge_many_root(
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
     actor: Option<&ActorContext>,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let ids = field
         .argument("ids")
@@ -2430,14 +2653,14 @@ async fn merge_many_root(
         .and_then(Value::as_u64)
         .and_then(|value| usize::try_from(value).ok())
         .ok_or_else(|| GraphQlError::user_input("conflictPriorityIndex is required"))?;
-    let record = merge_many(
+    let mut record = merge_many(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
         &MergeManyArgs {
             ids,
             conflict_priority_index,
-            dry_run: optional_bool_arg(field, "dryRun"),
+            dry_run: checked_bool_arg(field, "dryRun")?,
         },
         actor,
         root_record_fields_schemaless(field),
@@ -2445,6 +2668,14 @@ async fn merge_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    sign_record_file_fields(
+        state,
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &mut record,
+    )
+    .await?;
     Ok(project_record(
         &record,
         &field.selection,
@@ -2458,12 +2689,13 @@ async fn find_one_root(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let filter = field
         .argument("filter")
         .cloned()
         .ok_or_else(|| GraphQlError::user_input("Missing filter argument"))?;
-    let record = find_one(
+    let mut record = find_one(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -2477,6 +2709,14 @@ async fn find_one_root(
     .await
     .map_err(runner_graphql_error)?
     .ok_or_else(record_not_found_graphql_error)?;
+    sign_record_file_fields(
+        state,
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &mut record,
+    )
+    .await?;
 
     Ok(project_record(
         &record,
@@ -2492,23 +2732,13 @@ async fn mutate_existing_record(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
     kind: FilteredMutationKind,
     data: Option<Value>,
     actor: Option<&ActorContext>,
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
     let id = required_id(field)?;
-    if kind == FilteredMutationKind::Update {
-        if let Some(data) = data.as_ref() {
-            validate_data_for_runner(
-                runner_schema
-                    .object(&resolver.object_name_singular)
-                    .map_err(runner_graphql_error)?,
-                data,
-            )
-            .map_err(runner_graphql_error)?;
-        }
-    }
     let snapshot = run_mutation_one_with_snapshot(
         &state.core_pool,
         runner_schema,
@@ -2551,18 +2781,21 @@ async fn mutate_existing_record(
         runner_schema,
         field,
         resolver,
+        workspace_id,
         id,
         with_deleted,
     )
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn find_record(
     state: &AppState,
     schema: &WorkspaceSchema,
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
     id: Uuid,
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
@@ -2581,17 +2814,147 @@ async fn find_record(
     )
     .await
     .map_err(runner_graphql_error)?;
-    let record = result
+    let mut record = result
         .records
         .into_iter()
         .next()
         .ok_or_else(record_not_found_graphql_error)?;
+    sign_record_file_fields(
+        state,
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &mut record,
+    )
+    .await?;
 
     Ok(project_record(
         &record,
         &field.selection,
         &pascal_case(&resolver.object_name_singular),
     ))
+}
+
+fn file_url_signer(state: &AppState) -> FileUrlSigner {
+    FileUrlSigner::new(
+        state.jwt.clone(),
+        state.config.server_url.clone(),
+        state.config.file_token_expires_in_secs,
+    )
+}
+
+async fn sign_record_file_fields(
+    state: &AppState,
+    schema: &WorkspaceSchema,
+    object_name_singular: &str,
+    workspace_id: Uuid,
+    record: &mut Value,
+) -> Result<(), GraphQlError> {
+    let signer = file_url_signer(state);
+    let fields = schema
+        .fields(object_name_singular)
+        .iter()
+        .map(|field| {
+            (
+                field.name.clone(),
+                field.field_type,
+                field.relation_target_object_metadata_id,
+            )
+        })
+        .collect::<Vec<_>>();
+
+    for (field_name, field_type, relation_target_id) in fields {
+        match field_type {
+            FieldMetadataType::Files => {
+                let Some(files) = record.get_mut(&field_name).and_then(Value::as_array_mut) else {
+                    continue;
+                };
+
+                for file in files {
+                    let Some(file_id) = file
+                        .get("fileId")
+                        .and_then(Value::as_str)
+                        .and_then(|file_id| Uuid::parse_str(file_id).ok())
+                    else {
+                        continue;
+                    };
+                    let stored_path = sqlx::query_scalar::<_, String>(
+                        "SELECT path FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
+                         AND status = 'UPLOADED'::core.file_status_enum \
+                         AND path LIKE 'files-field/%' AND \"deletedAt\" IS NULL",
+                    )
+                    .bind(file_id)
+                    .bind(workspace_id)
+                    .fetch_optional(&state.core_pool)
+                    .await
+                    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+                    let Some(stored_path) = stored_path else {
+                        continue;
+                    };
+                    let url = signer
+                        .signed_url_in_folder(file_id, workspace_id, FileFolder::FilesField)
+                        .await
+                        .map_err(|error| auth_error(&error))?;
+                    apply_file_preview_metadata(file, &stored_path, url);
+                }
+            }
+            FieldMetadataType::Relation => {
+                let Some(target_id) = relation_target_id else {
+                    continue;
+                };
+                let Some(target_object) = schema.object_by_id(&target_id) else {
+                    continue;
+                };
+                let target_name = target_object.name_singular.clone();
+                let Some(value) = record.get_mut(&field_name) else {
+                    continue;
+                };
+                match value {
+                    Value::Array(records) => {
+                        for related_record in records {
+                            Box::pin(sign_record_file_fields(
+                                state,
+                                schema,
+                                &target_name,
+                                workspace_id,
+                                related_record,
+                            ))
+                            .await?;
+                        }
+                    }
+                    Value::Object(_) => {
+                        Box::pin(sign_record_file_fields(
+                            state,
+                            schema,
+                            &target_name,
+                            workspace_id,
+                            value,
+                        ))
+                        .await?;
+                    }
+                    _ => {}
+                }
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
+}
+
+fn file_extension_from_stored_path(path: &str) -> String {
+    let filename = path.rsplit('/').next().unwrap_or(path);
+    crate::file::validation::extname(filename)
+}
+
+fn apply_file_preview_metadata(file: &mut Value, path: &str, url: String) {
+    if let Some(file) = file.as_object_mut() {
+        file.insert(String::from("url"), Value::String(url));
+        file.insert(
+            String::from("extension"),
+            Value::String(file_extension_from_stored_path(path)),
+        );
+    }
 }
 
 fn root_record_fields(
@@ -2771,6 +3134,16 @@ fn optional_bool_arg(field: &FieldSelection, name: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn checked_bool_arg(field: &FieldSelection, name: &str) -> Result<bool, GraphQlError> {
+    match field.argument(name) {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(GraphQlError::user_input(format!(
+            "{name} must be a boolean"
+        ))),
+    }
+}
+
 fn optional_string_arg(field: &FieldSelection, name: &str) -> Option<String> {
     field
         .argument(name)
@@ -2803,17 +3176,51 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
 async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
+    schema: &WorkspaceSchema,
+    maps: &crate::metadata::flat::FlatWorkspaceMaps,
     auth: &AuthContext,
     field: &FieldSelection,
 ) -> Result<Value, GraphQlError> {
     match field.name.as_str() {
         "currentUser" => current_user(state, auth, &field.selection).await,
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
+        "recordPermissions" => {
+            record_permissions(state, workspace_id, schema, maps, auth, field).await
+        }
         "createFileUpload" => {
-            crate::file::upload::graphql_create_file_upload(state, workspace_id, field).await
+            let raw_folder = field
+                .argument("fileFolder")
+                .and_then(Value::as_str)
+                .ok_or_else(|| GraphQlError::user_input("Argument \"fileFolder\" is required"))?;
+            let folder = FileFolder::parse(raw_folder).ok_or_else(|| {
+                GraphQlError::user_input(format!(
+                    "Argument \"fileFolder\" got invalid value \"{raw_folder}\""
+                ))
+            })?;
+            require_file_upload_permission(state, workspace_id, auth, Some(folder), true).await?;
+            let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
+            crate::file::upload::graphql_create_file_upload(
+                state,
+                workspace_id,
+                field,
+                principal.as_deref(),
+            )
+            .await
         }
         "completeFileUpload" => {
+            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
             crate::file::upload::graphql_complete_file_upload(state, workspace_id, field).await
+        }
+        "abortFileUpload" => {
+            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
+            let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
+            crate::file::upload::graphql_abort_file_upload(
+                state,
+                workspace_id,
+                field,
+                principal.as_deref(),
+            )
+            .await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
         _ => Err(GraphQlError::user_input(format!(
@@ -2821,6 +3228,254 @@ async fn core_operation(
             field.name
         ))),
     }
+}
+
+fn permission_flag_denied() -> GraphQlError {
+    GraphQlError::forbidden("Entity performing the request does not have permission")
+        .with_extensions(json!({
+            "subCode": "PERMISSION_DENIED",
+            "userFriendlyMessage": "You do not have permission to access this feature. Please contact your workspace administrator for access."
+        }))
+}
+
+async fn require_file_upload_permission(
+    state: &AppState,
+    workspace_id: Uuid,
+    auth: &AuthContext,
+    folder: Option<FileFolder>,
+    allow_workspace_activation: bool,
+) -> Result<(), GraphQlError> {
+    if allow_workspace_activation {
+        let activation_status = sqlx::query_scalar::<_, String>(
+            "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_optional(&state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?
+        .ok_or_else(|| GraphQlError::not_found("Workspace not found"))?;
+        if matches!(
+            activation_status.as_str(),
+            "PENDING_CREATION" | "ONGOING_CREATION"
+        ) {
+            return Ok(());
+        }
+    }
+
+    let accepted_flags: &[&str] = match folder {
+        Some(FileFolder::CorePicture) => &[
+            "UPLOAD_FILE",
+            "WORKSPACE",
+            "WORKSPACE_MEMBERS",
+            "PROFILE_INFORMATION",
+        ],
+        _ => &["UPLOAD_FILE"],
+    };
+    let permission_set = user_workspace_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?
+        .ok_or_else(permission_flag_denied)?;
+    let flags = permission_set
+        .get("permissionFlags")
+        .and_then(Value::as_object);
+    if accepted_flags.iter().any(|flag| {
+        flags
+            .and_then(|flags| flags.get(*flag))
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    }) {
+        Ok(())
+    } else {
+        Err(permission_flag_denied())
+    }
+}
+
+async fn record_permissions(
+    state: &AppState,
+    workspace_id: Uuid,
+    schema: &WorkspaceSchema,
+    maps: &crate::metadata::flat::FlatWorkspaceMaps,
+    auth: &AuthContext,
+    field: &FieldSelection,
+) -> Result<Value, GraphQlError> {
+    const MAX_TARGETS: usize = 100;
+    if auth.user_id.is_none() {
+        return Err(GraphQlError::forbidden("User authentication required"));
+    }
+    let targets = field
+        .argument("targets")
+        .and_then(Value::as_array)
+        .ok_or_else(|| GraphQlError::user_input("targets must be a list"))?;
+    if targets.len() > MAX_TARGETS {
+        return Err(GraphQlError::user_input("Too many permission targets"));
+    }
+    let mut target_keys = HashSet::new();
+    let mut targets_by_object = BTreeMap::<Uuid, Vec<Uuid>>::new();
+    let mut targets_in_order = Vec::new();
+    for target in targets {
+        let object_metadata_id = target
+            .get("objectMetadataId")
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| GraphQlError::user_input("objectMetadataId must be a UUID"))?;
+        let record_id = target
+            .get("recordId")
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| GraphQlError::user_input("recordId must be a UUID"))?;
+        if target_keys.insert((object_metadata_id, record_id)) {
+            targets_by_object
+                .entry(object_metadata_id)
+                .or_default()
+                .push(record_id);
+            targets_in_order.push((object_metadata_id, record_id));
+        }
+    }
+    if targets_in_order.is_empty() {
+        return Ok(Value::Array(Vec::new()));
+    }
+
+    let permissions = records_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?;
+    let Some(permissions) = permissions else {
+        return Ok(denied_record_permissions(&targets_in_order));
+    };
+    let runner_schema = RunnerSchema::build_with_permissions(
+        &workspace_id,
+        schema.objects(),
+        &maps.field_metadata_maps,
+        &maps.index_metadata_maps,
+        permissions,
+        auth.workspace_member_id,
+    )
+    .map_err(runner_graphql_error)?
+    .with_user_workspace_id(auth.user_workspace_id);
+
+    let mut granted = BTreeMap::<(Uuid, Uuid), (bool, bool, bool, bool)>::new();
+    for (object_metadata_id, record_ids) in targets_by_object {
+        let Some(object) = schema
+            .objects()
+            .iter()
+            .find(|object| object.id == object_metadata_id)
+        else {
+            continue;
+        };
+        let readable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Read,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let updatable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Update,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let deletable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Destroy,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let soft_deletable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::SoftDelete,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        for record_id in record_ids {
+            let can_read = readable.contains(&record_id);
+            granted.insert(
+                (object_metadata_id, record_id),
+                effective_record_permissions(
+                    can_read,
+                    updatable.contains(&record_id),
+                    deletable.contains(&record_id),
+                    soft_deletable.contains(&record_id),
+                ),
+            );
+        }
+    }
+
+    Ok(serialize_record_permission_results(
+        &targets_in_order,
+        &granted,
+    ))
+}
+
+fn denied_record_permissions(targets: &[(Uuid, Uuid)]) -> Value {
+    Value::Array(
+        targets
+            .iter()
+            .map(|(object_metadata_id, record_id)| {
+                json!({
+                    "objectMetadataId": object_metadata_id,
+                    "recordId": record_id,
+                    "permissions": {
+                        "canRead": false,
+                        "canUpdate": false,
+                        "canDelete": false,
+                        "canSoftDelete": false
+                    }
+                })
+            })
+            .collect(),
+    )
+}
+
+fn serialize_record_permission_results(
+    targets: &[(Uuid, Uuid)],
+    granted: &BTreeMap<(Uuid, Uuid), (bool, bool, bool, bool)>,
+) -> Value {
+    Value::Array(
+        targets
+            .iter()
+            .map(|(object_metadata_id, record_id)| {
+                let (can_read, can_update, can_delete, can_soft_delete) = granted
+                    .get(&(*object_metadata_id, *record_id))
+                    .copied()
+                    .unwrap_or_default();
+                json!({
+                    "objectMetadataId": object_metadata_id,
+                    "recordId": record_id,
+                    "permissions": {
+                        "canRead": can_read,
+                        "canUpdate": can_update,
+                        "canDelete": can_delete,
+                        "canSoftDelete": can_soft_delete
+                    }
+                })
+            })
+            .collect(),
+    )
+}
+
+fn effective_record_permissions(
+    can_read: bool,
+    can_update: bool,
+    can_delete: bool,
+    can_soft_delete: bool,
+) -> (bool, bool, bool, bool) {
+    (
+        can_read,
+        can_read && can_update,
+        can_read && can_delete,
+        can_read && can_soft_delete,
+    )
 }
 
 async fn current_user(
@@ -3097,6 +3752,34 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
     }
 
     specs.push(json!({
+        "kind": "INPUT_OBJECT",
+        "name": "RecordTargetInput",
+        "inputFields": [
+            input_value_entry("objectMetadataId", non_null(scalar_type("UUID"))),
+            input_value_entry("recordId", non_null(scalar_type("UUID"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RecordPermissionsDTO",
+        "fields": [
+            field_entry("canRead", non_null(scalar_type("Boolean"))),
+            field_entry("canUpdate", non_null(scalar_type("Boolean"))),
+            field_entry("canDelete", non_null(scalar_type("Boolean"))),
+            field_entry("canSoftDelete", non_null(scalar_type("Boolean"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RecordPermissionsResult",
+        "fields": [
+            field_entry("objectMetadataId", non_null(scalar_type("UUID"))),
+            field_entry("recordId", non_null(scalar_type("UUID"))),
+            field_entry("permissions", non_null(named_type("RecordPermissionsDTO"))),
+        ],
+    }));
+
+    specs.push(json!({
         "kind": "OBJECT",
         "name": "SearchRecord",
         "fields": [
@@ -3152,10 +3835,22 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             list(non_null(scalar_type("String"))),
         ),
     ]);
+    let mut record_permissions_field = field_entry(
+        "recordPermissions",
+        non_null(list(non_null(named_type("RecordPermissionsResult")))),
+    );
+    record_permissions_field["args"] = Value::Array(vec![input_value_entry(
+        "targets",
+        non_null(list(non_null(schema_type(
+            "INPUT_OBJECT",
+            "RecordTargetInput",
+        )))),
+    )]);
     let mut query_fields = vec![
         field_entry("currentUser", non_null(named_type("User"))),
         field_entry("currentWorkspace", non_null(named_type("Workspace"))),
         search_field,
+        record_permissions_field,
     ];
     let mut mutation_fields = Vec::new();
 
@@ -3688,6 +4383,95 @@ mod tests {
     use crate::metadata::flat::FlatFieldMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::flat::FlatWorkspaceMaps;
+    use crate::query::runner::test_support::runner_schema;
+    use crate::query::runner::test_support::seeded_workspace;
+    use axum::http::Method;
+    use std::collections::HashMap;
+    use std::time::Duration;
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use tokio::net::TcpListener;
+    use tokio::sync::mpsc::UnboundedReceiver;
+    use tokio::sync::oneshot;
+
+    fn event_test_auth() -> AuthContext {
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: None,
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn drain_record_events(receiver: &mut UnboundedReceiver<Value>) -> Vec<Value> {
+        let mut events = Vec::new();
+        while let Ok(event) = receiver.try_recv() {
+            events.push(event);
+        }
+        events
+    }
+
+    fn assert_sse_actions(events: &[Value], expected: &[&str], record_count: usize) {
+        let actions = events
+            .iter()
+            .flat_map(|event| {
+                event["objectRecordEventsWithQueryIds"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+            })
+            .map(|event| {
+                assert_eq!(event["queryIds"], json!(["bulk-company-query"]));
+                event["objectRecordEvent"]["action"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+        let mut actual = actions;
+        actual.sort();
+        let mut expected = expected
+            .iter()
+            .flat_map(|action| std::iter::repeat_n((*action).to_string(), record_count))
+            .collect::<Vec<_>>();
+        expected.sort();
+        assert_eq!(actual, expected);
+    }
+
+    async fn read_test_webhook_request(socket: &mut tokio::net::TcpStream) -> Vec<u8> {
+        let mut received = Vec::new();
+        let mut buffer = [0_u8; 4096];
+        loop {
+            let read = socket.read(&mut buffer).await.unwrap();
+            if read == 0 {
+                break;
+            }
+            received.extend_from_slice(&buffer[..read]);
+            let Some(header_end) = received
+                .windows(4)
+                .position(|window| window == b"\r\n\r\n")
+                .map(|index| index + 4)
+            else {
+                continue;
+            };
+            let headers = String::from_utf8_lossy(&received[..header_end]).to_ascii_lowercase();
+            let body_length = headers
+                .lines()
+                .find_map(|line| line.strip_prefix("content-length:"))
+                .and_then(|value| value.trim().parse::<usize>().ok())
+                .unwrap_or_default();
+            if received.len() >= header_end + body_length {
+                break;
+            }
+        }
+        received
+    }
 
     fn group_by_schema() -> WorkspaceSchema {
         let workspace_id = Uuid::new_v4();
@@ -3798,6 +4582,614 @@ mod tests {
         }
     }
 
+    fn core_field(name: &str, arguments: &[(&str, Value)]) -> FieldSelection {
+        core_field_with_selection(name, arguments, &[])
+    }
+
+    fn core_field_with_selection(
+        name: &str,
+        arguments: &[(&str, Value)],
+        selections: &[&str],
+    ) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: arguments
+                .iter()
+                .map(|(key, value)| (String::from(*key), value.clone()))
+                .collect(),
+            selection: selections
+                .iter()
+                .map(|selection| FieldSelection {
+                    alias: None,
+                    name: selection.to_string(),
+                    line: 1,
+                    column: 1,
+                    arguments: Vec::new(),
+                    selection: Vec::new(),
+                    spreads: Vec::new(),
+                })
+                .collect(),
+            spreads: Vec::new(),
+        }
+    }
+
+    #[tokio::test]
+    async fn direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded upload authorization workspace");
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("file-upload-{}@example.test", user_id.simple()))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("upload authorization user");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("upload authorization membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload authorization role target");
+
+        let auth = AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let before = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file count before denied requests");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        let create = core_field(
+            "createFileUpload",
+            &[
+                ("filename", json!("contract.pdf")),
+                ("size", json!(12.0)),
+                ("fileFolder", json!("files-field")),
+                ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
+            ],
+        );
+        let create_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &create,
+        )
+        .await
+        .expect_err("create upload is forbidden without UPLOAD_FILE");
+        let complete = core_field(
+            "completeFileUpload",
+            &[("fileId", json!(Uuid::new_v4().to_string()))],
+        );
+        let complete_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &complete,
+        )
+        .await
+        .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        let abort = core_field(
+            "abortFileUpload",
+            &[("fileId", json!(Uuid::new_v4().to_string()))],
+        );
+        let abort_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &abort,
+        )
+        .await
+        .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
+
+        for error in [create_error, complete_error, abort_error] {
+            assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
+            assert_eq!(error.extensions["subCode"], "PERMISSION_DENIED");
+        }
+        let after = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file count after denied requests");
+        assert_eq!(after, before);
+    }
+
+    async fn files_field_row(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        status: &str,
+        is_temporary: bool,
+    ) -> Uuid {
+        let file_id = Uuid::new_v4();
+        let mime_type = match status {
+            "PENDING" => "application/octet-stream",
+            _ => "application/pdf",
+        };
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
+              \"contentSha256\") \
+             VALUES ($1, 12, $2, $3, $4, $5, $6::core.file_status_enum, \
+                     CASE WHEN $7 THEN '{\"isTemporaryFile\": true, \"toDelete\": false}'::jsonb \
+                          ELSE '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb END, NULL)",
+        )
+        .bind(file_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(format!("files-field/{file_id}.pdf"))
+        .bind(mime_type)
+        .bind(status)
+        .bind(is_temporary)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting a files-field row");
+        file_id
+    }
+
+    #[tokio::test]
+    async fn the_abort_file_upload_graphql_mutation_cancels_unattached_files_only() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded cancellation workspace");
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("file-cancel-{}@example.test", user_id.simple()))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("cancellation user");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("cancellation membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("cancellation role target");
+        let flag_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the upload flag to the role");
+
+        let auth = AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let pending = files_field_row(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "PENDING",
+            true,
+        )
+        .await;
+        let temporary = files_field_row(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "UPLOADED",
+            true,
+        )
+        .await;
+        let attached = files_field_row(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "UPLOADED",
+            false,
+        )
+        .await;
+
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        for file_id in [pending, temporary] {
+            let cancelled = core_operation(
+                &seeded.state,
+                seeded.workspace_id,
+                &schema,
+                &maps,
+                &auth,
+                &core_field("abortFileUpload", &[("fileId", json!(file_id.to_string()))]),
+            )
+            .await
+            .expect("an authorized member cancels their own upload");
+            assert_eq!(cancelled, Value::Bool(true));
+            assert_eq!(
+                sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                    .bind(file_id)
+                    .fetch_one(&seeded.state.core_pool)
+                    .await
+                    .expect("counting the cancelled row"),
+                0
+            );
+        }
+
+        let attached_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &core_field(
+                "abortFileUpload",
+                &[("fileId", json!(attached.to_string()))],
+            ),
+        )
+        .await
+        .expect_err("a file already attached to a record is not cancellable");
+        assert_eq!(attached_error.extensions["subCode"], "BAD_REQUEST");
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(attached)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the attached row"),
+            1
+        );
+
+        let foreign = core_operation(
+            &seeded.state,
+            Uuid::new_v4(),
+            &schema,
+            &maps,
+            &auth,
+            &core_field(
+                "abortFileUpload",
+                &[("fileId", json!(attached.to_string()))],
+            ),
+        )
+        .await
+        .expect_err("another workspace cannot cancel the upload");
+        assert_eq!(foreign.extensions["subCode"], "FILE_NOT_FOUND");
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(attached)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the row after a foreign cancellation"),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn the_abort_file_upload_graphql_mutation_denies_a_co_workers_upload() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let mut seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded principal workspace");
+        let storage_root =
+            std::env::temp_dir().join(format!("nudge-upload-owner-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = storage_root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let flag_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the upload flag to the role");
+        let owner = upload_member(
+            &seeded.state,
+            seeded.workspace_id,
+            role_id,
+            application_id,
+            "upload-owner",
+        )
+        .await;
+        let co_worker = upload_member(
+            &seeded.state,
+            seeded.workspace_id,
+            role_id,
+            application_id,
+            "upload-co-worker",
+        )
+        .await;
+
+        let field_metadata_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"fieldMetadata\" WHERE \"workspaceId\" = $1 LIMIT 1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("a field the upload can be declared against");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        let created = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &owner,
+            &core_field_with_selection(
+                "createFileUpload",
+                &[
+                    ("filename", json!("quote.txt")),
+                    ("size", json!(9.0)),
+                    ("fileFolder", json!("files-field")),
+                    ("fieldMetadataId", json!(field_metadata_id.to_string())),
+                ],
+                &["fileId"],
+            ),
+        )
+        .await
+        .expect("an authorized member declares an upload");
+        let file_id = created["fileId"]
+            .as_str()
+            .expect("the create response carries the file id")
+            .to_string();
+        let file_uuid = Uuid::parse_str(&file_id).expect("the file id is a uuid");
+        assert_eq!(
+            sqlx::query_scalar::<_, Option<String>>(
+                "SELECT settings->>'uploader' FROM core.file WHERE id = $1",
+            )
+            .bind(file_uuid)
+            .fetch_one(&seeded.state.core_pool)
+            .await
+            .expect("reading the persisted uploader"),
+            Some(format!("user:{}", owner.user_id.expect("owner identity"))),
+            "creation records the principal that declared the upload"
+        );
+
+        let refused = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &co_worker,
+            &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
+        )
+        .await
+        .expect_err("a co-worker with UPLOAD_FILE cannot cancel someone else's upload");
+        assert_eq!(refused.extensions["subCode"], "FILE_NOT_FOUND");
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM core.file WHERE id = $1 AND \"deletedAt\" IS NULL",
+            )
+            .bind(file_uuid)
+            .fetch_one(&seeded.state.core_pool)
+            .await
+            .expect("counting the untouched upload"),
+            1
+        );
+
+        let cancelled = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &owner,
+            &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
+        )
+        .await
+        .expect("the uploader cancels their own upload");
+
+        assert_eq!(cancelled, Value::Bool(true));
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(file_uuid)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the cancelled upload"),
+            0
+        );
+        let _ = std::fs::remove_dir_all(&storage_root);
+    }
+
+    async fn upload_member(
+        state: &AppState,
+        workspace_id: Uuid,
+        role_id: Uuid,
+        application_id: Uuid,
+        label: &str,
+    ) -> AuthContext {
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("{label}-{}@example.test", user_id.simple()))
+            .execute(&state.core_pool)
+            .await
+            .expect("member row");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("membership row");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("role target row");
+
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
     #[test]
     fn search_locale_header_normalization_matches_upstream() {
         assert_eq!(normalize_locale(None), "en");
@@ -3905,6 +5297,81 @@ mod tests {
         assert_eq!(args[1]["type"]["kind"], "NON_NULL");
         assert_eq!(args[4]["type"]["kind"], "INPUT_OBJECT");
         assert_eq!(args[4]["type"]["name"], "ObjectRecordFilterInput");
+    }
+
+    #[test]
+    fn record_permissions_introspection_matches_the_frontend_target_contract() {
+        let schema = WorkspaceSchema::build(&FlatWorkspaceMaps::default());
+        let specs = schema_type_specs(&schema);
+        let query = specs
+            .iter()
+            .find(|spec| spec["name"] == "Query")
+            .expect("Query");
+        let field = query["fields"]
+            .as_array()
+            .expect("query fields")
+            .iter()
+            .find(|field| field["name"] == "recordPermissions")
+            .expect("recordPermissions");
+        assert_eq!(field["type"]["kind"], "NON_NULL");
+        assert_eq!(field["type"]["ofType"]["kind"], "LIST");
+        assert_eq!(field["args"][0]["name"], "targets");
+        assert_eq!(field["args"][0]["type"]["kind"], "NON_NULL");
+
+        let target = specs
+            .iter()
+            .find(|spec| spec["name"] == "RecordTargetInput")
+            .expect("RecordTargetInput");
+        let target_fields = target["inputFields"].as_array().expect("target fields");
+        assert_eq!(target["kind"], "INPUT_OBJECT");
+        assert_eq!(target_fields[0]["name"], "objectMetadataId");
+        assert_eq!(target_fields[1]["name"], "recordId");
+        assert_eq!(
+            field["args"][0]["type"]["ofType"]["ofType"]["kind"],
+            "NON_NULL"
+        );
+
+        let permissions = specs
+            .iter()
+            .find(|spec| spec["name"] == "RecordPermissionsDTO")
+            .expect("RecordPermissionsDTO");
+        let permission_names = permissions["fields"]
+            .as_array()
+            .expect("permission fields")
+            .iter()
+            .filter_map(|field| field["name"].as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            permission_names,
+            ["canRead", "canUpdate", "canDelete", "canSoftDelete"]
+        );
+    }
+
+    #[test]
+    fn record_permission_results_require_read_access_for_update_and_delete() {
+        let object_id = Uuid::new_v4();
+        let readable = Uuid::new_v4();
+        let unreadable = Uuid::new_v4();
+        let targets = [(object_id, readable), (object_id, unreadable)];
+        let grants = BTreeMap::from([
+            (
+                (object_id, readable),
+                effective_record_permissions(true, true, false, false),
+            ),
+            (
+                (object_id, unreadable),
+                effective_record_permissions(false, true, true, true),
+            ),
+        ]);
+        let result = serialize_record_permission_results(&targets, &grants);
+        let results = result.as_array().expect("record permission results");
+
+        assert_eq!(results[0]["permissions"]["canRead"], true);
+        assert_eq!(results[0]["permissions"]["canUpdate"], true);
+        assert_eq!(results[0]["permissions"]["canDelete"], false);
+        assert_eq!(results[1]["permissions"]["canRead"], false);
+        assert_eq!(results[1]["permissions"]["canUpdate"], false);
+        assert_eq!(results[1]["permissions"]["canDelete"], false);
     }
 
     #[test]
@@ -4400,6 +5867,168 @@ mod tests {
     }
 
     #[test]
+    fn the_upstream_files_selection_projects_file_objects_instead_of_nulls() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f708";
+        let record = json!({
+            "id": "11111111-1111-1111-1111-111111111111",
+            "avatarFile": [
+                {
+                    "fileId": file_id,
+                    "label": "portrait.PNG",
+                    "extension": ".PNG",
+                    "url": format!("/file/files-field/{file_id}")
+                }
+            ],
+            "emptyFile": []
+        });
+        let selection = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let avatar_selection = FieldSelection {
+            alias: None,
+            name: "avatarFile".to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: vec![
+                selection("__typename"),
+                selection("fileId"),
+                selection("label"),
+                selection("extension"),
+                selection("url"),
+            ],
+            spreads: Vec::new(),
+        };
+        let empty_selection = FieldSelection {
+            selection: avatar_selection.selection.clone(),
+            ..empty_field_selection("emptyFile")
+        };
+
+        let projected = project_record(
+            &record,
+            &[selection("id"), avatar_selection, empty_selection],
+            "Person",
+        );
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([{
+                "__typename": "FileObject",
+                "fileId": file_id,
+                "label": "portrait.PNG",
+                "extension": ".PNG",
+                "url": format!("/file/files-field/{file_id}")
+            }])
+        );
+        assert_eq!(projected["emptyFile"], json!([]));
+    }
+
+    #[test]
+    fn a_files_selection_without_file_id_still_projects_the_upstream_file_object() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f709";
+        let record = json!({
+            "avatarFile": [
+                {
+                    "fileId": file_id,
+                    "label": "portrait.png",
+                    "extension": ".png",
+                    "url": format!("/file/files-field/{file_id}")
+                },
+                {
+                    "fileId": "9a8b7c6d-5e4f-3210-fedc-ba9876543210",
+                    "label": "second.pdf",
+                    "extension": ".pdf",
+                    "url": "/file/files-field/9a8b7c6d-5e4f-3210-fedc-ba9876543210"
+                }
+            ],
+            "documents": []
+        });
+        let leaf = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let partial = FieldSelection {
+            name: "avatarFile".to_string(),
+            selection: vec![leaf("label"), leaf("url")],
+            ..empty_field_selection("avatarFile")
+        };
+        let typename_only = FieldSelection {
+            name: "documents".to_string(),
+            selection: vec![leaf("__typename")],
+            ..empty_field_selection("documents")
+        };
+
+        let projected = project_record(&record, &[partial, typename_only], "Person");
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([
+                {
+                    "label": "portrait.png",
+                    "url": format!("/file/files-field/{file_id}")
+                },
+                {
+                    "label": "second.pdf",
+                    "url": "/file/files-field/9a8b7c6d-5e4f-3210-fedc-ba9876543210"
+                }
+            ]),
+            "fileId must not be required in the selection"
+        );
+        assert_eq!(projected["documents"], json!([]));
+    }
+
+    #[test]
+    fn a_typename_only_files_selection_reports_the_upstream_file_object_type() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f70a";
+        let record = json!({
+            "avatarFile": [{ "fileId": file_id, "label": "portrait.png" }]
+        });
+        let typename_only = FieldSelection {
+            name: "avatarFile".to_string(),
+            selection: vec![FieldSelection {
+                alias: None,
+                name: "__typename".to_string(),
+                line: 1,
+                column: 1,
+                arguments: Vec::new(),
+                selection: Vec::new(),
+                spreads: Vec::new(),
+            }],
+            ..empty_field_selection("avatarFile")
+        };
+
+        let projected = project_record(&record, &[typename_only], "Person");
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([{ "__typename": "FileObject" }])
+        );
+    }
+
+    fn empty_field_selection(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
+    }
+
+    #[test]
     fn database_user_input_errors_keep_the_upstream_code_and_guidance() {
         let error = runner_graphql_error(
             crate::query::runner::RunnerError::new_with_user_friendly(
@@ -4416,5 +6045,1295 @@ mod tests {
             json!("This record already exists. Please check your data and try again.")
         );
         assert!(error["extensions"].get("subCode").is_none());
+    }
+
+    #[tokio::test]
+    async fn bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping bulk record event regression: NUDGE_TEST_DATABASE_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let Some(redis_url) = crate::test_support::test_redis_url() else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding isolated bulk event workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading bulk event workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let runner_schema = Arc::new(runner_schema(&seeded).await);
+        let company = runner_schema
+            .object("company")
+            .expect("company runner model");
+        let company_table = format!(
+            "{}.{}",
+            crate::query::repository::quote_identifier(&company.shape.schema_name)
+                .expect("quoted company schema"),
+            crate::query::repository::quote_identifier(&company.shape.table_name)
+                .expect("quoted company table")
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let webhook_url = format!("http://{address}/hook");
+        let webhook_id = Uuid::new_v4();
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading test workspace application");
+        sqlx::query(
+            "INSERT INTO core.webhook \
+             (id, \"targetUrl\", operations, secret, \"workspaceId\", \"applicationId\", \"universalIdentifier\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(webhook_id)
+        .bind(&webhook_url)
+        .bind(vec!["company.*"])
+        .bind("bulk-event-regression-secret")
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(webhook_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the bulk event webhook");
+        let webhook_role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.role \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \"canReadAllObjectRecords\") \
+             VALUES ($1, $2, 'Bulk Event Webhook Role', $3, $4, true)",
+        )
+        .bind(webhook_role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the bulk event webhook role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(webhook_role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("binding the bulk event webhook role");
+
+        let (receiver_ready, receiver_ready_rx) = oneshot::channel();
+        let (receiver_finish, receiver_finish_rx) = oneshot::channel();
+        let receiver_pool = state.core_pool.clone();
+        let receiver_table = company_table.clone();
+        let receiver = tokio::spawn(async move {
+            let mut payloads = Vec::new();
+            for _ in 0..12 {
+                let (mut socket, _) =
+                    tokio::time::timeout(Duration::from_secs(20), listener.accept())
+                        .await
+                        .expect("waiting for bulk webhook delivery")
+                        .expect("accepting bulk webhook delivery");
+                let request = read_test_webhook_request(&mut socket).await;
+                let header_end = request
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .expect("webhook request headers")
+                    + 4;
+                let payload: Value = serde_json::from_slice(&request[header_end..])
+                    .expect("webhook request payload");
+                let record_id =
+                    Uuid::parse_str(payload["record"]["id"].as_str().expect("webhook record id"))
+                        .expect("webhook record id UUID");
+                let record_exists: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                    "SELECT EXISTS (SELECT 1 FROM {receiver_table} WHERE id = $1)"
+                )))
+                .bind(record_id)
+                .fetch_one(&receiver_pool)
+                .await
+                .expect("checking committed webhook record");
+                assert!(record_exists);
+                payloads.push(payload);
+                socket
+                    .write_all(
+                        b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                    )
+                    .await
+                    .unwrap();
+            }
+            let _ = receiver_ready.send(());
+            let _ = receiver_finish_rx.await;
+            if let Ok(Ok((mut socket, _))) =
+                tokio::time::timeout(Duration::from_millis(1500), listener.accept()).await
+            {
+                let request = read_test_webhook_request(&mut socket).await;
+                let header_end = request
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .expect("extra webhook request headers")
+                    + 4;
+                payloads.push(
+                    serde_json::from_slice(&request[header_end..])
+                        .expect("extra webhook request payload"),
+                );
+                let _ = socket
+                    .write_all(
+                        b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                    )
+                    .await;
+            }
+            payloads
+        });
+
+        let redis = redis::Client::open(redis_url).expect("opening isolated webhook Redis");
+        assert!(crate::webhook::install_webhook_dispatcher(
+            state.core_pool.clone(),
+            redis,
+            state.metadata_cache.clone(),
+            state.permission_cache.clone(),
+        ));
+
+        let auth = event_test_auth();
+        let event_stream_id = format!("bulk-{}", Uuid::new_v4().simple());
+        let mut event_stream = state
+            .event_streams
+            .open(workspace_id, event_stream_id.clone(), &auth)
+            .expect("opening bulk record event stream");
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &event_stream_id,
+            &auth,
+            "bulk-company-query".to_string(),
+            crate::events::RecordOperationSignature::parse(json!({
+                "objectNameSingular": "company",
+                "variables": { "filter": {} }
+            }))
+            .expect("company event query signature"),
+            company_readable_mask(&state, workspace_id).await,
+        ));
+
+        let graphql_request = parse_request(GraphqlRequestBody {
+            query: Some(
+                "mutation { createCompanies(data: [{ name: \"GraphQL Bulk One\" }, { name: \"GraphQL Bulk Two\" }]) { id name } }"
+                    .to_string(),
+            ),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing GraphQL bulk create");
+        let selected = select_operation(&graphql_request).expect("selecting bulk create");
+        let graphql_created = execute_workspace(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            &selected.field,
+            &graphql_request,
+            &HeaderMap::new(),
+            false,
+        )
+        .await
+        .expect("executing GraphQL bulk create");
+        assert_eq!(graphql_created.as_array().map(Vec::len), Some(2));
+        let graphql_ids = graphql_created
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|record| record["id"].as_str().unwrap().to_string())
+            .collect::<Vec<_>>();
+        let graphql_events = drain_record_events(&mut event_stream);
+        assert_eq!(graphql_events.len(), 1);
+        assert_sse_actions(&graphql_events, &["created"], 2);
+
+        let graphql_filter_ids = graphql_ids
+            .iter()
+            .map(|id| format!("\"{id}\""))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let graphql_update_request = parse_request(GraphqlRequestBody {
+            query: Some(format!(
+                "mutation {{ updateManyCompanies(filter: {{ id: {{ in: [{graphql_filter_ids}] }} }}, data: {{ name: \"GraphQL Bulk Updated\" }}) {{ id name }} }}"
+            )),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing GraphQL bulk update");
+        let selected = select_operation(&graphql_update_request).expect("selecting bulk update");
+        let graphql_updated = execute_workspace(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            &selected.field,
+            &graphql_update_request,
+            &HeaderMap::new(),
+            false,
+        )
+        .await
+        .expect("executing GraphQL bulk update");
+        assert_eq!(graphql_updated.as_array().map(Vec::len), Some(2));
+        let graphql_update_events = drain_record_events(&mut event_stream);
+        assert_eq!(graphql_update_events.len(), 1);
+        assert_sse_actions(&graphql_update_events, &["updated"], 2);
+
+        let actor = ActorContext::from_auth(&auth);
+        let rest_created = super::super::rest::dispatch_rest(
+            &state,
+            &maps,
+            &workspace_schema,
+            &runner_schema,
+            &Method::POST,
+            &["companies", "batch"],
+            &HashMap::new(),
+            json!({
+                "data": [
+                    { "name": "REST Bulk One" },
+                    { "name": "REST Bulk Two" }
+                ]
+            }),
+            actor.clone(),
+        )
+        .await
+        .expect("executing REST bulk create");
+        assert_eq!(rest_created.status(), StatusCode::CREATED);
+        let rest_created_body = axum::body::to_bytes(rest_created.into_body(), 1024 * 1024)
+            .await
+            .expect("reading REST bulk create response");
+        let rest_created_json: Value =
+            serde_json::from_slice(&rest_created_body).expect("REST bulk create JSON");
+        let rest_ids = rest_created_json["data"]["createCompanies"]
+            .as_array()
+            .expect("REST bulk create records")
+            .iter()
+            .map(|record| record["id"].as_str().unwrap().to_string())
+            .collect::<Vec<_>>();
+        assert_eq!(rest_ids.len(), 2);
+        let rest_create_events = drain_record_events(&mut event_stream);
+        assert_eq!(rest_create_events.len(), 1);
+        assert_sse_actions(&rest_create_events, &["created"], 2);
+
+        let mut parameters = HashMap::new();
+        parameters.insert(
+            "filter".to_string(),
+            format!(
+                "id[in]:{}",
+                serde_json::to_string(&rest_ids).expect("serializing the record id filter")
+            ),
+        );
+        let rest_updated = super::super::rest::dispatch_rest(
+            &state,
+            &maps,
+            &workspace_schema,
+            &runner_schema,
+            &Method::PATCH,
+            &["companies"],
+            &parameters,
+            json!({ "data": { "name": "REST Bulk Updated" } }),
+            actor.clone(),
+        )
+        .await
+        .expect("executing REST bulk update");
+        assert!(rest_updated.status().is_success());
+        let rest_updated_body = axum::body::to_bytes(rest_updated.into_body(), 1024 * 1024)
+            .await
+            .expect("reading REST bulk update response");
+        assert!(serde_json::from_slice::<Value>(&rest_updated_body).is_ok());
+        let rest_update_events = drain_record_events(&mut event_stream);
+        assert_eq!(rest_update_events.len(), 1);
+        assert_sse_actions(&rest_update_events, &["updated"], 2);
+
+        tokio::time::timeout(Duration::from_secs(20), receiver_ready_rx)
+            .await
+            .expect("waiting for all committed webhook deliveries")
+            .expect("webhook receiver signal");
+        let constraint = crate::query::repository::quote_identifier(&format!(
+            "bulk_event_rollback_{}",
+            Uuid::new_v4().simple()
+        ))
+        .expect("quoted rollback test constraint");
+        let name_column = crate::query::repository::quote_identifier(
+            &company
+                .shape
+                .column("name")
+                .expect("company name column")
+                .column_name,
+        )
+        .expect("quoted company name column");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "ALTER TABLE {company_table} ADD CONSTRAINT {constraint} CHECK ({name_column} <> 'Bulk Rollback Failure')"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("adding isolated rollback constraint");
+        let mut rollback_parameters = HashMap::new();
+        rollback_parameters.insert(
+            "filter".to_string(),
+            format!(
+                "id[in]:{}",
+                serde_json::to_string(&rest_ids).expect("serializing the record id filter")
+            ),
+        );
+        let rolled_back = super::super::rest::dispatch_rest(
+            &state,
+            &maps,
+            &workspace_schema,
+            &runner_schema,
+            &Method::PATCH,
+            &["companies"],
+            &rollback_parameters,
+            json!({ "data": { "name": "Bulk Rollback Failure" } }),
+            actor,
+        )
+        .await;
+        assert!(rolled_back.is_err());
+        assert!(drain_record_events(&mut event_stream).is_empty());
+        let unchanged: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {company_table} WHERE id = ANY($1::uuid[]) AND name = 'REST Bulk Updated'"
+        )))
+        .bind(
+            rest_ids
+                .iter()
+                .map(|id| Uuid::parse_str(id).unwrap())
+                .collect::<Vec<_>>(),
+        )
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("checking rolled-back company names");
+        assert_eq!(unchanged, 2);
+        let _ = receiver_finish.send(());
+        let webhook_payloads = receiver.await.expect("joining webhook receiver");
+        assert_eq!(webhook_payloads.len(), 12);
+        let mut event_names = HashMap::new();
+        let mut event_ids = std::collections::HashSet::new();
+        for payload in webhook_payloads {
+            *event_names
+                .entry(payload["eventName"].as_str().unwrap().to_string())
+                .or_insert(0usize) += 1;
+            assert!(event_ids.insert(payload["eventId"].as_str().unwrap().to_string()));
+        }
+        assert_eq!(event_names.get("company.created"), Some(&4));
+        assert_eq!(event_names.get("company.upserted"), Some(&4));
+        assert_eq!(event_names.get("company.updated"), Some(&4));
+        assert_eq!(event_names.len(), 3);
+        assert_eq!(event_ids.len(), 12);
+        assert_ne!(graphql_ids[0], graphql_ids[1]);
+    }
+
+    async fn seed_event_role(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        label: &str,
+        all_object_records: bool,
+    ) -> Uuid {
+        let role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
+              \"canReadAllObjectRecords\", \"canUpdateAllObjectRecords\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $6)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(label)
+        .bind(application_id)
+        .bind(workspace_id)
+        .bind(all_object_records)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the event subscriber role");
+        role_id
+    }
+
+    async fn seed_event_subscriber(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        role_id: Uuid,
+    ) -> AuthContext {
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("events-{}@example.test", user_id.simple()))
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the event subscriber user");
+        let user_workspace_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("inserting the event subscriber membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
+              \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("targeting the role at the event subscriber");
+
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn company_event_signature() -> crate::events::RecordOperationSignature {
+        crate::events::RecordOperationSignature::parse(json!({
+            "objectNameSingular": "company",
+            "variables": { "filter": {} }
+        }))
+        .expect("company event query signature")
+    }
+
+    async fn company_readable_mask(
+        state: &AppState,
+        workspace_id: Uuid,
+    ) -> crate::events::record::RecordEventMask {
+        let object_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'company'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the company object metadata");
+        let mut permissions = crate::permissions::RoleRecordsPermissions::default();
+        permissions.objects.insert(
+            object_id.to_string(),
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_id.to_string(),
+                can_read_all_records: true,
+                ..Default::default()
+            },
+        );
+        crate::events::record::RecordEventMask::from_records_permissions(&permissions)
+    }
+
+    fn delivered_record_events(payloads: &[Value], query_id: &str) -> Vec<Value> {
+        payloads
+            .iter()
+            .flat_map(|payload| {
+                payload["objectRecordEventsWithQueryIds"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+            })
+            .map(|entry| {
+                assert_eq!(entry["queryIds"], json!([query_id]));
+                entry["objectRecordEvent"].clone()
+            })
+            .collect()
+    }
+
+    async fn run_company_mutation(
+        state: &AppState,
+        workspace_id: Uuid,
+        workspace_schema: &WorkspaceSchema,
+        maps: &FlatWorkspaceMaps,
+        auth: &AuthContext,
+        document: &str,
+    ) -> Value {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(document.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the company mutation");
+        let selected = select_operation(&request).expect("selecting the company mutation");
+
+        execute_workspace(
+            state,
+            workspace_id,
+            workspace_schema,
+            maps,
+            auth,
+            &selected.field,
+            &request,
+            &HeaderMap::new(),
+            false,
+        )
+        .await
+        .expect("executing the company mutation")
+    }
+
+    #[tokio::test]
+    async fn record_event_streams_mask_the_fields_each_subscriber_cannot_read() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping per-subscriber masking regression: NUDGE_TEST_DATABASE_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding the masked event workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading the masked event workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the masked event workspace application");
+        let (company_object_id, domain_name_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT f.\"objectMetadataId\", f.id FROM core.\"fieldMetadata\" f \
+             JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
+             WHERE f.\"workspaceId\" = $1 AND o.\"nameSingular\" = 'company' \
+             AND f.name = 'domainName'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the company domainName field metadata");
+        let restricted_role_id =
+            seed_event_role(&state, workspace_id, application_id, "Masked Member", true).await;
+        sqlx::query(
+            "INSERT INTO core.\"fieldPermission\" \
+             (\"roleId\", \"objectMetadataId\", \"fieldMetadataId\", \"canReadFieldValue\", \
+              \"workspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, false, $4, $5, $6)",
+        )
+        .bind(restricted_role_id)
+        .bind(company_object_id)
+        .bind(domain_name_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("hiding the domainName value from the restricted role");
+        let reader_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "Readable Member",
+            true,
+        )
+        .await;
+        let open_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, reader_role_id).await;
+        let restricted_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, restricted_role_id).await;
+        state.permission_cache.invalidate_workspace(workspace_id);
+
+        let open_mask =
+            crate::metadata::api::handlers::stream_record_event_mask(&state, &open_auth)
+                .await
+                .expect("deriving the open subscriber record mask");
+        let restricted_mask =
+            crate::metadata::api::handlers::stream_record_event_mask(&state, &restricted_auth)
+                .await
+                .expect("deriving the restricted subscriber record mask");
+        assert_eq!(open_mask.unreadable_fields(company_object_id), None);
+        assert_eq!(
+            restricted_mask.unreadable_fields(company_object_id),
+            Some(&std::collections::HashSet::from([domain_name_id]))
+        );
+
+        let open_stream_id = format!("mask-open-{}", Uuid::new_v4().simple());
+        let restricted_stream_id = format!("mask-restricted-{}", Uuid::new_v4().simple());
+        let mut open_stream = state
+            .event_streams
+            .open(workspace_id, open_stream_id.clone(), &open_auth)
+            .expect("opening the readable subscriber stream");
+        let mut restricted_stream = state
+            .event_streams
+            .open(workspace_id, restricted_stream_id.clone(), &restricted_auth)
+            .expect("opening the restricted subscriber stream");
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &open_stream_id,
+            &open_auth,
+            String::from("open-query"),
+            company_event_signature(),
+            open_mask,
+        ));
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &restricted_stream_id,
+            &restricted_auth,
+            String::from("restricted-query"),
+            company_event_signature(),
+            restricted_mask,
+        ));
+
+        let actor = event_test_auth();
+        let batch = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            "mutation { createCompanies(data: [ \
+             { name: \"Masked Origin A\", domainName: { primaryLinkUrl: \"https://masked-a.test\" } }, \
+             { name: \"Masked Origin B\", domainName: { primaryLinkUrl: \"https://masked-b.test\" } } \
+             ], upsert: true) { id name } }",
+        )
+        .await;
+        let created_ids = batch
+            .as_array()
+            .expect("bulk upsert records")
+            .iter()
+            .map(|record| {
+                record["id"]
+                    .as_str()
+                    .expect("upserted record id")
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(created_ids.len(), 2);
+        let open_created =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let restricted_created = delivered_record_events(
+            &drain_record_events(&mut restricted_stream),
+            "restricted-query",
+        );
+        assert_eq!(open_created.len(), 2);
+        assert_eq!(restricted_created.len(), 2);
+        for event in &open_created {
+            assert_eq!(event["action"], json!("created"));
+            assert!(event["properties"]["after"]["domainName"]
+                .get("primaryLinkUrl")
+                .is_some());
+        }
+        for event in &restricted_created {
+            assert_eq!(event["action"], json!("created"));
+            assert!(event["properties"]["after"].get("domainName").is_none());
+        }
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            "mutation { createCompanies(data: [ \
+             { name: \"Masked Renamed A\", domainName: { primaryLinkUrl: \"https://masked-a.test\" } }, \
+             { name: \"Masked Renamed B\", domainName: { primaryLinkUrl: \"https://masked-b.test\" } } \
+             ], upsert: true) { id name } }",
+        )
+        .await;
+        let open_batch =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let restricted_batch = delivered_record_events(
+            &drain_record_events(&mut restricted_stream),
+            "restricted-query",
+        );
+        assert_eq!(open_batch.len(), 2);
+        assert_eq!(restricted_batch.len(), 2);
+        for event in &open_batch {
+            assert_eq!(event["action"], json!("updated"));
+            assert!(event["properties"]["after"]["domainName"]
+                .get("primaryLinkUrl")
+                .is_some());
+            let updated_fields = event["properties"]["updatedFields"]
+                .as_array()
+                .expect("readable updated fields");
+            assert!(updated_fields.contains(&json!("name")));
+        }
+        for event in &restricted_batch {
+            assert_eq!(event["action"], json!("updated"));
+            let properties = &event["properties"];
+            assert!(properties["after"].get("domainName").is_none());
+            assert!(properties["before"].get("domainName").is_none());
+            assert!(properties["diff"].get("domainName").is_none());
+            let updated_fields = properties["updatedFields"]
+                .as_array()
+                .expect("masked updated fields");
+            assert!(!updated_fields.contains(&json!("domainName")));
+            assert!(updated_fields.contains(&json!("name")));
+        }
+
+        let single_id = created_ids[0].clone();
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!(
+                "mutation {{ updateCompany(id: \"{single_id}\", data: {{ \
+                 name: \"Masked Single Update\", \
+                 domainName: {{ primaryLinkUrl: \"https://masked-single.test\" }} \
+                 }}) {{ id name }} }}"
+            ),
+        )
+        .await;
+        let open_single =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let restricted_single = delivered_record_events(
+            &drain_record_events(&mut restricted_stream),
+            "restricted-query",
+        );
+        assert_eq!(open_single.len(), 1);
+        assert_eq!(restricted_single.len(), 1);
+        assert_eq!(
+            open_single[0]["properties"]["after"]["domainName"]["primaryLinkUrl"],
+            json!("masked-single.test")
+        );
+        assert_eq!(
+            open_single[0]["properties"]["before"]["domainName"]["primaryLinkUrl"],
+            json!("masked-a.test")
+        );
+        assert!(open_single[0]["properties"]["diff"]
+            .get("domainName")
+            .is_some());
+        assert!(open_single[0]["properties"]["updatedFields"]
+            .as_array()
+            .expect("readable single updated fields")
+            .contains(&json!("domainName")));
+        assert!(restricted_single[0]["properties"]["after"]
+            .get("domainName")
+            .is_none());
+        assert!(restricted_single[0]["properties"]["before"]
+            .get("domainName")
+            .is_none());
+        assert!(restricted_single[0]["properties"]["diff"]
+            .get("domainName")
+            .is_none());
+        let masked_updated_fields = restricted_single[0]["properties"]["updatedFields"]
+            .as_array()
+            .expect("masked single updated fields");
+        assert!(!masked_updated_fields.contains(&json!("domainName")));
+        assert!(masked_updated_fields.contains(&json!("name")));
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!(
+                "mutation {{ updateCompany(id: \"{single_id}\", data: {{ \
+                 domainName: {{ primaryLinkUrl: \"https://masked-only.test\" }} \
+                 }}) {{ id name }} }}"
+            ),
+        )
+        .await;
+        let hidden_only =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        assert_eq!(hidden_only.len(), 1);
+        assert_eq!(hidden_only[0]["action"], json!("updated"));
+        assert_eq!(
+            hidden_only[0]["properties"]["updatedFields"],
+            json!(["domainName"])
+        );
+        assert!(drain_record_events(&mut restricted_stream).is_empty());
+    }
+
+    #[tokio::test]
+    async fn record_event_streams_drop_records_each_subscriber_cannot_read() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping per-subscriber record access regression: NUDGE_TEST_DATABASE_URL is not \
+                 set, run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding the record access workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading the record access workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the record access workspace application");
+        let (company_object_id, name_field_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT o.id, f.id FROM core.\"fieldMetadata\" f \
+             JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
+             WHERE f.\"workspaceId\" = $1 AND o.\"nameSingular\" = 'company' AND f.name = 'name'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the company name field metadata");
+
+        let reader_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "Readable Member",
+            true,
+        )
+        .await;
+        let denied_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "No Read Member",
+            false,
+        )
+        .await;
+        let criteria_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "Criteria Member",
+            false,
+        )
+        .await;
+        for role_id in [denied_role_id, criteria_role_id] {
+            sqlx::query(
+                "INSERT INTO core.\"objectPermission\" \
+                 (\"roleId\", \"objectMetadataId\", \"canReadObjectRecords\", \"workspaceId\", \
+                  \"universalIdentifier\", \"applicationId\") \
+                 VALUES ($1, $2, false, $3, $4, $5)",
+            )
+            .bind(role_id)
+            .bind(company_object_id)
+            .bind(workspace_id)
+            .bind(Uuid::new_v4())
+            .bind(application_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("denying company record reads for the role");
+        }
+        sqlx::query(
+            "INSERT INTO core.\"rowLevelPermissionRule\" \
+             (id, \"workspaceId\", \"universalIdentifier\", \"applicationId\", \"roleId\", \
+              \"objectMetadataId\", \"canReadRecords\") \
+             VALUES ($1, $2, $3, $4, $5, $6, true)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(criteria_role_id)
+        .bind(company_object_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("adding the criteria read rule");
+        let rule_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"rowLevelPermissionRule\" WHERE \"roleId\" = $1",
+        )
+        .bind(criteria_role_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the criteria read rule");
+        sqlx::query(
+            "INSERT INTO core.\"rowLevelPermissionPredicate\" \
+             (\"universalIdentifier\", \"applicationId\", \"fieldMetadataId\", \"objectMetadataId\", \
+              operand, value, \"workspaceId\", \"roleId\", \"rowLevelPermissionRuleId\") \
+             VALUES ($1, $2, $3, $4, 'IS', '\"Account Visible Co\"', $5, $6, $7)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(name_field_id)
+        .bind(company_object_id)
+        .bind(workspace_id)
+        .bind(criteria_role_id)
+        .bind(rule_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("adding the criteria read predicate");
+
+        let open_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, reader_role_id).await;
+        let denied_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, denied_role_id).await;
+        let criteria_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, criteria_role_id).await;
+        state.permission_cache.invalidate_workspace(workspace_id);
+
+        let open_stream_id = format!("access-open-{}", Uuid::new_v4().simple());
+        let denied_stream_id = format!("access-denied-{}", Uuid::new_v4().simple());
+        let criteria_stream_id = format!("access-criteria-{}", Uuid::new_v4().simple());
+        let orphan_stream_id = format!("access-orphan-{}", Uuid::new_v4().simple());
+        let mut open_stream = state
+            .event_streams
+            .open(workspace_id, open_stream_id.clone(), &open_auth)
+            .expect("opening the readable subscriber stream");
+        let mut denied_stream = state
+            .event_streams
+            .open(workspace_id, denied_stream_id.clone(), &denied_auth)
+            .expect("opening the denied subscriber stream");
+        let mut criteria_stream = state
+            .event_streams
+            .open(workspace_id, criteria_stream_id.clone(), &criteria_auth)
+            .expect("opening the criteria subscriber stream");
+        let orphan_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, reader_role_id).await;
+        let mut orphan_stream = state
+            .event_streams
+            .open(workspace_id, orphan_stream_id.clone(), &orphan_auth)
+            .expect("opening the unlisted-object subscriber stream");
+        for (stream_id, auth, query_id) in [
+            (open_stream_id.as_str(), &open_auth, "open-query"),
+            (denied_stream_id.as_str(), &denied_auth, "denied-query"),
+            (
+                criteria_stream_id.as_str(),
+                &criteria_auth,
+                "criteria-query",
+            ),
+        ] {
+            let mask = crate::metadata::api::handlers::stream_record_event_mask(&state, auth)
+                .await
+                .expect("deriving the subscriber record mask");
+            assert!(state.event_streams.add_query(
+                workspace_id,
+                stream_id,
+                auth,
+                String::from(query_id),
+                company_event_signature(),
+                mask,
+            ));
+        }
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &orphan_stream_id,
+            &orphan_auth,
+            String::from("orphan-query"),
+            company_event_signature(),
+            crate::events::record::RecordEventMask::from_records_permissions(
+                &crate::permissions::RoleRecordsPermissions {
+                    can_read_all_records: true,
+                    ..Default::default()
+                }
+            ),
+        ));
+
+        let actor = event_test_auth();
+        let batch = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            "mutation { createCompanies(data: [ \
+             { name: \"Account Visible Co\", domainName: { primaryLinkUrl: \"https://visible.test\" } }, \
+             { name: \"Account Hidden Co\", domainName: { primaryLinkUrl: \"https://hidden.test\" } } \
+             ], upsert: true) { id name } }",
+        )
+        .await;
+        let records = batch.as_array().expect("bulk created records");
+        assert_eq!(records.len(), 2);
+        let record_id = |name: &str| {
+            records
+                .iter()
+                .find(|record| record["name"] == json!(name))
+                .and_then(|record| record["id"].as_str())
+                .expect("created record id")
+                .to_string()
+        };
+        let visible_id = record_id("Account Visible Co");
+        let hidden_id = record_id("Account Hidden Co");
+
+        let open_created =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let denied_created =
+            delivered_record_events(&drain_record_events(&mut denied_stream), "denied-query");
+        let criteria_created =
+            delivered_record_events(&drain_record_events(&mut criteria_stream), "criteria-query");
+        assert_eq!(open_created.len(), 2);
+        assert!(denied_created.is_empty());
+        assert_eq!(criteria_created.len(), 1);
+        assert_eq!(
+            criteria_created[0]["properties"]["after"]["name"],
+            json!("Account Visible Co")
+        );
+        assert!(criteria_created[0]["properties"]["after"]
+            .get("domainName")
+            .is_some());
+        assert!(
+            delivered_record_events(&drain_record_events(&mut orphan_stream), "orphan-query")
+                .is_empty()
+        );
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!(
+                "mutation {{ updateCompany(id: \"{hidden_id}\", data: {{ \
+                 name: \"Account Hidden Renamed\" }}) {{ id name }} }}"
+            ),
+        )
+        .await;
+        let open_hidden =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let denied_hidden =
+            delivered_record_events(&drain_record_events(&mut denied_stream), "denied-query");
+        let criteria_hidden =
+            delivered_record_events(&drain_record_events(&mut criteria_stream), "criteria-query");
+        assert_eq!(open_hidden.len(), 1);
+        assert_eq!(open_hidden[0]["action"], json!("updated"));
+        assert!(denied_hidden.is_empty());
+        assert!(criteria_hidden.is_empty());
+        assert!(
+            delivered_record_events(&drain_record_events(&mut orphan_stream), "orphan-query")
+                .is_empty()
+        );
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!("mutation {{ deleteCompany(id: \"{visible_id}\") {{ id name }} }}"),
+        )
+        .await;
+        let open_deleted =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let denied_deleted =
+            delivered_record_events(&drain_record_events(&mut denied_stream), "denied-query");
+        let criteria_deleted =
+            delivered_record_events(&drain_record_events(&mut criteria_stream), "criteria-query");
+        assert_eq!(open_deleted.len(), 1);
+        assert_eq!(open_deleted[0]["action"], json!("deleted"));
+        assert!(denied_deleted.is_empty());
+        assert_eq!(criteria_deleted.len(), 1);
+        assert_eq!(criteria_deleted[0]["action"], json!("deleted"));
+        assert_eq!(criteria_deleted[0]["recordId"], json!(visible_id));
+        let orphan_deleted =
+            delivered_record_events(&drain_record_events(&mut orphan_stream), "orphan-query");
+        assert!(orphan_deleted.is_empty());
+    }
+
+    #[tokio::test]
+    async fn create_one_upsert_publishes_updated_only_for_existing_records() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping createOne upsert action regression: NUDGE_TEST_DATABASE_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding the createOne upsert workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading the createOne upsert workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let auth = event_test_auth();
+        let stream_id = format!("upsert-action-{}", Uuid::new_v4().simple());
+        let mut stream = state
+            .event_streams
+            .open(workspace_id, stream_id.clone(), &auth)
+            .expect("opening the createOne upsert stream");
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &stream_id,
+            &auth,
+            String::from("upsert-query"),
+            company_event_signature(),
+            company_readable_mask(&state, workspace_id).await,
+        ));
+
+        let inserted = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            "mutation { createCompany(data: { \
+             name: \"Upsert Action Origin\", \
+             domainName: { primaryLinkUrl: \"https://upsert-action.test\" } \
+             }, upsert: true) { id name } }",
+        )
+        .await;
+        let record_id = inserted["id"].as_str().expect("upserted id").to_string();
+        let insert_events =
+            delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
+        assert_eq!(insert_events.len(), 1);
+        assert_eq!(insert_events[0]["action"], json!("created"));
+
+        let updated = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            "mutation { createCompany(data: { \
+             name: \"Upsert Action Renamed\", \
+             domainName: { primaryLinkUrl: \"https://upsert-action.test\" } \
+             }, upsert: true) { id name } }",
+        )
+        .await;
+        assert_eq!(updated["id"].as_str(), Some(record_id.as_str()));
+        let update_events =
+            delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
+        assert_eq!(update_events.len(), 1);
+        assert_eq!(update_events[0]["action"], json!("updated"));
+        assert_eq!(
+            update_events[0]["properties"]["after"]["name"],
+            json!("Upsert Action Renamed")
+        );
+
+        let plain = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            "mutation { createCompany(data: { \
+             name: \"Upsert Action Plain\", \
+             domainName: { primaryLinkUrl: \"https://upsert-plain.test\" } \
+             }) { id name } }",
+        )
+        .await;
+        assert_ne!(plain["id"].as_str(), Some(record_id.as_str()));
+        let plain_events =
+            delivered_record_events(&drain_record_events(&mut stream), "upsert-query");
+        assert_eq!(plain_events.len(), 1);
+        assert_eq!(plain_events[0]["action"], json!("created"));
+    }
+
+    #[test]
+    fn file_preview_metadata_is_derived_from_the_persisted_filename() {
+        let mut file = json!({"fileId": "file-id", "label": "contract.pdf"});
+        apply_file_preview_metadata(
+            &mut file,
+            "files-field/file-id.PDF",
+            String::from("/file/files-field/file-id"),
+        );
+        assert_eq!(file["extension"], ".PDF");
+        assert_eq!(file["url"], "/file/files-field/file-id");
+
+        let mut hidden_file = json!({"fileId": "file-id", "label": ".env"});
+        apply_file_preview_metadata(
+            &mut hidden_file,
+            "files-field/file-id.env",
+            String::from("/file/files-field/file-id"),
+        );
+        assert_eq!(hidden_file["extension"], ".env");
+    }
+
+    fn merge_field_selection(query: &str, variables: Value) -> FieldSelection {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parses the merge document");
+        request
+            .document
+            .expect("document")
+            .operations
+            .first()
+            .expect("operation")
+            .fields
+            .first()
+            .expect("merge field")
+            .clone()
+    }
+
+    #[test]
+    fn dry_run_reads_booleans_from_variables_and_literals() {
+        let query = "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }";
+        let ids = json!(["11111111-1111-4111-8111-111111111111"]);
+        let preview = merge_field_selection(query, json!({"ids": ids, "dryRun": true}));
+        assert!(checked_bool_arg(&preview, "dryRun").expect("boolean dry run"));
+        let commit = merge_field_selection(query, json!({"ids": ids, "dryRun": false}));
+        assert!(!checked_bool_arg(&commit, "dryRun").expect("boolean dry run"));
+
+        let literal = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: true) { id } }",
+            json!({}),
+        );
+        assert!(checked_bool_arg(&literal, "dryRun").expect("boolean dry run"));
+
+        let omitted = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"]) { id } }",
+            json!({}),
+        );
+        assert!(!checked_bool_arg(&omitted, "dryRun").expect("boolean dry run"));
+        assert!(!optional_bool_arg(&omitted, "dryRun"));
+    }
+
+    #[test]
+    fn a_non_boolean_dry_run_is_rejected_before_the_merge_runs() {
+        let typed = merge_field_selection(
+            "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }",
+            json!({"ids": ["11111111-1111-4111-8111-111111111111"], "dryRun": "true"}),
+        );
+        assert_eq!(
+            checked_bool_arg(&typed, "dryRun")
+                .expect_err("a string cannot be a dry run flag")
+                .message,
+            "dryRun must be a boolean"
+        );
+
+        for literal in ["\"true\"", "1", "[true]", "{value: true}"] {
+            let field = merge_field_selection(
+                &format!(
+                    "mutation {{ mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: {literal}) {{ id }} }}"
+                ),
+                json!({}),
+            );
+            assert_eq!(
+                checked_bool_arg(&field, "dryRun")
+                    .expect_err("a non-boolean cannot be a dry run flag")
+                    .message,
+                "dryRun must be a boolean"
+            );
+        }
     }
 }

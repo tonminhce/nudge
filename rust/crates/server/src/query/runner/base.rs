@@ -1,10 +1,12 @@
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use serde_json::Map;
 use serde_json::Value;
 use sqlx::query::Query;
 use sqlx::Column;
+use sqlx::Executor;
 use sqlx::Row;
 use sqlx::TypeInfo;
 use sqlx::ValueRef;
@@ -14,7 +16,9 @@ use super::RunnerError;
 use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::flat::FlatEntityMaps;
 use crate::metadata::flat::FlatFieldMetadata;
+use crate::metadata::flat::FlatFieldMetadataOption;
 use crate::metadata::flat::FlatObjectMetadata;
+use crate::metadata::flat::FlatValidationRule;
 use crate::metadata::flat::RelationType;
 use crate::metadata::names::compute_composite_column_name;
 use crate::metadata::names::compute_relation_join_column_name;
@@ -31,6 +35,7 @@ use crate::query::order::OrderByDirection;
 use crate::query::repository::build_column_result_alias;
 use crate::query::repository::quote_identifier;
 use crate::query::repository::table_shape::build_workspace_table_shape;
+use crate::query::repository::table_shape::read_column_cast;
 use crate::query::repository::table_shape::ColumnShape;
 use crate::query::repository::table_shape::RelationShape;
 use crate::query::repository::table_shape::TableShape;
@@ -59,10 +64,25 @@ pub struct ObjectModel {
     pub unique_field_groups: Vec<Vec<UniqueField>>,
 }
 
+#[derive(Clone, Copy)]
+pub struct RunnerValidationMetadata<'a> {
+    pub validation_rules: &'a [FlatValidationRule],
+    pub field_options: &'a FlatEntityMaps<FlatFieldMetadataOption>,
+    pub workspace_custom_application_universal_identifier: Option<&'a str>,
+}
+
+struct RunnerBuildOptions<'a> {
+    validation: RunnerValidationMetadata<'a>,
+    records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
+    mask_unreadable_fields: bool,
+    workspace_member_id: Option<Uuid>,
+}
+
 pub struct RunnerSchema {
     objects_by_name: HashMap<String, ObjectModel>,
     objects_by_id: HashMap<Uuid, ObjectModel>,
     fields_by_id: HashMap<Uuid, FlatFieldMetadata>,
+    validation_rules_by_object_id: HashMap<Uuid, Vec<FlatValidationRule>>,
     records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
     mask_unreadable_fields: bool,
     workspace_member_id: Option<Uuid>,
@@ -78,7 +98,44 @@ impl RunnerSchema {
         fields: &FlatEntityMaps<FlatFieldMetadata>,
         indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
     ) -> Result<Self, RunnerError> {
-        Self::build_inner(workspace_id, objects, fields, indexes, None, false, None)
+        let field_options = FlatEntityMaps::default();
+        Self::build_inner(
+            workspace_id,
+            objects,
+            fields,
+            indexes,
+            RunnerBuildOptions {
+                validation: RunnerValidationMetadata {
+                    validation_rules: &[],
+                    field_options: &field_options,
+                    workspace_custom_application_universal_identifier: None,
+                },
+                records_permissions: None,
+                mask_unreadable_fields: false,
+                workspace_member_id: None,
+            },
+        )
+    }
+
+    pub fn build_with_validation_rules(
+        workspace_id: &Uuid,
+        objects: &[FlatObjectMetadata],
+        fields: &FlatEntityMaps<FlatFieldMetadata>,
+        indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
+        validation: RunnerValidationMetadata<'_>,
+    ) -> Result<Self, RunnerError> {
+        Self::build_inner(
+            workspace_id,
+            objects,
+            fields,
+            indexes,
+            RunnerBuildOptions {
+                validation,
+                records_permissions: None,
+                mask_unreadable_fields: false,
+                workspace_member_id: None,
+            },
+        )
     }
 
     pub fn build_with_permissions(
@@ -89,14 +146,45 @@ impl RunnerSchema {
         permissions: crate::permissions::RoleRecordsPermissions,
         workspace_member_id: Option<Uuid>,
     ) -> Result<Self, RunnerError> {
+        let field_options = FlatEntityMaps::default();
         Self::build_inner(
             workspace_id,
             objects,
             fields,
             indexes,
-            Some(permissions),
-            false,
-            workspace_member_id,
+            RunnerBuildOptions {
+                validation: RunnerValidationMetadata {
+                    validation_rules: &[],
+                    field_options: &field_options,
+                    workspace_custom_application_universal_identifier: None,
+                },
+                records_permissions: Some(permissions),
+                mask_unreadable_fields: false,
+                workspace_member_id,
+            },
+        )
+    }
+
+    pub fn build_with_permissions_and_validation_rules(
+        workspace_id: &Uuid,
+        objects: &[FlatObjectMetadata],
+        fields: &FlatEntityMaps<FlatFieldMetadata>,
+        indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
+        permissions: crate::permissions::RoleRecordsPermissions,
+        workspace_member_id: Option<Uuid>,
+        validation: RunnerValidationMetadata<'_>,
+    ) -> Result<Self, RunnerError> {
+        Self::build_inner(
+            workspace_id,
+            objects,
+            fields,
+            indexes,
+            RunnerBuildOptions {
+                validation,
+                records_permissions: Some(permissions),
+                mask_unreadable_fields: false,
+                workspace_member_id,
+            },
         )
     }
 
@@ -108,14 +196,45 @@ impl RunnerSchema {
         permissions: crate::permissions::RoleRecordsPermissions,
         workspace_member_id: Option<Uuid>,
     ) -> Result<Self, RunnerError> {
+        let field_options = FlatEntityMaps::default();
         Self::build_inner(
             workspace_id,
             objects,
             fields,
             indexes,
-            Some(permissions),
-            true,
-            workspace_member_id,
+            RunnerBuildOptions {
+                validation: RunnerValidationMetadata {
+                    validation_rules: &[],
+                    field_options: &field_options,
+                    workspace_custom_application_universal_identifier: None,
+                },
+                records_permissions: Some(permissions),
+                mask_unreadable_fields: true,
+                workspace_member_id,
+            },
+        )
+    }
+
+    pub fn build_for_rest_with_permissions_and_validation_rules(
+        workspace_id: &Uuid,
+        objects: &[FlatObjectMetadata],
+        fields: &FlatEntityMaps<FlatFieldMetadata>,
+        indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
+        permissions: crate::permissions::RoleRecordsPermissions,
+        workspace_member_id: Option<Uuid>,
+        validation: RunnerValidationMetadata<'_>,
+    ) -> Result<Self, RunnerError> {
+        Self::build_inner(
+            workspace_id,
+            objects,
+            fields,
+            indexes,
+            RunnerBuildOptions {
+                validation,
+                records_permissions: Some(permissions),
+                mask_unreadable_fields: true,
+                workspace_member_id,
+            },
         )
     }
 
@@ -124,14 +243,26 @@ impl RunnerSchema {
         objects: &[FlatObjectMetadata],
         fields: &FlatEntityMaps<FlatFieldMetadata>,
         indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
-        records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
-        mask_unreadable_fields: bool,
-        workspace_member_id: Option<Uuid>,
+        options: RunnerBuildOptions<'_>,
     ) -> Result<Self, RunnerError> {
         let mut objects_by_name = HashMap::new();
         let mut objects_by_id = HashMap::new();
         let mut fields_by_id = HashMap::new();
         let mut unique_groups_by_object: HashMap<Uuid, Vec<Vec<UniqueField>>> = HashMap::new();
+        let mut validation_rules_by_object_id: HashMap<Uuid, Vec<FlatValidationRule>> =
+            HashMap::new();
+
+        for validation_rule in options
+            .validation
+            .validation_rules
+            .iter()
+            .filter(|rule| rule.is_active)
+        {
+            validation_rules_by_object_id
+                .entry(validation_rule.object_metadata_id)
+                .or_default()
+                .push(validation_rule.clone());
+        }
 
         for index in indexes.by_universal_identifier.values() {
             if !index.is_unique {
@@ -191,8 +322,18 @@ impl RunnerSchema {
 
             for field_id in &object.field_ids {
                 if let Some(field) = fields.find_by_id(field_id) {
-                    fields_by_name.insert(field.name.clone(), field.clone());
-                    fields_by_id.insert(field.id, field.clone());
+                    let mut resolved_field = field.clone();
+                    if let Some(options) = resolved_field_options(
+                        field,
+                        options.validation.field_options,
+                        options
+                            .validation
+                            .workspace_custom_application_universal_identifier,
+                    ) {
+                        resolved_field.options = Some(options);
+                    }
+                    fields_by_name.insert(resolved_field.name.clone(), resolved_field.clone());
+                    fields_by_id.insert(resolved_field.id, resolved_field);
                 }
             }
 
@@ -213,9 +354,10 @@ impl RunnerSchema {
             objects_by_name,
             objects_by_id,
             fields_by_id,
-            records_permissions,
-            mask_unreadable_fields,
-            workspace_member_id,
+            validation_rules_by_object_id,
+            records_permissions: options.records_permissions,
+            mask_unreadable_fields: options.mask_unreadable_fields,
+            workspace_member_id: options.workspace_member_id,
             user_workspace_id: None,
             application_id: None,
             application_auth: false,
@@ -295,6 +437,13 @@ impl RunnerSchema {
 
     pub fn field_metadata(&self, field_metadata_id: Uuid) -> Option<&FlatFieldMetadata> {
         self.fields_by_id.get(&field_metadata_id)
+    }
+
+    pub fn validation_rules_for_object(&self, object_metadata_id: Uuid) -> &[FlatValidationRule] {
+        self.validation_rules_by_object_id
+            .get(&object_metadata_id)
+            .map(Vec::as_slice)
+            .unwrap_or_default()
     }
 
     pub fn is_field_unreadable(&self, object_metadata_id: Uuid, field_metadata_id: Uuid) -> bool {
@@ -380,6 +529,200 @@ impl RunnerSchema {
 
         Ok(reverse.column_name.clone())
     }
+}
+
+const OVERRIDABLE_OPTION_PROPERTIES: [&str; 5] =
+    ["translations", "label", "color", "position", "isActive"];
+
+struct ResolvedFieldOption<'a> {
+    option: &'a FlatFieldMetadataOption,
+    label: String,
+    color: Option<String>,
+    position: f64,
+    is_active: bool,
+}
+
+fn resolved_field_options(
+    field: &FlatFieldMetadata,
+    field_options: &FlatEntityMaps<FlatFieldMetadataOption>,
+    workspace_custom_application_universal_identifier: Option<&str>,
+) -> Option<Value> {
+    if !field.field_type.is_enum_type() {
+        return None;
+    }
+    let options = field
+        .field_metadata_option_ids
+        .iter()
+        .filter_map(|id| field_options.find_by_id(id))
+        .map(|option| {
+            resolve_field_option(option, workspace_custom_application_universal_identifier)
+        })
+        .collect::<Vec<_>>();
+    if options.is_empty() {
+        return None;
+    }
+    let mut options = options;
+    options.sort_by(|left, right| {
+        left.position.total_cmp(&right.position).then_with(|| {
+            left.option
+                .universal_identifier
+                .cmp(&right.option.universal_identifier)
+        })
+    });
+    let has_shared_position = options
+        .iter()
+        .map(|option| option.position.to_bits())
+        .collect::<HashSet<_>>()
+        .len()
+        < options.len();
+
+    Some(Value::Array(
+        options
+            .iter()
+            .enumerate()
+            .map(|(index, option)| {
+                let position = if has_shared_position {
+                    index as f64
+                } else {
+                    option.position
+                };
+
+                resolved_field_option_json(field, option, position)
+            })
+            .collect(),
+    ))
+}
+
+fn resolve_field_option<'a>(
+    option: &'a FlatFieldMetadataOption,
+    workspace_custom_application_universal_identifier: Option<&str>,
+) -> ResolvedFieldOption<'a> {
+    let entries = authored_override_entries(
+        option.overrides.as_ref(),
+        workspace_custom_application_universal_identifier,
+        &option.application_universal_identifier,
+    );
+    let authored = |property: &str| {
+        entries
+            .iter()
+            .filter_map(|entry| entry.get(property))
+            .next()
+    };
+
+    ResolvedFieldOption {
+        option,
+        label: authored("label")
+            .and_then(Value::as_str)
+            .unwrap_or(&option.label)
+            .to_owned(),
+        color: match authored("color") {
+            Some(value) => value.as_str().map(str::to_owned),
+            None => option.color.clone(),
+        },
+        position: authored("position")
+            .and_then(Value::as_f64)
+            .unwrap_or(option.position),
+        is_active: match authored("isActive") {
+            Some(value) => value.as_bool().unwrap_or(option.is_active),
+            None => option.is_active,
+        },
+    }
+}
+
+fn resolved_field_option_json(
+    field: &FlatFieldMetadata,
+    option: &ResolvedFieldOption<'_>,
+    position: f64,
+) -> Value {
+    let mut entry = serde_json::Map::new();
+    entry.insert(
+        "id".to_owned(),
+        Value::String(option.option.universal_identifier.clone()),
+    );
+    entry.insert(
+        "value".to_owned(),
+        Value::String(option.option.value.clone()),
+    );
+    entry.insert("label".to_owned(), Value::String(option.label.clone()));
+    entry.insert("position".to_owned(), numeric_json(position));
+    if let Some(color) = &option.color {
+        entry.insert("color".to_owned(), Value::String(color.clone()));
+    }
+    if !option.is_active {
+        entry.insert("isActive".to_owned(), Value::Bool(false));
+    }
+    if option.option.application_id != Uuid::nil()
+        && field.application_id != Uuid::nil()
+        && option.option.application_id != field.application_id
+    {
+        entry.insert(
+            "applicationId".to_owned(),
+            Value::String(option.option.application_id.to_string()),
+        );
+    }
+
+    Value::Object(entry)
+}
+
+fn numeric_json(value: f64) -> Value {
+    if value.fract() == 0.0 && value.abs() <= i64::MAX as f64 {
+        return Value::from(value as i64);
+    }
+
+    serde_json::Number::from_f64(value)
+        .map(Value::Number)
+        .unwrap_or(Value::Null)
+}
+
+fn authored_override_entries<'a>(
+    overrides: Option<&'a Value>,
+    workspace_custom_application_universal_identifier: Option<&str>,
+    owner_application_universal_identifier: &str,
+) -> Vec<&'a serde_json::Map<String, Value>> {
+    let Some(overrides) = overrides.and_then(Value::as_object) else {
+        return Vec::new();
+    };
+    let owner = (!owner_application_universal_identifier.is_empty())
+        .then_some(owner_application_universal_identifier);
+    let is_legacy = overrides
+        .keys()
+        .any(|key| OVERRIDABLE_OPTION_PROPERTIES.contains(&key.as_str()));
+
+    if let Some(workspace_application) = workspace_custom_application_universal_identifier {
+        let authored = |author: &str| {
+            if is_legacy {
+                (author == workspace_application).then_some(overrides)
+            } else {
+                overrides.get(author).and_then(Value::as_object)
+            }
+        };
+        let mut authors = vec![workspace_application];
+        if let Some(owner) = owner {
+            if owner != workspace_application {
+                authors.push(owner);
+            }
+        }
+
+        return authors.into_iter().filter_map(authored).collect();
+    }
+
+    if is_legacy {
+        return vec![overrides];
+    }
+
+    let mut entries = overrides
+        .iter()
+        .filter(|(author, _)| Some(author.as_str()) != owner)
+        .filter_map(|(_, entry)| entry.as_object())
+        .collect::<Vec<_>>();
+    if let Some(entry) = owner
+        .and_then(|owner| overrides.get(owner))
+        .and_then(Value::as_object)
+    {
+        entries.push(entry);
+    }
+
+    entries
 }
 
 pub struct ResolvedOrder {
@@ -574,6 +917,7 @@ fn resolve_clause(
             relation,
             alias: child_alias,
             inner,
+            additional_conditions,
         } => {
             let (_, relation_shape, child) = schema.relation(object_name, relation)?;
             let child_join_column = schema.child_join_column(object_name, relation)?;
@@ -599,6 +943,12 @@ fn resolve_clause(
             if let Some(predicate) = live_predicate {
                 conditions.push(predicate);
             }
+
+            conditions.extend(
+                additional_conditions
+                    .iter()
+                    .map(|condition| format!("({condition})")),
+            );
 
             if !inner_sql.is_empty() {
                 conditions.push(format!("({inner_sql})"));
@@ -738,17 +1088,11 @@ pub fn render_select_list(
     let mut parts = Vec::with_capacity(columns.len() + order_scan_values.len());
 
     for (column, result_alias, _) in columns {
-        let expression = match column.field_metadata_type {
-            FieldMetadataType::Numeric => {
-                format!("{}::text", quoted_column(alias, &column.column_name)?)
+        let expression = match read_column_cast(column.field_metadata_type) {
+            Some(suffix) => {
+                format!("{}{suffix}", quoted_column(alias, &column.column_name)?)
             }
-            FieldMetadataType::Text
-            | FieldMetadataType::Select
-            | FieldMetadataType::Rating
-            | FieldMetadataType::TsVector => {
-                format!("{}::text", quoted_column(alias, &column.column_name)?)
-            }
-            _ => quoted_column(alias, &column.column_name)?,
+            None => quoted_column(alias, &column.column_name)?,
         };
 
         parts.push(format!(
@@ -829,18 +1173,24 @@ pub fn lowercase_first(value: &str) -> String {
     }
 }
 
-pub async fn execute_json_rows(
-    pool: &sqlx::PgPool,
+pub async fn execute_json_rows<'e, E>(
+    executor: E,
     sql: &str,
     parameters: &[Value],
-) -> Result<Vec<serde_json::Map<String, Value>>, RunnerError> {
+) -> Result<Vec<serde_json::Map<String, Value>>, RunnerError>
+where
+    E: Executor<'e, Database = sqlx::Postgres>,
+{
     let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()));
 
     for value in parameters {
         query = bind_json_value(query, value)?;
     }
 
-    let rows = query.fetch_all(pool).await.map_err(RunnerError::database)?;
+    let rows = query
+        .fetch_all(executor)
+        .await
+        .map_err(RunnerError::database)?;
 
     rows.iter().map(row_to_json).collect()
 }
@@ -871,6 +1221,13 @@ pub fn bind_json_value<'q>(
         }
         Value::Object(_) => query.bind(value.to_string()),
     })
+}
+
+pub fn raw_json_text(value: &Value) -> String {
+    match value {
+        Value::String(raw) => raw.clone(),
+        other => other.to_string(),
+    }
 }
 
 pub fn row_to_json(
@@ -1388,5 +1745,123 @@ mod tests {
             error.message(),
             "Column \"nameMiddleName\" does not exist on \"person\""
         );
+    }
+
+    fn fixture_option(
+        byte: u8,
+        value: &str,
+        position: f64,
+        overrides: Option<Value>,
+        is_active: bool,
+    ) -> FlatFieldMetadataOption {
+        let id = fixture_id(byte);
+
+        FlatFieldMetadataOption {
+            id,
+            universal_identifier: id.to_string(),
+            application_id: fixture_id(0xA0),
+            application_universal_identifier: "owner-app".to_string(),
+            value: value.to_string(),
+            label: format!("{value} stored"),
+            color: None,
+            position,
+            is_active,
+            overrides,
+            ..Default::default()
+        }
+    }
+
+    fn fixture_option_map(
+        options: &[FlatFieldMetadataOption],
+    ) -> FlatEntityMaps<FlatFieldMetadataOption> {
+        let mut maps = FlatEntityMaps::default();
+        for option in options {
+            maps.add(
+                option.id.to_string(),
+                option.clone(),
+                option.universal_identifier.clone(),
+                "owner-app",
+            );
+        }
+        maps
+    }
+
+    fn fixture_select_field(option_ids: &[Uuid]) -> FlatFieldMetadata {
+        let mut field = fixture_field(0x40, "stage", FieldMetadataType::Select, None, None);
+        field.application_id = fixture_id(0xB0);
+        field.field_metadata_option_ids = option_ids.iter().map(Uuid::to_string).collect();
+        field
+    }
+
+    #[test]
+    fn resolved_field_options_follow_the_upstream_option_wire_shape() {
+        let hot = fixture_option(
+            0x31,
+            "HOT",
+            4.0,
+            Some(json!({ "other-app": { "label": "Heated", "color": "orange" } })),
+            true,
+        );
+        let cold = fixture_option(0x32, "COLD", 4.0, None, false);
+        let field = fixture_select_field(&[hot.id, cold.id]);
+        let options = fixture_option_map(&[hot.clone(), cold.clone()]);
+
+        let resolved = resolved_field_options(&field, &options, None).expect("resolved options");
+
+        assert_eq!(
+            resolved,
+            json!([
+                {
+                    "id": hot.universal_identifier,
+                    "value": "HOT",
+                    "label": "Heated",
+                    "position": 0,
+                    "color": "orange",
+                    "applicationId": fixture_id(0xA0).to_string()
+                },
+                {
+                    "id": cold.universal_identifier,
+                    "value": "COLD",
+                    "label": "COLD stored",
+                    "position": 1,
+                    "isActive": false,
+                    "applicationId": fixture_id(0xA0).to_string()
+                }
+            ])
+        );
+    }
+
+    #[test]
+    fn resolved_field_options_keep_distinct_positions_and_prefer_legacy_overrides() {
+        let first = fixture_option(0x33, "NEW", 7.0, None, true);
+        let second = fixture_option(
+            0x34,
+            "WON",
+            2.0,
+            Some(json!({ "position": 9.0, "other-app": { "position": 1.0 } })),
+            true,
+        );
+        let field = fixture_select_field(&[first.id, second.id]);
+        let options = fixture_option_map(&[first.clone(), second.clone()]);
+
+        let resolved = resolved_field_options(&field, &options, Some("workspace-app"))
+            .expect("resolved options");
+        let positions = resolved
+            .as_array()
+            .expect("option array")
+            .iter()
+            .map(|option| option["position"].clone())
+            .collect::<Vec<_>>();
+
+        assert_eq!(positions, vec![json!(7), json!(9)]);
+    }
+
+    #[test]
+    fn resolved_field_options_fall_back_to_the_stored_column() {
+        let text = fixture_field(0x41, "note", FieldMetadataType::Text, None, None);
+        let empty = fixture_select_field(&[]);
+
+        assert!(resolved_field_options(&text, &FlatEntityMaps::default(), None).is_none());
+        assert!(resolved_field_options(&empty, &FlatEntityMaps::default(), None).is_none());
     }
 }

@@ -131,19 +131,28 @@ pub struct RecordEvent<'a> {
 }
 
 pub fn record_event_payload(event_stream_id: &str, event: RecordEvent<'_>) -> Value {
+    record_event_batch_payload(event_stream_id, vec![event])
+}
+
+pub fn record_event_batch_payload(event_stream_id: &str, events: Vec<RecordEvent<'_>>) -> Value {
     payload_with(
         event_stream_id,
-        vec![json!({
-            "objectRecordEvent": {
-                "action": event.action,
-                "objectNameSingular": event.object_name_singular,
-                "recordId": event.record_id,
-                "userId": event.user_id,
-                "workspaceMemberId": event.workspace_member_id,
-                "properties": event.properties,
-            },
-            "queryIds": event.query_ids,
-        })],
+        events
+            .into_iter()
+            .map(|event| {
+                json!({
+                    "objectRecordEvent": {
+                        "action": event.action,
+                        "objectNameSingular": event.object_name_singular,
+                        "recordId": event.record_id,
+                        "userId": event.user_id,
+                        "workspaceMemberId": event.workspace_member_id,
+                        "properties": event.properties,
+                    },
+                    "queryIds": event.query_ids,
+                })
+            })
+            .collect(),
         Vec::new(),
         Vec::new(),
     )

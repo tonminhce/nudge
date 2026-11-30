@@ -2182,13 +2182,14 @@ mod tests {
             workspace_id: Some(workspace_id),
             user_workspace_id: token_uuid(&claims, "userWorkspaceId"),
             workspace_member_id: token_uuid(&claims, "workspaceMemberId"),
-            application_id: token_uuid(&claims, "applicationId"),
             api_key_id: token_uuid(&claims, "jti"),
+            api_key_name: None,
             agent_id: token_uuid(&claims, "agentId"),
             auth_provider: claims
                 .get("authProvider")
                 .and_then(Value::as_str)
                 .map(str::to_string),
+            application: None,
             is_impersonating: claims
                 .get("isImpersonating")
                 .and_then(Value::as_bool)

@@ -115,6 +115,11 @@ pub fn spawn_scoped(future: impl Future<Output = ()> + 'static) {
     leptos::task::spawn_local_scoped_with_cancellation(future);
 }
 
+#[cfg(target_arch = "wasm32")]
+pub fn spawn_detached(future: impl Future<Output = ()> + 'static) {
+    leptos::task::spawn_local(future);
+}
+
 pub fn current_origin() -> String {
     web_sys::window()
         .and_then(|window| window.location().origin().ok())

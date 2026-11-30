@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
 use serde_json::json;
 use serde_json::Map;
@@ -45,7 +47,9 @@ use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
 use super::views::view_group_dto;
+use crate::auth::middleware::AuthContext;
 use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
+use crate::events::record::RecordEventMask;
 use crate::file::FileUrlSigner;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -110,6 +114,11 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "deleteOneField" | "deleteFieldMetadata" if !ctx.is_query => delete_one_field(ctx).await,
         "createOneIndex" if !ctx.is_query => create_one_index(ctx).await,
         "deleteOneIndex" if !ctx.is_query => delete_one_index(ctx).await,
+        "validationRules"
+        | "validationRulesReadingField"
+        | "createValidationRule"
+        | "updateValidationRule"
+        | "deleteValidationRule" => super::validation_rules::dispatch(ctx).await,
         "createWebhook" if !ctx.is_query => create_webhook(ctx).await,
         "updateWebhook" if !ctx.is_query => update_webhook(ctx).await,
         "deleteWebhook" if !ctx.is_query => delete_webhook(ctx).await,
@@ -213,13 +222,28 @@ async fn add_query_to_event_stream(ctx: &OperationContext<'_>) -> Result<Value, 
     let auth = ctx
         .auth
         .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
+    let record_masks = stream_record_event_mask(ctx.state, auth).await?;
     Ok(Value::Bool(ctx.state.event_streams.add_query(
         ctx.workspace_id,
         &event_stream_id,
         auth,
         query_id,
         operation_signature,
+        record_masks,
     )))
+}
+
+pub(crate) async fn stream_record_event_mask(
+    state: &AppState,
+    auth: &AuthContext,
+) -> Result<RecordEventMask, GraphQlError> {
+    let permissions = crate::permissions::records_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?;
+    Ok(permissions
+        .as_ref()
+        .map(RecordEventMask::from_records_permissions)
+        .unwrap_or_default())
 }
 
 async fn remove_query_from_event_stream(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1436,6 +1460,8 @@ const VIEW_COLUMNS: &str = concat!(
     "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, ",
     "type::text AS view_type, icon, visibility::text AS visibility, ",
     "\"createdByUserWorkspaceId\" AS created_by_user_workspace_id, ",
+    "\"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, ",
+    "\"shouldHideEmptyGroups\" AS should_hide_empty_groups, ",
     "(SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o ",
     "WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, ",
     "(SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o ",
@@ -1574,6 +1600,7 @@ async fn upstream_view_children<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
+    views::assert_view_visible(ctx, view_id).await?;
     let rows: Vec<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
          AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
@@ -1597,6 +1624,29 @@ async fn upstream_view_single<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
+    if matches!(
+        table,
+        "viewField"
+            | "viewFilter"
+            | "viewFilterGroup"
+            | "viewSort"
+            | "viewGroup"
+            | "viewFieldGroup"
+    ) {
+        let parent_view_id: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT \"viewId\" FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
+             AND id = $2 AND \"deletedAt\" IS NULL"
+        )))
+        .bind(ctx.workspace_id)
+        .bind(id)
+        .fetch_optional(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+        if let Some((view_id,)) = parent_view_id {
+            views::assert_view_visible(ctx, view_id).await?;
+        }
+    }
+
     let row: Option<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND id = $2 \
          AND \"deletedAt\" IS NULL"
@@ -1629,6 +1679,17 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let mut params: Vec<ViewParam> = Vec::new();
     let mut index = 2;
 
+    if let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+        sql.push_str(&format!(
+            " AND (visibility::text = 'WORKSPACE' OR (visibility::text = 'UNLISTED' \
+             AND \"createdByUserWorkspaceId\" = ${index}))"
+        ));
+        params.push(ViewParam::Uuid(user_workspace_id));
+        index += 1;
+    } else {
+        sql.push_str(" AND visibility::text = 'WORKSPACE'");
+    }
+
     if let Some(object_metadata_id) = object_metadata_id {
         let object_metadata_id = Uuid::parse_str(object_metadata_id.trim())
             .map_err(|_| GraphQlError::validation("objectMetadataId must be a UUID"))?;
@@ -1650,13 +1711,134 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
 
     sql.push_str(" ORDER BY position, id");
 
-    upstream_view_rows(ctx, &sql, &params, view_dto).await
+    let views = upstream_view_rows(ctx, &sql, &params, view_dto).await?;
+    include_view_groups(ctx, views).await
 }
 
 async fn get_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let id = upstream_view_id(ctx, "view").await?;
 
-    upstream_view_single(ctx, "view", VIEW_COLUMNS, id, view_dto).await
+    let view = upstream_view_single(ctx, "view", VIEW_COLUMNS, id, view_dto).await?;
+    if !view_is_visible_to_user(ctx, &view) {
+        return Ok(Value::Null);
+    }
+    include_view_groups(ctx, view).await
+}
+
+fn view_is_visible_to_user(ctx: &OperationContext<'_>, view: &Value) -> bool {
+    match view["visibility"].as_str() {
+        Some("WORKSPACE") => true,
+        Some("UNLISTED") => {
+            view["createdByUserWorkspaceId"].as_str()
+                == ctx
+                    .auth
+                    .and_then(|auth| auth.user_workspace_id)
+                    .map(|id| id.to_string())
+                    .as_deref()
+        }
+        _ => false,
+    }
+}
+
+fn collect_view_ids(value: &Value, view_ids: &mut Vec<Uuid>) {
+    if let Some(items) = value.as_array() {
+        for item in items {
+            collect_view_ids(item, view_ids);
+        }
+        return;
+    }
+
+    if let Some(edges) = value.get("edges").and_then(Value::as_array) {
+        for edge in edges {
+            if let Some(node) = edge.get("node") {
+                collect_view_ids(node, view_ids);
+            }
+        }
+        return;
+    }
+
+    if let Some(node) = value.get("node") {
+        collect_view_ids(node, view_ids);
+        return;
+    }
+
+    if let Some(id) = value.get("id").and_then(Value::as_str) {
+        if let Ok(id) = Uuid::parse_str(id) {
+            view_ids.push(id);
+        }
+    }
+}
+
+fn attach_view_groups(value: &mut Value, groups_by_view: &mut HashMap<Uuid, Vec<Value>>) {
+    if let Some(items) = value.as_array_mut() {
+        for item in items {
+            attach_view_groups(item, groups_by_view);
+        }
+        return;
+    }
+
+    if let Some(edges) = value.get_mut("edges").and_then(Value::as_array_mut) {
+        for edge in edges {
+            if let Some(node) = edge.get_mut("node") {
+                attach_view_groups(node, groups_by_view);
+            }
+        }
+        return;
+    }
+
+    if let Some(node) = value.get_mut("node") {
+        attach_view_groups(node, groups_by_view);
+        return;
+    }
+
+    let Some(id) = value
+        .get("id")
+        .and_then(Value::as_str)
+        .and_then(|id| Uuid::parse_str(id).ok())
+    else {
+        return;
+    };
+
+    if let Some(object) = value.as_object_mut() {
+        object.insert(
+            "viewGroups".to_string(),
+            Value::Array(groups_by_view.remove(&id).unwrap_or_default()),
+        );
+    }
+}
+
+async fn include_view_groups(
+    ctx: &OperationContext<'_>,
+    mut payload: Value,
+) -> Result<Value, GraphQlError> {
+    let mut view_ids = Vec::new();
+    collect_view_ids(&payload, &mut view_ids);
+    view_ids.sort_unstable();
+    view_ids.dedup();
+    if view_ids.is_empty() {
+        return Ok(payload);
+    }
+
+    let groups: Vec<views::ViewGroupRow> = sqlx::query_as(
+        "SELECT id, \"isVisible\" AS is_visible, \"fieldValue\" AS field_value, position, \
+         \"viewId\" AS view_id FROM core.\"viewGroup\" WHERE \"workspaceId\" = $1 \
+         AND \"viewId\" = ANY($2) AND \"deletedAt\" IS NULL ORDER BY position, id",
+    )
+    .bind(ctx.workspace_id)
+    .bind(view_ids)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let mut groups_by_view = HashMap::<Uuid, Vec<Value>>::new();
+    for group in &groups {
+        groups_by_view
+            .entry(group.view_id)
+            .or_default()
+            .push(view_group_dto(group));
+    }
+    attach_view_groups(&mut payload, &mut groups_by_view);
+    Ok(payload)
 }
 
 async fn get_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1798,12 +1980,14 @@ async fn get_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, Graph
 }
 
 async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page(
+    let views = list_ordered_page(
         ctx,
         "view",
         "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, \
          type::text AS view_type, icon, visibility::text AS visibility, \
          \"createdByUserWorkspaceId\" AS created_by_user_workspace_id, \
+         \"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, \
+         \"shouldHideEmptyGroups\" AS should_hide_empty_groups, \
          (SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o \
           WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, \
          (SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o \
@@ -1821,7 +2005,8 @@ async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
         MAX_VIEW_PAGE_SIZE,
         view_dto,
     )
-    .await
+    .await?;
+    include_view_groups(ctx, views).await
 }
 
 async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1970,6 +2155,37 @@ where
          WHERE \"workspaceId\" = $1{deleted_clause}"
     );
     let mut params: Vec<FilterParam> = Vec::new();
+
+    let is_view_child = matches!(
+        table,
+        "viewField"
+            | "viewFilter"
+            | "viewFilterGroup"
+            | "viewSort"
+            | "viewGroup"
+            | "viewFieldGroup"
+    );
+    if table == "view" || is_view_child {
+        let view_visibility =
+            if let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+                let parameter_index = params.len() + 2;
+                params.push(FilterParam::Uuid(user_workspace_id));
+                format!(
+                    "(visibility::text = 'WORKSPACE' OR (visibility::text = 'UNLISTED' \
+                     AND \"createdByUserWorkspaceId\" = ${parameter_index}))"
+                )
+            } else {
+                String::from("visibility::text = 'WORKSPACE'")
+            };
+        if table == "view" {
+            sql.push_str(&format!(" AND {view_visibility}"));
+        } else {
+            sql.push_str(&format!(
+                " AND \"viewId\" IN (SELECT id FROM core.view WHERE \"workspaceId\" = $1 \
+                 AND \"deletedAt\" IS NULL AND {view_visibility})"
+            ));
+        }
+    }
 
     if let Some(after) = pagination.after_id {
         let position = pagination.after_position.ok_or_else(|| {
@@ -2863,7 +3079,15 @@ async fn create_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         None => Uuid::new_v4(),
     };
 
-    require_webhook_uuid(&role_id)?;
+    let role_id = require_webhook_uuid(&role_id)?;
+    let role_is_system_side_effect = load_webhook_role(ctx, role_id).await?;
+
+    let mut transaction = ctx
+        .state
+        .core_pool
+        .begin()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     let row: (Uuid, DateTime<Utc>, DateTime<Utc>) = sqlx::query_as(
         "INSERT INTO core.webhook (id, \"targetUrl\", operations, description, secret, \
@@ -2879,9 +3103,24 @@ async fn create_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
     .bind(ctx.workspace_id)
     .bind(applications.custom_id)
     .bind(id.to_string())
-    .fetch_one(&ctx.state.core_pool)
+    .fetch_one(&mut *transaction)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    insert_webhook_role_target(
+        &mut transaction,
+        ctx.workspace_id,
+        applications.custom_id,
+        id,
+        role_id,
+        role_is_system_side_effect,
+    )
+    .await?;
+
+    transaction
+        .commit()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(json!({
         "id": row.0.to_string(),
@@ -2944,6 +3183,25 @@ async fn update_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         }
     }
 
+    let requested_role_id = match optional_string(update, "roleId")? {
+        Some(role_id) if !role_id.trim().is_empty() => Some(require_webhook_uuid(&role_id)?),
+        _ => None,
+    };
+    let bound_role_id = find_webhook_role_id(ctx, id).await?;
+    let rebinding = match requested_role_id {
+        Some(role_id) if Some(role_id) != bound_role_id => {
+            Some((role_id, load_webhook_role(ctx, role_id).await?))
+        }
+        _ => None,
+    };
+
+    let mut transaction = ctx
+        .state
+        .core_pool
+        .begin()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
     let updated_at: (DateTime<Utc>,) = sqlx::query_as(
         "UPDATE core.webhook SET \"targetUrl\" = $3, operations = $4, description = $5, \
          secret = $6, \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 \
@@ -2955,9 +3213,36 @@ async fn update_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
     .bind(&operations)
     .bind(&description)
     .bind(&secret)
-    .fetch_one(&ctx.state.core_pool)
+    .fetch_one(&mut *transaction)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if let Some((role_id, is_system_side_effect)) = rebinding {
+        sqlx::query(
+            "DELETE FROM core.\"roleTarget\" WHERE \"webhookId\" = $1 AND \"workspaceId\" = $2 \
+             AND \"isSystemSideEffect\" = false",
+        )
+        .bind(id)
+        .bind(ctx.workspace_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+        insert_webhook_role_target(
+            &mut transaction,
+            ctx.workspace_id,
+            current.application_id,
+            id,
+            role_id,
+            is_system_side_effect,
+        )
+        .await?;
+    }
+
+    transaction
+        .commit()
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(json!({
         "id": id.to_string(),
@@ -2982,6 +3267,15 @@ async fn delete_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         .await?
         .ok_or_else(|| GraphQlError::not_found("Webhook not found"))?;
 
+    sqlx::query(
+        "DELETE FROM core.\"roleTarget\" WHERE \"webhookId\" = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(id)
+    .bind(ctx.workspace_id)
+    .execute(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
     sqlx::query("DELETE FROM core.webhook WHERE id = $1 AND \"workspaceId\" = $2")
         .bind(id)
         .bind(ctx.workspace_id)
@@ -2990,6 +3284,77 @@ async fn delete_webhook(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
         .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(webhook_dto(&current))
+}
+
+async fn load_webhook_role(
+    ctx: &OperationContext<'_>,
+    role_id: Uuid,
+) -> Result<bool, GraphQlError> {
+    let role: Option<(bool,)> = sqlx::query_as(
+        "SELECT \"isSystemSideEffect\" FROM core.role WHERE id = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(role_id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    match role {
+        Some((is_system_side_effect,)) => Ok(is_system_side_effect),
+        None => Err(GraphQlError::user_input(format!(
+            "Role {role_id} not found"
+        ))),
+    }
+}
+
+async fn find_webhook_role_id(
+    ctx: &OperationContext<'_>,
+    webhook_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let bound: Option<(Uuid,)> = sqlx::query_as(
+        "SELECT \"roleId\" FROM core.\"roleTarget\" WHERE \"webhookId\" = $1 \
+         AND \"workspaceId\" = $2 AND \"isSystemSideEffect\" = false \
+         ORDER BY \"createdAt\", id LIMIT 1",
+    )
+    .bind(webhook_id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(bound.map(|(role_id,)| role_id))
+}
+
+async fn insert_webhook_role_target(
+    transaction: &mut sqlx::PgConnection,
+    workspace_id: Uuid,
+    application_id: Uuid,
+    webhook_id: Uuid,
+    role_id: Uuid,
+    is_system_side_effect: bool,
+) -> Result<(), GraphQlError> {
+    let inserted = sqlx::query(
+        "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"webhookId\", \
+         \"universalIdentifier\", \"applicationId\", \"isSystemSideEffect\") \
+         VALUES ($1, $2, $3, $4, $5, $6)",
+    )
+    .bind(workspace_id)
+    .bind(role_id)
+    .bind(webhook_id)
+    .bind(Uuid::new_v4())
+    .bind(application_id)
+    .bind(is_system_side_effect)
+    .execute(&mut *transaction)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if inserted.rows_affected() != 1 {
+        return Err(GraphQlError::internal(
+            "Failed to bind the role to the webhook",
+        ));
+    }
+
+    Ok(())
 }
 
 fn webhook_dto(row: &WebhookRow) -> Value {
@@ -3250,6 +3615,8 @@ mod tests {
             object_label_singular: Some("person".to_string()),
             object_label_plural: Some("people".to_string()),
             created_by_user_workspace_id: None,
+            main_group_by_field_metadata_id: Some(uuid::Uuid::from_u128(5)),
+            should_hide_empty_groups: false,
         });
         let view_field = view_field_dto(&ViewFieldRow {
             id: uuid::Uuid::from_u128(2),
@@ -3301,6 +3668,8 @@ mod tests {
                 "type",
                 "icon",
                 "visibility",
+                "mainGroupByFieldMetadataId",
+                "shouldHideEmptyGroups",
             ])],
         );
         let projected_field = project(
@@ -3326,6 +3695,8 @@ mod tests {
                 "type": "TABLE",
                 "icon": "IconList",
                 "visibility": "WORKSPACE",
+                "mainGroupByFieldMetadataId": uuid::Uuid::from_u128(5).to_string(),
+                "shouldHideEmptyGroups": false,
             } }] })
         );
         assert_eq!(

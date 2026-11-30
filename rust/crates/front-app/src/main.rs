@@ -10,17 +10,22 @@ use wasm_bindgen::JsValue;
 mod app;
 mod auth;
 mod command_menu;
+mod file_field;
 mod head;
 mod layout;
 mod pages;
 mod record_field_editor;
 mod record_filters;
 mod record_index;
+mod record_merge;
 mod record_order;
 mod record_views;
 mod records;
+#[cfg(test)]
+mod rendered_dom;
 mod settings;
 mod side_panel;
+mod validation_rules;
 mod view_query;
 
 use app::App;

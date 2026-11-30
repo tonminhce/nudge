@@ -2,7 +2,6 @@ use leptos::children::ChildrenFn;
 use leptos::prelude::*;
 #[cfg(target_arch = "wasm32")]
 use leptos::wasm_bindgen::closure::Closure;
-#[cfg(target_arch = "wasm32")]
 use leptos::wasm_bindgen::JsCast;
 #[cfg(target_arch = "wasm32")]
 use leptos::web_sys::Event;
@@ -240,7 +239,18 @@ pub fn Tooltip(
             class=TOOLTIP_TRIGGER_CLASS
             aria-describedby=popup_id_for_trigger
             on:mouseenter=move |_| request_open_change(true)
+            on:mouseover=move |_| request_open_change(true)
             on:mouseleave=move |_| request_open_change(false)
+            on:mouseout=move |event| {
+                let related_target = event.related_target().and_then(|target| {
+                    target.dyn_into::<leptos::web_sys::Element>().ok()
+                });
+                if !related_target.is_some_and(|target| {
+                    anchor_ref.get().is_some_and(|anchor| anchor.contains(Some(&target)))
+                }) {
+                    request_open_change(false);
+                }
+            }
             on:focusin=move |_| request_open_change(true)
             on:focusout=move |_| request_open_change(false)
         >

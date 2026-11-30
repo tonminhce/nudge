@@ -26,6 +26,7 @@ pub struct WhereConditionInput<'a> {
     pub second_param_suffix: &'a str,
     pub use_direct_table_reference: bool,
     pub cast_uuid_parameters: bool,
+    pub column_text_cast: Option<&'static str>,
     pub column_override: Option<&'a str>,
 }
 
@@ -46,10 +47,14 @@ pub fn compute_where_condition_parts(
     let parameter_key = remove_sql_ddl_injection(input.key);
     let ref_str = match input.column_override {
         Some(column) => column.to_string(),
-        None => field_reference(
-            input.object_name_singular,
-            input.key,
-            input.use_direct_table_reference,
+        None => format!(
+            "{}{}",
+            field_reference(
+                input.object_name_singular,
+                input.key,
+                input.use_direct_table_reference
+            ),
+            input.column_text_cast.unwrap_or_default()
         ),
     };
     let is_date_time = input.field_metadata_type == FieldMetadataType::DateTime;
@@ -393,6 +398,7 @@ mod tests {
             second_param_suffix: SUFFIX,
             use_direct_table_reference: use_direct,
             cast_uuid_parameters: false,
+            column_text_cast: None,
             column_override: None,
         })
     }

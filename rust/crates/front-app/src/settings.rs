@@ -1,4 +1,5 @@
 use front_core::access_context::PermissionContext;
+use front_core::access_context::PermissionFlag;
 use front_core::access_context::SettingsAccessRule;
 use front_core::access_context::SettingsSection;
 use front_core::client::BrowserGraphQLClient;
@@ -21,11 +22,11 @@ use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
 use crate::records::WorkspaceMetadata;
 
-const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { permissionFlags } } }";
+const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {
-    let leaf = rest.trim_matches('/');
+    let leaf = rest.trim_matches('/').split('/').next().unwrap_or_default();
     SettingsSection::ALL
         .into_iter()
         .find(|section| section.as_str() == leaf)
@@ -270,7 +271,9 @@ fn object_label(object: &ObjectMetadata) -> String {
 
 #[component]
 fn DataModelSettings() -> impl IntoView {
+    let params = use_params_map();
     let auth = expect_context::<AuthState>();
+    let access = expect_context::<WorkspaceAccess>();
     let metadata_cache = expect_context::<WorkspaceMetadata>();
     let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
     let loading = RwSignal::new(true);
@@ -320,19 +323,45 @@ fn DataModelSettings() -> impl IntoView {
             } else if objects.get().is_empty() {
                 view! { <p>"No active objects are available."</p> }.into_any()
             } else {
-                view! {
-                    <div class="record-duplicates-list">
-                        <For
-                            each=move || objects.get()
-                            key=|object| object.id.clone()
-                            let(object)
-                        >
-                            <A href=format!("/objects/{}", object.name_plural)>
-                                {object_label(&object)}
-                            </A>
-                        </For>
-                    </div>
-                }.into_any()
+                let rest = params.get().get("rest").unwrap_or_default();
+                let segments = rest.trim_matches('/').split('/').collect::<Vec<_>>();
+                if segments.len() >= 3 && segments[0] == "objects" && segments[2] == "validation-rules" {
+                    let selected = objects.get().into_iter().find(|object| object.name_plural == segments[1]);
+                    match selected {
+                        Some(object) => view! {
+                            <crate::validation_rules::ObjectValidationRulesRoute
+                                object=object.clone()
+                                validation_rule_id=segments.get(3).map(|id| (*id).to_string())
+                                is_read_only=!object.is_ui_editable || !access.permissions.get().allows(PermissionFlag::DataModel)
+                            />
+                        }.into_any(),
+                        None => view! { <div class="record-error" role="alert">"Object metadata was not found."</div> }.into_any(),
+                    }
+                } else {
+                    view! {
+                        <h1>"Data model"</h1>
+                        <p>"Active objects in this workspace."</p>
+                        <div class="record-duplicates-list">
+                            <For
+                                each=move || objects.get()
+                                key=|object| object.id.clone()
+                                let(object)
+                            >
+                                <div class="record-duplicates-row">
+                                    {
+                                        let object_route = format!("/objects/{}", object.name_plural);
+                                        let rules_route = format!("/settings/objects/{}/validation-rules", object.name_plural);
+                                        let label = object_label(&object);
+                                        view! {
+                                            <A href=object_route>{label}</A>
+                                            <A href=rules_route>"Validation rules"</A>
+                                        }
+                                    }
+                                </div>
+                            </For>
+                        </div>
+                    }.into_any()
+                }
             }
         }}
     }
@@ -368,9 +397,13 @@ mod tests {
                 Some(section)
             );
         }
-        for rest in ["", "/", "unknown", "profile/extra", "data-model"] {
+        for rest in ["", "/", "unknown", "data-model"] {
             assert_eq!(parse_settings_section(rest), None);
         }
+        assert_eq!(
+            parse_settings_section("objects/companies/validation-rules"),
+            Some(SettingsSection::DataModel)
+        );
     }
 
     #[test]

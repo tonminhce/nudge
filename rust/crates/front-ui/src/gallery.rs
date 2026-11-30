@@ -95,11 +95,14 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
     let menu_items = demo_menu_items();
     let (select_open, set_select_open) = signal(false);
     let (menu_open, set_menu_open) = signal(false);
+    let (side_panel_open, set_side_panel_open) = signal(false);
+    let (drawer_collapsed, set_drawer_collapsed) = signal(true);
     let (popover_open, set_popover_open) = signal(false);
     let (modal_open, set_modal_open) = signal(false);
     let (backdropless_open, set_backdropless_open) = signal(false);
     let (details_open, set_details_open) = signal(true);
     let (toast_visible, set_toast_visible) = signal(true);
+    let (auto_toast_visible, set_auto_toast_visible) = signal(true);
     let menu_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let (selected_ids, set_selected_ids) = signal(BTreeSet::new());
     let (sort_column, set_sort_column) = signal(String::from("name"));
@@ -305,6 +308,9 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                 <section class="gallery-cell">
                     <h3>{"Modal & side panel"}</h3>
                     <div class="gallery-row">
+                        <Button variant=ButtonVariant::Outline on_click=Callback::new(move |_| set_side_panel_open.set(true))>
+                            {"Open side panel"}
+                        </Button>
                         <Button variant=ButtonVariant::Outline on_click=Callback::new(move |_| set_modal_open.set(true))>
                             {"Open modal"}
                         </Button>
@@ -313,7 +319,12 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                             {"Open backdrop-less modal"}
                         </Button>
                         <Modal title="Inline editor" size=ModalSize::Sm backdrop=false open=backdropless_open on_open_change=move |next| set_backdropless_open.set(next) description="Clicks outside the popup reach the page behind it">{"Backdrop-less body"}</Modal>
-                        <SidePanel open=true width=400u32>{"Side panel content"}</SidePanel>
+                        <SidePanel open=side_panel_open width=400u32>
+                            <div class="gallery-side-panel-content">
+                                <button class="t-button" type="button" on:click=move |_| set_side_panel_open.set(false)>{"Close side panel"}</button>
+                                <span>"Side panel content"</span>
+                            </div>
+                        </SidePanel>
                     </div>
                 </section>
                 <section class="gallery-cell gallery-cell-wide">
@@ -364,6 +375,13 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                                 on_dismiss=move |_| set_toast_visible.set(false)
                             />
                         </Show>
+                        <Show when=move || auto_toast_visible.get() fallback=|| ()>
+                            <Toast
+                                title="Auto dismiss"
+                                duration=1000
+                                on_dismiss=move |_| set_auto_toast_visible.set(false)
+                            />
+                        </Show>
                     </ToastViewport>
                 </section>
                 <section class="gallery-cell">
@@ -372,8 +390,9 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                         <Skeleton width="120px" height="16px"/>
                         <Skeleton width="56px" height="16px" animated=false/>
                     </div>
+                    <button class="t-button" type="button" on:click=move |_| set_drawer_collapsed.update(|collapsed| *collapsed = !*collapsed)>{"Toggle navigation drawer"}</button>
                     <RecordTable columns=cols.clone() total_rows=10 checkbox_column=true/>
-                    <NavigationDrawer collapsed=true/>
+                    <NavigationDrawer collapsed=drawer_collapsed/>
                 </section>
             </div>
         </ThemeScope>

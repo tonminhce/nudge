@@ -467,24 +467,33 @@ pub fn set_column_cast(shape: &TableShape, column_name: &str) -> Result<String, 
         .column(column_name)
         .ok_or_else(|| RepositoryError::unknown_column(column_name, &shape.name_singular))?;
 
+    if column.is_enum_column || ACTOR_SOURCE_ENUM_COLUMNS.contains(&column_name) {
+        return enum_column_cast(shape, column);
+    }
+
     Ok(match column.field_metadata_type {
         FieldMetadataType::Uuid
         | FieldMetadataType::Relation
         | FieldMetadataType::MorphRelation => String::from("::uuid"),
-        FieldMetadataType::RawJson => String::from("::jsonb"),
+        FieldMetadataType::RawJson | FieldMetadataType::Files => String::from("::jsonb"),
         FieldMetadataType::DateTime => String::from("::timestamptz"),
         FieldMetadataType::Date => String::from("::date"),
-        FieldMetadataType::Select if ACTOR_SOURCE_ENUM_COLUMNS.contains(&column_name) => {
-            let enum_name =
-                crate::metadata::names::compute_postgres_enum_name(&shape.table_name, column_name);
-
-            format!(
-                "::text::{}.{}",
-                quote_identifier(&shape.schema_name)?,
-                quote_identifier(&enum_name)?
-            )
-        }
         _ => String::new(),
+    })
+}
+
+fn enum_column_cast(shape: &TableShape, column: &ColumnShape) -> Result<String, RepositoryError> {
+    let enum_name =
+        crate::metadata::names::compute_postgres_enum_name(&shape.table_name, &column.column_name);
+    let qualified_enum = format!(
+        "{}.{}",
+        quote_identifier(&shape.schema_name)?,
+        quote_identifier(&enum_name)?
+    );
+
+    Ok(match column.field_metadata_type {
+        FieldMetadataType::MultiSelect => format!("::text[]::{qualified_enum}[]"),
+        _ => format!("::text::{qualified_enum}"),
     })
 }
 
@@ -1647,6 +1656,12 @@ mod db_tests {
             allow_requests_to_twenty_icons: true,
             file_token_expires_in_secs: 86400,
             storage_local_path: ".local-storage".into(),
+            api_rate_limiting_short_ttl_in_ms: 1000,
+            api_rate_limiting_short_limit: 100,
+            api_rate_limiting_long_ttl_in_ms: 60000,
+            api_rate_limiting_long_limit: 100,
+            application_api_rate_limiting_ttl_in_ms: 60_000,
+            application_api_rate_limiting_limit: 500,
         }
     }
 
@@ -1711,6 +1726,22 @@ mod db_tests {
         .execute(&mut *fixture)
         .await
         .expect("inserting the default role");
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Admin', $3, $4)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(
+            Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+                .expect("standard admin role identifier"),
+        )
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the standard admin role");
 
         sqlx::query(
             "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \

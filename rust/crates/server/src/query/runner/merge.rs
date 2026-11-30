@@ -108,6 +108,11 @@ async fn fetch_records_to_merge(
         .iter()
         .map(|id| Value::String(id.to_string()))
         .collect::<Vec<_>>();
+    let preview_nested = if args.dry_run {
+        previewable_nested_selections(schema, object_name_singular, nested)
+    } else {
+        Vec::new()
+    };
     let result = find_many(
         pool,
         schema,
@@ -119,7 +124,7 @@ async fn fetch_records_to_merge(
             ..Default::default()
         },
         false,
-        if args.dry_run { nested } else { &[] },
+        &preview_nested,
     )
     .await?;
     let order = args
@@ -144,6 +149,34 @@ async fn fetch_records_to_merge(
         ));
     }
     Ok(records)
+}
+
+fn previewable_nested_selections(
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    nested: &[NestedRelationSelection],
+) -> Vec<NestedRelationSelection> {
+    let Some(permissions) = schema.records_permissions() else {
+        return nested.to_vec();
+    };
+    nested
+        .iter()
+        .filter(|selection| {
+            let Ok((_, relation, child)) =
+                schema.relation(object_name_singular, &selection.relation_field_name)
+            else {
+                return true;
+            };
+            !matches!(relation.relation_type, RelationType::OneToMany)
+                || crate::permissions::assert_operation_allowed(
+                    permissions,
+                    child.object.id,
+                    crate::permissions::ObjectRecordsOperationType::Read,
+                )
+                .is_ok()
+        })
+        .cloned()
+        .collect()
 }
 
 #[expect(clippy::too_many_arguments)]
@@ -181,13 +214,14 @@ async fn execute_merge(
         &mut transaction,
         schema,
         object_name_singular,
-        FilteredMutationKind::SoftDelete,
+        FilteredMutationKind::Destroy,
         Some(id_filter(ids_to_delete)),
         None,
         actor,
         false,
         vec![String::from("id")],
         false,
+        None,
     )
     .await?;
     if deleted.records.len() != ids_to_delete.len() {
@@ -207,6 +241,7 @@ async fn execute_merge(
         false,
         Vec::new(),
         true,
+        None,
     )
     .await?;
     let mut records = updated
@@ -351,7 +386,7 @@ async fn repoint_child_records(
     }
     let child_name = child.object.name_singular.as_str();
     for chunk in ids_to_soft_delete.chunks(QUERY_MAX_RECORDS) {
-        run_mutation_in_transaction(
+        let removed = run_mutation_in_transaction(
             pool,
             transaction,
             schema,
@@ -363,8 +398,14 @@ async fn repoint_child_records(
             false,
             vec![String::from("id")],
             false,
+            None,
         )
         .await?;
+        if removed.records.len() != chunk.len() {
+            return Err(RunnerError::invalid_query(format!(
+                "Some related {child_name} records cannot be removed with the current role"
+            )));
+        }
     }
     for chunk in ids_to_migrate.chunks(QUERY_MAX_RECORDS) {
         let mut data = Map::new();
@@ -372,7 +413,7 @@ async fn repoint_child_records(
             join_column.to_string(),
             Value::String(priority_id.to_string()),
         );
-        run_mutation_in_transaction(
+        let migrated = run_mutation_in_transaction(
             pool,
             transaction,
             schema,
@@ -384,8 +425,14 @@ async fn repoint_child_records(
             false,
             vec![String::from("id")],
             false,
+            None,
         )
         .await?;
+        if migrated.records.len() != chunk.len() {
+            return Err(RunnerError::invalid_query(format!(
+                "Some related {child_name} records cannot be moved with the current role"
+            )));
+        }
     }
     Ok(())
 }
@@ -555,7 +602,7 @@ fn deep_merge(
             .filter_map(|record| {
                 let id = record_id(record)?;
                 let value = record.get(&field.name).cloned().unwrap_or(Value::Null);
-                has_record_field_value(&value).then_some((value, id))
+                record_field_value_present(field.field_type, &value).then_some((value, id))
             })
             .collect::<Vec<_>>();
         let relation_type = model
@@ -1010,6 +1057,15 @@ fn has_record_field_value(value: &Value) -> bool {
     }
 }
 
+fn record_field_value_present(field_type: FieldMetadataType, value: &Value) -> bool {
+    let candidate = match field_type {
+        FieldMetadataType::Currency => value.get("amountMicros").unwrap_or(&Value::Null),
+        FieldMetadataType::RichText => value.get("markdown").unwrap_or(&Value::Null),
+        _ => value,
+    };
+    has_record_field_value(candidate)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1403,5 +1459,646 @@ mod tests {
             vec!["[[\"domain\"],[\"acme.com\"]]"]
         );
         assert!(duplicate_keys(&Map::new(), &groups).is_empty());
+    }
+
+    #[test]
+    fn currency_emptiness_follows_amount_micros_and_not_the_code() {
+        assert!(!record_field_value_present(
+            FieldMetadataType::Currency,
+            &json!({"amountMicros": Value::Null, "currencyCode": "USD"})
+        ));
+        assert!(!record_field_value_present(
+            FieldMetadataType::Currency,
+            &json!({"currencyCode": "USD"})
+        ));
+        assert!(record_field_value_present(
+            FieldMetadataType::Currency,
+            &json!({"amountMicros": 0, "currencyCode": Value::Null})
+        ));
+        assert!(record_field_value_present(
+            FieldMetadataType::Currency,
+            &json!({"amountMicros": 15_000_000, "currencyCode": "USD"})
+        ));
+    }
+
+    #[test]
+    fn rich_text_emptiness_follows_markdown_and_not_the_editor_skeleton() {
+        let skeleton = json!({
+            "markdown": "",
+            "blocknote": [{"id": "block-1", "type": "paragraph", "props": {}, "content": []}],
+            "tiptap": {"type": "doc", "content": [{"type": "paragraph"}]}
+        });
+        assert!(!record_field_value_present(
+            FieldMetadataType::RichText,
+            &skeleton
+        ));
+        assert!(!record_field_value_present(
+            FieldMetadataType::RichText,
+            &json!({"blocknote": Value::Null, "tiptap": Value::Null})
+        ));
+        assert!(record_field_value_present(
+            FieldMetadataType::RichText,
+            &json!({"markdown": "Merged note", "tiptap": {"type": "doc", "content": []}})
+        ));
+    }
+
+    #[test]
+    fn other_field_types_keep_the_generic_meaningfulness_rule() {
+        assert!(record_field_value_present(
+            FieldMetadataType::FullName,
+            &json!({"firstName": "Ada", "lastName": Value::Null})
+        ));
+        assert!(!record_field_value_present(
+            FieldMetadataType::Links,
+            &json!({"primaryLinkUrl": "", "secondaryLinks": []})
+        ));
+        assert!(record_field_value_present(
+            FieldMetadataType::Text,
+            &json!("0")
+        ));
+        assert!(!record_field_value_present(
+            FieldMetadataType::Text,
+            &json!("")
+        ));
+        assert!(record_field_value_present(
+            FieldMetadataType::Number,
+            &json!(0)
+        ));
+        assert!(record_field_value_present(
+            FieldMetadataType::Boolean,
+            &json!(false)
+        ));
+        assert!(!record_field_value_present(
+            FieldMetadataType::RichText,
+            &Value::Null
+        ));
+    }
+
+    #[tokio::test]
+    async fn merged_records_require_destroy_and_end_up_physically_removed(
+    ) -> Result<(), RunnerError> {
+        use crate::metadata::flat::FlatEntityMaps;
+        use crate::metadata::flat::FlatObjectMetadata;
+        use crate::query::runner::test_support::DB_TEST_LOCK;
+
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return Ok(());
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .map_err(RunnerError::database)?;
+        let workspace_id = Uuid::new_v4();
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let schema_sql = quote_identifier(&schema_name)?;
+        let table_sql = format!("{schema_sql}.{}", quote_identifier("item")?);
+        let object_id = Uuid::new_v4();
+        let id_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Uuid,
+            name: String::from("id"),
+            label: String::from("id"),
+            is_active: true,
+            is_system: true,
+            ..Default::default()
+        };
+        let name_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("name"),
+            label: String::from("name"),
+            is_active: true,
+            ..Default::default()
+        };
+        let note_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("note"),
+            label: String::from("note"),
+            is_active: true,
+            ..Default::default()
+        };
+        let deleted_at_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::DateTime,
+            name: String::from("deletedAt"),
+            label: String::from("deletedAt"),
+            is_active: true,
+            is_system: true,
+            ..Default::default()
+        };
+        let mut fields = FlatEntityMaps::default();
+        for field in [&id_field, &name_field, &note_field, &deleted_at_field] {
+            fields.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            name_singular: String::from("item"),
+            name_plural: String::from("items"),
+            label_singular: String::from("item"),
+            label_plural: String::from("items"),
+            target_table_name: Some(String::from("item")),
+            field_ids: vec![
+                id_field.id.to_string(),
+                name_field.id.to_string(),
+                note_field.id.to_string(),
+                deleted_at_field.id.to_string(),
+            ],
+            ..Default::default()
+        };
+        let readable_rule = crate::permissions::RowLevelRecordsPermissions {
+            rule_id: Uuid::new_v4().to_string(),
+            can_read_records: true,
+            can_update_records: true,
+            can_soft_delete_records: true,
+            predicates: vec![json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": name_field.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS_NOT",
+                "value": "trashed"
+            })],
+            ..Default::default()
+        };
+        let destroy_rule = crate::permissions::RowLevelRecordsPermissions {
+            rule_id: Uuid::new_v4().to_string(),
+            can_destroy_records: true,
+            predicates: vec![json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": name_field.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS",
+                "value": "kept"
+            })],
+            ..Default::default()
+        };
+        let mut restricted = crate::permissions::RoleRecordsPermissions {
+            objects: [(object_id.to_string(), Default::default())]
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        };
+        let restricted_object = restricted
+            .objects
+            .get_mut(&object_id.to_string())
+            .expect("restricted object permission");
+        restricted_object.object_metadata_id = object_id.to_string();
+        restricted_object.row_level_records_permissions = Some(vec![readable_rule, destroy_rule]);
+        let mut permissive = crate::permissions::RoleRecordsPermissions {
+            objects: [(object_id.to_string(), Default::default())]
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        };
+        let permissive_object = permissive
+            .objects
+            .get_mut(&object_id.to_string())
+            .expect("permissive object permission");
+        permissive_object.object_metadata_id = object_id.to_string();
+        permissive_object.can_read_all_records = true;
+        permissive_object.can_update_all_records = true;
+        permissive_object.can_soft_delete_all_records = true;
+        permissive_object.can_destroy_all_records = true;
+        let restricted_schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            std::slice::from_ref(&object),
+            &fields,
+            &FlatEntityMaps::default(),
+            restricted,
+            None,
+        )?;
+        let permissive_schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[object],
+            &fields,
+            &FlatEntityMaps::default(),
+            permissive,
+            None,
+        )?;
+
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema_sql}")))
+            .execute(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            r#"CREATE TABLE {table_sql} (id uuid PRIMARY KEY, name text NOT NULL, note text, "deletedAt" timestamptz)"#
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let keep_id = Uuid::new_v4();
+        let gone_id = Uuid::new_v4();
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "INSERT INTO {table_sql} (id, name, note) VALUES ($1, 'kept', NULL), ($2, 'gone', 'carried note')"
+        )))
+        .bind(keep_id)
+        .bind(gone_id)
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let args = MergeManyArgs {
+            ids: vec![keep_id, gone_id],
+            conflict_priority_index: 0,
+            dry_run: false,
+        };
+
+        let denied = merge_many(
+            &pool,
+            &restricted_schema,
+            "item",
+            &args,
+            None,
+            Vec::new(),
+            Vec::new(),
+        )
+        .await;
+        let surviving = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {table_sql}"
+        )))
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let merged = merge_many(
+            &pool,
+            &permissive_schema,
+            "item",
+            &args,
+            None,
+            Vec::new(),
+            Vec::new(),
+        )
+        .await;
+        let remaining = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {table_sql}"
+        )))
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let destroyed = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {table_sql} WHERE id = $1"
+        )))
+        .bind(gone_id)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let carried = sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(format!(
+            "SELECT note FROM {table_sql} WHERE id = $1"
+        )))
+        .bind(keep_id)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {schema_sql} CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+
+        let denied =
+            denied.expect_err("a role that cannot destroy the merged-away row must not merge");
+        assert_eq!(denied.code(), "INVALID_QUERY_INPUT");
+        assert_eq!(
+            denied.message(),
+            "Some records to merge cannot be deleted with the current role"
+        );
+        assert_eq!(
+            surviving, 2,
+            "a merge refused on the delete step must leave both parent rows in place"
+        );
+        let merged = merged.expect("a role that may destroy records merges them");
+        assert_eq!(record_id(&merged), Some(keep_id));
+        assert_eq!(remaining, 1, "only the surviving record may remain");
+        assert_eq!(
+            destroyed, 0,
+            "the merged-away record must be destroyed, not flagged with deletedAt"
+        );
+        assert_eq!(carried.as_deref(), Some("carried note"));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn unmovable_child_records_roll_the_whole_merge_back() -> Result<(), RunnerError> {
+        use crate::metadata::flat::FlatEntityMaps;
+        use crate::metadata::flat::FlatObjectMetadata;
+        use crate::query::runner::test_support::DB_TEST_LOCK;
+
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return Ok(());
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .map_err(RunnerError::database)?;
+        let workspace_id = Uuid::new_v4();
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let schema_sql = quote_identifier(&schema_name)?;
+        let parent_table = format!("{schema_sql}.{}", quote_identifier("item")?);
+        let child_table = format!("{schema_sql}.{}", quote_identifier("task")?);
+        let parent_object_id = Uuid::new_v4();
+        let child_object_id = Uuid::new_v4();
+        let parent_id_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: parent_object_id,
+            field_type: FieldMetadataType::Uuid,
+            name: String::from("id"),
+            label: String::from("id"),
+            is_active: true,
+            is_system: true,
+            ..Default::default()
+        };
+        let parent_name_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: parent_object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("name"),
+            label: String::from("name"),
+            is_active: true,
+            ..Default::default()
+        };
+        let child_id_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: child_object_id,
+            field_type: FieldMetadataType::Uuid,
+            name: String::from("id"),
+            label: String::from("id"),
+            is_active: true,
+            is_system: true,
+            ..Default::default()
+        };
+        let child_label_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: child_object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("label"),
+            label: String::from("label"),
+            is_active: true,
+            ..Default::default()
+        };
+        let child_relation_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: child_object_id,
+            field_type: FieldMetadataType::Relation,
+            name: String::from("item"),
+            label: String::from("item"),
+            is_active: true,
+            settings: Some(json!({ "relationType": "MANY_TO_ONE" })),
+            relation_target_object_metadata_id: Some(parent_object_id),
+            ..Default::default()
+        };
+        let mut fields = FlatEntityMaps::default();
+        for field in [
+            &parent_id_field,
+            &parent_name_field,
+            &child_id_field,
+            &child_label_field,
+            &child_relation_field,
+        ] {
+            fields.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let parent_object = FlatObjectMetadata {
+            id: parent_object_id,
+            workspace_id,
+            name_singular: String::from("item"),
+            name_plural: String::from("items"),
+            label_singular: String::from("item"),
+            label_plural: String::from("items"),
+            target_table_name: Some(String::from("item")),
+            field_ids: vec![
+                parent_id_field.id.to_string(),
+                parent_name_field.id.to_string(),
+            ],
+            ..Default::default()
+        };
+        let child_object = FlatObjectMetadata {
+            id: child_object_id,
+            workspace_id,
+            name_singular: String::from("task"),
+            name_plural: String::from("tasks"),
+            label_singular: String::from("task"),
+            label_plural: String::from("tasks"),
+            target_table_name: Some(String::from("task")),
+            field_ids: vec![
+                child_id_field.id.to_string(),
+                child_label_field.id.to_string(),
+                child_relation_field.id.to_string(),
+            ],
+            ..Default::default()
+        };
+        let movable_rule = crate::permissions::RowLevelRecordsPermissions {
+            rule_id: Uuid::new_v4().to_string(),
+            can_read_records: true,
+            can_update_records: true,
+            predicates: vec![json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": child_label_field.id.to_string(),
+                "objectMetadataId": child_object_id.to_string(),
+                "operand": "IS",
+                "value": "open"
+            })],
+            ..Default::default()
+        };
+        let mut restricted = crate::permissions::RoleRecordsPermissions {
+            objects: [
+                (parent_object_id.to_string(), Default::default()),
+                (child_object_id.to_string(), Default::default()),
+            ]
+            .into_iter()
+            .collect(),
+            ..Default::default()
+        };
+        let restricted_parent = restricted
+            .objects
+            .get_mut(&parent_object_id.to_string())
+            .expect("restricted parent permission");
+        restricted_parent.object_metadata_id = parent_object_id.to_string();
+        restricted_parent.can_read_all_records = true;
+        restricted_parent.can_update_all_records = true;
+        restricted_parent.can_destroy_all_records = true;
+        let restricted_child = restricted
+            .objects
+            .get_mut(&child_object_id.to_string())
+            .expect("restricted child permission");
+        restricted_child.object_metadata_id = child_object_id.to_string();
+        restricted_child.row_level_records_permissions = Some(vec![movable_rule]);
+        let mut permissive = crate::permissions::RoleRecordsPermissions {
+            objects: [
+                (parent_object_id.to_string(), Default::default()),
+                (child_object_id.to_string(), Default::default()),
+            ]
+            .into_iter()
+            .collect(),
+            ..Default::default()
+        };
+        for object_id in [parent_object_id, child_object_id] {
+            let entry = permissive
+                .objects
+                .get_mut(&object_id.to_string())
+                .expect("permissive object permission");
+            entry.object_metadata_id = object_id.to_string();
+            entry.can_read_all_records = true;
+            entry.can_update_all_records = true;
+            entry.can_soft_delete_all_records = true;
+            entry.can_destroy_all_records = true;
+        }
+        let restricted_schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[parent_object.clone(), child_object.clone()],
+            &fields,
+            &FlatEntityMaps::default(),
+            restricted,
+            None,
+        )?;
+        let permissive_schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[parent_object, child_object],
+            &fields,
+            &FlatEntityMaps::default(),
+            permissive,
+            None,
+        )?;
+
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema_sql}")))
+            .execute(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE TABLE {parent_table} (id uuid PRIMARY KEY, name text NOT NULL)"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            r#"CREATE TABLE {child_table} (id uuid PRIMARY KEY, label text NOT NULL, "itemId" uuid)"#
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let keep_id = Uuid::new_v4();
+        let gone_id = Uuid::new_v4();
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "INSERT INTO {parent_table} (id, name) VALUES ($1, 'kept'), ($2, 'gone')"
+        )))
+        .bind(keep_id)
+        .bind(gone_id)
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let movable_id = Uuid::new_v4();
+        let blocked_id = Uuid::new_v4();
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            r#"INSERT INTO {child_table} (id, label, "itemId") VALUES ($1, 'open', $3), ($2, 'locked', $3)"#
+        )))
+        .bind(movable_id)
+        .bind(blocked_id)
+        .bind(gone_id)
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let args = MergeManyArgs {
+            ids: vec![keep_id, gone_id],
+            conflict_priority_index: 0,
+            dry_run: false,
+        };
+
+        let denied = merge_many(
+            &pool,
+            &restricted_schema,
+            "item",
+            &args,
+            None,
+            Vec::new(),
+            Vec::new(),
+        )
+        .await;
+        let parents = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {parent_table}"
+        )))
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let movable_owner = child_owner(&pool, &child_table, movable_id).await?;
+        let blocked_owner = child_owner(&pool, &child_table, blocked_id).await?;
+        let merged = merge_many(
+            &pool,
+            &permissive_schema,
+            "item",
+            &args,
+            None,
+            Vec::new(),
+            Vec::new(),
+        )
+        .await;
+        let moved_movable = child_owner(&pool, &child_table, movable_id).await?;
+        let moved_blocked = child_owner(&pool, &child_table, blocked_id).await?;
+        let destroyed = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {parent_table} WHERE id = $1"
+        )))
+        .bind(gone_id)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {schema_sql} CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+
+        let denied = denied.expect_err("a child row the role cannot move must block the merge");
+        assert_eq!(denied.code(), "INVALID_QUERY_INPUT");
+        assert_eq!(
+            denied.message(),
+            "Some related task records cannot be moved with the current role"
+        );
+        assert_eq!(
+            parents, 2,
+            "a merge refused while reparenting children must roll both parents back"
+        );
+        assert_eq!(movable_owner, Some(gone_id));
+        assert_eq!(
+            blocked_owner,
+            Some(gone_id),
+            "the accepted child reparenting must roll back with the rest of the merge"
+        );
+        let merged = merged.expect("a role that may move every child merges the records");
+        assert_eq!(record_id(&merged), Some(keep_id));
+        assert_eq!(moved_movable, Some(keep_id));
+        assert_eq!(moved_blocked, Some(keep_id));
+        assert_eq!(destroyed, 0);
+        Ok(())
+    }
+
+    async fn child_owner(
+        pool: &sqlx::PgPool,
+        child_table: &str,
+        child_id: Uuid,
+    ) -> Result<Option<Uuid>, RunnerError> {
+        sqlx::query_scalar::<_, Option<Uuid>>(sqlx::AssertSqlSafe(format!(
+            r#"SELECT "itemId" FROM {child_table} WHERE id = $1"#
+        )))
+        .bind(child_id)
+        .fetch_one(pool)
+        .await
+        .map_err(RunnerError::database)
     }
 }

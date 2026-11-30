@@ -294,6 +294,7 @@ pub enum ClauseKind {
         relation: String,
         alias: String,
         inner: Vec<WhereClause>,
+        additional_conditions: Vec<String>,
     },
 }
 
@@ -645,6 +646,7 @@ fn apply_filter_entry(
                                 relation: key.to_string(),
                                 alias: child_alias.clone(),
                                 inner,
+                                additional_conditions: Vec::new(),
                             },
                         });
                     } else {
@@ -775,6 +777,11 @@ fn compile_scalar_filter(
                 | FieldMetadataType::Relation
                 | FieldMetadataType::MorphRelation
         ),
+        column_text_cast: match field_type {
+            FieldMetadataType::Select | FieldMetadataType::Rating => Some("::text"),
+            FieldMetadataType::MultiSelect => Some("::text[]"),
+            _ => None,
+        },
         column_override: column_override.as_deref(),
     })?;
 
@@ -987,6 +994,7 @@ fn compile_composite_filter(
                 second_param_suffix: &suffixes.take(),
                 use_direct_table_reference,
                 cast_uuid_parameters: uuid_sub_field,
+                column_text_cast: None,
                 column_override: None,
             })?;
 
@@ -1224,10 +1232,15 @@ mod tests {
                 relation,
                 alias,
                 inner,
+                additional_conditions,
             } => {
                 assert_eq!(relation, "pets");
                 assert_eq!(alias, "pets");
                 assert_eq!(inner.len(), 1);
+                assert!(
+                    additional_conditions.is_empty(),
+                    "the runner, not the compiler, owns the access predicates"
+                );
             }
             other => panic!("expected exists token, got {other:?}"),
         }

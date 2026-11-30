@@ -28,10 +28,9 @@ use crate::metadata::names::pascal_case;
 use crate::permissions::records_permissions_for_auth;
 use crate::permissions::PermissionError;
 use crate::query::cursor::decode_cursor;
-use crate::query::runner::aggregate::aggregate_result_name;
 use crate::query::runner::aggregate::Aggregate;
 use crate::query::runner::aggregate::AggregateOperation;
-use crate::query::runner::create_many;
+use crate::query::runner::create_many_with_event_snapshots;
 use crate::query::runner::create_one;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
@@ -39,7 +38,7 @@ use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
-use crate::query::runner::require_filtered_mutation;
+use crate::query::runner::require_filtered_mutation_with_snapshots;
 use crate::query::runner::run_mutation;
 use crate::query::runner::run_mutation_one;
 use crate::query::runner::ActorContext;
@@ -47,10 +46,11 @@ use crate::query::runner::CreateArgs;
 use crate::query::runner::FilteredMutationKind;
 use crate::query::runner::FindManyArgs;
 use crate::query::runner::GroupByDefinition;
+use crate::query::runner::GroupByOrder;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
-use crate::query::runner::DEFAULT_NUMBER_OF_GROUPS_LIMIT;
+use crate::query::runner::RunnerValidationMetadata;
 use crate::query::runner::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 use crate::state::AppState;
 
@@ -83,6 +83,7 @@ pub struct RestError {
     pub messages: Vec<String>,
     pub code: &'static str,
     include_code: bool,
+    validation_rule_violations: Option<Box<Value>>,
 }
 
 impl RestError {
@@ -98,6 +99,7 @@ impl RestError {
             messages: vec![message.into()],
             code,
             include_code: false,
+            validation_rule_violations: None,
         }
     }
 
@@ -174,6 +176,12 @@ impl RestError {
         self
     }
 
+    pub fn with_validation_rule_violations(mut self, violations: Value) -> Self {
+        self.validation_rule_violations = Some(Box::new(violations));
+        self.include_code = true;
+        self
+    }
+
     pub fn response(&self) -> Response {
         let mut payload = json!({
             "statusCode": self.status.as_u16(),
@@ -182,6 +190,9 @@ impl RestError {
         });
         if self.include_code {
             payload["code"] = json!(self.code);
+        }
+        if let Some(violations) = &self.validation_rule_violations {
+            payload["validationRuleViolations"] = (**violations).clone();
         }
         (self.status, Json(payload)).into_response()
     }
@@ -251,33 +262,57 @@ async fn rest_endpoint(
         Err(error) => return rest_permission_error(error).response(),
     };
     let runner_schema = Arc::new(match permissions {
-        Some(permissions) => match RunnerSchema::build_for_rest_with_permissions(
+        Some(permissions) => {
+            match RunnerSchema::build_for_rest_with_permissions_and_validation_rules(
+                &workspace_id,
+                schema.objects(),
+                &maps.field_metadata_maps,
+                &maps.index_metadata_maps,
+                permissions,
+                auth.workspace_member_id,
+                RunnerValidationMetadata {
+                    validation_rules: &maps.validation_rules,
+                    field_options: &maps.field_metadata_option_maps,
+                    workspace_custom_application_universal_identifier: maps
+                        .workspace_custom_application_universal_identifier
+                        .as_deref(),
+                },
+            ) {
+                Ok(built) => built
+                    .with_user_workspace_id(auth.user_workspace_id)
+                    .with_application_id(
+                        auth.application
+                            .as_ref()
+                            .map(|application| application.application_id),
+                    )
+                    .with_application_auth(
+                        auth.token_type == crate::auth::jwt_service::TokenType::Application,
+                    ),
+                Err(error) => return RestError::internal(error.message().to_string()).response(),
+            }
+        }
+        None => match RunnerSchema::build_with_validation_rules(
             &workspace_id,
             schema.objects(),
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
-            permissions,
-            auth.workspace_member_id,
+            RunnerValidationMetadata {
+                validation_rules: &maps.validation_rules,
+                field_options: &maps.field_metadata_option_maps,
+                workspace_custom_application_universal_identifier: maps
+                    .workspace_custom_application_universal_identifier
+                    .as_deref(),
+            },
         ) {
             Ok(built) => built
                 .with_user_workspace_id(auth.user_workspace_id)
-                .with_application_id(auth.application_id)
+                .with_application_id(
+                    auth.application
+                        .as_ref()
+                        .map(|application| application.application_id),
+                )
                 .with_application_auth(
-                    auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
-                ),
-            Err(error) => return RestError::internal(error.message().to_string()).response(),
-        },
-        None => match RunnerSchema::build(
-            &workspace_id,
-            schema.objects(),
-            &maps.field_metadata_maps,
-            &maps.index_metadata_maps,
-        ) {
-            Ok(built) => built
-                .with_user_workspace_id(auth.user_workspace_id)
-                .with_application_id(auth.application_id)
-                .with_application_auth(
-                    auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+                    auth.token_type == crate::auth::jwt_service::TokenType::Application,
                 ),
             Err(error) => return RestError::internal(error.message().to_string()).response(),
         },
@@ -351,7 +386,7 @@ impl RestError {
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn dispatch_rest(
+pub(super) async fn dispatch_rest(
     state: &AppState,
     _maps: &FlatWorkspaceMaps,
     schema: &WorkspaceSchema,
@@ -369,7 +404,8 @@ async fn dispatch_rest(
             return Err(RestError::method_not_allowed());
         }
 
-        let object = path[0];
+        let object_model = rest_object(schema, path[0])?;
+        let object = object_model.name_singular.clone();
         let records = body
             .get("data")
             .and_then(Value::as_array)
@@ -381,10 +417,10 @@ async fn dispatch_rest(
                     .collect::<Vec<_>>()
             })
             .ok_or_else(|| RestError::bad_request("createMany requires data"))?;
-        let ids = create_many(
+        let created = create_many_with_event_snapshots(
             &state.core_pool,
             runner_schema,
-            object,
+            &object,
             &CreateArgs {
                 records,
                 upsert: parse_bool(parameter(parameters, "upsert"))?.unwrap_or(false),
@@ -394,16 +430,28 @@ async fn dispatch_rest(
         )
         .await
         .map_err(rest_runner_error)?;
-        let mut records = records_by_ids(state, runner_schema, object, &ids, false, &[]).await?;
-        let object = rest_object(schema, object)
-            .map(|model| model.name_singular.as_str())
-            .unwrap_or(object);
-        shape_rest_records(runner_schema, object, &mut records, None, &[]);
-        let plural = schema
-            .object(object)
-            .map(|object| object.name_plural.clone())
-            .unwrap_or_else(|| object.to_string());
-        let response = format_mutation_array(&pascal_case(&plural), records);
+        super::record_events::publish_mutation_snapshots(
+            state,
+            runner_schema,
+            &object,
+            "updated",
+            created.updated_snapshots,
+            Some(&actor),
+        );
+        super::record_events::publish_created_records(
+            state,
+            runner_schema,
+            &object,
+            created.created_records,
+            Some(&actor),
+        );
+        let ids = created.ids;
+        let mut records = records_by_ids(state, runner_schema, &object, &ids, false, &[]).await?;
+        shape_rest_records(runner_schema, &object, &mut records, None, &[]);
+        let response = format_mutation_array(
+            &format!("create{}", pascal_case(&object_model.name_plural)),
+            records,
+        );
 
         return Ok((StatusCode::CREATED, Json(response)).into_response());
     }
@@ -427,62 +475,8 @@ async fn dispatch_rest(
     if let Some(id_or_action) = path.get(1).copied() {
         match id_or_action {
             "groupBy" if *method == Method::GET => {
-                let definitions = parse_group_definitions(
-                    schema,
-                    runner_schema,
-                    object,
-                    parameter(parameters, "group_by"),
-                )?;
-                let mut filter = coerce_filter(parameter(parameters, "filter"), object_model)?;
-                if let Some(view_id) = parameter(parameters, "viewId") {
-                    filter = crate::query::runner::merge_group_by_view_filter(
-                        &state.core_pool,
-                        runner_schema,
-                        object,
-                        view_id,
-                        filter,
-                    )
-                    .await
-                    .map_err(rest_runner_error)?;
-                }
-                let aggregate_names = parse_aggregates(parameter(parameters, "aggregate"))?;
-                let candidates = super::graphql::group_by_aggregate_candidates(schema, object);
-                let mut aggregates = Vec::new();
-
-                for name in aggregate_names {
-                    if let Some(parsed) = aggregate_from_name(name)? {
-                        if parsed.operation == AggregateOperation::TotalCount {
-                            continue;
-                        }
-                        if !candidates.iter().any(|candidate| {
-                            aggregate_result_name(candidate) == aggregate_result_name(&parsed)
-                        }) {
-                            return Err(RestError::invalid_aggregates(
-                                "The aggregate query param is invalid",
-                            ));
-                        }
-                        if !aggregates.iter().any(|aggregate: &Aggregate| {
-                            aggregate_result_name(aggregate) == aggregate_result_name(&parsed)
-                        }) {
-                            aggregates.push(parsed);
-                        }
-                    }
-                }
-                let group_order = parse_group_order_by(parameter(parameters, "order_by"))?;
-                let group_order = super::graphql::parse_group_by_order(
-                    group_order.as_ref(),
-                    &definitions,
-                    &candidates,
-                    &mut aggregates,
-                )
-                .map_err(|error| RestError::invalid_order_by(error.message))?;
-                let include_records =
-                    parameter(parameters, "include_records_sample") == Some("true");
-                let order_by_for_records =
-                    parse_order_by(parameter(parameters, "order_by_for_records"))?;
-                let offset_for_records =
-                    parse_limit(parameter(parameters, "offset_for_records"))?.unwrap_or_default();
-
+                let request = rest_group_by_request(schema, runner_schema, object, parameters)?;
+                let filter = coerce_filter(parameter(parameters, "filter"), object_model)?;
                 let with_deleted =
                     parse_bool(parameter(parameters, "soft_delete"))?.unwrap_or(false);
                 let groups = group_by_with_options(
@@ -491,70 +485,29 @@ async fn dispatch_rest(
                     object,
                     filter.as_ref(),
                     with_deleted,
-                    &definitions,
-                    &aggregates,
-                    parse_limit(parameter(parameters, "limit"))?
-                        .or(Some(DEFAULT_NUMBER_OF_GROUPS_LIMIT)),
-                    parameter(parameters, "timeZone"),
-                    &group_order,
-                    include_records,
-                    order_by_for_records.as_ref(),
-                    offset_for_records,
-                    DEFAULT_RECORDS_PER_GROUP_LIMIT,
+                    &request.definitions,
+                    &request.aggregates,
+                    request.limit,
+                    request.timezone.as_deref(),
+                    &request.order_by,
+                    request.include_records,
+                    request.record_order_by.as_ref(),
+                    request.offset_for_records,
+                    request.records_per_group,
                 )
                 .await
                 .map_err(rest_runner_error)?;
-                let mut output = Vec::with_capacity(groups.len());
-                for row in groups {
-                    let mut record = Map::new();
-                    record.insert(String::from("groupByDimensionValues"), row.group_key);
+                let output = rest_group_by_output(
+                    state,
+                    runner_schema,
+                    object,
+                    with_deleted,
+                    &request,
+                    groups,
+                )
+                .await?;
 
-                    for (name, value) in row.values {
-                        record.insert(name, value);
-                    }
-                    if include_records {
-                        let ids = row
-                            .record_ids
-                            .iter()
-                            .map(|id| Value::String(id.to_string()))
-                            .collect::<Vec<_>>();
-                        let records = if ids.is_empty() {
-                            Vec::new()
-                        } else {
-                            let result = find_many(
-                                &state.core_pool,
-                                runner_schema,
-                                object,
-                                &FindManyArgs {
-                                    filter: Some(json!({"id": {"in": ids}})),
-                                    order_by: order_by_for_records.clone(),
-                                    first: Some(DEFAULT_RECORDS_PER_GROUP_LIMIT),
-                                    selected_field_names: picked_fields.clone().unwrap_or_default(),
-                                    with_deleted,
-                                    ..Default::default()
-                                },
-                                false,
-                                &nested,
-                            )
-                            .await
-                            .map_err(rest_runner_error)?
-                            .records;
-                            result
-                        };
-                        let mut records = records;
-                        shape_rest_records(
-                            runner_schema,
-                            object,
-                            &mut records,
-                            picked_fields.as_deref(),
-                            &nested,
-                        );
-                        record.insert(String::from("records"), Value::Array(records));
-                    }
-                    output.push(Value::Object(record));
-                }
-
-                return Ok(Json(Value::Array(output)).into_response());
+                return Ok(Json(output).into_response());
             }
             "duplicates" if *method == Method::POST => {
                 let ids = match body.get("ids").filter(|value| !value.is_null()) {
@@ -639,32 +592,12 @@ async fn dispatch_rest(
             }
             "duplicates" => return Err(RestError::method_not_allowed()),
             "merge" if *method == Method::PATCH => {
-                let ids = body
-                    .get("ids")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| RestError::bad_request("ids is required"))?
-                    .iter()
-                    .map(|value| {
-                        value
-                            .as_str()
-                            .and_then(|value| Uuid::parse_str(value).ok())
-                            .ok_or_else(|| RestError::bad_request("ids must contain UUIDs"))
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
-                let conflict_priority_index = body
-                    .get("conflictPriorityIndex")
-                    .and_then(Value::as_u64)
-                    .and_then(|value| usize::try_from(value).ok())
-                    .ok_or_else(|| RestError::bad_request("conflictPriorityIndex is required"))?;
+                let args = parse_merge_args(&body)?;
                 let mut record = merge_many(
                     &state.core_pool,
                     runner_schema,
                     object,
-                    &MergeManyArgs {
-                        ids,
-                        conflict_priority_index,
-                        dry_run: body.get("dryRun").and_then(Value::as_bool).unwrap_or(false),
-                    },
+                    &args,
                     Some(&actor),
                     picked_fields.clone().unwrap_or_default(),
                     nested.clone(),
@@ -847,7 +780,7 @@ async fn dispatch_rest(
                 .get("data")
                 .cloned()
                 .ok_or_else(|| RestError::bad_request("updateMany requires data"))?;
-            require_filtered_mutation(
+            let snapshots = require_filtered_mutation_with_snapshots(
                 &state.core_pool,
                 runner_schema,
                 object,
@@ -860,6 +793,14 @@ async fn dispatch_rest(
             )
             .await
             .map_err(rest_runner_error)?;
+            super::record_events::publish_mutation_snapshots(
+                state,
+                runner_schema,
+                object,
+                "updated",
+                snapshots,
+                Some(&actor),
+            );
             let mut records = find_many(
                 &state.core_pool,
                 runner_schema,
@@ -1139,6 +1080,38 @@ async fn restore_records(
     Ok(Json(json!({ "data": { key: records } })).into_response())
 }
 
+fn parse_merge_args(body: &Value) -> Result<MergeManyArgs, RestError> {
+    let ids = body
+        .get("ids")
+        .and_then(Value::as_array)
+        .ok_or_else(|| RestError::bad_request("ids is required"))?
+        .iter()
+        .map(|value| {
+            value
+                .as_str()
+                .and_then(|value| Uuid::parse_str(value).ok())
+                .ok_or_else(|| RestError::bad_request("ids must contain UUIDs"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let conflict_priority_index = body
+        .get("conflictPriorityIndex")
+        .and_then(Value::as_u64)
+        .and_then(|value| usize::try_from(value).ok())
+        .ok_or_else(|| RestError::bad_request("conflictPriorityIndex is required"))?;
+    let dry_run = match body.get("dryRun") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(value)) => *value,
+        Some(_) => {
+            return Err(RestError::bad_request("dryRun must be a boolean"));
+        }
+    };
+    Ok(MergeManyArgs {
+        ids,
+        conflict_priority_index,
+        dry_run,
+    })
+}
+
 fn plural_of(runner_schema: &RunnerSchema, object: &str) -> String {
     runner_schema
         .object(object)
@@ -1190,13 +1163,6 @@ fn parse_group_definitions(
     raw: Option<&str>,
 ) -> Result<Vec<GroupByDefinition>, RestError> {
     let definitions = super::rest_parser::parse_group_by(raw)?;
-
-    if definitions.is_empty() {
-        return Err(RestError::invalid_group_by(
-            "group_by is mandatory for the groupBy endpoint",
-        ));
-    }
-
     super::graphql::parse_group_by_definitions(
         schema,
         runner_schema,
@@ -1204,6 +1170,149 @@ fn parse_group_definitions(
         &Value::Array(definitions),
     )
     .map_err(|error| RestError::invalid_group_by(error.message))
+}
+
+#[derive(Debug)]
+struct RestGroupByRequest {
+    definitions: Vec<GroupByDefinition>,
+    aggregates: Vec<Aggregate>,
+    order_by: Vec<GroupByOrder>,
+    limit: Option<usize>,
+    timezone: Option<String>,
+    include_records: bool,
+    record_order_by: Option<Value>,
+    offset_for_records: usize,
+    records_per_group: usize,
+}
+
+fn rest_group_by_request(
+    schema: &WorkspaceSchema,
+    runner_schema: &RunnerSchema,
+    object: &str,
+    parameters: &HashMap<String, String>,
+) -> Result<RestGroupByRequest, RestError> {
+    if parameter(parameters, "viewId").is_some_and(|value| !value.trim().is_empty()) {
+        return Err(RestError::bad_request(
+            "viewId based GroupBy filters are not supported by this endpoint",
+        ));
+    }
+
+    let group_by = parameter(parameters, "group_by")
+        .filter(|raw| !raw.trim().is_empty())
+        .ok_or_else(|| {
+            RestError::invalid_group_by("group_by is mandatory for the groupBy endpoint")
+        })?;
+    let definitions = parse_group_definitions(schema, runner_schema, object, Some(group_by))?;
+
+    let mut aggregates = vec![Aggregate::total_count()];
+
+    for name in parse_aggregates(parameter(parameters, "aggregate"))? {
+        if let Some(parsed) = aggregate_from_name(name)? {
+            aggregates.push(parsed);
+        }
+    }
+
+    let mut candidates = super::graphql::group_by_aggregate_candidates(schema, object);
+    candidates.push(Aggregate::total_count());
+    let order_by = super::graphql::parse_group_by_order(
+        parse_group_order_by(parameter(parameters, "order_by"))?.as_ref(),
+        &definitions,
+        &candidates,
+        &mut aggregates,
+    )
+    .map_err(|error| RestError::invalid_order_by(error.message))?;
+
+    Ok(RestGroupByRequest {
+        definitions,
+        aggregates,
+        order_by,
+        limit: parse_limit(parameter(parameters, "limit"))?
+            .filter(|limit| *limit > 0)
+            .map(|limit| limit.min(crate::query::runner::QUERY_MAX_RECORDS)),
+        timezone: parameter(parameters, "timeZone").map(str::to_string),
+        include_records: parse_bool(parameter(parameters, "include_records_sample"))?
+            .unwrap_or(false),
+        record_order_by: rest_order_by_parameter(parameters, "order_by_for_records")?,
+        offset_for_records: parse_limit(parameter(parameters, "offset_for_records"))?
+            .unwrap_or_default(),
+        records_per_group: DEFAULT_RECORDS_PER_GROUP_LIMIT,
+    })
+}
+
+fn rest_order_by_parameter(
+    parameters: &HashMap<String, String>,
+    name: &str,
+) -> Result<Option<Value>, RestError> {
+    match parameter(parameters, name).filter(|raw| !raw.trim().is_empty()) {
+        None => Ok(None),
+        Some(raw) => serde_json::from_str(raw)
+            .map(Some)
+            .map_err(|_| RestError::invalid_order_by(format!("The {name} query param is invalid"))),
+    }
+}
+
+async fn rest_group_by_output(
+    state: &AppState,
+    runner_schema: &RunnerSchema,
+    object: &str,
+    with_deleted: bool,
+    request: &RestGroupByRequest,
+    groups: Vec<crate::query::runner::GroupByRow>,
+) -> Result<Value, RestError> {
+    let pages = if request.include_records {
+        groups
+            .iter()
+            .map(|group| {
+                group
+                    .record_ids
+                    .iter()
+                    .copied()
+                    .take(request.records_per_group)
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
+    let page_ids = pages.iter().flatten().copied().collect::<Vec<Uuid>>();
+    let mut records_by_id = HashMap::new();
+
+    for chunk in page_ids.chunks(crate::query::runner::QUERY_MAX_RECORDS) {
+        let mut records =
+            records_by_ids(state, runner_schema, object, chunk, with_deleted, &[]).await?;
+        shape_rest_records(runner_schema, object, &mut records, None, &[]);
+
+        for record in records {
+            if let Some(id) = record.get("id").and_then(Value::as_str) {
+                records_by_id.insert(id.to_string(), record);
+            }
+        }
+    }
+
+    let output = groups
+        .into_iter()
+        .enumerate()
+        .map(|(index, row)| {
+            let mut record = Map::new();
+            record.insert(String::from("groupByDimensionValues"), row.group_key);
+
+            for (name, value) in row.values {
+                record.insert(name, value);
+            }
+
+            if request.include_records {
+                let records = pages[index]
+                    .iter()
+                    .filter_map(|id| records_by_id.get(&id.to_string()).cloned())
+                    .collect::<Vec<_>>();
+                record.insert(String::from("records"), Value::Array(records));
+            }
+
+            Value::Object(record)
+        })
+        .collect::<Vec<_>>();
+
+    Ok(Value::Array(output))
 }
 
 fn aggregate_from_name(name: Value) -> Result<Option<Aggregate>, RestError> {
@@ -1542,6 +1651,33 @@ fn rest_permission_error(error: PermissionError) -> RestError {
 }
 
 fn rest_runner_error(error: crate::query::runner::RunnerError) -> RestError {
+    if matches!(
+        error.code(),
+        "VALIDATION_RULE_VIOLATION" | "VALIDATION_RULE_EVALUATION_FAILED"
+    ) {
+        let violations = error
+            .extensions()
+            .and_then(|extensions| extensions.get("validationRuleViolations"))
+            .cloned()
+            .unwrap_or_else(|| Value::Array(Vec::new()));
+        let evaluation_failed = error.code() == "VALIDATION_RULE_EVALUATION_FAILED";
+        return RestError::new(
+            if evaluation_failed {
+                StatusCode::INTERNAL_SERVER_ERROR
+            } else {
+                StatusCode::BAD_REQUEST
+            },
+            if evaluation_failed {
+                "InternalServerErrorException"
+            } else {
+                "BadRequestException"
+            },
+            error.code(),
+            error.message(),
+        )
+        .with_validation_rule_violations(violations);
+    }
+
     match error.code() {
         "RECORD_NOT_FOUND" => RestError::record_not_found(),
         "PERMISSION_DENIED" | "RECORD_NOT_EDITABLE" => RestError::new(
@@ -2095,5 +2231,329 @@ mod tests {
             assert_eq!(error.status, StatusCode::FORBIDDEN);
             assert_eq!(error.code, "PERMISSION_DENIED");
         }
+    }
+
+    #[test]
+    fn merge_body_only_accepts_a_boolean_dry_run() {
+        let id = Uuid::new_v4().to_string();
+        let omitted = json!({"ids": [id.clone()], "conflictPriorityIndex": 0});
+        assert!(
+            !parse_merge_args(&omitted)
+                .expect("merges by default")
+                .dry_run
+        );
+
+        let preview = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": true});
+        assert!(parse_merge_args(&preview).expect("boolean dry run").dry_run);
+
+        let null = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": Value::Null});
+        assert!(!parse_merge_args(&null).expect("null dry run").dry_run);
+
+        for rejected in ["\"true\"", "1", "[true]", "{\"value\":true}"] {
+            let body: Value = serde_json::from_str(&format!(
+                "{{\"ids\":[\"{id}\"],\"conflictPriorityIndex\":0,\"dryRun\":{rejected}}}"
+            ))
+            .expect("json body");
+            let error = parse_merge_args(&body).expect_err("non-boolean dryRun is rejected");
+            assert_eq!(
+                error.messages,
+                vec![String::from("dryRun must be a boolean")]
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::query::repository::build_insert_rows;
+    use crate::query::repository::build_insert_statement;
+    use crate::query::repository::quote_identifier;
+    use crate::query::runner::test_support;
+    use serde_json::json;
+
+    async fn group_by_rest_schema(
+        seeded: &test_support::SeededWorkspace,
+    ) -> (WorkspaceSchema, RunnerSchema) {
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("rest group by flat maps");
+
+        (
+            WorkspaceSchema::build(&maps),
+            test_support::runner_schema(seeded).await,
+        )
+    }
+
+    fn parameters(entries: &[(&str, &str)]) -> HashMap<String, String> {
+        entries
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn rest_group_by_request_mirrors_the_upstream_parameter_surface() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("rest database tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded rest group by workspace");
+        let (schema, runner_schema) = group_by_rest_schema(&seeded).await;
+
+        let request = rest_group_by_request(
+            &schema,
+            &runner_schema,
+            "person",
+            &parameters(&[
+                (
+                    "group_by",
+                    r#"[{"name":{"firstName":true}},{"company":{"name":true}},{"createdAt":{"granularity":"QUARTER_OF_THE_YEAR"}},{"updatedAt":{"granularity":"WEEK","timeZone":"Europe/Paris","weekStartDay":"SUNDAY"}}]"#,
+                ),
+                (
+                    "order_by",
+                    r#"[{"name":{"orderBy":"DescNullsLast"}},{"aggregate":{"totalCount":"DescNullsLast"}}]"#,
+                ),
+                ("order_by_for_records", r#"[{"createdAt":"AscNullsLast"}]"#),
+                ("include_records_sample", "true"),
+                ("limit", "500"),
+            ]),
+        )
+        .expect("rest group by request");
+
+        assert_eq!(request.definitions.len(), 4);
+        assert_eq!(
+            request.definitions[0].sub_field_name.as_deref(),
+            Some("firstName")
+        );
+        assert_eq!(
+            request.definitions[1].relation_target_field_name.as_deref(),
+            Some("name")
+        );
+        assert_eq!(
+            request.definitions[2].granularity,
+            crate::query::runner::Granularity::QuarterOfTheYear
+        );
+        assert_eq!(
+            request.definitions[3].time_zone.as_deref(),
+            Some("Europe/Paris")
+        );
+        assert_eq!(
+            request.definitions[3].week_start_day.as_deref(),
+            Some("SUNDAY")
+        );
+        assert_eq!(request.limit, Some(crate::query::runner::QUERY_MAX_RECORDS));
+        assert!(request.include_records);
+        assert_eq!(
+            request.record_order_by,
+            Some(json!([{"createdAt": "AscNullsLast"}]))
+        );
+        assert_eq!(request.order_by.len(), 2);
+        assert_eq!(
+            request.order_by[0].target,
+            crate::query::runner::GroupByOrderTarget::Dimension(0)
+        );
+        assert!(request.order_by.iter().any(|order| matches!(
+            &order.target,
+            crate::query::runner::GroupByOrderTarget::Aggregate(name) if name == "totalCount"
+        )));
+        assert!(request
+            .aggregates
+            .iter()
+            .any(|aggregate| aggregate.field_name.is_none()));
+
+        let defaults = rest_group_by_request(
+            &schema,
+            &runner_schema,
+            "person",
+            &parameters(&[("group_by", r#"[{"jobTitle":true}]"#)]),
+        )
+        .expect("rest group by defaults");
+
+        assert_eq!(defaults.limit, None);
+        assert!(!defaults.include_records);
+        assert!(defaults.order_by.is_empty());
+        assert!(defaults.record_order_by.is_none());
+
+        let view_scoped = rest_group_by_request(
+            &schema,
+            &runner_schema,
+            "person",
+            &parameters(&[
+                ("group_by", r#"[{"jobTitle":true}]"#),
+                ("viewId", "7c9e6679-7425-40de-944b-e07fc1f90ae7"),
+            ]),
+        )
+        .expect_err("viewId is not supported");
+
+        assert_eq!(view_scoped.status, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            view_scoped.messages,
+            vec![String::from(
+                "viewId based GroupBy filters are not supported by this endpoint"
+            )]
+        );
+
+        let bad_granularity = rest_group_by_request(
+            &schema,
+            &runner_schema,
+            "person",
+            &parameters(&[("group_by", r#"[{"jobTitle":{"granularity":"DAY"}}]"#)]),
+        )
+        .expect_err("granularity is date-only");
+
+        assert_eq!(bad_granularity.code, "INVALID_GROUP_BY_QUERY_PARAM");
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("rest database tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded rest group by workspace");
+        let (schema, runner_schema) = group_by_rest_schema(&seeded).await;
+        let person_shape = runner_schema
+            .object("person")
+            .expect("person")
+            .shape
+            .clone();
+        let raw_people = (0..62)
+            .map(|index| {
+                if index < 12 {
+                    format!(r#"{{"name": {{"firstName": "p{index:02}"}}, "jobTitle": "Eng"}}"#)
+                } else {
+                    format!(
+                        r#"{{"name": {{"firstName": "p{index:02}"}}, "jobTitle": "role-{:02}"}}"#,
+                        index - 12
+                    )
+                }
+            })
+            .collect::<Vec<_>>();
+        let rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|record| test_support::record(record))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let insert_sql = build_insert_statement(
+            &person_shape,
+            &rows.column_names,
+            &rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person insert statement");
+
+        assert_eq!(
+            test_support::insert_rows(
+                &seeded.state,
+                &person_shape,
+                &insert_sql,
+                &rows.parameters,
+                &rows.column_names,
+            )
+            .await
+            .len(),
+            62
+        );
+        let distinct_groups = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT COUNT(DISTINCT \"jobTitle\") FROM {}.{}",
+            quote_identifier(&person_shape.schema_name).expect("schema"),
+            quote_identifier(&person_shape.table_name).expect("table"),
+        )))
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("distinct group count");
+
+        assert_eq!(distinct_groups, 51);
+
+        let request = rest_group_by_request(
+            &schema,
+            &runner_schema,
+            "person",
+            &parameters(&[
+                ("group_by", r#"[{"jobTitle":true}]"#),
+                ("include_records_sample", "true"),
+                (
+                    "order_by_for_records",
+                    r#"[{"name":{"firstName":"DescNullsLast"}}]"#,
+                ),
+            ]),
+        )
+        .expect("rest group by request");
+        let groups = group_by_with_options(
+            &seeded.state.core_pool,
+            &runner_schema,
+            "person",
+            None,
+            false,
+            &request.definitions,
+            &request.aggregates,
+            request.limit,
+            request.timezone.as_deref(),
+            &request.order_by,
+            request.include_records,
+            request.record_order_by.as_ref(),
+            request.offset_for_records,
+            request.records_per_group,
+        )
+        .await
+        .expect("rest group by rows");
+        let output = rest_group_by_output(
+            &seeded.state,
+            &runner_schema,
+            "person",
+            false,
+            &request,
+            groups,
+        )
+        .await
+        .expect("rest group by output");
+        let groups = output.as_array().expect("group array");
+
+        assert_eq!(groups.len(), 50);
+        let eng = groups
+            .iter()
+            .find(|group| group["groupByDimensionValues"] == json!(["Eng"]))
+            .expect("eng group");
+
+        assert_eq!(eng["totalCount"], json!(12));
+        let records = eng["records"].as_array().expect("record samples");
+
+        assert_eq!(records.len(), 10);
+        let expected = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(format!(
+            "SELECT \"nameFirstName\" FROM {}.{} WHERE \"jobTitle\" = 'Eng' \
+             ORDER BY \"nameFirstName\" DESC LIMIT 10",
+            quote_identifier(&person_shape.schema_name).expect("schema"),
+            quote_identifier(&person_shape.table_name).expect("table"),
+        )))
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("ranked names");
+        let names = records
+            .iter()
+            .map(|record| {
+                record["name"]["firstName"]
+                    .as_str()
+                    .expect("first name")
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+
+        assert_eq!(names, expected);
+
+        test_support::drop_workspace(&seeded).await;
     }
 }

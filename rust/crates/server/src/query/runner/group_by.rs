@@ -24,6 +24,9 @@ use super::find_many::parse_order_by;
 use super::find_many::RelationJoins;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_group_by_read;
+use super::permissions::validate_named_read;
+use super::rls::attach_relation_access_conditions;
+use super::rls::attach_relation_join_access_conditions;
 use super::rls::row_access_filter;
 use super::rls::row_access_filter_with_alias;
 use super::RunnerError;
@@ -810,6 +813,16 @@ async fn group_by_internal(
     let model = schema.object(object_name_singular)?;
     let alias = object_name_singular;
     validate_filter_read(schema, model, filter)?;
+    let field_names = definitions
+        .iter()
+        .map(|definition| definition.field_name.clone())
+        .chain(
+            aggregates
+                .iter()
+                .filter_map(|aggregate| aggregate.field_name.clone()),
+        )
+        .collect::<Vec<_>>();
+    validate_named_read(schema, model, &field_names)?;
     validate_group_by_read(schema, model, definitions, aggregates)?;
     super::permissions::validate_order_read(schema, model, record_order_by)?;
     let mut suffixes = Suffixes::new();
@@ -836,6 +849,16 @@ async fn group_by_internal(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
 
     let mut joins = RelationJoins::default();
     for (index, definition) in definitions.iter().enumerate() {
@@ -913,6 +936,15 @@ async fn group_by_internal(
         )?;
         record_orders.push(id_order(model, alias)?);
     }
+    attach_relation_join_access_conditions(
+        pool,
+        schema,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut joins,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let where_expression = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let mut predicates = Vec::new();
 
@@ -1279,59 +1311,70 @@ fn group_by_dimension_order_expression(
     expression: &str,
     definition: &GroupByDefinition,
 ) -> Result<String, RunnerError> {
-    let column = expression.to_string();
-    if definition.granularity == Granularity::DayOfTheWeek {
-        let days = [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-        ];
-        let start = match definition.week_start_day.as_deref() {
-            Some("SUNDAY") => 6,
-            Some("SATURDAY") => 5,
-            _ => 0,
-        };
-        let arms = (0..days.len())
-            .map(|offset| {
-                format!(
-                    "WHEN '{}' THEN {}",
-                    days[(start + offset) % days.len()],
-                    offset + 1
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(" ");
-        return Ok(format!("CASE {column} {arms} ELSE NULL END"));
-    }
-    let values: &[(&str, i32)] = match definition.granularity {
-        Granularity::MonthOfTheYear => &[
-            ("January", 1),
-            ("February", 2),
-            ("March", 3),
-            ("April", 4),
-            ("May", 5),
-            ("June", 6),
-            ("July", 7),
-            ("August", 8),
-            ("September", 9),
-            ("October", 10),
-            ("November", 11),
-            ("December", 12),
-        ],
-        Granularity::QuarterOfTheYear => &[("Q1", 1), ("Q2", 2), ("Q3", 3), ("Q4", 4)],
-        _ => return Ok(column),
-    };
-    let arms = values
-        .iter()
-        .map(|(value, order)| format!("WHEN '{value}' THEN {order}"))
-        .collect::<Vec<_>>()
-        .join(" ");
+    Ok(dimension_order_expression(definition, expression))
+}
 
-    Ok(format!("CASE {column} {arms} ELSE NULL END"))
+fn dimension_order_expression(definition: &GroupByDefinition, expression: &str) -> String {
+    match definition.granularity {
+        Granularity::DayOfTheWeek => {
+            const DAYS: [&str; 7] = [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+            ];
+            let start = match definition.week_start_day.as_deref() {
+                Some("SUNDAY") => 6,
+                Some("SATURDAY") => 5,
+                _ => 0,
+            };
+            let arms = (0..7)
+                .map(|offset| format!("WHEN '{}' THEN {}", DAYS[(start + offset) % 7], offset + 1))
+                .collect::<Vec<_>>()
+                .join(" ");
+
+            format!("CASE {expression} {arms} END")
+        }
+        Granularity::MonthOfTheYear => {
+            const MONTHS: [&str; 12] = [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December",
+            ];
+            let arms = MONTHS
+                .iter()
+                .enumerate()
+                .map(|(index, month)| format!("WHEN '{month}' THEN {}", index + 1))
+                .collect::<Vec<_>>()
+                .join(" ");
+
+            format!("CASE {expression} {arms} END")
+        }
+        Granularity::QuarterOfTheYear => {
+            const QUARTERS: [&str; 4] = ["Q1", "Q2", "Q3", "Q4"];
+            let arms = QUARTERS
+                .iter()
+                .enumerate()
+                .map(|(index, quarter)| format!("WHEN '{quarter}' THEN {}", index + 1))
+                .collect::<Vec<_>>()
+                .join(" ");
+
+            format!("CASE {expression} {arms} END")
+        }
+        _ => expression.to_string(),
+    }
 }
 
 async fn execute_group_by_rows(
@@ -1737,5 +1780,402 @@ mod tests {
             .expect("date view equality");
         assert!(date.get("eq").is_some());
         assert!(view_filter_value(FieldMetadataType::Text, "IS_TODAY", &Value::Null).is_err());
+    }
+
+    fn definition(granularity: Granularity, week_start_day: Option<&str>) -> GroupByDefinition {
+        GroupByDefinition {
+            field_name: String::from("createdAt"),
+            granularity,
+            week_start_day: week_start_day.map(str::to_string),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn day_and_month_dimension_orders_follow_the_calendar() {
+        let expression = "TRIM(TO_CHAR(\"person\".\"createdAt\", 'TMDay'))";
+
+        assert_eq!(
+            dimension_order_expression(&definition(Granularity::DayOfTheWeek, None), expression),
+            "CASE TRIM(TO_CHAR(\"person\".\"createdAt\", 'TMDay')) WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 WHEN 'Sunday' THEN 7 END"
+        );
+        assert_eq!(
+            dimension_order_expression(
+                &definition(Granularity::DayOfTheWeek, Some("SUNDAY")),
+                expression
+            ),
+            "CASE TRIM(TO_CHAR(\"person\".\"createdAt\", 'TMDay')) WHEN 'Sunday' THEN 1 WHEN 'Monday' THEN 2 WHEN 'Tuesday' THEN 3 WHEN 'Wednesday' THEN 4 WHEN 'Thursday' THEN 5 WHEN 'Friday' THEN 6 WHEN 'Saturday' THEN 7 END"
+        );
+        assert_eq!(
+            dimension_order_expression(
+                &definition(Granularity::DayOfTheWeek, Some("SATURDAY")),
+                expression
+            ),
+            "CASE TRIM(TO_CHAR(\"person\".\"createdAt\", 'TMDay')) WHEN 'Saturday' THEN 1 WHEN 'Sunday' THEN 2 WHEN 'Monday' THEN 3 WHEN 'Tuesday' THEN 4 WHEN 'Wednesday' THEN 5 WHEN 'Thursday' THEN 6 WHEN 'Friday' THEN 7 END"
+        );
+
+        let month_expression = "TRIM(TO_CHAR(\"person\".\"createdAt\", 'TMMonth'))";
+
+        assert_eq!(
+            dimension_order_expression(
+                &definition(Granularity::MonthOfTheYear, None),
+                month_expression
+            ),
+            "CASE TRIM(TO_CHAR(\"person\".\"createdAt\", 'TMMonth')) WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END"
+        );
+
+        assert_eq!(
+            dimension_order_expression(&definition(Granularity::Month, None), month_expression),
+            month_expression
+        );
+    }
+}
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::query::repository::build_insert_rows;
+    use crate::query::repository::build_insert_statement;
+    use crate::query::repository::quote_identifier;
+    use crate::query::runner::test_support;
+    use crate::query::runner::test_support::insert_rows;
+    use serde_json::json;
+    use uuid::Uuid;
+
+    async fn ids_in_order(
+        pool: &sqlx::PgPool,
+        shape: &crate::query::repository::table_shape::TableShape,
+        order_by: &str,
+    ) -> Vec<Uuid> {
+        let sql = format!(
+            "SELECT id FROM {}.{} ORDER BY {order_by}",
+            quote_identifier(&shape.schema_name).expect("quoted schema"),
+            quote_identifier(&shape.table_name).expect("quoted table"),
+        );
+
+        sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(sql))
+            .fetch_all(pool)
+            .await
+            .expect("person ids in the requested order")
+    }
+
+    #[tokio::test]
+    async fn group_by_record_ids_rank_by_the_record_order_before_the_page_cut() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("group by database tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded group by ordering workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let person_shape = schema.object("person").expect("person").shape.clone();
+        let raw_people = (1..=12)
+            .map(|index| {
+                format!(r#"{{"name": {{"firstName": "p{index:02}"}}, "jobTitle": "Eng"}}"#)
+            })
+            .collect::<Vec<_>>();
+        let rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|record| test_support::record(record))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let insert_sql = build_insert_statement(
+            &person_shape,
+            &rows.column_names,
+            &rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person insert statement");
+        assert_eq!(
+            insert_rows(
+                &seeded.state,
+                &person_shape,
+                &insert_sql,
+                &rows.parameters,
+                &rows.column_names,
+            )
+            .await
+            .len(),
+            12,
+            "twelve people share one group"
+        );
+        let definitions = [GroupByDefinition {
+            field_name: String::from("jobTitle"),
+            sub_field_name: None,
+            relation_target_field_name: None,
+            relation_target_sub_field_name: None,
+            granularity: Granularity::None,
+            week_start_day: None,
+            should_unnest: None,
+            time_zone: None,
+        }];
+
+        let descending = group_by_with_options(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &definitions,
+            &[],
+            None,
+            None,
+            &[],
+            true,
+            Some(&json!({"name": {"firstName": "DescNullsLast"}})),
+            0,
+            raw_people.len(),
+        )
+        .await
+        .expect("group by ordered by record field");
+        assert_eq!(descending.len(), 1, "one jobTitle group");
+        assert_eq!(
+            descending[0].record_ids,
+            ids_in_order(
+                &seeded.state.core_pool,
+                &person_shape,
+                "\"nameFirstName\" DESC",
+            )
+            .await,
+            "the published ids follow orderByForRecords, not insertion order"
+        );
+
+        let ascending = group_by_with_options(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &definitions,
+            &[],
+            None,
+            None,
+            &[],
+            true,
+            Some(&json!({"name": {"firstName": "AscNullsLast"}})),
+            0,
+            raw_people.len(),
+        )
+        .await
+        .expect("group by ordered ascending by record field");
+        assert_eq!(
+            ascending[0].record_ids,
+            ids_in_order(
+                &seeded.state.core_pool,
+                &person_shape,
+                "\"nameFirstName\" ASC",
+            )
+            .await,
+            "the direction is honoured"
+        );
+
+        let first = group_by_with_options(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &definitions,
+            &[],
+            None,
+            None,
+            &[],
+            true,
+            None,
+            0,
+            raw_people.len(),
+        )
+        .await
+        .expect("group by without a record order");
+        let second = group_by_with_options(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &definitions,
+            &[],
+            None,
+            None,
+            &[],
+            true,
+            None,
+            0,
+            raw_people.len(),
+        )
+        .await
+        .expect("repeated group by without a record order");
+        assert_eq!(
+            first[0].record_ids,
+            ids_in_order(&seeded.state.core_pool, &person_shape, "\"id\" ASC").await,
+            "an unordered record list still ranks by the id tie-breaker"
+        );
+        assert_eq!(
+            first[0].record_ids, second[0].record_ids,
+            "the ranking is stable across calls, so an offset cannot repeat or drop a record"
+        );
+        assert_eq!(first[0].record_ids.len(), 12);
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    fn created_at_definition(granularity: Granularity) -> GroupByDefinition {
+        GroupByDefinition {
+            field_name: String::from("createdAt"),
+            granularity,
+            time_zone: Some(String::from("UTC")),
+            ..Default::default()
+        }
+    }
+
+    async fn group_keys(
+        seeded: &test_support::SeededWorkspace,
+        schema: &crate::query::runner::RunnerSchema,
+        definition: GroupByDefinition,
+        order_by: &[GroupByOrder],
+    ) -> Vec<Value> {
+        group_by_with_options(
+            &seeded.state.core_pool,
+            schema,
+            "person",
+            None,
+            false,
+            &[definition],
+            &[],
+            None,
+            None,
+            order_by,
+            false,
+            None,
+            0,
+            DEFAULT_RECORDS_PER_GROUP_LIMIT,
+        )
+        .await
+        .expect("chronological group rows")
+        .into_iter()
+        .map(|row| row.group_key)
+        .collect()
+    }
+
+    #[tokio::test]
+    async fn group_by_orders_day_of_week_and_month_of_year_chronologically() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("group by database tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded chronological workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let person_shape = schema.object("person").expect("person").shape.clone();
+        let raw_people = [
+            r#"{"name": {"firstName": "w0"}}"#,
+            r#"{"name": {"firstName": "w1"}}"#,
+            r#"{"name": {"firstName": "w2"}}"#,
+            r#"{"name": {"firstName": "w3"}}"#,
+        ];
+        let rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|record| test_support::record(record))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let insert_sql = build_insert_statement(
+            &person_shape,
+            &rows.column_names,
+            &rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person insert statement");
+
+        assert_eq!(
+            insert_rows(
+                &seeded.state,
+                &person_shape,
+                &insert_sql,
+                &rows.parameters,
+                &rows.column_names,
+            )
+            .await
+            .len(),
+            4
+        );
+
+        for (name, created_at) in [
+            ("w0", "2026-01-07"),
+            ("w1", "2026-01-05"),
+            ("w2", "2026-01-09"),
+            ("w3", "2026-02-10"),
+        ] {
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "UPDATE {}.{} SET \"createdAt\" = '{created_at}T12:00:00Z'::timestamptz \
+                 WHERE \"nameFirstName\" = '{name}'",
+                quote_identifier(&person_shape.schema_name).expect("schema"),
+                quote_identifier(&person_shape.table_name).expect("table"),
+            )))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("createdAt update");
+        }
+
+        let days = group_keys(
+            &seeded,
+            &schema,
+            created_at_definition(Granularity::DayOfTheWeek),
+            &[],
+        )
+        .await;
+
+        assert_eq!(
+            days,
+            vec![
+                json!(["Monday"]),
+                json!(["Tuesday"]),
+                json!(["Wednesday"]),
+                json!(["Friday"])
+            ],
+            "an unordered day-of-the-week group still follows the calendar, not the alphabet"
+        );
+
+        let descending = group_keys(
+            &seeded,
+            &schema,
+            created_at_definition(Granularity::DayOfTheWeek),
+            &[GroupByOrder {
+                target: GroupByOrderTarget::Dimension(0),
+                direction: OrderByDirection::DescNullsLast,
+            }],
+        )
+        .await;
+
+        assert_eq!(
+            descending,
+            vec![
+                json!(["Friday"]),
+                json!(["Wednesday"]),
+                json!(["Tuesday"]),
+                json!(["Monday"])
+            ],
+            "an explicit day-of-the-week order reverses the calendar"
+        );
+
+        let months = group_keys(
+            &seeded,
+            &schema,
+            created_at_definition(Granularity::MonthOfTheYear),
+            &[],
+        )
+        .await;
+
+        assert_eq!(months, vec![json!(["January"]), json!(["February"])]);
+
+        test_support::drop_workspace(&seeded).await;
     }
 }

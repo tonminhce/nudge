@@ -19,6 +19,7 @@ use super::maps::FlatWorkspaceMaps;
 use super::object::FlatObjectMetadata;
 use super::option::FlatFieldMetadataOption;
 use super::search_field::FlatSearchFieldMetadata;
+use super::validation_rule::FlatValidationRule;
 use crate::metadata::error::EngineError;
 use crate::metadata::error::MetadataError;
 use crate::metadata::error::MetadataResult;
@@ -187,6 +188,8 @@ pub struct FieldMetadataOptionRow {
     pub application_id: Uuid,
     #[sqlx(rename = "workspaceId")]
     pub workspace_id: Uuid,
+    #[sqlx(rename = "applicationUniversalIdentifier")]
+    pub application_universal_identifier: Option<String>,
     #[sqlx(rename = "fieldMetadataId")]
     pub field_metadata_id: Uuid,
     pub value: String,
@@ -220,6 +223,33 @@ pub struct SearchFieldMetadataRow {
     pub position: f64,
     #[sqlx(rename = "isSystemSideEffect")]
     pub is_system_side_effect: bool,
+    #[sqlx(rename = "createdAt")]
+    pub created_at: DateTime<Utc>,
+    #[sqlx(rename = "updatedAt")]
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Default, FromRow)]
+pub struct ValidationRuleRow {
+    pub id: Uuid,
+    #[sqlx(rename = "universalIdentifier")]
+    pub universal_identifier: Uuid,
+    #[sqlx(rename = "applicationId")]
+    pub application_id: Uuid,
+    #[sqlx(rename = "workspaceId")]
+    pub workspace_id: Uuid,
+    #[sqlx(rename = "objectMetadataId")]
+    pub object_metadata_id: Uuid,
+    #[sqlx(rename = "errorFieldMetadataId")]
+    pub error_field_metadata_id: Option<Uuid>,
+    pub name: String,
+    pub description: Option<String>,
+    pub icon: Option<String>,
+    pub expression: String,
+    pub bindings: serde_json::Value,
+    pub message: String,
+    #[sqlx(rename = "isActive")]
+    pub is_active: bool,
     #[sqlx(rename = "createdAt")]
     pub created_at: DateTime<Utc>,
     #[sqlx(rename = "updatedAt")]
@@ -479,7 +509,10 @@ pub fn assemble_workspace_maps(rows: WorkspaceMetadataRows) -> MetadataResult<Fl
             overrides: row.overrides.clone(),
             created_at: row.created_at,
             updated_at: row.updated_at,
-            application_universal_identifier: String::new(),
+            application_universal_identifier: row
+                .application_universal_identifier
+                .clone()
+                .unwrap_or_default(),
         };
 
         option_maps.add(
@@ -636,6 +669,8 @@ pub fn assemble_workspace_maps(rows: WorkspaceMetadataRows) -> MetadataResult<Fl
         index_metadata_maps: index_maps,
         field_metadata_option_maps: option_maps,
         search_field_metadata_maps: search_field_maps,
+        validation_rules: Vec::new(),
+        workspace_custom_application_universal_identifier: None,
     };
 
     backfill_child_identifiers(&mut maps, &field_universal_by_id);
@@ -801,15 +836,76 @@ pub async fn load_workspace_flat_maps_with_executor(
     let index_field_rows = load_index_field_metadata_rows(&mut *connection, workspace_id).await?;
     let option_rows = load_field_metadata_option_rows(&mut *connection, workspace_id).await?;
     let search_field_rows = load_search_field_metadata_rows(&mut *connection, workspace_id).await?;
-
-    assemble_workspace_maps(WorkspaceMetadataRows {
+    let validation_rule_rows = load_validation_rule_rows(&mut *connection, workspace_id).await?;
+    let workspace_custom_application_universal_identifier =
+        load_workspace_custom_application_universal_identifier(&mut *connection, workspace_id)
+            .await?;
+    let mut maps = assemble_workspace_maps(WorkspaceMetadataRows {
         object_metadata: object_rows,
         field_metadata: field_rows,
         index_metadata: index_rows,
         index_field_metadata: index_field_rows,
         field_metadata_option: option_rows,
         search_field_metadata: search_field_rows,
-    })
+    })?;
+    maps.validation_rules = validation_rule_rows
+        .into_iter()
+        .map(|row| FlatValidationRule {
+            id: row.id,
+            universal_identifier: row.universal_identifier,
+            application_id: row.application_id,
+            workspace_id: row.workspace_id,
+            object_metadata_id: row.object_metadata_id,
+            error_field_metadata_id: row.error_field_metadata_id,
+            name: row.name,
+            description: row.description,
+            icon: row.icon,
+            expression: row.expression,
+            bindings: row.bindings,
+            message: row.message,
+            is_active: row.is_active,
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+        })
+        .collect();
+    maps.workspace_custom_application_universal_identifier =
+        workspace_custom_application_universal_identifier;
+    Ok(maps)
+}
+
+async fn load_workspace_custom_application_universal_identifier(
+    connection: &mut sqlx::PgConnection,
+    workspace_id: Uuid,
+) -> MetadataResult<Option<String>> {
+    sqlx::query_scalar(
+        "SELECT application.\"universalIdentifier\"::text \
+         FROM core.\"workspace\" workspace \
+         JOIN core.\"application\" application \
+           ON application.id = workspace.\"workspaceCustomApplicationId\" \
+         WHERE workspace.id = $1",
+    )
+    .bind(workspace_id)
+    .fetch_optional(&mut *connection)
+    .await
+    .map_err(Into::into)
+}
+
+async fn load_validation_rule_rows(
+    connection: &mut sqlx::PgConnection,
+    workspace_id: Uuid,
+) -> MetadataResult<Vec<ValidationRuleRow>> {
+    let rows = sqlx::query_as::<_, ValidationRuleRow>(
+        "SELECT \"id\", \"universalIdentifier\", \"applicationId\", \"workspaceId\", \
+         \"objectMetadataId\", \"errorFieldMetadataId\", \"name\", \"description\", \
+         \"icon\", \"expression\", \"bindings\", \"message\", \"isActive\", \
+         \"createdAt\", \"updatedAt\" FROM core.\"validationRule\" \
+         WHERE \"workspaceId\" = $1 ORDER BY \"createdAt\", \"id\"",
+    )
+    .bind(workspace_id)
+    .fetch_all(&mut *connection)
+    .await?;
+
+    Ok(rows)
 }
 
 async fn load_object_metadata_rows(
@@ -895,10 +991,14 @@ async fn load_field_metadata_option_rows(
     workspace_id: Uuid,
 ) -> MetadataResult<Vec<FieldMetadataOptionRow>> {
     let rows = sqlx::query_as::<_, FieldMetadataOptionRow>(
-        "SELECT \"id\", \"universalIdentifier\", \"applicationId\", \"workspaceId\", \
-         \"fieldMetadataId\", \"value\", \"label\", \"color\", \"position\", \"isActive\", \
-         \"overrides\", \"createdAt\", \"updatedAt\" \
-         FROM core.\"fieldMetadataOption\" WHERE \"workspaceId\" = $1",
+        "SELECT fmo.\"id\", fmo.\"universalIdentifier\", fmo.\"applicationId\", \
+         fmo.\"workspaceId\", \
+         (SELECT app.\"universalIdentifier\"::text FROM core.\"application\" app \
+          WHERE app.id = fmo.\"applicationId\") AS \"applicationUniversalIdentifier\", \
+         fmo.\"fieldMetadataId\", fmo.\"value\", fmo.\"label\", fmo.\"color\", \
+         fmo.\"position\", fmo.\"isActive\", fmo.\"overrides\", fmo.\"createdAt\", \
+         fmo.\"updatedAt\" FROM core.\"fieldMetadataOption\" fmo \
+         WHERE fmo.\"workspaceId\" = $1",
     )
     .bind(workspace_id)
     .fetch_all(&mut *connection)

@@ -30,6 +30,7 @@ use super::base::row_to_json;
 use super::base::RunnerSchema;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_read;
+use super::rls::attach_relation_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -576,6 +577,16 @@ async fn add_common_clauses(
             ),
         ));
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        &object.name_singular,
+        ObjectRecordsOperationType::Read,
+        clauses,
+        suffixes,
+        parameters,
+    )
+    .await?;
     Ok(())
 }
 

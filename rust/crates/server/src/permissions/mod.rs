@@ -26,6 +26,7 @@ pub(crate) use model::full_access_records_permissions;
 #[cfg(test)]
 pub(crate) use model::FieldPermissionDefinition;
 pub use model::ObjectRecordsOperationType;
+pub use model::ObjectRecordsPermissions;
 #[cfg(test)]
 pub(crate) use model::PermissionPrincipalKind;
 pub use model::RecordsAccessSource;
@@ -35,7 +36,9 @@ pub use model::RoleRecordsPermissions;
 pub use model::RowLevelRecordsPermissions;
 pub use settings::current_user_workspace_permissions_for_auth;
 pub use settings::records_permissions_for_auth;
+pub use settings::records_permissions_for_workflow_trigger;
 pub use settings::user_workspace_permissions_for_auth;
+pub use settings::webhook_record_read_access;
 pub use validate::assert_operation_allowed;
 pub use validate::validate_operation_is_permitted_or_throw;
 
