@@ -1572,6 +1572,7 @@ async fn upstream_view_children<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
+    views::assert_view_visible(ctx, view_id).await?;
     let rows: Vec<R> = sqlx::query_as(&format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
          AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
@@ -1595,6 +1596,29 @@ async fn upstream_view_single<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
+    if matches!(
+        table,
+        "viewField"
+            | "viewFilter"
+            | "viewFilterGroup"
+            | "viewSort"
+            | "viewGroup"
+            | "viewFieldGroup"
+    ) {
+        let parent_view_id: Option<(Uuid,)> = sqlx::query_as(&format!(
+            "SELECT \"viewId\" FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
+             AND id = $2 AND \"deletedAt\" IS NULL"
+        ))
+        .bind(ctx.workspace_id)
+        .bind(id)
+        .fetch_optional(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+        if let Some((view_id,)) = parent_view_id {
+            views::assert_view_visible(ctx, view_id).await?;
+        }
+    }
+
     let row: Option<R> = sqlx::query_as(&format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND id = $2 \
          AND \"deletedAt\" IS NULL"
@@ -1627,6 +1651,17 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let mut params: Vec<ViewParam> = Vec::new();
     let mut index = 2;
 
+    if let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+        sql.push_str(&format!(
+            " AND (visibility::text = 'WORKSPACE' OR (visibility::text = 'UNLISTED' \
+             AND \"createdByUserWorkspaceId\" = ${index}))"
+        ));
+        params.push(ViewParam::Uuid(user_workspace_id));
+        index += 1;
+    } else {
+        sql.push_str(" AND visibility::text = 'WORKSPACE'");
+    }
+
     if let Some(object_metadata_id) = object_metadata_id {
         let object_metadata_id = Uuid::parse_str(object_metadata_id.trim())
             .map_err(|_| GraphQlError::validation("objectMetadataId must be a UUID"))?;
@@ -1656,7 +1691,25 @@ async fn get_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let id = upstream_view_id(ctx, "view").await?;
 
     let view = upstream_view_single(ctx, "view", VIEW_COLUMNS, id, view_dto).await?;
+    if !view_is_visible_to_user(ctx, &view) {
+        return Ok(Value::Null);
+    }
     include_view_groups(ctx, view).await
+}
+
+fn view_is_visible_to_user(ctx: &OperationContext<'_>, view: &Value) -> bool {
+    match view["visibility"].as_str() {
+        Some("WORKSPACE") => true,
+        Some("UNLISTED") => {
+            view["createdByUserWorkspaceId"].as_str()
+                == ctx
+                    .auth
+                    .and_then(|auth| auth.user_workspace_id)
+                    .map(|id| id.to_string())
+                    .as_deref()
+        }
+        _ => false,
+    }
 }
 
 fn collect_view_ids(value: &Value, view_ids: &mut Vec<Uuid>) {
@@ -2074,6 +2127,37 @@ where
          WHERE \"workspaceId\" = $1{deleted_clause}"
     );
     let mut params: Vec<FilterParam> = Vec::new();
+
+    let is_view_child = matches!(
+        table,
+        "viewField"
+            | "viewFilter"
+            | "viewFilterGroup"
+            | "viewSort"
+            | "viewGroup"
+            | "viewFieldGroup"
+    );
+    if table == "view" || is_view_child {
+        let view_visibility =
+            if let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+                let parameter_index = params.len() + 2;
+                params.push(FilterParam::Uuid(user_workspace_id));
+                format!(
+                    "(visibility::text = 'WORKSPACE' OR (visibility::text = 'UNLISTED' \
+                     AND \"createdByUserWorkspaceId\" = ${parameter_index}))"
+                )
+            } else {
+                String::from("visibility::text = 'WORKSPACE'")
+            };
+        if table == "view" {
+            sql.push_str(&format!(" AND {view_visibility}"));
+        } else {
+            sql.push_str(&format!(
+                " AND \"viewId\" IN (SELECT id FROM core.view WHERE \"workspaceId\" = $1 \
+                 AND \"deletedAt\" IS NULL AND {view_visibility})"
+            ));
+        }
+    }
 
     if let Some(after) = pagination.after_id {
         let position = pagination.after_position.ok_or_else(|| {

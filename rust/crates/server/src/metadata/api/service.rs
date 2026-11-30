@@ -2178,6 +2178,16 @@ mod db_tests {
         query: &str,
         variables: Value,
     ) -> ResponsePayload {
+        run_query_with_auth(state, workspace_id, query, variables, None).await
+    }
+
+    async fn run_query_with_auth(
+        state: &AppState,
+        workspace_id: Uuid,
+        query: &str,
+        variables: Value,
+        auth: Option<&crate::auth::middleware::AuthContext>,
+    ) -> ResponsePayload {
         let request = parse_request(GraphqlRequestBody {
             query: Some(query.to_string()),
             operation_name: None,
@@ -2189,7 +2199,7 @@ mod db_tests {
         let ctx = OperationContext {
             state,
             workspace_id,
-            auth: None,
+            auth,
             selection: &selected.field,
             variables: &request.variables,
             is_query: true,
@@ -5885,7 +5895,7 @@ mod db_tests {
     }
 
     #[tokio::test]
-    async fn view_mutations_follow_the_upstream_view_permission_guard() {
+    async fn view_group_creation_requires_a_group_by_field() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
@@ -5893,6 +5903,279 @@ mod db_tests {
         let state = test_state(&url).await;
         let (workspace_id, _) = create_workspace(&state).await;
         let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 611);
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Ungrouped",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(created.errors.is_empty(), "{}", created.to_json());
+
+        let group = run_operation(
+            &state,
+            workspace_id,
+            "createViewGroup",
+            json!({ "viewId": view_id.to_string(), "fieldValue": "Won" }),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&group),
+            "The associated view is not a grouped view: mainGroupByFieldMetadataId is missing."
+        );
+    }
+
+    #[tokio::test]
+    async fn failed_view_group_reseed_rolls_back_the_view_update_and_group_deletes() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let stage_field_id = ranked_id(workspace_id, 621);
+        let phase_field_id = ranked_id(workspace_id, 622);
+        insert_select_field(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            SelectFieldFixture {
+                id: stage_field_id,
+                name: "stage",
+                label: "Stage",
+                options: &["NEW", "WON"],
+            },
+        )
+        .await;
+        insert_select_field(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            SelectFieldFixture {
+                id: phase_field_id,
+                name: "phase",
+                label: "Phase",
+                options: &["QUALIFIED", "LOST"],
+            },
+        )
+        .await;
+        let view_id = ranked_id(workspace_id, 623);
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Transactional grouped view",
+                "icon": "IconTable",
+                "mainGroupByFieldMetadataId": stage_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(created.errors.is_empty(), "{}", created.to_json());
+
+        let trigger_name = format!("kanban_group_failure_{}", workspace_id.simple());
+        let function_name = format!("kanban_group_failure_fn_{}", workspace_id.simple());
+        let create_function = format!(
+            "CREATE FUNCTION core.\"{function_name}\"() RETURNS trigger LANGUAGE plpgsql AS $fn$ \
+             BEGIN IF NEW.\"viewId\" = '{view_id}' THEN RAISE EXCEPTION 'view group seed failed'; \
+             END IF; RETURN NEW; END; $fn$"
+        );
+        sqlx::query(&create_function)
+            .execute(&state.core_pool)
+            .await
+            .expect("creating a scoped group insert failure");
+        let create_trigger = format!(
+            "CREATE TRIGGER \"{trigger_name}\" BEFORE INSERT ON core.\"viewGroup\" \
+             FOR EACH ROW EXECUTE FUNCTION core.\"{function_name}\"()"
+        );
+        sqlx::query(&create_trigger)
+            .execute(&state.core_pool)
+            .await
+            .expect("installing the scoped group insert failure");
+
+        let failed = run_operation(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({
+                "id": view_id.to_string(),
+                "mainGroupByFieldMetadataId": phase_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(!failed.errors.is_empty());
+
+        let persisted_field: (Option<Uuid>,) = sqlx::query_as(
+            "SELECT \"mainGroupByFieldMetadataId\" FROM core.view WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(view_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the group field after rollback");
+        assert_eq!(persisted_field.0, Some(stage_field_id));
+        let persisted_values: Vec<(String,)> = sqlx::query_as(
+            "SELECT \"fieldValue\" FROM core.\"viewGroup\" WHERE \"viewId\" = $1 \
+             AND \"workspaceId\" = $2 ORDER BY position, id",
+        )
+        .bind(view_id)
+        .bind(workspace_id)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the groups after rollback");
+        assert_eq!(
+            persisted_values
+                .into_iter()
+                .map(|row| row.0)
+                .collect::<Vec<_>>(),
+            vec![String::from("NEW"), String::from("WON"), String::new()]
+        );
+
+        let drop_trigger = format!("DROP TRIGGER \"{trigger_name}\" ON core.\"viewGroup\"");
+        sqlx::query(&drop_trigger)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the scoped group insert failure");
+        let drop_function = format!("DROP FUNCTION core.\"{function_name}\"()");
+        sqlx::query(&drop_function)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the scoped group failure function");
+    }
+
+    #[tokio::test]
+    async fn many_to_one_kanban_view_groups_round_trip_through_the_views_response() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, person_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let (_, company_id, _) = view_fixture(&state, workspace_id, "company").await;
+        let relation_field_id = ranked_id(workspace_id, 701);
+        sqlx::query(
+            "INSERT INTO core.\"fieldMetadata\" \
+             (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
+              \"universalIdentifier\", \"applicationId\", settings, \
+              \"relationTargetObjectMetadataId\") \
+             VALUES ($1, $2, 'RELATION', 'company', 'Company', $3, $4, $5, $6::jsonb, $7)",
+        )
+        .bind(relation_field_id)
+        .bind(person_id)
+        .bind(workspace_id)
+        .bind(relation_field_id)
+        .bind(application_id)
+        .bind(json!({ "relationType": "MANY_TO_ONE", "joinColumnName": "companyId" }))
+        .bind(company_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the many-to-one grouping field");
+
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let create_company_table =
+            format!("CREATE TABLE \"{schema_name}\".\"_company\" (id uuid PRIMARY KEY, name text)");
+        sqlx::query(&create_company_table)
+            .execute(&state.core_pool)
+            .await
+            .expect("creating the related record table");
+        let related_record_id = Uuid::new_v4();
+        let insert_company =
+            format!("INSERT INTO \"{schema_name}\".\"_company\" (id, name) VALUES ($1, 'Acme')");
+        sqlx::query(&insert_company)
+            .bind(related_record_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the related record");
+
+        let view_id = ranked_id(workspace_id, 702);
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": person_id.to_string(),
+                "name": "By company",
+                "icon": "IconLayoutKanban",
+                "type": "KANBAN",
+                "mainGroupByFieldMetadataId": relation_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "many-to-one Kanban create failed: {}",
+            created.to_json()
+        );
+
+        let group = run_operation(
+            &state,
+            workspace_id,
+            "createViewGroup",
+            json!({
+                "viewId": view_id.to_string(),
+                "fieldValue": related_record_id.to_string(),
+                "position": 1.0,
+                "isVisible": true,
+            }),
+        )
+        .await;
+        assert!(
+            group.errors.is_empty(),
+            "many-to-one view group create failed: {}",
+            group.to_json()
+        );
+
+        let views = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id mainGroupByFieldMetadataId viewGroups { id fieldValue position isVisible viewId } } } } }"#,
+        )
+        .await;
+        assert!(
+            views.errors.is_empty(),
+            "many-to-one nested view groups failed: {}",
+            views.to_json()
+        );
+        let views_node = node(&views, "views");
+        let view = views_node["edges"]
+            .as_array()
+            .expect("views connection edges")
+            .iter()
+            .find(|edge| edge["node"]["id"] == view_id.to_string())
+            .expect("many-to-one Kanban view");
+        assert_eq!(
+            view["node"]["mainGroupByFieldMetadataId"],
+            relation_field_id.to_string()
+        );
+        assert!(view["node"]["viewGroups"]
+            .as_array()
+            .expect("view groups array")
+            .iter()
+            .any(|group| group["fieldValue"] == related_record_id.to_string()));
+    }
+
+    #[tokio::test]
+    async fn view_mutations_follow_the_upstream_view_permission_guard() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, group_field_id) = view_fixture(&state, workspace_id, "person").await;
 
         let mut members = Vec::new();
 
@@ -6028,6 +6311,7 @@ mod db_tests {
                 "name": "Private view",
                 "icon": "IconTable",
                 "isPrivate": true,
+                "mainGroupByFieldMetadataId": group_field_id.to_string(),
             }),
             Some(&denied),
         )
@@ -6038,6 +6322,152 @@ mod db_tests {
             private.to_json()
         );
         assert_eq!(node(&private, "createView")["visibility"], "UNLISTED");
+        let private_view_id = node(&private, "createView")["id"]
+            .as_str()
+            .expect("private view id")
+            .to_string();
+        let publish_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({
+                "id": private_view_id.clone(),
+                "visibility": "WORKSPACE",
+            }),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&publish_refused),
+            "You do not have permission to modify this view"
+        );
+        assert_eq!(publish_refused.errors[0].code, "FORBIDDEN");
+
+        let private_owned_by_granted = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Another private view",
+                "icon": "IconTable",
+                "isPrivate": true,
+                "mainGroupByFieldMetadataId": group_field_id.to_string(),
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            private_owned_by_granted.errors.is_empty(),
+            "the second member can own a private view: {}",
+            private_owned_by_granted.to_json()
+        );
+        let other_private_view_id = node(&private_owned_by_granted, "createView")["id"]
+            .as_str()
+            .expect("second private view id")
+            .to_string();
+
+        let views_query =
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#;
+        let denied_view_list =
+            run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&denied)).await;
+        let denied_view_ids = edge_ids(&node(&denied_view_list, "views"));
+        assert!(denied_view_ids.contains(&private_view_id));
+        assert!(!denied_view_ids.contains(&other_private_view_id));
+
+        let granted_view_list =
+            run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&granted)).await;
+        let granted_view_ids = edge_ids(&node(&granted_view_list, "views"));
+        assert!(granted_view_ids.contains(&other_private_view_id));
+        assert!(!granted_view_ids.contains(&private_view_id));
+
+        let private_group = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewGroup",
+            json!({
+                "viewId": other_private_view_id.clone(),
+                "fieldValue": "private-value",
+                "position": 0.0,
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            private_group.errors.is_empty(),
+            "the private view owner can create a group: {}",
+            private_group.to_json()
+        );
+        let private_group_id = node(&private_group, "createViewGroup")["id"]
+            .as_str()
+            .expect("private group id")
+            .to_string();
+
+        let mut denied_stream = state
+            .event_streams
+            .open(workspace_id, "private-view-events".into(), &denied)
+            .expect("opening the private-view event stream");
+        let refused_group_create = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewGroup",
+            json!({
+                "viewId": other_private_view_id.clone(),
+                "fieldValue": "denied-value",
+            }),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&refused_group_create),
+            "You do not have permission to modify this view"
+        );
+        assert_eq!(refused_group_create.errors[0].code, "FORBIDDEN");
+
+        let refused_group_destroy = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "destroyViewGroup",
+            json!({ "id": private_group_id.clone() }),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&refused_group_destroy),
+            "You do not have permission to modify this view"
+        );
+        assert_eq!(refused_group_destroy.errors[0].code, "FORBIDDEN");
+        assert!(denied_stream.try_recv().is_err());
+
+        let private_group_read = run_query_with_auth(
+            &state,
+            workspace_id,
+            &format!("query {{ getViewGroups(viewId: \"{other_private_view_id}\") {{ id }} }}"),
+            json!({}),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(first_error_message(&private_group_read), "View not found");
+
+        let private_view_read = run_query_with_auth(
+            &state,
+            workspace_id,
+            &format!("query {{ getView(id: \"{other_private_view_id}\") {{ id }} }}"),
+            json!({}),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(node(&private_view_read, "getView")["id"], Value::Null);
+
+        let private_group_count: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewGroup\" WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(Uuid::parse_str(&private_group_id).expect("private group uuid"))
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the private group's surviving row");
+        assert_eq!(private_group_count.0, 1);
 
         let view_id = node(&allowed, "createView")["id"]
             .as_str()

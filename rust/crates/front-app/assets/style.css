@@ -423,6 +423,9 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .record-kanban-cards { display: grid; flex: 1; min-height: 120px; align-content: start; gap: 8px; }
 .record-kanban-card { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--t-color-gray5); border-radius: 4px; background: var(--t-background-secondary); cursor: grab; }
 .record-kanban-card:active { cursor: grabbing; }
+.record-kanban-card:focus-visible { outline: 2px solid var(--t-accent-accent9); outline-offset: 2px; }
+.record-kanban-card-keyboard-active { border-color: var(--t-accent-accent9); box-shadow: 0 0 0 2px var(--t-accent-accent9); }
+.record-kanban-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .record-kanban-error { color: var(--t-font-color-danger); }
 .record-kanban-card:hover { border-color: var(--t-color-gray7); background: var(--t-background-tertiary); }
 .record-kanban-card-title { font-weight: 500; }

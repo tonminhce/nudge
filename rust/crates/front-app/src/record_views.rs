@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use front_core::metadata_store::RecordViewGroup;
 use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
@@ -21,6 +22,7 @@ use serde_json::json;
 use serde_json::Value;
 use wasm_bindgen::JsCast;
 use web_sys::DragEvent;
+use web_sys::KeyboardEvent;
 
 use crate::app::AuthState;
 use crate::records::update_record;
@@ -36,6 +38,7 @@ pub enum RecordViewType {
 #[derive(Clone)]
 pub struct KanbanViewOptions {
     pub group_counts: Vec<(Option<String>, usize)>,
+    pub relation_group_labels: HashMap<String, String>,
     pub on_drop_success: Callback<()>,
     pub token: Option<String>,
 }
@@ -83,7 +86,7 @@ pub fn alternate_view(
             view! { <RecordListView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Kanban => {
-            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
+            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts relation_group_labels=kanban_options.relation_group_labels on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
         }
         RecordViewType::Calendar => {
             view! { <RecordCalendarView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
@@ -204,7 +207,15 @@ pub(crate) fn kanban_group_field(
         .and_then(|view| view.main_group_by_field_metadata_id.as_deref());
     configured_field_id
         .and_then(|field_id| object.fields_list.iter().find(|field| field.id == field_id))
-        .filter(|field| field.field_type == "SELECT" && field.is_active)
+        .filter(|field| {
+            field.is_active
+                && (field.field_type == "SELECT"
+                    || (field.field_type == "RELATION"
+                        && field
+                            .relation
+                            .as_ref()
+                            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")))
+        })
         .or_else(|| {
             object
                 .fields_list
@@ -221,6 +232,44 @@ struct KanbanColumn {
     title: String,
     count: usize,
     records: Vec<Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct KeyboardCardMove {
+    record_id: String,
+    target_value: Option<String>,
+}
+
+fn next_keyboard_group_value(
+    columns: &[KanbanColumn],
+    current_value: &Option<String>,
+    direction: isize,
+) -> Option<Option<String>> {
+    let current_index = columns
+        .iter()
+        .position(|column| &column.value == current_value)?;
+    let next_index = current_index.checked_add_signed(direction)?;
+    columns.get(next_index).map(|column| column.value.clone())
+}
+
+fn keyboard_group_title(columns: &[KanbanColumn], value: &Option<String>) -> String {
+    columns
+        .iter()
+        .find(|column| &column.value == value)
+        .map(|column| column.title.clone())
+        .unwrap_or_else(|| String::from("No Value"))
+}
+
+fn keyboard_move_success_announcement(record: &str, target: &str) -> String {
+    format!("Moved {record} to {target}.")
+}
+
+fn keyboard_move_failure_announcement(record: &str, target: &str, error: &str) -> String {
+    format!("Could not move {record} to {target}. {error}")
+}
+
+fn keyboard_move_cancel_announcement(record: &str) -> String {
+    format!("Cancelled moving {record}.")
 }
 
 fn select_option(field: &FieldMetadata, value: &str) -> Option<(String, Option<String>)> {
@@ -245,34 +294,145 @@ fn select_option(field: &FieldMetadata, value: &str) -> Option<(String, Option<S
         })
 }
 
+fn groups_for_view(
+    view_metadata: &RecordViewMetadata,
+    view_id: Option<&str>,
+) -> Vec<RecordViewGroup> {
+    let mut groups = view_id
+        .into_iter()
+        .flat_map(|view_id| {
+            view_metadata
+                .view_groups
+                .iter()
+                .filter(move |group| group.view_id == view_id)
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    groups.sort_by(|left, right| {
+        left.position
+            .partial_cmp(&right.position)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| left.id.cmp(&right.id))
+    });
+    groups
+}
+
+pub(crate) fn kanban_group_values(
+    field: &FieldMetadata,
+    view_metadata: &RecordViewMetadata,
+    view_id: Option<&str>,
+) -> Vec<Option<String>> {
+    let groups = groups_for_view(view_metadata, view_id);
+    if view_id.is_some() || !groups.is_empty() {
+        return groups
+            .into_iter()
+            .filter(|group| group.is_visible)
+            .filter_map(|group| {
+                if group.field_value.is_empty() {
+                    field.is_nullable.then_some(None)
+                } else if field.field_type == "SELECT" {
+                    select_option(field, &group.field_value).map(|_| Some(group.field_value))
+                } else if is_many_to_one_group_field(field) {
+                    Some(Some(group.field_value))
+                } else {
+                    None
+                }
+            })
+            .collect();
+    }
+
+    if field.field_type != "SELECT" {
+        return Vec::new();
+    }
+
+    let mut values = field
+        .options
+        .as_ref()
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|option| option.get("value").and_then(Value::as_str))
+        .filter(|value| !value.is_empty())
+        .map(|value| Some(value.to_string()))
+        .collect::<Vec<_>>();
+    if field.is_nullable {
+        values.push(None);
+    }
+    values
+}
+
+pub(crate) fn is_many_to_one_group_field(field: &FieldMetadata) -> bool {
+    field.field_type == "RELATION"
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+}
+
+fn record_group_value(record: &Value, field: &FieldMetadata) -> Option<String> {
+    if is_many_to_one_group_field(field) {
+        return record
+            .get(&field.name)
+            .and_then(|relation| relation.get("id"))
+            .and_then(Value::as_str)
+            .or_else(|| {
+                record
+                    .get(format!("{}Id", field.name))
+                    .and_then(Value::as_str)
+            })
+            .filter(|value| !value.is_empty())
+            .map(str::to_string);
+    }
+
+    record
+        .get(&field.name)
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+}
+
+fn relation_group_title(
+    records: &[Value],
+    field: &FieldMetadata,
+    relation_group_labels: &HashMap<String, String>,
+    value: &str,
+) -> String {
+    if let Some(label) = relation_group_labels.get(value) {
+        return label.clone();
+    }
+    let Some(target) = field
+        .relation
+        .as_ref()
+        .map(|relation| relation.target_object_metadata.as_ref())
+    else {
+        return value.to_string();
+    };
+    let Some(label_field) = target.label_identifier_field() else {
+        return value.to_string();
+    };
+    records
+        .iter()
+        .filter_map(|record| record.get(&field.name))
+        .find(|related| related["id"].as_str() == Some(value))
+        .map(|related| display_record_field(related, label_field))
+        .filter(|label| !label.is_empty())
+        .unwrap_or_else(|| value.to_string())
+}
+
 fn kanban_columns(
     records: &[Value],
     field: &FieldMetadata,
     view_metadata: &RecordViewMetadata,
     view_id: Option<&str>,
     group_counts: &[(Option<String>, usize)],
+    relation_group_labels: &HashMap<String, String>,
 ) -> Vec<KanbanColumn> {
     let hide_empty_groups = view_id
         .and_then(|view_id| view_metadata.views.iter().find(|view| view.id == view_id))
         .is_some_and(|view| view.should_hide_empty_groups);
-    let mut configured_groups = view_id
-        .into_iter()
-        .flat_map(|view_id| {
-            view_metadata
-                .view_groups
-                .iter()
-                .filter(move |group| group.view_id == view_id && group.is_visible)
-        })
-        .cloned()
-        .collect::<Vec<_>>();
-    configured_groups.sort_by(|left, right| {
-        left.position
-            .partial_cmp(&right.position)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| left.id.cmp(&right.id))
-    });
-
-    let configured_values = if configured_groups.is_empty() {
+    let all_groups = groups_for_view(view_metadata, view_id);
+    let has_configured_groups = view_id.is_some() || !all_groups.is_empty();
+    let configured_values = if !has_configured_groups {
         field
             .options
             .as_ref()
@@ -283,14 +443,19 @@ fn kanban_columns(
             .map(|value| Some(value.to_string()))
             .collect::<Vec<_>>()
     } else {
-        configured_groups
+        all_groups
             .iter()
+            .filter(|group| group.is_visible)
             .filter_map(|group| {
                 if group.field_value.is_empty() {
                     field.is_nullable.then_some(None)
-                } else {
+                } else if field.field_type == "SELECT" {
                     select_option(field, &group.field_value)
                         .map(|_| Some(group.field_value.clone()))
+                } else if is_many_to_one_group_field(field) {
+                    Some(Some(group.field_value.clone()))
+                } else {
+                    None
                 }
             })
             .collect::<Vec<_>>()
@@ -299,13 +464,16 @@ fn kanban_columns(
     let has_empty_record = group_counts
         .iter()
         .any(|(value, count)| value.is_none() && *count > 0)
-        || records.iter().any(|record| {
-            record
-                .get(&field.name)
-                .is_none_or(|value| value.is_null() || value.as_str() == Some(""))
-        });
+        || records
+            .iter()
+            .any(|record| record_group_value(record, field).is_none());
     let mut values = configured_values;
-    if field.is_nullable && has_empty_record && !values.iter().any(Option::is_none) {
+    if !has_configured_groups
+        && field.field_type == "SELECT"
+        && field.is_nullable
+        && has_empty_record
+        && !values.iter().any(Option::is_none)
+    {
         values.push(None);
     }
 
@@ -313,11 +481,20 @@ fn kanban_columns(
     let mut columns = values
         .into_iter()
         .map(|value| {
-            let title = value
-                .as_deref()
-                .and_then(|value| select_option(field, value))
-                .map(|(label, _)| label)
-                .unwrap_or_else(|| String::from("No Value"));
+            let title = value.as_deref().map_or_else(
+                || String::from("No Value"),
+                |value| {
+                    if field.field_type == "SELECT" {
+                        select_option(field, value)
+                            .map(|(label, _)| label)
+                            .unwrap_or_else(|| value.to_string())
+                    } else if is_many_to_one_group_field(field) {
+                        relation_group_title(records, field, relation_group_labels, value)
+                    } else {
+                        value.to_string()
+                    }
+                },
+            );
             KanbanColumn {
                 count: count_by_value.get(&value).copied().unwrap_or_default(),
                 value,
@@ -328,11 +505,7 @@ fn kanban_columns(
         .collect::<Vec<_>>();
 
     for record in records {
-        let value = record
-            .get(&field.name)
-            .and_then(Value::as_str)
-            .filter(|value| !value.is_empty())
-            .map(str::to_string);
+        let value = record_group_value(record, field);
         if let Some(column) = columns.iter_mut().find(|column| column.value == value) {
             column.records.push(record.clone());
         }
@@ -352,7 +525,7 @@ fn kanban_records_are_movable(
         || object.is_remote
         || !field.is_active
         || !field.is_ui_editable
-        || field.field_type != "SELECT"
+        || (field.field_type != "SELECT" && !is_many_to_one_group_field(field))
     {
         return false;
     }
@@ -382,11 +555,23 @@ fn kanban_records_are_movable(
             .as_array()
             .into_iter()
             .flatten()
-            .any(|row_permission| row_permission["canUpdateRecords"].as_bool() == Some(true))
+            .any(|row_permission| {
+                row_permission["canUpdateRecords"].as_bool() == Some(true)
+                    && !row_permission["uneditableFields"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .any(|field_id| field_id.as_str() == Some(field.id.as_str()))
+            })
 }
 
 fn kanban_drop_update(field: &FieldMetadata, target: Option<String>) -> Value {
-    json!({ (field.name.clone()): target })
+    let field_name = if is_many_to_one_group_field(field) {
+        format!("{}Id", field.name)
+    } else {
+        field.name.clone()
+    };
+    json!({ (field_name): target })
 }
 
 #[component]
@@ -396,6 +581,7 @@ pub fn RecordKanbanView(
     view_metadata: RecordViewMetadata,
     view_id: Option<String>,
     group_counts: Vec<(Option<String>, usize)>,
+    relation_group_labels: HashMap<String, String>,
     on_drop_success: Callback<()>,
     token: Option<String>,
 ) -> impl IntoView {
@@ -409,38 +595,107 @@ pub fn RecordKanbanView(
         .into_iter()
         .filter(|field| field.name != group_field.name)
         .collect::<Vec<_>>();
-    let columns = kanban_columns(
+    let columns = Arc::new(kanban_columns(
         &records,
         &group_field,
         &view_metadata,
         view_id.as_deref(),
         &group_counts,
-    );
+        &relation_group_labels,
+    ));
+    let columns_for_render = Arc::clone(&columns);
+    let columns_for_cards = Arc::clone(&columns);
     let pending = RwSignal::new(false);
     let drop_error = RwSignal::new(None::<String>);
+    let keyboard_move = RwSignal::new(None::<KeyboardCardMove>);
+    let keyboard_status = RwSignal::new(String::new());
+    let move_record_to_group = Callback::new({
+        let records = records.clone();
+        let object = object.clone();
+        let field = group_field.clone();
+        let token = token.clone();
+        let auth = auth.clone();
+        move |(record_id, target_value, announcement): (
+            String,
+            Option<String>,
+            Option<(String, String)>,
+        )| {
+            if pending.get_untracked() {
+                return;
+            }
+            let Some(record) = records
+                .iter()
+                .find(|record| record["id"].as_str() == Some(record_id.as_str()))
+            else {
+                return;
+            };
+            if record_group_value(record, &field) == target_value {
+                if let Some((record, target)) = announcement {
+                    keyboard_status.set(format!("{record} is already in {target}."));
+                }
+                return;
+            }
+            let Some(token) = token.clone().or_else(|| auth.token.get_untracked()) else {
+                drop_error.set(Some(String::from("You must be signed in to move records")));
+                if let Some((record, target)) = announcement {
+                    keyboard_status.set(keyboard_move_failure_announcement(
+                        &record,
+                        &target,
+                        "You must be signed in.",
+                    ));
+                }
+                return;
+            };
+            let data = kanban_drop_update(&field, target_value);
+            let object = object.clone();
+            let keyboard_status = keyboard_status;
+            pending.set(true);
+            drop_error.set(None);
+            crate::app::spawn_scoped(async move {
+                match update_record(&token, &object, &record_id, data).await {
+                    Ok(_) => {
+                        pending.set(false);
+                        if let Some((record, target)) = announcement {
+                            keyboard_status
+                                .set(keyboard_move_success_announcement(&record, &target));
+                        }
+                        on_drop_success.run(());
+                    }
+                    Err(message) => {
+                        pending.set(false);
+                        if let Some((record, target)) = announcement {
+                            keyboard_status.set(keyboard_move_failure_announcement(
+                                &record, &target, &message,
+                            ));
+                        }
+                        drop_error.set(Some(message));
+                    }
+                }
+            });
+        }
+    });
     view! {
         <div class="record-kanban" role="region" aria-label="Kanban board">
+            <span class="record-kanban-sr-only" role="status" aria-live="polite">
+                {move || keyboard_status.get()}
+            </span>
             <Show when=move || drop_error.get().is_some()>
                 <p class="record-kanban-error" role="alert">{move || drop_error.get().unwrap_or_default()}</p>
             </Show>
-            <For each=move || columns.clone() key=|column| column.value.clone().unwrap_or_default() let(column)>
+            <For each=move || columns_for_render.as_ref().clone() key=|column| column.value.clone().unwrap_or_default() let(column)>
                 {
                     let target_value = column.value.clone();
                     let target_records = column.records.clone();
                     let target_count = column.count;
                     let target_title = column.title.clone();
                     let target_key = target_value.clone();
-                    let records_for_drop = records.clone();
-                    let object_for_drop = object.clone();
-                    let field_for_drop = group_field.clone();
-                    let token_for_drop = token.clone();
-                    let auth_for_drop = auth.clone();
                     let pending_for_drop = pending;
-                    let error_for_drop = drop_error;
-                    let on_drop_success = on_drop_success;
+                    let move_record_for_drop = move_record_to_group;
                     let plural_for_cards = plural.clone();
                     let label_for_cards = label.clone();
                     let fields_for_cards = fields.clone();
+                    let group_field_for_cards = group_field.clone();
+                    let columns_for_card = Arc::clone(&columns_for_cards);
                     view! {
                         <section class="record-kanban-column" data-kanban-value=target_key.clone()
                             on:dragover=move |event: DragEvent| {
@@ -461,39 +716,7 @@ pub fn RecordKanbanView(
                                 else {
                                     return;
                                 };
-                                let Some(record) = records_for_drop.iter().find(|record| {
-                                    record.get("id").and_then(Value::as_str) == Some(record_id.as_str())
-                                }) else {
-                                    return;
-                                };
-                                let current_value = record.get(&field_for_drop.name)
-                                    .and_then(Value::as_str)
-                                    .filter(|value| !value.is_empty())
-                                    .map(str::to_string);
-                                if current_value == target_value {
-                                    return;
-                                }
-                                let Some(token) = token_for_drop.clone().or_else(|| auth_for_drop.token.get_untracked()) else {
-                                    error_for_drop.set(Some(String::from("You must be signed in to move records")));
-                                    return;
-                                };
-                                let target_value = target_value.clone();
-                                let data = kanban_drop_update(&field_for_drop, target_value);
-                                let object_for_request = object_for_drop.clone();
-                                pending_for_drop.set(true);
-                                error_for_drop.set(None);
-                                crate::app::spawn_scoped(async move {
-                                    match update_record(&token, &object_for_request, &record_id, data).await {
-                                        Ok(_) => {
-                                            pending_for_drop.set(false);
-                                            on_drop_success.run(());
-                                        }
-                                        Err(message) => {
-                                            pending_for_drop.set(false);
-                                            error_for_drop.set(Some(message));
-                                        }
-                                    }
-                                });
+                                move_record_for_drop.run((record_id, target_value.clone(), None));
                             }
                         >
                             <header class="record-kanban-header">
@@ -504,8 +727,20 @@ pub fn RecordKanbanView(
                                 <For each=move || target_records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
                                     {
                                         let record_id = record["id"].as_str().unwrap_or_default().to_string();
+                                        let keyboard_record_id = record_id.clone();
                                         let href_id = record_id.clone();
                                         let title = display_record_field(&record, &label_for_cards);
+                                        let group_field_for_card = group_field_for_cards.clone();
+                                        let record_group_value =
+                                            record_group_value(&record, &group_field_for_card);
+                                        let columns_for_keyboard = Arc::clone(&columns_for_card);
+                                        let keyboard_record_id_for_class = keyboard_record_id.clone();
+                                        let keyboard_record_id_for_grabbed = keyboard_record_id.clone();
+                                        let keyboard_record_id_for_keydown = keyboard_record_id.clone();
+                                        let keyboard_move_for_card = keyboard_move;
+                                        let keyboard_status_for_card = keyboard_status;
+                                        let move_record_for_card = move_record_to_group;
+                                        let keyboard_title = title.clone();
                                         let values = fields_for_cards
                                             .iter()
                                             .map(|field| {
@@ -516,7 +751,12 @@ pub fn RecordKanbanView(
                                             })
                                             .collect::<Vec<_>>();
                                         view! {
-                                            <A href=format!("/objects/{}/{href_id}", plural_for_cards) attr:class="record-kanban-card" attr:draggable=can_move_records
+                                            <A href=format!("/objects/{}/{href_id}", plural_for_cards)
+                                                attr:class=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_class) { "record-kanban-card record-kanban-card-keyboard-active" } else { "record-kanban-card" }
+                                                attr:draggable=can_move_records
+                                                attr:tabindex="0"
+                                                attr:aria-keyshortcuts="Space ArrowLeft ArrowRight Enter Escape"
+                                                attr:aria-grabbed=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_grabbed) { "true" } else { "false" }
                                                 on:dragstart=move |event: DragEvent| {
                                                     if !can_move_records {
                                                         event.prevent_default();
@@ -524,6 +764,68 @@ pub fn RecordKanbanView(
                                                     }
                                                     if let Some(transfer) = event.data_transfer() {
                                                         let _ = transfer.set_data("text/plain", &record_id);
+                                                    }
+                                                }
+                                                on:keydown=move |event: KeyboardEvent| {
+                                                    let active = keyboard_move_for_card.get_untracked();
+                                                    if active.as_ref().is_some_and(|active| active.record_id != keyboard_record_id_for_keydown) {
+                                                        return;
+                                                    }
+                                                    match (active, event.key().as_str()) {
+                                                        (None, " ") if can_move_records => {
+                                                            event.prevent_default();
+                                                            keyboard_move_for_card.set(Some(KeyboardCardMove {
+                                                                record_id: keyboard_record_id.clone(),
+                                                                target_value: record_group_value.clone(),
+                                                            }));
+                                                            keyboard_status_for_card.set(format!(
+                                                                "Picked up {keyboard_title}. Use the left or right arrow key to choose a column. Press Space or Enter to move, or Escape to cancel."
+                                                            ));
+                                                        }
+                                                        (Some(active), "ArrowLeft" | "ArrowRight") => {
+                                                            event.prevent_default();
+                                                            let direction = if event.key() == "ArrowLeft" { -1 } else { 1 };
+                                                            if let Some(target_value) = next_keyboard_group_value(
+                                                                &columns_for_keyboard,
+                                                                &active.target_value,
+                                                                direction,
+                                                            ) {
+                                                                let target_title = keyboard_group_title(
+                                                                    &columns_for_keyboard,
+                                                                    &target_value,
+                                                                );
+                                                                keyboard_move_for_card.set(Some(KeyboardCardMove {
+                                                                    record_id: active.record_id,
+                                                                    target_value,
+                                                                }));
+                                                                keyboard_status_for_card.set(format!(
+                                                                    "{keyboard_title} will move to {target_title}. Press Space or Enter to move, or Escape to cancel."
+                                                                ));
+                                                            }
+                                                        }
+                                                        (Some(active), " " | "Enter") => {
+                                                            event.prevent_default();
+                                                            keyboard_move_for_card.set(None);
+                                                            let target_title = keyboard_group_title(
+                                                                &columns_for_keyboard,
+                                                                &active.target_value,
+                                                            );
+                                                            move_record_for_card.run((
+                                                                active.record_id,
+                                                                active.target_value,
+                                                                Some((keyboard_title.clone(), target_title)),
+                                                            ));
+                                                        }
+                                                        (Some(_), "Escape") => {
+                                                            event.prevent_default();
+                                                            keyboard_move_for_card.set(None);
+                                                            keyboard_status_for_card.set(
+                                                                keyboard_move_cancel_announcement(
+                                                                    &keyboard_title,
+                                                                ),
+                                                            );
+                                                        }
+                                                        _ => {}
                                                     }
                                                 }
                                             >
@@ -867,6 +1169,59 @@ mod tests {
     }
 
     #[test]
+    fn keyboard_move_announcements_distinguish_success_failure_and_cancel() {
+        assert_eq!(
+            keyboard_move_success_announcement("Ada", "Qualified"),
+            "Moved Ada to Qualified."
+        );
+        assert_eq!(
+            keyboard_move_failure_announcement("Ada", "Qualified", "permission denied"),
+            "Could not move Ada to Qualified. permission denied"
+        );
+        assert_eq!(
+            keyboard_move_cancel_announcement("Ada"),
+            "Cancelled moving Ada."
+        );
+    }
+
+    #[test]
+    fn keyboard_group_navigation_uses_visible_order_and_stops_at_edges() {
+        let columns = vec![
+            KanbanColumn {
+                value: Some(String::from("A")),
+                title: String::from("Alpha"),
+                count: 1,
+                records: Vec::new(),
+            },
+            KanbanColumn {
+                value: None,
+                title: String::from("No Value"),
+                count: 0,
+                records: Vec::new(),
+            },
+            KanbanColumn {
+                value: Some(String::from("B")),
+                title: String::from("Beta"),
+                count: 2,
+                records: Vec::new(),
+            },
+        ];
+
+        assert_eq!(
+            next_keyboard_group_value(&columns, &Some(String::from("A")), 1),
+            Some(None)
+        );
+        assert_eq!(
+            next_keyboard_group_value(&columns, &None, -1),
+            Some(Some(String::from("A")))
+        );
+        assert_eq!(
+            next_keyboard_group_value(&columns, &Some(String::from("B")), 1),
+            None
+        );
+    }
+
+    #[test]
     fn month_grid_starts_on_monday_and_clamps_the_month() {
         let weeks = month_weeks(2026, 11);
         assert_eq!(weeks.len(), 6);
@@ -928,6 +1283,43 @@ mod tests {
         .unwrap()
     }
 
+    fn relation_group_object() -> ObjectMetadata {
+        serde_json::from_value(serde_json::json!({
+            "id": "person-object",
+            "nameSingular": "person",
+            "namePlural": "people",
+            "labelSingular": "Person",
+            "labelPlural": "People",
+            "isUIEditable": true,
+            "fieldsList": [
+                {"id": "person-name", "name": "name", "label": "Name", "type": "TEXT", "isActive": true, "isUIEditable": true},
+                {
+                    "id": "company-field",
+                    "name": "company",
+                    "label": "Company",
+                    "type": "RELATION",
+                    "isActive": true,
+                    "isUIEditable": true,
+                    "relation": {
+                        "type": "MANY_TO_ONE",
+                        "targetObjectMetadata": {
+                            "id": "company-object",
+                            "nameSingular": "company",
+                            "namePlural": "companies",
+                            "labelSingular": "Company",
+                            "labelPlural": "Companies",
+                            "labelIdentifierFieldMetadataId": "company-name",
+                            "fieldsList": [
+                                {"id": "company-name", "name": "name", "label": "Name", "type": "TEXT", "isActive": true}
+                            ]
+                        }
+                    }
+                }
+            ]
+        }))
+        .expect("relation-group object metadata")
+    }
+
     #[test]
     fn custom_title_uses_the_label_identifier_metadata() {
         let object = custom_object();
@@ -951,7 +1343,7 @@ mod tests {
             (Some(String::from("NEW")), 0),
             (None, 1),
         ];
-        let columns = kanban_columns(&records, &field, &metadata, None, &counts);
+        let columns = kanban_columns(&records, &field, &metadata, None, &counts, &HashMap::new());
         assert_eq!(columns.len(), 3);
         assert_eq!(columns[0].title, "Qualified");
         assert_eq!(columns[0].count, 2);
@@ -970,7 +1362,7 @@ mod tests {
         let metadata = RecordViewMetadata::default();
         let field = kanban_group_field(&object, &metadata, None);
 
-        let columns = kanban_columns(&[], &field, &metadata, None, &[]);
+        let columns = kanban_columns(&[], &field, &metadata, None, &[], &HashMap::new());
 
         assert_eq!(columns.len(), 2);
         assert_eq!(columns[0].title, "Qualified");
@@ -995,9 +1387,251 @@ mod tests {
         };
         let field = kanban_group_field(&object, &metadata, Some("kanban"));
 
-        let columns = kanban_columns(&[], &field, &metadata, Some("kanban"), &[]);
+        let columns = kanban_columns(&[], &field, &metadata, Some("kanban"), &[], &HashMap::new());
 
         assert!(columns.is_empty());
+    }
+
+    #[test]
+    fn a_named_view_with_no_stored_groups_does_not_fall_back_to_field_options() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "empty-groups".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("stage-id".to_string()),
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("empty-groups"));
+
+        assert!(kanban_group_values(&field, &metadata, Some("empty-groups")).is_empty());
+        assert!(kanban_columns(
+            &[],
+            &field,
+            &metadata,
+            Some("empty-groups"),
+            &[],
+            &HashMap::new(),
+        )
+        .is_empty());
+    }
+
+    #[test]
+    fn configured_group_order_visibility_and_hidden_no_value_are_preserved() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "kanban".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("stage-id".to_string()),
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            view_groups: vec![
+                front_core::metadata_store::RecordViewGroup {
+                    id: "hidden-no-value".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: String::new(),
+                    position: 0.0,
+                    is_visible: false,
+                },
+                front_core::metadata_store::RecordViewGroup {
+                    id: "new".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: "NEW".to_string(),
+                    position: 2.0,
+                    is_visible: true,
+                },
+                front_core::metadata_store::RecordViewGroup {
+                    id: "qualified".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: "QUALIFIED".to_string(),
+                    position: 1.0,
+                    is_visible: true,
+                },
+            ],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("kanban"));
+        let records = vec![serde_json::json!({ "id": "1", "stage": null })];
+        let counts = vec![
+            (Some("NEW".to_string()), 0),
+            (Some("QUALIFIED".to_string()), 0),
+            (None, 1),
+        ];
+
+        let columns = kanban_columns(
+            &records,
+            &field,
+            &metadata,
+            Some("kanban"),
+            &counts,
+            &HashMap::new(),
+        );
+
+        assert_eq!(
+            columns
+                .iter()
+                .map(|column| column.value.clone())
+                .collect::<Vec<_>>(),
+            vec![Some("QUALIFIED".to_string()), Some("NEW".to_string())]
+        );
+        assert_eq!(columns[0].title, "Qualified");
+        assert!(columns.iter().all(|column| column.value.is_some()));
+    }
+
+    #[test]
+    fn all_hidden_groups_do_not_reappear_for_null_records() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "kanban".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("stage-id".to_string()),
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            view_groups: vec![
+                front_core::metadata_store::RecordViewGroup {
+                    id: "hidden-qualified".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: "QUALIFIED".to_string(),
+                    position: 0.0,
+                    is_visible: false,
+                },
+                front_core::metadata_store::RecordViewGroup {
+                    id: "hidden-no-value".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: String::new(),
+                    position: 1.0,
+                    is_visible: false,
+                },
+            ],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("kanban"));
+        let records = vec![serde_json::json!({ "id": "null-stage", "stage": null })];
+
+        assert!(kanban_columns(
+            &records,
+            &field,
+            &metadata,
+            Some("kanban"),
+            &[(None, 1)],
+            &HashMap::new(),
+        )
+        .is_empty());
+    }
+
+    #[test]
+    fn relation_grouped_kanban_renders_counts_and_updates_the_relation_id() {
+        let object = relation_group_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "company-board".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("company-field".to_string()),
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            view_groups: vec![
+                front_core::metadata_store::RecordViewGroup {
+                    id: "company-b".to_string(),
+                    view_id: "company-board".to_string(),
+                    field_value: "company-b".to_string(),
+                    position: 0.0,
+                    is_visible: true,
+                },
+                front_core::metadata_store::RecordViewGroup {
+                    id: "company-a".to_string(),
+                    view_id: "company-board".to_string(),
+                    field_value: "company-a".to_string(),
+                    position: 1.0,
+                    is_visible: true,
+                },
+                front_core::metadata_store::RecordViewGroup {
+                    id: "company-none".to_string(),
+                    view_id: "company-board".to_string(),
+                    field_value: String::new(),
+                    position: 2.0,
+                    is_visible: true,
+                },
+            ],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("company-board"));
+        let records = vec![
+            serde_json::json!({"id": "person-a", "company": {"id": "company-a", "name": "Acme"}}),
+            serde_json::json!({"id": "person-b", "company": {"id": "company-a", "name": "Acme"}}),
+            serde_json::json!({"id": "person-none", "company": null}),
+        ];
+        let counts = vec![
+            (Some("company-b".to_string()), 0),
+            (Some("company-a".to_string()), 2),
+            (None, 1),
+        ];
+
+        let columns = kanban_columns(
+            &records,
+            &field,
+            &metadata,
+            Some("company-board"),
+            &counts,
+            &HashMap::from([(String::from("company-b"), String::from("Globex"))]),
+        );
+
+        assert_eq!(field.field_type, "RELATION");
+        assert_eq!(columns.len(), 3);
+        assert_eq!(columns[0].value.as_deref(), Some("company-b"));
+        assert_eq!(columns[0].title, "Globex");
+        assert_eq!(columns[1].title, "Acme");
+        assert_eq!(columns[1].count, 2);
+        assert_eq!(columns[1].records.len(), 2);
+        assert_eq!(columns[2].title, "No Value");
+        assert_eq!(
+            kanban_drop_update(&field, Some("company-b".to_string())),
+            serde_json::json!({ "companyId": "company-b" })
+        );
+    }
+
+    #[test]
+    fn relation_group_values_preserve_view_group_order_and_visibility_for_counts() {
+        let object = relation_group_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "company-board".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("company-field".to_string()),
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            view_groups: vec![
+                front_core::metadata_store::RecordViewGroup {
+                    id: "hidden".to_string(),
+                    view_id: "company-board".to_string(),
+                    field_value: "company-hidden".to_string(),
+                    position: 0.0,
+                    is_visible: false,
+                },
+                front_core::metadata_store::RecordViewGroup {
+                    id: "visible".to_string(),
+                    view_id: "company-board".to_string(),
+                    field_value: "company-visible".to_string(),
+                    position: 1.0,
+                    is_visible: true,
+                },
+            ],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("company-board"));
+
+        assert_eq!(
+            kanban_group_values(&field, &metadata, Some("company-board")),
+            vec![Some("company-visible".to_string())]
+        );
     }
 
     #[test]
@@ -1102,6 +1736,34 @@ mod tests {
             &object,
             &field,
             Some(&row_level_update)
+        ));
+
+        let mixed_row_permissions = permissions(
+            false,
+            serde_json::json!([
+                { "canUpdateRecords": false, "uneditableFields": [] },
+                { "canUpdateRecords": true, "uneditableFields": ["stage-id"] },
+            ]),
+            serde_json::json!([]),
+        );
+        assert!(!kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&mixed_row_permissions)
+        ));
+
+        let mixed_row_update = permissions(
+            false,
+            serde_json::json!([
+                { "canUpdateRecords": false, "uneditableFields": [] },
+                { "canUpdateRecords": true, "uneditableFields": [] },
+            ]),
+            serde_json::json!([]),
+        );
+        assert!(kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&mixed_row_update)
         ));
 
         let field_denied = permissions(

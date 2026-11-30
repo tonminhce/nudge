@@ -1,5 +1,6 @@
 use std::cell::Cell;
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use front_core::client::BrowserGraphQLClient;
@@ -10,6 +11,7 @@ use front_core::projection::ObjectMetadata;
 use front_core::query_builder::find_many_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
+use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use futures_util::stream::{self, StreamExt, TryStreamExt};
 use leptos::prelude::GetUntracked;
@@ -28,6 +30,7 @@ const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 },
 const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
 const GROUP_COUNT_CONCURRENCY: usize = 4;
+const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
 
 #[derive(Clone)]
 pub struct RecordScanCancellation {
@@ -316,15 +319,26 @@ async fn load_records_page(
 
 fn record_group_count_filter(
     filter: Option<Value>,
-    field_name: &str,
+    field: &front_core::projection::FieldMetadata,
     field_value: Option<&str>,
 ) -> Value {
+    let relation = field.field_type == "RELATION"
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE");
+    let field_name = if relation {
+        format!("{}Id", field.name)
+    } else {
+        field.name.clone()
+    };
     let group_filter = match field_value {
-        Some(value) => serde_json::json!({ (field_name): { "eq": value } }),
+        Some(value) => serde_json::json!({ (field_name.as_str()): { "eq": value } }),
+        None if relation => serde_json::json!({ (field_name.as_str()): { "is": "NULL" } }),
         None => serde_json::json!({
             "or": [
-                { (field_name): { "is": "NULL" } },
-                { (field_name): { "eq": "" } },
+                { (field_name.as_str()): { "is": "NULL" } },
+                { (field_name.as_str()): { "eq": "" } },
             ]
         }),
     };
@@ -336,38 +350,38 @@ pub async fn load_record_group_counts(
     token: &str,
     object: &ObjectMetadata,
     field: &front_core::projection::FieldMetadata,
+    group_values: Vec<Option<String>>,
     filter: Option<Value>,
     cancellation: &RecordScanCancellation,
 ) -> Result<Vec<(Option<String>, usize)>, String> {
-    if field.field_type != "SELECT" {
+    let is_relation = field.field_type == "RELATION"
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE");
+    if field.field_type != "SELECT" && !is_relation {
         return Ok(Vec::new());
     }
     cancellation.ensure_active()?;
-    let options = field
-        .options
-        .as_ref()
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|option| option.get("value").and_then(Value::as_str))
-        .filter(|value| !value.is_empty())
-        .map(str::to_string)
-        .collect::<Vec<_>>();
+    let mut group_values = group_values;
+    let mut seen = HashSet::new();
+    group_values.retain(|value| seen.insert(value.clone()));
+    if group_values.is_empty() {
+        return Ok(Vec::new());
+    }
     let token = token.to_string();
     let object = object.clone();
-    let field_name = field.name.clone();
+    let field = field.clone();
     let cancellation = cancellation.clone();
-    let mut count_targets = options.iter().cloned().map(Some).collect::<Vec<_>>();
-    count_targets.push(None);
-    let counts = stream::iter(count_targets.into_iter().map(|value| {
+    let counts = stream::iter(group_values.iter().cloned().map(|value| {
         let token = token.clone();
         let object = object.clone();
-        let field_name = field_name.clone();
+        let field = field.clone();
         let filter = filter.clone();
         let cancellation = cancellation.clone();
         async move {
             cancellation.ensure_active()?;
-            let group_filter = record_group_count_filter(filter, &field_name, value.as_deref());
+            let group_filter = record_group_count_filter(filter, &field, value.as_deref());
             let response = load_records_page(
                 &token,
                 &object,
@@ -395,20 +409,85 @@ pub async fn load_record_group_counts(
     cancellation.ensure_active()?;
     let counts = counts.into_iter().collect::<HashMap<_, _>>();
 
-    let mut ordered_counts = options
+    let ordered_counts = group_values
         .into_iter()
         .map(|value| {
-            let count = counts
-                .get(&Some(value.clone()))
-                .copied()
-                .unwrap_or_default();
-            (Some(value), count)
+            let count = counts.get(&value).copied().unwrap_or_default();
+            (value, count)
         })
-        .collect::<Vec<_>>();
-    if field.is_nullable || counts.get(&None).copied().unwrap_or_default() > 0 {
-        ordered_counts.push((None, counts.get(&None).copied().unwrap_or_default()));
-    }
+        .collect();
     Ok(ordered_counts)
+}
+
+fn relation_group_label_batches(group_values: &[Option<String>]) -> Vec<Vec<String>> {
+    let mut ids = Vec::new();
+    let mut seen = HashSet::new();
+    for id in group_values.iter().flatten() {
+        if seen.insert(id.clone()) {
+            ids.push(id.clone());
+        }
+    }
+    ids.chunks(RELATION_GROUP_LABEL_BATCH_SIZE)
+        .map(|chunk| chunk.to_vec())
+        .collect()
+}
+
+fn relation_group_labels_from_records(
+    target: &ObjectMetadata,
+    records: &[Value],
+    group_values: &[Option<String>],
+) -> HashMap<String, String> {
+    let Some(label_field) = target.label_identifier_field() else {
+        return HashMap::new();
+    };
+    let mut labels = group_values
+        .iter()
+        .flatten()
+        .map(|id| (id.clone(), String::from("Deleted")))
+        .collect::<HashMap<_, _>>();
+    for record in records {
+        let Some(id) = record.get("id").and_then(Value::as_str) else {
+            continue;
+        };
+        let label = display_field_value(label_field, &record[&label_field.name]);
+        if !label.is_empty() {
+            if let Some(value) = labels.get_mut(id) {
+                *value = label;
+            }
+        }
+    }
+    labels
+}
+
+pub async fn load_relation_group_labels(
+    token: &str,
+    target: &ObjectMetadata,
+    group_values: &[Option<String>],
+    cancellation: &RecordScanCancellation,
+) -> Result<HashMap<String, String>, String> {
+    cancellation.ensure_active()?;
+    let mut records = Vec::new();
+    for ids in relation_group_label_batches(group_values) {
+        cancellation.ensure_active()?;
+        let response = load_records_cancellable(
+            token,
+            target,
+            RecordPageArgs {
+                filter: Some(json!({ "id": { "in": ids } })),
+                include_total_count: false,
+                ..Default::default()
+            },
+            cancellation,
+        )
+        .await?;
+        records.extend(records_from_response(&response, &target.name_plural));
+    }
+    cancellation.ensure_active()?;
+    Ok(relation_group_labels_from_records(
+        target,
+        &records,
+        group_values,
+    ))
 }
 
 pub async fn load_relation_options(
@@ -893,6 +972,9 @@ fn create_view_input(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use front_core::projection::FieldMetadata;
+    use front_core::projection::ObjectMetadata;
+    use front_core::projection::RelationMetadata;
 
     fn view_metadata() -> front_core::metadata_store::RecordViewMetadata {
         serde_json::from_value(serde_json::json!({
@@ -975,9 +1057,14 @@ mod tests {
 
     #[test]
     fn group_count_filters_preserve_the_view_filter_and_target_the_group_field() {
+        let field = FieldMetadata {
+            name: "stage".to_string(),
+            field_type: "SELECT".to_string(),
+            ..Default::default()
+        };
         let filter = record_group_count_filter(
             Some(serde_json::json!({ "name": { "ilike": "%Ada%" } })),
-            "stage",
+            &field,
             Some("WON"),
         );
 
@@ -989,6 +1076,73 @@ mod tests {
                     { "stage": { "eq": "WON" } },
                 ]
             })
+        );
+    }
+
+    #[test]
+    fn relation_group_count_filters_use_the_many_to_one_join_column() {
+        let field = FieldMetadata {
+            name: "company".to_string(),
+            field_type: "RELATION".to_string(),
+            relation: Some(RelationMetadata {
+                relation_type: "MANY_TO_ONE".to_string(),
+                target_object_metadata: Box::new(ObjectMetadata::default()),
+            }),
+            ..Default::default()
+        };
+
+        assert_eq!(
+            record_group_count_filter(None, &field, Some("company-id")),
+            serde_json::json!({ "companyId": { "eq": "company-id" } })
+        );
+        assert_eq!(
+            record_group_count_filter(None, &field, None),
+            serde_json::json!({ "companyId": { "is": "NULL" } })
+        );
+    }
+
+    #[test]
+    fn relation_group_label_batches_page_more_ids_than_one_request() {
+        let mut values = (0..51)
+            .map(|index| Some(format!("company-{index}")))
+            .collect::<Vec<_>>();
+        values.extend([Some(String::from("company-0")), None]);
+
+        let batches = relation_group_label_batches(&values);
+
+        assert_eq!(batches.len(), 2);
+        assert_eq!(batches[0].len(), RELATION_GROUP_LABEL_BATCH_SIZE);
+        assert_eq!(batches[1], vec![String::from("company-50")]);
+    }
+
+    #[test]
+    fn relation_group_labels_use_target_labels_and_mark_missing_records_deleted() {
+        let target: ObjectMetadata = serde_json::from_value(serde_json::json!({
+            "id": "company-object",
+            "nameSingular": "company",
+            "namePlural": "companies",
+            "labelIdentifierFieldMetadataId": "company-name",
+            "fieldsList": [
+                {"id": "company-name", "name": "name", "label": "Name", "type": "TEXT", "isActive": true}
+            ]
+        }))
+        .expect("target metadata");
+        let records = vec![json!({ "id": "company-a", "name": "Acme" })];
+
+        let labels = relation_group_labels_from_records(
+            &target,
+            &records,
+            &[
+                Some(String::from("company-a")),
+                Some(String::from("company-deleted")),
+                None,
+            ],
+        );
+
+        assert_eq!(labels.get("company-a").map(String::as_str), Some("Acme"));
+        assert_eq!(
+            labels.get("company-deleted").map(String::as_str),
+            Some("Deleted")
         );
     }
 
