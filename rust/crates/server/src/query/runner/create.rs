@@ -20,6 +20,8 @@ use super::base::normalize_record_links;
 use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::files_field_sync::has_file_field_values;
+use super::files_field_sync::sync_file_fields_on_create;
 use super::permissions::validate_write;
 use super::position::override_position_on_records;
 use super::relation_nested::resolve_relation_nested_queries;
@@ -117,11 +119,12 @@ pub async fn create_many(
         }
 
         if !pending.is_empty() {
-            let records = pending
+            let mut records = pending
                 .iter()
                 .map(|(_, record)| record.clone())
                 .collect::<Vec<_>>();
-            let inserted = if validate_rls || recompute_access_groups {
+            let sync_files = has_file_field_values(model, &records);
+            let inserted = if validate_rls || recompute_access_groups || sync_files {
                 let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
                 if recompute_access_groups {
                     crate::permissions::access_group::lock_company_access_groups(
@@ -132,6 +135,9 @@ pub async fn create_many(
                     .map_err(|error| {
                         RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
                     })?;
+                }
+                if sync_files {
+                    sync_file_fields_on_create(&mut transaction, model, &mut records).await?;
                 }
                 let inserted = insert_records(&mut *transaction, &model.shape, &records).await?;
                 if validate_rls {
@@ -173,7 +179,8 @@ pub async fn create_many(
             .collect();
     }
 
-    if validate_rls || recompute_access_groups {
+    let sync_files = has_file_field_values(model, &records);
+    if validate_rls || recompute_access_groups || sync_files {
         let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
         if recompute_access_groups {
             crate::permissions::access_group::lock_company_access_groups(&mut transaction, schema)
@@ -181,6 +188,9 @@ pub async fn create_many(
                 .map_err(|error| {
                     RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
                 })?;
+        }
+        if sync_files {
+            sync_file_fields_on_create(&mut transaction, model, &mut records).await?;
         }
         let ids = insert_records(&mut *transaction, &model.shape, &records).await?;
         if validate_rls {
@@ -909,6 +919,129 @@ mod db_tests {
         .await
         .expect("find upserted company");
         assert_eq!(companies.total_count, Some(1));
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn an_api_key_actor_persists_the_api_source_and_the_key_name() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded api key workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+
+        let api_key_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"workspaceId\") \
+             VALUES ($1, $2, now() + interval '1 hour', $3)",
+        )
+        .bind(api_key_id)
+        .bind("Integration Key")
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("inserting the api key row");
+
+        let mut auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::ApiKey,
+            user_id: None,
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: Some(api_key_id),
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        auth.api_key_name = crate::auth::api_keys::validate_api_key_for_auth(
+            &seeded.state,
+            auth.workspace_id,
+            auth.api_key_id,
+        )
+        .await
+        .expect("validating the api key through the auth path");
+        assert_eq!(auth.api_key_name.as_deref(), Some("Integration Key"));
+        let actor = ActorContext::from_auth(&auth);
+
+        let person_id = create_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(
+                r#"{"name": {"firstName": "Key", "lastName": "Runner"}, "jobTitle": "Robot"}"#,
+            ),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create person");
+
+        let record = find_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            &FindOneArgs {
+                filter: Some(json!({"id": {"eq": person_id.to_string()}})),
+                selected_field_names: vec![String::from("createdBy")],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("find created person")
+        .expect("created person exists");
+
+        assert_eq!(record["createdBy"]["source"], json!("API"));
+        assert_eq!(record["createdBy"]["name"], json!("Integration Key"));
+        assert_eq!(record["createdBy"]["workspaceMemberId"], json!(null));
+
+        let updated = run_mutation_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Update,
+            Some(value_object_for_id(person_id)),
+            Some(json!({"jobTitle": "Senior Robot"})),
+            Some(&actor),
+            false,
+            vec![String::from("jobTitle")],
+        )
+        .await
+        .expect("update person");
+        assert!(updated.is_object());
+
+        let updated_record = find_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            &FindOneArgs {
+                filter: Some(json!({"id": {"eq": person_id.to_string()}})),
+                selected_field_names: vec![String::from("updatedBy")],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("find updated person")
+        .expect("updated person exists");
+
+        assert_eq!(updated_record["updatedBy"]["source"], json!("API"));
+        assert_eq!(
+            updated_record["updatedBy"]["name"],
+            json!("Integration Key")
+        );
+        assert_eq!(
+            updated_record["updatedBy"]["workspaceMemberId"],
+            json!(null)
+        );
 
         test_support::drop_workspace(&seeded).await;
     }

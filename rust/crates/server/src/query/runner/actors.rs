@@ -15,7 +15,7 @@ impl ActorSource {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Manual => "MANUAL",
-            Self::ApiKey => "API_KEY",
+            Self::ApiKey => "API",
             Self::Application => "APPLICATION",
             Self::Agent => "AGENT",
         }
@@ -24,7 +24,7 @@ impl ActorSource {
     pub fn parse(value: &str) -> Option<Self> {
         let source = match value {
             "MANUAL" => Self::Manual,
-            "API_KEY" => Self::ApiKey,
+            "API" => Self::ApiKey,
             "APPLICATION" => Self::Application,
             "AGENT" => Self::Agent,
             _ => return None,
@@ -56,30 +56,41 @@ impl ActorContext {
 
     pub fn from_auth(auth: &crate::auth::middleware::AuthContext) -> Self {
         let is_api_key = auth.token_type == crate::auth::jwt_service::TokenType::ApiKey;
-        let is_application =
-            auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess;
+        let application = auth.application.as_ref().filter(|_| {
+            auth.token_type == crate::auth::jwt_service::TokenType::Application
+                && auth.user_id.is_none()
+                && auth.user_workspace_id.is_none()
+        });
+
         Self {
-            user_id: if is_api_key || is_application {
+            user_id: if is_api_key {
                 None
             } else {
                 auth.user_id.map(|id| id.to_string())
             },
-            workspace_member_id: if is_api_key || is_application {
+            workspace_member_id: if is_api_key {
                 None
             } else {
                 auth.workspace_member_id.map(|id| id.to_string())
             },
             source: if is_api_key {
                 ActorSource::ApiKey
-            } else if is_application {
+            } else if application.is_some() {
                 ActorSource::Application
-            } else if auth.agent_id.is_some() {
-                ActorSource::Agent
             } else {
                 ActorSource::Manual
             },
-            name: None,
-            context: Value::Object(serde_json::Map::new()),
+            name: if is_api_key {
+                auth.api_key_name.clone()
+            } else {
+                application.and_then(|application| application.name.clone())
+            },
+            context: match application {
+                Some(application) => serde_json::json!({
+                    "applicationId": application.application_id.to_string()
+                }),
+                None => Value::Object(serde_json::Map::new()),
+            },
         }
     }
 
@@ -172,10 +183,11 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: None,
             workspace_member_id: Some(member_id),
-            application_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
         let actor = ActorContext::from_auth(&auth);
@@ -189,15 +201,108 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: None,
             workspace_member_id: Some(member_id),
-            application_id: None,
             api_key_id: Some(Uuid::new_v4()),
+            api_key_name: Some("Integration Key".to_string()),
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
         let actor = ActorContext::from_auth(&api_key);
         assert_eq!(actor.user_id, None);
         assert_eq!(actor.workspace_member_id, None);
         assert_eq!(actor.source, ActorSource::ApiKey);
+        assert_eq!(actor.name, Some("Integration Key".to_string()));
+        assert_eq!(actor.to_value()["source"], "API");
+        assert_eq!(actor.to_value()["name"], "Integration Key");
+        assert_eq!(actor.to_value()["workspaceMemberId"], Value::Null);
+    }
+
+    #[test]
+    fn an_agent_id_in_the_token_only_narrows_roles_and_never_renames_the_actor() {
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: Some(Uuid::new_v4()),
+            workspace_member_id: Some(Uuid::new_v4()),
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: Some(Uuid::new_v4()),
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        assert_eq!(ActorContext::from_auth(&auth).source, ActorSource::Manual);
+
+        let application_id = Uuid::new_v4();
+        let own_name_with_agent = crate::auth::middleware::AuthContext {
+            token_type: TokenType::Application,
+            user_id: None,
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: Some(Uuid::new_v4()),
+            auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: Some("Nudge App".to_string()),
+            }),
+            is_impersonating: false,
+        };
+
+        let actor = ActorContext::from_auth(&own_name_with_agent);
+
+        assert_eq!(actor.source, ActorSource::Application);
+        assert_eq!(actor.name, Some("Nudge App".to_string()));
+        assert_eq!(actor.context["applicationId"], application_id.to_string());
+    }
+
+    #[test]
+    fn the_application_actor_names_the_application_when_it_acts_in_its_own_name() {
+        let application_id = Uuid::new_v4();
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: TokenType::Application,
+            user_id: None,
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id,
+                application_authorization_id: None,
+                universal_identifier: Some(Uuid::new_v4().to_string()),
+                name: Some("Nudge App".to_string()),
+            }),
+            is_impersonating: false,
+        };
+
+        let actor = ActorContext::from_auth(&auth);
+
+        assert_eq!(actor.source, ActorSource::Application);
+        assert_eq!(actor.name, Some("Nudge App".to_string()));
+        assert_eq!(actor.user_id, None);
+        assert_eq!(actor.workspace_member_id, None);
+        assert_eq!(actor.context["applicationId"], application_id.to_string());
+
+        let acting_for_user = crate::auth::middleware::AuthContext {
+            user_id: Some(Uuid::new_v4()),
+            user_workspace_id: Some(Uuid::new_v4()),
+            ..auth.clone()
+        };
+
+        let actor = ActorContext::from_auth(&acting_for_user);
+
+        assert_eq!(actor.source, ActorSource::Manual);
+        assert_eq!(actor.name, None);
+        assert_eq!(actor.context, Value::Object(serde_json::Map::new()));
     }
 }

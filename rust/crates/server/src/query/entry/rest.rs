@@ -539,32 +539,12 @@ async fn dispatch_rest(
             }
             "duplicates" => return Err(RestError::method_not_allowed()),
             "merge" if *method == Method::PATCH => {
-                let ids = body
-                    .get("ids")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| RestError::bad_request("ids is required"))?
-                    .iter()
-                    .map(|value| {
-                        value
-                            .as_str()
-                            .and_then(|value| Uuid::parse_str(value).ok())
-                            .ok_or_else(|| RestError::bad_request("ids must contain UUIDs"))
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
-                let conflict_priority_index = body
-                    .get("conflictPriorityIndex")
-                    .and_then(Value::as_u64)
-                    .and_then(|value| usize::try_from(value).ok())
-                    .ok_or_else(|| RestError::bad_request("conflictPriorityIndex is required"))?;
+                let args = parse_merge_args(&body)?;
                 let mut record = merge_many(
                     &state.core_pool,
                     runner_schema,
                     object,
-                    &MergeManyArgs {
-                        ids,
-                        conflict_priority_index,
-                        dry_run: body.get("dryRun").and_then(Value::as_bool).unwrap_or(false),
-                    },
+                    &args,
                     Some(&actor),
                     picked_fields.clone().unwrap_or_default(),
                     nested.clone(),
@@ -1037,6 +1017,38 @@ async fn restore_records(
     let key = format!("restore{}", pascal_case(&plural));
 
     Ok(Json(json!({ "data": { key: records } })).into_response())
+}
+
+fn parse_merge_args(body: &Value) -> Result<MergeManyArgs, RestError> {
+    let ids = body
+        .get("ids")
+        .and_then(Value::as_array)
+        .ok_or_else(|| RestError::bad_request("ids is required"))?
+        .iter()
+        .map(|value| {
+            value
+                .as_str()
+                .and_then(|value| Uuid::parse_str(value).ok())
+                .ok_or_else(|| RestError::bad_request("ids must contain UUIDs"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let conflict_priority_index = body
+        .get("conflictPriorityIndex")
+        .and_then(Value::as_u64)
+        .and_then(|value| usize::try_from(value).ok())
+        .ok_or_else(|| RestError::bad_request("conflictPriorityIndex is required"))?;
+    let dry_run = match body.get("dryRun") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(value)) => *value,
+        Some(_) => {
+            return Err(RestError::bad_request("dryRun must be a boolean"));
+        }
+    };
+    Ok(MergeManyArgs {
+        ids,
+        conflict_priority_index,
+        dry_run,
+    })
 }
 
 fn plural_of(runner_schema: &RunnerSchema, object: &str) -> String {
@@ -2028,6 +2040,35 @@ mod tests {
         )
         .await;
         assert!(body.get("code").is_none());
+    }
+
+    #[test]
+    fn merge_body_only_accepts_a_boolean_dry_run() {
+        let id = Uuid::new_v4().to_string();
+        let omitted = json!({"ids": [id.clone()], "conflictPriorityIndex": 0});
+        assert!(
+            !parse_merge_args(&omitted)
+                .expect("merges by default")
+                .dry_run
+        );
+
+        let preview = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": true});
+        assert!(parse_merge_args(&preview).expect("boolean dry run").dry_run);
+
+        let null = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": Value::Null});
+        assert!(!parse_merge_args(&null).expect("null dry run").dry_run);
+
+        for rejected in ["\"true\"", "1", "[true]", "{\"value\":true}"] {
+            let body: Value = serde_json::from_str(&format!(
+                "{{\"ids\":[\"{id}\"],\"conflictPriorityIndex\":0,\"dryRun\":{rejected}}}"
+            ))
+            .expect("json body");
+            let error = parse_merge_args(&body).expect_err("non-boolean dryRun is rejected");
+            assert_eq!(
+                error.messages,
+                vec![String::from("dryRun must be a boolean")]
+            );
+        }
     }
 }
 

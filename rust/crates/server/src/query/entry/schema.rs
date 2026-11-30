@@ -158,6 +158,10 @@ impl WorkspaceSchema {
             .find(|object| object.name_singular == name_singular)
     }
 
+    pub fn object_by_id(&self, id: &uuid::Uuid) -> Option<&FlatObjectMetadata> {
+        self.objects.iter().find(|object| object.id == *id)
+    }
+
     pub fn fields(&self, object_name_singular: &str) -> &[FlatFieldMetadata] {
         self.object(object_name_singular)
             .and_then(|object| self.fields_by_object_id.get(&object.id.to_string()))
@@ -458,7 +462,7 @@ fn graphql_scalar(field_type: crate::metadata::flat::FieldMetadataType) -> &'sta
 
 pub const INTROSPECTION_FIELDS: [&str; 2] = ["__schema", "__type"];
 
-pub const CORE_FIELDS: [&str; 11] = [
+pub const CORE_FIELDS: [&str; 12] = [
     "currentUser",
     "currentWorkspace",
     "workspaceMember",
@@ -469,6 +473,7 @@ pub const CORE_FIELDS: [&str; 11] = [
     "validateWorkspaceInviteHash",
     "apiKey",
     "apiKeys",
+    "recordPermissions",
     "__typename",
 ];
 
@@ -573,6 +578,11 @@ mod tests {
             classify_root("currentUser", &schema),
             RootClassification::Core
         );
+        assert_eq!(
+            classify_root("recordPermissions", &schema),
+            RootClassification::Core
+        );
+        assert!(CORE_FIELDS.contains(&"recordPermissions"));
     }
 
     #[test]

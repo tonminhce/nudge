@@ -9,8 +9,9 @@ use crate::components::{
     BreadcrumbItem, Button, ButtonColor, ButtonSize, ButtonVariant, Checkbox, Chip, ChipColor,
     ChipShape, ChipSize, ChipVariant, Collapsible, IconButton, Input, InputSize, ListItem, Menu,
     MenuItemDef, Modal, ModalSize, NavigationDrawer, Popover, PopoverPlacement, RecordTable,
-    Select, SelectItem, Separator, SidePanel, Switch, TabItem, TabList, TabPanel, TableColumn,
-    TableRow, Tabs, Tag, TagVariant, Textarea, ThemeScope, Toast, ToastTone, Tooltip, TooltipSide,
+    Select, SelectItem, Separator, SidePanel, Skeleton, Switch, TabItem, TabList, TabPanel,
+    TableColumn, TableRow, Tabs, Tag, TagVariant, Textarea, ThemeScope, Toast, ToastTone,
+    ToastViewport, Tooltip, TooltipSide,
 };
 use crate::icons::{
     CustomIcon, Icon, IconAddressBook, IconBrandAnthropic, IconChartBarHorizontal, IconLockCustom,
@@ -92,10 +93,17 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
     let cols = demo_columns();
     let select_items = demo_select_items();
     let menu_items = demo_menu_items();
+    let (select_open, set_select_open) = signal(false);
+    let (menu_open, set_menu_open) = signal(false);
+    let (side_panel_open, set_side_panel_open) = signal(false);
+    let (drawer_collapsed, set_drawer_collapsed) = signal(true);
     let (popover_open, set_popover_open) = signal(false);
-    let (modal_open, set_modal_open) = signal(scheme == Scheme::Light);
+    let (modal_open, set_modal_open) = signal(false);
+    let (backdropless_open, set_backdropless_open) = signal(false);
     let (details_open, set_details_open) = signal(true);
     let (toast_visible, set_toast_visible) = signal(true);
+    let (auto_toast_visible, set_auto_toast_visible) = signal(true);
+    let menu_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let (selected_ids, set_selected_ids) = signal(BTreeSet::new());
     let (sort_column, set_sort_column) = signal(String::from("name"));
     let (sort_ascending, set_sort_ascending) = signal(true);
@@ -249,7 +257,7 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                     <div class="gallery-row">
                         <Input placeholder="Text input"/>
                         <Input placeholder="Small input" size=InputSize::Sm/>
-                        <Select placeholder="Pick a status" items=select_items.clone() group_label="Status"/>
+                        <Select placeholder="Pick a status" open=select_open on_open_change=move |next| set_select_open.set(next) items=select_items.clone() group_label="Status"/>
                     </div>
                 </section>
                 <section class="gallery-cell">
@@ -287,15 +295,36 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                 <section class="gallery-cell">
                     <h3>{"Menu & tooltip"}</h3>
                     <div class="gallery-row">
-                        <Menu items=menu_items.clone() group_label="Actions" open=true/>
-                        <Tooltip content="Keyboard shortcut: Ctrl+S" side=TooltipSide::Top open=true/>
+                        <button node_ref=menu_trigger_ref class="t-button" type="button" on:click=move |_| set_menu_open.set(!menu_open.get())>{"Menu"}</button>
+                        <Menu items=menu_items.clone() group_label="Actions" open=menu_open trigger_ref=menu_trigger_ref on_close=move |_| set_menu_open.set(false)/>
+                        <Tooltip
+                            content="Keyboard shortcut: Ctrl+S"
+                            trigger=view! { <button class="t-button" type="button">"Shortcut"</button> }.into_any()
+                            side=TooltipSide::Top
+                            with_exit_animation=true
+                        />
                     </div>
                 </section>
                 <section class="gallery-cell">
                     <h3>{"Modal & side panel"}</h3>
                     <div class="gallery-row">
+                        <Button variant=ButtonVariant::Outline on_click=Callback::new(move |_| set_side_panel_open.set(true))>
+                            {"Open side panel"}
+                        </Button>
+                        <Button variant=ButtonVariant::Outline on_click=Callback::new(move |_| set_modal_open.set(true))>
+                            {"Open modal"}
+                        </Button>
                         <Modal title="Create view" size=ModalSize::Md open=modal_open on_open_change=move |next| set_modal_open.set(next) description="Choose a view type">{"Modal body"}</Modal>
-                        <SidePanel open=true width=400u32>{"Side panel content"}</SidePanel>
+                        <Button variant=ButtonVariant::Outline on_click=Callback::new(move |_| set_backdropless_open.set(true))>
+                            {"Open backdrop-less modal"}
+                        </Button>
+                        <Modal title="Inline editor" size=ModalSize::Sm backdrop=false open=backdropless_open on_open_change=move |next| set_backdropless_open.set(next) description="Clicks outside the popup reach the page behind it">{"Backdrop-less body"}</Modal>
+                        <SidePanel open=side_panel_open width=400u32>
+                            <div class="gallery-side-panel-content">
+                                <button class="t-button" type="button" on:click=move |_| set_side_panel_open.set(false)>{"Close side panel"}</button>
+                                <span>"Side panel content"</span>
+                            </div>
+                        </SidePanel>
                     </div>
                 </section>
                 <section class="gallery-cell gallery-cell-wide">
@@ -336,20 +365,34 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                             content=view! { "Collapsible record details" }.into_any()
                         />
                     </div>
-                    <Show when=move || toast_visible.get() fallback=|| ()>
-                        <Toast
-                            title="Changes saved"
-                            description="The record is up to date."
-                            tone=ToastTone::Success
-                            duration=5000
-                            on_dismiss=move |_| set_toast_visible.set(false)
-                        />
-                    </Show>
+                    <ToastViewport>
+                        <Show when=move || toast_visible.get() fallback=|| ()>
+                            <Toast
+                                title="Changes saved"
+                                description="The record is up to date."
+                                tone=ToastTone::Success
+                                duration=5000
+                                on_dismiss=move |_| set_toast_visible.set(false)
+                            />
+                        </Show>
+                        <Show when=move || auto_toast_visible.get() fallback=|| ()>
+                            <Toast
+                                title="Auto dismiss"
+                                duration=1000
+                                on_dismiss=move |_| set_auto_toast_visible.set(false)
+                            />
+                        </Show>
+                    </ToastViewport>
                 </section>
                 <section class="gallery-cell">
                     <h3>{"Table row skeleton"}</h3>
+                    <div class="gallery-row">
+                        <Skeleton width="120px" height="16px"/>
+                        <Skeleton width="56px" height="16px" animated=false/>
+                    </div>
+                    <button class="t-button" type="button" on:click=move |_| set_drawer_collapsed.update(|collapsed| *collapsed = !*collapsed)>{"Toggle navigation drawer"}</button>
                     <RecordTable columns=cols.clone() total_rows=10 checkbox_column=true/>
-                    <NavigationDrawer collapsed=true/>
+                    <NavigationDrawer collapsed=drawer_collapsed/>
                 </section>
             </div>
         </ThemeScope>
@@ -402,10 +445,10 @@ mod tests {
         );
         assert!(html.contains(">Table panel<"), "tab panel");
         assert!(html.contains("t-avatar-fallback\">T<"), "avatar initial");
-        assert!(html.contains(">Duplicate<"), "menu item");
-        assert!(html.contains(">Create view<"), "modal title");
+        assert!(html.contains(">Menu<"), "menu trigger");
+        assert!(html.contains(">Open modal<"), "modal trigger");
         assert!(html.contains("Side panel content"), "side panel");
-        assert!(html.contains("Keyboard shortcut: Ctrl+S"), "tooltip");
+        assert!(html.contains(">Shortcut<"), "tooltip trigger");
         assert!(html.contains("aria-label=\"Breadcrumb\""), "breadcrumb");
         assert!(html.contains(">All people<"), "current breadcrumb");
         assert!(html.contains(">Reset table<"), "table reset action");

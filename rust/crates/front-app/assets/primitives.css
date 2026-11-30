@@ -1,7 +1,7 @@
 .t-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 39;
+  z-index: 0;
   background: var(--t-background-overlay-primary);
   opacity: 1;
   transition: opacity calc(var(--t-animation-duration-normal) * 1s) ease-out;
@@ -28,8 +28,6 @@
 }
 
 .t-dialog-popup {
-  position: relative;
-  z-index: 1;
   display: flex;
   box-sizing: border-box;
   max-width: 100%;
@@ -51,8 +49,22 @@
   pointer-events: none;
 }
 
-.t-dialog-viewport[data-state="closed"] .t-dialog-popup,
-.t-dialog-viewport[data-state="closed"] .t-dialog-backdrop {
+.t-dialog-viewport[data-state="closed"] .t-dialog-popup {
+  opacity: 0;
+}
+
+.t-dialog-viewport[data-backdrop-hidden="true"] {
+  pointer-events: none;
+}
+
+.t-dialog-viewport[data-backdrop-hidden="true"] > .t-dialog-popup {
+  pointer-events: auto;
+}
+
+.t-dialog-backdrop[data-starting-style],
+.t-dialog-backdrop[data-ending-style],
+.t-dialog-popup[data-starting-style],
+.t-dialog-popup[data-ending-style] {
   opacity: 0;
 }
 
@@ -129,18 +141,190 @@
   box-shadow: var(--t-box-shadow-strong);
   backdrop-filter: var(--t-blur-medium);
   opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity calc(var(--t-animation-duration-fast) * 1s) ease-out,
-    visibility 0s linear 0s;
+  transition: opacity calc(var(--t-animation-duration-fast) * 1s) ease-out;
+}
+
+.t-popover-content[data-starting-style],
+.t-popover-content[data-ending-style] {
+  opacity: 0;
+}
+
+.t-popover-content[data-ending-style] {
+  transition-timing-function: ease-in;
 }
 
 .t-popover-content[data-state="closed"] {
-  opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition: opacity calc(var(--t-animation-duration-fast) * 1s) ease-in,
-    visibility 0s linear calc(var(--t-animation-duration-fast) * 1s);
+}
+
+.t-menu-root {
+  opacity: 1;
+  transition: opacity calc(var(--t-animation-duration-fast) * 1s) ease-out;
+}
+
+.t-menu-root[hidden] {
+  display: none;
+}
+
+.t-menu-root[data-starting-style],
+.t-menu-root[data-ending-style] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.t-menu-root[data-ending-style] {
+  transition-timing-function: ease-in;
+}
+
+.t-menu-root[data-state="closed"] {
+  pointer-events: none;
+}
+
+.t-select-popup {
+  box-sizing: border-box;
+  min-inline-size: var(--anchor-width);
+  max-inline-size: var(--available-width);
+  max-block-size: var(--available-height);
+  margin: 0;
+  outline: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--t-spacing-1);
+  position: fixed;
+  z-index: var(--t-last-layer-z-index);
+  backdrop-filter: var(--t-blur-medium);
+  background: var(--t-background-transparent-primary);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-md);
+  box-shadow: var(--t-box-shadow-strong);
+  color: var(--t-font-color-primary);
+  opacity: 1;
+  transition: opacity calc(var(--t-animation-duration-fast) * 1s) ease-out;
+}
+
+.t-select-positioner {
+  z-index: var(--t-last-layer-z-index);
+}
+
+.t-select-popup[hidden] {
+  display: none;
+}
+
+.t-select-popup[data-starting-style],
+.t-select-popup[data-ending-style] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.t-select-popup[data-ending-style] {
+  transition-timing-function: ease-in;
+}
+
+.t-select-popup[data-state="closed"] {
+  pointer-events: none;
+}
+
+.t-tooltip-positioner {
+  z-index: var(--t-last-layer-z-index);
+}
+
+.t-tooltip-trigger {
+  display: inline-flex;
+}
+
+.t-tooltip-popup {
+  backdrop-filter: var(--t-blur-strong);
+  background-color: var(--t-tooltip-background);
+  border-radius: var(--t-border-radius-md);
+  box-shadow: var(--t-box-shadow-light);
+  box-sizing: border-box;
+  color: var(--t-tooltip-color);
+  font-size: var(--t-font-size-sm);
+  font-weight: var(--t-font-weight-regular);
+  inline-size: max-content;
+  max-inline-size: min(var(--tw-tooltip-max-width, 300px), var(--available-width));
+  overflow: visible;
+  padding: var(--t-spacing-1) var(--t-spacing-1_5);
+  will-change: opacity;
+  word-break: break-word;
+  z-index: var(--t-last-layer-z-index);
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+
+.t-tooltip-popup[hidden] {
+  display: none;
+}
+
+.t-tooltip-popup[data-starting-style],
+.t-tooltip-popup[data-ending-style] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.t-tooltip-popup[data-ending-style] {
+  transition-duration: 0s;
+}
+
+.t-tooltip-popup[data-state="closed"] {
+  pointer-events: none;
+}
+
+.t-tooltip-popup[data-with-exit-animation] {
+  transition:
+    opacity calc(var(--t-animation-duration-fast) * 1s) ease-out,
+    transform calc(var(--t-animation-duration-fast) * 1s) cubic-bezier(0.2, 0, 0, 1);
+}
+
+.t-tooltip-popup[data-with-exit-animation][data-ending-style] {
+  transition-duration: calc(var(--t-animation-duration-fast) * 1s);
+}
+
+.t-tooltip-popup[data-with-exit-animation][data-starting-style][data-side="top"],
+.t-tooltip-popup[data-with-exit-animation][data-ending-style][data-side="top"] {
+  transform: translateY(var(--t-spacing-1));
+}
+
+.t-tooltip-popup[data-with-exit-animation][data-starting-style][data-side="bottom"],
+.t-tooltip-popup[data-with-exit-animation][data-ending-style][data-side="bottom"] {
+  transform: translateY(calc(-1 * var(--t-spacing-1)));
+}
+
+.t-tooltip-popup[data-with-exit-animation][data-starting-style][data-side="left"],
+.t-tooltip-popup[data-with-exit-animation][data-ending-style][data-side="left"] {
+  transform: translateX(var(--t-spacing-1));
+}
+
+.t-tooltip-popup[data-with-exit-animation][data-starting-style][data-side="right"],
+.t-tooltip-popup[data-with-exit-animation][data-ending-style][data-side="right"] {
+  transform: translateX(calc(-1 * var(--t-spacing-1)));
+}
+
+.t-sidePanel-wrapper {
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  transition: width calc(var(--t-animation-duration-normal) * 1s);
+}
+
+.t-sidePanel-wrapper[data-resizing] {
+  transition: none;
+}
+
+.t-sidePanel {
+  width: 100%;
+  height: 100%;
+}
+
+.t-navigationDrawer {
+  transition: width calc(var(--t-animation-duration-normal) * 1s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-tooltip-popup,
+  .t-tooltip-popup[data-with-exit-animation] {
+    transition: none;
+  }
 }
 
 .t-popover-content[data-placement^="top"] {
@@ -165,7 +349,7 @@
 
 .view-picker .t-menu-root {
   position: absolute;
-  z-index: 50;
+  z-index: var(--t-last-layer-z-index);
   top: 36px;
   left: 24px;
   width: 208px;

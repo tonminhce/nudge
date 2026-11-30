@@ -882,3 +882,74 @@ applied identically for atomic, composite and relation dimensions
   `permissions::kernel`, `query::repository::sql`, `query::runner::{find_many, mutation, create,
   nested, search}`, `file::mod`, `file::upload`). Widening to those needs each one's redis and
   fixture assumptions checked, which is outside this branch's scope.
+
+### Auth e2e already-verified fixture (2026-11-30)
+
+- CI evidence: main run 46379302043, `gate` and `db-tests` green, `auth end to end` red with
+  `370 checks, 2 failures`:
+  `FAIL  tokens: verify for verified email rejected HTTP 403 (expected 400)` and
+  `FAIL    already verified code`. Only that one scenario failed.
+- The check asserts the `EMAIL_ALREADY_VERIFIED` branch, but `tools/e2e/account-tokens.inc.sh`
+  only signed the address up through `/auth/sign-up`, and password sign-up creates the user with
+  `"isEmailVerified"` false, matching upstream: `signUpInWorkspace` builds its payload from
+  `{ email, locale }` with no `isEmailAlreadyVerified`
+  (`auth.resolver.ts:674-680`) and `formatUserDataPayload` stores
+  `isEmailVerified: isUserExist ? user.isEmailVerified : false` (`auth.service.ts:534`).
+  With the flag false, `validate_email_verification_token` falls through its first check
+  (`crates/server/src/auth/account_tokens.rs:320-338`) to the token lookup and answers
+  403 `INVALID_TOKEN` for the synthetic token, so the scenario never reached the branch it names.
+- The order is upstream's, not a port bug: `email-verification-token.service.ts:68-100` looks up
+  the verified user before it hashes the token, so an already-verified address short circuits to
+  `EMAIL_ALREADY_VERIFIED` even when the token is nonsense. The assertion stays at 400.
+- Fix in the harness, revised after review: the scenario does not flip the flag with an `UPDATE`.
+  It mints a plaintext token, stores only its SHA-256 digest as an `EMAIL_VERIFICATION_TOKEN` row
+  for the disposable `tokens-$SUFFIX@nudge.test` user, the same `e2e_psql_run` idiom
+  `e2e/sso.inc.sh:88-95` uses for SSO exchange tokens, and then drives the endpoint for real
+  (`tools/e2e/account-tokens.inc.sh:93-120`). The token is seeded rather than emailed because the
+  server only issues one when `IS_EMAIL_VERIFICATION_REQUIRED` is set
+  (`crates/server/src/auth/account_tokens.rs:766-779`) while CI runs the default configuration, and
+  the plaintext is not recoverable from the stored hash. The emailed-token happy path stays covered
+  by `tools/email-flow-e2e.py:129-141`.
+- What the scenario asserts now: `verify_email_login_token` answers 200 with the verified email and
+  a login token (`crates/server/src/auth/account_tokens.rs:544-598`); that login token exchanges at
+  `/auth/tokens`; `isEmailVerified` reads `t` from the endpoint's own `mark_email_as_verified`
+  (`account_tokens.rs:381-390`); the token row is gone because
+  `consume_email_verification_token` deletes it (`account_tokens.rs:410-413`); replaying the used
+  token answers 400 `EMAIL_ALREADY_VERIFIED`; and the original synthetic-token case for the
+  verified address still answers 400 `EMAIL_ALREADY_VERIFIED`.
+- Ordering control inside one run: a synthetic token for an unverified address answers
+  403 `INVALID_TOKEN` at `account-tokens.inc.sh:89-91`, and the same-shape request answers 400 once
+  the address is genuinely verified, so the 400 comes from the verified state rather than being the
+  endpoint's default answer.
+- Local reproduction of the CI step: `nudge-server` against a freshly created database with
+  CI's env (`NODE_ENV=development`, `APP_SECRET`, `SERVER_URL=http://localhost:3000`), only the
+  listen port substituted to 3111 because 3000 belongs to another lane, with
+  `AUTH_COOKIE_ALLOWED_ORIGINS` covering the origins the script hardcodes.
+  Pass 1 (CI-faithful, no server log): `382 checks, 0 failures`, exit 0. Pass 2 after a restart with
+  `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0s` and `EXPECT_ROTATED_REUSE=401`, new suffix:
+  `382 checks, 0 failures`, exit 0. Pass 3 with `ACCOUNT_TOKENS_SERVER_LOG` pointed at the server
+  output, which additionally activates the hashed password-reset happy path:
+  `390 checks, 0 failures`, exit 0. Logs `/tmp/e2e-verify-passA.log`, `/tmp/e2e-verify-passB.log`,
+  `/tmp/e2e-verify-passC.log`.
+- No Rust source changed in this commit, so the fmt, clippy, wasm and workspace gates from
+  `1f607f1` stand; `bash -n` on the edited include passes. The CI-equivalent databases
+  `nudge_e2e_ci_1801` through `nudge_e2e_ci_1804` and `nudge_e2e_ci_4101` are left in place for
+  inspection and were not dropped. Writes are scoped to the suffix-scoped disposable users created by
+  the run; no existing database, `twenty_ref` row, or shared row was modified.
+
+### Merge of main c084ca8 into channel visibility completion (2026-11-30)
+
+- Resolution keeps both lanes: the channel visibility masking and GroupBy work, and main's
+  application principal resolution, actor naming, API-key file sync, and standard application
+  catalogue. `TokenType::ApplicationAccess` is unified on main's `TokenType::Application`, and
+  `AuthContext.application_id` is read from main's `application` identity.
+- The application authorization lookup now binds `applicationId` alongside `id` and
+  `workspaceId`, retaining the branch's cross-check while keeping main's resolver.
+- `cargo fmt --all -- --check` exit 0; `cargo check -p nudge-server -j 2` exit 0;
+  `cargo test -p nudge-server --no-run -j 2` exit 0; `cargo clippy -p nudge-server --all-targets
+  -j 2 -- -D warnings` exit 0. Every Cargo command ran with `-j 2` and `CARGO_BUILD_JOBS=2`.
+- The five CI database selections ran against a fresh isolated database
+  `nudge_visibility_merge_1796043720` (retained after the run): `16 passed; 0 failed` in 20.91s.
+  `auth::middleware::tests` ran against the same database: `17 passed; 0 failed` in 0.62s.
+  The targeted unit selections `auth::jwt_service::tests` (6), `permissions::context::tests` (2)
+  and `query::runner::actors::tests` (3) passed. No database, row, or test was dropped or edited.

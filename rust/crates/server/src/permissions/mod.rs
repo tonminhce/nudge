@@ -24,6 +24,7 @@ pub(crate) use kernel::compute_role_records_permissions;
 #[cfg(test)]
 pub(crate) use model::FieldPermissionDefinition;
 pub use model::ObjectRecordsOperationType;
+pub use model::ObjectRecordsPermissions;
 #[cfg(test)]
 pub(crate) use model::PermissionPrincipalKind;
 pub use model::RecordsAccessSource;

@@ -145,15 +145,14 @@ impl ValidatedDriver {
         content_type: &str,
         content_length: u64,
         expires_in_secs: u64,
-    ) -> Option<String> {
-        assert_storage_path_is_safe(file_path).ok()?;
+    ) -> Result<Option<String>, StorageError> {
+        assert_storage_path_is_safe(file_path).map_err(StorageError::InvalidPath)?;
 
         match &self.raw {
-            RawDriver::Local(_) => None,
+            RawDriver::Local(_) => Ok(None),
             RawDriver::S3(driver) => driver
                 .presigned_upload_url(file_path, content_type, content_length, expires_in_secs)
-                .ok()
-                .flatten(),
+                .map_err(StorageError::Backend),
         }
     }
 
@@ -164,11 +163,11 @@ impl ValidatedDriver {
         content_type: &str,
         content_disposition: &str,
         cache_control: Option<&str>,
-    ) -> Option<String> {
-        assert_storage_path_is_safe(file_path).ok()?;
+    ) -> Result<Option<String>, StorageError> {
+        assert_storage_path_is_safe(file_path).map_err(StorageError::InvalidPath)?;
 
         match &self.raw {
-            RawDriver::Local(_) => None,
+            RawDriver::Local(_) => Ok(None),
             RawDriver::S3(driver) => driver
                 .presigned_download_url(
                     file_path,
@@ -177,8 +176,7 @@ impl ValidatedDriver {
                     content_disposition,
                     cache_control,
                 )
-                .ok()
-                .flatten(),
+                .map_err(StorageError::Backend),
         }
     }
 }
@@ -336,9 +334,9 @@ impl FileStorage {
         content_type: &str,
         content_length: u64,
         expires_in_secs: u64,
-    ) -> Option<String> {
+    ) -> Result<Option<String>, StorageError> {
         self.driver.presigned_upload_url(
-            &Self::validate(location, resource_path).ok()?,
+            &Self::validate(location, resource_path)?,
             content_type,
             content_length,
             expires_in_secs,
@@ -353,9 +351,9 @@ impl FileStorage {
         content_type: &str,
         content_disposition: &str,
         cache_control: Option<&str>,
-    ) -> Option<String> {
+    ) -> Result<Option<String>, StorageError> {
         self.driver.presigned_download_url(
-            &Self::validate(location, resource_path).ok()?,
+            &Self::validate(location, resource_path)?,
             expires_in_secs,
             content_type,
             content_disposition,
