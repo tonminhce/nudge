@@ -301,14 +301,19 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
 - Record transport, measured on both sides with a full network trace of the
   route: the reference front loads the people rows with `POST /graphql` and
   the operation `FindManyPeople`, the same transport and the same operation
-  name Nudge uses, and it sends no `GET /people` entry. The capture that the
-  `GET /people` note cites
+  name Nudge uses. The only request whose URL carries `/people` is the
+  document request of the route itself, `GET /objects/people`, which is the
+  page and not a records call; the trace of the route lists that document
+  request, `manifest.json`, the launcher icons, `POST /metadata` and
+  `POST /graphql`. The capture that the `GET /people` note cites
   (`parity/reference/reference-view-wire-2026-11-30.json`) holds four `GET`
-  entries and all four are the `/assets/*.js` chunks; the trace of
-  `/objects/people` lists the document request, `manifest.json`, the launcher
-  icons, `POST /metadata` and `POST /graphql`. What differs is the request
-  shape: the variable contract, the total count and the creator of the row,
-  listed as open tasks below.
+  entries and all four are the `/assets/*.js` chunks, and it holds no
+  `FindManyPeople` operation because the harness filter of that run did not
+  record `/graphql`. The upstream front posts the record query to
+  `${REACT_APP_SERVER_BASE_URL}/graphql`
+  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
+  Twenty 2.61.0). What differs is the request shape: the variable contract,
+  the total count and the creator of the row, listed as open tasks below.
 - Cause of the earlier empty grid, measured: the welcome form could not
   complete the sign-in, because the frontend calls the GraphQL mutations
   `signIn` and `getAuthTokensFromLoginToken`
@@ -458,6 +463,10 @@ Open tasks, in the order of the plane:
    upstream rule that produces it orders by the sorts of the view and appends
    `position: 'AscNullsFirst'`
    (`packages/twenty-front/src/modules/object-record/object-sort-dropdown/utils/turnSortsIntoOrderBy.ts:96`).
+   The port materialises its own default in the sort control of the filter bar
+   (`crates/front-app/src/record_index.rs:2099`), which writes a view sort when
+   the user picks one, so the order only aligns with the reference once that
+   control stops shipping a default sort of its own.
 9. The column widths are `minmax(160px, 1fr)`
    (`crates/front-app/src/record_index.rs:1506` and
    `crates/front-app/assets/style.css:326`); the reference measures 210px for
