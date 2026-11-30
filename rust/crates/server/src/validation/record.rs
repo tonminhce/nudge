@@ -513,6 +513,187 @@ mod tests {
     }
 
     #[test]
+    fn dispatcher_rejects_invalid_values_for_each_field_type() {
+        let mut rating = field(0, "sampleField", FieldMetadataType::Rating, None);
+        rating.options = Some(json!([{ "value": "ONE" }]));
+        let mut select = field(1, "sampleField", FieldMetadataType::Select, None);
+        select.options = Some(json!([{ "value": "OPEN" }]));
+        let mut multi_select = field(2, "sampleField", FieldMetadataType::MultiSelect, None);
+        multi_select.options = Some(json!([{ "value": "OPEN" }]));
+
+        let cases = vec![
+            (
+                field(3, "sampleField", FieldMetadataType::Position, None),
+                json!("bad"),
+            ),
+            (
+                field(4, "sampleField", FieldMetadataType::Numeric, None),
+                json!("bad"),
+            ),
+            (
+                field(5, "sampleField", FieldMetadataType::Number, None),
+                json!("12"),
+            ),
+            (
+                field(6, "sampleField", FieldMetadataType::Text, None),
+                json!(7),
+            ),
+            (
+                field(7, "sampleField", FieldMetadataType::DateTime, None),
+                json!("bad"),
+            ),
+            (
+                field(8, "sampleField", FieldMetadataType::Date, None),
+                json!("bad"),
+            ),
+            (
+                field(9, "sampleField", FieldMetadataType::Boolean, None),
+                json!("true"),
+            ),
+            (rating, json!("TWO")),
+            (select, json!("CLOSED")),
+            (multi_select, json!(["CLOSED"])),
+            (
+                field(10, "sampleField", FieldMetadataType::Uuid, None),
+                json!("bad"),
+            ),
+            (
+                field(11, "sampleField", FieldMetadataType::Array, None),
+                json!({ "item": 1 }),
+            ),
+            (
+                field(12, "sampleField", FieldMetadataType::RawJson, None),
+                json!(1),
+            ),
+            (
+                field(13, "sampleField", FieldMetadataType::Relation, None),
+                json!("bad"),
+            ),
+            (
+                field(14, "sampleField", FieldMetadataType::MorphRelation, None),
+                json!("bad"),
+            ),
+            (
+                field(15, "sampleField", FieldMetadataType::Phones, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(16, "sampleField", FieldMetadataType::Emails, None),
+                json!({ "primaryEmail": "bad" }),
+            ),
+            (
+                field(17, "sampleField", FieldMetadataType::Files, None),
+                json!(1),
+            ),
+            (
+                field(18, "sampleField", FieldMetadataType::FullName, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(19, "sampleField", FieldMetadataType::Address, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(20, "sampleField", FieldMetadataType::Currency, None),
+                json!({ "currencyCode": "ZZZ" }),
+            ),
+            (
+                field(21, "sampleField", FieldMetadataType::Actor, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(22, "sampleField", FieldMetadataType::RichText, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(23, "sampleField", FieldMetadataType::Links, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(24, "sampleField", FieldMetadataType::TsVector, None),
+                json!("sample"),
+            ),
+        ];
+
+        for (field, value) in cases {
+            let model = model_with(vec![field]);
+            let error = validate_record_data(&model, &record(vec![("sampleField", value)]))
+                .expect_err("invalid field value must be rejected");
+
+            assert_eq!(error.code, crate::validation::error::INVALID_ARGS_DATA);
+            assert!(error.message.contains("sampleField"), "{}", error.message);
+            assert!(!error.user_friendly_message.is_empty());
+        }
+    }
+
+    #[test]
+    fn dispatcher_accepts_upstream_text_date_and_numeric_inputs() {
+        let model = model_with(vec![
+            field(0, "name", FieldMetadataType::Text, None),
+            field(1, "amount", FieldMetadataType::Numeric, None),
+            field(2, "date", FieldMetadataType::Date, None),
+            field(3, "dateTime", FieldMetadataType::DateTime, None),
+            field(4, "rating", FieldMetadataType::Rating, None),
+            field(5, "tags", FieldMetadataType::MultiSelect, None),
+        ]);
+        let mut rating = model.fields_by_name.get("rating").unwrap().clone();
+        rating.options = Some(json!([{ "value": "ONE" }, { "value": "TWO" }]));
+        let mut tags = model.fields_by_name.get("tags").unwrap().clone();
+        tags.options = Some(json!([{ "value": "ONE" }, { "value": "TWO" }]));
+        let mut fields = model.fields_by_name.clone();
+        fields.insert(String::from("rating"), rating);
+        fields.insert(String::from("tags"), tags);
+        let model = ObjectModel {
+            fields_by_name: fields,
+            ..model
+        };
+        let long_text = "x".repeat(65_536);
+
+        assert!(validate_record_data(
+            &model,
+            &record(vec![
+                ("name", json!(long_text)),
+                ("amount", json!("")),
+                ("date", json!("2026/11/30")),
+                ("dateTime", json!("2026-11-30T12:34:56Z")),
+                ("rating", json!("TWO")),
+                ("tags", json!("ONE")),
+            ])
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn files_setting_enforces_the_metadata_value_limit() {
+        let model = model_with(vec![field(
+            0,
+            "attachments",
+            FieldMetadataType::Files,
+            Some(json!({ "maxNumberOfValues": 0 })),
+        )]);
+        let error = validate_record_data(
+            &model,
+            &record(vec![(
+                "attachments",
+                json!([{
+                    "fileId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+                    "label": "File"
+                }]),
+            )]),
+        )
+        .unwrap_err();
+
+        assert_eq!(
+            error.message,
+            "Max number of files is 0 for field \"attachments\""
+        );
+        assert_eq!(
+            error.user_friendly_message,
+            "Max number of files is 0 for field \"attachments\""
+        );
+    }
+
+    #[test]
     fn records_data_validates_every_row() {
         let model = model_with(vec![field(0, "name", FieldMetadataType::Text, None)]);
 
