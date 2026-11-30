@@ -144,6 +144,39 @@ pub fn update_one_mutation(
     Ok(GraphQLDocument::new(query, variables))
 }
 
+pub fn merge_many_mutation(
+    object: &ObjectMetadata,
+    ids: Vec<String>,
+    conflict_priority_index: usize,
+    dry_run: bool,
+) -> Result<GraphQLDocument, QueryBuildError> {
+    validate_object_name(&object.name_singular)?;
+    validate_object_name(&object.name_plural)?;
+    let plural = pascal_case(&object.name_plural);
+    let mutation_field = format!("merge{plural}");
+    let projection = project_node(
+        object,
+        ProjectionOptions {
+            depth: 1,
+            include_system_fields: true,
+        },
+    );
+    let mut variables = Map::new();
+    variables.insert(
+        String::from("ids"),
+        Value::Array(ids.into_iter().map(Value::String).collect()),
+    );
+    variables.insert(
+        String::from("conflictPriorityIndex"),
+        Value::from(conflict_priority_index as u64),
+    );
+    variables.insert(String::from("dryRun"), Value::Bool(dry_run));
+    let query = format!(
+        "mutation Merge{plural}($ids: [UUID!]!, $conflictPriorityIndex: Int!, $dryRun: Boolean) {{ {mutation_field}(ids: $ids, conflictPriorityIndex: $conflictPriorityIndex, dryRun: $dryRun) {{ {projection} }} }}"
+    );
+    Ok(GraphQLDocument::new(query, variables))
+}
+
 pub fn record_action_mutation(
     object: &ObjectMetadata,
     action: RecordAction,

@@ -37,7 +37,7 @@ use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
 use leptos::children::ToChildren;
 use leptos::prelude::*;
-use leptos_router::components::A;
+use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
 use serde_json::Map;
@@ -57,6 +57,7 @@ use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
 use crate::record_filters::FilterOperator;
 use crate::record_filters::FilterRule;
+use crate::record_merge::RecordMergeDialog;
 use crate::record_order::get_order_by_field_for_object;
 use crate::record_order::turn_sorts_into_order_by;
 use crate::record_order::RecordSortField;
@@ -360,6 +361,7 @@ fn FilterRuleRow(
 pub fn RecordIndexPage() -> impl IntoView {
     let params = use_params_map();
     let query = use_query_map();
+    let navigate = StoredValue::new_local(use_navigate());
     let auth = expect_context::<AuthState>();
     let metadata_cache = expect_context::<WorkspaceMetadata>();
     let records = RwSignal::new(Vec::<Value>::new());
@@ -408,6 +410,8 @@ pub fn RecordIndexPage() -> impl IntoView {
     let creating = RwSignal::new(false);
     let scroll_top = RwSignal::new(0_usize);
     let viewport_height = RwSignal::new(600_usize);
+    let selected_records = RwSignal::new(Vec::<Value>::new());
+    let merge_open = RwSignal::new(false);
 
     Effect::new(move |_| {
         if let Some(window) = web_sys::window() {
@@ -449,6 +453,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         loading.set(true);
         error.set(None);
         records.set(Vec::new());
+        selected_records.set(Vec::new());
         cursor.set(None);
         scroll_top.set(0);
         let metadata_cache = metadata_cache.clone();
@@ -861,6 +866,38 @@ pub fn RecordIndexPage() -> impl IntoView {
     };
 
     let plural = move || params.get().get("plural").unwrap_or_default();
+    let merge_object = Signal::derive(move || {
+        let current_plural = params.get().get("plural").unwrap_or_default();
+        metadata.get().and_then(|metadata| {
+            metadata
+                .objects
+                .into_iter()
+                .find(|object| object.name_plural == current_plural)
+        })
+    });
+    let initial_merge_records = Signal::derive(move || selected_records.get());
+    let can_merge = Memo::new(move |_| {
+        metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned())
+            .is_some_and(|object| object.is_active && object.is_ui_editable && !object.is_remote)
+    });
+    let on_merge_success = Callback::new(move |_: String| {
+        selected_records.set(Vec::new());
+        revision.update(|revision| *revision += 1);
+    });
+    let merge_open_signal = merge_open;
+    let merge_navigate = navigate;
+    let merge_route_plural = params;
+    let on_open_merged = Callback::new(move |record_id: String| {
+        merge_open_signal.set(false);
+        let plural = merge_route_plural
+            .get_untracked()
+            .get("plural")
+            .unwrap_or_default();
+        let path = format!("/objects/{plural}/{record_id}");
+        merge_navigate.with_value(|navigate| navigate(&path, Default::default()));
+    });
     let title = move || {
         metadata
             .get()
@@ -1350,6 +1387,36 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </button>
                 </div>
             </header>
+            <Show when=move || view_type.get() == RecordViewType::Table && !selected_records.with(|records| records.is_empty()) fallback=|| view! { <span /> }>
+                <div class="record-selection-toolbar" role="status" aria-live="polite">
+                    <span>{move || format!("{} selected", selected_records.with(|records| records.len()))}</span>
+                    <div class="record-selection-toolbar-actions">
+                        <button
+                            type="button"
+                            class="t-button"
+                            data-variant="outline"
+                            data-color="neutral"
+                            data-size="sm"
+                            on:click=move |_| selected_records.set(Vec::new())
+                        >
+                            "Clear selection"
+                        </button>
+                        <Show when=move || can_merge.get() fallback=|| view! { <span /> }>
+                            <button
+                                type="button"
+                                class="t-button"
+                                data-variant="solid"
+                                data-color="accent"
+                                data-size="md"
+                                disabled=move || selected_records.with(|records| records.len() < 2) || loading.get()
+                                on:click=move |_| merge_open.set(true)
+                            >
+                                "Merge selected"
+                            </button>
+                        </Show>
+                    </div>
+                </div>
+            </Show>
             <Show when=move || rename_view_open.get() fallback=|| view! { <span /> }>
                 <form class="record-create-view" on:submit=move |event| {
                     event.prevent_default();
@@ -1710,7 +1777,52 @@ pub fn RecordIndexPage() -> impl IntoView {
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
                 <div class="record-table" role="table" aria-label="Records" style=table_style>
                     <div class="record-table-head" role="row">
-                        <span class="cell-checkbox"></span>
+                        <span class="cell-checkbox">
+                            <Show when=move || can_merge.get() fallback=|| view! { <span /> }>
+                                <input
+                                    type="checkbox"
+                                    aria-label="Select visible records"
+                                    checked=move || records.with(|visible| {
+                                        !visible.is_empty() && visible.iter().all(|record| {
+                                            let Some(id) = record["id"].as_str() else {
+                                                return false;
+                                            };
+                                            selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id)))
+                                        })
+                                    })
+                                    on:change=move |event| {
+                                        let checked = event
+                                            .target()
+                                            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+                                            .is_some_and(|input| input.checked());
+                                        let visible = records.get_untracked();
+                                        let visible_ids = visible
+                                            .iter()
+                                            .filter_map(|record| record["id"].as_str())
+                                            .map(str::to_string)
+                                            .collect::<std::collections::HashSet<_>>();
+                                        selected_records.update(|selected| {
+                                            if checked {
+                                                for record in &visible {
+                                                    let Some(id) = record["id"].as_str() else {
+                                                        continue;
+                                                    };
+                                                    if !selected.iter().any(|item| item["id"].as_str() == Some(id)) {
+                                                        selected.push(record.clone());
+                                                    }
+                                                }
+                                            } else {
+                                                selected.retain(|record| {
+                                                    record["id"]
+                                                        .as_str()
+                                                        .is_none_or(|id| !visible_ids.contains(id))
+                                                });
+                                            }
+                                        });
+                                    }
+                                />
+                            </Show>
+                        </span>
                         <For each=move || columns.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
                             <span>{field_label(&field).to_string()}</span>
                         </For>
@@ -1731,16 +1843,64 @@ pub fn RecordIndexPage() -> impl IntoView {
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
                                 let record_id = record["id"].as_str().unwrap_or_default().to_string();
+                                let row_route_id = record_id.clone();
+                                let row_keyboard_id = record_id.clone();
+                                let checkbox_id = StoredValue::new_local(record_id.clone());
+                                let checkbox_label_id = record_id.clone();
+                                let selection_record = StoredValue::new_local(record.clone());
+                                let selection_record_id = StoredValue::new_local(record_id.clone());
+                                let click_navigate = navigate;
+                                let keyboard_navigate = navigate;
+                                let click_plural = plural();
+                                let keyboard_plural = plural();
                                 view! {
-                                    <A href=move || format!("/objects/{}/{}", plural(), record_id)
-                                        attr:class="record-table-row record-row-link" attr:role="row"
-                                        attr:style=format!("top: {}px", index * ROW_HEIGHT)>
-                                        <span class="cell-checkbox"></span>
+                                    <div
+                                        class="record-table-row record-row-link"
+                                        role="row"
+                                        tabindex="0"
+                                        style=format!("top: {}px", index * ROW_HEIGHT)
+                                        on:click=move |_| {
+                                            let path = format!("/objects/{click_plural}/{row_route_id}");
+                                            click_navigate.with_value(|navigate| navigate(&path, Default::default()));
+                                        }
+                                        on:keydown=move |event| {
+                                            if event.key() == "Enter" {
+                                                let path = format!("/objects/{keyboard_plural}/{row_keyboard_id}");
+                                                keyboard_navigate.with_value(|navigate| navigate(&path, Default::default()));
+                                            }
+                                        }
+                                    >
+                                        <span class="cell-checkbox">
+                                            <Show when=move || can_merge.get() fallback=|| view! { <span /> }>
+                                                <input
+                                                    type="checkbox"
+                                                    aria-label=format!("Select record {checkbox_label_id}")
+                                                    checked=move || checkbox_id.with_value(|id| selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id.as_str()))))
+                                                    on:click=move |event| event.stop_propagation()
+                                                    on:change=move |event| {
+                                                        let checked = event
+                                                            .target()
+                                                            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+                                                            .is_some_and(|input| input.checked());
+                                                        selected_records.update(|selected| {
+                                                            let id = selection_record_id.with_value(Clone::clone);
+                                                            if checked {
+                                                                if !selected.iter().any(|item| item["id"].as_str() == Some(id.as_str())) {
+                                                                    selected.push(selection_record.with_value(Clone::clone));
+                                                                }
+                                                            } else {
+                                                                selected.retain(|item| item["id"].as_str() != Some(id.as_str()));
+                                                            }
+                                                        });
+                                                    }
+                                                />
+                                            </Show>
+                                        </span>
                                         <For each=move || columns.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
                                             <span>{display_field_value(&field, &record[field.name.as_str()])}</span>
                                         </For>
                                         <span>"→"</span>
-                                    </A>
+                                    </div>
                                 }
                             }
                         </For>
@@ -1778,6 +1938,13 @@ pub fn RecordIndexPage() -> impl IntoView {
                     {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                 </form>
             </Modal>
+            <RecordMergeDialog
+                object=merge_object
+                initial_records=initial_merge_records
+                open=merge_open
+                on_merge_success=on_merge_success
+                on_open_merged=on_open_merged
+            />
         </div>
     }
 }

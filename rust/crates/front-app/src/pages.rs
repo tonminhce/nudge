@@ -12,6 +12,7 @@ use front_core::record_fields::show_fields;
 use front_ui::icons::Icon;
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
 use serde_json::Map;
@@ -20,6 +21,7 @@ use serde_json::Value;
 use crate::app::AuthState;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
+use crate::record_merge::RecordMergeDialog;
 use crate::record_views::display_record_field;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
@@ -51,9 +53,13 @@ pub fn RecordShowPage() -> impl IntoView {
     let record_generation = RwSignal::new(0_usize);
     let duplicate_generation = RwSignal::new(0_usize);
     let relation_generation = RwSignal::new(0_usize);
+    let merge_open = RwSignal::new(false);
+    let merge_reload = RwSignal::new(0_usize);
+    let navigate = StoredValue::new_local(use_navigate());
 
     Effect::new(move |_| {
         let _ = metadata_cache.revision.get();
+        let _ = merge_reload.get();
         let singular = params.get().get("singular").unwrap_or_default();
         let id = params.get().get("id").unwrap_or_default();
         record_generation.set(record_generation.get_untracked() + 1);
@@ -316,6 +322,28 @@ pub fn RecordShowPage() -> impl IntoView {
             .get()
             .is_some_and(|object| !editable_fields(&object).is_empty())
     };
+    let merge_object = Signal::derive(move || object.get());
+    let initial_merge_records = Signal::derive(move || record.get().into_iter().collect());
+    let merge_open_signal = merge_open;
+    let merge_reload_signal = merge_reload;
+    let merge_object_for_success = object;
+    let success_navigate = navigate;
+    let on_merge_success = Callback::new(move |record_id: String| {
+        merge_reload_signal.update(|generation| *generation += 1);
+        if let Some(object) = merge_object_for_success.get_untracked() {
+            let path = format!("/objects/{}/{record_id}", object.name_plural);
+            success_navigate.with_value(|navigate| navigate(&path, Default::default()));
+        }
+    });
+    let merged_navigate = navigate;
+    let merged_object = object;
+    let on_open_merged = Callback::new(move |record_id: String| {
+        merge_open_signal.set(false);
+        if let Some(object) = merged_object.get_untracked() {
+            let path = format!("/objects/{}/{record_id}", object.name_plural);
+            merged_navigate.with_value(|navigate| navigate(&path, Default::default()));
+        }
+    });
 
     view! {
         <div class="record-show">
@@ -345,6 +373,18 @@ pub fn RecordShowPage() -> impl IntoView {
                 <Show when=can_edit fallback=|| view! { <span /> }>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                         on:click=move |_| start_edit()>"Edit"</button>
+                </Show>
+                <Show when=move || object.get().is_some_and(|object| object.is_active && object.is_ui_editable && !object.is_remote) fallback=|| view! { <span /> }>
+                    <button
+                        class="t-button"
+                        data-variant="outline"
+                        data-color="neutral"
+                        data-size="md"
+                        disabled=move || loading.get() || record.get().is_none()
+                        on:click=move |_| merge_open.set(true)
+                    >
+                        "Merge with another record"
+                    </button>
                 </Show>
                 <Show when=move || object.get().and_then(|object| object.duplicate_criteria).is_some() fallback=|| view! { <span /> }>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
@@ -452,6 +492,13 @@ pub fn RecordShowPage() -> impl IntoView {
                     }.into_any()
                 }}
             </Show>
+            <RecordMergeDialog
+                object=merge_object
+                initial_records=initial_merge_records
+                open=merge_open
+                on_merge_success=on_merge_success
+                on_open_merged=on_open_merged
+            />
         </div>
     }
 }
