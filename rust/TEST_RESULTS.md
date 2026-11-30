@@ -385,3 +385,10 @@ covers the index create and delete events. The workspace branches `rls-criteria-
 `metadata::api::service::db_tests::update_many_objects_publishes_one_event_per_updated_object`
 asserts one `objectMetadata updated` event per input in a batch. Full workspace gate: 1,346
 passed, 1 ignored, 0 failed.
+
+### Database user-input errors (2026-11-30)
+
+`query::runner::tests` covers unique, bind, not-null, foreign-key, restrict and unknown SQLSTATE
+classification. `query::entry::graphql::tests::database_user_input_errors_keep_the_upstream_code_and_guidance`
+checks the GraphQL payload has code BAD_USER_INPUT and the upstream guidance, without subCode.
+Full workspace gate: 1,348 passed, 1 ignored, 0 failed.

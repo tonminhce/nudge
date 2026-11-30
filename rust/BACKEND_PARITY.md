@@ -254,3 +254,14 @@ without a reload. Evidence: `parity/ui/metadata-event-evidence.json`.
 The index mutations publish the same way (`indexMetadata` created and deleted), and the metadata
 events reach a subscriber with the upstream names. The `rls-criteria-deny-37` and
 `channel-visibility-36` branches are ancestors of main, so their work is already merged.
+
+## Database user-input errors (IMPLEMENTED, unit verified 2026-11-30)
+
+`RunnerError::database` classifies the same PostgreSQL failures as
+`workspace-query-executor/error-handling/compute-workspace-query-executor-exception.util.ts`:
+23505 becomes `A duplicate entry was detected: unique constraint <table>.<constraint> was violated`
+with "This record already exists. Please check your data and try again."; 22P02, 23502, 23503 and
+23001 become BAD_USER_INPUT with the upstream invalid-input, missing-field, missing-related-record
+and restrict guidance. Unknown failures stay INTERNAL_SERVER_ERROR. The GraphQL adapter returns
+code BAD_USER_INPUT and the userFriendlyMessage without an extra subCode, matching the upstream
+`UserInputError` path.

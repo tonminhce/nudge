@@ -231,8 +231,69 @@ impl RunnerError {
         Self::new(error.code(), error.message())
     }
 
-    pub fn database(error: impl std::fmt::Display) -> Self {
-        Self::Database(error.to_string())
+    pub fn database(error: sqlx::Error) -> Self {
+        match &error {
+            sqlx::Error::Database(database) => Self::from_database_fields(
+                database.code().as_deref(),
+                database.constraint(),
+                database.table(),
+                error.to_string(),
+            ),
+            _ => Self::Database(error.to_string()),
+        }
+    }
+
+    fn from_database_fields(
+        code: Option<&str>,
+        constraint: Option<&str>,
+        table: Option<&str>,
+        raw: String,
+    ) -> Self {
+        match code {
+            Some("23505") => {
+                let constraint = constraint.unwrap_or_default();
+                let table = table.unwrap_or_default();
+                let qualified = if table.is_empty() {
+                    constraint.to_string()
+                } else {
+                    format!("{table}.{constraint}")
+                };
+                let message = if constraint.is_empty() {
+                    String::from("A duplicate entry was detected")
+                } else {
+                    format!(
+                        "A duplicate entry was detected: unique constraint {qualified} was violated"
+                    )
+                };
+
+                Self::new_with_user_friendly(
+                    "BAD_USER_INPUT",
+                    message,
+                    "This record already exists. Please check your data and try again.",
+                )
+            }
+            Some("22P02") => Self::new_with_user_friendly(
+                "BAD_USER_INPUT",
+                raw,
+                "Invalid input provided.",
+            ),
+            Some("23502") => Self::new_with_user_friendly(
+                "BAD_USER_INPUT",
+                raw,
+                "A required field is missing. Please provide all required values and try again.",
+            ),
+            Some("23503") => Self::new_with_user_friendly(
+                "BAD_USER_INPUT",
+                raw,
+                "This operation references a record that does not exist or cannot be modified due to existing relationships.",
+            ),
+            Some("23001") => Self::new_with_user_friendly(
+                "BAD_USER_INPUT",
+                raw,
+                "This record cannot be deleted because it is still referenced by other records.",
+            ),
+            _ => Self::Database(raw),
+        }
     }
 }
 
@@ -319,5 +380,74 @@ fn normalize_null_equivalent(column: &ColumnShape, shape: &TableShape, value: Va
             }
         }
         _ => value,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::RunnerError;
+
+    #[test]
+    fn unique_violations_are_bad_user_input_with_the_upstream_constraint_message() {
+        let error = RunnerError::from_database_fields(
+            Some("23505"),
+            Some("person_email_unique"),
+            Some("person"),
+            "duplicate key value violates unique constraint".to_string(),
+        );
+
+        assert_eq!(error.code(), "BAD_USER_INPUT");
+        assert_eq!(
+            error.message(),
+            "A duplicate entry was detected: unique constraint person.person_email_unique was violated"
+        );
+        assert_eq!(
+            error.user_friendly_message(),
+            Some("This record already exists. Please check your data and try again.")
+        );
+    }
+
+    #[test]
+    fn bind_and_constraint_violations_are_bad_user_input_with_the_upstream_guidance() {
+        for (code, friendly) in [
+            ("22P02", "Invalid input provided."),
+            (
+                "23502",
+                "A required field is missing. Please provide all required values and try again.",
+            ),
+            (
+                "23503",
+                "This operation references a record that does not exist or cannot be modified due to existing relationships.",
+            ),
+            (
+                "23001",
+                "This record cannot be deleted because it is still referenced by other records.",
+            ),
+        ] {
+            let error = RunnerError::from_database_fields(
+                Some(code),
+                None,
+                None,
+                "database rejected the value".to_string(),
+            );
+
+            assert_eq!(error.code(), "BAD_USER_INPUT");
+            assert_eq!(error.user_friendly_message(), Some(friendly));
+            assert_eq!(error.message(), "database rejected the value");
+        }
+    }
+
+    #[test]
+    fn unknown_database_failures_stay_internal_errors() {
+        let error = RunnerError::from_database_fields(
+            Some("XX000"),
+            None,
+            None,
+            "unexpected database failure".to_string(),
+        );
+
+        assert_eq!(error.code(), "INTERNAL_SERVER_ERROR");
+        assert_eq!(error.message(), "unexpected database failure");
+        assert_eq!(error.user_friendly_message(), None);
     }
 }

@@ -403,6 +403,19 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
 
     if matches!(
         code,
+        "BAD_USER_INPUT" | "INVALID_INPUT" | "DUPLICATE_ENTRY_DETECTED"
+    ) {
+        let mut error = GraphQlError::user_input(message);
+
+        if let Some(user_friendly) = user_friendly {
+            error.extensions = json!({ "userFriendlyMessage": user_friendly });
+        }
+
+        return error;
+    }
+
+    if matches!(
+        code,
         "ARGS_CONFLICT"
             | "INVALID_ARGS_FIRST"
             | "INVALID_ARGS_LAST"
@@ -2804,5 +2817,24 @@ mod tests {
                 "text": null
             })
         );
+    }
+
+    #[test]
+    fn database_user_input_errors_keep_the_upstream_code_and_guidance() {
+        let error = runner_graphql_error(
+            crate::query::runner::RunnerError::new_with_user_friendly(
+                "BAD_USER_INPUT",
+                "A duplicate entry was detected: unique constraint person.email_unique was violated",
+                "This record already exists. Please check your data and try again.",
+            ),
+        )
+        .to_json();
+
+        assert_eq!(error["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert_eq!(
+            error["extensions"]["userFriendlyMessage"],
+            json!("This record already exists. Please check your data and try again.")
+        );
+        assert!(error["extensions"].get("subCode").is_none());
     }
 }
