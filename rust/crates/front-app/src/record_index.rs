@@ -69,7 +69,9 @@ use crate::records::create_view_from_current;
 use crate::records::end_cursor;
 use crate::records::load_records;
 use crate::records::load_relation_options;
+use crate::records::move_view;
 use crate::records::records_from_response;
+use crate::records::rename_view;
 use crate::records::set_view_field_visibility;
 use crate::records::set_view_filters;
 use crate::records::set_view_sort;
@@ -383,6 +385,9 @@ pub fn RecordIndexPage() -> impl IntoView {
     let show_columns = RwSignal::new(false);
     let saving_columns = RwSignal::new(false);
     let create_view_open = RwSignal::new(false);
+    let rename_view_open = RwSignal::new(false);
+    let rename_view_name = RwSignal::new(String::new());
+    let renaming_view = RwSignal::new(false);
     let new_view_name = RwSignal::new(String::new());
     let new_view_type = RwSignal::new(RecordViewType::Table);
     let new_view_private = RwSignal::new(false);
@@ -1115,6 +1120,83 @@ pub fn RecordIndexPage() -> impl IntoView {
         });
     });
     let select_view = move |label: String| {
+        if label == "Rename view" {
+            if let Some(view) = selected_view_id.get_untracked() {
+                rename_view_name.set(
+                    named_views
+                        .get()
+                        .into_iter()
+                        .find(|candidate| candidate.id == view)
+                        .map(|candidate| candidate.name.clone())
+                        .unwrap_or_default(),
+                );
+                rename_view_open.set(true);
+                show_views.set(false);
+            }
+            return;
+        }
+        if label == "Move view up" || label == "Move view down" {
+            let Some(view_id) = selected_view_id.get_untracked() else {
+                return;
+            };
+            let Some(token) = auth.token.get_untracked() else {
+                return;
+            };
+            let Some(record_metadata) = metadata.get_untracked() else {
+                return;
+            };
+            let Some(object) = record_metadata.objects.first().cloned() else {
+                return;
+            };
+            let mut ordered = record_metadata
+                .view_metadata
+                .views
+                .iter()
+                .filter(|view| view.object_metadata_id == object.id)
+                .cloned()
+                .collect::<Vec<_>>();
+            ordered.sort_by(|left, right| {
+                left.position
+                    .partial_cmp(&right.position)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| left.id.cmp(&right.id))
+            });
+            let Some(index) = ordered.iter().position(|view| view.id == view_id) else {
+                return;
+            };
+            let target = if label == "Move view up" {
+                match index.checked_sub(1) {
+                    Some(target) => target,
+                    None => return,
+                }
+            } else {
+                match index.checked_add(1) {
+                    Some(target) if target < ordered.len() => target,
+                    _ => return,
+                }
+            };
+            let current_position = ordered[index].position;
+            let target_position = ordered[target].position;
+            let target_id = ordered[target].id.clone();
+            let cache = metadata_cache_for_sort.get_value();
+            leptos::task::spawn_local(async move {
+                let moved = move_view(&token, &view_id, target_position).await;
+                let swapped = if moved.is_ok() {
+                    move_view(&token, &target_id, current_position).await
+                } else {
+                    moved
+                };
+                match swapped {
+                    Ok(()) => {
+                        cache.invalidate();
+                        revision.update(|revision| *revision += 1);
+                    }
+                    Err(message) => error.set(Some(message)),
+                }
+            });
+            show_views.set(false);
+            return;
+        }
         if label == "Create view" {
             new_view_type.set(view_type.get());
             create_view_open.set(true);
@@ -1156,6 +1238,33 @@ pub fn RecordIndexPage() -> impl IntoView {
         show_views.set(false);
         revision.update(|revision| *revision += 1);
     };
+    let submit_rename_view = Callback::new(move |_: ()| {
+        let name = rename_view_name.get_untracked().trim().to_string();
+        if name.is_empty() || renaming_view.get_untracked() {
+            return;
+        }
+        let Some(view_id) = selected_view_id.get_untracked() else {
+            return;
+        };
+        let Some(token) = auth.token.get_untracked() else {
+            return;
+        };
+        let cache = metadata_cache_for_sort.get_value();
+        renaming_view.set(true);
+        error.set(None);
+        leptos::task::spawn_local(async move {
+            match rename_view(&token, &view_id, &name).await {
+                Ok(()) => {
+                    rename_view_open.set(false);
+                    rename_view_name.set(String::new());
+                    cache.invalidate();
+                    revision.update(|revision| *revision += 1);
+                }
+                Err(message) => error.set(Some(message)),
+            }
+            renaming_view.set(false);
+        });
+    });
     let submit_create_view = Callback::new(move |_: ()| {
         let name = new_view_name.get_untracked();
         let name = name.trim().to_string();
@@ -1241,6 +1350,43 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </button>
                 </div>
             </header>
+            <Show when=move || rename_view_open.get() fallback=|| view! { <span /> }>
+                <form class="record-create-view" on:submit=move |event| {
+                    event.prevent_default();
+                    submit_rename_view.run(());
+                }>
+                    <label>"Name"</label>
+                    <input
+                        class="t-input"
+                        placeholder="View name"
+                        aria-label="View name"
+                        bind:value=rename_view_name
+                    />
+                    <button
+                        class="t-button"
+                        type="submit"
+                        data-variant="solid"
+                        data-color="accent"
+                        data-size="md"
+                        disabled=move || renaming_view.get() || rename_view_name.get().trim().is_empty()
+                    >
+                        {move || if renaming_view.get() { "Saving..." } else { "Save" }}
+                    </button>
+                    <button
+                        class="t-button"
+                        type="button"
+                        data-variant="outline"
+                        data-color="neutral"
+                        data-size="md"
+                        on:click=move |_| {
+                            rename_view_open.set(false);
+                            rename_view_name.set(String::new());
+                        }
+                    >
+                        "Cancel"
+                    </button>
+                </form>
+            </Show>
             <Show when=move || show_filters.get() fallback=|| view! { <span /> }>
                 <form class="record-filter-bar" on:submit=move |event| {
                     event.prevent_default();
@@ -1380,7 +1526,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     <IconChevronDown size=14 />
                 </button>
                 <For
-                    each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len())]
+                    each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len(), revision.get())]
                     key=|state| format!("{state:?}")
                     let(_)
                 >
@@ -1431,6 +1577,20 @@ pub fn RecordIndexPage() -> impl IntoView {
                                 items.push(MenuItemDef {
                                     icon: Some("plus"),
                                     ..MenuItemDef::new("Create view")
+                                });
+                            }
+                            if selected_view_id.get().is_some() && can_persist_view_changes.get() {
+                                items.push(MenuItemDef {
+                                    icon: Some("pencil"),
+                                    ..MenuItemDef::new("Rename view")
+                                });
+                                items.push(MenuItemDef {
+                                    icon: Some("arrow-up"),
+                                    ..MenuItemDef::new("Move view up")
+                                });
+                                items.push(MenuItemDef {
+                                    icon: Some("arrow-down"),
+                                    ..MenuItemDef::new("Move view down")
                                 });
                             }
                             items

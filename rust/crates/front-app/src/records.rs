@@ -296,6 +296,7 @@ pub fn end_cursor(response: &Value, plural: &str) -> Option<String> {
         .map(str::to_string)
 }
 
+const UPDATE_VIEW_MUTATION: &str = r#"mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position } }"#;
 const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }"#;
 const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
@@ -476,6 +477,28 @@ pub fn view_filter_payloads(
     }
 
     (payloads, unsupported)
+}
+
+pub async fn rename_view(token: &str, view_id: &str, name: &str) -> Result<(), String> {
+    metadata_mutation(
+        token,
+        UPDATE_VIEW_MUTATION,
+        json!({ "id": view_id, "input": { "name": name } }),
+    )
+    .await?;
+
+    Ok(())
+}
+
+pub async fn move_view(token: &str, view_id: &str, position: f64) -> Result<(), String> {
+    metadata_mutation(
+        token,
+        UPDATE_VIEW_MUTATION,
+        json!({ "id": view_id, "input": { "position": position } }),
+    )
+    .await?;
+
+    Ok(())
 }
 
 pub async fn set_view_filters(
