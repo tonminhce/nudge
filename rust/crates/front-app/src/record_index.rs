@@ -6,13 +6,15 @@ use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_core::record_fields::create_default_value;
-use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
 use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
 use front_core::record_fields::is_field_supported;
+use front_core::record_fields::record_cell_content;
 use front_core::record_fields::searchable_fields;
+use front_core::record_fields::CellAvatarShape;
+use front_core::record_fields::CellContent;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::register_event_query;
 #[cfg(target_arch = "wasm32")]
@@ -27,14 +29,21 @@ use front_core::sse::RecordOperationSignature;
 use front_core::sse::RecordOperationVariables;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::SseEvent;
-use front_ui::components::{Menu, MenuItemDef, Modal};
+use front_ui::components::Avatar;
+use front_ui::components::AvatarShape;
+use front_ui::components::AvatarSize;
+use front_ui::components::Chip;
+use front_ui::components::ChipSize;
+use front_ui::components::ChipVariant;
+use front_ui::components::Menu;
+use front_ui::components::MenuItemDef;
+use front_ui::components::Modal;
+use front_ui::components::Tooltip;
+use front_ui::components::TooltipSide;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
-use front_ui::icons::IconColumns3;
-use front_ui::icons::IconFilter;
-use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
@@ -119,6 +128,7 @@ struct LoadedRecordPage {
 }
 
 pub const ROW_HEIGHT: usize = 32;
+pub const CREATE_RECORD_MENU_VALUE: &str = "__create_record__";
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const OVERSCAN_ROWS: usize = 160;
 
@@ -446,6 +456,98 @@ struct RecordTableState {
     columns: RwSignal<Vec<FieldMetadata>>,
     can_merge: Memo<bool>,
     selected_records: RwSignal<Vec<Value>>,
+    label_field_id: RwSignal<Option<String>>,
+}
+
+fn avatar_shape(shape: CellAvatarShape) -> AvatarShape {
+    match shape {
+        CellAvatarShape::Square => AvatarShape::Square,
+        CellAvatarShape::RoundedSquare => AvatarShape::RoundedSquare,
+        CellAvatarShape::Circle => AvatarShape::Circle,
+    }
+}
+
+fn field_description_tooltip(label: String, description: String) -> AnyView {
+    if description.is_empty() {
+        return view! { <span class="record-header-label">{label}</span> }.into_any();
+    }
+    let tooltip_label = label.clone();
+    let tooltip_trigger = label;
+    let tooltip_description = description.clone();
+    view! {
+        <Tooltip
+            trigger=view! { <span class="record-header-label">{tooltip_trigger}</span> }.into_any()
+            content=tooltip_label.clone()
+            title=tooltip_label
+            description=tooltip_description.clone()
+            side=TooltipSide::Top
+        />
+        <span hidden>{tooltip_description}</span>
+    }
+    .into_any()
+}
+
+fn record_table_header_cell(field: FieldMetadata) -> AnyView {
+    let label = field_label(&field).to_string();
+    let description = field
+        .description
+        .clone()
+        .filter(|text| !text.trim().is_empty())
+        .unwrap_or_default();
+    view! {
+        <span role="columnheader" class="record-header-cell">
+            <div class="record-header-title">
+                {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
+                {field_description_tooltip(label, description)}
+            </div>
+        </span>
+    }
+    .into_any()
+}
+
+fn record_table_cell(field: FieldMetadata, record: Value, is_label_identifier: bool) -> AnyView {
+    let value = record[field.name.as_str()].clone();
+    let inner = match record_cell_content(&field, &value, &record, is_label_identifier) {
+        CellContent::Text(text) => view! { <span>{text}</span> }.into_any(),
+        CellContent::Chip(chip) => {
+            let name = chip.name.clone();
+            let image_url = chip.avatar_url.clone();
+            let color_seed = chip.color_seed.clone();
+            let shape = avatar_shape(chip.shape);
+            let variant = if chip.plain {
+                ChipVariant::Plain
+            } else {
+                ChipVariant::Soft
+            };
+            view! {
+                <Chip
+                    variant=variant
+                    size=ChipSize::Sm
+                    start_element=view! {
+                        <Avatar
+                            name=name.clone()
+                            color_seed=color_seed
+                            image_url=image_url
+                            size=AvatarSize::Sm
+                            shape=shape
+                        />
+                    }
+                    .into_any()
+                >
+                    {name}
+                </Chip>
+            }
+            .into_any()
+        }
+    };
+    view! {
+        <span role="cell" class="record-table-cell">
+            <div class="record-table-cell-display">
+                <div class="record-table-cell-inner">{inner}</div>
+            </div>
+        </span>
+    }
+    .into_any()
 }
 
 fn record_table_head(
@@ -476,10 +578,7 @@ fn record_table_head(
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
                 let(field)
             >
-                <span role="columnheader">
-                    {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
-                    {field_label(&field).to_string()}
-                </span>
+                {record_table_header_cell(field)}
             </For>
             <span role="columnheader"></span>
         </div>
@@ -547,7 +646,11 @@ fn record_table_row(
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
                 let(field)
             >
-                <span role="cell">{display_field_value(&field, &record[field.name.as_str()])}</span>
+                {record_table_cell(
+                    field.clone(),
+                    record.clone(),
+                    state.label_field_id.get().as_deref() == Some(field.id.as_str()),
+                )}
             </For>
             <span role="cell">"→"</span>
         </div>
@@ -566,6 +669,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let records = RwSignal::new(Vec::<Value>::new());
     let metadata = RwSignal::new(None::<RecordMetadata>);
     let columns = RwSignal::new(Vec::<FieldMetadata>::new());
+    let label_field_id = RwSignal::new(None::<String>);
     let create_fields = RwSignal::new(Vec::<FieldMetadata>::new());
     let create_draft = RwSignal::new(Map::<String, Value>::new());
     let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
@@ -590,6 +694,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let show_filters = RwSignal::new(false);
     let show_views = RwSignal::new(false);
     let show_columns = RwSignal::new(false);
+    let show_sorts = RwSignal::new(false);
     let saving_columns = RwSignal::new(false);
     let create_view_open = RwSignal::new(false);
     let rename_view_open = RwSignal::new(false);
@@ -898,6 +1003,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                     kanban_group_counts.set(group_counts);
                     kanban_relation_group_labels.set(relation_group_labels);
                     create_fields.set(editable_fields(&object).into_iter().cloned().collect());
+                    label_field_id.set(
+                        object
+                            .label_identifier_field()
+                            .map(|field| field.id.clone()),
+                    );
                     columns.set(fields);
                     metadata.set(Some(RecordMetadata {
                         objects: vec![object],
@@ -1329,6 +1439,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         columns,
         can_merge,
         selected_records,
+        label_field_id,
     };
     let can_merge_selected_access = access.clone();
     let can_merge_selected = Memo::new(move |_| {
@@ -1566,7 +1677,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             .and_then(|id| named_views.get().into_iter().find(|view| view.id == id))
             .map(|view| view.name)
             .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| String::from("All"))
+            .unwrap_or_else(|| format!("All {}", title()))
     });
     let can_persist_view_changes = Memo::new(move |_| {
         let has_views = auth
@@ -1640,6 +1751,10 @@ pub fn RecordIndexPage() -> impl IntoView {
             .collect::<Vec<_>>()
     });
     let toggle_column = Callback::new(move |field_id: String| {
+        if field_id == CREATE_RECORD_MENU_VALUE {
+            open_create();
+            return;
+        }
         let Some(token) = auth.token.get_untracked() else {
             return;
         };
@@ -1820,6 +1935,11 @@ pub fn RecordIndexPage() -> impl IntoView {
             write_storage(&format!("nudge.view.{}", plural()), kind.as_str());
             if let Some(metadata) = metadata.get() {
                 if let Some(object) = metadata.objects.first() {
+                    label_field_id.set(
+                        object
+                            .label_identifier_field()
+                            .map(|field| field.id.clone()),
+                    );
                     columns.set(
                         fields_for_view(object, &metadata.view_metadata, &view.id)
                             .into_iter()
@@ -1955,20 +2075,6 @@ pub fn RecordIndexPage() -> impl IntoView {
             }))}
             <header class="record-index-header">
                 <div class="record-title">{move || icon()}<h1>{title}</h1><span class="record-count">{move || total_count.get()}</span></div>
-                <div class="record-actions">
-                    <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                        on:click=move |_| show_filters.set(!show_filters.get())>
-                        <IconSearch size=16 />"Search"
-                    </button>
-                    <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                        on:click=move |_| show_filters.set(!show_filters.get())>
-                        <IconFilter size=16 />"Filter"
-                    </button>
-                    <button class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                        on:click=move |_| open_create()>
-                        <IconPlus size=16 />{create_label}
-                    </button>
-                </div>
             </header>
             <Show when=move || view_type.get() == RecordViewType::Table && !selected_records.with(|records| records.is_empty()) fallback=|| view! { <span /> }>
                 <div class="record-selection-toolbar" role="status" aria-live="polite">
@@ -2043,6 +2149,70 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </button>
                 </form>
             </Show>
+            <Show when=move || show_sorts.get() fallback=|| view! { <span /> }>
+                <div class="record-sort-bar">
+                        <select class="record-sort" on:change=move |event| {
+                            let value = event
+                                .target()
+                                .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
+                                .map(|select| select.value())
+                                .unwrap_or_default();
+                            let selected_sort = RecordSort::parse(&value);
+                            sort.set(selected_sort);
+                            let Some(token) = auth.token.get_untracked() else {
+                                return;
+                            };
+                            let Some(record_metadata) = metadata.get_untracked() else {
+                                return;
+                            };
+                            let Some(view_id) = selected_view_id.get_untracked() else {
+                                return;
+                            };
+                            let Some(object) = record_metadata.objects.first().cloned() else {
+                                return;
+                            };
+                            let field_name = match selected_sort {
+                                RecordSort::Newest | RecordSort::Oldest => "createdAt",
+                                _ => object
+                                    .label_identifier_field()
+                                    .map(|field| field.name.as_str())
+                                    .unwrap_or("name"),
+                            };
+                            let Some(field) = object.fields_list.iter().find(|field| field.name == field_name) else {
+                                return;
+                            };
+                            let direction = match selected_sort {
+                                RecordSort::NameDesc | RecordSort::Newest => "DESC",
+                                _ => "ASC",
+                            };
+                            let field_metadata_id = field.id.clone();
+                            let view_metadata = record_metadata.view_metadata.clone();
+                            let cache = metadata_cache_for_sort.get_value();
+                            leptos::task::spawn_local(async move {
+                                match set_view_sort(
+                                    &token,
+                                    &view_id,
+                                    &field_metadata_id,
+                                    direction,
+                                    &view_metadata,
+                                )
+                                .await
+                                {
+                                    Ok(()) => {
+                                        cache.invalidate();
+                                        revision.update(|revision| *revision += 1);
+                                    }
+                                    Err(message) => error.set(Some(message)),
+                                }
+                            });
+                        }>
+                            <option value="nameAsc" selected=true>{move || format!("{} A-Z", label_name())}</option>
+                            <option value="nameDesc">{move || format!("{} Z-A", label_name())}</option>
+                            <option value="newest">"Newest first"</option>
+                            <option value="oldest">"Oldest first"</option>
+                        </select>
+                </div>
+            </Show>
             <Show when=move || show_filters.get() fallback=|| view! { <span /> }>
                 <form class="record-filter-bar" on:submit=move |event| {
                     event.prevent_default();
@@ -2090,66 +2260,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                 }>
                     <IconSearch size=16 />
                     <input class="t-input" placeholder=move || format!("Search by {}", label_name()) bind:value=search />
-                    <select class="record-sort" on:change=move |event| {
-                        let value = event
-                            .target()
-                            .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
-                            .map(|select| select.value())
-                            .unwrap_or_default();
-                        let selected_sort = RecordSort::parse(&value);
-                        sort.set(selected_sort);
-                        let Some(token) = auth.token.get_untracked() else {
-                            return;
-                        };
-                        let Some(record_metadata) = metadata.get_untracked() else {
-                            return;
-                        };
-                        let Some(view_id) = selected_view_id.get_untracked() else {
-                            return;
-                        };
-                        let Some(object) = record_metadata.objects.first().cloned() else {
-                            return;
-                        };
-                        let field_name = match selected_sort {
-                            RecordSort::Newest | RecordSort::Oldest => "createdAt",
-                            _ => object
-                                .label_identifier_field()
-                                .map(|field| field.name.as_str())
-                                .unwrap_or("name"),
-                        };
-                        let Some(field) = object.fields_list.iter().find(|field| field.name == field_name) else {
-                            return;
-                        };
-                        let direction = match selected_sort {
-                            RecordSort::NameDesc | RecordSort::Newest => "DESC",
-                            _ => "ASC",
-                        };
-                        let field_metadata_id = field.id.clone();
-                        let view_metadata = record_metadata.view_metadata.clone();
-                        let cache = metadata_cache_for_sort.get_value();
-                        leptos::task::spawn_local(async move {
-                            match set_view_sort(
-                                &token,
-                                &view_id,
-                                &field_metadata_id,
-                                direction,
-                                &view_metadata,
-                            )
-                            .await
-                            {
-                                Ok(()) => {
-                                    cache.invalidate();
-                                    revision.update(|revision| *revision += 1);
-                                }
-                                Err(message) => error.set(Some(message)),
-                            }
-                        });
-                    }>
-                        <option value="nameAsc" selected=true>{move || format!("{} A-Z", label_name())}</option>
-                        <option value="nameDesc">{move || format!("{} Z-A", label_name())}</option>
-                        <option value="newest">"Newest first"</option>
-                        <option value="oldest">"Oldest first"</option>
-                    </select>
                     <div class="record-filter-rules">
                         <For each=move || filter_rules.get().into_iter().enumerate() key=|(index, _)| *index let((index, rule))>
                             <FilterRuleRow
@@ -2174,8 +2284,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                     <button class="t-button" type="submit" data-variant="solid" data-color="accent" data-size="md">"Apply"</button>
                 </form>
             </Show>
-            <div class="view-picker">
-                <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
+            <div class="record-index-toolbar">
+                <div class="view-picker">
+                    <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
                     <span>{move || selected_view_label.get()}</span>
                     <span class="view-picker-count">{"· "}{move || total_count.get()}</span>
@@ -2253,36 +2364,48 @@ pub fn RecordIndexPage() -> impl IntoView {
                         }
                     />
                 </For>
-            </div>
-            <div class="view-picker">
-                <button node_ref=columns_trigger_ref class="view-picker-trigger" aria-label="Columns" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() || !can_persist_view_changes.get() on:click=move |_| show_columns.set(!show_columns.get())>
-                    <IconColumns3 size=14 />
-                    <span>"Columns"</span>
-                    <IconChevronDown size=14 />
-                </button>
-                <For
-                    each=move || [column_choices.get()]
-                    key=|choices| format!("{choices:?}")
-                    let(_)
-                >
-                    <Menu
-                        open=show_columns
-                        trigger_ref=columns_trigger_ref
-                        aria_label="Columns"
-                        on_close=move |_| show_columns.set(false)
-                        on_select=toggle_column
-                        items={
-                            column_choices
-                                .get()
-                                .into_iter()
-                                .map(|(id, label, is_visible)| MenuItemDef {
-                                    selected: is_visible,
-                                    ..MenuItemDef::with_value(&label, &id)
-                                })
-                                .collect::<Vec<_>>()
-                        }
-                    />
-                </For>
+                </div>
+                <div class="record-index-toolbar-actions">
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } on:click=move |_| show_filters.set(!show_filters.get())>
+                        "Filter"
+                    </button>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } on:click=move |_| show_sorts.set(!show_sorts.get())>
+                        "Sort"
+                    </button>
+                    <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-label="Options" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
+                        "Options"
+                    </button>
+                    <For
+                        each=move || [column_choices.get()]
+                        key=|choices| format!("{choices:?}")
+                        let(_)
+                    >
+                        <Menu
+                            open=show_columns
+                            trigger_ref=columns_trigger_ref
+                            aria_label="Options"
+                            on_close=move |_| show_columns.set(false)
+                            on_select=toggle_column
+                            items={
+                                let mut items = vec![MenuItemDef::with_value(
+                                    &create_label(),
+                                    CREATE_RECORD_MENU_VALUE,
+                                )];
+                                items.extend(
+                                    column_choices
+                                        .get()
+                                        .into_iter()
+                                        .map(|(id, label, is_visible)| MenuItemDef {
+                                            selected: is_visible,
+                                            ..MenuItemDef::with_value(&label, &id)
+                                        })
+                                        .collect::<Vec<_>>(),
+                                );
+                                items
+                            }
+                        />
+                    </For>
+                </div>
             </div>
             <Show when=move || create_view_open.get() fallback=|| view! { <span /> }>
                 <form class="record-create-view" on:submit=move |event| {
@@ -2791,6 +2914,7 @@ mod tests {
                 columns,
                 can_merge,
                 selected_records,
+                label_field_id: RwSignal::new(Some(String::from("name"))),
             };
             Memo::new(move |_| {
                 let head = record_table_head(state, all_visible_selected, on_select_all);
@@ -2824,6 +2948,7 @@ mod tests {
         let html = owner.with(|| {
             let mut emails = metadata_field("emails", "EMAILS");
             emails.icon = Some(String::from("IconMail"));
+            emails.description = Some(String::from("Contact's Emails"));
             let columns = RwSignal::new(vec![emails]);
             let can_merge = Memo::new(|_| true);
             let all_visible_selected = Memo::new(|_| false);
@@ -2832,6 +2957,7 @@ mod tests {
                 columns,
                 can_merge,
                 selected_records: RwSignal::new(Vec::<Value>::new()),
+                label_field_id: RwSignal::new(None),
             };
             Memo::new(move |_| {
                 let head = record_table_head(state, all_visible_selected, on_select_all);
@@ -2856,6 +2982,79 @@ mod tests {
         let icon_at = html.find("tabler-icon-mail").expect("icon markup");
         let label_at = html.find("emails").expect("column label");
         assert!(icon_at < label_at, "the icon must precede the column label");
+
+        let cell = nodes
+            .iter()
+            .find(|node| node.has_class("record-header-cell"))
+            .expect("header cell");
+        assert_eq!(cell.role.as_deref(), Some("columnheader"));
+        let title = nodes
+            .iter()
+            .find(|node| node.has_class("record-header-title"))
+            .expect("header title row");
+        assert_eq!(title.tag, "div");
+        assert_eq!(title.parent_role.as_deref(), Some("columnheader"));
+        assert!(
+            html.contains("t-tooltip-trigger") && html.contains("aria-describedby=\"t-tooltip-"),
+            "the header label is a tooltip trigger: {html}"
+        );
+        let label_at = html.find(">emails<").expect("column label");
+        let description_at = html.find("Contact's Emails").expect("field description");
+        assert!(
+            label_at < description_at,
+            "the cell carries the label then the field description: {html}"
+        );
+    }
+
+    #[test]
+    fn the_label_identifier_cell_renders_the_avatar_chip_and_the_actor_cell_falls_back() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let record = serde_json::json!({
+                "id": "record-1",
+                "name": {"firstName": "Bob", "lastName": "Diaz"},
+                "createdBy": {"source": "MANUAL", "workspaceMemberId": "member-1", "name": null}
+            });
+            let label =
+                record_table_cell(metadata_field("name", "FULL_NAME"), record.clone(), true)
+                    .into_view()
+                    .to_html();
+            let actor = record_table_cell(metadata_field("createdBy", "ACTOR"), record, false)
+                .into_view()
+                .to_html();
+            (label, actor)
+        });
+        let nodes = rendered_nodes(&html.0);
+        assert!(
+            html.0.contains("t-chip") && html.0.contains("data-variant=\"soft\""),
+            "{}",
+            html.0
+        );
+        let avatar = nodes
+            .iter()
+            .find(|node| node.has_class("t-avatar-root"))
+            .expect("label identifier avatar");
+        assert_eq!(avatar.attribute("data-size"), Some("sm"));
+        assert_eq!(avatar.attribute("data-shape"), Some("circle"));
+        assert!(html.0.contains(">B</span>"), "{}", html.0);
+        assert!(html.0.contains("Bob Diaz"), "{}", html.0);
+        assert!(
+            nodes
+                .iter()
+                .any(|node| node.has_class("record-table-cell-display")
+                    && node.tag == "div"
+                    && node.parent_role.as_deref() == Some("cell")),
+            "{}",
+            html.0
+        );
+        assert!(
+            html.1.contains("--tw-avatar-border: none")
+                && html.1.contains("var(--t-font-color-tertiary)")
+                && html.1.contains("data-variant=\"plain\""),
+            "{}",
+            html.1
+        );
+        assert!(html.1.contains(">-</span>"), "{}", html.1);
     }
 
     #[test]

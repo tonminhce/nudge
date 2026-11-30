@@ -34,15 +34,12 @@ pub fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
     loop {
         match reader.read_event() {
             Ok(Event::Start(start)) => {
-                let node = rendered_node(&start, stack.last().and_then(|(_, role)| role.clone()));
+                let node = rendered_node(&start, nearest_role(&stack));
                 stack.push((node.tag.clone(), node.role.clone()));
                 nodes.push(node);
             }
             Ok(Event::Empty(start)) => {
-                nodes.push(rendered_node(
-                    &start,
-                    stack.last().and_then(|(_, role)| role.clone()),
-                ));
+                nodes.push(rendered_node(&start, nearest_role(&stack)));
             }
             Ok(Event::End(_)) => {
                 stack.pop();
@@ -53,6 +50,10 @@ pub fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
         }
     }
     nodes
+}
+
+fn nearest_role(stack: &[(String, Option<String>)]) -> Option<String> {
+    stack.iter().rev().find_map(|(_, role)| role.clone())
 }
 
 fn rendered_node(element: &BytesStart<'_>, parent_role: Option<String>) -> RenderedNode {
