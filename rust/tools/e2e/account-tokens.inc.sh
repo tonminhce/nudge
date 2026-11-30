@@ -90,9 +90,30 @@ post /auth/verify-email "{\"emailVerificationToken\":\"$(printf 'c%.0s' {1..64})
 check "tokens: unknown verification token rejected" 403 "$STATUS"
 check_value "  invalid token code" "$([ "$(error_code)" = "INVALID_TOKEN" ] && echo 1 || echo 0)"
 
+AT_USER_ID="$(at_db "SELECT id FROM core.\"user\" WHERE email = '$AT_EMAIL'")"
+check_value "  verification subject user found" "$([ -n "$AT_USER_ID" ] && echo 1 || echo 0)"
+
+AT_VERIFY_TOKEN="$(openssl rand -hex 32)"
+AT_VERIFY_HASH="$(printf '%s' "$AT_VERIFY_TOKEN" | shasum -a 256 | cut -d' ' -f1)"
+
 e2e_psql_run -q \
-  -c "UPDATE core.\"user\" SET \"isEmailVerified\" = true WHERE email = '$AT_EMAIL'"
-check_value "  fixture user marked verified" "$([ "$(at_db "SELECT \"isEmailVerified\" FROM core.\"user\" WHERE email = '$AT_EMAIL'")" = "t" ] && echo 1 || echo 0)"
+  -c "INSERT INTO core.\"appToken\" (\"userId\", type, value, \"expiresAt\", context) VALUES ('$AT_USER_ID', 'EMAIL_VERIFICATION_TOKEN', '$AT_VERIFY_HASH', now() + interval '1 day', '{\"email\":\"$AT_EMAIL\"}')"
+
+post /auth/verify-email "{\"emailVerificationToken\":\"$AT_VERIFY_TOKEN\",\"email\":\"$AT_EMAIL\"}"
+check "tokens: verification with a real token succeeds" 200 "$STATUS"
+check_value "  returns the verified email" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$AT_EMAIL\"")"
+AT_VERIFY_LOGIN_TOKEN="$(printf '%s' "$BODY" | grep -o '"loginToken":{"token":"[^"]*"' | head -1 | cut -d'"' -f6)"
+check_value "  login token issued" "$([ -n "$AT_VERIFY_LOGIN_TOKEN" ] && echo 1 || echo 0)"
+check_value "  user verified by the endpoint" "$([ "$(at_db "SELECT \"isEmailVerified\" FROM core.\"user\" WHERE email = '$AT_EMAIL'")" = "t" ] && echo 1 || echo 0)"
+check_value "  token row consumed" "$([ "$(at_db "SELECT count(*) FROM core.\"appToken\" WHERE \"userId\" = '$AT_USER_ID' AND type = 'EMAIL_VERIFICATION_TOKEN'")" = "0" ] && echo 1 || echo 0)"
+
+post /auth/tokens "{\"loginToken\":\"$AT_VERIFY_LOGIN_TOKEN\",\"workspaceId\":\"$AT_OWN_WS_ID\"}"
+check "tokens: verified user exchanges the login token" 200 "$STATUS"
+check_value "  access token present" "$([ -n "$(extract accessToken)" ] && echo 1 || echo 0)"
+
+post /auth/verify-email "{\"emailVerificationToken\":\"$AT_VERIFY_TOKEN\",\"email\":\"$AT_EMAIL\"}"
+check "tokens: replay of a used token rejected" 400 "$STATUS"
+check_value "  replay reports already verified" "$([ "$(error_code)" = "EMAIL_ALREADY_VERIFIED" ] && echo 1 || echo 0)"
 
 post /auth/verify-email "{\"emailVerificationToken\":\"$(printf 'd%.0s' {1..64})\",\"email\":\"$AT_EMAIL\"}"
 check "tokens: verify for verified email rejected" 400 "$STATUS"
