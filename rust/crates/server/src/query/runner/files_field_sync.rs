@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
 use serde_json::{Map, Value};
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -9,7 +8,6 @@ use crate::metadata::flat::{FieldMetadataType, FlatFieldMetadata};
 use crate::query::repository::table_shape::ColumnShape;
 
 use super::base::ObjectModel;
-use super::snapshots::read_stored_records;
 use super::RunnerError;
 
 #[derive(Clone)]
@@ -18,7 +16,6 @@ struct FileRow {
     status: String,
     application_id: Uuid,
     settings: Option<Value>,
-    deleted_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -28,8 +25,9 @@ struct FileItem {
 }
 
 pub(crate) fn has_file_field_values(model: &ObjectModel, records: &[Map<String, Value>]) -> bool {
-    let names = file_fields(model)
-        .into_iter()
+    let fields = file_fields(model);
+    let names = fields
+        .iter()
         .map(|field| field.name.as_str())
         .collect::<HashSet<_>>();
     records.iter().any(|record| {
@@ -82,7 +80,7 @@ pub(crate) async fn sync_file_fields_on_create(
                     Some(_) => return Err(file_not_uploaded_for_field(item.id)),
                     None => {
                         let row = file_row(transaction, model.object.workspace_id, item.id).await?;
-                        validate_file_row(&row, field, item.id, true)?;
+                        validate_file_row_for_add(&row, field, item.id)?;
                         claim_file(transaction, model.object.workspace_id, field, item.id).await?;
                         let extension = crate::file::validation::extname(&row.path);
                         claimed.insert(item.id, (field.id, extension.clone()));
@@ -142,7 +140,11 @@ pub(crate) async fn sync_file_fields_on_update(
                     Some(_) => {}
                     None => {
                         let row = file_row(transaction, model.object.workspace_id, item.id).await?;
-                        validate_file_row(&row, field, item.id, should_claim)?;
+                        if should_claim {
+                            validate_file_row_for_add(&row, field, item.id)?;
+                        } else {
+                            validate_file_row_for_update(&row, field, item.id)?;
+                        }
                         let extension = crate::file::validation::extname(&row.path);
                         extension_by_id.insert(item.id, (field.id, extension));
                     }
@@ -154,8 +156,6 @@ pub(crate) async fn sync_file_fields_on_update(
 
             for item in old_items {
                 if !new_ids.contains(&item.id) {
-                    let row = file_row(transaction, model.object.workspace_id, item.id).await?;
-                    validate_file_row(&row, field, item.id, false)?;
                     detach_fields.insert(item.id, field.id);
                 }
             }
@@ -220,9 +220,7 @@ fn validate_max_values(field: &FlatFieldMetadata, count: usize) -> Result<(), Ru
         .filter(|value| *value > 0)
         .unwrap_or(10);
     if count > max_values {
-        return Err(invalid_file(format!(
-            "Max number of files is {max_values}"
-        )));
+        return Err(invalid_file(format!("Max number of files is {max_values}")));
     }
     Ok(())
 }
@@ -260,9 +258,9 @@ async fn file_row(
     workspace_id: Uuid,
     file_id: Uuid,
 ) -> Result<FileRow, RunnerError> {
-    sqlx::query_as::<_, (String, String, Uuid, Option<Value>, Option<DateTime<Utc>>)>(
-        "SELECT path, status::text AS status, \"applicationId\", settings, \"deletedAt\" \
-         FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 FOR UPDATE",
+    sqlx::query_as::<_, (String, String, Uuid, Option<Value>)>(
+        "SELECT path, status::text AS status, \"applicationId\", settings \
+         FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL FOR UPDATE",
     )
     .bind(file_id)
     .bind(workspace_id)
@@ -270,47 +268,75 @@ async fn file_row(
     .await
     .map_err(RunnerError::database)?
     .map(
-        |(path, status, application_id, settings, deleted_at)| FileRow {
+        |(path, status, application_id, settings)| FileRow {
             path,
             status,
             application_id,
             settings,
-            deleted_at,
         },
     )
-    .ok_or_else(|| invalid_file(format!("File not found: {file_id}")))
+    .ok_or_else(|| file_not_found(file_id))
 }
 
-fn validate_file_row(
+fn validate_file_row_for_add(
     row: &FileRow,
     field: &FlatFieldMetadata,
     file_id: Uuid,
-    expect_temporary: bool,
 ) -> Result<(), RunnerError> {
-    let expected_prefix = format!("files-field/{}/", field.universal_identifier);
-    if row.application_id != field.application_id || !row.path.starts_with(&expected_prefix) {
-        return Err(file_not_uploaded_for_field(file_id));
-    }
-    if row.deleted_at.is_some() || row.status != "UPLOADED" {
-        return Err(invalid_file(format!(
-            "File {file_id} upload has not been completed"
-        )));
-    }
+    validate_file_field_ownership(row, field, file_id)?;
     let temporary = row
         .settings
         .as_ref()
         .and_then(|settings| settings.get("isTemporaryFile"))
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    if expect_temporary && !temporary {
-        return Err(invalid_file(format!(
-            "File {file_id} is already associated with a permanent files field"
-        )));
+    if !temporary {
+        return Err(RunnerError::new_with_user_friendly(
+            "INVALID_INPUT",
+            format!("File {file_id} is already associated with a permanent files field"),
+            format!("File {file_id} is already associated with a permanent files field. Please re-upload the file."),
+        ));
     }
-    if !expect_temporary && temporary {
-        return Err(invalid_file(format!(
-            "File {file_id} to update should not be a temporary file"
-        )));
+    if row.status == "PENDING" {
+        return Err(RunnerError::new_with_user_friendly(
+            "INVALID_INPUT",
+            format!("File {file_id} upload has not been completed"),
+            format!("File {file_id} upload has not been completed. Please retry the upload."),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_file_row_for_update(
+    row: &FileRow,
+    field: &FlatFieldMetadata,
+    file_id: Uuid,
+) -> Result<(), RunnerError> {
+    validate_file_field_ownership(row, field, file_id)?;
+    let temporary = row
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("isTemporaryFile"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if temporary {
+        return Err(RunnerError::new_with_user_friendly(
+            "INVALID_INPUT",
+            format!("File {file_id} to update should not be a temporary file"),
+            String::from("An error occurred."),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_file_field_ownership(
+    row: &FileRow,
+    field: &FlatFieldMetadata,
+    file_id: Uuid,
+) -> Result<(), RunnerError> {
+    let expected_prefix = format!("files-field/{}/", field.universal_identifier);
+    if row.application_id != field.application_id || !row.path.starts_with(&expected_prefix) {
+        return Err(file_not_uploaded_for_field(file_id));
     }
     Ok(())
 }
@@ -325,7 +351,7 @@ async fn claim_file(
     let updated = sqlx::query(
         "UPDATE core.file SET settings = '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"applicationId\" = $3 \
-         AND status = 'UPLOADED'::core.file_status_enum AND \"deletedAt\" IS NULL \
+         AND status <> 'PENDING'::core.file_status_enum AND \"deletedAt\" IS NULL \
          AND path LIKE $4 AND settings @> '{\"isTemporaryFile\": true}'::jsonb",
     )
     .bind(file_id)
@@ -336,9 +362,11 @@ async fn claim_file(
     .await
     .map_err(RunnerError::database)?;
     if updated.rows_affected() != 1 {
-        return Err(invalid_file(format!(
-            "File {file_id} is already associated with a permanent files field"
-        )));
+        return Err(RunnerError::new_with_user_friendly(
+            "INVALID_INPUT",
+            format!("Files {file_id} were attached to another record first"),
+            format!("File {file_id} is already associated with a permanent files field. Please re-upload the file."),
+        ));
     }
     Ok(())
 }
@@ -350,11 +378,10 @@ async fn detach_file(
     file_id: Uuid,
 ) -> Result<(), RunnerError> {
     let path_prefix = format!("files-field/{}/%", field.universal_identifier);
-    let updated = sqlx::query(
+    sqlx::query(
         "UPDATE core.file SET \"deletedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"applicationId\" = $3 \
-         AND status = 'UPLOADED'::core.file_status_enum AND \"deletedAt\" IS NULL \
-         AND path LIKE $4 AND settings @> '{\"isTemporaryFile\": false}'::jsonb",
+         AND \"deletedAt\" IS NULL AND path LIKE $4",
     )
     .bind(file_id)
     .bind(workspace_id)
@@ -363,10 +390,11 @@ async fn detach_file(
     .execute(&mut *transaction)
     .await
     .map_err(RunnerError::database)?;
-    if updated.rows_affected() != 1 {
-        return Err(invalid_file(format!("File not found: {file_id}")));
-    }
     Ok(())
+}
+
+fn file_not_found(file_id: Uuid) -> RunnerError {
+    invalid_file(format!("File not found: {file_id}"))
 }
 
 fn file_item_value(item: &FileItem, extension: &str) -> Value {
@@ -410,5 +438,538 @@ mod tests {
         assert!(
             parse_file_items(Some(&json!([{"fileId": "not-a-uuid", "label": "File"}]))).is_err()
         );
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::query::runner::create_one_with_snapshot;
+    use crate::query::runner::run_mutation_one_with_snapshot;
+    use crate::query::runner::test_support;
+    use crate::query::runner::ActorContext;
+    use crate::query::runner::FilteredMutationKind;
+    use crate::query::runner::RunnerSchema;
+    use crate::state::AppState;
+    use serde_json::json;
+
+    const FOREIGN_FIELD_UI: Uuid = Uuid::from_u128(0x11111111_2222_4333_8444_555555555555);
+
+    fn avatar_field(schema: &RunnerSchema) -> FlatFieldMetadata {
+        schema
+            .object("person")
+            .expect("person model")
+            .fields_by_name
+            .values()
+            .find(|field| field.name == "avatarFile")
+            .cloned()
+            .expect("avatarFile files field")
+    }
+
+    async fn seed_file(
+        state: &AppState,
+        workspace_id: Uuid,
+        field: &FlatFieldMetadata,
+        path: &str,
+        status: &str,
+        settings: Value,
+    ) -> Uuid {
+        let file_id = Uuid::new_v4();
+        let mime_type = if status == "PENDING" {
+            "application/octet-stream"
+        } else {
+            "image/png"
+        };
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings) \
+             VALUES ($1, 12, $2, $3, $4, $5, $6::core.file_status_enum, $7)",
+        )
+        .bind(file_id)
+        .bind(workspace_id)
+        .bind(field.application_id)
+        .bind(path)
+        .bind(mime_type)
+        .bind(status)
+        .bind(&settings)
+        .execute(&state.core_pool)
+        .await
+        .expect("seed core.file row");
+        file_id
+    }
+
+    async fn file_state(state: &AppState, file_id: Uuid) -> (String, Value, bool) {
+        sqlx::query_as::<_, (String, Value, bool)>(
+            "SELECT status::text, settings, \"deletedAt\" IS NOT NULL \
+             FROM core.file WHERE id = $1",
+        )
+        .bind(file_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("core.file row state")
+    }
+
+    async fn person_count(seeded: &test_support::SeededWorkspace) -> i64 {
+        sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{}\".person",
+            seeded.schema_name
+        )))
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("person count")
+    }
+
+    fn avatar_value(file_id: Uuid, label: &str) -> String {
+        format!(r#"{{"fileId": "{file_id}", "label": "{label}"}}"#)
+    }
+
+    #[tokio::test]
+    async fn attach_claims_a_temporary_file_and_stores_a_leading_dot_extension() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded attach workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/avatar.PNG", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true, "toDelete": true}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let before = person_count(&seeded).await;
+
+        let created = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada", "lastName": "Lovelace"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "avatar.PNG")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create person with avatar file");
+
+        assert_eq!(created["avatarFile"][0]["extension"], json!(".PNG"));
+        assert_eq!(
+            created["avatarFile"][0]["fileId"],
+            json!(file_id.to_string())
+        );
+        assert_eq!(created["avatarFile"][0]["label"], json!("avatar.PNG"));
+        assert_eq!(person_count(&seeded).await, before + 1);
+
+        let (status, settings, deleted) = file_state(&seeded.state, file_id).await;
+        assert_eq!(status, "UPLOADED");
+        assert_eq!(settings["isTemporaryFile"], json!(false));
+        assert_eq!(settings["toDelete"], json!(false));
+        assert!(!deleted);
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn detach_soft_deletes_a_removed_file_and_leaves_a_retained_file_claimed() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded detach workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let removed = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/old.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let retained = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/new.pdf", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+
+        let created = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(removed, "old.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create person with avatar file");
+        let person_id =
+            Uuid::parse_str(created["id"].as_str().expect("person id")).expect("person identifier");
+
+        let replaced = run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Update,
+            Some(json!({"id": {"eq": person_id.to_string()}})),
+            Some(json!({"avatarFile": [
+                {"fileId": retained.to_string(), "label": "new.pdf"}
+            ]})),
+            Some(&actor),
+            false,
+            Vec::new(),
+        )
+        .await
+        .expect("replace the avatar file");
+        let after = replaced.after.as_ref().expect("after");
+        assert_eq!(after["avatarFile"].as_array().expect("files").len(), 1);
+        assert_eq!(
+            after["avatarFile"][0]["fileId"],
+            json!(retained.to_string())
+        );
+        assert_eq!(after["avatarFile"][0]["extension"], json!(".pdf"));
+
+        let (status, settings, deleted) = file_state(&seeded.state, removed).await;
+        assert!(deleted, "replaced file must be soft deleted");
+        assert_eq!(status, "UPLOADED");
+        assert_eq!(settings["isTemporaryFile"], json!(false));
+        let (retained_status, retained_settings, retained_deleted) =
+            file_state(&seeded.state, retained).await;
+        assert!(!retained_deleted, "newly attached file must stay visible");
+        assert_eq!(retained_settings["isTemporaryFile"], json!(false));
+        assert_eq!(retained_status, "UPLOADED");
+
+        let cleared = run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Update,
+            Some(json!({"id": {"eq": person_id.to_string()}})),
+            Some(json!({"avatarFile": []})),
+            Some(&actor),
+            false,
+            Vec::new(),
+        )
+        .await
+        .expect("clear the avatar file");
+        assert_eq!(
+            cleared
+                .after
+                .as_ref()
+                .expect("after")
+                .get("avatarFile")
+                .and_then(Value::as_array)
+                .map(Vec::len),
+            Some(0)
+        );
+        assert!(
+            file_state(&seeded.state, retained).await.2,
+            "cleared file must be soft deleted"
+        );
+        assert_eq!(person_count(&seeded).await, 1);
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_second_file_beyond_the_field_limit_is_rejected() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded limit workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let first = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/one.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let second = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/two.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let before = person_count(&seeded).await;
+
+        let error = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}, {}]}}"#,
+                avatar_value(first, "one.png"),
+                avatar_value(second, "two.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect_err("field limit must be enforced");
+
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert_eq!(error.message(), "Max number of files is 1");
+        assert_eq!(person_count(&seeded).await, before);
+        for file_id in [first, second] {
+            let (status, settings, deleted) = file_state(&seeded.state, file_id).await;
+            assert_eq!(status, "UPLOADED");
+            assert_eq!(settings["isTemporaryFile"], json!(true));
+            assert!(!deleted);
+        }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn an_uncompleted_upload_cannot_be_attached_and_creates_no_record() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded pending workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/half.png", field.universal_identifier),
+            "PENDING",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let before = person_count(&seeded).await;
+
+        let error = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "half.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect_err("pending upload must be rejected");
+
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert!(
+            error.message().contains("upload has not been completed"),
+            "unexpected message: {}",
+            error.message()
+        );
+        assert_eq!(person_count(&seeded).await, before);
+        let (status, settings, deleted) = file_state(&seeded.state, file_id).await;
+        assert_eq!(status, "PENDING");
+        assert_eq!(settings["isTemporaryFile"], json!(true));
+        assert!(!deleted);
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_file_already_claimed_by_another_record_cannot_be_reused() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded reuse workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/shared.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": false, "toDelete": false}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let before = person_count(&seeded).await;
+
+        let error = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "shared.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect_err("permanent file must not be reusable");
+
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert!(
+            error
+                .message()
+                .contains("already associated with a permanent files field"),
+            "unexpected message: {}",
+            error.message()
+        );
+        assert_eq!(
+            error.user_friendly_message(),
+            Some(
+                format!("File {file_id} is already associated with a permanent files field. Please re-upload the file.")
+                    .as_str()
+            )
+        );
+        assert_eq!(person_count(&seeded).await, before);
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_file_uploaded_for_another_field_is_rejected_before_claiming() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded ownership workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let foreign_prefix = format!("files-field/{FOREIGN_FIELD_UI}/");
+        let spoofed = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("{foreign_prefix}x.{}.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let before = person_count(&seeded).await;
+
+        let error = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(spoofed, "x.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect_err("foreign field upload must be rejected");
+
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert!(
+            error.message().contains("was not uploaded for this field"),
+            "unexpected message: {}",
+            error.message()
+        );
+        assert_eq!(person_count(&seeded).await, before);
+        assert_eq!(
+            file_state(&seeded.state, spoofed).await.1["isTemporaryFile"],
+            json!(true),
+            "rejected file must stay temporary"
+        );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_soft_deleted_file_is_reported_as_missing() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded missing workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/gone.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        sqlx::query("UPDATE core.file SET \"deletedAt\" = now() WHERE id = $1")
+            .bind(file_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("soft delete seeded file");
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let before = person_count(&seeded).await;
+
+        let error = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "gone.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect_err("soft deleted file must be missing");
+
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert_eq!(
+            error.message(),
+            format!("File not found: {file_id}"),
+            "unexpected message: {}",
+            error.message()
+        );
+        assert_eq!(person_count(&seeded).await, before);
+
+        test_support::drop_workspace(&seeded).await;
     }
 }

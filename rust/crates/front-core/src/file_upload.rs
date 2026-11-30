@@ -95,6 +95,19 @@ impl FileUploadState {
     }
 }
 
+pub fn cancel_active_states<'a, I>(states: I) -> usize
+where
+    I: IntoIterator<Item = &'a mut FileUploadState>,
+{
+    let mut cancelled = 0;
+    for state in states {
+        if state.cancel() {
+            cancelled += 1;
+        }
+    }
+    cancelled
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileUploadValidationError {
     Empty,
@@ -143,11 +156,9 @@ pub fn files_field_value(uploaded: &CompletedFileUpload, label: &str, extension:
 }
 
 pub fn files_field_extension_from_name(filename: &str) -> String {
-    let mut parts = filename.split('.').collect::<Vec<_>>();
-    if parts.len() > 1 {
-        String::from(parts.pop().unwrap_or_default())
-    } else {
-        String::new()
+    match filename.rfind('.') {
+        Some(index) => String::from(&filename[index..]),
+        None => String::new(),
     }
 }
 
@@ -596,11 +607,22 @@ mod tests {
 
     #[test]
     fn file_extension_matches_the_upstream_split_behavior() {
-        assert_eq!(files_field_extension_from_name(".env"), "env");
-        assert_eq!(files_field_extension_from_name("archive.tar.gz"), "gz");
-        assert_eq!(files_field_extension_from_name("Proposal.PDF"), "PDF");
+        assert_eq!(files_field_extension_from_name("document.pdf"), ".pdf");
+        assert_eq!(files_field_extension_from_name("my.file.name.txt"), ".txt");
         assert_eq!(files_field_extension_from_name("README"), "");
-        assert_eq!(files_field_extension_from_name("filename."), "");
+        assert_eq!(files_field_extension_from_name("my document file"), "");
+        assert_eq!(files_field_extension_from_name("file."), ".");
+        assert_eq!(files_field_extension_from_name(".gitignore"), ".gitignore");
+        assert_eq!(files_field_extension_from_name(".env.local"), ".local");
+        assert_eq!(files_field_extension_from_name(""), "");
+        assert_eq!(files_field_extension_from_name("archive.tar.gz"), ".gz");
+        assert_eq!(
+            files_field_extension_from_name("folder/subfolder/file.txt"),
+            ".txt"
+        );
+        assert_eq!(files_field_extension_from_name(".txt"), ".txt");
+        assert_eq!(files_field_extension_from_name("file...txt"), ".txt");
+        assert_eq!(files_field_extension_from_name("DOCUMENT.PDF"), ".PDF");
     }
 
     #[test]
@@ -655,5 +677,30 @@ mod tests {
         assert!(cancelled.cancel());
         assert_eq!(cancelled, FileUploadState::Cancelled);
         assert!(!cancelled.complete());
+    }
+
+    #[test]
+    fn cancellation_only_touches_rows_that_are_still_in_flight() {
+        let mut states = [
+            FileUploadState::Queued,
+            FileUploadState::Uploading {
+                loaded: 3,
+                total: 10,
+            },
+            FileUploadState::Completed,
+            FileUploadState::Failed(String::from("network error")),
+            FileUploadState::Cancelled,
+        ];
+
+        assert_eq!(cancel_active_states(states.iter_mut()), 2);
+        assert_eq!(states[0], FileUploadState::Cancelled);
+        assert_eq!(states[1], FileUploadState::Cancelled);
+        assert_eq!(states[2], FileUploadState::Completed);
+        assert_eq!(
+            states[3],
+            FileUploadState::Failed(String::from("network error"))
+        );
+        assert_eq!(states[4], FileUploadState::Cancelled);
+        assert_eq!(cancel_active_states(states.iter_mut()), 0);
     }
 }

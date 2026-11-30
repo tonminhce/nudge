@@ -471,7 +471,7 @@ pub fn set_column_cast(shape: &TableShape, column_name: &str) -> Result<String, 
         FieldMetadataType::Uuid
         | FieldMetadataType::Relation
         | FieldMetadataType::MorphRelation => String::from("::uuid"),
-        FieldMetadataType::RawJson => String::from("::jsonb"),
+        FieldMetadataType::RawJson | FieldMetadataType::Files => String::from("::jsonb"),
         FieldMetadataType::DateTime => String::from("::timestamptz"),
         FieldMetadataType::Date => String::from("::date"),
         FieldMetadataType::Select if ACTOR_SOURCE_ENUM_COLUMNS.contains(&column_name) => {

@@ -1,5 +1,7 @@
 use front_core::access_context::PermissionFlag;
 #[cfg(target_arch = "wasm32")]
+use front_core::file_upload::cancel_active_states;
+#[cfg(target_arch = "wasm32")]
 use front_core::file_upload::files_field_accepts_mime_type;
 #[cfg(target_arch = "wasm32")]
 use front_core::file_upload::files_field_extension_from_name;
@@ -193,14 +195,7 @@ pub fn FileFieldEditor(
                 for (id, file) in queued_files {
                     if signal.aborted() {
                         upload_rows.update(|rows| {
-                            for row in rows.iter_mut() {
-                                if matches!(
-                                    &row.state,
-                                    FileUploadState::Queued | FileUploadState::Uploading { .. }
-                                ) {
-                                    row.state.cancel();
-                                }
-                            }
+                            cancel_active_states(rows.iter_mut().map(|row| &mut row.state));
                         });
                         break;
                     }
@@ -249,14 +244,7 @@ pub fn FileFieldEditor(
                         }
                         Err(front_core::client::ClientError::Cancelled) => {
                             upload_rows.update(|rows| {
-                                for row in rows.iter_mut() {
-                                    if matches!(
-                                        &row.state,
-                                        FileUploadState::Queued | FileUploadState::Uploading { .. }
-                                    ) {
-                                        row.state.cancel();
-                                    }
-                                }
+                                cancel_active_states(rows.iter_mut().map(|row| &mut row.state));
                             });
                             break;
                         }
@@ -390,9 +378,8 @@ fn FileAttachmentItem(
         .filter(|label| !label.is_empty())
         .unwrap_or("Attachment")
         .to_string();
-    let extension = file["extension"]
-        .as_str()
-        .unwrap_or_default()
+    let stored_extension = file["extension"].as_str().unwrap_or_default().to_string();
+    let extension = stored_extension
         .trim_start_matches('.')
         .to_ascii_lowercase();
     let show_image_preview = is_image_extension(&extension);
@@ -499,7 +486,7 @@ fn FileAttachmentItem(
             {preview}
             <div class="files-field-item-info">
                 <span class="files-field-item-label">{label}</span>
-                {if extension.is_empty() { view! { <span /> }.into_any() } else { view! { <span class="files-field-item-extension">{extension}</span> }.into_any() }}
+                {if stored_extension.is_empty() { view! { <span /> }.into_any() } else { view! { <span class="files-field-item-extension">{stored_extension}</span> }.into_any() }}
             </div>
             <div class="files-field-item-actions">{actions}</div>
         </div>

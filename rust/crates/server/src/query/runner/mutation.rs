@@ -322,7 +322,7 @@ async fn run_mutation_inner(
             let previous_records =
                 read_stored_records(&mut **transaction, model, &columns, &ids).await?;
             sync_file_fields_on_update(
-                &mut **transaction,
+                transaction,
                 model,
                 &ids,
                 &previous_records,
