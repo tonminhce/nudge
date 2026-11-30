@@ -394,7 +394,7 @@ async fn run_mutation_inner(
     let compiled_statement = statement
         .compile()
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
-    let mut query = sqlx::query(&compiled_statement.text);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(compiled_statement.text.to_owned()));
 
     for value in &compiled_statement.values {
         query = super::base::bind_json_value(query, value)?;
@@ -533,7 +533,7 @@ async fn lock_update_candidates(
     );
     let compiled = crate::query::compile::compile_named_parameters(&sql, parameters)
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
-    let mut query = sqlx::query(&compiled.text);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(compiled.text.to_owned()));
     for value in &compiled.values {
         query = super::base::bind_json_value(query, value)?;
     }
@@ -742,20 +742,20 @@ mod db_tests {
             None,
         )?;
 
-        sqlx::query(&format!("CREATE SCHEMA {schema_sql}"))
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema_sql}")))
             .execute(&pool)
             .await
             .map_err(RunnerError::database)?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {table_sql} (id uuid PRIMARY KEY, \"jobTitle\" text NOT NULL)"
-        ))
+        )))
         .execute(&pool)
         .await
         .map_err(RunnerError::database)?;
         let record_id = Uuid::new_v4();
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO {table_sql} (id, \"jobTitle\") VALUES ($1, 'Engineer')"
-        ))
+        )))
         .bind(record_id)
         .execute(&pool)
         .await
@@ -785,17 +785,19 @@ mod db_tests {
             vec![String::from("jobTitle")],
         )
         .await;
-        let stored_title = sqlx::query_scalar::<_, String>(&format!(
+        let stored_title = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(format!(
             "SELECT \"jobTitle\" FROM {table_sql} WHERE id = $1"
-        ))
+        )))
         .bind(record_id)
         .fetch_one(&pool)
         .await
         .map_err(RunnerError::database)?;
-        sqlx::query(&format!("DROP SCHEMA {schema_sql} CASCADE"))
-            .execute(&pool)
-            .await
-            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {schema_sql} CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
 
         let rejected = rejected.expect_err("access-losing update must fail");
         assert_eq!(rejected.code(), "RECORD_DOES_NOT_SATISFY_RLS");

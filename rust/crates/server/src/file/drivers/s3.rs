@@ -879,13 +879,14 @@ fn parse_upload_id(body: &[u8]) -> Result<String, StorageError> {
                 collecting = true;
             }
             Ok(Event::Text(text)) if collecting => {
-                value.push_str(
-                    text.unescape()
-                        .map_err(|_| {
-                            StorageError::Backend(String::from("S3 multipart response was invalid"))
-                        })?
-                        .as_ref(),
-                );
+                let content = text.xml10_content().map_err(|_| {
+                    StorageError::Backend(String::from("S3 multipart response was invalid"))
+                })?;
+                value.push_str(content.as_ref());
+            }
+            Ok(Event::GeneralRef(reference)) if collecting => {
+                let content = resolve_xml_reference(&reference)?;
+                value.push_str(&content);
             }
             Ok(Event::End(element)) if collecting && element.name().as_ref() == b"UploadId" => {
                 if !value.is_empty() {
@@ -906,6 +907,25 @@ fn parse_upload_id(body: &[u8]) -> Result<String, StorageError> {
             }
         }
     }
+}
+
+fn resolve_xml_reference(
+    reference: &quick_xml::events::BytesRef<'_>,
+) -> Result<String, StorageError> {
+    if let Some(character) = reference
+        .resolve_char_ref()
+        .map_err(|_| StorageError::Backend(String::from("S3 multipart response was invalid")))?
+    {
+        return Ok(character.to_string());
+    }
+
+    let name = reference
+        .decode()
+        .map_err(|_| StorageError::Backend(String::from("S3 multipart response was invalid")))?;
+
+    quick_xml::escape::resolve_predefined_entity(&name)
+        .map(str::to_string)
+        .ok_or_else(|| StorageError::Backend(String::from("S3 multipart response was invalid")))
 }
 
 fn url_authority(url: &Url) -> String {
