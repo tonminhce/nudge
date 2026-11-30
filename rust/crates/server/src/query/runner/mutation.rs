@@ -646,6 +646,43 @@ pub async fn require_filtered_mutation(
     Ok(results.len())
 }
 
+#[allow(clippy::too_many_arguments)]
+pub async fn require_filtered_mutation_with_snapshots(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+) -> Result<Vec<MutationSnapshot>, RunnerError> {
+    if filter
+        .as_ref()
+        .and_then(Value::as_object)
+        .is_none_or(|filter| filter.is_empty())
+    {
+        return Err(RunnerError::new(
+            "INVALID_ARGS_FILTER",
+            "A filtered mutation requires a non-empty filter",
+        ));
+    }
+
+    run_mutation_with_snapshots(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+    )
+    .await
+}
+
 #[cfg(test)]
 mod db_tests {
     use super::*;

@@ -11,3 +11,4 @@ pub mod registry;
 pub use record::record_mutation_properties;
 pub use record::RecordOperationSignature;
 pub use registry::EventStreamRegistry;
+pub use registry::RecordBroadcastEvent;

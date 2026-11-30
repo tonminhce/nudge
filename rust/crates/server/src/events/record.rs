@@ -148,7 +148,7 @@ impl RecordOperationSignature {
         };
 
         match action {
-            "created" | "restored" => after.is_some_and(matches),
+            "created" | "upserted" | "restored" => after.is_some_and(matches),
             "updated" => match (before, after) {
                 (Some(before), Some(after)) if before.is_object() && after.is_object() => {
                     matches(before) || matches(after)
@@ -344,6 +344,16 @@ mod tests {
             "variables": {"cursorFilter": {"cursor": "abc", "cursorDirection": "sideways"}}
         }))
         .is_err());
+    }
+
+    #[test]
+    fn upserted_events_match_subscribed_record_snapshots() {
+        assert!(signature(json!({})).matches_record(
+            "upserted",
+            "person",
+            &json!({ "after": { "id": "person-1", "name": { "firstName": "Ada" } } }),
+            &TestSchema,
+        ));
     }
 
     #[test]

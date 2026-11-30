@@ -20,6 +20,7 @@ use super::base::normalize_record_links;
 use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::mutation::MutationSnapshot;
 use super::permissions::validate_write;
 use super::position::override_position_on_records;
 use super::relation_nested::resolve_relation_nested_queries;
@@ -37,12 +38,38 @@ pub struct CreateArgs {
     pub actor: Option<ActorContext>,
 }
 
+#[derive(Debug)]
+pub struct CreateManyEventSnapshots {
+    pub ids: Vec<Uuid>,
+    pub created_records: Vec<Value>,
+    pub updated_snapshots: Vec<MutationSnapshot>,
+}
+
+struct CreateManyExecution {
+    ids: Vec<Uuid>,
+    created_ids: Vec<Uuid>,
+    updated_snapshots: Vec<MutationSnapshot>,
+}
+
 pub async fn create_many(
     pool: &sqlx::PgPool,
     schema: &RunnerSchema,
     object_name_singular: &str,
     args: &CreateArgs,
 ) -> Result<Vec<Uuid>, RunnerError> {
+    Ok(
+        create_many_execution(pool, schema, object_name_singular, args)
+            .await?
+            .ids,
+    )
+}
+
+async fn create_many_execution(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    args: &CreateArgs,
+) -> Result<CreateManyExecution, RunnerError> {
     if args.records.len() > QUERY_MAX_RECORDS {
         return Err(RunnerError::too_many_records_to_update());
     }
@@ -104,13 +131,18 @@ pub async fn create_many(
     if args.upsert {
         let mut ids = vec![None; records.len()];
         let mut pending = Vec::new();
+        let mut created_ids = Vec::new();
+        let mut updated_snapshots = Vec::new();
 
         for (index, record) in records.into_iter().enumerate() {
-            if let Some(existing_id) =
+            if let Some((existing_id, snapshot)) =
                 upsert_existing_record(pool, schema, model, alias, &record, args.actor.as_ref())
                     .await?
             {
                 ids[index] = Some(existing_id);
+                if let Some(snapshot) = snapshot {
+                    updated_snapshots.push(snapshot);
+                }
             } else {
                 pending.push((index, record));
             }
@@ -164,16 +196,23 @@ pub async fn create_many(
             };
             for ((index, _), id) in pending.into_iter().zip(inserted) {
                 ids[index] = Some(id);
+                created_ids.push(id);
             }
         }
 
-        return ids
+        let ids = ids
             .into_iter()
             .map(|id| id.ok_or_else(RunnerError::record_not_found))
-            .collect();
+            .collect::<Result<Vec<_>, _>>()?;
+
+        return Ok(CreateManyExecution {
+            ids,
+            created_ids,
+            updated_snapshots,
+        });
     }
 
-    if validate_rls || recompute_access_groups {
+    let ids = if validate_rls || recompute_access_groups {
         let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
         if recompute_access_groups {
             crate::permissions::access_group::lock_company_access_groups(&mut transaction, schema)
@@ -201,10 +240,16 @@ pub async fn create_many(
             })?;
         }
         transaction.commit().await.map_err(RunnerError::database)?;
-        Ok(ids)
+        ids
     } else {
-        insert_records(pool, &model.shape, &records).await
-    }
+        insert_records(pool, &model.shape, &records).await?
+    };
+
+    Ok(CreateManyExecution {
+        created_ids: ids.clone(),
+        ids,
+        updated_snapshots: Vec::new(),
+    })
 }
 
 pub async fn create_many_with_snapshots(
@@ -225,6 +270,38 @@ pub async fn create_many_with_snapshots(
                 .ok_or_else(RunnerError::record_not_found)
         })
         .collect()
+}
+
+pub async fn create_many_with_event_snapshots(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    args: &CreateArgs,
+) -> Result<CreateManyEventSnapshots, RunnerError> {
+    let execution = create_many_execution(pool, schema, object_name_singular, args).await?;
+    let model = schema.object(object_name_singular)?;
+    let created_records = if execution.created_ids.is_empty() {
+        Vec::new()
+    } else {
+        let columns = readable_stored_columns(schema, model);
+        let records = read_stored_records(pool, model, &columns, &execution.created_ids).await?;
+        execution
+            .created_ids
+            .iter()
+            .map(|id| {
+                records
+                    .get(id)
+                    .cloned()
+                    .ok_or_else(RunnerError::record_not_found)
+            })
+            .collect::<Result<Vec<_>, _>>()?
+    };
+
+    Ok(CreateManyEventSnapshots {
+        ids: execution.ids,
+        created_records,
+        updated_snapshots: execution.updated_snapshots,
+    })
 }
 
 pub async fn create_one_with_snapshot(
@@ -366,7 +443,7 @@ async fn upsert_existing_record(
     alias: &str,
     record: &Map<String, Value>,
     actor: Option<&ActorContext>,
-) -> Result<Option<Uuid>, RunnerError> {
+) -> Result<Option<(Uuid, Option<MutationSnapshot>)>, RunnerError> {
     let unique_filters = unique_record_filters(model, record)?;
 
     if unique_filters.is_empty() {
@@ -455,7 +532,7 @@ async fn upsert_existing_record(
     }
 
     update_data.remove("createdBy");
-    super::mutation::run_mutation(
+    let snapshots = super::mutation::run_mutation_with_snapshots(
         pool,
         schema,
         model.object.name_singular.as_str(),
@@ -468,7 +545,7 @@ async fn upsert_existing_record(
     )
     .await?;
 
-    Ok(Some(existing_id))
+    Ok(Some((existing_id, snapshots.into_iter().next())))
 }
 
 fn bind_scalar_value<'q>(

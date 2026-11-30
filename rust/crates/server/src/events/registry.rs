@@ -27,7 +27,7 @@ use super::gate::PermissionFlagAcl;
 use super::payload::empty_payload;
 use super::payload::metadata_payload;
 use super::payload::queue_job_payload;
-use super::payload::record_event_payload;
+use super::payload::record_event_batch_payload;
 use super::payload::QueueJobEvent;
 use super::payload::RecordEvent;
 use super::record::actor_ids;
@@ -133,6 +133,12 @@ struct RegisteredStream {
 pub struct EventStreamRegistry {
     streams: Arc<Mutex<HashMap<(Uuid, String), RegisteredStream>>>,
     clock: Arc<dyn EventStreamClock>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RecordBroadcastEvent {
+    pub record_id: String,
+    pub properties: Value,
 }
 
 impl Default for EventStreamRegistry {
@@ -313,16 +319,51 @@ impl EventStreamRegistry {
         schema: &dyn SnapshotFilterSchema,
         actor: Option<&ActorContext>,
     ) {
+        self.publish_record_batch(
+            workspace_id,
+            object_metadata_id,
+            action,
+            object_name_singular,
+            vec![RecordBroadcastEvent {
+                record_id: record_id.to_string(),
+                properties,
+            }],
+            schema,
+            actor,
+        );
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "mirrors the upstream publishRecord call signature used by every mutation path"
+    )]
+    pub fn publish_record_batch(
+        &self,
+        workspace_id: Uuid,
+        object_metadata_id: Uuid,
+        action: &str,
+        object_name_singular: &str,
+        events: Vec<RecordBroadcastEvent>,
+        schema: &dyn SnapshotFilterSchema,
+        actor: Option<&ActorContext>,
+    ) {
+        if events.is_empty() {
+            return;
+        }
+
         if crate::webhook::service::is_installed()
             && object_name_singular != TIMELINE_ACTIVITY_OBJECT_NAME
         {
-            let event = webhook_record_event(record_id, &properties, actor);
+            let webhook_events = events
+                .iter()
+                .map(|event| webhook_record_event(&event.record_id, &event.properties, actor))
+                .collect();
             crate::webhook::service::spawn_record_event_batch(
                 &workspace_id.to_string(),
                 &object_metadata_id.to_string(),
                 object_name_singular,
                 action,
-                vec![event],
+                webhook_events,
             );
         }
         let streams = self.locked();
@@ -330,30 +371,38 @@ impl EventStreamRegistry {
             if *stream_workspace_id != workspace_id {
                 continue;
             }
-            let query_ids = stream
-                .queries
+            let (user_id, workspace_member_id) = actor_ids(actor);
+            let record_events = events
                 .iter()
-                .filter(|(_, signature)| {
-                    signature.matches_record(action, object_name_singular, &properties, schema)
+                .filter_map(|event| {
+                    let query_ids = stream
+                        .queries
+                        .iter()
+                        .filter(|(_, signature)| {
+                            signature.matches_record(
+                                action,
+                                object_name_singular,
+                                &event.properties,
+                                schema,
+                            )
+                        })
+                        .map(|(query_id, _)| query_id.clone())
+                        .collect::<Vec<_>>();
+                    (!query_ids.is_empty()).then(|| RecordEvent {
+                        action,
+                        object_name_singular,
+                        record_id: &event.record_id,
+                        properties: &event.properties,
+                        query_ids,
+                        user_id: user_id.clone(),
+                        workspace_member_id: workspace_member_id.clone(),
+                    })
                 })
-                .map(|(query_id, _)| query_id.clone())
                 .collect::<Vec<_>>();
-            if query_ids.is_empty() {
+            if record_events.is_empty() {
                 continue;
             }
-            let (user_id, workspace_member_id) = actor_ids(actor);
-            let payload = record_event_payload(
-                event_stream_id,
-                RecordEvent {
-                    action,
-                    object_name_singular,
-                    record_id,
-                    properties: &properties,
-                    query_ids,
-                    user_id,
-                    workspace_member_id,
-                },
-            );
+            let payload = record_event_batch_payload(event_stream_id, record_events);
             let _ = stream.sender.send(payload);
         }
     }

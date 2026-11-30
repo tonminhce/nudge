@@ -39,7 +39,7 @@ use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
 use crate::query::cursor::encode_cursor_data;
-use crate::query::runner::create_many;
+use crate::query::runner::create_many_with_event_snapshots;
 use crate::query::runner::create_one_with_snapshot;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
@@ -743,7 +743,7 @@ async fn execute_workspace(
                 &records,
             )
             .map_err(runner_graphql_error)?;
-            let ids = create_many(
+            let created = create_many_with_event_snapshots(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -756,6 +756,22 @@ async fn execute_workspace(
             )
             .await
             .map_err(runner_graphql_error)?;
+            super::record_events::publish_mutation_snapshots(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                "updated",
+                created.updated_snapshots,
+                actor.as_ref(),
+            );
+            super::record_events::publish_created_records(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                created.created_records,
+                actor.as_ref(),
+            );
+            let ids = created.ids;
             let filters = ids.iter().map(|id| id_filter(*id)).collect::<Vec<_>>();
 
             find_many(
@@ -2573,6 +2589,93 @@ mod tests {
     use crate::metadata::flat::FlatFieldMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::flat::FlatWorkspaceMaps;
+    use crate::query::runner::test_support::runner_schema;
+    use crate::query::runner::test_support::seeded_workspace;
+    use axum::http::Method;
+    use std::collections::HashMap;
+    use std::time::Duration;
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use tokio::net::TcpListener;
+    use tokio::sync::mpsc::UnboundedReceiver;
+    use tokio::sync::oneshot;
+
+    fn event_test_auth() -> AuthContext {
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: None,
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn drain_record_events(receiver: &mut UnboundedReceiver<Value>) -> Vec<Value> {
+        let mut events = Vec::new();
+        while let Ok(event) = receiver.try_recv() {
+            events.push(event);
+        }
+        events
+    }
+
+    fn assert_sse_actions(events: &[Value], expected: &[&str], record_count: usize) {
+        let actions = events
+            .iter()
+            .flat_map(|event| {
+                event["objectRecordEventsWithQueryIds"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+            })
+            .map(|event| {
+                assert_eq!(event["queryIds"], json!(["bulk-company-query"]));
+                event["objectRecordEvent"]["action"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+        let mut actual = actions;
+        actual.sort();
+        let mut expected = expected
+            .iter()
+            .flat_map(|action| std::iter::repeat_n((*action).to_string(), record_count))
+            .collect::<Vec<_>>();
+        expected.sort();
+        assert_eq!(actual, expected);
+    }
+
+    async fn read_test_webhook_request(socket: &mut tokio::net::TcpStream) -> Vec<u8> {
+        let mut received = Vec::new();
+        let mut buffer = [0_u8; 4096];
+        loop {
+            let read = socket.read(&mut buffer).await.unwrap();
+            if read == 0 {
+                break;
+            }
+            received.extend_from_slice(&buffer[..read]);
+            let Some(header_end) = received
+                .windows(4)
+                .position(|window| window == b"\r\n\r\n")
+                .map(|index| index + 4)
+            else {
+                continue;
+            };
+            let headers = String::from_utf8_lossy(&received[..header_end]).to_ascii_lowercase();
+            let body_length = headers
+                .lines()
+                .find_map(|line| line.strip_prefix("content-length:"))
+                .and_then(|value| value.trim().parse::<usize>().ok())
+                .unwrap_or_default();
+            if received.len() >= header_end + body_length {
+                break;
+            }
+        }
+        received
+    }
 
     #[test]
     fn search_locale_header_normalization_matches_upstream() {
@@ -2836,5 +2939,335 @@ mod tests {
             json!("This record already exists. Please check your data and try again.")
         );
         assert!(error["extensions"].get("subCode").is_none());
+    }
+
+    #[tokio::test]
+    async fn bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping bulk record event regression: NUDGE_TEST_DATABASE_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let Ok(redis_url) = std::env::var("TEST_REDIS_URL") else {
+            eprintln!(
+                "skipping bulk record event regression: TEST_REDIS_URL is not set, \
+                 run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding isolated bulk event workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading bulk event workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let runner_schema = Arc::new(runner_schema(&seeded).await);
+        let company = runner_schema
+            .object("company")
+            .expect("company runner model");
+        let company_table = format!(
+            "{}.{}",
+            crate::query::repository::quote_identifier(&company.shape.schema_name)
+                .expect("quoted company schema"),
+            crate::query::repository::quote_identifier(&company.shape.table_name)
+                .expect("quoted company table")
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let webhook_url = format!("http://{address}/hook");
+        let webhook_id = Uuid::new_v4();
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading test workspace application");
+        sqlx::query(
+            "INSERT INTO core.webhook \
+             (id, \"targetUrl\", operations, secret, \"workspaceId\", \"applicationId\", \"universalIdentifier\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(webhook_id)
+        .bind(&webhook_url)
+        .bind(vec!["company.*"])
+        .bind("bulk-event-regression-secret")
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(webhook_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the bulk event webhook");
+
+        let (receiver_ready, receiver_ready_rx) = oneshot::channel();
+        let (receiver_finish, receiver_finish_rx) = oneshot::channel();
+        let receiver_pool = state.core_pool.clone();
+        let receiver_table = company_table.clone();
+        let receiver = tokio::spawn(async move {
+            let mut payloads = Vec::new();
+            for _ in 0..10 {
+                let (mut socket, _) =
+                    tokio::time::timeout(Duration::from_secs(20), listener.accept())
+                        .await
+                        .expect("waiting for bulk webhook delivery")
+                        .expect("accepting bulk webhook delivery");
+                let request = read_test_webhook_request(&mut socket).await;
+                let header_end = request
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .expect("webhook request headers")
+                    + 4;
+                let payload: Value = serde_json::from_slice(&request[header_end..])
+                    .expect("webhook request payload");
+                let record_id =
+                    Uuid::parse_str(payload["record"]["id"].as_str().expect("webhook record id"))
+                        .expect("webhook record id UUID");
+                let record_exists: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                    "SELECT EXISTS (SELECT 1 FROM {receiver_table} WHERE id = $1)"
+                )))
+                .bind(record_id)
+                .fetch_one(&receiver_pool)
+                .await
+                .expect("checking committed webhook record");
+                assert!(record_exists);
+                payloads.push(payload);
+                socket
+                    .write_all(
+                        b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                    )
+                    .await
+                    .unwrap();
+            }
+            let _ = receiver_ready.send(());
+            let _ = receiver_finish_rx.await;
+            if let Ok(Ok((mut socket, _))) =
+                tokio::time::timeout(Duration::from_millis(1500), listener.accept()).await
+            {
+                let request = read_test_webhook_request(&mut socket).await;
+                let header_end = request
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .expect("extra webhook request headers")
+                    + 4;
+                payloads.push(
+                    serde_json::from_slice(&request[header_end..])
+                        .expect("extra webhook request payload"),
+                );
+                let _ = socket
+                    .write_all(
+                        b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                    )
+                    .await;
+            }
+            payloads
+        });
+
+        let redis = redis::Client::open(redis_url).expect("opening isolated webhook Redis");
+        assert!(crate::webhook::install_webhook_dispatcher(
+            state.core_pool.clone(),
+            redis
+        ));
+
+        let auth = event_test_auth();
+        let event_stream_id = format!("bulk-{}", Uuid::new_v4().simple());
+        let mut event_stream = state
+            .event_streams
+            .open(workspace_id, event_stream_id.clone(), &auth)
+            .expect("opening bulk record event stream");
+        assert!(state.event_streams.add_query(
+            workspace_id,
+            &event_stream_id,
+            &auth,
+            "bulk-company-query".to_string(),
+            crate::events::RecordOperationSignature::parse(json!({
+                "objectNameSingular": "company",
+                "variables": { "filter": {} }
+            }))
+            .expect("company event query signature")
+        ));
+
+        let graphql_request = parse_request(GraphqlRequestBody {
+            query: Some(
+                "mutation { createCompanies(data: [{ name: \"GraphQL Bulk One\" }, { name: \"GraphQL Bulk Two\" }]) { id name } }"
+                    .to_string(),
+            ),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing GraphQL bulk create");
+        let selected = select_operation(&graphql_request).expect("selecting bulk create");
+        let graphql_created = execute_workspace(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            &selected.field,
+            &graphql_request,
+            &HeaderMap::new(),
+            false,
+        )
+        .await
+        .expect("executing GraphQL bulk create");
+        assert_eq!(graphql_created.as_array().map(Vec::len), Some(2));
+        let graphql_ids = graphql_created
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|record| record["id"].as_str().unwrap().to_string())
+            .collect::<Vec<_>>();
+        let graphql_events = drain_record_events(&mut event_stream);
+        assert_eq!(graphql_events.len(), 2);
+        assert_sse_actions(&graphql_events, &["created", "upserted"], 2);
+
+        let actor = ActorContext::from_auth(&auth);
+        let rest_created = super::super::rest::dispatch_rest(
+            &state,
+            &maps,
+            &workspace_schema,
+            &runner_schema,
+            &Method::POST,
+            &["companies", "batch"],
+            &HashMap::new(),
+            json!({
+                "data": [
+                    { "name": "REST Bulk One" },
+                    { "name": "REST Bulk Two" }
+                ]
+            }),
+            actor.clone(),
+        )
+        .await
+        .expect("executing REST bulk create");
+        assert_eq!(rest_created.status(), StatusCode::CREATED);
+        let rest_created_body = axum::body::to_bytes(rest_created.into_body(), 1024 * 1024)
+            .await
+            .expect("reading REST bulk create response");
+        let rest_created_json: Value =
+            serde_json::from_slice(&rest_created_body).expect("REST bulk create JSON");
+        let rest_ids = rest_created_json["data"]["createCompanies"]
+            .as_array()
+            .expect("REST bulk create records")
+            .iter()
+            .map(|record| record["id"].as_str().unwrap().to_string())
+            .collect::<Vec<_>>();
+        assert_eq!(rest_ids.len(), 2);
+        let rest_create_events = drain_record_events(&mut event_stream);
+        assert_eq!(rest_create_events.len(), 2);
+        assert_sse_actions(&rest_create_events, &["created", "upserted"], 2);
+
+        let mut parameters = HashMap::new();
+        parameters.insert(
+            "filter".to_string(),
+            format!(
+                "id[in]:{}",
+                serde_json::to_string(&rest_ids).expect("serializing the record id filter")
+            ),
+        );
+        let rest_updated = super::super::rest::dispatch_rest(
+            &state,
+            &maps,
+            &workspace_schema,
+            &runner_schema,
+            &Method::PATCH,
+            &["companies"],
+            &parameters,
+            json!({ "data": { "name": "REST Bulk Updated" } }),
+            actor.clone(),
+        )
+        .await
+        .expect("executing REST bulk update");
+        assert!(rest_updated.status().is_success());
+        let rest_updated_body = axum::body::to_bytes(rest_updated.into_body(), 1024 * 1024)
+            .await
+            .expect("reading REST bulk update response");
+        assert!(serde_json::from_slice::<Value>(&rest_updated_body).is_ok());
+        let rest_update_events = drain_record_events(&mut event_stream);
+        assert_eq!(rest_update_events.len(), 1);
+        assert_sse_actions(&rest_update_events, &["updated"], 2);
+
+        tokio::time::timeout(Duration::from_secs(20), receiver_ready_rx)
+            .await
+            .expect("waiting for all committed webhook deliveries")
+            .expect("webhook receiver signal");
+        let constraint = crate::query::repository::quote_identifier(&format!(
+            "bulk_event_rollback_{}",
+            Uuid::new_v4().simple()
+        ))
+        .expect("quoted rollback test constraint");
+        let name_column = crate::query::repository::quote_identifier(
+            &company
+                .shape
+                .column("name")
+                .expect("company name column")
+                .column_name,
+        )
+        .expect("quoted company name column");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "ALTER TABLE {company_table} ADD CONSTRAINT {constraint} CHECK ({name_column} <> 'Bulk Rollback Failure')"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("adding isolated rollback constraint");
+        let mut rollback_parameters = HashMap::new();
+        rollback_parameters.insert(
+            "filter".to_string(),
+            format!(
+                "id[in]:{}",
+                serde_json::to_string(&rest_ids).expect("serializing the record id filter")
+            ),
+        );
+        let rolled_back = super::super::rest::dispatch_rest(
+            &state,
+            &maps,
+            &workspace_schema,
+            &runner_schema,
+            &Method::PATCH,
+            &["companies"],
+            &rollback_parameters,
+            json!({ "data": { "name": "Bulk Rollback Failure" } }),
+            actor,
+        )
+        .await;
+        assert!(rolled_back.is_err());
+        assert!(drain_record_events(&mut event_stream).is_empty());
+        let unchanged: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM {company_table} WHERE id = ANY($1::uuid[]) AND name = 'REST Bulk Updated'"
+        )))
+        .bind(
+            rest_ids
+                .iter()
+                .map(|id| Uuid::parse_str(id).unwrap())
+                .collect::<Vec<_>>(),
+        )
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("checking rolled-back company names");
+        assert_eq!(unchanged, 2);
+        let _ = receiver_finish.send(());
+        let webhook_payloads = receiver.await.expect("joining webhook receiver");
+        assert_eq!(webhook_payloads.len(), 10);
+        let mut event_names = HashMap::new();
+        let mut event_ids = std::collections::HashSet::new();
+        for payload in webhook_payloads {
+            *event_names
+                .entry(payload["eventName"].as_str().unwrap().to_string())
+                .or_insert(0usize) += 1;
+            assert!(event_ids.insert(payload["eventId"].as_str().unwrap().to_string()));
+        }
+        assert_eq!(event_names.get("company.created"), Some(&4));
+        assert_eq!(event_names.get("company.upserted"), Some(&4));
+        assert_eq!(event_names.get("company.updated"), Some(&2));
+        assert_eq!(event_ids.len(), 10);
+        assert_ne!(graphql_ids[0], graphql_ids[1]);
     }
 }

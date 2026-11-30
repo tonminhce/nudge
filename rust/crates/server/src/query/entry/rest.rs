@@ -30,7 +30,7 @@ use crate::permissions::PermissionError;
 use crate::query::cursor::decode_cursor;
 use crate::query::runner::aggregate::Aggregate;
 use crate::query::runner::aggregate::AggregateOperation;
-use crate::query::runner::create_many;
+use crate::query::runner::create_many_with_event_snapshots;
 use crate::query::runner::create_one;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
@@ -38,7 +38,7 @@ use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::group_by;
 use crate::query::runner::merge_many;
-use crate::query::runner::require_filtered_mutation;
+use crate::query::runner::require_filtered_mutation_with_snapshots;
 use crate::query::runner::run_mutation;
 use crate::query::runner::run_mutation_one;
 use crate::query::runner::ActorContext;
@@ -338,7 +338,7 @@ impl RestError {
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn dispatch_rest(
+pub(super) async fn dispatch_rest(
     state: &AppState,
     _maps: &FlatWorkspaceMaps,
     schema: &WorkspaceSchema,
@@ -356,7 +356,8 @@ async fn dispatch_rest(
             return Err(RestError::method_not_allowed());
         }
 
-        let object = path[0];
+        let object_model = rest_object(schema, path[0])?;
+        let object = object_model.name_singular.clone();
         let records = body
             .get("data")
             .and_then(Value::as_array)
@@ -368,10 +369,10 @@ async fn dispatch_rest(
                     .collect::<Vec<_>>()
             })
             .ok_or_else(|| RestError::bad_request("createMany requires data"))?;
-        let ids = create_many(
+        let created = create_many_with_event_snapshots(
             &state.core_pool,
             runner_schema,
-            object,
+            &object,
             &CreateArgs {
                 records,
                 upsert: parse_bool(parameter(parameters, "upsert"))?.unwrap_or(false),
@@ -381,16 +382,28 @@ async fn dispatch_rest(
         )
         .await
         .map_err(rest_runner_error)?;
-        let mut records = records_by_ids(state, runner_schema, object, &ids, false, &[]).await?;
-        let object = rest_object(schema, object)
-            .map(|model| model.name_singular.as_str())
-            .unwrap_or(object);
-        shape_rest_records(runner_schema, object, &mut records, None, &[]);
-        let plural = schema
-            .object(object)
-            .map(|object| object.name_plural.clone())
-            .unwrap_or_else(|| object.to_string());
-        let response = format_mutation_array(&pascal_case(&plural), records);
+        super::record_events::publish_mutation_snapshots(
+            state,
+            runner_schema,
+            &object,
+            "updated",
+            created.updated_snapshots,
+            Some(&actor),
+        );
+        super::record_events::publish_created_records(
+            state,
+            runner_schema,
+            &object,
+            created.created_records,
+            Some(&actor),
+        );
+        let ids = created.ids;
+        let mut records = records_by_ids(state, runner_schema, &object, &ids, false, &[]).await?;
+        shape_rest_records(runner_schema, &object, &mut records, None, &[]);
+        let response = format_mutation_array(
+            &format!("create{}", pascal_case(&object_model.name_plural)),
+            records,
+        );
 
         return Ok((StatusCode::CREATED, Json(response)).into_response());
     }
@@ -746,7 +759,7 @@ async fn dispatch_rest(
                 .get("data")
                 .cloned()
                 .ok_or_else(|| RestError::bad_request("updateMany requires data"))?;
-            require_filtered_mutation(
+            let snapshots = require_filtered_mutation_with_snapshots(
                 &state.core_pool,
                 runner_schema,
                 object,
@@ -759,6 +772,14 @@ async fn dispatch_rest(
             )
             .await
             .map_err(rest_runner_error)?;
+            super::record_events::publish_mutation_snapshots(
+                state,
+                runner_schema,
+                object,
+                "updated",
+                snapshots,
+                Some(&actor),
+            );
             let mut records = find_many(
                 &state.core_pool,
                 runner_schema,
