@@ -364,6 +364,39 @@ pub fn FileFieldDisplay(value: Value) -> impl IntoView {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AttachmentTrigger {
+    Preview,
+    Download,
+    Disabled,
+}
+
+pub(crate) fn attachment_trigger(
+    preview_enabled: bool,
+    download_allowed: bool,
+    has_url: bool,
+) -> AttachmentTrigger {
+    if !has_url {
+        return AttachmentTrigger::Disabled;
+    }
+    if preview_enabled {
+        AttachmentTrigger::Preview
+    } else if download_allowed {
+        AttachmentTrigger::Download
+    } else {
+        AttachmentTrigger::Disabled
+    }
+}
+
+fn attachment_tile(show_image: bool, src: String, label: String, extension: String) -> AnyView {
+    if show_image {
+        view! { <img src=src alt=label loading="lazy" /> }.into_any()
+    } else {
+        let text = file_extension_label(&extension);
+        view! { <span>{text}</span> }.into_any()
+    }
+}
+
 #[component]
 fn FileAttachmentItem(
     file: Value,
@@ -387,30 +420,75 @@ fn FileAttachmentItem(
     let file_id = file["fileId"].as_str().unwrap_or_default().to_string();
     let url = safe_file_url(file["url"].as_str());
     let preview_open = RwSignal::new(false);
-    let preview = match (url.clone(), is_image_extension(&extension)) {
-        (Some(url), true) => view! {
-            <button type="button" class="files-field-preview" aria-label=format!("Preview {label}") on:click=move |_| preview_open.set(true)>
-                <img src=url alt=label.clone() loading="lazy" />
-            </button>
-        }.into_any(),
-        (Some(_), false) => view! {
-            <button type="button" class="files-field-preview-icon" aria-label=format!("Preview {label}") on:click=move |_| preview_open.set(true)>
-                <span>{file_extension_label(&extension)}</span>
-            </button>
-        }.into_any(),
-        (None, _) => view! {
-            <span class="files-field-preview-icon files-field-preview-disabled" aria-hidden="true">
-                <span>{file_extension_label(&extension)}</span>
-            </span>
-        }.into_any(),
-    };
-    let preview_action = if url.is_some() {
-        view! {
-            <button type="button" class="files-field-action" on:click=move |_| preview_open.set(true)>"Preview"</button>
-        }.into_any()
+    let tile_class = if show_image_preview {
+        "files-field-preview"
     } else {
-        view! { <span /> }.into_any()
+        "files-field-preview-icon"
     };
+    let trigger_access = access.clone();
+    let has_url = url.is_some();
+    let trigger = Signal::derive(move || {
+        attachment_trigger(
+            trigger_access.config.get().is_attachment_preview_enabled,
+            trigger_access
+                .permissions
+                .get()
+                .allows(PermissionFlag::DownloadFile),
+            has_url,
+        )
+    });
+    let tile_src = url.clone().unwrap_or_default();
+    let tile_label = label.clone();
+    let tile_extension = extension.clone();
+    let preview = match url.clone() {
+        Some(url) => {
+            let download_url = StoredValue::new(url);
+            let download_label = StoredValue::new(label.clone());
+            let fallback_class = tile_class;
+            let fallback_src = tile_src.clone();
+            let fallback_label = tile_label.clone();
+            let fallback_extension = tile_extension.clone();
+            let open_label = label.clone();
+            view! {
+                <Show
+                    when=move || trigger.get() == AttachmentTrigger::Preview
+                    fallback=move || match trigger.get() {
+                        AttachmentTrigger::Download => view! {
+                            <a class=fallback_class aria-label=format!("Download {}", fallback_label.clone())
+                                href=move || download_url.get_value() download=move || download_label.get_value() rel="noopener noreferrer">
+                                {attachment_tile(show_image_preview, fallback_src.clone(), fallback_label.clone(), fallback_extension.clone())}
+                            </a>
+                        }.into_any(),
+                        _ => view! {
+                            <span class=format!("{fallback_class} files-field-preview-disabled") aria-hidden="true">
+                                {attachment_tile(show_image_preview, fallback_src.clone(), fallback_label.clone(), fallback_extension.clone())}
+                            </span>
+                        }.into_any(),
+                    }
+                >
+                    <button type="button" class=tile_class aria-label=format!("Preview {open_label}") on:click=move |_| preview_open.set(true)>
+                        {attachment_tile(show_image_preview, tile_src.clone(), tile_label.clone(), tile_extension.clone())}
+                    </button>
+                </Show>
+            }.into_any()
+        }
+        None => {
+            let disabled_class = tile_class;
+            let disabled_src = tile_src.clone();
+            let disabled_label = tile_label.clone();
+            let disabled_extension = tile_extension.clone();
+            view! {
+                <span class=format!("{disabled_class} files-field-preview-disabled") aria-hidden="true">
+                    {attachment_tile(false, disabled_src.clone(), disabled_label.clone(), disabled_extension.clone())}
+                </span>
+            }.into_any()
+        }
+    };
+    let preview_action = view! {
+        <Show when=move || trigger.get() == AttachmentTrigger::Preview fallback=|| view! { <span /> }.into_any()>
+            <button type="button" class="files-field-action" on:click=move |_| preview_open.set(true)>"Preview"</button>
+        </Show>
+    }.into_any();
     let download_action = if let Some(url) = url.clone() {
         let download_access = StoredValue::new(access.clone());
         let download_url = StoredValue::new(url);
@@ -615,10 +693,40 @@ fn remove_file_value(
 
 #[cfg(test)]
 mod tests {
+    use super::attachment_trigger;
     use super::file_extension_label;
     use super::is_browser_preview_extension;
     use super::is_image_extension;
     use super::safe_file_url;
+    use super::AttachmentTrigger;
+
+    #[test]
+    fn the_attachment_trigger_follows_the_preview_policy_before_download() {
+        assert_eq!(
+            attachment_trigger(true, true, true),
+            AttachmentTrigger::Preview
+        );
+        assert_eq!(
+            attachment_trigger(true, false, true),
+            AttachmentTrigger::Preview
+        );
+        assert_eq!(
+            attachment_trigger(false, true, true),
+            AttachmentTrigger::Download
+        );
+        assert_eq!(
+            attachment_trigger(false, false, true),
+            AttachmentTrigger::Disabled
+        );
+        assert_eq!(
+            attachment_trigger(true, true, false),
+            AttachmentTrigger::Disabled
+        );
+        assert_eq!(
+            attachment_trigger(false, true, false),
+            AttachmentTrigger::Disabled
+        );
+    }
 
     #[test]
     fn file_labels_and_preview_urls_are_derived_without_accepting_script_urls() {

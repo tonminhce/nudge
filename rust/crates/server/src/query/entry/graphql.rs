@@ -1392,6 +1392,23 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                         .is_some_and(|items| items.iter().any(|item| !item.is_object()))
                 {
                     child
+                } else if child.as_array().is_some_and(|items| {
+                    items
+                        .iter()
+                        .all(|item| item.get("fileId").is_some())
+                        && selection
+                            .selection
+                            .iter()
+                            .any(|child_selection| child_selection.name == "fileId")
+                }) {
+                    Value::Array(
+                        child
+                            .as_array()
+                            .expect("array checked")
+                            .iter()
+                            .map(|item| project_record(item, &selection.selection, "File"))
+                            .collect(),
+                    )
                 } else if selection.selection.iter().any(|s| {
                     s.name == "edges"
                         || s.name == "totalCount"
@@ -3227,6 +3244,81 @@ mod tests {
                 "text": null
             })
         );
+    }
+
+    #[test]
+    fn the_upstream_files_selection_projects_file_objects_instead_of_nulls() {
+        let file_id = "3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f708";
+        let record = json!({
+            "id": "11111111-1111-1111-1111-111111111111",
+            "avatarFile": [
+                {
+                    "fileId": file_id,
+                    "label": "portrait.PNG",
+                    "extension": ".PNG",
+                    "url": format!("/file/files-field/{file_id}")
+                }
+            ],
+            "emptyFile": []
+        });
+        let selection = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let avatar_selection = FieldSelection {
+            alias: None,
+            name: "avatarFile".to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: vec![
+                selection("__typename"),
+                selection("fileId"),
+                selection("label"),
+                selection("extension"),
+                selection("url"),
+            ],
+            spreads: Vec::new(),
+        };
+        let empty_selection = FieldSelection {
+            selection: avatar_selection.selection.clone(),
+            ..empty_field_selection("emptyFile")
+        };
+
+        let projected = project_record(
+            &record,
+            &[selection("id"), avatar_selection, empty_selection],
+            "Person",
+        );
+
+        assert_eq!(
+            projected["avatarFile"],
+            json!([{
+                "__typename": "File",
+                "fileId": file_id,
+                "label": "portrait.PNG",
+                "extension": ".PNG",
+                "url": format!("/file/files-field/{file_id}")
+            }])
+        );
+        assert_eq!(projected["emptyFile"], json!([]));
+    }
+
+    fn empty_field_selection(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
     }
 
     #[test]

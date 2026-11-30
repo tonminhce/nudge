@@ -38,6 +38,7 @@ pub const FILE_CONTENT_SNIFF_BYTE_COUNT: u64 = 64 * 1024;
 pub const COMPLETE_FILE_UPLOAD_DEADLINE_SECS: u64 = 60;
 pub const PENDING_FILE_MAX_AGE_SECS: i64 = 24 * 60 * 60;
 pub const RECORD_EXPORT_FILE_MAX_AGE_SECS: i64 = 60 * 60;
+pub const TEMPORARY_FILE_EXPIRES_AFTER_SECS: i64 = 24 * 60 * 60;
 pub const PENDING_FILE_CLEANUP_BATCH_SIZE: i64 = 200;
 pub const DIRECT_UPLOAD_CONTENT_TYPE: &str = "application/octet-stream";
 
@@ -1016,22 +1017,8 @@ async fn complete_file_upload_inner(
         )
         .await?;
 
-    let affected = sqlx::query(
-        "UPDATE core.file SET status = 'UPLOADED'::core.file_status_enum, \"mimeType\" = $3, size = $4 \
-         WHERE id = $1 AND status = 'PENDING'::core.file_status_enum",
-    )
-    .bind(file_id)
-    .bind(workspace_id)
-    .bind(&info.mime_type)
-    .bind(size)
-    .execute(&state.core_pool)
-    .await
-    .map_err(|error| UploadError::new(
-        UploadErrorCode::StorageInconsistent,
-        error.to_string(),
-        "The file could not be confirmed.",
-    ))?
-    .rows_affected();
+    let affected =
+        mark_upload_completed(state, file_id, workspace_id, &info.mime_type, size).await?;
 
     if affected == 0 {
         return Err(UploadError::new(
@@ -1042,6 +1029,38 @@ async fn complete_file_upload_inner(
     }
 
     signed_completion(state, &file, folder, workspace_id, size).await
+}
+
+async fn mark_upload_completed(
+    state: &AppState,
+    file_id: Uuid,
+    workspace_id: Uuid,
+    mime_type: &str,
+    size: i64,
+) -> Result<u64, UploadError> {
+    sqlx::query(
+        "UPDATE core.file SET status = 'UPLOADED'::core.file_status_enum, \"mimeType\" = $3, size = $4, \
+         settings = CASE WHEN settings @> '{\"isTemporaryFile\": true}'::jsonb \
+                          AND settings->>'expiresAt' IS NULL \
+                         THEN jsonb_set(settings, '{expiresAt}', \
+                              to_jsonb(to_char(now() + make_interval(secs => $5), \
+                                             'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))) \
+                         ELSE settings END \
+         WHERE id = $1 AND status = 'PENDING'::core.file_status_enum",
+    )
+    .bind(file_id)
+    .bind(workspace_id)
+    .bind(mime_type)
+    .bind(size)
+    .bind(TEMPORARY_FILE_EXPIRES_AFTER_SECS)
+    .execute(&state.core_pool)
+    .await
+    .map(|result| result.rows_affected())
+    .map_err(|error| UploadError::new(
+        UploadErrorCode::StorageInconsistent,
+        error.to_string(),
+        "The file could not be confirmed.",
+    ))
 }
 
 async fn sanitize_pending_svg(
@@ -1284,36 +1303,47 @@ fn argument_folder(field: &FieldSelection) -> Result<FileFolder, GraphQlError> {
 }
 
 pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
+    cleanup_stale_files_at(state, Utc::now()).await
+}
+
+async fn cleanup_stale_files_at(
+    state: &AppState,
+    reference_time: DateTime<Utc>,
+) -> Result<i64, UploadError> {
     let storage = file_storage(state)?;
     let stale = sqlx::query_as::<_, StoredFileRow>(
         "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
          \"applicationId\", settings, \"createdAt\", \"deletedAt\" \
          FROM core.file \
          WHERE (status = 'PENDING'::core.file_status_enum \
-                AND \"createdAt\" < now() - make_interval(secs => $1) \
+                AND \"createdAt\" < $4 - make_interval(secs => $1) \
                 AND \"workspaceId\" IS NOT NULL \
                 AND path NOT LIKE 'workspace-data-export/%') \
             OR (path LIKE 'record-export/%' \
-                AND \"createdAt\" < now() - make_interval(secs => $2) \
+                AND \"createdAt\" < $4 - make_interval(secs => $2) \
                 AND \"workspaceId\" IS NOT NULL) \
             OR (status = 'UPLOADED'::core.file_status_enum \
                 AND \"workspaceId\" IS NOT NULL \
                 AND settings @> '{\"isTemporaryFile\": true}' \
-                AND \"settings\"->>'expiresAt' <= to_char(now(), 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') \
+                AND \"settings\"->>'expiresAt' <= to_char($4, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') \
                 AND \"deletedAt\" IS NULL) \
-            OR (\"deletedAt\" IS NOT NULL AND \"workspaceId\" IS NOT NULL) \
+            OR (\"deletedAt\" IS NOT NULL AND \"workspaceId\" IS NOT NULL \
+                AND path LIKE 'files-field/%') \
          LIMIT $3",
     )
     .bind(PENDING_FILE_MAX_AGE_SECS)
     .bind(RECORD_EXPORT_FILE_MAX_AGE_SECS)
     .bind(PENDING_FILE_CLEANUP_BATCH_SIZE)
+    .bind(reference_time)
     .fetch_all(&state.core_pool)
     .await
-    .map_err(|error| UploadError::new(
-        UploadErrorCode::StorageInconsistent,
-        error.to_string(),
-        "Stale files could not be listed.",
-    ))?;
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "Stale files could not be listed.",
+        )
+    })?;
     let mut deleted = 0_i64;
 
     for file in stale {
@@ -1417,6 +1447,59 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
             )
             .await;
         let _ = storage.delete_file(&location, &resource_path).await;
+    }
+
+    let promoted = sqlx::query_as::<_, StoredFileRow>(
+        "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
+         \"applicationId\", settings, \"createdAt\", \"deletedAt\" \
+         FROM core.file \
+         WHERE path LIKE 'files-field/%' \
+           AND status IN ('UPLOADED'::core.file_status_enum, 'REMOTE'::core.file_status_enum) \
+           AND \"workspaceId\" IS NOT NULL \
+           AND \"deletedAt\" IS NULL \
+           AND \"createdAt\" < $3 - make_interval(secs => $1) \
+         LIMIT $2",
+    )
+    .bind(PENDING_FILE_MAX_AGE_SECS)
+    .bind(PENDING_FILE_CLEANUP_BATCH_SIZE)
+    .bind(reference_time)
+    .fetch_all(&state.core_pool)
+    .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "Stale upload staging objects could not be listed.",
+        )
+    })?;
+
+    for file in promoted {
+        let Some(workspace_id) = file.workspace_id else {
+            continue;
+        };
+        let Some(folder) = FileFolder::from_path(&file.path) else {
+            continue;
+        };
+        let Ok(application_universal_identifier) =
+            application_by_id(state, workspace_id, file.application_id).await
+        else {
+            continue;
+        };
+        let location = FileLocation {
+            workspace_id,
+            application_universal_identifier,
+            folder,
+        };
+        let Ok(resource_path) = remove_file_folder_from_file_entity_path(&file.path) else {
+            continue;
+        };
+
+        let _ = storage
+            .delete_file(
+                &location,
+                &build_pending_upload_resource_path(file.id, &resource_path),
+            )
+            .await;
     }
 
     Ok(deleted)
@@ -1552,5 +1635,225 @@ mod db_tests {
         assert!(!folder_dir.join(format!("{file_id}.txt")).exists());
         assert!(!pending_dir.join(format!("{file_id}.txt")).exists());
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    struct CleanupFixture {
+        state: AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        universal_identifier: Uuid,
+        root: std::path::PathBuf,
+    }
+
+    impl CleanupFixture {
+        fn folder_dir(&self, folder: FileFolder) -> std::path::PathBuf {
+            self.root
+                .join(self.workspace_id.to_string())
+                .join(self.universal_identifier.to_string())
+                .join(folder.as_str())
+        }
+
+        fn staged_path(&self, folder: FileFolder, file_id: Uuid) -> std::path::PathBuf {
+            self.folder_dir(folder)
+                .join(crate::file::validation::PENDING_UPLOAD_PATH_PREFIX)
+                .join(file_id.to_string())
+                .join(format!("{file_id}.txt"))
+        }
+
+        fn stored_path(&self, folder: FileFolder, file_id: Uuid) -> std::path::PathBuf {
+            self.folder_dir(folder).join(format!("{file_id}.txt"))
+        }
+    }
+
+    async fn cleanup_fixture(url: &str, label: &str) -> CleanupFixture {
+        let mut seeded = seeded_workspace(url)
+            .await
+            .expect("seeded cleanup workspace");
+        let root = std::env::temp_dir().join(format!("nudge-file-{label}-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, universal_identifier): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT w.\"workspaceCustomApplicationId\", a.\"universalIdentifier\" \
+             FROM core.workspace w \
+             JOIN core.application a ON a.id = w.\"workspaceCustomApplicationId\" \
+             WHERE w.id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application identifiers");
+
+        CleanupFixture {
+            state: seeded.state,
+            workspace_id: seeded.workspace_id,
+            application_id,
+            universal_identifier,
+            root,
+        }
+    }
+
+    async fn file_row_count(state: &AppState, file_id: Uuid) -> i64 {
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+            .bind(file_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("counting the file row")
+    }
+
+    fn past_the_grace_period() -> DateTime<Utc> {
+        Utc::now() + chrono::Duration::seconds(PENDING_FILE_MAX_AGE_SECS + 60)
+    }
+
+    #[tokio::test]
+    async fn a_completed_upload_that_is_never_attached_expires_and_is_reaped() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = cleanup_fixture(&url, "expiry").await;
+        let file_id = Uuid::new_v4();
+        let bytes = b"attachment payload";
+        let staged = fixture.staged_path(FileFolder::FilesField, file_id);
+        let stored = fixture.stored_path(FileFolder::FilesField, file_id);
+
+        insert_pending_file(
+            &fixture.state,
+            fixture.workspace_id,
+            fixture.application_id,
+            file_id,
+            &format!("files-field/{file_id}.txt"),
+            i64::try_from(bytes.len()).expect("the declared size fits"),
+        )
+        .await
+        .expect("declaring the pending file row");
+        receive_file_stream(
+            &fixture.state,
+            fixture.workspace_id,
+            file_id,
+            axum::body::Body::from(&bytes[..]),
+        )
+        .await
+        .expect("streaming the upload body");
+        complete_file_upload(&fixture.state, fixture.workspace_id, file_id, None)
+            .await
+            .expect("completing the upload");
+
+        assert!(!staged.exists());
+        assert!(stored.exists());
+        let expiry = sqlx::query_scalar::<_, Option<String>>(
+            "SELECT settings->>'expiresAt' FROM core.file WHERE id = $1",
+        )
+        .bind(file_id)
+        .fetch_one(&fixture.state.core_pool)
+        .await
+        .expect("reading the completion expiry");
+        assert!(expiry.is_some());
+        let expiry_is_future = sqlx::query_scalar::<_, bool>(
+            "SELECT (settings->>'expiresAt')::timestamptz > now() FROM core.file WHERE id = $1",
+        )
+        .bind(file_id)
+        .fetch_one(&fixture.state.core_pool)
+        .await
+        .expect("comparing the completion expiry with the clock");
+        assert!(expiry_is_future);
+
+        cleanup_stale_files_at(&fixture.state, Utc::now())
+            .await
+            .expect("cleanup inside the grace period");
+        assert_eq!(file_row_count(&fixture.state, file_id).await, 1);
+        assert!(stored.exists());
+
+        let deleted = cleanup_stale_files_at(&fixture.state, past_the_grace_period())
+            .await
+            .expect("cleanup after the grace period");
+
+        assert!(deleted >= 1);
+        assert_eq!(file_row_count(&fixture.state, file_id).await, 0);
+        assert!(!stored.exists());
+        let _ = std::fs::remove_dir_all(&fixture.root);
+    }
+
+    #[tokio::test]
+    async fn cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = cleanup_fixture(&url, "retention").await;
+        let picture_id = Uuid::new_v4();
+        let stored = fixture.stored_path(FileFolder::CorePicture, picture_id);
+        std::fs::create_dir_all(fixture.folder_dir(FileFolder::CorePicture))
+            .expect("creating the picture directory");
+        std::fs::write(&stored, b"picture-bytes").expect("writing the picture object");
+
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
+              \"contentSha256\", \"deletedAt\") \
+             VALUES ($1, 13, $2, $3, $4, 'image/png', 'UPLOADED', NULL, NULL, now())",
+        )
+        .bind(picture_id)
+        .bind(fixture.workspace_id)
+        .bind(fixture.application_id)
+        .bind(format!("core-picture/{picture_id}.png"))
+        .execute(&fixture.state.core_pool)
+        .await
+        .expect("inserting the soft deleted picture row");
+
+        let deleted = cleanup_stale_files_at(&fixture.state, past_the_grace_period())
+            .await
+            .expect("stale file cleanup");
+
+        assert_eq!(deleted, 0);
+        assert_eq!(file_row_count(&fixture.state, picture_id).await, 1);
+        assert!(stored.exists());
+        let _ = std::fs::remove_dir_all(&fixture.root);
+    }
+
+    #[tokio::test]
+    async fn cleanup_removes_a_staged_copy_left_by_a_replayed_upload() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = cleanup_fixture(&url, "replay").await;
+        let file_id = Uuid::new_v4();
+        let staged = fixture.staged_path(FileFolder::FilesField, file_id);
+        let stored = fixture.stored_path(FileFolder::FilesField, file_id);
+        std::fs::create_dir_all(staged.parent().expect("staged directory"))
+            .expect("creating storage directories");
+        std::fs::write(&stored, b"attached-bytes").expect("writing the stored object");
+        std::fs::write(&staged, b"replayed-bytes").expect("writing the replayed object");
+
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
+              \"contentSha256\") \
+             VALUES ($1, 14, $2, $3, $4, 'text/plain', 'UPLOADED', \
+                     '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb, NULL)",
+        )
+        .bind(file_id)
+        .bind(fixture.workspace_id)
+        .bind(fixture.application_id)
+        .bind(format!("files-field/{file_id}.txt"))
+        .execute(&fixture.state.core_pool)
+        .await
+        .expect("inserting the attached file row");
+
+        cleanup_stale_files_at(&fixture.state, Utc::now())
+            .await
+            .expect("cleanup inside the grace period");
+        assert!(staged.exists());
+
+        let deleted = cleanup_stale_files_at(&fixture.state, past_the_grace_period())
+            .await
+            .expect("cleanup after the grace period");
+
+        assert_eq!(deleted, 0);
+        assert_eq!(file_row_count(&fixture.state, file_id).await, 1);
+        assert!(stored.exists());
+        assert!(!staged.exists());
+        let _ = std::fs::remove_dir_all(&fixture.root);
     }
 }

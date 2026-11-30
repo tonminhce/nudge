@@ -201,6 +201,52 @@ pub(crate) async fn sync_file_fields_on_update(
     Ok(())
 }
 
+pub(crate) fn has_file_fields(model: &ObjectModel) -> bool {
+    !file_fields(model).is_empty()
+}
+
+pub(crate) async fn release_file_fields_on_destroy(
+    transaction: &mut PgConnection,
+    model: &ObjectModel,
+    destroyed_records: &HashMap<Uuid, Value>,
+) -> Result<(), RunnerError> {
+    let fields = file_fields(model);
+    let mut file_ids = HashSet::<Uuid>::new();
+
+    for record in destroyed_records.values() {
+        for field in &fields {
+            for item in parse_file_items(record.get(&field.name))? {
+                file_ids.insert(item.id);
+            }
+        }
+    }
+
+    for file_id in file_ids {
+        soft_delete_destroyed_file(transaction, model.object.workspace_id, file_id).await?;
+    }
+
+    Ok(())
+}
+
+async fn soft_delete_destroyed_file(
+    transaction: &mut PgConnection,
+    workspace_id: Uuid,
+    file_id: Uuid,
+) -> Result<(), RunnerError> {
+    sqlx::query(
+        "UPDATE core.file SET \"deletedAt\" = now() \
+         WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
+         AND path LIKE 'files-field/%'",
+    )
+    .bind(file_id)
+    .bind(workspace_id)
+    .execute(&mut *transaction)
+    .await
+    .map_err(RunnerError::database)?;
+
+    Ok(())
+}
+
 fn file_fields(model: &ObjectModel) -> Vec<FlatFieldMetadata> {
     model
         .fields_by_name
@@ -969,6 +1015,72 @@ mod db_tests {
             error.message()
         );
         assert_eq!(person_count(&seeded).await, before);
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn destroying_a_record_soft_deletes_every_file_it_carried() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded destroy workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/portrait.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true, "expiresAt": "2099-01-01T00:00:00.000Z"}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+
+        let created = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "portrait.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create person with avatar file");
+        let person_id =
+            Uuid::parse_str(created["id"].as_str().expect("person id")).expect("person identifier");
+        let (claimed_status, claimed_settings, claimed_deleted) =
+            file_state(&seeded.state, file_id).await;
+        assert_eq!(claimed_settings["isTemporaryFile"], json!(false));
+        assert!(!claimed_deleted);
+
+        run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Destroy,
+            Some(json!({"id": {"eq": person_id.to_string()}})),
+            None,
+            Some(&actor),
+            true,
+            vec![String::from("id")],
+        )
+        .await
+        .expect("destroy the person");
+
+        let (status, settings, deleted) = file_state(&seeded.state, file_id).await;
+        assert!(deleted, "destroyed record must release its files");
+        assert_eq!(status, claimed_status);
+        assert_eq!(settings["isTemporaryFile"], json!(false));
+        assert_eq!(person_count(&seeded).await, 0);
 
         test_support::drop_workspace(&seeded).await;
     }
