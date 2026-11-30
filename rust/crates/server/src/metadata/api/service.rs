@@ -6218,6 +6218,96 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn the_current_user_dto_carries_the_user_preferences() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("preferences-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the member join");
+
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"isEmailVerified\", \"firstName\", \
+             \"lastName\", locale) VALUES ($1, $2, true, 'Ada', 'Lovelace', 'fr')",
+        )
+        .bind(user_id)
+        .bind(&email)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the preference test user");
+        let user_workspace_id = crate::auth::workspace_membership::add_user_to_workspace(
+            &state,
+            user_id,
+            &email,
+            workspace_id,
+            None,
+            false,
+        )
+        .await
+        .expect("adding the preference test member");
+
+        let columns: Vec<(String,)> = sqlx::query_as(
+            "SELECT column_name FROM information_schema.columns \
+             WHERE table_schema = 'core' AND table_name = 'user' \
+             AND column_name = ANY($1) ORDER BY column_name",
+        )
+        .bind(vec![
+            "timeZone".to_string(),
+            "dateFormat".to_string(),
+            "timeFormat".to_string(),
+            "numberFormat".to_string(),
+            "colorScheme".to_string(),
+            "uiScale".to_string(),
+        ])
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the preference columns");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: Some("password".to_string()),
+            application: None,
+            is_impersonating: false,
+        };
+        let payload = run_query_with_auth(
+            &state,
+            workspace_id,
+            "query { currentUser { id email locale timeZone dateFormat timeFormat \
+             numberFormat colorScheme uiScale } }",
+            json!({}),
+            Some(&auth),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "the current-user query failed: {}",
+            payload.to_json()
+        );
+        let user = node(&payload, "currentUser");
+        assert_eq!(user["locale"], "fr");
+        assert_eq!(user["timeZone"], "system");
+        assert_eq!(user["dateFormat"], "SYSTEM");
+        assert_eq!(user["timeFormat"], "SYSTEM");
+        assert_eq!(user["numberFormat"], "SYSTEM");
+        assert_eq!(user["colorScheme"], "System");
+        assert_eq!(user["uiScale"], "Default");
+        assert_eq!(columns.len(), 6, "the migration must add all six columns");
+    }
+
+    #[tokio::test]
     async fn view_updates_accept_the_upstream_nested_payload() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
