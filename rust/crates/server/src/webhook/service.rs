@@ -557,6 +557,9 @@ pub fn spawn_metadata_event_delivery(batch: MetadataEventBatchInput) -> bool {
 mod tests {
     use super::*;
     use serde_json::json;
+    use sqlx::postgres::PgPoolOptions;
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use tokio::net::TcpListener;
 
     fn subscription(id: &str, operations: &[&str]) -> WebhookSubscription {
         WebhookSubscription {
@@ -577,6 +580,269 @@ mod tests {
             object_metadata_id: "22222222-2222-2222-2222-222222222222".to_string(),
             object_metadata_name_singular: "person".to_string(),
             events,
+        }
+    }
+
+    fn test_redis() -> Option<Client> {
+        let url = std::env::var("TEST_REDIS_URL").ok()?;
+        Some(Client::open(url).expect("opening the isolated test Redis client"))
+    }
+
+    async fn insert_webhook_fixture(pool: &PgPool, target_url: &str) -> (Uuid, Uuid) {
+        let workspace_id = Uuid::new_v4();
+        let application_id = Uuid::new_v4();
+        let webhook_id = Uuid::new_v4();
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let mut transaction = pool.begin().await.expect("beginning webhook fixture");
+
+        sqlx::query("SET CONSTRAINTS ALL DEFERRED")
+            .execute(&mut *transaction)
+            .await
+            .expect("deferring fixture foreign keys");
+        sqlx::query(
+            "INSERT INTO core.workspace \
+             (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
+              \"workspaceCustomApplicationId\", \"isPasswordAuthEnabled\", \"databaseSchema\") \
+             VALUES ($1, 'Webhook Process Test', $2, 'PENDING_CREATION', $3, $4, true, $5)",
+        )
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(format!("webhook-{}", Uuid::new_v4().simple()))
+        .bind(application_id)
+        .bind(&schema_name)
+        .execute(&mut *transaction)
+        .await
+        .expect("inserting webhook test workspace");
+        sqlx::query(
+            "INSERT INTO core.application \
+             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \"workspaceId\") \
+             VALUES ($1, $2, 'Webhook Process Test', 'LOCAL', 'INSTALLED', '', $3)",
+        )
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .execute(&mut *transaction)
+        .await
+        .expect("inserting webhook test application");
+        sqlx::query(
+            "INSERT INTO core.webhook \
+             (id, \"targetUrl\", operations, secret, \"workspaceId\", \"applicationId\", \"universalIdentifier\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(webhook_id)
+        .bind(target_url)
+        .bind(vec!["person.updated"])
+        .bind("process-claimed-regression-secret")
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(webhook_id)
+        .execute(&mut *transaction)
+        .await
+        .expect("inserting webhook test subscription");
+        transaction
+            .commit()
+            .await
+            .expect("committing webhook fixture");
+
+        (workspace_id, webhook_id)
+    }
+
+    fn prepared_record_event(
+        workspace_id: Uuid,
+        webhook_id: Uuid,
+    ) -> crate::webhook::dispatch::PreparedRecordEvent {
+        let subscription = WebhookSubscription {
+            id: webhook_id.to_string(),
+            target_url: String::new(),
+            operations: vec!["person.updated".to_string()],
+            secret: String::new(),
+        };
+        let mut batch = record_batch(vec![json!({
+            "eventId": Uuid::new_v4().to_string(),
+            "recordId": "record-1",
+            "properties": { "after": { "id": "record-1", "name": "Ada" } }
+        })]);
+        batch.workspace_id = workspace_id.to_string();
+
+        prepare_record_events(&batch, &[subscription])
+            .pop()
+            .expect("preparing webhook test delivery")
+    }
+
+    async fn finish_receipt(
+        connection: &mut MultiplexedConnection,
+        job_id: &str,
+    ) -> Option<String> {
+        redis::cmd("GET")
+            .arg(format!(
+                "{}:receipt:{job_id}",
+                crate::webhook::queue::WEBHOOK_QUEUE_PREFIX
+            ))
+            .query_async(connection)
+            .await
+            .expect("reading webhook test receipt")
+    }
+
+    #[tokio::test]
+    async fn process_claimed_finishes_receiver_http_failure_without_retry() {
+        let Some(redis) = test_redis() else {
+            return;
+        };
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .connect(&database_url)
+            .await
+            .expect("connecting to isolated webhook test database");
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let received = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let request_count = Arc::clone(&received);
+        let receiver = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            let mut buffer = [0_u8; 4096];
+            while let Ok(read) = socket.read(&mut buffer).await {
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+                if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                    request_count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    socket
+                        .write_all(
+                            b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n",
+                        )
+                        .await
+                        .unwrap();
+                    break;
+                }
+            }
+        });
+        let (workspace_id, webhook_id) =
+            insert_webhook_fixture(&pool, &format!("http://{address}/hook")).await;
+        let event = prepared_record_event(workspace_id, webhook_id);
+        let dispatcher = WebhookDispatcher::new(pool, redis.clone());
+        let mut connection = dispatcher.queue.connection().await.unwrap();
+        dispatcher
+            .queue
+            .enqueue_many_with_connection(
+                &mut connection,
+                std::slice::from_ref(&event),
+                unix_millis(),
+            )
+            .await
+            .unwrap();
+        let claimed = dispatcher
+            .queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "receiver-http-failure".to_string(),
+            )
+            .await
+            .unwrap()
+            .expect("claiming receiver test delivery");
+
+        dispatcher
+            .process_claimed(&mut connection, &claimed)
+            .await
+            .expect("finishing failed receiver delivery");
+        receiver.await.unwrap();
+
+        assert_eq!(received.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(
+            finish_receipt(&mut connection, &claimed.job.id)
+                .await
+                .as_deref(),
+            Some("rejected")
+        );
+        assert!(dispatcher
+            .queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis().saturating_add(crate::webhook::queue::WEBHOOK_RETRY_MAX_DELAY_MS),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "receiver-http-retry-check".to_string(),
+            )
+            .await
+            .unwrap()
+            .is_none());
+    }
+
+    #[tokio::test]
+    async fn process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit() {
+        let Some(redis) = test_redis() else {
+            return;
+        };
+        let pool = PgPoolOptions::new()
+            .acquire_timeout(Duration::from_secs(2))
+            .connect_lazy("postgresql://nudge-test@127.0.0.1:55432/nudge_test?connect_timeout=1")
+            .expect("constructing an unavailable database pool");
+        let workspace_id = Uuid::new_v4();
+        let webhook_id = Uuid::new_v4();
+        let event = prepared_record_event(workspace_id, webhook_id);
+        let dispatcher = WebhookDispatcher::new(pool, redis);
+        let mut connection = dispatcher.queue.connection().await.unwrap();
+        dispatcher
+            .queue
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 0)
+            .await
+            .unwrap();
+
+        for attempt in 0..WEBHOOK_MAX_ATTEMPTS {
+            let claimed = dispatcher
+                .queue
+                .claim_with_connection(
+                    &mut connection,
+                    0,
+                    WEBHOOK_QUEUE_LEASE_MS,
+                    format!("subscription-reload-{attempt}"),
+                )
+                .await
+                .unwrap()
+                .expect("claiming processing-failure delivery");
+            assert_eq!(claimed.job.attempts, attempt);
+            dispatcher
+                .process_claimed(&mut connection, &claimed)
+                .await
+                .expect("processing reload failure");
+
+            if attempt + 1 < WEBHOOK_MAX_ATTEMPTS {
+                let attempts: u32 = redis::cmd("HGET")
+                    .arg(format!(
+                        "{}:attempts",
+                        crate::webhook::queue::WEBHOOK_QUEUE_PREFIX
+                    ))
+                    .arg(&claimed.job.id)
+                    .query_async(&mut connection)
+                    .await
+                    .expect("reading bounded retry attempt count");
+                assert_eq!(attempts, attempt + 1);
+                redis::cmd("ZADD")
+                    .arg(format!(
+                        "{}:due",
+                        crate::webhook::queue::WEBHOOK_QUEUE_PREFIX
+                    ))
+                    .arg(0)
+                    .arg(&claimed.job.id)
+                    .query_async::<()>(&mut connection)
+                    .await
+                    .expect("advancing isolated retry due time");
+            } else {
+                assert_eq!(
+                    finish_receipt(&mut connection, &claimed.job.id)
+                        .await
+                        .as_deref(),
+                    Some("retry_exhausted")
+                );
+            }
         }
     }
 

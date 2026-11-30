@@ -1465,10 +1465,12 @@ mod tests {
         .execute(&mut *fixture)
         .await
         .expect("inserting the default role");
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""))
-            .execute(&mut *fixture)
-            .await
-            .expect("creating the sweep schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""
+        )))
+        .execute(&mut *fixture)
+        .await
+        .expect("creating the sweep schema");
         sqlx::query(
             "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \
              \"defaultRoleId\" = $2 WHERE id = $1",
@@ -2521,10 +2523,12 @@ mod tests {
 
         fixture.commit().await.expect("committing the fixture");
 
-        sqlx::query(&format!("CREATE SCHEMA \"{schema_name}\""))
-            .execute(&state.core_pool)
-            .await
-            .expect("creating the parity schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA \"{schema_name}\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("creating the parity schema");
 
         let outcome = seed_standard_objects(&state, workspace_id)
             .await
@@ -2547,10 +2551,12 @@ mod tests {
         let mine = dump_normalized_schema(&url, &schema_name).await;
         let theirs = dump_normalized_schema(&reference_url, &reference_schema.0).await;
 
-        sqlx::query(&format!("DROP SCHEMA \"{schema_name}\" CASCADE"))
-            .execute(&state.core_pool)
-            .await
-            .expect("dropping the parity schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{schema_name}\" CASCADE"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the parity schema");
 
         assert!(!mine.is_empty() && !theirs.is_empty());
 

@@ -294,7 +294,7 @@ where
         return Err(RunnerError::invalid_parameter());
     }
 
-    let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+    let mut query = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
 
     for (column_name, value) in execution.columns.iter().zip(compiled.values.iter()) {
         query = bind_insert_value(query, shape, column_name, value)?;
@@ -428,7 +428,8 @@ async fn upsert_existing_record(
     );
     let compiled_sql = compile_named_parameters(&sql, &parameter_map)
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
-    let mut query = sqlx::query_scalar::<_, Uuid>(&compiled_sql.text);
+    let mut query =
+        sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled_sql.text.to_owned()));
 
     for value in &compiled_sql.values {
         query = bind_scalar_value(query, value)?;

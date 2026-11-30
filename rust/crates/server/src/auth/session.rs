@@ -826,9 +826,9 @@ pub fn build_session_payload(cached: &CachedSession) -> AuthResult<Value> {
 }
 
 async fn fetch_session_row(state: &AppState, token_hash: &str) -> AuthResult<Option<SessionRow>> {
-    let row: Option<SessionRow> = sqlx::query_as(&format!(
+    let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {SESSION_ROW_COLUMNS} FROM core.\"userSession\" WHERE \"tokenHash\" = $1"
-    ))
+    )))
     .bind(token_hash)
     .fetch_optional(&state.core_pool)
     .await?;
@@ -945,7 +945,7 @@ pub async fn revoke_all_sessions_for_user(
 
     query.push_str(" RETURNING \"tokenHash\"");
 
-    let mut statement = sqlx::query_as::<_, (String,)>(&query)
+    let mut statement = sqlx::query_as::<_, (String,)>(sqlx::AssertSqlSafe(query.to_owned()))
         .bind(reason.as_str())
         .bind(user_id);
 

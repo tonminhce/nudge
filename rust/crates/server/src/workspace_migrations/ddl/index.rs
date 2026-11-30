@@ -104,7 +104,9 @@ pub async fn create_index(
 ) -> Result<(), DdlError> {
     let sql = create_index_sql(schema_name, table_name, index, false, true)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -117,7 +119,9 @@ pub async fn create_index_concurrently(
 ) -> Result<(), DdlError> {
     let sql = create_index_sql(schema_name, table_name, index, true, false)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -144,7 +148,9 @@ pub async fn drop_index(
 ) -> Result<(), DdlError> {
     let sql = drop_index_sql(schema_name, index_name, concurrently)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -170,7 +176,9 @@ pub async fn rename_index_without_rebuild(
 ) -> Result<(), DdlError> {
     let sql = rename_index_without_rebuild_sql(schema_name, from_index_name, to_index_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }

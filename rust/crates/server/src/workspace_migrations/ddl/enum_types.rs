@@ -62,7 +62,9 @@ pub async fn create_enum(
 ) -> Result<(), DdlError> {
     let sql = create_enum_sql(schema_name, enum_name, values)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -82,7 +84,9 @@ pub async fn drop_enum(
 ) -> Result<(), DdlError> {
     let sql = drop_enum_sql(schema_name, enum_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -108,7 +112,9 @@ pub async fn rename_enum(
 ) -> Result<(), DdlError> {
     let sql = rename_enum_sql(schema_name, old_enum_name, new_enum_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -146,7 +152,9 @@ pub async fn add_enum_value(
 ) -> Result<(), DdlError> {
     let sql = add_enum_value_sql(schema_name, enum_name, value, before_value, after_value)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -172,7 +180,9 @@ pub async fn upsert_enum_value(
 ) -> Result<(), DdlError> {
     let sql = upsert_enum_value_sql(schema_name, enum_name, value)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -201,7 +211,9 @@ pub async fn rename_enum_value(
 ) -> Result<(), DdlError> {
     let sql = rename_enum_value_sql(schema_name, enum_name, old_value, new_value)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -267,7 +279,9 @@ pub async fn alter_enum_values(
     )?;
 
     for sql in statements {
-        sqlx::query(&sql).execute(&mut *connection).await?;
+        sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+            .execute(&mut *connection)
+            .await?;
     }
 
     Ok(())
@@ -609,9 +623,9 @@ mod tests {
         .await
         .expect("add enum column");
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{schema_name}\".\"wmitem\"(\"stage\") VALUES ('NEW'), ('OLD')"
-        ))
+        )))
         .execute(&mut connection)
         .await
         .expect("seed rows");
@@ -627,9 +641,9 @@ mod tests {
         .await
         .expect("alter enum values");
 
-        let migrated: Vec<(Option<String>,)> = sqlx::query_as(&format!(
+        let migrated: Vec<(Option<String>,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT \"stage\"::text FROM \"{schema_name}\".\"wmitem\" ORDER BY \"stage\"::text"
-        ))
+        )))
         .fetch_all(&mut connection)
         .await
         .expect("read migrated rows");

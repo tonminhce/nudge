@@ -429,3 +429,23 @@ only to the Twenty reference and `RUST_TOKEN` only to Nudge, with an offline tok
 selftest. The selftest passed and all 18 live REST error/shape cases matched with 0 differences.
 The existing parity-pair loader remains the only credential fallback and keeps its `/tmp` mode
 0600 handle; no credentials were printed or committed.
+
+### Webhook replay and worker regression coverage (2026-11-30)
+
+`feature/webhook-regression-coverage` was reviewed and merged at `5c12d48`. The new tests prove
+canonical fallback event IDs are stable across recursively reordered producer-ID-less events,
+receiver HTTP failures finish terminally through `process_claimed`, and subscription-reload
+failures retain bounded queue retries. The branch passed full workspace gates with 1,028 server
+tests; the focused webhook suite passed 71 tests, including explicit isolated Redis integration.
+
+### Dependency security upgrade (2026-11-30)
+
+`feature/security-advisory-fixes` was reviewed and merged. `cargo audit` now reports zero
+vulnerabilities (three unmaintained warnings remain): crypto-bigint 0.7.11, libsqlite3-sys 0.39.0,
+quick-xml 0.41.0 and rsa 0.10.0. OIDC remains RS256/PKCS#1 v1.5 with issuer/audience/expiry checks,
+XML entity handling remains bounded, and SVG attribute decoding strengthens sanitization. Main
+fmt, workspace Clippy with `-D warnings`, wasm check and 1,033 server tests passed after the merge.
+
+The security-updated release server also re-passed all 11 read-only record parity scenarios with
+0 gaps and 0 diffs, and the authenticated People page loaded with no console errors or failed
+requests. Evidence: `parity/reference/read-only-record-parity-security-release-2026-11-30.json`.
