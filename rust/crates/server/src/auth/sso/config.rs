@@ -51,10 +51,6 @@ impl MicrosoftSsoConfig {
     }
 }
 
-pub fn saml_accepts_unverified_assertions() -> bool {
-    env_flag("AUTH_SAML_ACCEPT_UNVERIFIED_ASSERTIONS")
-}
-
 pub fn is_email_verification_required() -> bool {
     env_flag("IS_EMAIL_VERIFICATION_REQUIRED")
 }

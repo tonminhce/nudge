@@ -2021,7 +2021,8 @@ mod db_tests {
             server_url: "http://localhost:3999".to_string(),
             pg_database_url,
             pg_pool_max_connections: 4,
-            redis_url: "redis://127.0.0.1:6399".to_string(),
+            redis_url: std::env::var("TEST_METADATA_REDIS_URL")
+                .unwrap_or_else(|_| "redis://127.0.0.1:6399".to_string()),
             redis_cache_prefix: String::new(),
             app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
@@ -2194,6 +2195,49 @@ mod db_tests {
         };
 
         dispatch(&ctx).await
+    }
+
+    async fn current_user_status(
+        state: &AppState,
+        workspace_id: Uuid,
+        user_id: Uuid,
+        user_workspace_id: Uuid,
+    ) -> Value {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some("query { currentUser { id onboardingStatus } }".to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the current-user query");
+        let selected = select_operation(&request).expect("selecting the current-user query");
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: Some("sso".to_string()),
+            is_impersonating: false,
+        };
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: true,
+        };
+        let payload = dispatch(&ctx).await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "current-user query errors: {:?}",
+            payload.errors
+        );
+        payload.data.expect("current-user response")["currentUser"].clone()
     }
 
     async fn view_fixture(
@@ -2641,6 +2685,120 @@ mod db_tests {
             .and_then(|data| data.get(name))
             .cloned()
             .unwrap_or(Value::Null)
+    }
+
+    #[tokio::test]
+    async fn member_join_writes_role_profile_and_graphql_onboarding_status() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, schema_name) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("{}@example.test", Uuid::new_v4().simple());
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding standard workspace objects");
+
+        sqlx::query(
+            "INSERT INTO core.\"user\" \
+             (id, email, \"isEmailVerified\", \"firstName\", \"lastName\", locale, \
+              \"canImpersonate\", \"canAccessFullAdminPanel\") \
+             VALUES ($1, $2, true, 'Ada', 'Lovelace', 'en', false, false)",
+        )
+        .bind(user_id)
+        .bind(&email)
+        .execute(&state.core_pool)
+        .await
+        .expect("creating the member user");
+
+        let mut transaction = state.core_pool.begin().await.expect("variable fixture tx");
+        crate::auth::onboarding::set_workspace_pending(
+            &mut transaction,
+            workspace_id,
+            crate::auth::onboarding::CONNECT_ACCOUNT_PENDING,
+        )
+        .await
+        .expect("writing the workspace onboarding variable");
+        sqlx::query(
+            "INSERT INTO core.\"keyValuePair\" (\"userId\", key, value, type) \
+             VALUES ($1, $2, to_jsonb(false), 'USER_VARIABLE')",
+        )
+        .bind(user_id)
+        .bind(crate::auth::onboarding::CONNECT_ACCOUNT_PENDING)
+        .execute(&mut *transaction)
+        .await
+        .expect("writing the global user onboarding variable");
+        transaction
+            .commit()
+            .await
+            .expect("committing onboarding variable fixture");
+
+        let user_workspace_id = crate::auth::workspace_membership::add_user_to_workspace(
+            &state,
+            user_id,
+            &email,
+            workspace_id,
+            None,
+            false,
+        )
+        .await
+        .expect("adding the workspace member");
+
+        let assigned_role: (Uuid,) = sqlx::query_as(
+            "SELECT \"roleId\" FROM core.\"roleTarget\" \
+             WHERE \"workspaceId\" = $1 AND \"userWorkspaceId\" = $2",
+        )
+        .bind(workspace_id)
+        .bind(user_workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the assigned role");
+        let default_role: (Uuid,) =
+            sqlx::query_as("SELECT \"defaultRoleId\" FROM core.\"workspace\" WHERE id = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the default role");
+        assert_eq!(assigned_role.0, default_role.0);
+
+        let member: (String, String, String, String, String, String) =
+            sqlx::query_as(sqlx::AssertSqlSafe(format!(
+                "SELECT \"nameFirstName\", \"nameLastName\", \"colorScheme\", \"uiScale\", \
+                        \"openRecordIn\", \"userEmail\" \
+                 FROM \"{schema_name}\".\"workspaceMember\" WHERE \"userId\" = $1"
+            )))
+            .bind(user_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("reading the created workspace member");
+        assert_eq!(member.0, "Ada");
+        assert_eq!(member.1, "Lovelace");
+        assert_eq!(member.2, "System");
+        assert_eq!(member.3, "Default");
+        assert_eq!(member.4, "SIDE_PANEL");
+        assert_eq!(member.5, email);
+
+        let current_user =
+            current_user_status(&state, workspace_id, user_id, user_workspace_id).await;
+        assert_eq!(current_user["onboardingStatus"], "PROFILE_CREATION");
+
+        sqlx::query(
+            "INSERT INTO core.\"keyValuePair\" (\"userId\", \"workspaceId\", key, value, type) \
+             VALUES ($1, $2, $3, to_jsonb(true), 'USER_VARIABLE')",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .bind(crate::auth::onboarding::CONNECT_ACCOUNT_PENDING)
+        .execute(&state.core_pool)
+        .await
+        .expect("writing the workspace-user onboarding override");
+
+        let current_user =
+            current_user_status(&state, workspace_id, user_id, user_workspace_id).await;
+        assert_eq!(current_user["onboardingStatus"], "SYNC_EMAIL");
     }
 
     async fn metadata_version(state: &AppState, workspace_id: Uuid) -> i64 {
@@ -5860,6 +6018,56 @@ mod db_tests {
             .as_str()
             .unwrap_or_default()
             .to_string();
+        let mut creator_stream = state
+            .event_streams
+            .open(workspace_id, "view-transition-creator".into(), &granted)
+            .expect("the creator metadata event stream");
+        let mut outsider_stream = state
+            .event_streams
+            .open(workspace_id, "view-transition-outsider".into(), &denied)
+            .expect("the outsider metadata event stream");
+        let transitioned = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id, "isPrivate": true }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            transitioned.errors.is_empty(),
+            "the view creator can make the view private: {}",
+            transitioned.to_json()
+        );
+        let creator_events = creator_stream
+            .try_recv()
+            .expect("the creator receives the view update")["metadataEvents"]
+            .as_array()
+            .cloned()
+            .expect("creator metadata events are an array");
+        let outsider_events = outsider_stream
+            .try_recv()
+            .expect("the outsider receives a synthetic view eviction")["metadataEvents"]
+            .as_array()
+            .cloned()
+            .expect("outsider metadata events are an array");
+        assert_eq!(creator_events.len(), 1);
+        assert_eq!(creator_events[0]["type"], "updated");
+        assert!(creator_events[0]["properties"]["after"]
+            .get("overrides")
+            .is_some());
+        assert!(
+            creator_events[0]["properties"]["after"]["applicationUniversalIdentifier"]
+                .as_str()
+                .is_some()
+        );
+        assert_eq!(outsider_events.len(), 1);
+        assert_eq!(outsider_events[0]["type"], "deleted");
+        assert_eq!(outsider_events[0]["recordId"], view_id);
+        assert!(outsider_events[0]["properties"]["before"]
+            .get("overrides")
+            .is_some());
+
         let modify_refused = run_operation_with_auth(
             &state,
             workspace_id,
@@ -5918,6 +6126,12 @@ mod db_tests {
         assert_eq!(event["type"], "created");
         assert_eq!(event["recordId"], view_id);
         assert_eq!(event["properties"]["after"]["name"], "Event view");
+        assert!(event["properties"]["after"].get("overrides").is_some());
+        assert!(
+            event["properties"]["after"]["applicationUniversalIdentifier"]
+                .as_str()
+                .is_some()
+        );
 
         run_operation(
             &state,
@@ -6022,11 +6236,18 @@ mod db_tests {
         let payload = stream
             .try_recv()
             .expect("the index create event reaches the subscriber");
-        assert_eq!(
-            payload["metadataEvents"][0]["metadataName"],
-            "indexMetadata"
-        );
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "index");
         assert_eq!(payload["metadataEvents"][0]["type"], "created");
+        assert_eq!(
+            Uuid::parse_str(
+                payload["metadataEvents"][0]["updatedCollectionHash"]
+                    .as_str()
+                    .expect("index create events carry a collection token"),
+            )
+            .expect("index collection tokens use UUIDv4 format")
+            .get_version_num(),
+            4
+        );
 
         let deleted = run_operation(
             &state,
@@ -6043,15 +6264,22 @@ mod db_tests {
         let payload = stream
             .try_recv()
             .expect("the index delete event reaches the subscriber");
-        assert_eq!(
-            payload["metadataEvents"][0]["metadataName"],
-            "indexMetadata"
-        );
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "index");
         assert_eq!(payload["metadataEvents"][0]["type"], "deleted");
+        assert_eq!(
+            Uuid::parse_str(
+                payload["metadataEvents"][0]["updatedCollectionHash"]
+                    .as_str()
+                    .expect("index delete events carry a collection token"),
+            )
+            .expect("index collection tokens use UUIDv4 format")
+            .get_version_num(),
+            4
+        );
     }
 
     #[tokio::test]
-    async fn update_many_objects_publishes_one_event_per_updated_object() {
+    async fn update_many_objects_publishes_one_grouped_batch_with_one_collection_token() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
@@ -6110,22 +6338,31 @@ mod db_tests {
             updated.to_json()
         );
 
-        let mut delivered = Vec::new();
-        while let Ok(payload) = stream.try_recv() {
-            if let Some(events) = payload["metadataEvents"].as_array() {
-                for event in events {
-                    delivered.push((
-                        event["metadataName"]
-                            .as_str()
-                            .unwrap_or_default()
-                            .to_string(),
-                        event["type"].as_str().unwrap_or_default().to_string(),
-                        event["recordId"].as_str().unwrap_or_default().to_string(),
-                    ));
-                }
-            }
-        }
+        let payload = stream
+            .try_recv()
+            .expect("the batch update publishes one grouped metadata event");
+        assert!(
+            stream.try_recv().is_err(),
+            "the batch update does not publish per-record event batches"
+        );
+        let events = payload["metadataEvents"]
+            .as_array()
+            .expect("metadata event payload is an array");
+        assert_eq!(events.len(), ids.len());
 
+        let mut delivered = events
+            .iter()
+            .map(|event| {
+                (
+                    event["metadataName"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_string(),
+                    event["type"].as_str().unwrap_or_default().to_string(),
+                    event["recordId"].as_str().unwrap_or_default().to_string(),
+                )
+            })
+            .collect::<Vec<_>>();
         delivered.sort();
         let mut expected = ids
             .iter()
@@ -6139,5 +6376,21 @@ mod db_tests {
             .collect::<Vec<_>>();
         expected.sort();
         assert_eq!(delivered, expected);
+
+        let tokens = events
+            .iter()
+            .map(|event| {
+                event["updatedCollectionHash"]
+                    .as_str()
+                    .expect("batch events share a collection token")
+            })
+            .collect::<Vec<_>>();
+        assert!(tokens.iter().all(|token| *token == tokens[0]));
+        assert_eq!(
+            Uuid::parse_str(tokens[0])
+                .expect("batch collection token uses UUIDv4 format")
+                .get_version_num(),
+            4
+        );
     }
 }

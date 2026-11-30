@@ -117,6 +117,7 @@ pub struct BroadcastEvent {
     pub properties: Value,
     pub updated_collection_hash: Option<String>,
     pub recipient_user_workspace_ids: Option<Vec<Uuid>>,
+    pub excluded_user_workspace_ids: Option<Vec<Uuid>>,
     pub required_permission_flag: Option<&'static str>,
 }
 
@@ -135,11 +136,18 @@ impl BroadcastEvent {
             }
         }
 
-        let Some(recipients) = self.recipient_user_workspace_ids.as_ref() else {
-            return true;
-        };
+        if user_workspace_id.is_some_and(|id| {
+            self.excluded_user_workspace_ids
+                .as_ref()
+                .is_some_and(|excluded| excluded.contains(&id))
+        }) {
+            return false;
+        }
 
-        user_workspace_id.is_some_and(|id| recipients.contains(&id))
+        match self.recipient_user_workspace_ids.as_ref() {
+            Some(recipients) => user_workspace_id.is_some_and(|id| recipients.contains(&id)),
+            None => true,
+        }
     }
 }
 
@@ -156,30 +164,124 @@ pub fn resolve_broadcast_events(
         _ => events.to_vec(),
     };
 
-    let mut recipients_by_record_id: HashMap<&str, Vec<Uuid>> = HashMap::new();
-    for event in &events {
-        let record = broadcast_event_record(event.event_type, &event.properties);
-        if let Some(recipients) =
-            resolve_recipient_user_workspace_ids(metadata_name, record, context)
-        {
-            recipients_by_record_id.insert(event.record_id.as_str(), recipients);
-        }
-    }
-
     events
         .iter()
-        .map(|event| BroadcastEvent {
-            event_type: event.event_type,
-            entity_name: String::from(metadata_name),
-            record_id: event.record_id.clone(),
-            properties: pick_broadcast_event_properties(metadata_name, &event.properties),
-            updated_collection_hash: updated_collection_hash.map(str::to_string),
-            recipient_user_workspace_ids: recipients_by_record_id
-                .get(event.record_id.as_str())
-                .cloned(),
-            required_permission_flag: required_permission_flag_for_entity(metadata_name),
+        .map(|event| {
+            resolve_broadcast_event(metadata_name, event, context, updated_collection_hash)
         })
         .collect()
+}
+
+pub fn resolve_broadcast_events_with_access_evictions(
+    metadata_name: &str,
+    events: &[MetadataBroadcastEvent],
+    context: &MetadataBroadcastContext<'_>,
+    updated_collection_hash: Option<&str>,
+) -> Vec<BroadcastEvent> {
+    let events = match context.morph_relation_heads {
+        Some(heads) if metadata_name == "fieldMetadata" => {
+            filter_morph_relation_duplicate_field_events(events, heads)
+        }
+        _ => events.to_vec(),
+    };
+    let mut resolved = Vec::with_capacity(events.len());
+
+    for event in &events {
+        let broadcast_event =
+            resolve_broadcast_event(metadata_name, event, context, updated_collection_hash);
+        resolved.push(broadcast_event.clone());
+
+        if event.event_type != MetadataEventType::Updated {
+            continue;
+        }
+
+        let Some(before) = event
+            .properties
+            .get("before")
+            .filter(|record| !record.is_null())
+        else {
+            continue;
+        };
+        let recipients_before =
+            resolve_recipient_user_workspace_ids(metadata_name, Some(before), context);
+        let Some(audience) = recipients_who_lost_access(
+            recipients_before,
+            broadcast_event.recipient_user_workspace_ids.clone(),
+        ) else {
+            continue;
+        };
+
+        let before = broadcast_event
+            .properties
+            .get("before")
+            .cloned()
+            .unwrap_or(Value::Null);
+        resolved.push(BroadcastEvent {
+            event_type: MetadataEventType::Deleted,
+            entity_name: broadcast_event.entity_name,
+            record_id: broadcast_event.record_id,
+            properties: json!({"before": before}),
+            updated_collection_hash: broadcast_event.updated_collection_hash,
+            recipient_user_workspace_ids: audience.recipient_user_workspace_ids,
+            excluded_user_workspace_ids: audience.excluded_user_workspace_ids,
+            required_permission_flag: broadcast_event.required_permission_flag,
+        });
+    }
+
+    resolved
+}
+
+fn resolve_broadcast_event(
+    metadata_name: &str,
+    event: &MetadataBroadcastEvent,
+    context: &MetadataBroadcastContext<'_>,
+    updated_collection_hash: Option<&str>,
+) -> BroadcastEvent {
+    let record = broadcast_event_record(event.event_type, &event.properties);
+
+    BroadcastEvent {
+        event_type: event.event_type,
+        entity_name: String::from(metadata_name),
+        record_id: event.record_id.clone(),
+        properties: pick_broadcast_event_properties(metadata_name, &event.properties),
+        updated_collection_hash: updated_collection_hash.map(str::to_string),
+        recipient_user_workspace_ids: resolve_recipient_user_workspace_ids(
+            metadata_name,
+            record,
+            context,
+        ),
+        excluded_user_workspace_ids: None,
+        required_permission_flag: required_permission_flag_for_entity(metadata_name),
+    }
+}
+
+struct AccessEvictionAudience {
+    recipient_user_workspace_ids: Option<Vec<Uuid>>,
+    excluded_user_workspace_ids: Option<Vec<Uuid>>,
+}
+
+fn recipients_who_lost_access(
+    before: Option<Vec<Uuid>>,
+    after: Option<Vec<Uuid>>,
+) -> Option<AccessEvictionAudience> {
+    let after = after?;
+    let Some(before) = before else {
+        return Some(AccessEvictionAudience {
+            recipient_user_workspace_ids: None,
+            excluded_user_workspace_ids: Some(after),
+        });
+    };
+
+    let after = after.into_iter().collect::<HashSet<_>>();
+    let lost = before
+        .into_iter()
+        .filter(|recipient| !after.contains(recipient))
+        .collect::<Vec<_>>();
+
+    (!lost.is_empty()).then_some(AccessEvictionAudience {
+        recipient_user_workspace_ids: Some(lost),
+        excluded_user_workspace_ids: None,
+    })
 }
 
 fn broadcast_event_record(event_type: MetadataEventType, properties: &Value) -> Option<&Value> {
@@ -455,6 +557,7 @@ mod tests {
             properties: json!({"id": "workflow-1"}),
             updated_collection_hash: None,
             recipient_user_workspace_ids: recipients,
+            excluded_user_workspace_ids: None,
             required_permission_flag,
         }
     }
@@ -658,6 +761,82 @@ mod tests {
         assert_eq!(resolve("view-ownerless"), Some(Vec::new()));
         assert_eq!(resolve("view-overridden"), Some(vec![creator]));
         assert_eq!(resolve("view-missing"), Some(Vec::new()));
+    }
+
+    #[test]
+    fn deleted_view_child_is_routed_to_the_parent_view_creator() {
+        let creator = Uuid::new_v4();
+        let outsider = Uuid::new_v4();
+        let parent_view_id = Uuid::new_v4();
+        let child_id = Uuid::new_v4();
+        let parents = HashMap::from([(
+            parent_view_id.to_string(),
+            json!({
+                "id": parent_view_id.to_string(),
+                "visibility": "UNLISTED",
+                "createdByUserWorkspaceId": creator.to_string()
+            }),
+        )]);
+        let context = MetadataBroadcastContext::workspace_wide().with_parent_views(Some(&parents));
+        let events = vec![event(
+            MetadataEventType::Deleted,
+            &child_id.to_string(),
+            json!({"before": {
+                "id": child_id.to_string(),
+                "viewId": parent_view_id.to_string()
+            }}),
+        )];
+        let resolved = resolve_broadcast_events("viewField", &events, &context, Some("token"));
+        let child_delete = &resolved[0];
+        let acl = PermissionFlagAcl::default();
+
+        assert_eq!(child_delete.event_type, MetadataEventType::Deleted);
+        assert!(child_delete.may_reach(true, Some(creator), &acl));
+        assert!(!child_delete.may_reach(true, Some(outsider), &acl));
+        assert_eq!(
+            child_delete.updated_collection_hash.as_deref(),
+            Some("token")
+        );
+    }
+
+    #[test]
+    fn workspace_to_private_view_update_sends_a_creator_update_and_outsider_eviction() {
+        let creator = Uuid::new_v4();
+        let outsider = Uuid::new_v4();
+        let view_id = Uuid::new_v4();
+        let collection_token = Uuid::new_v4().to_string();
+        let events = vec![event(
+            MetadataEventType::Updated,
+            &view_id.to_string(),
+            json!({
+                "before": {"id": view_id.to_string(), "visibility": "WORKSPACE"},
+                "after": {
+                    "id": view_id.to_string(),
+                    "visibility": "UNLISTED",
+                    "createdByUserWorkspaceId": creator.to_string()
+                }
+            }),
+        )];
+        let resolved = resolve_broadcast_events_with_access_evictions(
+            "view",
+            &events,
+            &MetadataBroadcastContext::workspace_wide(),
+            Some(&collection_token),
+        );
+        let acl = PermissionFlagAcl::default();
+
+        assert_eq!(resolved.len(), 2);
+        assert_eq!(resolved[0].event_type, MetadataEventType::Updated);
+        assert!(resolved[0].may_reach(true, Some(creator), &acl));
+        assert!(!resolved[0].may_reach(true, Some(outsider), &acl));
+        assert_eq!(resolved[1].event_type, MetadataEventType::Deleted);
+        assert!(!resolved[1].may_reach(true, Some(creator), &acl));
+        assert!(resolved[1].may_reach(true, Some(outsider), &acl));
+        assert_eq!(resolved[1].properties["before"]["id"], view_id.to_string());
+        assert_eq!(
+            resolved[1].updated_collection_hash.as_deref(),
+            Some(collection_token.as_str())
+        );
     }
 
     #[test]

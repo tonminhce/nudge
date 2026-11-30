@@ -9,6 +9,11 @@ jobs:
   gate:
     name: fmt, clippy and tests
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
     defaults:
       run:
         working-directory: rust
@@ -22,7 +27,11 @@ jobs:
           workspaces: rust
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test -p nudge-server -p nudge-core
+      - run: cargo test -p nudge-server -p nudge-core -- --test-threads=1
+        env:
+          TEST_METADATA_REDIS_URL: redis://127.0.0.1:6379/15
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+          NUDGE_REQUIRE_REDIS_TESTS: "1"
 
   db-tests:
     name: database-gated integration suites

@@ -167,3 +167,11 @@ Release server against isolated Postgres/Redis and a local HTTP sink:
 - A 200-record `createCompanies` mutation produced zero webhook deliveries. The GraphQL
   `CreateMany` branch returns records but does not call `publish_record`; this is a correctness
   gap tracked separately, not a queue failure.
+
+## Email queue retry probe — 2026-11-30
+
+A verification email was queued with `IS_EMAIL_VERIFICATION_REQUIRED=true` against a local SMTP
+sink that returned `451` for the first two recipient attempts and `250` on the third. The worker
+attempted delivery at 0, 4,822.79 ms and 10,909.15 ms; retry delays were 4,822.79 ms and
+6,086.36 ms, and the message was accepted after 10,909.89 ms. The subject was present and no
+credential or token was printed.

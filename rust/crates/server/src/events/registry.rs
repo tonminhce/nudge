@@ -20,7 +20,7 @@ use super::constants::ttl_refresh_interval_ms;
 use super::constants::APPLICATION_KEEPALIVE_INTERVAL_MS;
 use super::constants::EVENT_STREAM_TTL_MS;
 use super::constants::TIMELINE_ACTIVITY_OBJECT_NAME;
-use super::gate::resolve_broadcast_events;
+use super::gate::resolve_broadcast_events_with_access_evictions;
 use super::gate::MetadataBroadcastContext;
 use super::gate::MetadataBroadcastEvent;
 use super::gate::PermissionFlagAcl;
@@ -363,7 +363,7 @@ impl EventStreamRegistry {
             return;
         }
 
-        let resolved = resolve_broadcast_events(
+        let resolved = resolve_broadcast_events_with_access_evictions(
             batch.metadata_name,
             &batch.events,
             &batch.context,

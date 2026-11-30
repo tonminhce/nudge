@@ -88,6 +88,10 @@ const VIEW_NODE_COLUMNS: &str = concat!(
     "\"isActive\" AS is_active, \"universalIdentifier\" AS universal_identifier, ",
     "\"applicationId\" AS application_id, \"createdAt\" AS created_at, ",
     "\"updatedAt\" AS updated_at, \"createdByUserWorkspaceId\" AS created_by_user_workspace_id, ",
+    "\"overrides\", ",
+    "(SELECT application.\"universalIdentifier\" FROM core.\"application\" application ",
+    "WHERE application.\"id\" = core.view.\"applicationId\") ",
+    "AS application_universal_identifier, ",
     "(SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o ",
     "WHERE o.id = core.view.\"objectMetadataId\") AS object_label_singular, ",
     "(SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o ",
@@ -145,6 +149,8 @@ struct ViewNodeRow {
     universal_identifier: Uuid,
     application_id: Uuid,
     created_by_user_workspace_id: Option<Uuid>,
+    overrides: Option<Value>,
+    application_universal_identifier: Option<Uuid>,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
     object_label_singular: Option<String>,
@@ -188,7 +194,9 @@ fn view_node_dto(view: &ViewNodeRow) -> Value {
         "isActive": view.is_active,
         "universalIdentifier": view.universal_identifier.to_string(),
         "applicationId": view.application_id.to_string(),
+        "applicationUniversalIdentifier": uuid_text(view.application_universal_identifier),
         "createdByUserWorkspaceId": uuid_text(view.created_by_user_workspace_id),
+        "overrides": view.overrides,
         "createdAt": format_timestamp(view.created_at),
         "updatedAt": format_timestamp(view.updated_at),
     })
@@ -711,12 +719,16 @@ async fn publish_child_event_by_id(
     before: Option<Value>,
     after: Option<Value>,
 ) {
-    let parent_view_id = match Uuid::parse_str(record_id) {
-        Ok(child_id) => child_parent_view_id(ctx, metadata_name, child_id)
-            .await
-            .unwrap_or(None),
-        Err(_) => None,
-    };
+    let parent_view_id =
+        match child_parent_view_id_from_event(event_type, before.as_ref(), after.as_ref()) {
+            Some(view_id) => Some(view_id),
+            None => match Uuid::parse_str(record_id) {
+                Ok(child_id) => child_parent_view_id(ctx, metadata_name, child_id)
+                    .await
+                    .unwrap_or(None),
+                Err(_) => None,
+            },
+        };
     let parents = match parent_view_id {
         Some(view_id) => parent_views_map(ctx, view_id).await,
         None => HashMap::new(),
@@ -732,6 +744,19 @@ async fn publish_child_event_by_id(
         Some(&parents),
     )
     .await;
+}
+
+fn child_parent_view_id_from_event(
+    event_type: MetadataEventType,
+    before: Option<&Value>,
+    after: Option<&Value>,
+) -> Option<Uuid> {
+    let record = match event_type {
+        MetadataEventType::Created => after,
+        MetadataEventType::Updated => after.or(before),
+        MetadataEventType::Deleted => before,
+    }?;
+    Uuid::parse_str(record.get("viewId")?.as_str()?).ok()
 }
 
 pub async fn create_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -2319,4 +2344,20 @@ pub async fn destroy_view_field_group(ctx: &OperationContext<'_>) -> Result<Valu
     .await;
 
     Ok(view_field_group_dto(&row))
+}
+
+#[cfg(test)]
+mod event_routing_tests {
+    use super::*;
+
+    #[test]
+    fn deleted_view_child_retains_parent_id_from_its_before_record() {
+        let view_id = Uuid::new_v4();
+        let before = json!({"id": Uuid::new_v4().to_string(), "viewId": view_id.to_string()});
+
+        assert_eq!(
+            child_parent_view_id_from_event(MetadataEventType::Deleted, Some(&before), None),
+            Some(view_id)
+        );
+    }
 }

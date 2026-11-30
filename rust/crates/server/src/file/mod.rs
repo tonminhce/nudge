@@ -15,16 +15,24 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::body::Body;
+use axum::extract::FromRequestParts;
 use axum::extract::Path as AxumPath;
 use axum::extract::Query;
+use axum::extract::Request;
 use axum::extract::State;
 use axum::http::header;
+use axum::http::header::CACHE_CONTROL;
+use axum::http::header::CONTENT_DISPOSITION;
+use axum::http::header::CONTENT_LENGTH;
+use axum::http::header::CONTENT_TYPE;
+use axum::http::header::X_CONTENT_TYPE_OPTIONS;
 use axum::http::HeaderMap;
 use axum::http::HeaderValue;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::response::Response;
 use axum::routing::get;
+use futures_util::StreamExt;
 use serde_json::json;
 use serde_json::Value;
 #[cfg(all(test, target_os = "linux"))]
@@ -155,10 +163,23 @@ async fn file_download(
     Query(parameters): Query<HashMap<String, String>>,
     headers: HeaderMap,
 ) -> Response {
-    let (Some(folder), Ok(file_id)) = (FileFolder::parse(&folder), Uuid::parse_str(&id)) else {
+    let Some(folder) = FileFolder::parse(&folder) else {
         return file_error(StatusCode::NOT_FOUND);
     };
+    let file_id = match Uuid::parse_str(&id) {
+        Ok(file_id) => file_id,
+        Err(_) if folder == FileFolder::RecordExport => {
+            return record_export_error(StatusCode::NOT_FOUND, "Export not found.");
+        }
+        Err(_) => return file_error(StatusCode::NOT_FOUND),
+    };
     let Some(token) = parameters.get("token") else {
+        if folder == FileFolder::RecordExport {
+            return record_export_error(
+                StatusCode::FORBIDDEN,
+                "Invalid or expired export download link.",
+            );
+        }
         return file_error(StatusCode::FORBIDDEN);
     };
     let payload = match state
@@ -167,6 +188,12 @@ async fn file_download(
         .await
     {
         Ok(payload) => payload,
+        Err(_) if folder == FileFolder::RecordExport => {
+            return record_export_error(
+                StatusCode::FORBIDDEN,
+                "Invalid or expired export download link.",
+            )
+        }
         Err(_) => return file_error(StatusCode::FORBIDDEN),
     };
     let Some(workspace_id) = payload
@@ -174,13 +201,28 @@ async fn file_download(
         .and_then(Value::as_str)
         .and_then(|value| Uuid::parse_str(value).ok())
     else {
+        if folder == FileFolder::RecordExport {
+            return record_export_error(
+                StatusCode::FORBIDDEN,
+                "Invalid or expired export download link.",
+            );
+        }
         return file_error(StatusCode::FORBIDDEN);
     };
     if payload.get("exp").and_then(Value::as_i64).is_none()
         || payload.get("fileId").and_then(Value::as_str) != Some(file_id.to_string().as_str())
         || payload.get("sub").and_then(Value::as_str) != Some(workspace_id.to_string().as_str())
     {
+        if folder == FileFolder::RecordExport {
+            return record_export_error(
+                StatusCode::FORBIDDEN,
+                "Invalid or expired export download link.",
+            );
+        }
         return file_error(StatusCode::FORBIDDEN);
+    }
+    if folder == FileFolder::RecordExport {
+        return record_export_download(state, file_id, headers, payload).await;
     }
     let record = match sqlx::query_as::<_, (i64, String, String, Uuid)>(
         "SELECT f.size, f.path, f.\"mimeType\", a.\"universalIdentifier\" \
@@ -320,6 +362,300 @@ async fn file_download(
         }
     }
     response
+}
+
+struct RecordExportDownloadCleanup {
+    state: AppState,
+    workspace_id: Uuid,
+    file_id: Uuid,
+    location: FileLocation,
+    resource_path: String,
+}
+
+impl Drop for RecordExportDownloadCleanup {
+    fn drop(&mut self) {
+        let state = self.state.clone();
+        let workspace_id = self.workspace_id;
+        let file_id = self.file_id;
+        let location = self.location;
+        let resource_path = self.resource_path.clone();
+        tokio::spawn(async move {
+            crate::query::record_export::delete_export_file(
+                &state,
+                workspace_id,
+                file_id,
+                &location,
+                &resource_path,
+            )
+            .await;
+        });
+    }
+}
+
+async fn record_export_download(
+    state: AppState,
+    file_id: Uuid,
+    headers: HeaderMap,
+    payload: Value,
+) -> Response {
+    let mut parts = match Request::builder()
+        .uri("/")
+        .body(())
+        .map(|request| request.into_parts().0)
+    {
+        Ok(parts) => parts,
+        Err(_) => {
+            return record_export_error(StatusCode::INTERNAL_SERVER_ERROR, "Export download failed")
+        }
+    };
+    parts.headers = headers.clone();
+    let auth =
+        match crate::auth::middleware::AuthContext::from_request_parts(&mut parts, &state).await {
+            Ok(auth) => auth,
+            Err(error) => {
+                let status = if error.status == StatusCode::UNAUTHORIZED.as_u16() {
+                    StatusCode::FORBIDDEN
+                } else {
+                    StatusCode::from_u16(error.status).unwrap_or(StatusCode::FORBIDDEN)
+                };
+                return record_export_error(
+                    status,
+                    error
+                        .messages
+                        .first()
+                        .map(String::as_str)
+                        .unwrap_or("Sign in to download this export."),
+                );
+            }
+        };
+    if let Err(error) = crate::query::record_export::validate_export_download(
+        &state, &auth, &payload, &headers, file_id,
+    )
+    .await
+    {
+        if error.message == "Access permissions have changed. Please create a new export." {
+            cleanup_record_export(&state, file_id, token_workspace_id(&payload)).await;
+        }
+        let status = match error.code {
+            crate::metadata::api::errors::FORBIDDEN
+            | crate::metadata::api::errors::UNAUTHENTICATED => StatusCode::FORBIDDEN,
+            crate::metadata::api::errors::NOT_FOUND => StatusCode::NOT_FOUND,
+            crate::metadata::api::errors::CONFLICT => StatusCode::CONFLICT,
+            crate::metadata::api::errors::INTERNAL_SERVER_ERROR => {
+                StatusCode::INTERNAL_SERVER_ERROR
+            }
+            _ => StatusCode::BAD_REQUEST,
+        };
+        return record_export_error(status, &error.message);
+    }
+    let Some(workspace_id) = auth.workspace_id else {
+        return record_export_error(
+            StatusCode::FORBIDDEN,
+            "Invalid or expired export download link.",
+        );
+    };
+    let path = format!("record-export/{file_id}.csv");
+    let standard_application_id = match Uuid::parse_str(
+        crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+    ) {
+        Ok(id) => id,
+        Err(_) => {
+            return record_export_error(StatusCode::INTERNAL_SERVER_ERROR, "Export download failed")
+        }
+    };
+    let claimed = sqlx::query_as::<_, (i64, String, String, Uuid)>(
+        "UPDATE core.file f SET settings = COALESCE(f.settings, '{}'::jsonb) || jsonb_build_object('downloadClaimed', true) FROM core.application a WHERE f.id = $1 AND f.\"workspaceId\" = $2 AND f.\"applicationId\" = a.id AND a.\"workspaceId\" = $2 AND a.\"universalIdentifier\" = $3 AND f.path = $4 AND f.status = 'UPLOADED' AND f.\"deletedAt\" IS NULL AND f.\"mimeType\" = 'text/csv' AND COALESCE(f.settings->>'downloadClaimed', 'false') <> 'true' RETURNING f.size, f.path, f.\"mimeType\", a.\"universalIdentifier\"",
+    )
+    .bind(file_id)
+    .bind(workspace_id)
+    .bind(standard_application_id)
+    .bind(&path)
+    .fetch_optional(&state.core_pool)
+    .await;
+    let record = match claimed {
+        Ok(Some(record)) => record,
+        Ok(None) => {
+            let claimed: Option<(bool,)> = sqlx::query_as(
+                "SELECT COALESCE(settings->>'downloadClaimed', 'false') = 'true' FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 AND path = $3 AND status = 'UPLOADED'",
+            )
+            .bind(file_id)
+            .bind(workspace_id)
+            .bind(&path)
+            .fetch_optional(&state.core_pool)
+            .await
+            .unwrap_or(None);
+            return match claimed {
+                Some((true,)) => record_export_error(
+                    StatusCode::CONFLICT,
+                    "This export download has already started or expired.",
+                ),
+                _ => record_export_error(StatusCode::NOT_FOUND, "Export not found."),
+            };
+        }
+        Err(_) => {
+            return record_export_error(StatusCode::INTERNAL_SERVER_ERROR, "Export download failed")
+        }
+    };
+    let filename = payload
+        .get("filename")
+        .and_then(Value::as_str)
+        .map(safe_record_export_filename)
+        .unwrap_or_else(|| format!("{file_id}.csv"));
+    let Ok(size) = u64::try_from(record.0) else {
+        crate::query::record_export::delete_export_file(
+            &state,
+            workspace_id,
+            file_id,
+            &FileLocation {
+                workspace_id,
+                application_universal_identifier: standard_application_id,
+                folder: FileFolder::RecordExport,
+            },
+            &format!("{file_id}.csv"),
+        )
+        .await;
+        return record_export_error(StatusCode::NOT_FOUND, "Export not found.");
+    };
+    let Some(relative_path) = safe_relative_path(&record.1) else {
+        return record_export_error(StatusCode::NOT_FOUND, "Export not found.");
+    };
+    let Some(resource_path) = relative_path
+        .strip_prefix(FileFolder::RecordExport.as_str())
+        .ok()
+        .and_then(|path| path.to_str())
+    else {
+        return record_export_error(StatusCode::NOT_FOUND, "Export not found.");
+    };
+    let location = FileLocation {
+        workspace_id,
+        application_universal_identifier: record.3,
+        folder: FileFolder::RecordExport,
+    };
+    let storage = match file_storage(&state) {
+        Ok(storage) => storage,
+        Err(_) => {
+            return record_export_error(StatusCode::INTERNAL_SERVER_ERROR, "Export download failed")
+        }
+    };
+    let body = match storage.open_read(&location, resource_path, 0, size).await {
+        Ok(body) => body,
+        Err(error) => {
+            crate::query::record_export::delete_export_file(
+                &state,
+                workspace_id,
+                file_id,
+                &location,
+                resource_path,
+            )
+            .await;
+            let status = storage_error_status(&error);
+            return record_export_error(status, "Export not found.");
+        }
+    };
+    if let Err(error) = crate::query::record_export::validate_export_download(
+        &state, &auth, &payload, &headers, file_id,
+    )
+    .await
+    {
+        drop(body);
+        cleanup_record_export(&state, file_id, Some(workspace_id)).await;
+        return record_export_error(StatusCode::FORBIDDEN, &error.message);
+    }
+    let cleanup = RecordExportDownloadCleanup {
+        state,
+        workspace_id,
+        file_id,
+        location,
+        resource_path: resource_path.to_string(),
+    };
+    let stream = async_stream::stream! {
+        let _cleanup = cleanup;
+        let mut chunks = body.into_data_stream();
+        while let Some(chunk) = chunks.next().await {
+            yield chunk;
+        }
+    };
+    let mut response = Response::new(Body::from_stream(stream));
+    *response.status_mut() = StatusCode::OK;
+    let response_headers = response.headers_mut();
+    response_headers.insert(
+        CONTENT_TYPE,
+        HeaderValue::from_static("text/csv; charset=utf-8"),
+    );
+    response_headers.insert(CONTENT_LENGTH, HeaderValue::from(size));
+    response_headers.insert(
+        CONTENT_DISPOSITION,
+        HeaderValue::from_str(&format!("attachment; filename={filename}"))
+            .unwrap_or_else(|_| HeaderValue::from_static("attachment")),
+    );
+    response_headers.insert(CACHE_CONTROL, HeaderValue::from_static("private, no-store"));
+    response_headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    response
+}
+
+fn token_workspace_id(payload: &Value) -> Option<Uuid> {
+    payload
+        .get("workspaceId")
+        .and_then(Value::as_str)
+        .and_then(|value| Uuid::parse_str(value).ok())
+}
+
+async fn cleanup_record_export(state: &AppState, file_id: Uuid, workspace_id: Option<Uuid>) {
+    let Some(workspace_id) = workspace_id else {
+        return;
+    };
+    let Ok(application_universal_identifier) =
+        Uuid::parse_str(crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER)
+    else {
+        return;
+    };
+    crate::query::record_export::delete_export_file(
+        state,
+        workspace_id,
+        file_id,
+        &FileLocation {
+            workspace_id,
+            application_universal_identifier,
+            folder: FileFolder::RecordExport,
+        },
+        &format!("{file_id}.csv"),
+    )
+    .await;
+}
+
+fn safe_record_export_filename(filename: &str) -> String {
+    let stem = filename.strip_suffix(".csv").unwrap_or(filename);
+    let stem = stem
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_') {
+                character
+            } else {
+                '_'
+            }
+        })
+        .collect::<String>();
+    format!("{stem}.csv")
+}
+
+fn record_export_error(status: StatusCode, message: &str) -> Response {
+    let error = match status {
+        StatusCode::UNAUTHORIZED => "Unauthorized",
+        StatusCode::FORBIDDEN => "Forbidden",
+        StatusCode::NOT_FOUND => "Not Found",
+        StatusCode::CONFLICT => "Conflict",
+        StatusCode::BAD_REQUEST => "Bad Request",
+        _ => "Internal Server Error",
+    };
+    (
+        status,
+        axum::Json(serde_json::json!({
+            "statusCode": status.as_u16(),
+            "message": message,
+            "error": error,
+        })),
+    )
+        .into_response()
 }
 
 fn file_error(status: StatusCode) -> Response {

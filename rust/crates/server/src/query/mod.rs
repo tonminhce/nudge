@@ -5,6 +5,7 @@ pub mod cursor;
 pub mod entry;
 pub mod filter;
 pub mod order;
+pub mod record_export;
 pub mod repository;
 pub mod runner;
 pub mod visibility;
