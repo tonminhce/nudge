@@ -318,7 +318,7 @@ pub struct SeedError {
 }
 
 impl SeedError {
-    fn new(code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
             code,
             message: message.into(),
@@ -354,6 +354,7 @@ pub struct SeedOutcome {
     pub indexes: usize,
     pub views: usize,
     pub view_fields: usize,
+    pub content: crate::standard_application::StandardApplicationSeedOutcome,
     pub runner: Option<RunnerOutcome>,
 }
 
@@ -748,7 +749,11 @@ fn standard_index_view_field_universal_identifier(
     )
 }
 
-fn seeded_metadata_id(workspace_id: Uuid, metadata_name: &str, universal_identifier: Uuid) -> Uuid {
+pub(crate) fn seeded_metadata_id(
+    workspace_id: Uuid,
+    metadata_name: &str,
+    universal_identifier: Uuid,
+) -> Uuid {
     deterministic_uuid(
         workspace_id,
         &format!("{metadata_name}:{universal_identifier}"),
@@ -1293,10 +1298,14 @@ pub async fn seed_standard_objects(
 ) -> Result<SeedOutcome, SeedError> {
     if is_seeded(state, workspace_id).await? {
         let outcome = seed_standard_index_views(state, workspace_id).await?;
+        let content =
+            crate::standard_application::seed_standard_application_content(state, workspace_id)
+                .await?;
 
         return Ok(SeedOutcome {
             views: outcome.views,
             view_fields: outcome.view_fields,
+            content,
             ..SeedOutcome::default()
         });
     }
@@ -1348,6 +1357,8 @@ pub async fn seed_standard_objects(
     .map_err(SeedError::runner)?;
 
     let outcome = seed_standard_index_views(state, workspace_id).await?;
+    let content =
+        crate::standard_application::seed_standard_application_content(state, workspace_id).await?;
 
     Ok(SeedOutcome {
         seeded: true,
@@ -1359,6 +1370,7 @@ pub async fn seed_standard_objects(
         indexes: definitions::STANDARD_INDEXES.len(),
         views: outcome.views,
         view_fields: outcome.view_fields,
+        content,
         runner: Some(runner),
     })
 }
