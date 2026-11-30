@@ -19,11 +19,13 @@ pub struct SocialProfile {
 pub struct WorkspaceRow {
     pub id: Uuid,
     pub is_public_invite_link_enabled: bool,
+    pub activation_status: String,
 }
 
 #[derive(Debug, Clone)]
 pub struct InvitationRow {
     pub id: Uuid,
+    pub role_id: Option<Uuid>,
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -195,18 +197,21 @@ pub async fn find_workspace_by_invite_hash(
     state: &AppState,
     invite_hash: &str,
 ) -> AuthResult<WorkspaceRow> {
-    let row: Option<(Uuid, bool)> = sqlx::query_as(
-        "SELECT id, \"isPublicInviteLinkEnabled\" \
+    let row: Option<(Uuid, bool, String)> = sqlx::query_as(
+        "SELECT id, \"isPublicInviteLinkEnabled\", \"activationStatus\"::text \
          FROM core.\"workspace\" WHERE \"inviteHash\" = $1 AND \"deletedAt\" IS NULL",
     )
     .bind(invite_hash)
     .fetch_optional(&state.core_pool)
     .await?;
 
-    row.map(|(id, is_public_invite_link_enabled)| WorkspaceRow {
-        id,
-        is_public_invite_link_enabled,
-    })
+    row.map(
+        |(id, is_public_invite_link_enabled, activation_status)| WorkspaceRow {
+            id,
+            is_public_invite_link_enabled,
+            activation_status,
+        },
+    )
     .ok_or_else(|| AuthError::invalid_input("Workspace does not exist"))
 }
 
@@ -214,18 +219,21 @@ pub async fn find_workspace_by_id(
     state: &AppState,
     workspace_id: &Uuid,
 ) -> AuthResult<Option<WorkspaceRow>> {
-    let row: Option<(Uuid, bool)> = sqlx::query_as(
-        "SELECT id, \"isPublicInviteLinkEnabled\" \
+    let row: Option<(Uuid, bool, String)> = sqlx::query_as(
+        "SELECT id, \"isPublicInviteLinkEnabled\", \"activationStatus\"::text \
          FROM core.\"workspace\" WHERE id = $1 AND \"deletedAt\" IS NULL",
     )
     .bind(workspace_id)
     .fetch_optional(&state.core_pool)
     .await?;
 
-    Ok(row.map(|(id, is_public_invite_link_enabled)| WorkspaceRow {
-        id,
-        is_public_invite_link_enabled,
-    }))
+    Ok(row.map(
+        |(id, is_public_invite_link_enabled, activation_status)| WorkspaceRow {
+            id,
+            is_public_invite_link_enabled,
+            activation_status,
+        },
+    ))
 }
 
 async fn find_invitation_row(
@@ -235,7 +243,8 @@ async fn find_invitation_row(
     personal_invite_token: Option<&str>,
 ) -> AuthResult<Option<InvitationRow>> {
     let mut query = format!(
-        "SELECT id FROM core.\"appToken\" \
+        "SELECT id, NULLIF(context->>'roleId', '')::uuid AS role_id \
+         FROM core.\"appToken\" \
          WHERE \"workspaceId\" = $1 AND type IN ('{}', '{}') \
            AND \"deletedAt\" IS NULL AND \"expiresAt\" > now()",
         INVITATION_TOKEN_TYPES[0], INVITATION_TOKEN_TYPES[1]
@@ -253,7 +262,7 @@ async fn find_invitation_row(
         });
     }
 
-    let mut statement = sqlx::query_as::<_, (Uuid,)>(&query).bind(workspace_id);
+    let mut statement = sqlx::query_as::<_, (Uuid, Option<Uuid>)>(&query).bind(workspace_id);
 
     if let Some(email) = email {
         statement = statement.bind(email);
@@ -265,7 +274,7 @@ async fn find_invitation_row(
 
     let row = statement.fetch_optional(&state.core_pool).await?;
 
-    Ok(row.map(|(id,)| InvitationRow { id }))
+    Ok(row.map(|(id, role_id)| InvitationRow { id, role_id }))
 }
 
 pub async fn find_invitation_by_email(
@@ -465,23 +474,6 @@ async fn create_user(
     .await?;
 
     Ok(user_id.0)
-}
-
-async fn insert_user_workspace(
-    state: &AppState,
-    user_id: &Uuid,
-    workspace_id: &Uuid,
-) -> AuthResult<()> {
-    sqlx::query(
-        "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\", locale) \
-         VALUES ($1, $2, 'en')",
-    )
-    .bind(user_id)
-    .bind(workspace_id)
-    .execute(&state.core_pool)
-    .await?;
-
-    Ok(())
 }
 
 async fn invalidate_invitation(state: &AppState, invitation_id: &Uuid) -> AuthResult<()> {
@@ -785,17 +777,44 @@ async fn complete_workspace_sign_in_up(
         }
     }
 
+    if !matches!(workspace.activation_status.as_str(), "CREATED" | "ACTIVE") {
+        let member = match existing_user.as_ref() {
+            Some(existing) => {
+                user_has_workspace_membership(state, &existing.id, &workspace.id).await?
+            }
+            None => false,
+        };
+
+        if !member {
+            return Err(AuthError::forbidden(
+                "Workspace is not ready to welcome new members",
+            ));
+        }
+    }
+
     let _user_id = match existing_user {
         Some(existing) => {
             let is_member =
                 user_has_workspace_membership(state, &existing.id, &workspace.id).await?;
 
-            if invitation.is_some() && !is_member {
-                insert_user_workspace(state, &existing.id, &workspace.id).await?;
+            if !is_member
+                && (invitation.is_some() || has_public_invite_link || approved_domain_grant)
+            {
+                crate::auth::workspace_membership::add_user_to_workspace(
+                    state,
+                    existing.id,
+                    email,
+                    workspace.id,
+                    invitation
+                        .as_ref()
+                        .and_then(|invitation| invitation.role_id),
+                    false,
+                )
+                .await?;
+            }
 
-                if let Some(invitation_row) = invitation.as_ref() {
-                    invalidate_invitation(state, &invitation_row.id).await?;
-                }
+            if let Some(invitation_row) = invitation.as_ref() {
+                invalidate_invitation(state, &invitation_row.id).await?;
             }
 
             if idp_guards
@@ -819,7 +838,17 @@ async fn complete_workspace_sign_in_up(
         None => {
             let user_id = create_user(state, email, profile, "en", false).await?;
 
-            insert_user_workspace(state, &user_id, &workspace.id).await?;
+            crate::auth::workspace_membership::add_user_to_workspace(
+                state,
+                user_id,
+                email,
+                workspace.id,
+                invitation
+                    .as_ref()
+                    .and_then(|invitation| invitation.role_id),
+                true,
+            )
+            .await?;
 
             if let Some(invitation) = invitation.as_ref() {
                 invalidate_invitation(state, &invitation.id).await?;

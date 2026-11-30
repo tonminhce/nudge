@@ -252,6 +252,27 @@ pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedU
     .execute(&mut *transaction)
     .await?;
 
+    super::onboarding::set_user_pending(
+        &mut transaction,
+        user_id.0,
+        workspace_id,
+        super::onboarding::CONNECT_ACCOUNT_PENDING,
+    )
+    .await?;
+    super::onboarding::set_user_pending(
+        &mut transaction,
+        user_id.0,
+        workspace_id,
+        super::onboarding::CREATE_PROFILE_PENDING,
+    )
+    .await?;
+    super::onboarding::set_workspace_pending(
+        &mut transaction,
+        workspace_id,
+        super::onboarding::INVITE_TEAM_PENDING,
+    )
+    .await?;
+
     sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{}\"", schema_name))
         .execute(&mut *transaction)
         .await?;
@@ -260,15 +281,12 @@ pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedU
 
     match crate::standard_objects::seed_standard_objects(state, workspace_id).await {
         Ok(_) => {
-            if let Err(error) = sqlx::query(&format!(
-                "INSERT INTO \"{}\".\"workspaceMember\" (\"userId\", \"userEmail\", locale) \
-                 VALUES ($1, $2, $3)",
-                schema_name
-            ))
-            .bind(user_id.0)
-            .bind(&email)
-            .bind(&locale)
-            .execute(&state.core_pool)
+            if let Err(error) = crate::auth::workspace_membership::ensure_workspace_member(
+                state,
+                user_id.0,
+                &email,
+                workspace_id,
+            )
             .await
             {
                 tracing::error!(
