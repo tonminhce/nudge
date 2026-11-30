@@ -574,6 +574,7 @@ fn resolve_clause(
             relation,
             alias: child_alias,
             inner,
+            additional_conditions,
         } => {
             let (_, relation_shape, child) = schema.relation(object_name, relation)?;
             let child_join_column = schema.child_join_column(object_name, relation)?;
@@ -599,6 +600,12 @@ fn resolve_clause(
             if let Some(predicate) = live_predicate {
                 conditions.push(predicate);
             }
+
+            conditions.extend(
+                additional_conditions
+                    .iter()
+                    .map(|condition| format!("({condition})")),
+            );
 
             if !inner_sql.is_empty() {
                 conditions.push(format!("({inner_sql})"));

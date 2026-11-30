@@ -294,6 +294,10 @@ pub enum ClauseKind {
         relation: String,
         alias: String,
         inner: Vec<WhereClause>,
+        /// Extra conditions the runner folds into the subquery, mirroring
+        /// upstream's `existsFilterClause.additionalOnConditions`: the related
+        /// object's row-level access predicates and its soft-delete guard.
+        additional_conditions: Vec<String>,
     },
 }
 
@@ -649,6 +653,7 @@ fn apply_filter_entry(
                                 relation: key.to_string(),
                                 alias: child_alias.clone(),
                                 inner,
+                                additional_conditions: Vec::new(),
                             },
                         });
                     } else {
@@ -1228,10 +1233,15 @@ mod tests {
                 relation,
                 alias,
                 inner,
+                additional_conditions,
             } => {
                 assert_eq!(relation, "pets");
                 assert_eq!(alias, "pets");
                 assert_eq!(inner.len(), 1);
+                assert!(
+                    additional_conditions.is_empty(),
+                    "the runner, not the compiler, owns the access predicates"
+                );
             }
             other => panic!("expected exists token, got {other:?}"),
         }

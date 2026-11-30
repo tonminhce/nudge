@@ -2544,6 +2544,26 @@ mod db_tests {
                 .execute(&self.seeded.state.core_pool)
                 .await
                 .expect("restricting role reads");
+            self.insert_rule(
+                self.company_id,
+                target_field_id.unwrap_or(self.name_field_id),
+                value,
+                operand,
+                member_field_id,
+                relation_field_id,
+            )
+            .await;
+        }
+
+        async fn insert_rule(
+            &self,
+            object_id: Uuid,
+            field_id: Uuid,
+            value: Value,
+            operand: &str,
+            member_field_id: Option<Uuid>,
+            relation_field_id: Option<Uuid>,
+        ) {
             let rule_id = Uuid::new_v4();
             sqlx::query(
                 "INSERT INTO core.\"rowLevelPermissionRule\" \
@@ -2557,10 +2577,10 @@ mod db_tests {
             .bind(self.application_id)
             .bind(rule_id)
             .bind(self.role_id)
-            .bind(self.company_id)
+            .bind(object_id)
             .execute(&self.seeded.state.core_pool)
             .await
-            .expect("inserting company rule");
+            .expect("inserting object rule");
             sqlx::query(
                 "INSERT INTO core.\"rowLevelPermissionPredicate\" \
                  (\"universalIdentifier\", \"applicationId\", \"fieldMetadataId\", \"objectMetadataId\", \
@@ -2570,8 +2590,8 @@ mod db_tests {
             )
             .bind(Uuid::new_v4())
             .bind(self.application_id)
-            .bind(target_field_id.unwrap_or(self.name_field_id))
-            .bind(self.company_id)
+            .bind(field_id)
+            .bind(object_id)
             .bind(operand)
             .bind(value)
             .bind(self.seeded.workspace_id)
@@ -2581,7 +2601,7 @@ mod db_tests {
             .bind(relation_field_id)
             .execute(&self.seeded.state.core_pool)
             .await
-            .expect("inserting company predicate");
+            .expect("inserting object predicate");
             self.seeded
                 .state
                 .permission_cache
@@ -2638,6 +2658,61 @@ mod db_tests {
             .fetch_one(&self.seeded.state.core_pool)
             .await
             .expect("inserting company with category")
+        }
+
+        fn person_table(&self) -> String {
+            let person = self
+                .maps
+                .object_metadata_maps
+                .by_universal_identifier
+                .values()
+                .find(|object| object.name_singular == "person")
+                .expect("person metadata");
+
+            format!(
+                "{}.{}",
+                quote_identifier(&self.seeded.schema_name).unwrap(),
+                quote_identifier(&company_target_table(person)).unwrap()
+            )
+        }
+
+        fn person_field_id(&self, name: &str) -> Uuid {
+            let person = self
+                .maps
+                .object_metadata_maps
+                .by_universal_identifier
+                .values()
+                .find(|object| object.name_singular == "person")
+                .expect("person metadata");
+            person
+                .field_ids
+                .iter()
+                .find_map(|field_id| {
+                    let field = self.maps.field_metadata_maps.find_by_id(field_id)?;
+                    (field.name == name).then_some(field.id)
+                })
+                .expect("person field")
+        }
+
+        fn person_object_id(&self) -> Uuid {
+            self.maps
+                .object_metadata_maps
+                .by_universal_identifier
+                .values()
+                .find(|object| object.name_singular == "person")
+                .expect("person metadata")
+                .id
+        }
+
+        async fn insert_person(&self, company_id: Uuid) -> Uuid {
+            sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                "INSERT INTO {} (\"companyId\", \"jobTitle\") VALUES ($1, 'ok') RETURNING id",
+                self.person_table()
+            )))
+            .bind(company_id)
+            .fetch_one(&self.seeded.state.core_pool)
+            .await
+            .expect("inserting person")
         }
 
         async fn array(&self, company_id: Uuid) -> Vec<i32> {
@@ -3192,6 +3267,161 @@ mod db_tests {
         .expect("relation row filter");
         assert!(filter.render().contains("EXISTS"));
         assert!(!filter.render().contains("_accessGroupIds"));
+
+        crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
+    }
+
+    #[tokio::test]
+    async fn relation_filters_fold_the_target_objects_row_level_permissions() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = fixture(&url).await.expect("relation filter fixture");
+        fixture
+            .set_rule_with_operand(json!("Visible"), "IS", None, None, None)
+            .await;
+        fixture
+            .insert_rule(
+                fixture.person_object_id(),
+                fixture.person_field_id("jobTitle"),
+                json!("ok"),
+                "IS",
+                None,
+                None,
+            )
+            .await;
+        let visible = fixture.insert_company("Visible").await;
+        let hidden = fixture.insert_company("Hidden").await;
+        fixture.insert_person(visible).await;
+        fixture.insert_person(hidden).await;
+        let pool = &fixture.seeded.state.core_pool;
+        let runner = fixture.runner().await;
+        let people = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs::default(),
+            false,
+            &[],
+        )
+        .await
+        .expect("people stay readable");
+        assert_eq!(
+            people.records.len(),
+            2,
+            "both people are readable through their own object"
+        );
+        let readable_company = crate::query::runner::find_many(
+            pool,
+            &runner,
+            COMPANY_OBJECT_NAME,
+            &FindManyArgs::default(),
+            false,
+            &[],
+        )
+        .await
+        .expect("company reads");
+        assert_eq!(readable_company.records.len(), 1);
+        let visible_matches = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs {
+                filter: Some(json!({ "company": { "name": { "eq": "Visible" } } })),
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("visible relation filter");
+        assert_eq!(visible_matches.records.len(), 1);
+        let hidden_matches = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs {
+                filter: Some(json!({ "company": { "name": { "eq": "Hidden" } } })),
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("hidden relation filter");
+        assert!(
+            hidden_matches.records.is_empty(),
+            "a company the row filter hides must not answer a relation filter"
+        );
+
+        crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
+    }
+
+    #[tokio::test]
+    async fn relation_filters_on_a_denied_target_object_match_nothing() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = fixture(&url).await.expect("denied relation fixture");
+        fixture.set_feature("IS_ACCESS_GROUPS_ENABLED", true).await;
+        fixture
+            .set_feature("IS_PRIVATE_RECORDS_ENABLED", true)
+            .await;
+        sqlx::query("UPDATE core.role SET \"canReadAllObjectRecords\" = true WHERE id = $1")
+            .bind(fixture.role_id)
+            .execute(&fixture.seeded.state.core_pool)
+            .await
+            .expect("granting all records");
+        fixture
+            .seeded
+            .state
+            .permission_cache
+            .invalidate_workspace(fixture.seeded.workspace_id);
+        let company = fixture.insert_company("Secret").await;
+        fixture.insert_person(company).await;
+        let pool = &fixture.seeded.state.core_pool;
+        let runner = fixture.runner().await;
+        let denied_root = crate::query::runner::find_many(
+            pool,
+            &runner,
+            COMPANY_OBJECT_NAME,
+            &FindManyArgs::default(),
+            false,
+            &[],
+        )
+        .await
+        .expect_err("private overlay must deny company reads");
+        assert_eq!(denied_root.code(), "PERMISSION_DENIED");
+        let people = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs::default(),
+            false,
+            &[],
+        )
+        .await
+        .expect("people stay readable");
+        assert_eq!(people.records.len(), 1);
+        let filtered = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs {
+                filter: Some(json!({ "company": { "name": { "eq": "Secret" } } })),
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("relation filter over a denied object");
+        assert!(
+            filtered.records.is_empty(),
+            "the denied target must match nothing instead of revealing the row"
+        );
 
         crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
     }

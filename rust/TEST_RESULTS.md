@@ -607,3 +607,96 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   `filter` as `JSON` while upstream emits the object filter input type; that difference is common to
   every resolver in this entry layer and is untouched here.
 
+### Relation filters fold the target object's permissions into the join (2026-11-30)
+
+Third review blocker on the same permission boundary, ported against Twenty 2.61.0
+(`4bac2940dc`). A filter on a related record used to compile to a plain join or `EXISTS` with the
+target's own row-level and access-group predicates nowhere in it, so `{"company": {"name": {"eq":
+"Hidden"}}}` answered with the root rows whose company the actor is not allowed to see. Two separate
+leaks: the predicate itself, and the target's field permissions, which the caller only checked
+against the root object.
+
+Upstream folds both. `applyRowLevelPermissionPredicates`
+(`workspace-repository.ts:2062-2092`) walks every alias the builder created — `getJoinAliases()`
+(`workspace-select-query-builder.ts:124-134`) returns join clauses *and* exists-filter clauses — and
+pushes the result through `denyAccessForAlias` (`:2288`, an `ALWAYS_FALSE_CONDITION`) or
+`addConditionForAlias` (`:2308`), both of which land in `addJoinCondition` (`:797-810`) and write
+`additionalOnConditions` on the join clause and the exists clause. `build-select-statement.util.ts:594`
+renders them inside the `ON`, with the child `deletedAt IS NULL` guard at `:628-631`. Per-alias
+column checks come separately from `assertCanRunOperationOrThrow({selectedColumns})`
+(`workspace-repository.ts:2026-2059`), and role-wide readability of a relation key is enforced by
+`assertFieldIsReadableOrThrow` in `common-query-filter-field.parser.ts:119-123` at
+`MAX_RELATION_FILTER_DEPTH = 1`.
+
+- One decision point for both shapes: `alias_access_condition` (`query/runner/rls.rs:216`) returns
+  `"FALSE"` when the role cannot read the target object at all, otherwise the resolved predicates of
+  `row_access_filter_with_alias`, and `None` when the object carries no row-level condition. The two
+  attachment functions only differ in where they put the result —
+  `attach_relation_access_conditions` (`rls.rs:147`) appends to each `EXISTS` target's conditions,
+  `attach_relation_join_access_conditions` (`rls.rs:183`) adds them to the `ON` of the to-one joins.
+- `RelationJoin` gained `access_object`/`conditions` (`query/runner/find_many.rs:493`, `:513`,
+  `:524`) and `sql()` folds each condition into the `ON`. The field is `Option` because
+  `add_group_by_relation_join` (`query/runner/group_by.rs:708-766`) already builds its own access
+  predicate for grouped dimensions; registering those as targets would apply the same condition
+  twice and duplicate the bind parameters.
+- `ClauseKind::ExistsToken` gained `additional_conditions` (`query/filter/model.rs:300`), rendered in
+  `resolve_clause` (`query/runner/base.rs:605`) before the inner filter. The compiler still leaves it
+  empty: the runner owns access predicates, the compiler owns shape.
+- Call sites: `find_many.rs:146`/`:156`, `aggregate.rs:139`/`:152`, `group_by.rs:246`/`:302` get both
+  halves; `find_one.rs:63`, `mutation.rs:193`, `search.rs:580` get the `EXISTS` half only because
+  those paths never call `collect_filter_relation_joins` — a to-one relation filter there still
+  compiles without a join, which is the remaining gap noted below.
+- `validate_filter_read` now checks nested keys against the *target* object's unreadable fields
+  (`query/runner/permissions.rs:212-231`) instead of matching them only against the root's id set.
+  A target the role cannot read is deliberately not rejected here — the folded `FALSE` makes the
+  relation match nothing, which is what upstream does.
+- New coverage: `to_one_relation_filters_join_the_target_objects_row_access_predicate`
+  (`query/runner/rls.rs:2055`) asserts the `ON` clause is free of the target predicate before the
+  fold and carries `"person_company"."status" = :status` plus the `"ACTIVE"` parameter after it;
+  `to_many_relation_filters_fold_the_target_predicate_into_the_exists` (`rls.rs:2099`) does the same
+  for the `EXISTS` path on a one-to-many. Against a real database:
+  `relation_filters_fold_the_target_objects_row_level_permissions`
+  (`permissions/access_group.rs:3275`) seeds two people and two companies, gives the company object a
+  `name IS 'Visible'` rule and the person object a `jobTitle IS 'ok'` rule, and shows
+  `{company:{name:{eq:"Visible"}}}` returns 1 while `{company:{name:{eq:"Hidden"}}}` returns nothing —
+  the unfiltered person read still returns 2, so the person rule alone is not what hides the row.
+  `relation_filters_on_a_denied_target_object_match_nothing` (`access_group.rs:3362`) turns on access
+  groups and private records, proves the company object is `PERMISSION_DENIED` on its own, and shows
+  the relation filter over it yields nothing instead of revealing the row. `access_group.rs` also
+  gained `insert_rule` (`:2558`), the object-generic builder the person rules need; the company wrapper
+  now delegates to it and keeps the cache-clear and flag-update steps.
+- Proof the tests can fail: with `alias_access_condition` returning `Ok(None)` unconditionally, the
+  `relation_filters` selection drops from `6 passed; 0 failed` (`/tmp/rel_restored.log`) to
+  `2 passed; 4 failed` (`/tmp/neuter_rel.log`) — the two `rls` unit tests report the `ON` clause and
+  the `EXISTS` subquery missing the target predicate, and both database cases fail on row counts.
+  Restoring only the product code brings the same selection back to `6 passed`; no assertion was
+  edited.
+- Where each high-severity finding is now executed: REST GroupBy unreadable fields — unit
+  `rest_masking_still_rejects_group_by_fields_the_role_cannot_read` (`query/runner/base.rs:1213`) and
+  route-level database
+  `group_by_rejects_fields_the_role_cannot_read_before_running_sql` (`query/runner/aggregate.rs:805`),
+  which asserts `PERMISSION_DENIED` for both an unreadable dimension and an unreadable
+  `percentageNotEmpty` aggregate and that a readable grouping still returns its two groups.
+  Restricted-filter oracle — database
+  `restricted_field_filters_cannot_reveal_group_counts` (`query/visibility.rs:2985`). Relation-filter
+  RLS — the four tests above.
+- The EOF blank line that `git diff --check origin/main..HEAD` flagged at `rust/TEST_RESULTS.md:609`
+  is gone; `git diff --check` is clean for the working tree and after the commit.
+- Gates on this tree: `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets --
+  -D warnings` exit 0 (`/tmp/clippy_rel3.log`, re-run after the tests as `/tmp/clippy_final.log`);
+  `cargo check -p nudge-front-app -p nudge-front-ui -p nudge-front-core
+  --target wasm32-unknown-unknown` exit 0 (`/tmp/wasm_rel.log`, re-run as `/tmp/wasm_final.log`);
+  `bash tools/test-workspace.sh` exit 0 → 1,436 passed, 1 ignored, 0 failed (server bin 1,092 in
+  134.26s), log `/tmp/ws_rel.log`, header `Running workspace tests against isolated database
+  nudge_workspace_test_93613 (retained after the run), isolated redis 63486 and metadata redis
+  redis://127.0.0.1:6380/15`. All six high-severity cases above appear as `... ok` in that log
+  (`823`, `824`, `1051`, `1110`, `1111`, `1130`), so they executed rather than skipped. `twenty_ref`
+  is untouched (67 rows in `core.workspace`, same as before the run); the only databases written are
+  the harness's own `nudge_workspace_test_93613` and the local scratch `nudge_pct_test_20261130`.
+- Open: `find_one.rs:63`, `mutation.rs:193` and `search.rs:580` only reach the `EXISTS` fold. They
+  never call `collect_filter_relation_joins`, so the to-one branch of the compiler
+  (`query/filter/model.rs:660`, a plain group of child-alias predicates) has no join on those paths
+  for the target predicate to fold into. What a to-one relation filter actually returns there — a
+  database error on the unresolved alias, or a match — was not measured in this session, so it is
+  recorded as open rather than assumed safe. Finding 4 (per-group records ordering before limit and
+  offset) is still open too.

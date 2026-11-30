@@ -11,6 +11,7 @@ use super::find_many::NestedRelationSelection;
 use super::format_result_rows;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_read;
+use super::rls::attach_relation_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -59,6 +60,16 @@ pub async fn find_one(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let where_expression = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let mut predicates = Vec::new();
 

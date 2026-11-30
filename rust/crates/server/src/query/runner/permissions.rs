@@ -98,7 +98,7 @@ pub(crate) fn validate_filter_read(
         return Ok(());
     };
     let unreadable = unreadable_fields(permissions, model.object.id);
-    validate_filter_value(model, filter, &unreadable)
+    validate_filter_value(schema, permissions, model, &unreadable, filter)
 }
 
 pub(crate) fn validate_order_read(
@@ -110,7 +110,7 @@ pub(crate) fn validate_order_read(
         return Ok(());
     };
     let unreadable = unreadable_fields(permissions, model.object.id);
-    validate_filter_value(model, order_by, &unreadable)
+    validate_filter_value(schema, permissions, model, &unreadable, order_by)
 }
 
 pub(crate) fn validate_write(
@@ -189,9 +189,11 @@ fn unreadable_fields(
 }
 
 fn validate_filter_value(
+    schema: &RunnerSchema,
+    permissions: &RoleRecordsPermissions,
     model: &ObjectModel,
-    value: Option<&Value>,
     unreadable: &BTreeSet<Uuid>,
+    value: Option<&Value>,
 ) -> Result<(), RunnerError> {
     let Some(value) = value else {
         return Ok(());
@@ -206,12 +208,32 @@ fn validate_filter_value(
                         ));
                     }
                 }
-                validate_filter_value(model, Some(child), unreadable)?;
+
+                // Nested keys describe the related record, not the root one, so
+                // they must be checked against the target object's field
+                // permissions. A target object the role cannot read is not
+                // rejected here: upstream folds its access predicates into the
+                // subquery so the relation filter matches nothing.
+                let target = schema
+                    .relation(&model.object.name_singular, name)
+                    .ok()
+                    .map(|(_, _, target)| target);
+                let Some(target) = target else {
+                    validate_filter_value(schema, permissions, model, unreadable, Some(child))?;
+                    continue;
+                };
+                validate_filter_value(
+                    schema,
+                    permissions,
+                    target,
+                    &unreadable_fields(permissions, target.object.id),
+                    Some(child),
+                )?;
             }
         }
         Value::Array(items) => {
             for item in items {
-                validate_filter_value(model, Some(item), unreadable)?;
+                validate_filter_value(schema, permissions, model, unreadable, Some(item))?;
             }
         }
         _ => {}

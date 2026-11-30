@@ -19,6 +19,8 @@ use super::find_many::from_with_joins;
 use super::find_many::RelationJoins;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_named_read;
+use super::rls::attach_relation_access_conditions;
+use super::rls::attach_relation_join_access_conditions;
 use super::rls::row_access_filter;
 use super::rls::row_access_filter_with_alias;
 use super::RunnerError;
@@ -241,6 +243,16 @@ async fn group_by_internal(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
 
     let mut joins = RelationJoins::default();
     for definition in definitions {
@@ -287,6 +299,15 @@ async fn group_by_internal(
         }
     }
     collect_filter_relation_joins(schema, object_name_singular, alias, filter, &mut joins)?;
+    attach_relation_join_access_conditions(
+        pool,
+        schema,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut joins,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let where_expression = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let mut predicates = Vec::new();
 

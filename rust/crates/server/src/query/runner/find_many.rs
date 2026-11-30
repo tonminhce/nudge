@@ -36,6 +36,8 @@ use super::format_result_rows;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_order_read;
 use super::permissions::validate_read;
+use super::rls::attach_relation_access_conditions;
+use super::rls::attach_relation_join_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -141,6 +143,25 @@ pub async fn find_many(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
+    attach_relation_join_access_conditions(
+        pool,
+        schema,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut joins,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let total_filter_expression =
         resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let cursor = get_cursor(&crate::query::PaginationArgs {
@@ -450,21 +471,72 @@ pub fn page_size(args: &FindManyArgs) -> Result<usize, RunnerError> {
 
 #[derive(Default)]
 pub struct RelationJoins {
-    joins: Vec<(String, String)>,
+    joins: Vec<RelationJoin>,
     aliases: std::collections::HashSet<String>,
+}
+
+struct RelationJoin {
+    alias: String,
+    sql: String,
+    /// Object whose row-level access still owes this alias a predicate. Joins
+    /// that already folded it in report `None` so the runner does not apply the
+    /// same predicate twice.
+    access_object: Option<String>,
+    conditions: Vec<String>,
 }
 
 impl RelationJoins {
     pub fn add(&mut self, alias: String, sql: String) {
+        self.push(alias, sql, None);
+    }
+
+    pub(crate) fn add_with_access_object(
+        &mut self,
+        alias: String,
+        sql: String,
+        access_object: String,
+    ) {
+        self.push(alias, sql, Some(access_object));
+    }
+
+    fn push(&mut self, alias: String, sql: String, access_object: Option<String>) {
         if self.aliases.insert(alias.clone()) {
-            self.joins.push((alias, sql));
+            self.joins.push(RelationJoin {
+                alias,
+                sql,
+                access_object,
+                conditions: Vec::new(),
+            });
+        }
+    }
+
+    pub(crate) fn access_targets(&self) -> Vec<(String, String)> {
+        self.joins
+            .iter()
+            .filter_map(|join| {
+                join.access_object
+                    .as_ref()
+                    .map(|object| (join.alias.clone(), object.clone()))
+            })
+            .collect()
+    }
+
+    pub(crate) fn add_condition(&mut self, alias: &str, condition: String) {
+        if let Some(join) = self.joins.iter_mut().find(|join| join.alias == alias) {
+            join.conditions.push(condition);
         }
     }
 
     pub fn sql(&self) -> String {
         self.joins
             .iter()
-            .map(|(_, sql)| sql.as_str())
+            .map(|join| {
+                join.conditions
+                    .iter()
+                    .fold(join.sql.clone(), |sql, condition| {
+                        format!("{sql} AND ({condition})")
+                    })
+            })
             .collect::<Vec<_>>()
             .join(" ")
     }
@@ -496,7 +568,6 @@ pub fn add_to_one_join(
     relation_field_name: &str,
     joins: &mut RelationJoins,
 ) -> Result<(), RunnerError> {
-    let parent = schema.object(object_name)?;
     let (_, relation, child) = schema.relation(object_name, relation_field_name)?;
     let Some(join_column) = relation.join_column_name.as_deref() else {
         return Err(RunnerError::invalid_query(
@@ -516,8 +587,7 @@ pub fn add_to_one_join(
         quote_identifier("id")?
     );
 
-    joins.add(child_alias, sql);
-    let _ = parent;
+    joins.add_with_access_object(child_alias, sql, child.object.name_singular.clone());
 
     Ok(())
 }

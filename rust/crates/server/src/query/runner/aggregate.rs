@@ -13,6 +13,8 @@ use super::find_many::from_with_joins;
 use super::find_many::RelationJoins;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_named_read;
+use super::rls::attach_relation_access_conditions;
+use super::rls::attach_relation_join_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -134,9 +136,28 @@ pub async fn aggregate(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
 
     let mut joins = RelationJoins::default();
     collect_filter_relation_joins(schema, object_name_singular, alias, filter, &mut joins)?;
+    attach_relation_join_access_conditions(
+        pool,
+        schema,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut joins,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let where_expression = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let mut predicates = Vec::new();
 
@@ -775,6 +796,184 @@ mod db_tests {
                 .find(|(name, _)| name == "percentageNotEmptyJobTitle")
                 .map(|(_, value)| value.clone()),
             Some(json!(1))
+        );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn group_by_rejects_fields_the_role_cannot_read_before_running_sql() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded group by permission workspace");
+        let plain = test_support::runner_schema(&seeded).await;
+        let person_shape = plain.object("person").expect("person").shape.clone();
+        let raw_people = [
+            r#"{"name": {"firstName": "Ada"}, "jobTitle": "Engineer"}"#,
+            r#"{"name": {"firstName": "Grace"}, "jobTitle": "Designer"}"#,
+        ];
+        let person_rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|json| test_support::record(json))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let person_sql = build_insert_statement(
+            &person_shape,
+            &person_rows.column_names,
+            &person_rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person insert sql");
+        assert_eq!(
+            insert_rows(
+                &seeded.state,
+                &person_shape,
+                &person_sql,
+                &person_rows.parameters,
+                &person_rows.column_names,
+            )
+            .await
+            .len(),
+            2,
+            "both people are stored"
+        );
+
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("permission fixture maps");
+        let objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let fields = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let person = objects
+            .iter()
+            .find(|object| object.name_singular == "person")
+            .expect("person object metadata");
+        let job_title = fields
+            .iter()
+            .find(|field| field.object_metadata_id == person.id && field.name == "jobTitle")
+            .expect("jobTitle field metadata");
+        let role = crate::permissions::RoleDefinition {
+            can_read_all_object_records: true,
+            field_permissions: vec![crate::permissions::FieldPermissionDefinition {
+                object_metadata_id: person.id,
+                field_metadata_id: job_title.id,
+                can_read_field_value: Some(false),
+                can_update_field_value: None,
+                row_level_permission_rule_id: None,
+            }],
+            ..crate::permissions::RoleDefinition::empty(Uuid::new_v4())
+        };
+        let permissions = crate::permissions::compute_role_records_permissions(
+            &role, &objects, &fields, false, None,
+        );
+        let schema = crate::query::runner::RunnerSchema::build_for_rest_with_permissions(
+            &seeded.workspace_id,
+            &objects,
+            &maps.field_metadata_maps,
+            &maps.index_metadata_maps,
+            permissions,
+            None,
+        )
+        .expect("restricted REST runner schema");
+        assert!(
+            schema.masks_unreadable_fields(),
+            "the REST entry is the masking one"
+        );
+        let count = [Aggregate {
+            operation: AggregateOperation::TotalCount,
+            field_name: None,
+            sub_field_name: None,
+        }];
+        let definition = |field_name: &str, sub_field_name: Option<&str>| {
+            vec![GroupByDefinition {
+                field_name: String::from(field_name),
+                sub_field_name: sub_field_name.map(String::from),
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
+                granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
+            }]
+        };
+        assert_eq!(
+            group_by(
+                &seeded.state.core_pool,
+                &schema,
+                "person",
+                None,
+                false,
+                &definition("jobTitle", None),
+                &count,
+                None,
+                None,
+            )
+            .await
+            .err()
+            .map(|error| error.code().to_string()),
+            Some(String::from("PERMISSION_DENIED")),
+            "an unreadable dimension must be rejected instead of grouping on hidden data"
+        );
+        assert_eq!(
+            group_by(
+                &seeded.state.core_pool,
+                &schema,
+                "person",
+                None,
+                false,
+                &definition("name", Some("firstName")),
+                &[Aggregate {
+                    operation: AggregateOperation::PercentageNotEmpty,
+                    field_name: Some(String::from("jobTitle")),
+                    sub_field_name: None,
+                }],
+                None,
+                None,
+            )
+            .await
+            .err()
+            .map(|error| error.code().to_string()),
+            Some(String::from("PERMISSION_DENIED")),
+            "an unreadable aggregate field must be rejected too"
+        );
+        let readable = group_by(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &definition("name", Some("firstName")),
+            &count,
+            None,
+            None,
+        )
+        .await
+        .expect("readable grouping");
+        assert_eq!(
+            readable.len(),
+            2,
+            "fields the role can read must still group"
         );
 
         test_support::drop_workspace(&seeded).await;
