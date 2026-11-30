@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -146,11 +146,7 @@ try {
       + '); if (!element) return false; element.click(); return true; })()');
     assert.equal(clicked, true, 'Clicked ' + selector + (text ? ' containing ' + text : ''));
   };
-  const hover = async (selector, text) => {
-    const point = await mousePoint(selector, text);
-    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
-  };
-  const style = async (selector) => evaluate('(() => { const element=document.querySelector(' + JSON.stringify(selector) + '); if (!element) return null; const value=getComputedStyle(element); return {state:element.dataset.state, starting:element.hasAttribute("data-starting-style"), ending:element.hasAttribute("data-ending-style"), inBody:document.body.contains(element), insideGallery:Boolean(element.closest(".gallery")), transitionProperty:value.transitionProperty, transitionDuration:value.transitionDuration, transitionDelay:value.transitionDelay, transitionTimingFunction:value.transitionTimingFunction, animationName:value.animationName, animationDuration:value.animationDuration, animationDelay:value.animationDelay, animationTimingFunction:value.animationTimingFunction, animationFillMode:value.animationFillMode, animationPlayState:value.animationPlayState, transform:value.transform, transformOrigin:value.transformOrigin, opacity:value.opacity, pointerEvents:value.pointerEvents, zIndex:value.zIndex, position:value.position, inert:element.inert, hidden:element.hidden}; })()');
+  const style = async (selector) => evaluate('(() => { const element=document.querySelector(' + JSON.stringify(selector) + '); if (!element) return null; const value=getComputedStyle(element); return {state:element.dataset.state, starting:element.hasAttribute("data-starting-style"), ending:element.hasAttribute("data-ending-style"), inBody:document.body.contains(element), insideGallery:Boolean(element.closest(".gallery")), transitionProperty:value.transitionProperty, transitionDuration:value.transitionDuration, transitionDelay:value.transitionDelay, transitionTimingFunction:value.transitionTimingFunction, animationName:value.animationName, animationDuration:value.animationDuration, animationDelay:value.animationDelay, animationTimingFunction:value.animationTimingFunction, animationFillMode:value.animationFillMode, animationPlayState:value.animationPlayState, transform:value.transform, transformOrigin:value.transformOrigin, opacity:value.opacity, pointerEvents:value.pointerEvents, width:value.width, zIndex:value.zIndex, position:value.position, inert:element.inert, hidden:element.hidden}; })()');
   const frame = () => evaluate('new Promise(requestAnimationFrame)');
   const watchLifecycle = (className) => evaluate(`(() => {
     const probe = { starting: false, ending: false };
@@ -204,6 +200,23 @@ try {
   assert.equal(evidence.normalMotion.skeletonShimmer.animationName, '_skeletonShimmer_17v1i_1');
   assert.equal(evidence.normalMotion.skeletonShimmer.animationDuration, '1.5s');
   assert.equal(evidence.normalMotion.skeletonShimmer.animationTimingFunction, 'ease-in-out');
+  await evaluate('(() => { const item=[...document.querySelectorAll(".light.gallery .t-toast-item")].find(element=>element.textContent.includes("Auto dismiss")); item.querySelector(".t-toast-dismiss").focus(); })()');
+  await waitFor(() => evaluate('(() => { const item=[...document.querySelectorAll(".light.gallery .t-toast-item")].find(element=>element.textContent.includes("Auto dismiss")); return Boolean(item && item.querySelector(".t-toast-countdown").hasAttribute("data-paused")); })()'), 'toast countdown focus pause');
+  const pausedToast = await evaluate('(() => { const item=[...document.querySelectorAll(".light.gallery .t-toast-item")].find(element=>element.textContent.includes("Auto dismiss")); const bar=item.querySelector(".t-toast-countdown"); const style=getComputedStyle(bar); return {visible:item.isConnected, exiting:item.hasAttribute("data-exiting"), paused:bar.hasAttribute("data-paused"), playState:style.animationPlayState, duration:style.animationDuration}; })()');
+  assert.equal(pausedToast.paused, true);
+  assert.equal(pausedToast.playState, 'paused');
+  assert.equal(pausedToast.duration, '1s');
+  const pauseStart = await evaluate('performance.now()');
+  await delay(1200);
+  assert.equal(await evaluate('Boolean([...document.querySelectorAll(".light.gallery .t-toast-item")].find(element=>element.textContent.includes("Auto dismiss")))'), true);
+  const pausedDuration = await evaluate('performance.now() - ' + pauseStart);
+  await evaluate('document.querySelector(".light.gallery .t-button").focus()');
+  await waitFor(() => evaluate('(() => { const item=[...document.querySelectorAll(".light.gallery .t-toast-item")].find(element=>element.textContent.includes("Auto dismiss")); return Boolean(item && !item.querySelector(".t-toast-countdown").hasAttribute("data-paused")); })()'), 'toast countdown resume');
+  const resumeStart = await evaluate('performance.now()');
+  await waitFor(() => evaluate('![...document.querySelectorAll(".light.gallery .t-toast-item")].some(element=>element.textContent.includes("Auto dismiss"))'), 'monotonic toast timeout');
+  const resumedDuration = await evaluate('performance.now() - ' + resumeStart);
+  assert.ok(pausedDuration >= 1200 && resumedDuration < 2000, 'paused elapsed time must not consume toast duration before its 500 ms exit: ' + JSON.stringify({ pausedDuration, resumedDuration }));
+  evidence.normalMotion.toastCountdown = { style: pausedToast, pausedDuration, resumedDuration };
 
   await click('.light.gallery .t-button', 'Menu');
   await delay(80);
@@ -278,8 +291,38 @@ try {
   assert.equal(await evaluate('document.getElementById(' + JSON.stringify(collapsibleId) + ').hidden'), true);
   evidence.normalMotion.collapsibleExit = collapsibleExit;
 
-  const toastClose = await mousePoint('.light.gallery .t-toast-dismiss');
+  await click('.light.gallery .t-button', 'Open side panel');
+  await waitSelector('.light.gallery .t-sidePanel-wrapper[data-open]');
+  await delay(150);
+  const sidePanelOpen = await style('.light.gallery .t-sidePanel-wrapper');
+  assert.equal(sidePanelOpen.transitionProperty, 'width');
+  assert.equal(sidePanelOpen.transitionDuration, '0.3s');
+  assert.ok(parseFloat(sidePanelOpen.width) > 0 && parseFloat(sidePanelOpen.width) < 400);
+  await click('.light.gallery .t-button', 'Close side panel');
+  await delay(150);
+  const sidePanelExit = await style('.light.gallery .t-sidePanel-wrapper');
+  assert.equal(sidePanelExit.inert, true);
+  assert.ok(parseFloat(sidePanelExit.width) > 0 && parseFloat(sidePanelExit.width) < 400);
+  await delay(175);
+  assert.equal(parseFloat((await style('.light.gallery .t-sidePanel-wrapper')).width), 0);
+  evidence.normalMotion.sidePanel = { open150ms: sidePanelOpen, close150ms: sidePanelExit };
+
+  await click('.light.gallery .t-button', 'Toggle navigation drawer');
+  await delay(150);
+  const drawerExpansion = await style('.light.gallery .t-navigationDrawer');
+  assert.equal(drawerExpansion.transitionProperty, 'width');
+  assert.equal(drawerExpansion.transitionDuration, '0.3s');
+  assert.ok(parseFloat(drawerExpansion.width) > 48 && parseFloat(drawerExpansion.width) < 220);
+  evidence.normalMotion.drawerExpansion150ms = drawerExpansion;
+
   await evaluate('document.querySelector(".light.gallery .t-toast-dismiss").focus()');
+  await waitFor(() => evaluate('document.querySelector(".light.gallery .t-toast-countdown").hasAttribute("data-paused")'), 'toast focus pause');
+  const pausedCountdown = await style('.light.gallery .t-toast-countdown');
+  assert.equal(pausedCountdown.animationName, '_toastCountdown_1vuo8_1');
+  assert.equal(pausedCountdown.animationDuration, '5s');
+  assert.equal(pausedCountdown.animationTimingFunction, 'linear');
+  assert.equal(pausedCountdown.animationPlayState, 'paused');
+  evidence.normalMotion.toastPause = pausedCountdown;
   const toastItemBefore = await style('.light.gallery .t-toast-item');
   assert.equal(toastItemBefore.transitionDuration, '0.5s, 0.5s, 0.5s');
   await click('.light.gallery .t-toast-dismiss');
@@ -291,7 +334,7 @@ try {
   assert.equal(focusState.ariaHidden, 'true');
   assert.equal(focusState.viewportFocused, true);
   await waitSelector('.light.gallery .t-toast-item', false);
-  evidence.normalMotion.toastExit = { style: toastExit, focus: focusState, closePoint: toastClose };
+  evidence.normalMotion.toastExit = { style: toastExit, focus: focusState };
 
   await watchLifecycle('t-dialog-popup');
   await click('.light.gallery .t-button', 'Open modal');
@@ -429,7 +472,31 @@ try {
   assert.equal(evidence.reducedMotion.collapsibleDuration, '0s');
   assert.equal(evidence.reducedMotion.skeletonShimmerDisplay, 'none');
 
-  process.stdout.write(JSON.stringify(evidence, null, 2) + '\n');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
+  });
+  await send('Page.navigate', { url: appUrl });
+  await waitSelector('.light.gallery .t-toast-viewport');
+  evidence.mobileToastViewport = await evaluate('(() => { const element=document.querySelector(".light.gallery .t-toast-viewport"); const style=getComputedStyle(element); const collect=rules=>rules.flatMap(rule=>{ if (rule.style) return rule.selectorText?.includes(".t-toast-viewport") ? [rule] : []; if (!rule.cssRules || rule.conditionText && !matchMedia(rule.conditionText).matches) return []; return collect([...rule.cssRules]); }); const rules=[...document.styleSheets].flatMap(sheet=>{ try { return [...sheet.cssRules]; } catch { return []; } }); const rule=collect(rules).at(-1); const rect=element.getBoundingClientRect(); return {width:innerWidth, height:innerHeight, offset:style.getPropertyValue("--toaster-offset").trim(), insetBlockStart:style.insetBlockStart, insetBlockEnd:style.insetBlockEnd, insetInlineStart:style.insetInlineStart, insetInlineEnd:style.insetInlineEnd, box:{top:rect.top, left:rect.left, right:rect.right}, mobileRule:rule ? {insetBlockEnd:rule.style.getPropertyValue("inset-block-end"), insetBlockStart:rule.style.getPropertyValue("inset-block-start"), insetInline:rule.style.getPropertyValue("inset-inline"), offset:rule.style.getPropertyValue("--toaster-offset")} : null}; })()');
+  assert.equal(evidence.mobileToastViewport.offset, '-40px');
+  assert.equal(evidence.mobileToastViewport.insetBlockStart, '0px');
+  assert.equal(evidence.mobileToastViewport.mobileRule.insetBlockEnd, 'auto');
+  assert.equal(evidence.mobileToastViewport.mobileRule.insetInline, '0px');
+  assert.equal(evidence.mobileToastViewport.mobileRule.offset, '-40px');
+  assert.equal(evidence.mobileToastViewport.box.top, 0);
+  assert.equal(evidence.mobileToastViewport.box.left, 0);
+  assert.ok(evidence.mobileToastViewport.box.right <= evidence.mobileToastViewport.width);
+  assert.ok(evidence.mobileToastViewport.box.right >= evidence.mobileToastViewport.width - 20);
+
+  const evidenceJson = JSON.stringify(evidence, null, 2) + '\n';
+  await writeFile(join(root, 'parity/ui/animation-browser-evidence.json'), evidenceJson);
+  process.stdout.write(evidenceJson);
 } finally {
   socket?.close();
   for (const child of [chrome, trunk]) {

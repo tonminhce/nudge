@@ -44,6 +44,19 @@ pub enum PermissionFlag {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PermissionContext {
     flags: BTreeSet<PermissionFlag>,
+    object_records: BTreeMap<String, ObjectRecordAccess>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ObjectRecordAccess {
+    pub can_update: bool,
+    pub can_destroy: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RecordAccessPermissions {
+    pub can_update: Option<bool>,
+    pub can_delete: Option<bool>,
 }
 
 impl PermissionContext {
@@ -54,6 +67,7 @@ impl PermissionContext {
                 .filter_map(|flag| flag.as_str())
                 .filter_map(|flag| serde_json::from_value(Value::String(flag.to_string())).ok())
                 .collect(),
+            object_records: BTreeMap::new(),
         }
     }
 
@@ -69,11 +83,58 @@ impl PermissionContext {
             .as_array()
             .cloned()
             .unwrap_or_default();
-        Self::from_permission_flags(&flags)
+        let mut context = Self::from_permission_flags(&flags);
+        if let Some(object_records_permissions) =
+            user["currentUserWorkspace"]["objectRecordsPermissions"].as_array()
+        {
+            for permission in object_records_permissions {
+                let Some(object_metadata_id) = permission["objectMetadataId"].as_str() else {
+                    continue;
+                };
+                let row_permissions = permission["rowLevelRecordsPermissions"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>();
+                let can_update = permission["canUpdateAllRecords"] == true
+                    || row_permissions
+                        .iter()
+                        .any(|rule| rule["canUpdateRecords"] == true);
+                let can_destroy = permission["canDestroyAllRecords"] == true
+                    || row_permissions
+                        .iter()
+                        .any(|rule| rule["canDestroyRecords"] == true);
+                context.object_records.insert(
+                    object_metadata_id.to_string(),
+                    ObjectRecordAccess {
+                        can_update,
+                        can_destroy,
+                    },
+                );
+            }
+        }
+        context
     }
 
     pub fn allows(&self, flag: PermissionFlag) -> bool {
         self.flags.contains(&flag)
+    }
+
+    pub fn object_record_access(&self, object_metadata_id: &str) -> Option<&ObjectRecordAccess> {
+        self.object_records.get(object_metadata_id)
+    }
+
+    pub fn allows_merge_records(
+        &self,
+        object_metadata_id: &str,
+        records: &[RecordAccessPermissions],
+    ) -> bool {
+        self.object_record_access(object_metadata_id)
+            .is_some_and(|access| access.can_update && access.can_destroy)
+            && records.len() >= 2
+            && records
+                .iter()
+                .all(|record| record.can_update == Some(true) && record.can_delete == Some(true))
     }
 }
 
@@ -334,6 +395,106 @@ mod tests {
         assert!(context.allows(PermissionFlag::WorkspaceMembers));
         assert!(!context.allows(PermissionFlag::Roles));
         assert!(!PermissionContext::from_current_user(&json!({})).allows(PermissionFlag::Workspace));
+    }
+
+    #[test]
+    fn current_user_object_permissions_include_all_record_and_row_level_grants() {
+        let context = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [
+                    {
+                        "objectMetadataId": "all-access",
+                        "canUpdateAllRecords": true,
+                        "canDestroyAllRecords": true,
+                        "rowLevelRecordsPermissions": []
+                    },
+                    {
+                        "objectMetadataId": "row-access",
+                        "canUpdateAllRecords": false,
+                        "canDestroyAllRecords": false,
+                        "rowLevelRecordsPermissions": [
+                            {"canUpdateRecords": true, "canDestroyRecords": false},
+                            {"canUpdateRecords": false, "canDestroyRecords": true}
+                        ]
+                    },
+                    {
+                        "objectMetadataId": "read-only",
+                        "canUpdateAllRecords": false,
+                        "canDestroyAllRecords": false,
+                        "rowLevelRecordsPermissions": []
+                    }
+                ]
+            }
+        }));
+
+        assert_eq!(
+            context.object_record_access("all-access"),
+            Some(&ObjectRecordAccess {
+                can_update: true,
+                can_destroy: true
+            })
+        );
+        assert_eq!(
+            context.object_record_access("row-access"),
+            Some(&ObjectRecordAccess {
+                can_update: true,
+                can_destroy: true
+            })
+        );
+        assert_eq!(
+            context.object_record_access("read-only"),
+            Some(&ObjectRecordAccess::default())
+        );
+    }
+
+    #[test]
+    fn merge_permission_requires_object_update_destroy_and_every_record_action() {
+        let context = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": "person-object",
+                    "canUpdateAllRecords": true,
+                    "canDestroyAllRecords": true,
+                    "rowLevelRecordsPermissions": []
+                }]
+            }
+        }));
+        let allowed = [
+            RecordAccessPermissions {
+                can_update: Some(true),
+                can_delete: Some(true),
+            },
+            RecordAccessPermissions {
+                can_update: Some(true),
+                can_delete: Some(true),
+            },
+        ];
+
+        assert!(context.allows_merge_records("person-object", &allowed));
+        assert!(!context.allows_merge_records("company-object", &allowed));
+        assert!(!context.allows_merge_records("person-object", &allowed[..1]));
+
+        let update_denied = [
+            allowed[0],
+            RecordAccessPermissions {
+                can_update: Some(false),
+                can_delete: Some(true),
+            },
+        ];
+        assert!(!context.allows_merge_records("person-object", &update_denied));
+
+        let delete_denied = [
+            allowed[0],
+            RecordAccessPermissions {
+                can_update: Some(true),
+                can_delete: Some(false),
+            },
+        ];
+        assert!(!context.allows_merge_records("person-object", &delete_denied));
+        assert!(!context.allows_merge_records(
+            "person-object",
+            &[RecordAccessPermissions::default(), allowed[1]]
+        ));
     }
 
     #[test]

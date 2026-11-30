@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;
 
@@ -65,6 +66,32 @@ pub async fn row_write_access_filter(
         false,
     )
     .await
+}
+
+pub async fn row_locked_field_filter(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    updated_field_ids: &BTreeSet<Uuid>,
+    suffixes: &mut Suffixes,
+) -> Result<Option<CompiledFilter>, RunnerError> {
+    if updated_field_ids.is_empty() {
+        return Ok(None);
+    }
+    let mut compiler = AccessCompiler {
+        pool,
+        schema,
+        suffixes,
+        member_values: HashMap::new(),
+        relation_stack: HashSet::new(),
+    };
+    compiler
+        .compile_field_locks(
+            object_name_singular,
+            object_name_singular,
+            updated_field_ids,
+        )
+        .await
 }
 
 pub(super) async fn row_access_filter_with_alias(
@@ -140,6 +167,151 @@ pub(super) async fn row_access_filter_with_alias(
     Ok(filter)
 }
 
+pub(crate) async fn attach_relation_access_conditions(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    operation: ObjectRecordsOperationType,
+    clauses: &mut [WhereClause],
+    suffixes: &mut Suffixes,
+    parameters: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    let mut targets = Vec::new();
+    collect_exists_targets(schema, object_name_singular, clauses, &mut targets)?;
+
+    for target in targets.iter_mut() {
+        let Some(condition) = alias_access_condition(
+            pool,
+            schema,
+            &target.object_name,
+            operation,
+            &target.alias,
+            suffixes,
+            parameters,
+        )
+        .await?
+        else {
+            continue;
+        };
+
+        target.conditions.push(condition);
+    }
+
+    Ok(())
+}
+
+pub(crate) async fn attach_relation_join_access_conditions(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    operation: ObjectRecordsOperationType,
+    joins: &mut super::find_many::RelationJoins,
+    suffixes: &mut Suffixes,
+    parameters: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    for (alias, object_name) in joins.access_targets() {
+        let Some(condition) = alias_access_condition(
+            pool,
+            schema,
+            &object_name,
+            operation,
+            &alias,
+            suffixes,
+            parameters,
+        )
+        .await?
+        else {
+            continue;
+        };
+
+        joins.add_condition(&alias, condition);
+    }
+
+    Ok(())
+}
+
+async fn alias_access_condition(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name: &str,
+    operation: ObjectRecordsOperationType,
+    alias: &str,
+    suffixes: &mut Suffixes,
+    parameters: &mut Map<String, Value>,
+) -> Result<Option<String>, RunnerError> {
+    let model = schema.object(object_name)?;
+    let denied = schema.records_permissions().is_some_and(|permissions| {
+        crate::permissions::assert_operation_allowed(permissions, model.object.id, operation)
+            .is_err()
+    });
+
+    if denied {
+        return Ok(Some(String::from("FALSE")));
+    }
+
+    let Some(access) = row_access_filter_with_alias(
+        pool,
+        schema,
+        object_name,
+        operation,
+        alias,
+        suffixes,
+        operation == ObjectRecordsOperationType::Read,
+    )
+    .await?
+    else {
+        return Ok(None);
+    };
+    let rendered = super::base::resolve_where_clauses(schema, object_name, alias, &access.clauses)?;
+
+    for (name, value) in access.params {
+        parameters.insert(name, value);
+    }
+
+    if rendered.is_empty() {
+        return Ok(None);
+    }
+
+    Ok(Some(rendered))
+}
+
+struct ExistsTarget<'a> {
+    object_name: String,
+    alias: String,
+    conditions: &'a mut Vec<String>,
+}
+
+fn collect_exists_targets<'a>(
+    schema: &RunnerSchema,
+    object_name: &str,
+    clauses: &'a mut [WhereClause],
+    out: &mut Vec<ExistsTarget<'a>>,
+) -> Result<(), RunnerError> {
+    for clause in clauses.iter_mut() {
+        match &mut clause.kind {
+            crate::query::filter::ClauseKind::ExistsToken {
+                relation,
+                alias,
+                additional_conditions,
+                ..
+            } => {
+                let (_, _, child) = schema.relation(object_name, relation)?;
+
+                out.push(ExistsTarget {
+                    object_name: child.object.name_singular.clone(),
+                    alias: alias.clone(),
+                    conditions: additional_conditions,
+                });
+            }
+            crate::query::filter::ClauseKind::Group { clauses: inner, .. } => {
+                collect_exists_targets(schema, object_name, inner, out)?;
+            }
+            crate::query::filter::ClauseKind::Sql(_) => {}
+        }
+    }
+
+    Ok(())
+}
+
 struct AccessCompiler<'a> {
     pool: &'a PgPool,
     schema: &'a RunnerSchema,
@@ -147,7 +319,6 @@ struct AccessCompiler<'a> {
     member_values: HashMap<String, Value>,
     relation_stack: HashSet<Uuid>,
 }
-
 struct AliasedFilterSchema<'a> {
     schema: &'a RunnerSchema,
     object_name: &'a str,
@@ -189,13 +360,7 @@ impl AccessCompiler<'_> {
         if object.operation_allowed(operation) {
             return Ok(None);
         }
-        let rules = object
-            .row_level_records_permissions
-            .as_ref()
-            .into_iter()
-            .flatten()
-            .filter(|rule| rule_allows(rule, operation))
-            .collect::<Vec<_>>();
+        let rules = scope_rules(object.row_level_records_permissions.as_ref(), operation);
         if rules.is_empty() {
             return Ok(Some(unsatisfiable_filter()));
         }
@@ -205,6 +370,67 @@ impl AccessCompiler<'_> {
         let result = self.compile_rules(object_name, alias, &rules).await;
         self.relation_stack.remove(&model.object.id);
         Ok(Some(result?))
+    }
+
+    async fn compile_field_locks(
+        &mut self,
+        object_name: &str,
+        alias: &str,
+        updated_field_ids: &BTreeSet<Uuid>,
+    ) -> Result<Option<CompiledFilter>, RunnerError> {
+        let model = self.schema.object(object_name)?;
+        let Some(permissions) = self.schema.records_permissions() else {
+            return Ok(None);
+        };
+        let Some(object) = permissions.object(model.object.id) else {
+            return Ok(None);
+        };
+        let operation = ObjectRecordsOperationType::Update.enforced();
+        if object.operation_allowed(operation) {
+            return Ok(None);
+        }
+        let rules = scope_rules(object.row_level_records_permissions.as_ref(), operation);
+        if rules.is_empty() {
+            return Ok(None);
+        }
+        if !self.relation_stack.insert(model.object.id) {
+            return Err(invalid("Row-level permission relation cycle detected"));
+        }
+        let result = self
+            .compile_field_lock_rules(object_name, alias, &rules, updated_field_ids)
+            .await;
+        self.relation_stack.remove(&model.object.id);
+        result
+    }
+
+    async fn compile_field_lock_rules(
+        &mut self,
+        object_name: &str,
+        alias: &str,
+        rules: &[&RowLevelRecordsPermissions],
+        updated_field_ids: &BTreeSet<Uuid>,
+    ) -> Result<Option<CompiledFilter>, RunnerError> {
+        let mut locked = Vec::new();
+        for field_id in updated_field_ids {
+            let permitted = rules
+                .iter()
+                .copied()
+                .filter(|rule| !rule_restricts_field(rule, *field_id))
+                .collect::<Vec<_>>();
+            if permitted.len() == rules.len() {
+                continue;
+            }
+            let allowed = if permitted.is_empty() {
+                unsatisfiable_filter()
+            } else {
+                self.compile_rules(object_name, alias, &permitted).await?
+            };
+            locked.push(CompiledFilter {
+                clauses: vec![WhereClause::group(JoinOp::And, true, allowed.clauses)],
+                params: allowed.params,
+            });
+        }
+        Ok((!locked.is_empty()).then(|| combine_compiled_filters(JoinOp::Or, locked)))
     }
 
     async fn compile_rules(
@@ -721,6 +947,63 @@ where
     validate_rows(executor, schema, object_name_singular, ids, access, true).await
 }
 
+pub(super) async fn assert_locked_fields_were_unlocked<'e, E>(
+    executor: E,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    ids: &[Uuid],
+    locked: &CompiledFilter,
+) -> Result<(), RunnerError>
+where
+    E: Executor<'e, Database = sqlx::Postgres>,
+{
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let model = schema.object(object_name_singular)?;
+    let alias = quote_identifier(object_name_singular)?;
+    let condition = super::base::resolve_where_clauses(
+        schema,
+        object_name_singular,
+        object_name_singular,
+        &locked.clauses,
+    )?;
+    let mut parameters = Map::new();
+    parameters.insert(
+        String::from("lockedIds"),
+        Value::Array(ids.iter().map(|id| Value::String(id.to_string())).collect()),
+    );
+    parameters.extend(locked.params.iter().cloned());
+    let sql = format!(
+        "SELECT {}.{} FROM {}.{} AS {} WHERE {}.{} = ANY(ARRAY[:...lockedIds]::uuid[]) AND ({condition}) LIMIT 1",
+        alias,
+        quote_identifier("id")?,
+        quote_identifier(&model.shape.schema_name)?,
+        quote_identifier(&model.shape.table_name)?,
+        alias,
+        alias,
+        quote_identifier("id")?,
+    );
+    let compiled = crate::query::compile::compile_named_parameters(&sql, &parameters)
+        .map_err(|error| RunnerError::new(error.code(), error.message()))?;
+    let mut query = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
+    for value in &compiled.values {
+        query = bind_access_value(query, value)?;
+    }
+    if query
+        .fetch_optional(executor)
+        .await
+        .map_err(RunnerError::database)?
+        .is_some()
+    {
+        return Err(RunnerError::new(
+            "PERMISSION_DENIED",
+            "You do not have permission to update the selected records",
+        ));
+    }
+    Ok(())
+}
+
 async fn validate_rows<'e, E>(
     executor: E,
     schema: &RunnerSchema,
@@ -809,6 +1092,24 @@ fn bind_access_value<'q>(
         ),
         Value::Object(_) => query.bind(value.to_string()),
     })
+}
+
+fn rule_restricts_field(rule: &RowLevelRecordsPermissions, field_id: Uuid) -> bool {
+    rule.uneditable_fields
+        .iter()
+        .filter_map(|id| Uuid::parse_str(id).ok())
+        .any(|id| id == field_id)
+}
+
+fn scope_rules(
+    rules: Option<&Vec<RowLevelRecordsPermissions>>,
+    operation: ObjectRecordsOperationType,
+) -> Vec<&RowLevelRecordsPermissions> {
+    rules
+        .into_iter()
+        .flatten()
+        .filter(|rule| rule_allows(rule, operation))
+        .collect()
 }
 
 fn rule_allows(rule: &RowLevelRecordsPermissions, operation: ObjectRecordsOperationType) -> bool {
@@ -1896,6 +2197,92 @@ mod tests {
         assert_eq!(access.render(), "(FALSE)");
     }
 
+    #[tokio::test]
+    async fn to_one_relation_filters_join_the_target_objects_row_access_predicate() {
+        let (pool, schema) = relation_schema("person", "company", "company", true, false);
+        let filter = json!({ "company": { "name": { "eq": "Acme" } } });
+        let mut suffixes = Suffixes::new();
+        let mut joins = crate::query::runner::find_many::RelationJoins::default();
+
+        crate::query::runner::find_many::collect_filter_relation_joins(
+            &schema,
+            "person",
+            "person",
+            Some(&filter),
+            &mut joins,
+        )
+        .expect("relation join");
+        let before = joins.sql();
+        let mut parameters = Map::new();
+        attach_relation_join_access_conditions(
+            &pool,
+            &schema,
+            ObjectRecordsOperationType::Read,
+            &mut joins,
+            &mut suffixes,
+            &mut parameters,
+        )
+        .await
+        .expect("relation join access");
+        let sql = joins.sql();
+        let on_clause = sql.split_once(" ON ").expect("join condition").1;
+
+        assert!(
+            !before.contains("\"status\""),
+            "the join starts out unrestricted: {before}"
+        );
+        assert!(
+            on_clause.contains("\"person_company\".\"status\" = :status"),
+            "joined alias must carry the target predicate: {sql}"
+        );
+        assert!(
+            parameters.values().any(|value| value == &json!("ACTIVE")),
+            "target predicate parameters reach the query: {parameters:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn to_many_relation_filters_fold_the_target_predicate_into_the_exists() {
+        let (pool, schema) = relation_schema("company", "person", "people", true, false);
+        let filter = json!({ "people": { "name": { "eq": "Ada" } } });
+        let mut suffixes = Suffixes::new();
+        let compiled = crate::query::runner::base::compile_runner_filter(
+            &schema,
+            "company",
+            Some(&filter),
+            &mut suffixes,
+        )
+        .expect("compile relation filter")
+        .expect("compiled filter");
+        let mut clauses = compiled.clauses;
+        let mut parameters = Map::new();
+        parameters.extend(compiled.params);
+        attach_relation_access_conditions(
+            &pool,
+            &schema,
+            "company",
+            ObjectRecordsOperationType::Read,
+            &mut clauses,
+            &mut suffixes,
+            &mut parameters,
+        )
+        .await
+        .expect("relation exists access");
+        let sql =
+            super::super::base::resolve_where_clauses(&schema, "company", "company", &clauses)
+                .expect("render exists");
+
+        assert!(sql.contains("EXISTS"), "{sql}");
+        assert!(
+            sql.contains("\"company_people\".\"status\" = :status"),
+            "exists subquery must carry the target predicate: {sql}"
+        );
+        assert!(
+            parameters.values().any(|value| value == &json!("ACTIVE")),
+            "target predicate parameters reach the query: {parameters:?}"
+        );
+    }
+
     fn relation_schema(
         source_name: &str,
         target_name: &str,
@@ -2084,5 +2471,167 @@ mod tests {
             predicates,
             ..Default::default()
         }
+    }
+
+    fn param_names_value(value: &Value, expected: &str) -> bool {
+        match value {
+            Value::Array(items) => items.iter().any(|item| item.as_str() == Some(expected)),
+            other => other.as_str() == Some(expected),
+        }
+    }
+
+    fn count_stage_params(access: &CompiledFilter, expected: &str) -> usize {
+        access
+            .params
+            .iter()
+            .filter(|(_, value)| param_names_value(value, expected))
+            .count()
+    }
+
+    async fn stage_scoped_update_access(
+        stage_id: Uuid,
+        title_id: Uuid,
+        written: &[Uuid],
+        lock_open_rule: bool,
+    ) -> (CompiledFilter, Option<CompiledFilter>) {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let mut stage = field(object_id, "stage");
+        stage.id = stage_id;
+        stage.field_type = FieldMetadataType::Select;
+        let mut title = field(object_id, "title");
+        title.id = title_id;
+        title.field_type = FieldMetadataType::Text;
+        let fields = vec![field(object_id, "id"), stage.clone(), title.clone()];
+        let mut field_maps = crate::metadata::flat::FlatEntityMaps::default();
+        for item in &fields {
+            field_maps.add(
+                item.id.to_string(),
+                item.clone(),
+                item.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let stage_predicate = |value: &str| {
+            json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": stage.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS",
+                "value": value
+            })
+        };
+        let mut locked = rule(vec![stage_predicate("CLOSED")]);
+        locked.can_update_records = true;
+        locked.uneditable_fields = vec![stage.id.to_string()];
+        let mut open = rule(vec![stage_predicate("OPEN")]);
+        open.can_update_records = true;
+        if lock_open_rule {
+            open.uneditable_fields = vec![stage.id.to_string()];
+        }
+        let mut permissions = crate::permissions::RoleRecordsPermissions {
+            objects: [(object_id.to_string(), Default::default())]
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        };
+        let object_permission = permissions
+            .objects
+            .get_mut(&object_id.to_string())
+            .expect("object permission");
+        object_permission.object_metadata_id = object_id.to_string();
+        object_permission.row_level_records_permissions = Some(vec![locked, open]);
+        let schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[object(workspace_id, object_id, "task", &fields)],
+            &field_maps,
+            &crate::metadata::flat::FlatEntityMaps::default(),
+            permissions,
+            None,
+        )
+        .expect("stage scoped schema");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/nudge")
+            .expect("lazy stage scoped pool");
+        let access = row_write_access_filter(
+            &pool,
+            &schema,
+            "task",
+            ObjectRecordsOperationType::Update,
+            &mut Suffixes::new(),
+        )
+        .await
+        .expect("stage scoped update access")
+        .expect("stage scoped update filter");
+        let lock = row_locked_field_filter(
+            &pool,
+            &schema,
+            "task",
+            &written.iter().copied().collect::<BTreeSet<_>>(),
+            &mut Suffixes::new(),
+        )
+        .await
+        .expect("stage scoped field lock");
+
+        (access, lock)
+    }
+
+    #[tokio::test]
+    async fn update_scope_keeps_locked_field_rules_out_of_the_row_predicate() {
+        let stage = Uuid::new_v4();
+        let title = Uuid::new_v4();
+        let (access, lock) = stage_scoped_update_access(stage, title, &[stage], false).await;
+        let sql = access.render();
+
+        assert_eq!(count_stage_params(&access, "CLOSED"), 1, "{sql}");
+        assert_eq!(count_stage_params(&access, "OPEN"), 1, "{sql}");
+        assert_eq!(access.params.len(), 2, "{sql}");
+        assert!(!sql.contains("NOT"), "{sql}");
+        assert!(lock.is_some(), "the locked field needs its own predicate");
+    }
+
+    #[tokio::test]
+    async fn field_lock_denies_rows_matching_the_rule_that_locks_the_written_field() {
+        let stage = Uuid::new_v4();
+        let title = Uuid::new_v4();
+        let lock = stage_scoped_update_access(stage, title, &[stage], false)
+            .await
+            .1
+            .expect("stage field lock");
+        let sql = lock.render();
+
+        assert_eq!(count_stage_params(&lock, "OPEN"), 1, "{sql}");
+        assert_eq!(count_stage_params(&lock, "CLOSED"), 0, "{sql}");
+        assert_eq!(lock.params.len(), 1, "{sql}");
+        assert!(sql.contains("NOT"), "{sql}");
+    }
+
+    #[tokio::test]
+    async fn field_lock_is_absent_when_no_written_field_is_rule_restricted() {
+        let stage = Uuid::new_v4();
+        let title = Uuid::new_v4();
+
+        assert!(stage_scoped_update_access(stage, title, &[], false)
+            .await
+            .1
+            .is_none());
+        assert!(stage_scoped_update_access(stage, title, &[title], false)
+            .await
+            .1
+            .is_none());
+    }
+
+    #[tokio::test]
+    async fn field_lock_denies_every_row_when_all_rules_lock_the_written_field() {
+        let stage = Uuid::new_v4();
+        let title = Uuid::new_v4();
+        let lock = stage_scoped_update_access(stage, title, &[stage], true)
+            .await
+            .1
+            .expect("stage field lock");
+        let sql = lock.render();
+
+        assert!(sql.contains("NOT") && sql.contains("FALSE"), "{sql}");
+        assert_eq!(lock.params.len(), 0, "{sql}");
     }
 }

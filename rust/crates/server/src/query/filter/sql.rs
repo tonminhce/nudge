@@ -26,6 +26,8 @@ pub struct WhereConditionInput<'a> {
     pub second_param_suffix: &'a str,
     pub use_direct_table_reference: bool,
     pub cast_uuid_parameters: bool,
+    pub column_text_cast: Option<&'static str>,
+    pub column_override: Option<&'a str>,
 }
 
 const DATE_TIME_INTERVAL: &str = "::timestamptz + interval '1 millisecond'";
@@ -43,11 +45,18 @@ pub fn compute_where_condition_parts(
         ""
     };
     let parameter_key = remove_sql_ddl_injection(input.key);
-    let ref_str = field_reference(
-        input.object_name_singular,
-        input.key,
-        input.use_direct_table_reference,
-    );
+    let ref_str = match input.column_override {
+        Some(column) => column.to_string(),
+        None => format!(
+            "{}{}",
+            field_reference(
+                input.object_name_singular,
+                input.key,
+                input.use_direct_table_reference
+            ),
+            input.column_text_cast.unwrap_or_default()
+        ),
+    };
     let is_date_time = input.field_metadata_type == FieldMetadataType::DateTime;
     let null_equivalent = find_postgres_default_null_equivalent_value(
         input.value,
@@ -282,7 +291,7 @@ pub fn compute_where_condition_parts(
     }
 }
 
-fn field_reference(
+pub fn field_reference(
     object_name_singular: &str,
     key: &str,
     use_direct_table_reference: bool,
@@ -389,6 +398,8 @@ mod tests {
             second_param_suffix: SUFFIX,
             use_direct_table_reference: use_direct,
             cast_uuid_parameters: false,
+            column_text_cast: None,
+            column_override: None,
         })
     }
 

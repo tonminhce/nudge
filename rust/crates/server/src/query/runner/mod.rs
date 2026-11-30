@@ -11,6 +11,7 @@ pub mod aggregate;
 pub mod base;
 pub mod create;
 pub mod duplicates;
+pub(crate) mod files_field_sync;
 pub mod find_many;
 pub mod find_one;
 pub mod group_by;
@@ -29,12 +30,12 @@ pub(crate) mod test_support;
 pub use actors::ActorContext;
 pub use actors::ActorSource;
 pub use aggregate::aggregate;
-pub use aggregate::aggregate_expression;
 pub use aggregate::aggregate_result_name;
 pub use aggregate::Aggregate;
 pub use aggregate::AggregateOperation;
 pub use aggregate::AggregateValue;
 pub use base::RunnerSchema;
+pub use base::RunnerValidationMetadata;
 pub use base::COMMON_QUERY_COMPLEXITY_LIMIT;
 pub use base::DEFAULT_PAGE_SIZE;
 pub use base::NESTED_RELATION_QUERY_MAX_CONCURRENCY;
@@ -52,9 +53,12 @@ pub use find_many::FindManyResult;
 pub use find_many::NestedRelationSelection;
 pub use find_one::find_one;
 pub use group_by::group_by;
+pub use group_by::group_by_with_options;
 pub use group_by::group_expression;
 pub use group_by::Granularity;
 pub use group_by::GroupByDefinition;
+pub use group_by::GroupByOrder;
+pub use group_by::GroupByOrderTarget;
 pub use group_by::GroupByRow;
 pub use group_by::DEFAULT_NUMBER_OF_GROUPS_LIMIT;
 pub use merge::merge_many;
@@ -66,6 +70,7 @@ pub use mutation::run_mutation_one_with_snapshot;
 pub use mutation::run_mutation_with_snapshots;
 pub use mutation::FilteredMutationKind;
 pub use mutation::MutationSnapshot;
+pub use permissions::accessible_record_ids;
 pub use search::search;
 pub use search::SearchArgs;
 pub use search::SearchRecord;
@@ -76,6 +81,7 @@ pub enum RunnerError {
         code: &'static str,
         message: String,
         user_friendly_message: Option<String>,
+        extensions: Option<Box<serde_json::Value>>,
     },
     Database(String),
 }
@@ -86,6 +92,7 @@ impl RunnerError {
             code,
             message: message.into(),
             user_friendly_message: None,
+            extensions: None,
         }
     }
 
@@ -98,6 +105,21 @@ impl RunnerError {
             code,
             message: message.into(),
             user_friendly_message: Some(user_friendly_message.into()),
+            extensions: None,
+        }
+    }
+
+    pub fn new_with_user_friendly_and_extensions(
+        code: &'static str,
+        message: impl Into<String>,
+        user_friendly_message: impl Into<String>,
+        extensions: serde_json::Value,
+    ) -> Self {
+        Self::Code {
+            code,
+            message: message.into(),
+            user_friendly_message: Some(user_friendly_message.into()),
+            extensions: Some(Box::new(extensions)),
         }
     }
 
@@ -121,6 +143,13 @@ impl RunnerError {
                 user_friendly_message,
                 ..
             } => user_friendly_message.as_deref(),
+            Self::Database(_) => None,
+        }
+    }
+
+    pub fn extensions(&self) -> Option<&serde_json::Value> {
+        match self {
+            Self::Code { extensions, .. } => extensions.as_deref(),
             Self::Database(_) => None,
         }
     }

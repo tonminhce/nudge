@@ -120,6 +120,12 @@ pub struct MinimalView {
     pub visibility: String,
     #[serde(default)]
     pub created_by_user_workspace_id: Option<String>,
+    #[serde(default)]
+    pub main_group_by_field_metadata_id: Option<String>,
+    #[serde(default)]
+    pub should_hide_empty_groups: bool,
+    #[serde(default)]
+    pub view_groups: Vec<RecordViewGroup>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -195,22 +201,42 @@ pub struct RecordViewSort {
 
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase")]
+pub struct RecordViewGroup {
+    pub id: String,
+    pub view_id: String,
+    pub field_value: String,
+    pub position: f64,
+    pub is_visible: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct RecordViewMetadata {
     pub views: Vec<MinimalView>,
     pub view_fields: Vec<RecordViewField>,
     pub view_filters: Vec<RecordViewFilter>,
     pub view_sorts: Vec<RecordViewSort>,
+    pub view_groups: Vec<RecordViewGroup>,
 }
 
 impl RecordViewMetadata {
     pub fn from_response(data: &Value) -> Self {
         let payload = data.get("data").unwrap_or(data);
+        let views = parse_connection(payload.get("views"));
+        let mut view_groups = parse_connection(payload.get("viewGroups"));
+        if view_groups.is_empty() {
+            view_groups = views
+                .iter()
+                .flat_map(|view: &MinimalView| view.view_groups.iter().cloned())
+                .collect();
+        }
 
         Self {
-            views: parse_connection(payload.get("views")),
+            views,
             view_fields: parse_connection(payload.get("viewFields")),
             view_filters: parse_connection(payload.get("viewFilters")),
             view_sorts: parse_connection(payload.get("viewSorts")),
+            view_groups,
         }
     }
 
@@ -635,7 +661,15 @@ mod tests {
                         "id": "index",
                         "type": "TABLE",
                         "key": "INDEX",
-                        "objectMetadataId": "person"
+                        "objectMetadataId": "person",
+                        "mainGroupByFieldMetadataId": "stage",
+                        "viewGroups": [{
+                            "id": "group-qualified",
+                            "viewId": "index",
+                            "fieldValue": "QUALIFIED",
+                            "position": 1,
+                            "isVisible": true
+                        }]
                     }}]
                 },
                 "viewFields": {
@@ -654,6 +688,12 @@ mod tests {
 
         assert_eq!(metadata.views.len(), 1);
         assert_eq!(metadata.views[0].name, "");
+        assert_eq!(
+            metadata.views[0].main_group_by_field_metadata_id.as_deref(),
+            Some("stage")
+        );
+        assert_eq!(metadata.view_groups.len(), 1);
+        assert_eq!(metadata.view_groups[0].field_value, "QUALIFIED");
         assert_eq!(metadata.view_fields.len(), 1);
         assert!(metadata.view_fields[0].is_visible);
         assert!(metadata.view_fields[0].is_active);

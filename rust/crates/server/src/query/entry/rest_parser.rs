@@ -169,49 +169,6 @@ pub fn parse_depth(raw: Option<&str>) -> Result<usize, RestError> {
     }
 }
 
-pub fn parse_group_by(raw: Option<&str>) -> Result<Vec<(String, Option<String>)>, RestError> {
-    let Some(raw) = raw.filter(|raw| !raw.trim().is_empty()) else {
-        return Ok(Vec::new());
-    };
-
-    let parsed: Value = serde_json::from_str(raw)
-        .map_err(|_| RestError::invalid_group_by("The group_by query param is invalid"))?;
-    let Value::Array(items) = parsed else {
-        return Err(RestError::invalid_group_by(
-            "The group_by query param is invalid",
-        ));
-    };
-
-    let mut definitions = Vec::new();
-
-    for item in items {
-        let Some(object) = item.as_object() else {
-            return Err(RestError::invalid_group_by(
-                "The group_by query param is invalid",
-            ));
-        };
-
-        let Some((field, value)) = object.into_iter().next() else {
-            return Err(RestError::invalid_group_by(
-                "The group_by query param is invalid",
-            ));
-        };
-
-        let granularity = match value {
-            Value::Bool(true) => Some(String::from("NONE")),
-            Value::Object(settings) => settings
-                .get("granularity")
-                .and_then(Value::as_str)
-                .map(str::to_string),
-            _ => None,
-        };
-
-        definitions.push((field.clone(), granularity));
-    }
-
-    Ok(definitions)
-}
-
 pub fn parse_aggregates(raw: Option<&str>) -> Result<Vec<Value>, RestError> {
     let Some(raw) = raw.filter(|raw| !raw.trim().is_empty()) else {
         return Ok(Vec::new());

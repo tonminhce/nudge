@@ -36,6 +36,8 @@ use super::format_result_rows;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_order_read;
 use super::permissions::validate_read;
+use super::rls::attach_relation_access_conditions;
+use super::rls::attach_relation_join_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -112,6 +114,13 @@ pub async fn find_many(
         args.order_by.as_ref(),
         &mut joins,
     )?;
+    mask_channel_visibility_order_expressions(
+        schema,
+        object_name_singular,
+        alias,
+        &mut orders,
+        &mut parameter_map,
+    )?;
     orders.push(id_order(model, alias)?);
 
     let mut clauses;
@@ -134,6 +143,25 @@ pub async fn find_many(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
+    attach_relation_join_access_conditions(
+        pool,
+        schema,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut joins,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let total_filter_expression =
         resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let cursor = get_cursor(&crate::query::PaginationArgs {
@@ -336,6 +364,41 @@ pub async fn find_many(
     Ok(result)
 }
 
+pub(crate) fn mask_channel_visibility_order_expressions(
+    schema: &RunnerSchema,
+    object_name: &str,
+    alias: &str,
+    orders: &mut [ResolvedOrder],
+    parameters: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    for order in orders {
+        let Some(field_name) = order.spec.path.last() else {
+            continue;
+        };
+        let mut current_object_name = object_name.to_string();
+        let mut current_alias = alias.to_string();
+        for relation_field_name in order.spec.path.iter().take(order.spec.path.len() - 1) {
+            let model = schema.object(&current_object_name)?;
+            if model.shape.relation(relation_field_name).is_none() {
+                continue;
+            }
+            let (_, _, target) = schema.relation(&current_object_name, relation_field_name)?;
+            current_object_name = target.object.name_singular.clone();
+            current_alias = format!("{current_alias}_{relation_field_name}");
+        }
+        order.expression = crate::query::visibility::mask_channel_restricted_sql_expression(
+            schema,
+            &current_object_name,
+            &current_alias,
+            field_name,
+            &order.expression,
+            parameters,
+        )?;
+    }
+
+    Ok(())
+}
+
 async fn count_matching_records(
     pool: &sqlx::PgPool,
     from_sql: &str,
@@ -408,21 +471,69 @@ pub fn page_size(args: &FindManyArgs) -> Result<usize, RunnerError> {
 
 #[derive(Default)]
 pub struct RelationJoins {
-    joins: Vec<(String, String)>,
+    joins: Vec<RelationJoin>,
     aliases: std::collections::HashSet<String>,
+}
+
+struct RelationJoin {
+    alias: String,
+    sql: String,
+    access_object: Option<String>,
+    conditions: Vec<String>,
 }
 
 impl RelationJoins {
     pub fn add(&mut self, alias: String, sql: String) {
+        self.push(alias, sql, None);
+    }
+
+    pub(crate) fn add_with_access_object(
+        &mut self,
+        alias: String,
+        sql: String,
+        access_object: String,
+    ) {
+        self.push(alias, sql, Some(access_object));
+    }
+
+    fn push(&mut self, alias: String, sql: String, access_object: Option<String>) {
         if self.aliases.insert(alias.clone()) {
-            self.joins.push((alias, sql));
+            self.joins.push(RelationJoin {
+                alias,
+                sql,
+                access_object,
+                conditions: Vec::new(),
+            });
+        }
+    }
+
+    pub(crate) fn access_targets(&self) -> Vec<(String, String)> {
+        self.joins
+            .iter()
+            .filter_map(|join| {
+                join.access_object
+                    .as_ref()
+                    .map(|object| (join.alias.clone(), object.clone()))
+            })
+            .collect()
+    }
+
+    pub(crate) fn add_condition(&mut self, alias: &str, condition: String) {
+        if let Some(join) = self.joins.iter_mut().find(|join| join.alias == alias) {
+            join.conditions.push(condition);
         }
     }
 
     pub fn sql(&self) -> String {
         self.joins
             .iter()
-            .map(|(_, sql)| sql.as_str())
+            .map(|join| {
+                join.conditions
+                    .iter()
+                    .fold(join.sql.clone(), |sql, condition| {
+                        format!("{sql} AND ({condition})")
+                    })
+            })
             .collect::<Vec<_>>()
             .join(" ")
     }
@@ -454,7 +565,6 @@ pub fn add_to_one_join(
     relation_field_name: &str,
     joins: &mut RelationJoins,
 ) -> Result<(), RunnerError> {
-    let parent = schema.object(object_name)?;
     let (_, relation, child) = schema.relation(object_name, relation_field_name)?;
     let Some(join_column) = relation.join_column_name.as_deref() else {
         return Err(RunnerError::invalid_query(
@@ -474,8 +584,7 @@ pub fn add_to_one_join(
         quote_identifier("id")?
     );
 
-    joins.add(child_alias, sql);
-    let _ = parent;
+    joins.add_with_access_object(child_alias, sql, child.object.name_singular.clone());
 
     Ok(())
 }
@@ -700,7 +809,10 @@ fn scalar_order(
     })
 }
 
-fn id_order(model: &super::base::ObjectModel, alias: &str) -> Result<ResolvedOrder, RunnerError> {
+pub(crate) fn id_order(
+    model: &super::base::ObjectModel,
+    alias: &str,
+) -> Result<ResolvedOrder, RunnerError> {
     let id_column = model
         .shape
         .column("id")
@@ -871,6 +983,12 @@ mod db_tests {
             allow_requests_to_twenty_icons: true,
             file_token_expires_in_secs: 86400,
             storage_local_path: ".local-storage".into(),
+            api_rate_limiting_short_ttl_in_ms: 1000,
+            api_rate_limiting_short_limit: 100,
+            api_rate_limiting_long_ttl_in_ms: 60000,
+            api_rate_limiting_long_limit: 100,
+            application_api_rate_limiting_ttl_in_ms: 60_000,
+            application_api_rate_limiting_limit: 500,
         }
     }
 
@@ -937,6 +1055,22 @@ mod db_tests {
         .execute(&mut *fixture)
         .await
         .expect("insert runner role");
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Admin', $3, $4)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(
+            Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+                .expect("standard admin role identifier"),
+        )
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the standard admin role");
 
         sqlx::query(
             "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \

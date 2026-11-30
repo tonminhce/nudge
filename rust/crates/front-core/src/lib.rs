@@ -3,6 +3,7 @@ pub mod client;
 pub mod client_config;
 pub mod conditional_availability;
 pub mod favicon;
+pub mod file_upload;
 pub mod metadata_store;
 pub mod optimistic;
 pub mod page_title;

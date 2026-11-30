@@ -141,34 +141,17 @@ impl S3Driver {
         };
         let raw = match endpoint {
             Some(endpoint) => endpoint.clone(),
-            None => format!("https://{}.s3.{}.amazonaws.com", self.bucket, self.region),
+            None => format!("https://s3.{}.amazonaws.com", self.region),
         };
         let url = Url::parse(&raw).map_err(|_| String::from("S3 endpoint is invalid"))?;
 
         Ok(url.to_string().trim_end_matches('/').to_string())
     }
 
-    fn path_style(&self, presign: bool) -> bool {
-        if presign {
-            self.presign_base.is_some() || self.endpoint.is_some()
-        } else {
-            self.endpoint.is_some()
-        }
-    }
-
     fn object_url(&self, object_key: &str, presign: bool) -> Result<Url, String> {
         let base = self.base_url(presign)?;
-        let base_path = Url::parse(&base)
-            .map_err(|_| String::from("S3 endpoint is invalid"))?
-            .path()
-            .trim_end_matches('/')
-            .to_string();
-        let bucket = if self.path_style(presign) {
-            format!("{}/", aws_encode(&self.bucket))
-        } else {
-            String::new()
-        };
-        let url = format!("{base}{base_path}/{bucket}{}", aws_encode_path(object_key));
+        let bucket = aws_encode(&self.bucket);
+        let url = format!("{base}/{bucket}/{}", aws_encode_path(object_key));
 
         Url::parse(&url).map_err(|_| String::from("S3 object URL is invalid"))
     }
@@ -1010,6 +993,24 @@ fn xml_escape(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::parse_upload_id;
+    use super::S3Credentials;
+    use super::S3Driver;
+    use super::S3DriverOptions;
+
+    fn driver(endpoint: Option<&str>, presign_base: Option<&str>) -> S3Driver {
+        S3Driver::new(S3DriverOptions {
+            bucket: String::from("nudge-file-test"),
+            region: String::from("us-east-1"),
+            endpoint: endpoint.map(String::from),
+            presign_base: presign_base.map(String::from),
+            presign_enabled: true,
+            credentials: Some(S3Credentials {
+                access_key_id: String::from("test-access"),
+                secret_access_key: String::from("test-secret"),
+            }),
+        })
+        .expect("S3 driver")
+    }
 
     #[test]
     fn multipart_upload_id_parsing_decodes_entities_and_rejects_invalid_xml() {
@@ -1020,5 +1021,94 @@ mod tests {
         );
         assert!(parse_upload_id(br#"<Result></Result>"#).is_err());
         assert!(parse_upload_id(br#"<Result><UploadId>abc</Result>"#).is_err());
+    }
+
+    #[test]
+    fn default_s3_urls_use_the_upstream_path_style() {
+        let driver = driver(None, None);
+
+        assert_eq!(
+            driver
+                .object_url("workspace/app/files-field/file.pdf", true)
+                .expect("presigned object url")
+                .as_str(),
+            "https://s3.us-east-1.amazonaws.com/nudge-file-test/workspace/app/files-field/file.pdf"
+        );
+    }
+
+    #[test]
+    fn custom_endpoint_path_is_preserved_once_for_storage_and_presigning() {
+        let driver = driver(
+            Some("http://127.0.0.1:9000/storage/"),
+            Some("http://browser-s3.test/storage/"),
+        );
+
+        assert_eq!(
+            driver
+                .object_url("workspace/app/files-field/file name.pdf", false)
+                .expect("storage object url")
+                .as_str(),
+            "http://127.0.0.1:9000/storage/nudge-file-test/workspace/app/files-field/file%20name.pdf"
+        );
+        assert_eq!(
+            driver
+                .object_url("workspace/app/files-field/file.pdf", true)
+                .expect("presigned object url")
+                .as_str(),
+            "http://browser-s3.test/storage/nudge-file-test/workspace/app/files-field/file.pdf"
+        );
+    }
+
+    #[test]
+    fn presigned_put_signs_the_declared_content_and_bucket_path() {
+        let driver = driver(None, None);
+        let upload_url = driver
+            .presigned_upload_url(
+                "workspace/app/files-field/file.pdf",
+                "application/octet-stream",
+                17,
+                900,
+            )
+            .expect("presigned upload URL")
+            .expect("enabled presigning");
+        let parsed = reqwest::Url::parse(&upload_url).expect("signed URL");
+        let query = parsed
+            .query_pairs()
+            .collect::<std::collections::BTreeMap<_, _>>();
+
+        assert_eq!(
+            parsed.path(),
+            "/nudge-file-test/workspace/app/files-field/file.pdf"
+        );
+        assert_eq!(
+            query.get("X-Amz-SignedHeaders").map(|value| value.as_ref()),
+            Some("content-length;content-type;host")
+        );
+        assert_eq!(
+            query.get("X-Amz-Expires").map(|value| value.as_ref()),
+            Some("900")
+        );
+    }
+
+    #[test]
+    fn enabled_presigning_reports_missing_credentials_instead_of_returning_no_url() {
+        let driver = S3Driver::new(S3DriverOptions {
+            bucket: String::from("nudge-file-test"),
+            region: String::from("us-east-1"),
+            endpoint: Some(String::from("http://127.0.0.1:9000")),
+            presign_base: None,
+            presign_enabled: true,
+            credentials: None,
+        })
+        .expect("S3 driver configuration");
+
+        assert!(driver
+            .presigned_upload_url(
+                "workspace/app/files-field/file.pdf",
+                "application/octet-stream",
+                17,
+                900,
+            )
+            .is_err());
     }
 }

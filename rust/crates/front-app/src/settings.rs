@@ -22,7 +22,7 @@ use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
 use crate::records::WorkspaceMetadata;
 
-const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { permissionFlags } } }";
+const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {

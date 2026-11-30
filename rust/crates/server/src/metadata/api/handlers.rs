@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
 use serde_json::json;
 use serde_json::Map;
@@ -1441,6 +1443,8 @@ const VIEW_COLUMNS: &str = concat!(
     "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, ",
     "type::text AS view_type, icon, visibility::text AS visibility, ",
     "\"createdByUserWorkspaceId\" AS created_by_user_workspace_id, ",
+    "\"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, ",
+    "\"shouldHideEmptyGroups\" AS should_hide_empty_groups, ",
     "(SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o ",
     "WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, ",
     "(SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o ",
@@ -1579,6 +1583,7 @@ async fn upstream_view_children<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
+    views::assert_view_visible(ctx, view_id).await?;
     let rows: Vec<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
          AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
@@ -1602,6 +1607,29 @@ async fn upstream_view_single<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
+    if matches!(
+        table,
+        "viewField"
+            | "viewFilter"
+            | "viewFilterGroup"
+            | "viewSort"
+            | "viewGroup"
+            | "viewFieldGroup"
+    ) {
+        let parent_view_id: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT \"viewId\" FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
+             AND id = $2 AND \"deletedAt\" IS NULL"
+        )))
+        .bind(ctx.workspace_id)
+        .bind(id)
+        .fetch_optional(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+        if let Some((view_id,)) = parent_view_id {
+            views::assert_view_visible(ctx, view_id).await?;
+        }
+    }
+
     let row: Option<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND id = $2 \
          AND \"deletedAt\" IS NULL"
@@ -1634,6 +1662,17 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let mut params: Vec<ViewParam> = Vec::new();
     let mut index = 2;
 
+    if let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+        sql.push_str(&format!(
+            " AND (visibility::text = 'WORKSPACE' OR (visibility::text = 'UNLISTED' \
+             AND \"createdByUserWorkspaceId\" = ${index}))"
+        ));
+        params.push(ViewParam::Uuid(user_workspace_id));
+        index += 1;
+    } else {
+        sql.push_str(" AND visibility::text = 'WORKSPACE'");
+    }
+
     if let Some(object_metadata_id) = object_metadata_id {
         let object_metadata_id = Uuid::parse_str(object_metadata_id.trim())
             .map_err(|_| GraphQlError::validation("objectMetadataId must be a UUID"))?;
@@ -1655,13 +1694,134 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
 
     sql.push_str(" ORDER BY position, id");
 
-    upstream_view_rows(ctx, &sql, &params, view_dto).await
+    let views = upstream_view_rows(ctx, &sql, &params, view_dto).await?;
+    include_view_groups(ctx, views).await
 }
 
 async fn get_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let id = upstream_view_id(ctx, "view").await?;
 
-    upstream_view_single(ctx, "view", VIEW_COLUMNS, id, view_dto).await
+    let view = upstream_view_single(ctx, "view", VIEW_COLUMNS, id, view_dto).await?;
+    if !view_is_visible_to_user(ctx, &view) {
+        return Ok(Value::Null);
+    }
+    include_view_groups(ctx, view).await
+}
+
+fn view_is_visible_to_user(ctx: &OperationContext<'_>, view: &Value) -> bool {
+    match view["visibility"].as_str() {
+        Some("WORKSPACE") => true,
+        Some("UNLISTED") => {
+            view["createdByUserWorkspaceId"].as_str()
+                == ctx
+                    .auth
+                    .and_then(|auth| auth.user_workspace_id)
+                    .map(|id| id.to_string())
+                    .as_deref()
+        }
+        _ => false,
+    }
+}
+
+fn collect_view_ids(value: &Value, view_ids: &mut Vec<Uuid>) {
+    if let Some(items) = value.as_array() {
+        for item in items {
+            collect_view_ids(item, view_ids);
+        }
+        return;
+    }
+
+    if let Some(edges) = value.get("edges").and_then(Value::as_array) {
+        for edge in edges {
+            if let Some(node) = edge.get("node") {
+                collect_view_ids(node, view_ids);
+            }
+        }
+        return;
+    }
+
+    if let Some(node) = value.get("node") {
+        collect_view_ids(node, view_ids);
+        return;
+    }
+
+    if let Some(id) = value.get("id").and_then(Value::as_str) {
+        if let Ok(id) = Uuid::parse_str(id) {
+            view_ids.push(id);
+        }
+    }
+}
+
+fn attach_view_groups(value: &mut Value, groups_by_view: &mut HashMap<Uuid, Vec<Value>>) {
+    if let Some(items) = value.as_array_mut() {
+        for item in items {
+            attach_view_groups(item, groups_by_view);
+        }
+        return;
+    }
+
+    if let Some(edges) = value.get_mut("edges").and_then(Value::as_array_mut) {
+        for edge in edges {
+            if let Some(node) = edge.get_mut("node") {
+                attach_view_groups(node, groups_by_view);
+            }
+        }
+        return;
+    }
+
+    if let Some(node) = value.get_mut("node") {
+        attach_view_groups(node, groups_by_view);
+        return;
+    }
+
+    let Some(id) = value
+        .get("id")
+        .and_then(Value::as_str)
+        .and_then(|id| Uuid::parse_str(id).ok())
+    else {
+        return;
+    };
+
+    if let Some(object) = value.as_object_mut() {
+        object.insert(
+            "viewGroups".to_string(),
+            Value::Array(groups_by_view.remove(&id).unwrap_or_default()),
+        );
+    }
+}
+
+async fn include_view_groups(
+    ctx: &OperationContext<'_>,
+    mut payload: Value,
+) -> Result<Value, GraphQlError> {
+    let mut view_ids = Vec::new();
+    collect_view_ids(&payload, &mut view_ids);
+    view_ids.sort_unstable();
+    view_ids.dedup();
+    if view_ids.is_empty() {
+        return Ok(payload);
+    }
+
+    let groups: Vec<views::ViewGroupRow> = sqlx::query_as(
+        "SELECT id, \"isVisible\" AS is_visible, \"fieldValue\" AS field_value, position, \
+         \"viewId\" AS view_id FROM core.\"viewGroup\" WHERE \"workspaceId\" = $1 \
+         AND \"viewId\" = ANY($2) AND \"deletedAt\" IS NULL ORDER BY position, id",
+    )
+    .bind(ctx.workspace_id)
+    .bind(view_ids)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let mut groups_by_view = HashMap::<Uuid, Vec<Value>>::new();
+    for group in &groups {
+        groups_by_view
+            .entry(group.view_id)
+            .or_default()
+            .push(view_group_dto(group));
+    }
+    attach_view_groups(&mut payload, &mut groups_by_view);
+    Ok(payload)
 }
 
 async fn get_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1803,12 +1963,14 @@ async fn get_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, Graph
 }
 
 async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page(
+    let views = list_ordered_page(
         ctx,
         "view",
         "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, \
          type::text AS view_type, icon, visibility::text AS visibility, \
          \"createdByUserWorkspaceId\" AS created_by_user_workspace_id, \
+         \"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, \
+         \"shouldHideEmptyGroups\" AS should_hide_empty_groups, \
          (SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o \
           WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, \
          (SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o \
@@ -1826,7 +1988,8 @@ async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
         MAX_VIEW_PAGE_SIZE,
         view_dto,
     )
-    .await
+    .await?;
+    include_view_groups(ctx, views).await
 }
 
 async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1975,6 +2138,37 @@ where
          WHERE \"workspaceId\" = $1{deleted_clause}"
     );
     let mut params: Vec<FilterParam> = Vec::new();
+
+    let is_view_child = matches!(
+        table,
+        "viewField"
+            | "viewFilter"
+            | "viewFilterGroup"
+            | "viewSort"
+            | "viewGroup"
+            | "viewFieldGroup"
+    );
+    if table == "view" || is_view_child {
+        let view_visibility =
+            if let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+                let parameter_index = params.len() + 2;
+                params.push(FilterParam::Uuid(user_workspace_id));
+                format!(
+                    "(visibility::text = 'WORKSPACE' OR (visibility::text = 'UNLISTED' \
+                     AND \"createdByUserWorkspaceId\" = ${parameter_index}))"
+                )
+            } else {
+                String::from("visibility::text = 'WORKSPACE'")
+            };
+        if table == "view" {
+            sql.push_str(&format!(" AND {view_visibility}"));
+        } else {
+            sql.push_str(&format!(
+                " AND \"viewId\" IN (SELECT id FROM core.view WHERE \"workspaceId\" = $1 \
+                 AND \"deletedAt\" IS NULL AND {view_visibility})"
+            ));
+        }
+    }
 
     if let Some(after) = pagination.after_id {
         let position = pagination.after_position.ok_or_else(|| {
@@ -3255,6 +3449,8 @@ mod tests {
             object_label_singular: Some("person".to_string()),
             object_label_plural: Some("people".to_string()),
             created_by_user_workspace_id: None,
+            main_group_by_field_metadata_id: Some(uuid::Uuid::from_u128(5)),
+            should_hide_empty_groups: false,
         });
         let view_field = view_field_dto(&ViewFieldRow {
             id: uuid::Uuid::from_u128(2),
@@ -3306,6 +3502,8 @@ mod tests {
                 "type",
                 "icon",
                 "visibility",
+                "mainGroupByFieldMetadataId",
+                "shouldHideEmptyGroups",
             ])],
         );
         let projected_field = project(
@@ -3331,6 +3529,8 @@ mod tests {
                 "type": "TABLE",
                 "icon": "IconList",
                 "visibility": "WORKSPACE",
+                "mainGroupByFieldMetadataId": uuid::Uuid::from_u128(5).to_string(),
+                "shouldHideEmptyGroups": false,
             } }] })
         );
         assert_eq!(

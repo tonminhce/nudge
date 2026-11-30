@@ -75,7 +75,7 @@ fn matches_query(item: &MenuItem, query: &str) -> bool {
         || item.href.to_lowercase().contains(query)
 }
 
-fn context_for_path(path: &str, objects: &[ObjectMetadata]) -> CommandMenuContext {
+pub(crate) fn context_for_path(path: &str, objects: &[ObjectMetadata]) -> CommandMenuContext {
     let path = path.split('?').next().unwrap_or(path).trim_matches('/');
     let segments = path
         .split('/')

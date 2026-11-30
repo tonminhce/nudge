@@ -1,19 +1,112 @@
 use std::collections::BTreeSet;
+use std::collections::HashSet;
 
 use serde_json::Map;
 use serde_json::Value;
+use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::permissions::assert_operation_allowed;
 use crate::permissions::validate_operation_is_permitted_or_throw;
 use crate::permissions::ObjectRecordsOperationType;
+use crate::permissions::ObjectRecordsPermissions;
 use crate::permissions::PermissionError;
+use crate::permissions::RecordsAccessSource;
 use crate::permissions::RoleRecordsPermissions;
+use crate::query::filter::Suffixes;
+use crate::query::repository::quote_identifier;
 use crate::query::repository::table_shape::ColumnShape;
 
+use super::base::execute_json_rows;
+use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::rls::row_access_filter;
+use super::rls::row_write_access_filter;
 use super::RunnerError;
+
+pub async fn accessible_record_ids(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name: &str,
+    record_ids: &[Uuid],
+    operation: ObjectRecordsOperationType,
+) -> Result<HashSet<Uuid>, RunnerError> {
+    if record_ids.is_empty() {
+        return Ok(HashSet::new());
+    }
+    if schema.denies_company_overlays(object_name) {
+        return Ok(HashSet::new());
+    }
+    let model = schema.object(object_name)?;
+    let Some(permission_set) = schema.records_permissions() else {
+        return Ok(HashSet::new());
+    };
+    let object_permission = permission_set.object(model.object.id);
+    if !object_permission_allows_operation(object_permission, operation) {
+        return Ok(HashSet::new());
+    }
+    let alias = object_name;
+    let mut suffixes = Suffixes::new();
+    let access = match operation {
+        ObjectRecordsOperationType::Read => {
+            row_access_filter(pool, schema, object_name, operation, &mut suffixes).await?
+        }
+        _ => row_write_access_filter(pool, schema, object_name, operation, &mut suffixes).await?,
+    };
+    let mut parameters = Map::new();
+    parameters.insert(
+        String::from("recordIds"),
+        Value::Array(
+            record_ids
+                .iter()
+                .map(|record_id| Value::String(record_id.to_string()))
+                .collect(),
+        ),
+    );
+    let quoted_alias = quote_identifier(alias)?;
+    let mut predicates = vec![format!(
+        "{quoted_alias}.{} = ANY(ARRAY[:...recordIds]::uuid[])",
+        quote_identifier("id")?
+    )];
+    if model.shape.has_deleted_at_column {
+        predicates.push(format!(
+            "{quoted_alias}.{} IS NULL",
+            quote_identifier("deletedAt")?
+        ));
+    }
+    if let Some(access) = access {
+        let condition = resolve_where_clauses(schema, object_name, alias, &access.clauses)?;
+        if !condition.is_empty() {
+            predicates.push(format!("({condition})"));
+        }
+        parameters.extend(access.params);
+    }
+    let sql = format!(
+        "SELECT {quoted_alias}.{} AS id FROM {}.{} AS {quoted_alias} WHERE {}",
+        quote_identifier("id")?,
+        quote_identifier(&model.shape.schema_name)?,
+        quote_identifier(&model.shape.table_name)?,
+        predicates.join(" AND ")
+    );
+    let compiled = crate::query::compile::compile_named_parameters(&sql, &parameters)
+        .map_err(|error| RunnerError::new(error.code(), error.message()))?;
+    let rows = execute_json_rows(pool, &compiled.text, &compiled.values).await?;
+    Ok(rows
+        .iter()
+        .filter_map(|row| row.get("id").and_then(Value::as_str))
+        .filter_map(|id| Uuid::parse_str(id).ok())
+        .collect())
+}
+
+fn object_permission_allows_operation(
+    permission: Option<&ObjectRecordsPermissions>,
+    operation: ObjectRecordsOperationType,
+) -> bool {
+    permission.is_some_and(|permission| {
+        permission.access_source(operation.enforced()) != RecordsAccessSource::Denied
+    })
+}
 
 pub(crate) fn validate_read(
     schema: &RunnerSchema,
@@ -64,6 +157,22 @@ pub(crate) fn validate_named_read(
     )
     .map_err(permission_error)?;
     if schema.masks_unreadable_fields() {
+        let unreadable = unreadable_fields(permissions, model.object.id);
+        for name in field_names {
+            let Some(field_metadata_id) = field_id(model, name) else {
+                continue;
+            };
+            if unreadable.contains(&field_metadata_id)
+                && !crate::query::visibility::is_channel_restricted_field(
+                    &model.object.name_singular,
+                    name,
+                )
+            {
+                return Err(RunnerError::permission_denied(
+                    "Entity performing the request does not have permission",
+                ));
+            }
+        }
         return Ok(());
     }
     let selected = field_names
@@ -82,7 +191,7 @@ pub(crate) fn validate_filter_read(
         return Ok(());
     };
     let unreadable = unreadable_fields(permissions, model.object.id);
-    validate_filter_value(model, filter, &unreadable)
+    validate_filter_value(schema, permissions, model, &unreadable, filter)
 }
 
 pub(crate) fn validate_order_read(
@@ -94,7 +203,7 @@ pub(crate) fn validate_order_read(
         return Ok(());
     };
     let unreadable = unreadable_fields(permissions, model.object.id);
-    validate_filter_value(model, order_by, &unreadable)
+    validate_filter_value(schema, permissions, model, &unreadable, order_by)
 }
 
 pub(crate) fn validate_write(
@@ -173,9 +282,11 @@ fn unreadable_fields(
 }
 
 fn validate_filter_value(
+    schema: &RunnerSchema,
+    permissions: &RoleRecordsPermissions,
     model: &ObjectModel,
-    value: Option<&Value>,
     unreadable: &BTreeSet<Uuid>,
+    value: Option<&Value>,
 ) -> Result<(), RunnerError> {
     let Some(value) = value else {
         return Ok(());
@@ -190,12 +301,27 @@ fn validate_filter_value(
                         ));
                     }
                 }
-                validate_filter_value(model, Some(child), unreadable)?;
+
+                let target = schema
+                    .relation(&model.object.name_singular, name)
+                    .ok()
+                    .map(|(_, _, target)| target);
+                let Some(target) = target else {
+                    validate_filter_value(schema, permissions, model, unreadable, Some(child))?;
+                    continue;
+                };
+                validate_filter_value(
+                    schema,
+                    permissions,
+                    target,
+                    &unreadable_fields(permissions, target.object.id),
+                    Some(child),
+                )?;
             }
         }
         Value::Array(items) => {
             for item in items {
-                validate_filter_value(model, Some(item), unreadable)?;
+                validate_filter_value(schema, permissions, model, unreadable, Some(item))?;
             }
         }
         _ => {}
@@ -203,7 +329,7 @@ fn validate_filter_value(
     Ok(())
 }
 
-fn field_id(model: &ObjectModel, name: &str) -> Option<Uuid> {
+pub(crate) fn field_id(model: &ObjectModel, name: &str) -> Option<Uuid> {
     model
         .fields_by_name
         .get(name)
@@ -227,5 +353,66 @@ fn permission_error(error: PermissionError) -> RunnerError {
             error.message
         )),
         _ => RunnerError::permission_denied(error.message),
+    }
+}
+
+#[cfg(test)]
+mod access_tests {
+    use super::*;
+    use crate::permissions::ObjectRecordsPermissions;
+
+    #[test]
+    fn missing_object_permission_grants_deny_access_before_filters_are_built() {
+        let object_id = Uuid::new_v4();
+        let read = ObjectRecordsOperationType::Read;
+        let update = ObjectRecordsOperationType::Update;
+        let destroy = ObjectRecordsOperationType::Destroy;
+
+        assert!(!object_permission_allows_operation(None, read));
+        assert!(!object_permission_allows_operation(None, update));
+        assert!(!object_permission_allows_operation(None, destroy));
+        assert!(!object_permission_allows_operation(
+            Some(&ObjectRecordsPermissions::default()),
+            read
+        ));
+
+        let permission = ObjectRecordsPermissions {
+            object_metadata_id: object_id.to_string(),
+            can_read_all_records: true,
+            ..Default::default()
+        };
+        assert!(object_permission_allows_operation(Some(&permission), read));
+        assert!(!object_permission_allows_operation(
+            Some(&permission),
+            update
+        ));
+        assert!(!object_permission_allows_operation(
+            Some(&permission),
+            destroy
+        ));
+
+        let row_scoped_permission = ObjectRecordsPermissions {
+            row_level_records_permissions: Some(vec![
+                crate::permissions::RowLevelRecordsPermissions {
+                    can_read_records: true,
+                    can_update_records: true,
+                    can_destroy_records: true,
+                    ..Default::default()
+                },
+            ]),
+            ..Default::default()
+        };
+        assert!(object_permission_allows_operation(
+            Some(&row_scoped_permission),
+            read
+        ));
+        assert!(object_permission_allows_operation(
+            Some(&row_scoped_permission),
+            update
+        ));
+        assert!(object_permission_allows_operation(
+            Some(&row_scoped_permission),
+            destroy
+        ));
     }
 }

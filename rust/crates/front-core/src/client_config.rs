@@ -4,7 +4,7 @@ use serde::Serialize;
 use serde_json::Map;
 use serde_json::Value;
 
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct ClientConfig {
     pub app_version: String,
@@ -46,6 +46,40 @@ impl ClientConfig {
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, ClientError> {
         serde_json::from_slice(bytes).map_err(ClientError::Json)
+    }
+}
+
+impl Default for ClientConfig {
+    fn default() -> Self {
+        Self {
+            app_version: String::new(),
+            billing: Value::Null,
+            auth_providers: Value::Null,
+            sign_in_prefilled: false,
+            is_multi_workspace_enabled: false,
+            is_email_verification_required: false,
+            default_subdomain: String::new(),
+            front_domain: String::new(),
+            server_url: String::new(),
+            public_function_domain: String::new(),
+            support: Value::Null,
+            sentry: Value::Null,
+            captcha: Value::Null,
+            api: Value::Null,
+            onboarding: None,
+            is_attachment_preview_enabled: true,
+            analytics_enabled: false,
+            can_manage_feature_flags: false,
+            public_feature_flags: Vec::new(),
+            is_cookie_session_enabled: false,
+            is_workspace_schema_ddl_locked: false,
+            is_google_calendar_enabled: false,
+            is_google_messaging_enabled: false,
+            is_microsoft_calendar_enabled: false,
+            is_microsoft_messaging_enabled: false,
+            is_imap_smtp_caldav_enabled: false,
+            extra: Map::new(),
+        }
     }
 }
 
@@ -105,6 +139,17 @@ mod tests {
         let config = ClientConfig::from_bytes(br#"{}"#).unwrap();
         assert!(config.app_version.is_empty());
         assert!(!config.is_multi_workspace_enabled);
+        assert!(config.is_attachment_preview_enabled);
         assert!(config.public_feature_flags.is_empty());
+    }
+
+    #[test]
+    fn the_default_client_config_keeps_attachment_preview_enabled() {
+        assert!(ClientConfig::default().is_attachment_preview_enabled);
+        assert!(
+            !ClientConfig::from_bytes(br#"{"isAttachmentPreviewEnabled":false}"#)
+                .unwrap()
+                .is_attachment_preview_enabled
+        );
     }
 }

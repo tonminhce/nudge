@@ -2046,6 +2046,7 @@ dependencies = [
 name = "nudge-front-app"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "gloo-timers",
  "js-sys",
  "leptos",
@@ -2053,6 +2054,7 @@ dependencies = [
  "leptos_router",
  "nudge-front-core",
  "nudge-front-ui",
+ "quick-xml",
  "serde",
  "serde_json",
  "wasm-bindgen",
@@ -2064,6 +2066,7 @@ name = "nudge-front-core"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "futures-channel",
  "futures-util",
  "gloo-net",
  "js-sys",
@@ -2073,6 +2076,7 @@ dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "tokio",
+ "wasm-bindgen",
  "wasm-streams",
  "web-sys",
 ]
@@ -2132,6 +2136,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tokio-util",
+ "tower",
  "tower-http",
  "tracing",
  "tracing-subscriber",
