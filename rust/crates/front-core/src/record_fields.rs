@@ -189,6 +189,85 @@ fn current_time_millis() -> i64 {
         .unwrap_or_default()
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum CellAvatarShape {
+    Square,
+    RoundedSquare,
+    #[default]
+    Circle,
+}
+
+impl CellAvatarShape {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CellAvatarShape::Square => "square",
+            CellAvatarShape::RoundedSquare => "rounded-square",
+            CellAvatarShape::Circle => "circle",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CellChip {
+    pub name: String,
+    pub avatar_url: String,
+    pub shape: CellAvatarShape,
+    pub color_seed: String,
+    pub plain: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CellContent {
+    Text(String),
+    Chip(CellChip),
+}
+
+fn is_identifier_display_type(field_type: &str) -> bool {
+    matches!(
+        field_type,
+        "TEXT" | "FULL_NAME" | "NUMBER" | "NUMERIC" | "UUID"
+    )
+}
+
+pub fn record_cell_content(
+    field: &FieldMetadata,
+    value: &Value,
+    record: &Value,
+    is_label_identifier: bool,
+) -> CellContent {
+    if field.field_type == "ACTOR" {
+        let workspace_member_id = non_empty_string(value.get("workspaceMemberId"));
+        return CellContent::Chip(CellChip {
+            name: non_empty_string(value.get("name"))
+                .unwrap_or_default()
+                .to_owned(),
+            avatar_url: String::new(),
+            shape: match workspace_member_id {
+                Some(_) => CellAvatarShape::Circle,
+                None => CellAvatarShape::Square,
+            },
+            color_seed: workspace_member_id.unwrap_or_default().to_owned(),
+            plain: true,
+        });
+    }
+
+    if is_label_identifier && is_identifier_display_type(&field.field_type) {
+        return CellContent::Chip(CellChip {
+            name: display_field_value(field, value),
+            avatar_url: record
+                .get("avatarUrl")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+            shape: CellAvatarShape::Circle,
+            color_seed: record["id"].as_str().unwrap_or_default().to_owned(),
+            plain: false,
+        });
+    }
+
+    CellContent::Text(display_field_value(field, value))
+}
+
 pub fn searchable_fields(object: &ObjectMetadata) -> Vec<&FieldMetadata> {
     object
         .fields_list
@@ -997,6 +1076,98 @@ mod tests {
         );
         assert_eq!(names(editable_fields(&person)), vec!["text", "company"]);
         assert_eq!(names(searchable_fields(&person)), vec!["text", "readonly"]);
+    }
+
+    #[test]
+    fn label_identifier_cells_render_a_record_chip_and_other_cells_render_text() {
+        let name = active_field("name", "name", "FULL_NAME");
+        let record = json!({
+            "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "avatarUrl": "",
+            "name": {"firstName": "Bob", "lastName": "Diaz"}
+        });
+        assert_eq!(
+            record_cell_content(&name, &record["name"], &record, true),
+            CellContent::Chip(CellChip {
+                name: "Bob Diaz".to_owned(),
+                avatar_url: String::new(),
+                shape: CellAvatarShape::Circle,
+                color_seed: "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed".to_owned(),
+                plain: false,
+            })
+        );
+        assert_eq!(
+            record_cell_content(&name, &record["name"], &record, false),
+            CellContent::Text("Bob Diaz".to_owned())
+        );
+
+        let emails = active_field("emails", "emails", "EMAILS");
+        assert_eq!(
+            record_cell_content(
+                &emails,
+                &json!({"primaryEmail": "bob@example.com"}),
+                &record,
+                false
+            ),
+            CellContent::Text("bob@example.com".to_owned())
+        );
+
+        let avatar = active_field("avatarUrl", "avatarUrl", "TEXT");
+        assert_eq!(
+            record_cell_content(
+                &avatar,
+                &json!("https://example.com/a.png"),
+                &json!({"id": "r1", "avatarUrl": "https://example.com/a.png"}),
+                true
+            ),
+            CellContent::Chip(CellChip {
+                name: "https://example.com/a.png".to_owned(),
+                avatar_url: "https://example.com/a.png".to_owned(),
+                shape: CellAvatarShape::Circle,
+                color_seed: "r1".to_owned(),
+                plain: false,
+            })
+        );
+    }
+
+    #[test]
+    fn actor_cells_render_a_chip_seeded_by_the_workspace_member() {
+        let created_by = active_field("createdBy", "createdBy", "ACTOR");
+        assert_eq!(
+            record_cell_content(
+                &created_by,
+                &json!({
+                    "source": "MANUAL",
+                    "workspaceMemberId": "member-1",
+                    "name": null,
+                    "context": {}
+                }),
+                &json!({"id": "record-1"}),
+                false
+            ),
+            CellContent::Chip(CellChip {
+                name: String::new(),
+                avatar_url: String::new(),
+                shape: CellAvatarShape::Circle,
+                color_seed: "member-1".to_owned(),
+                plain: true,
+            })
+        );
+        assert_eq!(
+            record_cell_content(
+                &created_by,
+                &json!({"source": "API", "workspaceMemberId": null, "name": "Ada"}),
+                &json!({"id": "record-1"}),
+                false
+            ),
+            CellContent::Chip(CellChip {
+                name: "Ada".to_owned(),
+                avatar_url: String::new(),
+                shape: CellAvatarShape::Square,
+                color_seed: String::new(),
+                plain: true,
+            })
+        );
     }
 
     #[test]
