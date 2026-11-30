@@ -1853,7 +1853,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                 when=move || !loading.get() && (!records.with(|records| records.is_empty()) || view_type.get() == RecordViewType::Kanban)
                 fallback=move || view! {
                     <div class="record-loading">
+                        <div data-empty-state=move || (!loading.get()).then_some("")>
                         {move || if loading.get() { "Loading records..." } else { "No records found" }}
+                        </div>
                     </div>
                 }
             >

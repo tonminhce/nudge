@@ -315,6 +315,38 @@ pub fn RecordSidePanel(
     open: RwSignal<bool>,
 ) -> impl IntoView {
     let close_ref = NodeRef::<leptos::html::Button>::new();
+    let mounted = RwSignal::new(open.get_untracked());
+    let entered = RwSignal::new(if cfg!(target_arch = "wasm32") {
+        false
+    } else {
+        open.get_untracked()
+    });
+    #[cfg(target_arch = "wasm32")]
+    let was_motion_open = RwSignal::new(false);
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        let is_open = open.get();
+        if is_open {
+            mounted.set(true);
+            if !was_motion_open.get_untracked() {
+                entered.set(false);
+                request_animation_frame(move || {
+                    if open.get_untracked() {
+                        entered.set(true);
+                    }
+                });
+            }
+        } else if was_motion_open.get_untracked() {
+            entered.set(false);
+            crate::app::spawn_scoped(async move {
+                gloo_timers::future::TimeoutFuture::new(300).await;
+                if !open.get_untracked() {
+                    mounted.set(false);
+                }
+            });
+        }
+        was_motion_open.set(is_open);
+    });
     #[cfg(target_arch = "wasm32")]
     let command_menu_open = expect_context::<RwSignal<bool>>();
     #[cfg(target_arch = "wasm32")]
@@ -343,9 +375,14 @@ pub fn RecordSidePanel(
     let view_metadata = RwSignal::new(Some(view_metadata));
 
     view! {
-        <Show when=move || open.get() fallback=|| view! { <span /> }>
-            <div class="side-panel-backdrop" on:click=move |_| open.set(false)>
-                <aside class="record-side-panel" role="dialog" aria-modal="true" on:click=|event| event.stop_propagation()>
+        <Show when=move || mounted.get() fallback=|| view! { <span /> }>
+            <div class="side-panel-backdrop" data-state=move || if open.get() { "open" } else { "closed" } on:click=move |_| open.set(false)>
+                <div
+                    class="record-side-panel-shell"
+                    style=move || format!("width: {}px;", if open.get() && entered.get() { DEFAULT_PANEL_WIDTH } else { 0.0 })
+                    data-state=move || if open.get() { "open" } else { "closed" }
+                >
+                <aside class="record-side-panel" data-state=move || if open.get() { "open" } else { "closed" } inert=move || (!open.get()).then_some("") role="dialog" aria-modal="true" on:click=|event| event.stop_propagation()>
                     <header class="record-side-panel-header">
                         <div>
                             <span class="record-side-panel-eyebrow">"Record details"</span>
@@ -359,6 +396,7 @@ pub fn RecordSidePanel(
                         <RecordDetails record=record object=object view_metadata=view_metadata />
                     </div>
                 </aside>
+                </div>
             </div>
         </Show>
     }
@@ -394,6 +432,38 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                     .get("plural")
                     .is_some_and(|plural| !plural.is_empty())
         })
+    });
+    let mounted = RwSignal::new(open.get_untracked());
+    let entered = RwSignal::new(if cfg!(target_arch = "wasm32") {
+        false
+    } else {
+        open.get_untracked()
+    });
+    #[cfg(target_arch = "wasm32")]
+    let was_motion_open = RwSignal::new(false);
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        let is_open = open.get();
+        if is_open {
+            mounted.set(true);
+            if !was_motion_open.get_untracked() {
+                entered.set(false);
+                request_animation_frame(move || {
+                    if open.get_untracked() {
+                        entered.set(true);
+                    }
+                });
+            }
+        } else if was_motion_open.get_untracked() {
+            entered.set(false);
+            crate::app::spawn_scoped(async move {
+                gloo_timers::future::TimeoutFuture::new(300).await;
+                if !open.get_untracked() {
+                    mounted.set(false);
+                }
+            });
+        }
+        was_motion_open.set(is_open);
     });
     #[cfg(target_arch = "wasm32")]
     let previous_focus = RwSignal::new(None::<web_sys::Element>);
@@ -643,12 +713,20 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
     };
 
     view! {
-        <Show when=move || open.get() fallback=|| view! { <span /> }>
-            <div class="side-panel-backdrop" on:click=move |_| close_panel.run(())>
+        <Show when=move || mounted.get() fallback=|| view! { <span /> }>
+            <div class="side-panel-backdrop" data-state=move || if open.get() { "open" } else { "closed" } on:click=move |_| close_panel.run(())>
+                <div
+                    class="record-side-panel-shell routed-record-side-panel-shell"
+                    style=move || format!("width: {}px;", if open.get() && entered.get() { width.get() } else { 0.0 })
+                    data-state=move || if open.get() { "open" } else { "closed" }
+                    data-resizing=move || resize_start.get().is_some().then_some("")
+                >
                 <aside
                     node_ref=panel_ref
                     class="record-side-panel routed-record-side-panel"
                     style=move || format!("width: {}px;", width.get())
+                    data-state=move || if open.get() { "open" } else { "closed" }
+                    inert=move || (!open.get()).then_some("")
                     role="dialog"
                     aria-modal="true"
                     aria-label="Record details"
@@ -705,6 +783,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                         }}
                     </div>
                 </aside>
+                </div>
             </div>
         </Show>
     }
