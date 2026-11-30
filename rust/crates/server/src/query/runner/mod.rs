@@ -66,6 +66,7 @@ pub use mutation::run_mutation_one_with_snapshot;
 pub use mutation::run_mutation_with_snapshots;
 pub use mutation::FilteredMutationKind;
 pub use mutation::MutationSnapshot;
+pub use permissions::accessible_record_ids;
 pub use search::search;
 pub use search::SearchArgs;
 pub use search::SearchRecord;

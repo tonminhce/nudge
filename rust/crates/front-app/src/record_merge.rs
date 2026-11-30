@@ -1,5 +1,8 @@
+use std::collections::HashMap;
 use std::collections::HashSet;
 
+use front_core::access_context::PermissionContext;
+use front_core::access_context::RecordAccessPermissions;
 use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
@@ -17,8 +20,21 @@ use wasm_bindgen::JsCast;
 
 use crate::app::server_url;
 use crate::app::AuthState;
+use crate::app::WorkspaceAccess;
 use crate::records::load_records;
 use crate::records::records_from_response;
+
+pub const MAX_MERGE_RECORDS: usize = 9;
+
+const RECORD_PERMISSIONS_QUERY: &str = "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }";
+
+pub fn next_merge_refresh_revision(revision: usize) -> usize {
+    revision.wrapping_add(1)
+}
+
+pub fn merged_record_path(object_name_plural: &str, record_id: &str) -> String {
+    format!("/objects/{object_name_plural}/{record_id}")
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum MergeStage {
@@ -52,7 +68,9 @@ enum MergeEvent {
 
 fn transition(stage: &MergeStage, event: MergeEvent) -> Option<MergeStage> {
     match (stage, event) {
-        (MergeStage::SelectRecords, MergeEvent::ContinueSelection(count)) if count >= 2 => {
+        (MergeStage::SelectRecords, MergeEvent::ContinueSelection(count))
+            if (2..=MAX_MERGE_RECORDS).contains(&count) =>
+        {
             Some(MergeStage::Configure)
         }
         (MergeStage::Configure, MergeEvent::BackToSelection) => Some(MergeStage::SelectRecords),
@@ -123,12 +141,199 @@ fn build_merge_document(
     if ids.len() < 2 {
         return Err("Select at least two different records to merge".to_string());
     }
+    if ids.len() > MAX_MERGE_RECORDS {
+        return Err(format!(
+            "You can merge up to {MAX_MERGE_RECORDS} records at once"
+        ));
+    }
     let priority_index = ids
         .iter()
         .position(|id| id == priority_record_id)
         .ok_or_else(|| "Choose a selected record to hold conflict priority".to_string())?;
     front_core::query_builder::merge_many_mutation(object, ids, priority_index, dry_run)
         .map_err(|error| error.to_string())
+}
+
+pub fn merge_record_permissions(record: &Value) -> RecordAccessPermissions {
+    RecordAccessPermissions {
+        can_update: record["recordPermissions"]["canUpdate"].as_bool(),
+        can_delete: record["recordPermissions"]["canDelete"].as_bool(),
+    }
+}
+
+pub fn record_with_permissions(mut record: Value, permissions: RecordAccessPermissions) -> Value {
+    if let Some(record) = record.as_object_mut() {
+        record.insert(
+            String::from("recordPermissions"),
+            serde_json::json!({
+                "canUpdate": permissions.can_update,
+                "canDelete": permissions.can_delete
+            }),
+        );
+    }
+    record
+}
+
+pub fn object_supports_merge(object: &ObjectMetadata) -> bool {
+    object.is_active
+        && !object.is_system
+        && object.name_singular != "workflow"
+        && object.name_singular != "dashboard"
+}
+
+pub fn object_allows_merge(permissions: &PermissionContext, object: &ObjectMetadata) -> bool {
+    object_supports_merge(object)
+        && permissions
+            .object_record_access(&object.id)
+            .is_some_and(|access| access.can_update && access.can_destroy)
+}
+
+pub fn record_allows_merge(
+    permissions: &PermissionContext,
+    object: &ObjectMetadata,
+    record: &Value,
+) -> bool {
+    object_allows_merge(permissions, object)
+        && record_allows_merge_permissions(merge_record_permissions(record))
+}
+
+pub fn record_allows_merge_permissions(permissions: RecordAccessPermissions) -> bool {
+    permissions.can_update == Some(true) && permissions.can_delete == Some(true)
+}
+
+pub fn selection_allows_merge(
+    permissions: &PermissionContext,
+    object: &ObjectMetadata,
+    records: &[Value],
+) -> bool {
+    object_allows_merge(permissions, object)
+        && (2..=MAX_MERGE_RECORDS).contains(&records.len())
+        && permissions.allows_merge_records(
+            &object.id,
+            &records
+                .iter()
+                .map(merge_record_permissions)
+                .collect::<Vec<_>>(),
+        )
+}
+
+pub async fn fetch_record_permissions(
+    token: &str,
+    object: &ObjectMetadata,
+    records: &[Value],
+) -> Result<HashMap<String, RecordAccessPermissions>, String> {
+    let ids = ordered_record_ids(records)?;
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let targets = ids
+        .iter()
+        .map(|record_id| {
+            serde_json::json!({
+                "objectMetadataId": object.id,
+                "recordId": record_id
+            })
+        })
+        .collect::<Vec<_>>();
+    let response = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            RECORD_PERMISSIONS_QUERY,
+            RequestOptions::new(Endpoint::Core)
+                .variables(serde_json::json!({"targets": targets}))
+                .bearer_token(token),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+    let entries = response["recordPermissions"]
+        .as_array()
+        .ok_or_else(|| "The record permissions query returned no permissions".to_string())?;
+    let mut permissions = HashMap::new();
+    for entry in entries {
+        if entry["objectMetadataId"].as_str() != Some(object.id.as_str()) {
+            continue;
+        }
+        let Some(record_id) = entry["recordId"].as_str() else {
+            continue;
+        };
+        permissions.insert(
+            record_id.to_string(),
+            RecordAccessPermissions {
+                can_update: entry["permissions"]["canUpdate"].as_bool(),
+                can_delete: entry["permissions"]["canDelete"].as_bool(),
+            },
+        );
+    }
+    Ok(permissions)
+}
+
+pub fn apply_record_permissions(
+    records: &mut [Value],
+    permissions: &HashMap<String, RecordAccessPermissions>,
+) {
+    for record in records {
+        let Some(record_id) = record["id"].as_str() else {
+            continue;
+        };
+        let access = permissions.get(record_id).copied().unwrap_or_default();
+        if let Some(record) = record.as_object_mut() {
+            record.insert(
+                String::from("recordPermissions"),
+                serde_json::json!({
+                    "canUpdate": access.can_update,
+                    "canDelete": access.can_delete
+                }),
+            );
+        }
+    }
+}
+
+pub fn clear_record_permissions(records: &mut [Value]) {
+    for record in records {
+        if let Some(record) = record.as_object_mut() {
+            record.remove("recordPermissions");
+        }
+    }
+}
+
+pub fn refresh_selection_permissions(
+    selected_records: RwSignal<Vec<Value>>,
+    generation: RwSignal<usize>,
+    loading: RwSignal<bool>,
+    error: RwSignal<Option<String>>,
+    object: ObjectMetadata,
+    token: Option<String>,
+    mut records: Vec<Value>,
+) {
+    generation.update(|generation| *generation = generation.wrapping_add(1));
+    let current_generation = generation.get_untracked();
+    clear_record_permissions(&mut records);
+    selected_records.set(records.clone());
+    error.set(None);
+    if records.is_empty() {
+        loading.set(false);
+        return;
+    }
+    let Some(token) = token else {
+        loading.set(false);
+        error.set(Some("Sign in to check record permissions".to_string()));
+        return;
+    };
+    loading.set(true);
+    crate::app::spawn_scoped(async move {
+        let result = fetch_record_permissions(&token, &object, &records).await;
+        if generation.get_untracked() != current_generation {
+            return;
+        }
+        loading.set(false);
+        match result {
+            Ok(permissions) => {
+                apply_record_permissions(&mut records, &permissions);
+                selected_records.set(records);
+            }
+            Err(message) => error.set(Some(message)),
+        }
+    });
 }
 
 fn record_label(record: &Value, object: &ObjectMetadata) -> String {
@@ -160,6 +365,7 @@ fn change_record_selection(selected: &mut Vec<Value>, record: &Value, should_sel
         if !selected
             .iter()
             .any(|selected_record| selected_record["id"].as_str() == Some(id))
+            && selected.len() < MAX_MERGE_RECORDS
         {
             selected.push(record.clone());
         }
@@ -172,6 +378,66 @@ fn indexed_records(records: Vec<Value>) -> Vec<(usize, Value)> {
     records.into_iter().enumerate().collect()
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct SearchLifecycle {
+    generation: usize,
+    searching: bool,
+}
+
+impl SearchLifecycle {
+    fn begin(&mut self) -> usize {
+        self.generation = self.generation.wrapping_add(1);
+        self.searching = true;
+        self.generation
+    }
+
+    fn cancel(&mut self) {
+        self.generation = self.generation.wrapping_add(1);
+        self.searching = false;
+    }
+
+    fn complete(&mut self, generation: usize) -> bool {
+        if generation != self.generation || !self.searching {
+            return false;
+        }
+        self.searching = false;
+        true
+    }
+}
+
+struct NestedFocusLifecycle<T> {
+    focused: bool,
+    previous: Option<T>,
+}
+
+impl<T> Default for NestedFocusLifecycle<T> {
+    fn default() -> Self {
+        Self {
+            focused: false,
+            previous: None,
+        }
+    }
+}
+
+impl<T> NestedFocusLifecycle<T> {
+    fn enter(&mut self, previous: Option<T>) -> bool {
+        if self.focused {
+            return false;
+        }
+        self.focused = true;
+        self.previous = previous;
+        true
+    }
+
+    fn leave(&mut self) -> Option<T> {
+        if !self.focused {
+            return None;
+        }
+        self.focused = false;
+        self.previous.take()
+    }
+}
+
 #[component]
 pub fn RecordMergeDialog(
     object: Signal<Option<ObjectMetadata>>,
@@ -181,16 +447,24 @@ pub fn RecordMergeDialog(
     on_open_merged: Callback<String>,
 ) -> impl IntoView {
     let auth = expect_context::<AuthState>();
+    let access = expect_context::<WorkspaceAccess>();
     let selected_records = RwSignal::new(Vec::<Value>::new());
     let candidate_records = RwSignal::new(Vec::<Value>::new());
     let priority_record_id = RwSignal::new(String::new());
     let preview_record = RwSignal::new(None::<Value>);
     let search_query = RwSignal::new(String::new());
-    let searching = RwSignal::new(false);
+    let search_lifecycle = RwSignal::new(SearchLifecycle::default());
+    let initial_permissions_loading = RwSignal::new(false);
+    let selection_permission_generation = RwSignal::new(0_usize);
+    let selection_permission_error = RwSignal::new(None::<String>);
     let candidate_error = RwSignal::new(None::<String>);
     let stage = RwSignal::new(MergeStage::SelectRecords);
     let operation_generation = RwSignal::new(0_usize);
     let was_open = RwSignal::new(false);
+    let confirmation_ref = NodeRef::<leptos::html::Div>::new();
+    let nested_focus_lifecycle =
+        RwSignal::new(NestedFocusLifecycle::<web_sys::HtmlElement>::default());
+    let auth_for_open = auth.clone();
 
     Effect::new(move |_| {
         let is_open = open.get();
@@ -204,23 +478,97 @@ pub fn RecordMergeDialog(
                     .unwrap_or_default()
                     .to_string(),
             );
-            stage.set(if records.len() >= 2 {
+            stage.set(if (2..=MAX_MERGE_RECORDS).contains(&records.len()) {
                 MergeStage::Configure
             } else {
                 MergeStage::SelectRecords
             });
-            selected_records.set(records);
+            if let Some(current_object) = object.get_untracked() {
+                refresh_selection_permissions(
+                    selected_records,
+                    selection_permission_generation,
+                    initial_permissions_loading,
+                    selection_permission_error,
+                    current_object,
+                    auth_for_open.token.get_untracked(),
+                    records,
+                );
+            } else {
+                selected_records.set(records);
+                selection_permission_error.set(Some("Object metadata is unavailable".to_string()));
+            }
             candidate_records.set(Vec::new());
             preview_record.set(None);
             search_query.set(String::new());
             candidate_error.set(None);
+            search_lifecycle.update(|search| search.cancel());
         } else if !is_open && was_open.get_untracked() {
             operation_generation.update(|generation| *generation += 1);
+            selection_permission_generation.update(|generation| *generation += 1);
+            search_lifecycle.update(|search| search.cancel());
+            candidate_records.set(Vec::new());
+            candidate_error.set(None);
+            preview_record.set(None);
+            initial_permissions_loading.set(false);
+            if matches!(stage.get_untracked(), MergeStage::Confirming) {
+                stage.set(MergeStage::PreviewReady);
+            }
         }
         was_open.set(is_open);
     });
 
+    Effect::new(move |_| {
+        let should_focus = open.get() && matches!(stage.get(), MergeStage::Confirming);
+        if should_focus {
+            let active_element = web_sys::window()
+                .and_then(|window| window.document())
+                .and_then(|document| document.active_element())
+                .and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok());
+            if nested_focus_lifecycle
+                .try_update(|focus| focus.enter(active_element))
+                .unwrap_or(false)
+            {
+                request_animation_frame(move || {
+                    if open.get_untracked()
+                        && matches!(stage.get_untracked(), MergeStage::Confirming)
+                    {
+                        if let Some(dialog) = confirmation_ref.get_untracked() {
+                            let _ = dialog.focus();
+                        }
+                    }
+                });
+            }
+        } else {
+            let previous = nested_focus_lifecycle
+                .try_update(NestedFocusLifecycle::leave)
+                .flatten();
+            if let Some(previous) = previous {
+                if previous.is_connected() {
+                    let _ = previous.focus();
+                }
+            }
+        }
+    });
+
+    let can_merge_access = access.clone();
+    let preview_access = access.clone();
+    let merge_access = access.clone();
+    let can_merge_current = Memo::new(move |_| {
+        let Some(object) = object.get() else {
+            return false;
+        };
+        selection_allows_merge(
+            &can_merge_access.permissions.get(),
+            &object,
+            &selected_records.get(),
+        ) && !initial_permissions_loading.get()
+    });
+
+    let auth_for_search = auth.clone();
     let search_action = move || {
+        if initial_permissions_loading.get_untracked() {
+            return;
+        }
         let query = search_query.get_untracked().trim().to_string();
         if query.is_empty() {
             candidate_error.set(Some("Enter a name or other searchable value".to_string()));
@@ -231,7 +579,7 @@ pub fn RecordMergeDialog(
             candidate_error.set(Some("Object metadata is unavailable".to_string()));
             return;
         };
-        let Some(token) = auth.token.get_untracked() else {
+        let Some(token) = auth_for_search.token.get_untracked() else {
             candidate_error.set(Some("Sign in before searching records".to_string()));
             return;
         };
@@ -242,19 +590,28 @@ pub fn RecordMergeDialog(
             candidate_records.set(Vec::new());
             return;
         };
-        operation_generation.update(|generation| *generation += 1);
-        let generation = operation_generation.get_untracked();
-        searching.set(true);
+        let generation = search_lifecycle
+            .try_update(SearchLifecycle::begin)
+            .unwrap_or_default();
         candidate_error.set(None);
         candidate_records.set(Vec::new());
         crate::app::spawn_scoped(async move {
-            let result = load_records(&token, &object, None, Some(filter), None, 1, false)
-                .await
-                .map(|response| records_from_response(&response, &object.name_plural));
-            if operation_generation.get_untracked() != generation {
+            let result = async {
+                let response =
+                    load_records(&token, &object, None, Some(filter), None, 1, false).await?;
+                let mut records = records_from_response(&response, &object.name_plural);
+                let record_permissions =
+                    fetch_record_permissions(&token, &object, &records).await?;
+                apply_record_permissions(&mut records, &record_permissions);
+                Ok::<_, String>(records)
+            }
+            .await;
+            if !search_lifecycle
+                .try_update(|search| search.complete(generation))
+                .unwrap_or(false)
+            {
                 return;
             }
-            searching.set(false);
             match result {
                 Ok(records) => candidate_records.set(records),
                 Err(message) => candidate_error.set(Some(message)),
@@ -263,6 +620,7 @@ pub fn RecordMergeDialog(
     };
     let search_action = StoredValue::new_local(search_action);
 
+    let auth_for_preview = auth.clone();
     let preview_action = move || {
         let current_stage = stage.get_untracked();
         let event = match current_stage {
@@ -281,6 +639,19 @@ pub fn RecordMergeDialog(
             return;
         };
         let records = selected_records.get_untracked();
+        if !selection_allows_merge(
+            &preview_access.permissions.get_untracked(),
+            &object,
+            &records,
+        ) {
+            let _ = apply_event(
+                stage,
+                MergeEvent::PreviewFailed(
+                    "Every selected record must allow both update and delete".to_string(),
+                ),
+            );
+            return;
+        }
         let priority = priority_record_id.get_untracked();
         let document = match build_merge_document(&object, &records, &priority, true) {
             Ok(document) => document,
@@ -289,7 +660,7 @@ pub fn RecordMergeDialog(
                 return;
             }
         };
-        let Some(token) = auth.token.get_untracked() else {
+        let Some(token) = auth_for_preview.token.get_untracked() else {
             let _ = apply_event(
                 stage,
                 MergeEvent::PreviewFailed("Sign in before previewing a merge".to_string()),
@@ -336,6 +707,7 @@ pub fn RecordMergeDialog(
     };
     let preview_action = StoredValue::new_local(preview_action);
 
+    let auth_for_merge = auth.clone();
     let merge_action = move || {
         if !apply_event(stage, MergeEvent::ConfirmMerge) {
             return;
@@ -348,6 +720,15 @@ pub fn RecordMergeDialog(
             return;
         };
         let records = selected_records.get_untracked();
+        if !selection_allows_merge(&merge_access.permissions.get_untracked(), &object, &records) {
+            let _ = apply_event(
+                stage,
+                MergeEvent::MergeFailed(
+                    "Every selected record must allow both update and delete".to_string(),
+                ),
+            );
+            return;
+        }
         let priority = priority_record_id.get_untracked();
         let document = match build_merge_document(&object, &records, &priority, false) {
             Ok(document) => document,
@@ -356,7 +737,7 @@ pub fn RecordMergeDialog(
                 return;
             }
         };
-        let Some(token) = auth.token.get_untracked() else {
+        let Some(token) = auth_for_merge.token.get_untracked() else {
             let _ = apply_event(
                 stage,
                 MergeEvent::MergeFailed("Sign in before merging records".to_string()),
@@ -403,9 +784,14 @@ pub fn RecordMergeDialog(
     };
     let merge_action = StoredValue::new_local(merge_action);
 
-    let close_action = move || open.set(false);
+    let close_action = move || {
+        search_lifecycle.update(|search| search.cancel());
+        open.set(false);
+    };
     let busy = move || {
-        searching.get() || matches!(stage.get(), MergeStage::Previewing | MergeStage::Merging)
+        initial_permissions_loading.get()
+            || search_lifecycle.with(|search| search.searching)
+            || matches!(stage.get(), MergeStage::Previewing | MergeStage::Merging)
     };
 
     view! {
@@ -418,15 +804,27 @@ pub fn RecordMergeDialog(
                 if !next && matches!(stage.get_untracked(), MergeStage::Merging) {
                     return;
                 }
+                if !next {
+                    search_lifecycle.update(|search| search.cancel());
+                }
                 open.set(next);
             }
             class="record-merge-modal"
         >
-            <div class="record-merge-dialog">
+            <div
+                node_ref=confirmation_ref
+                tabindex="-1"
+                class="record-merge-dialog"
+                role=move || if matches!(stage.get(), MergeStage::Confirming) { "alertdialog" } else { "group" }
+                aria-label=move || if matches!(stage.get(), MergeStage::Confirming) { "Confirm record merge" } else { "Merge records" }
+            >
                 <Show when=move || matches!(stage.get(), MergeStage::SelectRecords) fallback=|| view! { <span /> }>
                     <section class="merge-step">
                         <h3>"Select records"</h3>
-                        <p>"Search for records to include in this merge. The selected records stay in the order you add them."</p>
+                        <p>{format!("Search for records to include in this merge. Select up to {MAX_MERGE_RECORDS}; the selected records stay in the order you add them.")}</p>
+                        <Show when=move || selected_records.with(|records| records.len() > MAX_MERGE_RECORDS) fallback=|| view! { <span /> }>
+                            <div class="record-error" role="alert">{format!("Remove records until no more than {MAX_MERGE_RECORDS} are selected.")}</div>
+                        </Show>
                         <div class="merge-selected-list">
                             <For
                                 each=move || indexed_records(selected_records.get())
@@ -446,6 +844,7 @@ pub fn RecordMergeDialog(
                                                 data-variant="ghost"
                                                 data-color="neutral"
                                                 data-size="sm"
+                                                disabled=busy
                                                 on:click=move |_| {
                                                     selected_records.update(|records| change_record_selection(records, &remove_record, false));
                                                     let current = selected_records.get_untracked();
@@ -461,24 +860,29 @@ pub fn RecordMergeDialog(
                                 }
                             </For>
                         </div>
+                        {move || selection_permission_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                         <form class="merge-search" on:submit=move |event| {
                             event.prevent_default();
                             search_action.with_value(|search| search());
                         }>
                             <input class="t-input" aria-label="Search records to merge" placeholder="Search records" bind:value=search_query />
                             <button class="t-button" type="submit" data-variant="outline" data-color="neutral" data-size="md" disabled=busy()>
-                                {move || if searching.get() { "Searching..." } else { "Search" }}
+                                {move || if search_lifecycle.with(|search| search.searching) { "Searching..." } else { "Search" }}
                             </button>
                         </form>
                         {move || candidate_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                        <Show when=move || searching.get() fallback=|| view! { <span /> }>
+                        <Show when=move || search_lifecycle.with(|search| search.searching) fallback=|| view! { <span /> }>
                             <div class="record-loading">"Searching records..."</div>
                         </Show>
-                        <Show when=move || !candidate_records.with(|records| records.is_empty()) && !searching.get() fallback=|| view! { <span /> }>
+                        <Show when=move || !candidate_records.with(|records| records.is_empty()) && !search_lifecycle.with(|search| search.searching) fallback=|| view! { <span /> }>
                             <div class="merge-candidate-list">
                                 <For each=move || candidate_records.get() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(candidate)>
                                     {
                                         let candidate_id = candidate["id"].as_str().unwrap_or_default().to_string();
+                                        let candidate_selected = selected_records.with(|records| records.iter().any(|record| record["id"].as_str() == Some(candidate_id.as_str())));
+                                        let candidate_allowed = object
+                                            .get_untracked()
+                                            .is_some_and(|object| record_allows_merge(&access.permissions.get_untracked(), &object, &candidate));
                                         let label_object = object;
                                         let selected_candidate = candidate.clone();
                                         view! {
@@ -486,7 +890,7 @@ pub fn RecordMergeDialog(
                                                 <input
                                                     type="checkbox"
                                                     checked=move || selected_records.with(|records| records.iter().any(|record| record["id"].as_str() == Some(candidate_id.as_str())))
-                                                    disabled=busy
+                                                    disabled=move || busy() || !candidate_allowed || (!candidate_selected && selected_records.with(|records| records.len() >= MAX_MERGE_RECORDS))
                                                     on:change=move |event| {
                                                         let checked = event
                                                             .target()
@@ -500,6 +904,11 @@ pub fn RecordMergeDialog(
                                                     }
                                                 />
                                                 <span>{move || label_object.get().map(|object| record_label(&candidate, &object)).unwrap_or_default()}</span>
+                                                {if !candidate_allowed {
+                                                    Some(view! { <span class="merge-candidate-denied">"Unavailable for merge"</span> })
+                                                } else {
+                                                    None
+                                                }}
                                             </label>
                                         }
                                     }
@@ -513,6 +922,9 @@ pub fn RecordMergeDialog(
                     <section class="merge-step">
                         <h3>"Set conflict priority"</h3>
                         <p>"Choose which record supplies field values when selected records disagree."</p>
+                        <Show when=move || selection_permission_error.get().is_some() || (!initial_permissions_loading.get() && selected_records.with(|records| records.len() >= 2) && !can_merge_current.get()) fallback=|| view! { <span /> }>
+                            <div class="record-error" role="alert">{move || selection_permission_error.get().unwrap_or_else(|| "Every selected record must allow both update and delete to merge.".to_string())}</div>
+                        </Show>
                         <div class="merge-selected-list">
                             <For
                                 each=move || indexed_records(selected_records.get())
@@ -612,7 +1024,7 @@ pub fn RecordMergeDialog(
                             let source_headers = records
                                 .iter()
                                 .map(|record| {
-                                    view! { <span>{record_label(record, &object)}</span> }.into_any()
+                                    view! { <span role="columnheader">{record_label(record, &object)}</span> }.into_any()
                                 })
                                 .collect_view();
                             let preview_rows = fields
@@ -622,7 +1034,7 @@ pub fn RecordMergeDialog(
                                         .iter()
                                         .map(|record| {
                                             view! {
-                                                <span>{format_preview_value(field, record)}</span>
+                                                <span role="cell">{format_preview_value(field, record)}</span>
                                             }
                                             .into_any()
                                         })
@@ -631,20 +1043,20 @@ pub fn RecordMergeDialog(
                                     let result = format_preview_value(field, &preview);
                                     view! {
                                         <div class="merge-preview-row" role="row" style=grid.clone()>
-                                            <strong>{label}</strong>
+                                            <strong role="rowheader">{label}</strong>
                                             {source_values}
-                                            <span class="merge-preview-result">{result}</span>
+                                            <span role="cell" class="merge-preview-result">{result}</span>
                                         </div>
                                     }
                                     .into_any()
                                 })
                                 .collect_view();
                             view! {
-                                <div class="merge-preview-table" role="table" aria-label="Merge preview" style=grid.clone()>
+                                <div class="merge-preview-table" role="table" aria-label="Merge preview" aria-colcount=records.len() + 2 aria-rowcount=fields.len() + 1 style=grid.clone()>
                                     <div class="merge-preview-row merge-preview-header" role="row" style=grid.clone()>
-                                        <span>"Field"</span>
+                                        <span role="columnheader">"Field"</span>
                                         {source_headers}
-                                        <span>{format!("Merged result: {preview_label}")}</span>
+                                        <span role="columnheader">{format!("Merged result: {preview_label}")}</span>
                                     </div>
                                     {preview_rows}
                                 </div>
@@ -655,9 +1067,9 @@ pub fn RecordMergeDialog(
 
                 {move || match stage.get() {
                     MergeStage::Confirming => view! {
-                        <section class="merge-confirmation" role="alertdialog" aria-label="Confirm record merge">
-                            <h3>"Confirm merge"</h3>
-                            <p>
+                        <section class="merge-confirmation">
+                            <h3 id="merge-confirmation-title">"Confirm merge"</h3>
+                            <p id="merge-confirmation-description">
                                 {move || {
                                     let count = selected_records.with(|records| records.len());
                                     let priority = selected_records.with(|records| {
@@ -719,7 +1131,7 @@ pub fn RecordMergeDialog(
                                 data-variant="solid"
                                 data-color="accent"
                                 data-size="md"
-                                disabled=move || selected_records.with(|records| records.len() < 2) || busy()
+                                disabled=move || !can_merge_current.get() || busy()
                                 on:click=move |_| {
                                     let count = selected_records.with(|records| records.len());
                                     let _ = apply_event(stage, MergeEvent::ContinueSelection(count));
@@ -738,7 +1150,7 @@ pub fn RecordMergeDialog(
                                 data-variant="solid"
                                 data-color="accent"
                                 data-size="md"
-                                disabled=move || selected_records.with(|records| records.len() < 2) || busy()
+                                disabled=move || !can_merge_current.get() || busy()
                                 on:click=move |_| preview_action.with_value(|preview| preview())
                             >
                                 "Preview merge"
@@ -818,9 +1230,11 @@ mod tests {
 
     fn people_object() -> ObjectMetadata {
         serde_json::from_value(json!({
+            "id": "person-object",
             "nameSingular": "person",
             "namePlural": "people",
             "labelSingular": "Person",
+            "isActive": true,
             "fieldsList": [
                 {"name": "id", "label": "ID", "type": "UUID", "isSystem": true},
                 {"name": "name", "label": "Name", "type": "FULL_NAME", "isActive": true},
@@ -865,6 +1279,161 @@ mod tests {
         assert_eq!(document.variables["ids"], json!(["person-b", "person-a"]));
         assert_eq!(document.variables["conflictPriorityIndex"], 1);
         assert_eq!(document.variables["dryRun"], false);
+    }
+
+    #[test]
+    fn selection_and_preview_enforce_the_upstream_nine_record_limit() {
+        assert!(transition(
+            &MergeStage::SelectRecords,
+            MergeEvent::ContinueSelection(MAX_MERGE_RECORDS)
+        )
+        .is_some());
+        assert!(transition(
+            &MergeStage::SelectRecords,
+            MergeEvent::ContinueSelection(MAX_MERGE_RECORDS + 1)
+        )
+        .is_none());
+
+        let object = people_object();
+        let records = (0..=MAX_MERGE_RECORDS)
+            .map(|index| json!({"id": format!("person-{index}")}))
+            .collect::<Vec<_>>();
+        assert!(build_merge_document(&object, &records, "person-0", true)
+            .unwrap_err()
+            .contains("up to 9 records"));
+
+        let mut selection = (0..MAX_MERGE_RECORDS)
+            .map(|index| json!({"id": format!("person-{index}")}))
+            .collect::<Vec<_>>();
+        change_record_selection(&mut selection, &json!({"id": "person-extra"}), true);
+        assert_eq!(selection.len(), MAX_MERGE_RECORDS);
+        change_record_selection(&mut selection, &json!({"id": "person-0"}), false);
+        assert_eq!(selection.len(), MAX_MERGE_RECORDS - 1);
+    }
+
+    #[test]
+    fn merge_availability_requires_object_and_record_permissions() {
+        let object = people_object();
+        let permissions = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": "person-object",
+                    "canUpdateAllRecords": true,
+                    "canDestroyAllRecords": true,
+                    "rowLevelRecordsPermissions": []
+                }]
+            }
+        }));
+        let records = vec![
+            json!({"id": "person-1", "recordPermissions": {"canUpdate": true, "canDelete": true}}),
+            json!({"id": "person-2", "recordPermissions": {"canUpdate": true, "canDelete": true}}),
+        ];
+        assert!(selection_allows_merge(&permissions, &object, &records));
+
+        let update_denied = vec![
+            records[0].clone(),
+            json!({"id": "person-2", "recordPermissions": {"canUpdate": false, "canDelete": true}}),
+        ];
+        assert!(!selection_allows_merge(
+            &permissions,
+            &object,
+            &update_denied
+        ));
+
+        let delete_denied = vec![
+            records[0].clone(),
+            json!({"id": "person-2", "recordPermissions": {"canUpdate": true, "canDelete": false}}),
+        ];
+        assert!(!selection_allows_merge(
+            &permissions,
+            &object,
+            &delete_denied
+        ));
+
+        let object_permissions = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": "person-object",
+                    "canUpdateAllRecords": true,
+                    "canDestroyAllRecords": false,
+                    "rowLevelRecordsPermissions": []
+                }]
+            }
+        }));
+        assert!(!selection_allows_merge(
+            &object_permissions,
+            &object,
+            &records
+        ));
+        assert!(!selection_allows_merge(
+            &permissions,
+            &object,
+            &[records[0].clone()]
+        ));
+    }
+
+    #[test]
+    fn missing_record_permission_results_fail_closed() {
+        let mut records = vec![json!({"id": "person-a"}), json!({"id": "person-b"})];
+        let permissions = HashMap::from([(
+            String::from("person-a"),
+            RecordAccessPermissions {
+                can_update: Some(true),
+                can_delete: Some(true),
+            },
+        )]);
+        apply_record_permissions(&mut records, &permissions);
+        assert_eq!(merge_record_permissions(&records[0]).can_update, Some(true));
+        assert_eq!(merge_record_permissions(&records[1]).can_update, None);
+        assert!(!selection_allows_merge(
+            &PermissionContext::from_current_user(&json!({
+                "currentUserWorkspace": {
+                    "objectRecordsPermissions": [{
+                        "objectMetadataId": "person-object",
+                        "canUpdateAllRecords": true,
+                        "canDestroyAllRecords": true,
+                        "rowLevelRecordsPermissions": []
+                    }]
+                }
+            })),
+            &people_object(),
+            &records
+        ));
+    }
+
+    #[test]
+    fn cancelled_search_completion_cannot_wedge_a_reopened_dialog() {
+        let mut search = SearchLifecycle::default();
+        let cancelled_generation = search.begin();
+        assert!(search.searching);
+        search.cancel();
+        assert!(!search.searching);
+        assert!(!search.complete(cancelled_generation));
+
+        let reopened_generation = search.begin();
+        assert_ne!(cancelled_generation, reopened_generation);
+        assert!(search.complete(reopened_generation));
+        assert!(!search.searching);
+    }
+
+    #[test]
+    fn nested_confirmation_focus_is_captured_once_and_restored_when_leaving() {
+        let mut focus = NestedFocusLifecycle::<String>::default();
+        assert!(focus.enter(Some(String::from("confirm-trigger"))));
+        assert!(!focus.enter(Some(String::from("second-trigger"))));
+        assert_eq!(focus.leave().as_deref(), Some("confirm-trigger"));
+        assert!(focus.leave().is_none());
+        assert!(focus.enter(Some(String::from("new-trigger"))));
+        assert_eq!(focus.leave().as_deref(), Some("new-trigger"));
+    }
+
+    #[test]
+    fn merge_success_advances_the_record_query_and_survivor_route() {
+        assert_eq!(next_merge_refresh_revision(7), 8);
+        assert_eq!(
+            merged_record_path("people", "person-1"),
+            "/objects/people/person-1"
+        );
     }
 
     #[test]

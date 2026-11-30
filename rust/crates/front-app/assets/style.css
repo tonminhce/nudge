@@ -331,6 +331,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .merge-selected-record strong, .merge-priority-record strong { overflow: hidden; flex: 1; text-overflow: ellipsis; white-space: nowrap; }
 .merge-priority-record { justify-content: space-between; }
 .merge-priority-record label, .merge-candidate { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.merge-candidate-denied { margin-left: auto; color: var(--t-font-color-tertiary); font-size: var(--t-font-size-sm); }
 .merge-priority-record input, .merge-candidate input { accent-color: var(--t-accent-accent9); }
 .merge-search { display: flex; gap: 8px; }
 .merge-search .t-input { min-width: 0; flex: 1; }

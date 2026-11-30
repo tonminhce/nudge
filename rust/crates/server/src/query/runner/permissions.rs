@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
+use std::collections::HashSet;
 
 use serde_json::Map;
 use serde_json::Value;
+use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::permissions::assert_operation_allowed;
@@ -9,11 +11,84 @@ use crate::permissions::validate_operation_is_permitted_or_throw;
 use crate::permissions::ObjectRecordsOperationType;
 use crate::permissions::PermissionError;
 use crate::permissions::RoleRecordsPermissions;
+use crate::query::filter::Suffixes;
+use crate::query::repository::quote_identifier;
 use crate::query::repository::table_shape::ColumnShape;
 
+use super::base::execute_json_rows;
+use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::rls::row_access_filter;
+use super::rls::row_write_access_filter;
 use super::RunnerError;
+
+pub async fn accessible_record_ids(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name: &str,
+    record_ids: &[Uuid],
+    operation: ObjectRecordsOperationType,
+) -> Result<HashSet<Uuid>, RunnerError> {
+    if record_ids.is_empty() {
+        return Ok(HashSet::new());
+    }
+    if schema.denies_company_overlays(object_name) {
+        return Ok(HashSet::new());
+    }
+    let model = schema.object(object_name)?;
+    let alias = object_name;
+    let mut suffixes = Suffixes::new();
+    let access = match operation {
+        ObjectRecordsOperationType::Read => {
+            row_access_filter(pool, schema, object_name, operation, &mut suffixes).await?
+        }
+        _ => row_write_access_filter(pool, schema, object_name, operation, &mut suffixes).await?,
+    };
+    let mut parameters = Map::new();
+    parameters.insert(
+        String::from("recordIds"),
+        Value::Array(
+            record_ids
+                .iter()
+                .map(|record_id| Value::String(record_id.to_string()))
+                .collect(),
+        ),
+    );
+    let quoted_alias = quote_identifier(alias)?;
+    let mut predicates = vec![format!(
+        "{quoted_alias}.{} = ANY(ARRAY[:...recordIds]::uuid[])",
+        quote_identifier("id")?
+    )];
+    if model.shape.has_deleted_at_column {
+        predicates.push(format!(
+            "{quoted_alias}.{} IS NULL",
+            quote_identifier("deletedAt")?
+        ));
+    }
+    if let Some(access) = access {
+        let condition = resolve_where_clauses(schema, object_name, alias, &access.clauses)?;
+        if !condition.is_empty() {
+            predicates.push(format!("({condition})"));
+        }
+        parameters.extend(access.params);
+    }
+    let sql = format!(
+        "SELECT {quoted_alias}.{} AS id FROM {}.{} AS {quoted_alias} WHERE {}",
+        quote_identifier("id")?,
+        quote_identifier(&model.shape.schema_name)?,
+        quote_identifier(&model.shape.table_name)?,
+        predicates.join(" AND ")
+    );
+    let compiled = crate::query::compile::compile_named_parameters(&sql, &parameters)
+        .map_err(|error| RunnerError::new(error.code(), error.message()))?;
+    let rows = execute_json_rows(pool, &compiled.text, &compiled.values).await?;
+    Ok(rows
+        .iter()
+        .filter_map(|row| row.get("id").and_then(Value::as_str))
+        .filter_map(|id| Uuid::parse_str(id).ok())
+        .collect())
+}
 
 pub(crate) fn validate_read(
     schema: &RunnerSchema,

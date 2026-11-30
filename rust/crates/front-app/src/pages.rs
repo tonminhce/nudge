@@ -19,8 +19,15 @@ use serde_json::Map;
 use serde_json::Value;
 
 use crate::app::AuthState;
+use crate::app::WorkspaceAccess;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
+use crate::record_merge::fetch_record_permissions;
+use crate::record_merge::merged_record_path;
+use crate::record_merge::next_merge_refresh_revision;
+use crate::record_merge::object_allows_merge;
+use crate::record_merge::record_allows_merge_permissions;
+use crate::record_merge::record_with_permissions;
 use crate::record_merge::RecordMergeDialog;
 use crate::record_views::display_record_field;
 use crate::records::load_relation_options;
@@ -34,6 +41,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let params = use_params_map();
     let query = use_query_map();
     let auth = expect_context::<AuthState>();
+    let access = expect_context::<WorkspaceAccess>();
     let metadata_cache = expect_context::<WorkspaceMetadata>();
     let record = RwSignal::new(None::<Value>);
     let object = RwSignal::new(None::<ObjectMetadata>);
@@ -55,6 +63,10 @@ pub fn RecordShowPage() -> impl IntoView {
     let relation_generation = RwSignal::new(0_usize);
     let merge_open = RwSignal::new(false);
     let merge_reload = RwSignal::new(0_usize);
+    let merge_permission_generation = RwSignal::new(0_usize);
+    let merge_permission =
+        RwSignal::new(None::<front_core::access_context::RecordAccessPermissions>);
+    let merge_permission_loading = RwSignal::new(false);
     let navigate = StoredValue::new_local(use_navigate());
 
     Effect::new(move |_| {
@@ -136,6 +148,43 @@ pub fn RecordShowPage() -> impl IntoView {
                     loading.set(false);
                 }
             }
+        });
+    });
+
+    Effect::new(move |_| {
+        let Some(current_record) = record.get() else {
+            merge_permission_generation.update(|generation| *generation += 1);
+            merge_permission.set(None);
+            merge_permission_loading.set(false);
+            return;
+        };
+        let Some(current_object) = object.get() else {
+            return;
+        };
+        let Some(token) = auth.token.get() else {
+            return;
+        };
+        merge_permission.set(None);
+        merge_permission_loading.set(true);
+        merge_permission_generation.update(|generation| *generation += 1);
+        let generation = merge_permission_generation.get_untracked();
+        crate::app::spawn_scoped(async move {
+            let result = fetch_record_permissions(
+                &token,
+                &current_object,
+                std::slice::from_ref(&current_record),
+            )
+            .await;
+            if merge_permission_generation.get_untracked() != generation {
+                return;
+            }
+            merge_permission_loading.set(false);
+            let record_id = current_record["id"].as_str().unwrap_or_default();
+            merge_permission.set(
+                result
+                    .ok()
+                    .and_then(|permissions| permissions.get(record_id).copied()),
+            );
         });
     });
 
@@ -323,15 +372,35 @@ pub fn RecordShowPage() -> impl IntoView {
             .is_some_and(|object| !editable_fields(&object).is_empty())
     };
     let merge_object = Signal::derive(move || object.get());
-    let initial_merge_records = Signal::derive(move || record.get().into_iter().collect());
+    let initial_merge_records =
+        Signal::derive(move || match (record.get(), merge_permission.get()) {
+            (Some(record), Some(permissions)) => {
+                vec![record_with_permissions(record, permissions)]
+            }
+            (Some(record), None) => vec![record],
+            (None, _) => Vec::new(),
+        });
+    let merge_access = access.clone();
+    let can_merge_record = Memo::new(move |_| {
+        let (Some(object), Some(record), Some(record_permissions)) =
+            (object.get(), record.get(), merge_permission.get())
+        else {
+            return false;
+        };
+        !merge_permission_loading.get()
+            && object_allows_merge(&merge_access.permissions.get(), &object)
+            && record_allows_merge_permissions(record_permissions)
+            && record["deletedAt"].is_null()
+    });
     let merge_open_signal = merge_open;
     let merge_reload_signal = merge_reload;
     let merge_object_for_success = object;
     let success_navigate = navigate;
     let on_merge_success = Callback::new(move |record_id: String| {
-        merge_reload_signal.update(|generation| *generation += 1);
+        merge_reload_signal
+            .update(|generation| *generation = next_merge_refresh_revision(*generation));
         if let Some(object) = merge_object_for_success.get_untracked() {
-            let path = format!("/objects/{}/{record_id}", object.name_plural);
+            let path = merged_record_path(&object.name_plural, &record_id);
             success_navigate.with_value(|navigate| navigate(&path, Default::default()));
         }
     });
@@ -340,7 +409,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let on_open_merged = Callback::new(move |record_id: String| {
         merge_open_signal.set(false);
         if let Some(object) = merged_object.get_untracked() {
-            let path = format!("/objects/{}/{record_id}", object.name_plural);
+            let path = merged_record_path(&object.name_plural, &record_id);
             merged_navigate.with_value(|navigate| navigate(&path, Default::default()));
         }
     });
@@ -374,13 +443,13 @@ pub fn RecordShowPage() -> impl IntoView {
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                         on:click=move |_| start_edit()>"Edit"</button>
                 </Show>
-                <Show when=move || object.get().is_some_and(|object| object.is_active && object.is_ui_editable && !object.is_remote) fallback=|| view! { <span /> }>
+                <Show when=move || can_merge_record.get() fallback=|| view! { <span /> }>
                     <button
                         class="t-button"
                         data-variant="outline"
                         data-color="neutral"
                         data-size="md"
-                        disabled=move || loading.get() || record.get().is_none()
+                        disabled=move || loading.get() || merge_permission_loading.get()
                         on:click=move |_| merge_open.set(true)
                     >
                         "Merge with another record"
