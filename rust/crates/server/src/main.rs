@@ -12,6 +12,7 @@ mod standard_objects;
 mod state;
 mod validation;
 mod webhook;
+mod workflow;
 mod workspace_migrations;
 
 use anyhow::Context;
