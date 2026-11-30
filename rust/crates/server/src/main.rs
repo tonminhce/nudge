@@ -1,3 +1,4 @@
+mod api_rate_limit;
 mod auth;
 mod db;
 mod email;
@@ -10,6 +11,7 @@ mod routes;
 mod secure_http;
 mod standard_objects;
 mod state;
+mod throttler;
 mod validation;
 mod webhook;
 mod workspace_migrations;

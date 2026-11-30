@@ -99,6 +99,10 @@ impl FromRequestParts<AppState> for AuthContext {
     type Rejection = AuthError;
 
     async fn from_request_parts(parts: &mut Parts, state: &AppState) -> AuthResult<Self> {
+        if let Some(context) = parts.extensions.get::<AuthContext>() {
+            return Ok(context.clone());
+        }
+
         let header = parts
             .headers
             .get(axum::http::header::AUTHORIZATION)

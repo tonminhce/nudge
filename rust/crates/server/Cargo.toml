@@ -57,3 +57,4 @@ uuid = { workspace = true }
 
 [dev-dependencies]
 rand_10 = { package = "rand", version = "0.10" }
+tower = { version = "0.5", features = ["util"] }

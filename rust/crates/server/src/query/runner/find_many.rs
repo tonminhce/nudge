@@ -865,6 +865,10 @@ mod db_tests {
             allow_requests_to_twenty_icons: true,
             file_token_expires_in_secs: 86400,
             storage_local_path: ".local-storage".into(),
+            api_rate_limiting_short_ttl_in_ms: 1000,
+            api_rate_limiting_short_limit: 100,
+            api_rate_limiting_long_ttl_in_ms: 60000,
+            api_rate_limiting_long_limit: 100,
         }
     }
 

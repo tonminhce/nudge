@@ -57,6 +57,10 @@ pub struct Config {
     pub allow_requests_to_twenty_icons: bool,
     pub file_token_expires_in_secs: u64,
     pub storage_local_path: PathBuf,
+    pub api_rate_limiting_short_ttl_in_ms: u64,
+    pub api_rate_limiting_short_limit: u64,
+    pub api_rate_limiting_long_ttl_in_ms: u64,
+    pub api_rate_limiting_long_limit: u64,
 }
 
 impl Config {
@@ -114,6 +118,16 @@ impl Config {
             allow_requests_to_twenty_icons: parse_bool_or("ALLOW_REQUESTS_TO_TWENTY_ICONS", true)?,
             file_token_expires_in_secs: parse_duration_or("FILE_TOKEN_EXPIRES_IN", 24 * 60 * 60)?,
             storage_local_path: PathBuf::from(var_or("STORAGE_LOCAL_PATH", ".local-storage")),
+            api_rate_limiting_short_ttl_in_ms: positive_u64_or(
+                "API_RATE_LIMITING_SHORT_TTL_IN_MS",
+                1_000,
+            )?,
+            api_rate_limiting_short_limit: positive_u64_or("API_RATE_LIMITING_SHORT_LIMIT", 100)?,
+            api_rate_limiting_long_ttl_in_ms: positive_u64_or(
+                "API_RATE_LIMITING_LONG_TTL_IN_MS",
+                60_000,
+            )?,
+            api_rate_limiting_long_limit: positive_u64_or("API_RATE_LIMITING_LONG_LIMIT", 100)?,
         })
     }
 }
