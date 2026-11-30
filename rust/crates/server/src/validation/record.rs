@@ -575,7 +575,7 @@ mod tests {
             ),
             (
                 field(15, "sampleField", FieldMetadataType::Phones, None),
-                json!({ "unknown": 1 }),
+                json!({ "primaryPhoneNumber": 7 }),
             ),
             (
                 field(16, "sampleField", FieldMetadataType::Emails, None),
@@ -635,6 +635,7 @@ mod tests {
             field(3, "dateTime", FieldMetadataType::DateTime, None),
             field(4, "rating", FieldMetadataType::Rating, None),
             field(5, "tags", FieldMetadataType::MultiSelect, None),
+            field(6, "number", FieldMetadataType::Number, None),
         ]);
         let mut rating = model.fields_by_name.get("rating").unwrap().clone();
         rating.options = Some(json!([{ "value": "ONE" }, { "value": "TWO" }]));
@@ -658,6 +659,7 @@ mod tests {
                 ("dateTime", json!("2026-11-30T12:34:56Z")),
                 ("rating", json!("TWO")),
                 ("tags", json!("ONE")),
+                ("number", json!(1.7976931348623157e308)),
             ])
         )
         .is_ok());
