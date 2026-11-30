@@ -6904,7 +6904,7 @@ mod db_tests {
             (
                 "createViewFilter",
                 json!({
-                    "viewId": other_private_view_id,
+                    "viewId": other_private_view_id.clone(),
                     "fieldMetadataId": group_field_id,
                     "operand": "IS",
                     "value": "private-value"
@@ -7028,6 +7028,37 @@ mod db_tests {
         )
         .await;
         assert_eq!(denied_bulk_fields.errors[0].code, "FORBIDDEN");
+        for (operation, inputs) in [
+            (
+                "createManyViewGroups",
+                json!([{
+                    "viewId": other_private_view_id,
+                    "fieldValue": "bulk-denied"
+                }]),
+            ),
+            (
+                "updateManyViewGroups",
+                json!([{
+                    "id": private_group_id.clone(),
+                    "update": { "position": 2.0 }
+                }]),
+            ),
+            (
+                "createManyViewFieldGroups",
+                json!([{
+                    "viewId": other_private_view_id.clone(),
+                    "name": "Denied bulk fields"
+                }]),
+            ),
+        ] {
+            let refused =
+                run_operation_with_auth(&state, workspace_id, operation, inputs, Some(&denied))
+                    .await;
+            assert_eq!(
+                refused.errors[0].code, "FORBIDDEN",
+                "{operation} must enforce each entry's parent view permission"
+            );
+        }
 
         let (foreign_workspace_id, _) = create_workspace(&state).await;
         let (_, foreign_object_id, foreign_field_id) =
