@@ -6040,4 +6040,95 @@ mod db_tests {
         );
         assert_eq!(payload["metadataEvents"][0]["type"], "deleted");
     }
+
+    #[tokio::test]
+    async fn update_many_objects_publishes_one_event_per_updated_object() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let mut ids = Vec::new();
+
+        for (singular, plural) in [("rocket", "rockets"), ("comet", "comets")] {
+            let created = run_operation(
+                &state,
+                workspace_id,
+                "createOneObject",
+                json!({ "object": {
+                    "nameSingular": singular,
+                    "namePlural": plural,
+                    "labelSingular": singular,
+                    "labelPlural": plural,
+                }}),
+            )
+            .await;
+            assert!(
+                created.errors.is_empty(),
+                "createOneObject failed: {}",
+                created.to_json()
+            );
+            ids.push(
+                node(&created, "createOneObject")["id"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+        }
+
+        let auth = view_auth_context(workspace_id, Some(Uuid::new_v4()));
+        let mut stream = state
+            .event_streams
+            .open(workspace_id, "object-events".into(), &auth)
+            .expect("the metadata event stream");
+        let updated = run_view_mutation(
+            &state,
+            workspace_id,
+            "updateManyObjects",
+            vec![(
+                "inputs",
+                json!([
+                    { "id": ids[0], "update": { "labelPlural": "Updated rockets" } },
+                    { "id": ids[1], "update": { "labelPlural": "Updated comets" } },
+                ]),
+            )],
+        )
+        .await;
+        assert!(
+            updated.errors.is_empty(),
+            "updateManyObjects failed: {}",
+            updated.to_json()
+        );
+
+        let mut delivered = Vec::new();
+        while let Ok(payload) = stream.try_recv() {
+            if let Some(events) = payload["metadataEvents"].as_array() {
+                for event in events {
+                    delivered.push((
+                        event["metadataName"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .to_string(),
+                        event["type"].as_str().unwrap_or_default().to_string(),
+                        event["recordId"].as_str().unwrap_or_default().to_string(),
+                    ));
+                }
+            }
+        }
+
+        delivered.sort();
+        let mut expected = ids
+            .iter()
+            .map(|id| {
+                (
+                    "objectMetadata".to_string(),
+                    "updated".to_string(),
+                    id.clone(),
+                )
+            })
+            .collect::<Vec<_>>();
+        expected.sort();
+        assert_eq!(delivered, expected);
+    }
 }

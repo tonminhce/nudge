@@ -381,3 +381,7 @@ asserts the created and deleted events reach a subscribed stream with the upstre
 `metadata::api::service::db_tests::index_mutations_publish_metadata_events_to_the_subscribers`
 covers the index create and delete events. The workspace branches `rls-criteria-deny-37` and
 `channel-visibility-36` are ancestors of main, so nothing of theirs is left unmerged.
+
+`metadata::api::service::db_tests::update_many_objects_publishes_one_event_per_updated_object`
+asserts one `objectMetadata updated` event per input in a batch. Full workspace gate: 1,346
+passed, 1 ignored, 0 failed.

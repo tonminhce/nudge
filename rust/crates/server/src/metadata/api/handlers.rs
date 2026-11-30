@@ -416,7 +416,22 @@ async fn update_many_objects(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
         return Ok(Value::Array(Vec::new()));
     }
 
-    update_objects(ctx, inputs).await.map(Value::Array)
+    let results = update_objects(ctx, inputs).await?;
+
+    for node in &results {
+        publish_metadata_event(
+            ctx,
+            "objectMetadata",
+            MetadataEventType::Updated,
+            node["id"].as_str().unwrap_or_default(),
+            None,
+            Some(node.clone()),
+            None,
+        )
+        .await;
+    }
+
+    Ok(Value::Array(results))
 }
 
 async fn update_objects(
