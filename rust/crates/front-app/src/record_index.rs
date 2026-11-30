@@ -640,7 +640,11 @@ fn record_table_add_new(column_count: usize, on_add_new: Callback<()>) -> AnyVie
     .into_any()
 }
 
-fn record_table_aggregates(state: RecordTableState, records: RwSignal<Vec<Value>>) -> AnyView {
+fn record_table_aggregates(
+    state: RecordTableState,
+    records: RwSignal<Vec<Value>>,
+    total_count: RwSignal<i64>,
+) -> AnyView {
     view! {
         <div class="record-table-aggregates" role="row">
             <span class="cell-checkbox" role="cell"></span>
@@ -653,16 +657,24 @@ fn record_table_aggregates(state: RecordTableState, records: RwSignal<Vec<Value>
                     {
                         let operation = column.aggregate_operation.clone();
                         let field = column.field.clone();
-                        move || match aggregate_value(operation.as_deref(), &field, &records.get()) {
-                            None => view! {
-                                <span class="record-aggregate-label">{aggregate_label(operation.as_deref(), &field)}</span>
-                            }.into_any(),
-                            Some(value) => view! {
-                                <span class="record-aggregate-computed">
-                                    <span class="record-aggregate-label">{aggregate_label(operation.as_deref(), &field)}</span>
-                                    <span class="record-aggregate-value">{value}</span>
-                                </span>
-                            }.into_any(),
+                        move || {
+                            let label = aggregate_label(operation.as_deref(), &field);
+                            match aggregate_value(
+                                operation.as_deref(),
+                                &field,
+                                &records.get(),
+                                total_count.get(),
+                            ) {
+                                None => view! {
+                                    <span class="record-aggregate-label">{label}</span>
+                                }.into_any(),
+                                Some(value) => view! {
+                                    <span class="record-aggregate-computed">
+                                        <span class="record-aggregate-label">{label}</span>
+                                        <span class="record-aggregate-value">{value}</span>
+                                    </span>
+                                }.into_any(),
+                            }
                         }
                     }
                 </span>
@@ -2500,7 +2512,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         </For>
                     </div>
                     {move || record_table_add_new(columns.get().len(), on_add_new_record)}
-                    {move || record_table_aggregates(table_state, records)}
+                    {move || record_table_aggregates(table_state, records, total_count)}
                 </div>
                 <div class="record-pagination">
                     <span>{move || format!("Showing {} of {}", records.with(|records| records.len()), total_count.get())}</span>
@@ -2948,7 +2960,7 @@ mod tests {
                         {head}
                         <div class="record-table-body" role="rowgroup">{row}</div>
                         {record_table_add_new(columns.get_untracked().len(), on_add_new)}
-                        {record_table_aggregates(state, records)}
+                        {record_table_aggregates(state, records, RwSignal::new(1_i64))}
                     </div>
                 }
                 .into_view()
@@ -3165,7 +3177,7 @@ mod tests {
                 selected_records: RwSignal::new(Vec::<Value>::new()),
             };
             Memo::new(move |_| {
-                record_table_aggregates(state, records)
+                record_table_aggregates(state, records, RwSignal::new(2_i64))
                     .into_view()
                     .to_html()
             })
