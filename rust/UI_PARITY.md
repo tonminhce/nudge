@@ -276,7 +276,6 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   reference database was not touched.
 
 ### Upstream placement of the sign-in operations
-
 Measured against the live reference on 2026-11-30: `POST /metadata` on the
 workspace origin `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` with
 `mutation signIn { signIn(email: ..., password: ...) { availableWorkspaces {
@@ -292,3 +291,31 @@ not by the workspace-domain metadata endpoint. Nudge has a single metadata
 surface, so the two operations are exposed there as public operations, reusing
 the existing auth service. The operation names, arguments and response shapes
 follow upstream; the hosting surface is the recorded divergence.
+
+### Measured sign-in behaviour (2026-11-30)
+
+Measured against the running Nudge server on http://127.0.0.1:3000 with the
+signed-in probe account of the `nudge_ui_parity` scratch database.
+
+- `mutation signIn { signIn(email, password) { availableWorkspaces {
+  availableWorkspacesForSignIn { id loginToken } } } }` answers `200` and
+  returns the workspace `aa77ebe9-93b9-421f-9b26-90f16b9043af` with a login
+  token; the second workspace of the same user is returned as its own entry.
+- `mutation ex { getAuthTokensFromLoginToken(loginToken, origin) { tokens {
+  accessOrWorkspaceAgnosticToken { token } } } }` answers `200` with a token
+  whose claims carry `workspaceId` equal to the login token's workspace.
+- A wrong password answers a GraphQL error with code `UNAUTHENTICATED`, not a
+  `500`.
+- The workspace comes from the login-token claim, not from the `origin`
+  argument; the `origin` is rejected only when it carries a subdomain or a
+  custom domain that does not match the workspace.
+- The browser form login on `/welcome` now drives `signIn`, then
+  `getAuthTokensFromLoginToken`, then `currentUser`, all visible in the
+  captured wire log of the real form flow.
+
+Still open: after those calls the record plane issues no record request at
+all, so the grid renders `No records found`. The metadata queries the
+application issues (`objects`, `views`, `viewFields`, `viewFilters`,
+`viewSorts`, `commandMenuItems`) all answer `200`, and the workspace does own
+the `All People` index view and the `person` object, so the missing record
+request is a frontend decision, not missing data.
