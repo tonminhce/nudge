@@ -680,7 +680,7 @@ pub fn RecordMergeDialog(
             .unwrap_or_default();
         candidate_error.set(None);
         candidate_records.set(Vec::new());
-        crate::app::spawn_scoped(async move {
+        leptos::task::spawn_local(async move {
             let result = async {
                 let response =
                     load_records(&token, &object, None, Some(filter), None, 1, false).await?;
@@ -758,7 +758,7 @@ pub fn RecordMergeDialog(
             "merge{}",
             front_core::query_builder::pascal_case(&object.name_plural)
         );
-        crate::app::spawn_scoped(async move {
+        leptos::task::spawn_local(async move {
             let result = BrowserGraphQLClient::new()
                 .execute_data(
                     &server_url(),
@@ -835,7 +835,7 @@ pub fn RecordMergeDialog(
             "merge{}",
             front_core::query_builder::pascal_case(&object.name_plural)
         );
-        crate::app::spawn_scoped(async move {
+        leptos::task::spawn_local(async move {
             let result = BrowserGraphQLClient::new()
                 .execute_data(
                     &server_url(),
