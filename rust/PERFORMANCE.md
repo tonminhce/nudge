@@ -151,3 +151,19 @@ Quiet-host benchmark (`tools/parity-bench.py`, 8 workers x 250 requests per scen
 Both sides returned zero errors. An earlier concurrent-build run was load-noise dominated and
 is superseded by these quiet-host numbers. Frontend release WASM size, frame/long-task metrics,
 N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` remain required on the final merged frontend.
+
+## Webhook queue probe — 2026-11-30
+
+Release server against isolated Postgres/Redis and a local HTTP sink:
+
+- 30 `createCompany` mutations with 10 workers produced 30 deliveries in 881 ms (34.0/s).
+  Event-to-receiver latency was p50 122.28 ms, p95 245.23 ms, p99/max 245.26 ms.
+  All 30 event IDs were unique; all HMAC signatures, event names, record IDs and secret omission
+  checks passed.
+- A 200-record/20-worker run delivered 123 events within 60 seconds. The server log then showed
+  roughly one delivery every 1.09 seconds after the initial burst, consistent with the configured
+  per-webhook rate limit rather than worker starvation. This run is a rate-limit observation,
+  not a 200-event throughput result.
+- A 200-record `createCompanies` mutation produced zero webhook deliveries. The GraphQL
+  `CreateMany` branch returns records but does not call `publish_record`; this is a correctness
+  gap tracked separately, not a queue failure.
