@@ -257,11 +257,13 @@ mod tests {
     #[test]
     fn undefined_fields_are_omitted() {
         let mut input = record_input();
+        input.event_id = None;
         input.user_id = None;
         input.workspace_member_id = None;
         input.updated_fields = None;
         let json = serialize_payload(&record_event_payload(&input));
 
+        assert!(!json.contains("eventId"));
         assert!(!json.contains("userId"));
         assert!(!json.contains("workspaceMemberId"));
         assert!(!json.contains("updatedFields"));
