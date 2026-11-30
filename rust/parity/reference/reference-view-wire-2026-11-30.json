@@ -646,23 +646,41 @@
   "nudgeCapabilityCoverage": {
     "GetPublicWorkspaceDataByDomain": {
       "keywords": [
-        "subdomain"
+        "workspace_by_domain",
+        "WorkspaceByDomain"
       ],
-      "matches": 51
+      "matches": 0,
+      "matchedKeywords": []
     },
     "TrackAnalytics": {
       "keywords": [
-        "analytics",
-        "track"
+        "analytics"
       ],
-      "matches": 51
+      "matches": 2,
+      "matchedKeywords": [
+        [
+          "analytics",
+          2
+        ]
+      ]
     },
     "CheckUserExists": {
       "keywords": [
         "user_exists",
+        "userExists",
         "check_user"
       ],
-      "matches": 51
+      "matches": 21,
+      "matchedKeywords": [
+        [
+          "user_exists",
+          14
+        ],
+        [
+          "check_user",
+          7
+        ]
+      ]
     },
     "GetLoginTokenFromCredentials": {
       "keywords": [
@@ -671,31 +689,74 @@
         "sign_in",
         "signIn"
       ],
-      "matches": 51
+      "matches": 215,
+      "matchedKeywords": [
+        [
+          "login_token",
+          70
+        ],
+        [
+          "loginToken",
+          18
+        ],
+        [
+          "sign_in",
+          17
+        ],
+        [
+          "signIn",
+          110
+        ]
+      ]
     },
     "GetCurrentUser": {
       "keywords": [
         "current_user",
         "currentUser"
       ],
-      "matches": 51
+      "matches": 85,
+      "matchedKeywords": [
+        [
+          "current_user",
+          52
+        ],
+        [
+          "currentUser",
+          33
+        ]
+      ]
     },
     "MyConnectedAccounts": {
       "keywords": [
         "connected_account",
         "connectedAccount"
       ],
-      "matches": 51
+      "matches": 25,
+      "matchedKeywords": [
+        [
+          "connected_account",
+          13
+        ],
+        [
+          "connectedAccount",
+          12
+        ]
+      ]
     },
     "FindManyApplications": {
       "keywords": [
         "applications"
       ],
-      "matches": 51
+      "matches": 88,
+      "matchedKeywords": [
+        [
+          "applications",
+          88
+        ]
+      ]
     },
     "FindAllViews": {
       "keywords": [
-        "views",
         "view_fields",
         "viewFields",
         "view_filter",
@@ -705,22 +766,76 @@
         "view_group",
         "viewGroup"
       ],
-      "matches": 51
+      "matches": 931,
+      "matchedKeywords": [
+        [
+          "view_fields",
+          46
+        ],
+        [
+          "viewFields",
+          44
+        ],
+        [
+          "view_filter",
+          163
+        ],
+        [
+          "viewFilter",
+          270
+        ],
+        [
+          "view_sort",
+          83
+        ],
+        [
+          "viewSort",
+          127
+        ],
+        [
+          "view_group",
+          81
+        ],
+        [
+          "viewGroup",
+          117
+        ]
+      ]
     },
     "FindFieldsWidgetViews": {
       "keywords": [
-        "widget",
         "field_metadata",
-        "fieldMetadata"
+        "fieldMetadata",
+        "widget"
       ],
-      "matches": 51
+      "matches": 4578,
+      "matchedKeywords": [
+        [
+          "field_metadata",
+          1038
+        ],
+        [
+          "fieldMetadata",
+          3339
+        ],
+        [
+          "widget",
+          201
+        ]
+      ]
     },
     "FindTableWidgetViews": {
       "keywords": [
         "table_widget",
-        "widget"
+        "tableWidget"
       ],
-      "matches": 51
+      "matches": 2,
+      "matchedKeywords": [
+        [
+          "table_widget",
+          2
+        ]
+      ]
     },
     "FindAllRecordPageLayouts": {
       "keywords": [
@@ -729,39 +844,98 @@
         "record_page",
         "recordPage"
       ],
-      "matches": 51
+      "matches": 891,
+      "matchedKeywords": [
+        [
+          "page_layout",
+          33
+        ],
+        [
+          "pageLayout",
+          785
+        ],
+        [
+          "record_page",
+          46
+        ],
+        [
+          "recordPage",
+          27
+        ]
+      ]
     },
     "FindAllRecordFormPageLayouts": {
-      "keywords": [],
-      "matches": 51
+      "keywords": [
+        "form_page_layout",
+        "formPageLayout",
+        "form_layout"
+      ],
+      "matches": 0,
+      "matchedKeywords": []
     },
     "FindManyLogicFunctions": {
       "keywords": [
+        "logic_function",
         "logicFunction"
       ],
-      "matches": 51
+      "matches": 19,
+      "matchedKeywords": [
+        [
+          "logicFunction",
+          19
+        ]
+      ]
     },
     "FindManyNavigationMenuItems": {
       "keywords": [
         "navigation_menu",
-        "navigationMenu",
-        "navigation"
+        "navigationMenu"
       ],
-      "matches": 51
+      "matches": 63,
+      "matchedKeywords": [
+        [
+          "navigation_menu",
+          10
+        ],
+        [
+          "navigationMenu",
+          53
+        ]
+      ]
     },
     "FindManyCommandMenuItems": {
       "keywords": [
         "command_menu",
         "commandMenu"
       ],
-      "matches": 51
+      "matches": 358,
+      "matchedKeywords": [
+        [
+          "command_menu",
+          90
+        ],
+        [
+          "commandMenu",
+          268
+        ]
+      ]
     },
     "FindManyFrontComponents": {
       "keywords": [
         "front_component",
         "frontComponent"
       ],
-      "matches": 51
+      "matches": 51,
+      "matchedKeywords": [
+        [
+          "front_component",
+          22
+        ],
+        [
+          "frontComponent",
+          29
+        ]
+      ]
     }
   }
 }

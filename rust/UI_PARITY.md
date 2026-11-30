@@ -183,6 +183,15 @@ rows, and the reference's own rows were never modified or deleted.
 
 ### Measured API gap
 
+- Operations with no counterpart in Nudge at all: GetPublicWorkspaceDataByDomain, FindAllRecordFormPageLayouts.
+- The remaining 14 measured operations are served by Nudge under
+  different names; that equivalence is code-level only and stays unverified at the API
+  level until the same requests are replayed against Nudge.
+- The Nudge side of this comparison is not captured yet: no Nudge server was running
+  with the same workspace, so there is no Nudge rows, DOM or pixel capture to place
+  beside the reference artifacts.
+
+
 - 0 of the 16 measured operations has no counterpart in Nudge:
   none.
 - 3 operations match by name in Nudge, the rest are served under different
