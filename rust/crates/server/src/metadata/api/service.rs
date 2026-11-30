@@ -1,3 +1,4 @@
+use chrono::DateTime;
 use chrono::SecondsFormat;
 use chrono::Utc;
 use serde_json::json;
@@ -1552,6 +1553,119 @@ pub fn command_menu_item_dto(item: &CommandMenuItemRow) -> Value {
         "pageLayoutId": item.page_layout_id.map(|id| id.to_string()),
         "conditionalAvailabilityExpression": item.conditional_availability_expression,
         "isSystemSideEffect": item.is_system_side_effect,
+    })
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PageLayoutRow {
+    pub id: Uuid,
+    pub name: String,
+    pub layout_type: String,
+    pub object_metadata_id: Option<Uuid>,
+    pub universal_identifier: Uuid,
+    pub application_id: Uuid,
+    pub default_tab_to_focus_on_mobile_and_side_panel_id: Option<Uuid>,
+    pub is_system_side_effect: bool,
+    pub is_first_tab_pinned: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub deleted_at: Option<DateTime<Utc>>,
+}
+
+pub fn page_layout_dto(layout: &PageLayoutRow) -> Value {
+    json!({
+        "id": layout.id.to_string(),
+        "applicationId": layout.application_id.to_string(),
+        "name": layout.name,
+        "objectMetadataId": layout.object_metadata_id.map(|id| id.to_string()),
+        "type": layout.layout_type,
+        "universalIdentifier": layout.universal_identifier.to_string(),
+        "isSystemSideEffect": layout.is_system_side_effect,
+        "isFirstTabPinned": layout.is_first_tab_pinned,
+        "defaultTabToFocusOnMobileAndSidePanelId": layout
+            .default_tab_to_focus_on_mobile_and_side_panel_id
+            .map(|id| id.to_string()),
+        "createdAt": format_timestamp(layout.created_at),
+        "updatedAt": format_timestamp(layout.updated_at),
+        "deletedAt": layout.deleted_at.map(format_timestamp),
+        "tabs": [],
+    })
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PageLayoutTabRow {
+    pub id: Uuid,
+    pub title: String,
+    pub icon: Option<String>,
+    pub position: f64,
+    pub layout_mode: String,
+    pub page_layout_id: Uuid,
+    pub universal_identifier: Uuid,
+    pub application_id: Uuid,
+    pub is_active: bool,
+    pub is_system_side_effect: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+pub fn page_layout_tab_dto(tab: &PageLayoutTabRow) -> Value {
+    json!({
+        "id": tab.id.to_string(),
+        "applicationId": tab.application_id.to_string(),
+        "universalIdentifier": tab.universal_identifier.to_string(),
+        "isSystemSideEffect": tab.is_system_side_effect,
+        "title": tab.title,
+        "icon": tab.icon,
+        "position": tab.position,
+        "layoutMode": tab.layout_mode,
+        "widgets": [],
+        "pageLayoutId": tab.page_layout_id.to_string(),
+        "isActive": tab.is_active,
+        "createdAt": format_timestamp(tab.created_at),
+        "updatedAt": format_timestamp(tab.updated_at),
+    })
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PageLayoutWidgetRow {
+    pub id: Uuid,
+    pub title: String,
+    pub widget_type: String,
+    pub object_metadata_id: Option<Uuid>,
+    pub universal_identifier: Uuid,
+    pub application_id: Uuid,
+    pub grid_position: Value,
+    pub position: Option<Value>,
+    pub configuration: Value,
+    pub conditional_display: Option<Value>,
+    pub conditional_availability_expression: Option<String>,
+    pub page_layout_tab_id: Uuid,
+    pub is_active: bool,
+    pub is_system_side_effect: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub deleted_at: Option<DateTime<Utc>>,
+}
+
+pub fn page_layout_widget_dto(widget: &PageLayoutWidgetRow) -> Value {
+    json!({
+        "id": widget.id.to_string(),
+        "applicationId": widget.application_id.to_string(),
+        "universalIdentifier": widget.universal_identifier.to_string(),
+        "isSystemSideEffect": widget.is_system_side_effect,
+        "title": widget.title,
+        "type": widget.widget_type,
+        "objectMetadataId": widget.object_metadata_id.map(|id| id.to_string()),
+        "createdAt": format_timestamp(widget.created_at),
+        "updatedAt": format_timestamp(widget.updated_at),
+        "isActive": widget.is_active,
+        "deletedAt": widget.deleted_at.map(format_timestamp),
+        "conditionalDisplay": widget.conditional_display,
+        "conditionalAvailabilityExpression": widget.conditional_availability_expression,
+        "gridPosition": widget.grid_position,
+        "position": widget.position,
+        "configuration": widget.configuration,
+        "pageLayoutTabId": widget.page_layout_tab_id.to_string(),
     })
 }
 

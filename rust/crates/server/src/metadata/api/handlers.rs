@@ -5,6 +5,7 @@ use serde_json::json;
 use serde_json::Map;
 use serde_json::Value;
 use sqlx::FromRow;
+use sqlx::PgPool;
 use url::Url;
 use uuid::Uuid;
 
@@ -27,6 +28,9 @@ use super::service::load_flat_maps;
 use super::service::load_universal_maps;
 use super::service::object_dto;
 use super::service::option_operations_for_update;
+use super::service::page_layout_dto;
+use super::service::page_layout_tab_dto;
+use super::service::page_layout_widget_dto;
 use super::service::project;
 use super::service::resolve_applications;
 use super::service::resolve_target_field;
@@ -43,6 +47,9 @@ use super::service::view_sort_dto;
 use super::service::CreateFieldTranspilation;
 use super::service::OperationContext;
 use super::service::OptionOperation;
+use super::service::PageLayoutRow;
+use super::service::PageLayoutTabRow;
+use super::service::PageLayoutWidgetRow;
 use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
@@ -184,6 +191,13 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             views::destroy_view_sort(ctx).await
         }
         "commandMenuItems" if ctx.is_query => list_command_menu_items(ctx).await,
+        "getPageLayouts" if ctx.is_query => get_page_layouts(ctx).await,
+        "findAllRecordPageLayouts" if ctx.is_query => {
+            find_page_layouts_with_implied_type(ctx, "RECORD_PAGE").await
+        }
+        "findAllRecordFormPageLayouts" if ctx.is_query => {
+            find_page_layouts_with_implied_type(ctx, "RECORD_FORM").await
+        }
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,
@@ -2113,6 +2127,239 @@ async fn list_view_sorts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
         true,
     )
     .await
+}
+
+const PAGE_LAYOUT_COLUMNS: &str = concat!(
+    "id, name, type::text AS layout_type, ",
+    "\"objectMetadataId\" AS object_metadata_id, ",
+    "\"universalIdentifier\" AS universal_identifier, ",
+    "\"applicationId\" AS application_id, ",
+    "\"defaultTabToFocusOnMobileAndSidePanelId\" \
+     AS default_tab_to_focus_on_mobile_and_side_panel_id, ",
+    "\"isSystemSideEffect\" AS is_system_side_effect, ",
+    "\"isFirstTabPinned\" AS is_first_tab_pinned, ",
+    "\"createdAt\" AS created_at, \"updatedAt\" AS updated_at, ",
+    "\"deletedAt\" AS deleted_at"
+);
+
+const PAGE_LAYOUT_TAB_COLUMNS: &str = concat!(
+    "id, title, icon, position, \"layoutMode\"::text AS layout_mode, ",
+    "\"pageLayoutId\" AS page_layout_id, ",
+    "\"universalIdentifier\" AS universal_identifier, ",
+    "\"applicationId\" AS application_id, ",
+    "\"isActive\" AS is_active, \"isSystemSideEffect\" AS is_system_side_effect, ",
+    "\"createdAt\" AS created_at, \"updatedAt\" AS updated_at"
+);
+
+const PAGE_LAYOUT_WIDGET_COLUMNS: &str = concat!(
+    "id, title, type::text AS widget_type, ",
+    "\"objectMetadataId\" AS object_metadata_id, ",
+    "\"universalIdentifier\" AS universal_identifier, ",
+    "\"applicationId\" AS application_id, ",
+    "\"gridPosition\" AS grid_position, position, configuration, ",
+    "\"conditionalDisplay\" AS conditional_display, ",
+    "\"conditionalAvailabilityExpression\" AS conditional_availability_expression, ",
+    "\"pageLayoutTabId\" AS page_layout_tab_id, ",
+    "\"isActive\" AS is_active, \"isSystemSideEffect\" AS is_system_side_effect, ",
+    "\"createdAt\" AS created_at, \"updatedAt\" AS updated_at, ",
+    "\"deletedAt\" AS deleted_at"
+);
+
+const PAGE_LAYOUT_TYPES: &[&str] = &[
+    "RECORD_PAGE",
+    "RECORD_FORM",
+    "RECORD_INDEX",
+    "DASHBOARD",
+    "STANDALONE_PAGE",
+];
+
+fn parse_page_layout_type(raw: Option<&str>) -> Result<Option<&'static str>, GraphQlError> {
+    let Some(raw) = raw else {
+        return Ok(None);
+    };
+
+    PAGE_LAYOUT_TYPES
+        .iter()
+        .find(|page_layout_type| Some(**page_layout_type) == Some(raw))
+        .copied()
+        .map(Some)
+        .ok_or_else(|| {
+            GraphQlError::user_input(format!(
+                "pageLayoutType must be one of {}",
+                PAGE_LAYOUT_TYPES.join(", ")
+            ))
+        })
+}
+
+fn parse_page_layout_object_metadata_id(requested: &Value) -> Result<Option<Uuid>, GraphQlError> {
+    match requested.as_str() {
+        None => Ok(None),
+        Some(raw) => Uuid::parse_str(raw.trim())
+            .map(Some)
+            .map_err(|_| GraphQlError::validation("objectMetadataId must be a UUID")),
+    }
+}
+
+fn page_layout_type_or_implied(
+    requested: &Value,
+    implied_page_layout_type: &'static str,
+) -> Result<&'static str, GraphQlError> {
+    match requested.as_str() {
+        Some(raw) => parse_page_layout_type(Some(raw))
+            .map(|page_layout_type| page_layout_type.unwrap_or(implied_page_layout_type)),
+        None => Ok(implied_page_layout_type),
+    }
+}
+
+async fn page_layout_nodes(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    page_layout_type: Option<&str>,
+    object_metadata_id: Option<Uuid>,
+) -> Result<Vec<Value>, GraphQlError> {
+    let mut sql = format!(
+        "SELECT {PAGE_LAYOUT_COLUMNS} FROM core.\"pageLayout\" \
+         WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL"
+    );
+    let mut params: Vec<ViewParam> = Vec::new();
+
+    if let Some(page_layout_type) = page_layout_type {
+        params.push(ViewParam::Text(page_layout_type.to_string()));
+        sql.push_str(&format!(" AND type::text = ${}", params.len() + 1));
+    }
+
+    if let Some(object_metadata_id) = object_metadata_id {
+        params.push(ViewParam::Uuid(object_metadata_id));
+        sql.push_str(&format!(
+            " AND \"objectMetadataId\" = ${}",
+            params.len() + 1
+        ));
+    }
+
+    sql.push_str(" ORDER BY \"createdAt\", id");
+
+    let mut layouts_query =
+        sqlx::query_as::<_, PageLayoutRow>(sqlx::AssertSqlSafe(sql)).bind(workspace_id);
+
+    for param in &params {
+        layouts_query = match param {
+            ViewParam::Uuid(value) => layouts_query.bind(*value),
+            ViewParam::Text(value) => layouts_query.bind(value.clone()),
+        };
+    }
+
+    let layouts = layouts_query
+        .fetch_all(pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let mut tabs_by_layout: HashMap<Uuid, Vec<Value>> = HashMap::new();
+    let mut widgets_by_tab: HashMap<Uuid, Vec<Value>> = HashMap::new();
+
+    if !layouts.is_empty() {
+        let layout_ids: Vec<Uuid> = layouts.iter().map(|layout| layout.id).collect();
+        let tabs: Vec<PageLayoutTabRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT {PAGE_LAYOUT_TAB_COLUMNS} FROM core.\"pageLayoutTab\" \
+             WHERE \"workspaceId\" = $1 AND \"pageLayoutId\" = ANY($2) \
+             AND \"deletedAt\" IS NULL ORDER BY position, id"
+        )))
+        .bind(workspace_id)
+        .bind(&layout_ids)
+        .fetch_all(pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+        if !tabs.is_empty() {
+            let tab_ids: Vec<Uuid> = tabs.iter().map(|tab| tab.id).collect();
+            let widgets: Vec<PageLayoutWidgetRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+                "SELECT {PAGE_LAYOUT_WIDGET_COLUMNS} FROM core.\"pageLayoutWidget\" \
+                 WHERE \"workspaceId\" = $1 AND \"pageLayoutTabId\" = ANY($2) \
+                 AND \"deletedAt\" IS NULL ORDER BY \
+                 CASE WHEN position->>'layoutMode' = 'VERTICAL_LIST' \
+                 THEN COALESCE((position->>'index')::int, 0) ELSE 0 END, \
+                 CASE WHEN position->>'layoutMode' = 'VERTICAL_LIST' \
+                 THEN 0 ELSE COALESCE((\"gridPosition\"->>'row')::int, 0) END, \
+                 CASE WHEN position->>'layoutMode' = 'VERTICAL_LIST' \
+                 THEN 0 ELSE COALESCE((\"gridPosition\"->>'column')::int, 0) END, id"
+            )))
+            .bind(workspace_id)
+            .bind(&tab_ids)
+            .fetch_all(pool)
+            .await
+            .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+            for widget in &widgets {
+                widgets_by_tab
+                    .entry(widget.page_layout_tab_id)
+                    .or_default()
+                    .push(page_layout_widget_dto(widget));
+            }
+        }
+
+        for tab in &tabs {
+            let mut node = page_layout_tab_dto(tab);
+            let widgets = widgets_by_tab.remove(&tab.id).unwrap_or_default();
+
+            if let Some(slot) = node.get_mut("widgets") {
+                *slot = Value::Array(widgets);
+            }
+
+            tabs_by_layout
+                .entry(tab.page_layout_id)
+                .or_default()
+                .push(node);
+        }
+    }
+
+    let mut nodes = Vec::with_capacity(layouts.len());
+
+    for layout in &layouts {
+        let mut node = page_layout_dto(layout);
+        let tabs = tabs_by_layout.remove(&layout.id).unwrap_or_default();
+
+        if let Some(slot) = node.get_mut("tabs") {
+            *slot = Value::Array(tabs);
+        }
+
+        nodes.push(node);
+    }
+
+    Ok(nodes)
+}
+
+async fn get_page_layouts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let requested_type = argument_value(ctx, "pageLayoutType");
+    let page_layout_type = parse_page_layout_type(requested_type.as_str())?;
+    let object_metadata_id =
+        parse_page_layout_object_metadata_id(&argument_value(ctx, "objectMetadataId"))?;
+
+    page_layout_nodes(
+        &ctx.state.core_pool,
+        ctx.workspace_id,
+        page_layout_type,
+        object_metadata_id,
+    )
+    .await
+    .map(Value::Array)
+}
+
+async fn find_page_layouts_with_implied_type(
+    ctx: &OperationContext<'_>,
+    implied_page_layout_type: &'static str,
+) -> Result<Value, GraphQlError> {
+    let requested = argument_value(ctx, "pageLayoutType");
+    let page_layout_type = page_layout_type_or_implied(&requested, implied_page_layout_type)?;
+    let object_metadata_id =
+        parse_page_layout_object_metadata_id(&argument_value(ctx, "objectMetadataId"))?;
+
+    page_layout_nodes(
+        &ctx.state.core_pool,
+        ctx.workspace_id,
+        Some(page_layout_type),
+        object_metadata_id,
+    )
+    .await
+    .map(Value::Array)
 }
 
 async fn list_ordered_page<R>(
@@ -4082,5 +4329,375 @@ mod tests {
             .collect();
 
         assert!(unsupported.is_empty(), "no action names the runner rejects");
+    }
+
+    use super::page_layout_nodes;
+    use super::page_layout_type_or_implied;
+    use super::parse_page_layout_type;
+    use super::PAGE_LAYOUT_TYPES;
+    use serde_json::Value;
+    use uuid::Uuid;
+
+    #[test]
+    fn page_layout_type_parsing_accepts_only_the_reference_enums() {
+        for page_layout_type in PAGE_LAYOUT_TYPES {
+            assert_eq!(
+                parse_page_layout_type(Some(page_layout_type))
+                    .expect("the page layout type is part of the reference enum"),
+                Some(*page_layout_type)
+            );
+        }
+
+        let error = parse_page_layout_type(Some("SPREADSHEET"))
+            .expect_err("an unknown page layout type is rejected");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(
+            error.message,
+            "pageLayoutType must be one of RECORD_PAGE, RECORD_FORM, RECORD_INDEX, \
+             DASHBOARD, STANDALONE_PAGE"
+        );
+
+        assert_eq!(
+            parse_page_layout_type(None).expect("the reference accepts a missing page layout type"),
+            None
+        );
+    }
+
+    #[test]
+    fn page_layout_aliases_imply_their_page_layout_type() {
+        assert_eq!(
+            page_layout_type_or_implied(&json!({}), "RECORD_PAGE").expect("the implied type"),
+            "RECORD_PAGE"
+        );
+        assert_eq!(
+            page_layout_type_or_implied(&json!(null), "RECORD_FORM").expect("the implied type"),
+            "RECORD_FORM"
+        );
+        assert_eq!(
+            page_layout_type_or_implied(&json!("RECORD_INDEX"), "RECORD_PAGE")
+                .expect("an explicit known type overrides the implied one"),
+            "RECORD_INDEX"
+        );
+
+        let error = page_layout_type_or_implied(&json!("SPREADSHEET"), "RECORD_PAGE")
+            .expect_err("an explicit unknown type stays rejected");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+    }
+
+    async fn seed_page_layout_workspace(pool: &sqlx::PgPool) -> (Uuid, Uuid) {
+        let workspace_id = Uuid::new_v4();
+        let foreign_workspace_id = Uuid::new_v4();
+        let application_id = Uuid::new_v4();
+        let foreign_application_id = Uuid::new_v4();
+        let record_page_id = Uuid::new_v4();
+        let record_form_id = Uuid::new_v4();
+        let deleted_page_id = Uuid::new_v4();
+        let record_page_tab_id = Uuid::new_v4();
+        let record_form_tab_id = Uuid::new_v4();
+        let record_page_widget_id = Uuid::new_v4();
+        let record_form_widget_id = Uuid::new_v4();
+
+        let mut transaction = pool
+            .begin()
+            .await
+            .expect("beginning the page layout fixture");
+
+        sqlx::query("SET CONSTRAINTS ALL DEFERRED")
+            .execute(&mut *transaction)
+            .await
+            .expect("deferring the page layout fixture foreign keys");
+
+        for (workspace, application, label) in [
+            (workspace_id, application_id, "Page Layout Test"),
+            (
+                foreign_workspace_id,
+                foreign_application_id,
+                "Foreign Page Layouts",
+            ),
+        ] {
+            sqlx::query(
+                "INSERT INTO core.workspace \
+                 (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
+                  \"workspaceCustomApplicationId\", \"isPasswordAuthEnabled\", \"databaseSchema\") \
+                 VALUES ($1, $2, $3, 'PENDING_CREATION', $4, $5, true, $6)",
+            )
+            .bind(workspace)
+            .bind(label)
+            .bind(Uuid::new_v4())
+            .bind(format!("page-layout-{}", Uuid::new_v4().simple()))
+            .bind(application)
+            .bind(nudge_core::ids::workspace_schema_name(&workspace))
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the page layout test workspace");
+
+            sqlx::query(
+                "INSERT INTO core.application \
+                 (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
+                  \"workspaceId\") \
+                 VALUES ($1, $2, $3, 'LOCAL', 'INSTALLED', '', $4)",
+            )
+            .bind(application)
+            .bind(Uuid::new_v4())
+            .bind(label)
+            .bind(workspace)
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the page layout test application");
+        }
+
+        for (layout_id, name, layout_type, deleted) in [
+            (record_page_id, "People record page", "RECORD_PAGE", false),
+            (record_form_id, "People form", "RECORD_FORM", false),
+            (deleted_page_id, "Removed record page", "RECORD_PAGE", true),
+        ] {
+            sqlx::query(
+                "INSERT INTO core.\"pageLayout\" \
+                 (id, name, \"workspaceId\", type, \"universalIdentifier\", \"applicationId\", \
+                  \"isSystemSideEffect\", \"isFirstTabPinned\", \"deletedAt\") \
+                 VALUES ($1, $2, $3, $4::core.\"pageLayout_type_enum\", $5, $6, false, true, \
+                 CASE WHEN $7 THEN now() ELSE NULL END)",
+            )
+            .bind(layout_id)
+            .bind(name)
+            .bind(workspace_id)
+            .bind(layout_type)
+            .bind(Uuid::new_v4())
+            .bind(application_id)
+            .bind(deleted)
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the page layout");
+        }
+
+        sqlx::query(
+            "INSERT INTO core.\"pageLayout\" \
+             (id, name, \"workspaceId\", type, \"universalIdentifier\", \"applicationId\", \
+              \"isSystemSideEffect\", \"isFirstTabPinned\") \
+             VALUES ($1, 'Foreign record page', $2, \
+             'RECORD_PAGE'::core.\"pageLayout_type_enum\", $3, $4, false, true)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(foreign_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(foreign_application_id)
+        .execute(&mut *transaction)
+        .await
+        .expect("inserting the foreign page layout");
+
+        for (tab_id, layout_id, title, icon) in [
+            (
+                record_page_tab_id,
+                record_page_id,
+                "Table",
+                Some("IconList"),
+            ),
+            (record_form_tab_id, record_form_id, "Form", None),
+        ] {
+            sqlx::query(
+                "INSERT INTO core.\"pageLayoutTab\" \
+                 (id, title, \"workspaceId\", position, \"pageLayoutId\", \
+                  \"universalIdentifier\", \"applicationId\", icon, \"layoutMode\", \
+                  \"isActive\", \"isSystemSideEffect\") \
+                 VALUES ($1, $2, $3, 0, $4, $5, $6, $7, \
+                 'GRID'::core.\"pageLayoutTab_layoutmode_enum\", true, false)",
+            )
+            .bind(tab_id)
+            .bind(title)
+            .bind(workspace_id)
+            .bind(layout_id)
+            .bind(Uuid::new_v4())
+            .bind(application_id)
+            .bind(icon)
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the page layout tab");
+        }
+
+        for (widget_id, tab_id, title, widget_type, conditional) in [
+            (
+                record_page_widget_id,
+                record_page_tab_id,
+                "People table",
+                "VIEW",
+                true,
+            ),
+            (
+                record_form_widget_id,
+                record_form_tab_id,
+                "Form fields",
+                "FIELD",
+                false,
+            ),
+        ] {
+            sqlx::query(
+                "INSERT INTO core.\"pageLayoutWidget\" \
+                 (id, \"pageLayoutTabId\", \"workspaceId\", title, type, \
+                  \"universalIdentifier\", \"applicationId\", \"gridPosition\", configuration, \
+                  \"conditionalDisplay\", position, \"isActive\", \
+                  \"conditionalAvailabilityExpression\", \"isSystemSideEffect\") \
+                 VALUES ($1, $2, $3, $4, $5::core.\"pageLayoutWidget_type_enum\", $6, $7, $8, \
+                 $9, $10, $11, true, $12, false)",
+            )
+            .bind(widget_id)
+            .bind(tab_id)
+            .bind(workspace_id)
+            .bind(title)
+            .bind(widget_type)
+            .bind(Uuid::new_v4())
+            .bind(application_id)
+            .bind(json!({
+                "row": 0,
+                "column": 0,
+                "rowSpan": 6,
+                "columnSpan": 6
+            }))
+            .bind(json!({ "configurationType": widget_type }))
+            .bind(if conditional {
+                json!({ "and": [{ "===": [{ "var": "device" }, "DESKTOP"] }] })
+            } else {
+                Value::Null
+            })
+            .bind(json!({
+                "row": 0,
+                "column": 0,
+                "rowSpan": 6,
+                "columnSpan": 6,
+                "layoutMode": "GRID"
+            }))
+            .bind(if conditional {
+                Some("hasPermission")
+            } else {
+                None
+            })
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the page layout widget");
+        }
+
+        transaction
+            .commit()
+            .await
+            .expect("committing the page layout fixture");
+
+        (workspace_id, record_page_tab_id)
+    }
+
+    #[tokio::test]
+    async fn page_layout_nodes_returns_typed_layouts_with_nested_tabs_and_widgets() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&database_url)
+            .await
+            .expect("connecting to the page layout test database");
+
+        let (workspace_id, record_page_tab_id) = seed_page_layout_workspace(&pool).await;
+
+        let all_layouts = page_layout_nodes(&pool, workspace_id, None, None)
+            .await
+            .expect("querying all page layouts");
+        assert_eq!(
+            all_layouts.len(),
+            2,
+            "the missing type returns both live workspace layouts, soft-deleted rows excluded"
+        );
+
+        let record_pages = page_layout_nodes(&pool, workspace_id, Some("RECORD_PAGE"), None)
+            .await
+            .expect("querying the record page layouts");
+        assert_eq!(record_pages.len(), 1, "only the live workspace page layout");
+        let layout = &record_pages[0];
+        assert_eq!(layout["name"], "People record page");
+        assert_eq!(layout["type"], "RECORD_PAGE");
+        assert_eq!(layout["isFirstTabPinned"], true);
+        assert_eq!(layout["isSystemSideEffect"], false);
+        assert_eq!(layout["deletedAt"], Value::Null);
+        assert!(Uuid::parse_str(layout["id"].as_str().expect("layout id")).is_ok());
+
+        let tabs = layout["tabs"].as_array().expect("the nested tabs array");
+        assert_eq!(tabs.len(), 1);
+        let tab = &tabs[0];
+        assert_eq!(tab["title"], "Table");
+        assert_eq!(tab["icon"], "IconList");
+        assert_eq!(tab["layoutMode"], "GRID");
+        assert_eq!(tab["pageLayoutId"], layout["id"]);
+        assert_eq!(tab["isActive"], true);
+        assert_eq!(tab["isSystemSideEffect"], false);
+        assert_eq!(tab["id"], record_page_tab_id.to_string());
+
+        let widgets = tab["widgets"].as_array().expect("the nested widgets array");
+        assert_eq!(widgets.len(), 1);
+        let widget = &widgets[0];
+        assert_eq!(widget["title"], "People table");
+        assert_eq!(widget["type"], "VIEW");
+        assert_eq!(widget["isActive"], true);
+        assert_eq!(widget["pageLayoutTabId"], tab["id"]);
+        assert_eq!(
+            widget["gridPosition"],
+            json!({ "row": 0, "column": 0, "rowSpan": 6, "columnSpan": 6 })
+        );
+        assert_eq!(
+            widget["position"],
+            json!({
+                "row": 0,
+                "column": 0,
+                "rowSpan": 6,
+                "columnSpan": 6,
+                "layoutMode": "GRID"
+            })
+        );
+        assert_eq!(
+            widget["configuration"],
+            json!({ "configurationType": "VIEW" })
+        );
+        assert_eq!(
+            widget["conditionalDisplay"],
+            json!({ "and": [{ "===": [{ "var": "device" }, "DESKTOP"] }] })
+        );
+        assert_eq!(widget["conditionalAvailabilityExpression"], "hasPermission");
+
+        let record_forms = page_layout_nodes(&pool, workspace_id, Some("RECORD_FORM"), None)
+            .await
+            .expect("querying the record form layouts");
+        assert_eq!(record_forms.len(), 1, "only the live workspace form layout");
+        assert_eq!(record_forms[0]["name"], "People form");
+        assert_eq!(record_forms[0]["type"], "RECORD_FORM");
+        assert_eq!(
+            record_forms[0]["tabs"][0]["widgets"][0]["title"],
+            "Form fields"
+        );
+        assert_eq!(
+            record_forms[0]["tabs"][0]["widgets"][0]["conditionalDisplay"],
+            Value::Null
+        );
+
+        for page_layout_type in ["DASHBOARD", "RECORD_INDEX", "STANDALONE_PAGE"] {
+            let nodes = page_layout_nodes(&pool, workspace_id, Some(page_layout_type), None)
+                .await
+                .expect("querying the remaining page layout types");
+            assert!(nodes.is_empty(), "{page_layout_type} has no seeded layouts");
+        }
+
+        let object_scoped = page_layout_nodes(
+            &pool,
+            workspace_id,
+            Some("RECORD_PAGE"),
+            Some(Uuid::new_v4()),
+        )
+        .await
+        .expect("querying layouts of an unrelated object");
+        assert!(object_scoped.is_empty(), "object scoping filters layouts");
+
+        sqlx::query("DELETE FROM core.workspace WHERE id = $1")
+            .bind(workspace_id)
+            .execute(&pool)
+            .await
+            .expect("cleaning up the page layout fixture workspace");
     }
 }
