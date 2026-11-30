@@ -449,3 +449,26 @@ fmt, workspace Clippy with `-D warnings`, wasm check and 1,033 server tests pass
 The security-updated release server also re-passed all 11 read-only record parity scenarios with
 0 gaps and 0 diffs, and the authenticated People page loaded with no console errors or failed
 requests. Evidence: `parity/reference/read-only-record-parity-security-release-2026-11-30.json`.
+
+### SAML XML parsing contract and Redis-gated test coverage (2026-11-30)
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,394 passed, 1 ignored, 0 failed against an isolated
+  workspace database and an isolated Redis container. Counts: nudge-core 5, front-app 99,
+  front-core 90, front-ui 150 and server 1,050. Log: `/tmp/saml-redis-workspace-gate.log`.
+- The five Redis-backed tests ran inside the harness instead of skipping:
+  `auth::sso::saml::tests::redis_replay_guard_consumes_an_assertion_only_once`,
+  `email::queue::tests::redis_scripts_cover_retention_idempotency_and_fencing`,
+  `email::queue::tests::redis_scripts_release_for_retry_and_fence_a_second_worker`,
+  `email::worker::tests::the_worker_delivers_a_queued_email_and_records_the_receipt` and
+  `webhook::queue::tests::redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases`.
+- `NUDGE_REQUIRE_REDIS_TESTS=1 cargo test -p nudge-server redis_replay_guard` without
+  `TEST_REDIS_URL` fails with "TEST_REDIS_URL must be set when NUDGE_REQUIRE_REDIS_TESTS is
+  set", which is the guard against the replay test reporting success without having run.
+- The SAML response parser refuses document types and undeclared entities: a document type
+  declaration, an internal entity declaration, an external entity declaration, a nested
+  entity expansion and an undeclared entity reference in text or in an attribute value are
+  all rejected. The stored-certificate success, wrong-certificate, wrapped duplicate, email
+  precedence, onboarding and membership tests are unchanged and pass.

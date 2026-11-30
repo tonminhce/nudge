@@ -799,7 +799,7 @@ mod tests {
 
     #[tokio::test]
     async fn redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases() {
-        let Ok(url) = std::env::var("TEST_REDIS_URL") else {
+        let Some(url) = crate::test_support::test_redis_url() else {
             return;
         };
         let client = Client::open(url).expect("opening the test Redis client");

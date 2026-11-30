@@ -584,7 +584,7 @@ mod tests {
     }
 
     fn test_redis() -> Option<Client> {
-        let url = std::env::var("TEST_REDIS_URL").ok()?;
+        let url = crate::test_support::test_redis_url()?;
         Some(Client::open(url).expect("opening the isolated test Redis client"))
     }
 

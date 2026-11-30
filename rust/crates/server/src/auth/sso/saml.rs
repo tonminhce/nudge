@@ -17,6 +17,9 @@ use oxixml_dsig::Signature;
 use oxixml_dsig::SignatureAlgorithm;
 use oxixml_dsig::TransformAlgorithm;
 use oxixml_dsig::Verifier;
+use quick_xml::events::BytesRef;
+use quick_xml::events::Event;
+use quick_xml::Reader;
 use rand::RngCore;
 use std::collections::HashMap;
 use std::io::Write;
@@ -91,7 +94,73 @@ pub fn decode_saml_response(raw: &str) -> AuthResult<String> {
 }
 
 fn parse_xml(raw: &str) -> AuthResult<Document> {
+    reject_unsafe_xml(raw)?;
     oxixml_dom::build::parse_str(raw).map_err(|error| saml_parse_error(error.to_string()))
+}
+
+fn reject_unsafe_xml(raw: &str) -> AuthResult<()> {
+    let mut reader = Reader::from_str(raw);
+
+    loop {
+        match reader.read_event() {
+            Ok(Event::DocType(_)) => {
+                return Err(saml_parse_error(
+                    "document types are not allowed".to_string(),
+                ));
+            }
+            Ok(Event::GeneralRef(reference)) => {
+                reject_unknown_entity(&reference)?;
+            }
+            Ok(Event::Start(start)) | Ok(Event::Empty(start)) => {
+                for attribute in start.attributes() {
+                    let attribute =
+                        attribute.map_err(|error| saml_parse_error(error.to_string()))?;
+                    attribute
+                        .decoded_and_normalized_value(
+                            quick_xml::XmlVersion::Implicit1_0,
+                            start.decoder(),
+                        )
+                        .map_err(xml_parse_error)?;
+                }
+            }
+            Ok(Event::Eof) => break,
+            Ok(_) => {}
+            Err(error) => return Err(xml_parse_error(error)),
+        }
+    }
+
+    Ok(())
+}
+
+fn xml_parse_error(error: quick_xml::Error) -> AuthError {
+    match error {
+        quick_xml::Error::Escape(quick_xml::escape::EscapeError::UnrecognizedEntity(_, name)) => {
+            saml_parse_error(format!("the entity `{name}` is not declared"))
+        }
+        other => saml_parse_error(other.to_string()),
+    }
+}
+
+fn reject_unknown_entity(reference: &BytesRef<'_>) -> AuthResult<()> {
+    if reference
+        .resolve_char_ref()
+        .map_err(|error| saml_parse_error(error.to_string()))?
+        .is_some()
+    {
+        return Ok(());
+    }
+
+    let name = reference
+        .decode()
+        .map_err(|error| saml_parse_error(error.to_string()))?;
+
+    if quick_xml::escape::resolve_predefined_entity(&name).is_none() {
+        return Err(saml_parse_error(format!(
+            "the entity `{name}` is not declared"
+        )));
+    }
+
+    Ok(())
 }
 
 fn is_element(document: &Document, node: NodeId, namespace: &str, local_name: &str) -> bool {
@@ -991,6 +1060,97 @@ mod tests {
     }
 
     #[test]
+    fn xml_parser_rejects_document_types_and_their_entity_declarations() {
+        let bare = parse_xml("<!DOCTYPE Response><Response><NameID>a@b.c</NameID></Response>")
+            .unwrap_err();
+        assert_eq!(
+            bare.messages.join(", "),
+            "Invalid SAML response: document types are not allowed"
+        );
+
+        let internal = parse_xml(
+            "<!DOCTYPE Response [<!ENTITY xxe \"EXPANDED\">]><Response><NameID>&xxe;</NameID></Response>",
+        )
+        .unwrap_err();
+        assert_eq!(
+            internal.messages.join(", "),
+            "Invalid SAML response: document types are not allowed"
+        );
+
+        let external = parse_xml(
+            "<!DOCTYPE Response [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><Response><NameID>&xxe;</NameID></Response>",
+        )
+        .unwrap_err();
+        assert_eq!(
+            external.messages.join(", "),
+            "Invalid SAML response: document types are not allowed"
+        );
+    }
+
+    #[test]
+    fn xml_parser_rejects_undeclared_entity_references() {
+        let in_text = parse_xml("<Response><NameID>&undeclared;</NameID></Response>").unwrap_err();
+        assert_eq!(
+            in_text.messages.join(", "),
+            "Invalid SAML response: the entity `undeclared` is not declared"
+        );
+
+        let in_attribute =
+            parse_xml("<Response ID=\"&undeclared;\"><NameID>a@b.c</NameID></Response>")
+                .unwrap_err();
+        assert_eq!(
+            in_attribute.messages.join(", "),
+            "Invalid SAML response: the entity `undeclared` is not declared"
+        );
+    }
+
+    #[test]
+    fn xml_parser_bounds_nested_entity_expansion() {
+        let mut payload = String::from("<!DOCTYPE lolz [<!ENTITY lol \"lol\">");
+        for level in 1..10 {
+            let previous = format!("lol{level}");
+            payload.push_str(&format!("<!ENTITY lol{level} \""));
+            for _ in 0..10 {
+                payload.push_str(&format!("&{previous};"));
+            }
+            payload.push_str("\">");
+        }
+        payload.push_str("]><Response><NameID>&lol9;</NameID></Response>");
+
+        let error = parse_xml(&payload).unwrap_err();
+
+        assert_eq!(
+            error.messages.join(", "),
+            "Invalid SAML response: document types are not allowed"
+        );
+    }
+
+    #[test]
+    fn xml_parser_never_resolves_an_external_entity() {
+        let secret_path = std::env::temp_dir().join(format!(
+            "nudge-saml-external-entity-{}.txt",
+            Uuid::new_v4().simple()
+        ));
+        std::fs::write(&secret_path, "NUDGE-EXTERNAL-ENTITY-SECRET").unwrap();
+        let payload = format!(
+            "<!DOCTYPE Response [<!ENTITY xxe SYSTEM \"file://{}\">]><Response><NameID>&xxe;</NameID></Response>",
+            secret_path.display()
+        );
+
+        let error = parse_xml(&payload).unwrap_err();
+
+        assert_eq!(
+            error.messages.join(", "),
+            "Invalid SAML response: document types are not allowed"
+        );
+        assert!(!error
+            .messages
+            .join(", ")
+            .contains("NUDGE-EXTERNAL-ENTITY-SECRET"));
+        std::fs::remove_file(&secret_path).unwrap();
+    }
+
+    #[test]
     fn email_attributes_follow_profile_email_then_mail_then_name_id() {
         let fixture = RESPONSE_FIXTURE.replace(
             "</saml:AttributeStatement>",
@@ -1200,7 +1360,7 @@ mod tests {
 
     #[tokio::test]
     async fn redis_replay_guard_consumes_an_assertion_only_once() {
-        let Ok(redis_url) = std::env::var("TEST_REDIS_URL") else {
+        let Some(redis_url) = crate::test_support::test_redis_url() else {
             return;
         };
         let client = redis::Client::open(redis_url).unwrap();
