@@ -1,0 +1,24 @@
+{
+  "measuredAt": "2026-11-30T15:12:23.908600+00:00",
+  "reference": {
+    "source": "twenty-ref core.\"pageLayout\" (read-only)",
+    "countsByType": {
+      "RECORD_PAGE": 21,
+      "DASHBOARD": 1,
+      "RECORD_FORM": 37
+    }
+  },
+  "nudge": {
+    "source": "live http://127.0.0.1:3000/metadata on main 53e567c",
+    "countsByType": {
+      "RECORD_FORM": 37,
+      "RECORD_PAGE": 21
+    },
+    "queries": [
+      "getPageLayouts(pageLayoutType: RECORD_FORM)",
+      "findAllRecordFormPageLayouts",
+      "findAllRecordPageLayouts"
+    ]
+  },
+  "note": "The reference front calls getPageLayouts(pageLayoutType: RECORD_PAGE) and getPageLayouts(pageLayoutType: RECORD_FORM); Nudge serves the same operation plus the two reference-shaped aliases, and the returned counts match the reference row counts per type."
+}

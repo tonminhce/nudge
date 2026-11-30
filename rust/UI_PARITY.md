@@ -160,6 +160,27 @@ File: `crates/front-app/src/settings.rs`.
 - `parity/people-index/` and `parity/record-show/` contain only Nudge PNGs.
 - Existing UI JSON omits candidate commit/build, fixture and authenticated state.
 
+## Live page-layout API parity (2026-11-30)
+
+Measured against the live reference and the live Nudge server, both read-only except for
+the additive Nudge measurement account.
+
+- Reference: `core."pageLayout"` row counts in the `twenty-ref` container are
+  RECORD_FORM 37, RECORD_PAGE 21, DASHBOARD 1. The reference front requests
+  `getPageLayouts(pageLayoutType: RECORD_PAGE)` and
+  `getPageLayouts(pageLayoutType: RECORD_FORM)`.
+- Nudge on main: `getPageLayouts(pageLayoutType: RECORD_FORM)` returns 37 layouts with
+  nested tabs and widgets, `findAllRecordFormPageLayouts` returns the same 37, and
+  `findAllRecordPageLayouts` returns 21. The counts match the reference per type.
+- Evidence: `parity/reference/reference-vs-nudge-page-layouts-2026-11-30.json`,
+  `parity/reference/reference-page-layouts-response-2026-11-30.json`, and
+  `parity/reference/reference-view-wire-2026-11-30.json`.
+- Still unverified: the rendered reference panel for page-layout widgets, and the
+  reference response body for a workspace that owns page layouts (the measurement
+  account is not a member of the workspace that owns them, so the reference query
+  answered with an empty list while the schema shape was confirmed by the GraphQL
+  validation errors on the required sub-selections).
+
 ## Live welcome-plane measurement (2026-11-30)
 
 Measured with the live reference (`twenty-ref` on http://127.0.0.1:3001) against the
