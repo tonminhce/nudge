@@ -301,14 +301,19 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
 - Record transport, measured on both sides with a full network trace of the
   route: the reference front loads the people rows with `POST /graphql` and
   the operation `FindManyPeople`, the same transport and the same operation
-  name Nudge uses, and it sends no `GET /people` entry. The capture that the
-  `GET /people` note cites
+  name Nudge uses. The only request whose URL carries `/people` is the
+  document request of the route itself, `GET /objects/people`, which is the
+  page and not a records call; the trace of the route lists that document
+  request, `manifest.json`, the launcher icons, `POST /metadata` and
+  `POST /graphql`. The capture that the `GET /people` note cites
   (`parity/reference/reference-view-wire-2026-11-30.json`) holds four `GET`
-  entries and all four are the `/assets/*.js` chunks; the trace of
-  `/objects/people` lists the document request, `manifest.json`, the launcher
-  icons, `POST /metadata` and `POST /graphql`. What differs is the request
-  shape: the variable contract, the total count and the creator of the row,
-  listed as open tasks below.
+  entries and all four are the `/assets/*.js` chunks, and it holds no
+  `FindManyPeople` operation because the harness filter of that run did not
+  record `/graphql`. The upstream front posts the record query to
+  `${REACT_APP_SERVER_BASE_URL}/graphql`
+  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
+  Twenty 2.61.0). What differs is the request shape: the variable contract,
+  the total count and the creator of the row, listed as open tasks below.
 - Cause of the earlier empty grid, measured: the welcome form could not
   complete the sign-in, because the frontend calls the GraphQL mutations
   `signIn` and `getAuthTokensFromLoginToken`
