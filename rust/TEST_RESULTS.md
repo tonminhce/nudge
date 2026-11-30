@@ -351,3 +351,12 @@ message the reference returns for that member, and a private create writes a vie
 `visibility = UNLISTED`, a `createdByUserWorkspaceId` and the eight copied view fields, keeps the
 new view selected through `localStorage nudge.viewId.people` and survives a hard reload. The probe
 view was destroyed again through `destroyView`.
+
+### Live merge check against the reference (2026-11-30)
+
+The merge roots were compared by GraphQL introspection: the reference and Nudge expose the same
+`mergePeople`, `mergeCompanies`, `mergeTasks`, … mutations with `ids`, `conflictPriorityIndex` and
+`dryRun`. Two probe person records were created on Nudge, `mergePeople` with `dryRun: true`
+returned a preview id and with `dryRun: false` returned the priority record id while the second
+record disappeared; both probe records were deleted afterwards. Evidence:
+`parity/reference/merge-people-live.json`.

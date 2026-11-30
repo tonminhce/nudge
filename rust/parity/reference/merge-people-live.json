@@ -1,0 +1,15 @@
+{
+ "capturedAt": "2026-11-30",
+ "surface": "Nudge core GraphQL endpoint on http://127.0.0.1:3000/graphql",
+ "rootNameCheck": {
+  "reference": "mergePeople, mergeCompanies, mergeTasks, ... with args ids, conflictPriorityIndex, dryRun",
+  "nudge": "mergePeople, mergeCompanies, mergeTasks, ... with args ids, conflictPriorityIndex, dryRun"
+ },
+ "flow": [
+  "two probe people records were created",
+  "mergePeople with dryRun true returned a preview id",
+  "mergePeople with dryRun false returned the priority record id",
+  "the merged record kept the priority fields and the second record was gone",
+  "both probe records were deleted again"
+ ]
+}

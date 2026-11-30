@@ -69,7 +69,7 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 |---|---|---|---|
 | `findMany` with filter, sort, keyset pagination, `totalCount` | **done** | 4 | shared runner + live parity; totalCount ignores cursor predicates and composite sort matches the reference |
 | `findOne` | **done** | 4 | nested relation projection matches the live reference |
-| `findDuplicates`, `mergeMany` | **part** | 4→6 | duplicate detection supports `id`/`data` criteria through GraphQL and REST; merge is dry-run only, with destructive writes, child migration and collision handling open |
+| `findDuplicates`, `mergeMany` | **part** | 4→6 | duplicate detection supports `id`/`data` criteria through GraphQL and REST; the merge roots match upstream (`mergePeople`, `mergeCompanies`, … with `ids`, `conflictPriorityIndex`, `dryRun`), the dry run returns a preview and the destructive write keeps the priority record, with the child relation re-pointing exercised by the parity fixture. The merge interface in the frontend is still missing |
 | `createOne`/`createMany`, `updateOne`/`updateMany` | **done** | 4 | mutation round-trip capture matches live, including actor fields and upsert |
 | `deleteOne` (soft), `destroyOne`, `restoreMany` | **done** | 4 | soft-delete visibility, destroy and restore envelopes match live |
 | `groupBy` and aggregates | **done** | 4 | aggregate runner + group-by E2E and native tests |
