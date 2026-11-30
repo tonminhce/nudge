@@ -2101,6 +2101,7 @@ dependencies = [
  "chrono-tz",
  "crypto-bigint",
  "flate2",
+ "futures-util",
  "hex",
  "hkdf 0.12.4",
  "hmac 0.12.1",
