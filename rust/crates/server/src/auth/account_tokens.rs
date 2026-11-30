@@ -493,84 +493,19 @@ async fn add_user_to_workspace(
     workspace_id: Uuid,
     invitation_role_id: Option<Uuid>,
 ) -> AuthResult<Uuid> {
-    let membership: Option<(Uuid,)> = sqlx::query_as(
-        "SELECT id FROM core.\"userWorkspace\" \
-         WHERE \"userId\" = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
+    let user_workspace_id = crate::auth::workspace_membership::add_user_to_workspace(
+        state,
+        user_id,
+        user_email,
+        workspace_id,
+        invitation_role_id,
+        false,
     )
-    .bind(user_id)
-    .bind(workspace_id)
-    .fetch_optional(&state.core_pool)
     .await?;
-
-    if let Some((user_workspace_id,)) = membership {
-        return Ok(user_workspace_id);
-    }
-
-    let resolved_role_id = match invitation_role_id {
-        Some(role_id) => role_id,
-        None => {
-            let row: Option<(Option<Uuid>,)> =
-                sqlx::query_as("SELECT \"defaultRoleId\" FROM core.\"workspace\" WHERE id = $1")
-                    .bind(workspace_id)
-                    .fetch_optional(&state.core_pool)
-                    .await?;
-
-            row.and_then(|(role_id,)| role_id)
-                .ok_or_else(|| AuthError::forbidden("Default role not found"))?
-        }
-    };
-
-    let assignable: Option<(bool,)> =
-        sqlx::query_as("SELECT \"canBeAssignedToUsers\" FROM core.role WHERE id = $1")
-            .bind(resolved_role_id)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-    let assignable = assignable.map(|(assignable,)| assignable).unwrap_or(false);
-
-    if !assignable {
-        return Err(AuthError::forbidden("Role cannot be assigned to users"));
-    }
-
-    let locale: Option<(String,)> =
-        sqlx::query_as("SELECT locale FROM core.\"user\" WHERE id = $1")
-            .bind(user_id)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-    let user_workspace_id: (Uuid,) = sqlx::query_as(
-        "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\", locale) \
-         VALUES ($1, $2, $3) RETURNING id",
-    )
-    .bind(user_id)
-    .bind(workspace_id)
-    .bind(
-        locale
-            .map(|(locale,)| locale)
-            .unwrap_or_else(|| "en".to_string()),
-    )
-    .fetch_one(&state.core_pool)
-    .await?;
-
-    sqlx::query(
-        "INSERT INTO core.\"roleTarget\" \
-         (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
-         SELECT $1, $2, $3, $4, w.\"workspaceCustomApplicationId\" \
-         FROM core.\"workspace\" w WHERE w.id = $1",
-    )
-    .bind(workspace_id)
-    .bind(resolved_role_id)
-    .bind(user_workspace_id.0)
-    .bind(Uuid::new_v4())
-    .execute(&state.core_pool)
-    .await?;
-
-    crate::metadata::cache::invalidate_workspace_maps(state, workspace_id).await;
-    crate::metadata::cache::rebuild_access_groups_after_invalidation(state, workspace_id).await;
 
     invalidate_workspace_invitation(state, workspace_id, user_email).await?;
 
-    Ok(user_workspace_id.0)
+    Ok(user_workspace_id)
 }
 
 async fn join_workspace_if_invited(

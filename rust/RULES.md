@@ -34,6 +34,10 @@ rust-anything rules <repo> --add "<the rule, in one sentence>"
   `userWorkspaceId` and not by `userId`.
 - **How to apply:** When a flow disagrees with `research/auth-permissions.md`, the research wins.
   When the research is silent, read the upstream source before writing code, and add a test.
+  An end-to-end assertion has to create the state its name claims: `/auth/sign-up` leaves
+  `isEmailVerified` false in upstream (`signUpInWorkspace` passes no `isEmailAlreadyVerified`,
+  `auth.service.ts` `formatUserDataPayload`), so a check about an already-verified address seeds
+  that row with `e2e_psql_run` first, and asserts the seed landed.
 
 - DB-gated tests must run core migrations through workspace_migrations::ddl::test_support::migrate_core (pins search_path to public, advisory-locked, fails loudly); never sqlx::migrate! on the AppState pool and never swallow the result with .ok()? — the pool search_path makes sqlx re-apply migrations against a split _sqlx_migrations ledger and .ok()? turns every DB-gated test into a silent skip.
 - core.objectMetadata.targetTableName stores the literal 'DEPRECATED' upstream at 2.61.0; the physical workspace table name must be derived from nameSingular + application universal identifier (compute_object_target_table), never read from that column.
@@ -51,4 +55,6 @@ rust-anything rules <repo> --add "<the rule, in one sentence>"
 ### R-005: Workspace tests use an isolated serial database
 - **Statement:** Run the full Rust workspace suite through `bash tools/test-workspace.sh`; never point DB-gated tests at the shared Twenty parity database.
 - **Why:** Core migrations mutate shared schema and parallel tests race on the migration ledger, producing false failures and contaminating live parity state.
-- **How to apply:** The harness creates a uniquely named Postgres database, sets `NUDGE_TEST_DATABASE_URL` without printing credentials, runs `cargo test --workspace -- --test-threads=1`, and drops the database on exit.
+- **How to apply:** The harness creates a uniquely named Postgres database, sets `NUDGE_TEST_DATABASE_URL` without printing credentials, and runs `cargo test --workspace -- --test-threads=1`. On exit it removes only the ephemeral Redis container and leaves the numbered database in place for inspection: harness tooling never drops a database.
+- Redis-gated tests read `TEST_REDIS_URL` through `crate::test_support::test_redis_url` and never swallow the absence of it: with `NUDGE_REQUIRE_REDIS_TESTS` set the test fails loudly, and the harness and the CI gate job both set it next to an isolated Redis (the harness starts an ephemeral Redis container on a random loopback port and removes it on exit). A Redis-gated test that returns early when the URL is missing turns into a silent skip, which is how the SAML replay guard came to pass without ever running.
+- A test that hard-requires Postgres runs in the `db-tests` CI job, which provisions the database and a Redis service, and is excluded from the `gate` job by its module path. The exclusion is not a silent skip: the gate job has no database, so a test that stops matching the exclusion filter fails there instead of disappearing.

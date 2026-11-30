@@ -36,6 +36,18 @@ pub(crate) fn window() -> Option<Window> {
 }
 
 #[cfg(target_arch = "wasm32")]
+pub(crate) fn prefers_reduced_motion() -> bool {
+    window()
+        .and_then(|window| {
+            window
+                .match_media("(prefers-reduced-motion: reduce)")
+                .ok()
+                .flatten()
+        })
+        .is_some_and(|query| query.matches())
+}
+
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn document() -> Option<Document> {
     window().and_then(|window| window.document())
 }

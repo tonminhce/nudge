@@ -1379,12 +1379,17 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     let workspace = current_user_workspace_permissions_for_auth(ctx.state, auth)
         .await
         .map_err(GraphQlError::from)?;
+    let onboarding_status =
+        crate::auth::onboarding::onboarding_status(ctx.state, user_id, ctx.workspace_id)
+            .await
+            .map_err(|error| GraphQlError::from_auth_error(&error))?;
     let mut record = json!({
         "id": row.0,
         "email": row.1,
         "firstName": row.2,
         "lastName": row.3,
         "isEmailVerified": row.4,
+        "onboardingStatus": onboarding_status,
     });
     if let Some(workspace) = workspace {
         record["currentUserWorkspace"] = workspace;

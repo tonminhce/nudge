@@ -560,6 +560,12 @@ fn command_menu_is_top(overlay_id: u64) -> bool {
 #[component]
 pub fn CommandMenu() -> impl IntoView {
     let open = expect_context::<RwSignal<bool>>();
+    let mounted = RwSignal::new(open.get_untracked());
+    let entered = RwSignal::new(if cfg!(target_arch = "wasm32") {
+        false
+    } else {
+        open.get_untracked()
+    });
     let auth = expect_context::<AuthState>();
     let access = expect_context::<WorkspaceAccess>();
     let metadata_cache = expect_context::<WorkspaceMetadata>();
@@ -587,6 +593,8 @@ pub fn CommandMenu() -> impl IntoView {
     let previous_focus = RwSignal::new(None::<web_sys::Element>);
     #[cfg(target_arch = "wasm32")]
     let was_open = RwSignal::new(false);
+    #[cfg(target_arch = "wasm32")]
+    let was_motion_open = RwSignal::new(false);
 
     let window = web_sys::window();
     let hotkey_store = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
@@ -684,6 +692,23 @@ pub fn CommandMenu() -> impl IntoView {
         let is_open = open.get();
         #[cfg(target_arch = "wasm32")]
         {
+            if is_open {
+                mounted.set(true);
+                if !was_motion_open.get_untracked() {
+                    entered.set(false);
+                }
+            } else {
+                entered.set(false);
+                if was_motion_open.get_untracked() {
+                    crate::app::spawn_scoped(async move {
+                        TimeoutFuture::new(300).await;
+                        if !open.get_untracked() {
+                            mounted.set(false);
+                        }
+                    });
+                }
+            }
+            was_motion_open.set(is_open);
             if is_open && !was_open.get_untracked() {
                 previous_focus.set(
                     web_sys::window()
@@ -709,6 +734,7 @@ pub fn CommandMenu() -> impl IntoView {
         if is_open {
             leptos::prelude::request_animation_frame(move || {
                 if open.get_untracked() && command_menu_is_top(overlay_id) {
+                    entered.set(true);
                     #[cfg(target_arch = "wasm32")]
                     if let Some(panel) = panel_ref.get() {
                         hide_modal_background(overlay_id, panel.as_ref());
@@ -866,9 +892,9 @@ pub fn CommandMenu() -> impl IntoView {
 
     view! {
         <Portal>
-            <Show when=move || open.get() fallback=|| view! { <span /> }>
-            <div class="command-menu-backdrop" on:click=move |_| open.set(false)>
-                <aside node_ref=panel_ref class="command-menu-panel" data-testid="command-menu" data-click-outside-id="command-menu" on:click=|event| event.stop_propagation() on:keydown=move |event| {
+            <Show when=move || mounted.get() fallback=|| view! { <span /> }>
+            <div class="command-menu-backdrop" data-state=move || if open.get() { "open" } else { "closed" } on:click=move |_| open.set(false)>
+                <aside node_ref=panel_ref class="command-menu-panel" data-state=move || if open.get() { "open" } else { "closed" } data-starting-style=move || (open.get() && !entered.get()).then_some("") data-ending-style=move || (!open.get() && mounted.get()).then_some("") inert=move || (!open.get()).then_some("") data-testid="command-menu" data-click-outside-id="command-menu" on:click=|event| event.stop_propagation() on:keydown=move |event| {
                     if let Some(panel) = panel_ref.get() {
                         trap_command_menu_tab(&event, panel.as_ref());
                     }

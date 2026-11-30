@@ -1,5 +1,5 @@
-use leptos::callback::Callable;
 use leptos::prelude::*;
+use leptos::wasm_bindgen::JsCast;
 
 use crate::components::button::join_classes;
 use crate::components::next_dom_id;
@@ -83,61 +83,56 @@ pub const TOAST_DISMISS_CONTENT_CLASS: &str = "t-toast-dismiss-content";
 pub const TOAST_DISMISS_ICON_CLASS: &str = "t-toast-dismiss-icon";
 
 #[cfg(target_arch = "wasm32")]
-fn animate_toast(item: &leptos::web_sys::HtmlDivElement) {
-    use js_sys::Array;
-    use js_sys::Function;
-    use js_sys::Object;
-    use js_sys::Reflect;
-    use leptos::wasm_bindgen::JsValue;
-
-    let frame = |property: &str, value: &str| {
-        let frame = Object::new();
-        Reflect::set(
-            &frame,
-            &JsValue::from_str(property),
-            &JsValue::from_str(value),
-        )
-        .expect("toast animation frame");
-        frame
-    };
-    let animate = |property: &str, from: &str, to: &str| {
-        let frames = Array::new();
-        frames.push(&frame(property, from));
-        frames.push(&frame(property, to));
-        let timing = Object::new();
-        Reflect::set(
-            &timing,
-            &JsValue::from_str("duration"),
-            &JsValue::from_f64(500.0),
-        )
-        .expect("toast animation duration");
-        Reflect::set(
-            &timing,
-            &JsValue::from_str("easing"),
-            &JsValue::from_str("ease-in-out"),
-        )
-        .expect("toast animation easing");
-        Reflect::set(
-            &timing,
-            &JsValue::from_str("fill"),
-            &JsValue::from_str("backwards"),
-        )
-        .expect("toast animation fill");
-        let animate_function = Reflect::get(item.as_ref(), &JsValue::from_str("animate"))
-            .expect("toast animate function");
-        let animate_function = Function::from(animate_function);
-        animate_function
-            .call2(item.as_ref(), &frames.into(), &timing.into())
-            .expect("toast animation");
-    };
-    animate("gridTemplateRows", "0.0625px", "0.0625px");
-    animate("opacity", "0", "1");
-    animate("transform", "translateY(40px)", "translateY(0px)");
+fn begin_toast_exit(
+    exiting: RwSignal<bool>,
+    on_dismiss: Option<Callback<()>>,
+    item_ref: NodeRef<leptos::html::Div>,
+) {
+    if exiting.get_untracked() {
+        return;
+    }
+    if let (Some(item), Some(active)) = (
+        item_ref.get_untracked(),
+        web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.active_element())
+            .and_then(|element| element.dyn_into::<web_sys::Element>().ok()),
+    ) {
+        if item.contains(Some(&active)) {
+            let viewport = item
+                .closest(".t-toast-viewport")
+                .ok()
+                .flatten()
+                .and_then(|element| element.dyn_into::<leptos::web_sys::HtmlElement>().ok());
+            if let Some(viewport) = viewport {
+                let _ = viewport.focus();
+            } else if let Ok(active) = active.dyn_into::<leptos::web_sys::HtmlElement>() {
+                let _ = active.blur();
+            }
+        }
+    }
+    exiting.set(true);
+    if let Some(on_dismiss) = on_dismiss {
+        crate::spawn_scoped(async move {
+            if !crate::components::overlay_support::prefers_reduced_motion() {
+                gloo_timers::future::TimeoutFuture::new(500).await;
+            }
+            on_dismiss.run(());
+        });
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-fn animate_toast(_item: &leptos::web_sys::HtmlDivElement) {}
+fn begin_toast_exit(
+    exiting: RwSignal<bool>,
+    on_dismiss: Option<Callback<()>>,
+    _item_ref: NodeRef<leptos::html::Div>,
+) {
+    exiting.set(true);
+    if let Some(on_dismiss) = on_dismiss {
+        on_dismiss.run(());
+    }
+}
 
 #[component]
 pub fn ToastViewport(children: Children) -> impl IntoView {
@@ -147,8 +142,8 @@ pub fn ToastViewport(children: Children) -> impl IntoView {
             role="region"
             dir="ltr"
             aria-label="Notifications"
+            tabindex="-1"
             data-globally-prevent-click-outside="true"
-            style="z-index: 10002;"
         >
             {children()}
         </div>
@@ -165,13 +160,9 @@ pub fn Toast(
     #[prop(optional)] duration: Option<u32>,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {
-    let item_ref = NodeRef::new();
-    #[cfg(target_arch = "wasm32")]
-    request_animation_frame(move || {
-        if let Some(item) = item_ref.get_untracked() {
-            animate_toast(&item);
-        }
-    });
+    let exiting = RwSignal::new(false);
+    let is_paused = RwSignal::new(false);
+    let item_ref = NodeRef::<leptos::html::Div>::new();
     let tone = tone.unwrap_or_default();
     let root_class = join_classes(&[
         Some(TOAST_CLASS),
@@ -201,14 +192,51 @@ pub fn Toast(
     let countdown_duration = duration.unwrap_or(6000);
     let toast_id = next_dom_id("toast");
     #[cfg(target_arch = "wasm32")]
-    if let (Some(duration), Some(on_dismiss)) = (duration, on_dismiss) {
+    if let Some(on_dismiss) = on_dismiss {
+        let exiting = exiting;
+        let is_paused = is_paused;
+        let duration = countdown_duration;
+        let performance = web_sys::window()
+            .and_then(|window| window.performance())
+            .expect("toast countdown performance clock");
         crate::spawn_scoped(async move {
-            gloo_timers::future::TimeoutFuture::new(duration).await;
-            on_dismiss.run(());
+            let mut remaining_ms = f64::from(duration);
+            while remaining_ms > 0.0 {
+                if is_paused.get_untracked() {
+                    gloo_timers::future::TimeoutFuture::new(16).await;
+                    continue;
+                }
+                let interval_ms = remaining_ms.min(16.0);
+                let interval_start = performance.now();
+                gloo_timers::future::TimeoutFuture::new(interval_ms.ceil() as u32).await;
+                if !is_paused.get_untracked() {
+                    remaining_ms -= (performance.now() - interval_start).max(0.0);
+                }
+            }
+            begin_toast_exit(exiting, Some(on_dismiss), item_ref);
         });
     }
     view! {
-        <div class=item_class node_ref=item_ref>
+        <div
+            node_ref=item_ref
+            class=item_class
+            data-exiting=move || exiting.get().then_some("")
+            inert=move || exiting.get().then_some("")
+            aria-hidden=move || exiting.get().then_some("true")
+            on:mouseenter=move |_| is_paused.set(true)
+            on:mouseleave=move |_| is_paused.set(false)
+            on:focusin=move |_| is_paused.set(true)
+            on:focusout=move |event| {
+                let related_target = event.related_target().and_then(|target| {
+                    target.dyn_into::<leptos::web_sys::Element>().ok()
+                });
+                if !related_target.is_some_and(|target| {
+                    item_ref.get().is_some_and(|root| root.contains(Some(&target)))
+                }) {
+                    is_paused.set(false);
+                }
+            }
+        >
             <div class=TOAST_ITEM_CONTENT_CLASS>
             <div
                 class=root_class
@@ -222,6 +250,7 @@ pub fn Toast(
                 <div class=TOAST_PROGRESS_CLASS aria-hidden="true">
                     <div
                         class=TOAST_COUNTDOWN_CLASS
+                        data-paused=move || is_paused.get().then_some("")
                         style=format!(
                             "--toast-countdown-color: {}; --toast-countdown-width: 100%; --toast-countdown-duration: {}ms;",
                             tone.countdown_color(),
@@ -242,11 +271,7 @@ pub fn Toast(
                                 class=TOAST_DISMISS_CLASS
                                 title="Close"
                                 aria-label="Close"
-                                on:click=move |_| {
-                                    if let Some(on_dismiss) = on_dismiss {
-                                        on_dismiss.run(());
-                                    }
-                                }
+                                on:click=move |_| begin_toast_exit(exiting, on_dismiss, item_ref)
                             >
                                 <span class=TOAST_DISMISS_CONTENT_CLASS>
                                     <span class=TOAST_DISMISS_ICON_CLASS aria-hidden="true">

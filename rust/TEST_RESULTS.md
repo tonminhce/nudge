@@ -449,3 +449,133 @@ fmt, workspace Clippy with `-D warnings`, wasm check and 1,033 server tests pass
 The security-updated release server also re-passed all 11 read-only record parity scenarios with
 0 gaps and 0 diffs, and the authenticated People page loaded with no console errors or failed
 requests. Evidence: `parity/reference/read-only-record-parity-security-release-2026-11-30.json`.
+
+### SAML XML parsing contract and Redis-gated test coverage (2026-11-30)
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,394 passed, 1 ignored, 0 failed against an isolated
+  workspace database and an isolated Redis container. Counts: nudge-core 5, front-app 99,
+  front-core 90, front-ui 150 and server 1,050. Log: `/tmp/saml-redis-workspace-gate.log`.
+- The five Redis-backed tests ran inside the harness instead of skipping:
+  `auth::sso::saml::tests::redis_replay_guard_consumes_an_assertion_only_once`,
+  `email::queue::tests::redis_scripts_cover_retention_idempotency_and_fencing`,
+  `email::queue::tests::redis_scripts_release_for_retry_and_fence_a_second_worker`,
+  `email::worker::tests::the_worker_delivers_a_queued_email_and_records_the_receipt` and
+  `webhook::queue::tests::redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases`.
+- `NUDGE_REQUIRE_REDIS_TESTS=1 cargo test -p nudge-server redis_replay_guard` without
+  `TEST_REDIS_URL` fails with "TEST_REDIS_URL must be set when NUDGE_REQUIRE_REDIS_TESTS is
+  set", which is the guard against the replay test reporting success without having run.
+- The SAML response parser refuses document types and undeclared entities: a document type
+  declaration, an internal entity declaration, an external entity declaration, a nested
+  entity expansion and an undeclared entity reference in text or in an attribute value are
+  all rejected. The stored-certificate success, wrong-certificate, wrapped duplicate, email
+  precedence, onboarding and membership tests are unchanged and pass.
+
+### Merged with origin/main 250fe97 (2026-11-30)
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,417 passed, 1 ignored, 0 failed. Log:
+  `/tmp/merge-workspace-gate.log`. Counts: nudge-core 5, front-app 99, front-core 90,
+  front-ui 150, gen-tokens 0 and server 1,073. The harness header printed
+  `Running workspace tests against isolated database nudge_workspace_test_3867, isolated
+  redis 64247 and metadata redis redis://127.0.0.1:6380/15`, which is the merged
+  configuration: main's metadata Redis and the isolated container coexist.
+- Both Redis families executed in the same run: the SAML replay guard, the two email queue
+  scripts tests, the email worker delivery test and the webhook queue scripts test against
+  the ephemeral container, and
+  `metadata::api::events::tests::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation`
+  plus `webhook::queue::tests::redis_metadata_jobs_are_enqueued_claimed_and_delivered`
+  against the metadata database.
+- Parallel execution was tried first and is not viable: without `--test-threads=1`,
+  `webhook::queue::tests::redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases`
+  and `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  failed intermittently across three runs because both use the fixed
+  `nudge:webhook:delivery:v1` queue prefix on the same database. The harness and the gate
+  job therefore keep serial execution.
+- Open, outside this merge: the CI gate job on origin/main is red by itself. Run
+  46370070309 failed with `1054 passed; 3 failed`, the three
+  `query::record_export::tests::*` cases that expect `NUDGE_TEST_DATABASE_URL` at
+  `crates/server/src/query/record_export.rs:1320`. That job sets no database URL, so those
+  tests can only pass in the `db-tests` job. The record-export tests are not touched here.
+  Closed by the follow-up below.
+
+### Record-export lifecycle tests moved to the database job (2026-11-30)
+
+- CI evidence: run 46376547524 on `4c3f19b` failed only in `fmt, clippy and tests` with
+  `test result: FAILED. 1071 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished
+  in 14.80s`. The three failures all panicked at
+  `crates/server/src/query/record_export.rs:1320:14` (`.expect("lifecycle tests require the
+  isolated workspace test database")`): `fixture_cleanup_retains_the_file_row_when_storage_delete_fails`,
+  `fixture_download_rechecks_changed_permissions_and_removes_the_export` and
+  `fixture_http_sse_download_is_bound_to_auth_single_use_and_cleans_up`.
+- The gate job provisions Redis only, and the fixture additionally hardcoded
+  `redis://127.0.0.1:6380`, the developer machine's metadata port, so no hosted runner could
+  have satisfied it even with Postgres. `http_export_fixture` now reads its Redis URL from
+  `crate::test_support::test_redis_url()` (`record_export.rs:1326-1327`).
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,417 passed, 1 ignored, 0 failed (server 1,073). Log:
+  `/tmp/followup-workspace-gate.log`. The three lifecycle cases still pass there, now against
+  the harness's ephemeral Redis instead of the local 6380 instance, alongside
+  `redis_replay_guard_consumes_an_assertion_only_once`.
+- CI-equivalent, against a freshly created isolated database and a fresh Redis container:
+  - gate command `cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip
+    query::record_export::tests::fixture_` with `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`
+    and `NUDGE_REQUIRE_REDIS_TESTS`, no database URL: nudge-core 5 passed, server
+    `1070 passed; 0 failed; 3 filtered out` in 18.77s.
+  - db-tests command `cargo test -p nudge-server -- --test-threads=1
+    query::record_export::tests::fixture_` with `NUDGE_TEST_DATABASE_URL` and `TEST_REDIS_URL`:
+    `3 passed; 0 failed; 1070 filtered out` in 11.11s.
+- Metadata Redis stays on database 15 and the general Redis tests stay on their own instance;
+  both the gate and the db-tests steps keep `--test-threads=1`.
+- Harness cleanup no longer drops a database. `tools/test-workspace.sh:35-37` removes only the
+  ephemeral Redis container, and the run header reports the retained database. Re-ran
+  `bash tools/test-workspace.sh`: 1,417 passed, 1 ignored, 0 failed (server 1,073 in 67.58s).
+  Log: `/tmp/nodrop-workspace-gate.log`. Header:
+  `Running workspace tests against isolated database nudge_workspace_test_81197 (retained after
+  the run), isolated redis 57719 and metadata redis redis://127.0.0.1:6380/15`. After the run
+  `nudge_workspace_test_81197` still exists on the instance and the
+  `nudge_test_redis_81197` container is gone; `twenty_ref` is untouched at 67 workspaces.
+
+### Auth e2e already-verified fixture (2026-11-30)
+
+- CI evidence: main run 46379302043, `gate` and `db-tests` green, `auth end to end` red with
+  `370 checks, 2 failures`:
+  `FAIL  tokens: verify for verified email rejected HTTP 403 (expected 400)` and
+  `FAIL    already verified code`. Only that one scenario failed.
+- The check asserts the `EMAIL_ALREADY_VERIFIED` branch, but `tools/e2e/account-tokens.inc.sh`
+  only signed the address up through `/auth/sign-up`, and password sign-up creates the user with
+  `"isEmailVerified"` false, matching upstream: `signUpInWorkspace` builds its payload from
+  `{ email, locale }` with no `isEmailAlreadyVerified`
+  (`auth.resolver.ts:674-680`) and `formatUserDataPayload` stores
+  `isEmailVerified: isUserExist ? user.isEmailVerified : false` (`auth.service.ts:534`).
+  With the flag false, `validate_email_verification_token` falls through its first check
+  (`crates/server/src/auth/account_tokens.rs:320-338`) to the token lookup and answers
+  403 `INVALID_TOKEN` for the synthetic token, so the scenario never reached the branch it names.
+- The order is upstream's, not a port bug: `email-verification-token.service.ts:68-100` looks up
+  the verified user before it hashes the token, so an already-verified address short circuits to
+  `EMAIL_ALREADY_VERIFIED` even when the token is nonsense. The assertion stays at 400.
+- Fix in the harness: the scenario now seeds the state with the existing
+  `e2e_psql_run` / `check_value` idiom that `e2e/sso.inc.sh:93-95` already uses, and asserts the
+  seed landed before calling the endpoint.
+- Mechanism proof, same build, same server, only the row changed:
+  `isEmailVerified` = `f` answers `403 INVALID_TOKEN`; after
+  `UPDATE core."user" SET "isEmailVerified" = true` the same request answers
+  `400 EMAIL_ALREADY_VERIFIED`.
+- Local reproduction of the CI step: `nudge-server` against a freshly created database with
+  CI's env (`NODE_ENV=development`, `APP_SECRET`, `SERVER_URL=http://localhost:3000`), only the
+  listen port substituted to 3111 because 3000 belongs to another lane, with
+  `AUTH_COOKIE_ALLOWED_ORIGINS` covering the origins the script hardcodes.
+  Pass 1: `373 checks, 0 failures`, exit 0. Pass 2 after a restart with
+  `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0s` and `EXPECT_ROTATED_REUSE=401`, new suffix:
+  `373 checks, 0 failures`, exit 0. Logs `/tmp/e2e-final2-pass1.log`,
+  `/tmp/e2e-final2-pass2b.log`.
+- No Rust source changed in this commit, so the fmt, clippy, wasm and workspace gates from
+  `1f607f1` stand; `bash -n` on the edited include passes. The four CI-equivalent databases
+  `nudge_e2e_ci_1801` through `nudge_e2e_ci_1804` are left in place for inspection and were not
+  dropped, and no existing database or row was modified.

@@ -12,6 +12,8 @@ mod secure_http;
 mod standard_objects;
 mod state;
 mod throttler;
+#[cfg(test)]
+mod test_support;
 mod validation;
 mod webhook;
 mod workspace_migrations;
