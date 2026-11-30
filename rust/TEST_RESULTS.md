@@ -501,3 +501,35 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   `query::record_export::tests::*` cases that expect `NUDGE_TEST_DATABASE_URL` at
   `crates/server/src/query/record_export.rs:1320`. That job sets no database URL, so those
   tests can only pass in the `db-tests` job. The record-export tests are not touched here.
+  Closed by the follow-up below.
+
+### Record-export lifecycle tests moved to the database job (2026-11-30)
+
+- CI evidence: run 46376547524 on `4c3f19b` failed only in `fmt, clippy and tests` with
+  `test result: FAILED. 1071 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished
+  in 14.80s`. The three failures all panicked at
+  `crates/server/src/query/record_export.rs:1320:14` (`.expect("lifecycle tests require the
+  isolated workspace test database")`): `fixture_cleanup_retains_the_file_row_when_storage_delete_fails`,
+  `fixture_download_rechecks_changed_permissions_and_removes_the_export` and
+  `fixture_http_sse_download_is_bound_to_auth_single_use_and_cleans_up`.
+- The gate job provisions Redis only, and the fixture additionally hardcoded
+  `redis://127.0.0.1:6380`, the developer machine's metadata port, so no hosted runner could
+  have satisfied it even with Postgres. `http_export_fixture` now reads its Redis URL from
+  `crate::test_support::test_redis_url()` (`record_export.rs:1326-1327`).
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,417 passed, 1 ignored, 0 failed (server 1,073). Log:
+  `/tmp/followup-workspace-gate.log`. The three lifecycle cases still pass there, now against
+  the harness's ephemeral Redis instead of the local 6380 instance, alongside
+  `redis_replay_guard_consumes_an_assertion_only_once`.
+- CI-equivalent, against a freshly created isolated database and a fresh Redis container:
+  - gate command `cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip
+    query::record_export::tests::fixture_` with `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`
+    and `NUDGE_REQUIRE_REDIS_TESTS`, no database URL: nudge-core 5 passed, server
+    `1070 passed; 0 failed; 3 filtered out` in 18.77s.
+  - db-tests command `cargo test -p nudge-server -- --test-threads=1
+    query::record_export::tests::fixture_` with `NUDGE_TEST_DATABASE_URL` and `TEST_REDIS_URL`:
+    `3 passed; 0 failed; 1070 filtered out` in 11.11s.
+- Metadata Redis stays on database 15 and the general Redis tests stay on their own instance;
+  both the gate and the db-tests steps keep `--test-threads=1`.
