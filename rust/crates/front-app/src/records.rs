@@ -31,6 +31,7 @@ const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, fil
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
 const GROUP_COUNT_CONCURRENCY: usize = 4;
 const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
+pub const KANBAN_RECORDS_PER_GROUP: usize = 10;
 
 #[derive(Clone)]
 pub struct RecordScanCancellation {
@@ -260,6 +261,31 @@ pub async fn load_records_cancellable(
     load_records_page(token, object, args, 60, Some(cancellation.clone())).await
 }
 
+pub async fn load_record_total_count(
+    token: &str,
+    object: &ObjectMetadata,
+    filter: Option<Value>,
+    cancellation: &RecordScanCancellation,
+) -> Result<i64, String> {
+    let response = load_records_page(
+        token,
+        object,
+        RecordPageArgs {
+            filter,
+            include_total_count: true,
+            ..Default::default()
+        },
+        0,
+        Some(cancellation.clone()),
+    )
+    .await?;
+    cancellation.ensure_active()?;
+
+    Ok(response[object.name_plural.as_str()]["totalCount"]
+        .as_i64()
+        .unwrap_or(0))
+}
+
 async fn load_records_page(
     token: &str,
     object: &ObjectMetadata,
@@ -317,7 +343,7 @@ async fn load_records_page(
         .map_err(|error| error.to_string())
 }
 
-fn record_group_count_filter(
+fn record_group_filter(
     filter: Option<Value>,
     field: &front_core::projection::FieldMetadata,
     field_value: Option<&str>,
@@ -381,7 +407,7 @@ pub async fn load_record_group_counts(
         let cancellation = cancellation.clone();
         async move {
             cancellation.ensure_active()?;
-            let group_filter = record_group_count_filter(filter, &field, value.as_deref());
+            let group_filter = record_group_filter(filter, &field, value.as_deref());
             let response = load_records_page(
                 &token,
                 &object,
@@ -417,6 +443,126 @@ pub async fn load_record_group_counts(
         })
         .collect();
     Ok(ordered_counts)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KanbanGroupPage {
+    pub value: Option<String>,
+    pub records: Vec<Value>,
+    pub cursor: Option<String>,
+}
+
+impl KanbanGroupPage {
+    pub fn shows_load_more(&self, loaded: usize) -> bool {
+        self.cursor.is_some() && loaded >= KANBAN_RECORDS_PER_GROUP
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct KanbanGroupQuery {
+    pub object: ObjectMetadata,
+    pub field: front_core::projection::FieldMetadata,
+    pub filter: Option<Value>,
+    pub order_by: Option<Value>,
+    pub depth: usize,
+}
+
+pub async fn load_group_records_page(
+    token: &str,
+    query: &KanbanGroupQuery,
+    value: Option<&str>,
+    after: Option<String>,
+    cancellation: &RecordScanCancellation,
+) -> Result<KanbanGroupPage, String> {
+    cancellation.ensure_active()?;
+    let response = load_records_page(
+        token,
+        &query.object,
+        RecordPageArgs {
+            after,
+            filter: Some(record_group_filter(
+                query.filter.clone(),
+                &query.field,
+                value,
+            )),
+            order_by: query.order_by.clone(),
+            depth: query.depth,
+            include_total_count: false,
+        },
+        KANBAN_RECORDS_PER_GROUP,
+        Some(cancellation.clone()),
+    )
+    .await?;
+    cancellation.ensure_active()?;
+
+    Ok(KanbanGroupPage {
+        value: value.map(str::to_string),
+        records: records_from_response(&response, &query.object.name_plural),
+        cursor: end_cursor(&response, &query.object.name_plural),
+    })
+}
+
+pub async fn load_kanban_group_pages(
+    token: &str,
+    query: &KanbanGroupQuery,
+    group_values: Vec<Option<String>>,
+    cancellation: &RecordScanCancellation,
+) -> Result<Vec<KanbanGroupPage>, String> {
+    let group_values = unique_group_values(group_values);
+    if group_values.is_empty() {
+        return Ok(Vec::new());
+    }
+    cancellation.ensure_active()?;
+    let token = token.to_string();
+    let query = query.clone();
+    let cancellation = cancellation.clone();
+    let pages = stream::iter(group_values.iter().cloned().map(|value| {
+        let token = token.clone();
+        let query = query.clone();
+        let cancellation = cancellation.clone();
+        async move {
+            cancellation.ensure_active()?;
+            load_group_records_page(&token, &query, value.as_deref(), None, &cancellation).await
+        }
+    }))
+    .buffer_unordered(GROUP_COUNT_CONCURRENCY)
+    .try_collect::<Vec<_>>()
+    .await?;
+    cancellation.ensure_active()?;
+
+    Ok(align_group_pages(&group_values, pages))
+}
+
+fn unique_group_values(group_values: Vec<Option<String>>) -> Vec<Option<String>> {
+    let mut seen = HashSet::new();
+    let mut unique = Vec::new();
+    for value in group_values {
+        if seen.insert(value.clone()) {
+            unique.push(value);
+        }
+    }
+    unique
+}
+
+fn align_group_pages(
+    group_values: &[Option<String>],
+    pages: Vec<KanbanGroupPage>,
+) -> Vec<KanbanGroupPage> {
+    let mut pages_by_value = pages
+        .into_iter()
+        .map(|page| (page.value.clone(), page))
+        .collect::<HashMap<_, _>>();
+    group_values
+        .iter()
+        .cloned()
+        .map(|value| {
+            pages_by_value.remove(&value).unwrap_or(KanbanGroupPage {
+                value,
+                records: Vec::new(),
+                cursor: None,
+            })
+        })
+        .collect()
 }
 
 fn relation_group_label_batches(group_values: &[Option<String>]) -> Vec<Vec<String>> {
@@ -1062,7 +1208,7 @@ mod tests {
             field_type: "SELECT".to_string(),
             ..Default::default()
         };
-        let filter = record_group_count_filter(
+        let filter = record_group_filter(
             Some(serde_json::json!({ "name": { "ilike": "%Ada%" } })),
             &field,
             Some("WON"),
@@ -1080,6 +1226,72 @@ mod tests {
     }
 
     #[test]
+    fn kanban_columns_offer_load_more_only_after_a_full_page_with_a_cursor() {
+        let page = KanbanGroupPage {
+            value: Some("WON".to_string()),
+            records: vec![serde_json::json!({ "id": "record-1" })],
+            cursor: Some("cursor-1".to_string()),
+        };
+
+        assert!(page.shows_load_more(KANBAN_RECORDS_PER_GROUP));
+        assert!(!page.shows_load_more(KANBAN_RECORDS_PER_GROUP - 1));
+        assert!(!KanbanGroupPage {
+            cursor: None,
+            ..page.clone()
+        }
+        .shows_load_more(KANBAN_RECORDS_PER_GROUP));
+    }
+
+    #[test]
+    fn kanban_group_pages_query_each_column_once_and_keep_view_order() {
+        let unique = unique_group_values(vec![
+            Some("OPEN".to_string()),
+            Some("OPEN".to_string()),
+            None,
+            None,
+            Some("WON".to_string()),
+        ]);
+
+        assert_eq!(
+            unique,
+            vec![Some("OPEN".to_string()), None, Some("WON".to_string())]
+        );
+
+        let aligned = align_group_pages(
+            &unique,
+            vec![
+                KanbanGroupPage {
+                    value: Some("WON".to_string()),
+                    records: Vec::new(),
+                    cursor: None,
+                },
+                KanbanGroupPage {
+                    value: None,
+                    records: Vec::new(),
+                    cursor: Some("null-cursor".to_string()),
+                },
+            ],
+        );
+
+        assert_eq!(
+            aligned
+                .iter()
+                .map(|page| page.value.clone())
+                .collect::<Vec<_>>(),
+            unique
+        );
+        assert_eq!(
+            aligned[0],
+            KanbanGroupPage {
+                value: Some("OPEN".to_string()),
+                records: Vec::new(),
+                cursor: None,
+            }
+        );
+        assert_eq!(aligned[1].cursor.as_deref(), Some("null-cursor"));
+    }
+
+    #[test]
     fn relation_group_count_filters_use_the_many_to_one_join_column() {
         let field = FieldMetadata {
             name: "company".to_string(),
@@ -1092,11 +1304,11 @@ mod tests {
         };
 
         assert_eq!(
-            record_group_count_filter(None, &field, Some("company-id")),
+            record_group_filter(None, &field, Some("company-id")),
             serde_json::json!({ "companyId": { "eq": "company-id" } })
         );
         assert_eq!(
-            record_group_count_filter(None, &field, None),
+            record_group_filter(None, &field, None),
             serde_json::json!({ "companyId": { "is": "NULL" } })
         );
     }

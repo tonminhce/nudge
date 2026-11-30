@@ -26,6 +26,7 @@ use web_sys::KeyboardEvent;
 
 use crate::app::AuthState;
 use crate::records::update_record;
+use crate::records::KanbanGroupPage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecordViewType {
@@ -38,6 +39,9 @@ pub enum RecordViewType {
 #[derive(Clone)]
 pub struct KanbanViewOptions {
     pub group_counts: Vec<(Option<String>, usize)>,
+    pub group_pages: Vec<KanbanGroupPage>,
+    pub loading_group: Option<Option<String>>,
+    pub on_load_more: Callback<Option<String>>,
     pub relation_group_labels: HashMap<String, String>,
     pub on_drop_success: Callback<()>,
     pub token: Option<String>,
@@ -86,7 +90,7 @@ pub fn alternate_view(
             view! { <RecordListView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Kanban => {
-            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts relation_group_labels=kanban_options.relation_group_labels on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
+            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts group_pages=kanban_options.group_pages loading_group=kanban_options.loading_group on_load_more=kanban_options.on_load_more relation_group_labels=kanban_options.relation_group_labels on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
         }
         RecordViewType::Calendar => {
             view! { <RecordCalendarView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
@@ -391,6 +395,16 @@ fn record_group_value(record: &Value, field: &FieldMetadata) -> Option<String> {
         .map(str::to_string)
 }
 
+fn column_offers_load_more(
+    value: &Option<String>,
+    loaded_cards: usize,
+    group_pages: &[KanbanGroupPage],
+) -> bool {
+    group_pages
+        .iter()
+        .any(|page| &page.value == value && page.shows_load_more(loaded_cards))
+}
+
 fn relation_group_title(
     records: &[Value],
     field: &FieldMetadata,
@@ -581,6 +595,9 @@ pub fn RecordKanbanView(
     view_metadata: RecordViewMetadata,
     view_id: Option<String>,
     group_counts: Vec<(Option<String>, usize)>,
+    group_pages: Vec<KanbanGroupPage>,
+    loading_group: Option<Option<String>>,
+    on_load_more: Callback<Option<String>>,
     relation_group_labels: HashMap<String, String>,
     on_drop_success: Callback<()>,
     token: Option<String>,
@@ -689,6 +706,19 @@ pub fn RecordKanbanView(
                     let target_count = column.count;
                     let target_title = column.title.clone();
                     let target_key = target_value.clone();
+                    let loaded_cards = target_records.len();
+                    let more_group_value = target_value.clone();
+                    let show_load_more =
+                        column_offers_load_more(&more_group_value, loaded_cards, &group_pages);
+                    let more_loading = loading_group
+                        .as_ref()
+                        .is_some_and(|loading| loading == &more_group_value);
+                    let more_label = if more_loading {
+                        "Loading..."
+                    } else {
+                        "Load more"
+                    };
+                    let load_more_for_column = on_load_more;
                     let pending_for_drop = pending;
                     let move_record_for_drop = move_record_to_group;
                     let plural_for_cards = plural.clone();
@@ -837,6 +867,18 @@ pub fn RecordKanbanView(
                                         }
                                     }
                                 </For>
+                                <Show when=move || show_load_more>
+                                    {
+                                        let click_group_value = more_group_value.clone();
+                                        view! {
+                                            <button class="t-button record-kanban-load-more" data-variant="outline" data-color="neutral" data-size="sm"
+                                                disabled=move || more_loading
+                                                on:click=move |_| load_more_for_column.run(click_group_value.clone())>
+                                                {more_label}
+                                            </button>
+                                        }
+                                    }
+                                </Show>
                             </div>
                         </section>
                     }
@@ -1824,6 +1866,7 @@ mod tests {
             ..Default::default()
         };
         let records: Vec<Value> = Vec::new();
+        let group_pages: Vec<KanbanGroupPage> = Vec::new();
         let group_counts: Vec<(Option<String>, usize)> = Vec::new();
         let user = json!({
             "currentUserWorkspace": {
@@ -1848,6 +1891,9 @@ mod tests {
                     view_metadata=metadata
                     view_id=Some(String::from("kanban"))
                     group_counts=group_counts
+                    group_pages=group_pages
+                    loading_group=None
+                    on_load_more=Callback::new(|_: Option<String>| {})
                     relation_group_labels=HashMap::new()
                     on_drop_success=Callback::new(|_: ()| {})
                     token=Some(String::from("token"))
@@ -1889,5 +1935,45 @@ mod tests {
             "empty columns must not render: {html}"
         );
         assert!(html.contains("aria-label=\"Kanban board\""), "{html}");
+    }
+
+    #[test]
+    fn a_column_offers_load_more_only_while_its_page_has_a_cursor() {
+        let qualified = Some("QUALIFIED".to_string());
+        let pages = vec![KanbanGroupPage {
+            value: qualified.clone(),
+            records: Vec::new(),
+            cursor: Some("next-cursor".to_string()),
+        }];
+
+        assert!(column_offers_load_more(
+            &qualified,
+            crate::records::KANBAN_RECORDS_PER_GROUP,
+            &pages
+        ));
+        assert!(
+            !column_offers_load_more(
+                &qualified,
+                crate::records::KANBAN_RECORDS_PER_GROUP - 1,
+                &pages
+            ),
+            "a partial column page must not offer more"
+        );
+        assert!(
+            !column_offers_load_more(&Some("NEW".to_string()), 20, &pages),
+            "only the fetched column may offer more"
+        );
+        assert!(
+            !column_offers_load_more(
+                &qualified,
+                20,
+                &[KanbanGroupPage {
+                    value: qualified.clone(),
+                    records: Vec::new(),
+                    cursor: None,
+                }]
+            ),
+            "an exhausted column must not offer more"
+        );
     }
 }
