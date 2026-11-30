@@ -1,4 +1,6 @@
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
@@ -9,6 +11,7 @@ use front_core::query_builder::find_many_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
 use front_core::record_fields::editable_fields;
+use futures_util::stream::{self, StreamExt, TryStreamExt};
 use leptos::prelude::GetUntracked;
 use leptos::prelude::RwSignal;
 use leptos::prelude::Set;
@@ -16,12 +19,74 @@ use leptos::prelude::Update;
 use serde_json::json;
 use serde_json::Value;
 
+use crate::record_filters::combine_filters;
+
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
-const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId viewGroups { id viewId fieldValue position isVisible } } } } }"#;
+const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"#;
 const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"#;
 const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
 const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
+const GROUP_COUNT_CONCURRENCY: usize = 4;
+
+#[derive(Clone)]
+pub struct RecordScanCancellation {
+    cancelled: Rc<Cell<bool>>,
+    #[cfg(target_arch = "wasm32")]
+    abort_controller: Option<web_sys::AbortController>,
+}
+
+impl Default for RecordScanCancellation {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl RecordScanCancellation {
+    pub fn new() -> Self {
+        Self {
+            cancelled: Rc::new(Cell::new(false)),
+            #[cfg(target_arch = "wasm32")]
+            abort_controller: web_sys::AbortController::new().ok(),
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.cancelled.set(true);
+        #[cfg(target_arch = "wasm32")]
+        if let Some(controller) = &self.abort_controller {
+            controller.abort();
+        }
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.get()
+    }
+
+    fn ensure_active(&self) -> Result<(), String> {
+        if self.is_cancelled() {
+            Err(String::from("Record scan cancelled"))
+        } else {
+            Ok(())
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn abort_signal(&self) -> Option<web_sys::AbortSignal> {
+        self.abort_controller
+            .as_ref()
+            .map(web_sys::AbortController::signal)
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct RecordPageArgs {
+    pub after: Option<String>,
+    pub filter: Option<Value>,
+    pub order_by: Option<Value>,
+    pub depth: usize,
+    pub include_total_count: bool,
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct RecordMetadata {
@@ -178,16 +243,41 @@ pub async fn load_command_menu_items(
 pub async fn load_records(
     token: &str,
     object: &ObjectMetadata,
-    after: Option<String>,
-    filter: Option<Value>,
-    order_by: Option<Value>,
-    depth: usize,
-    include_total_count: bool,
+    args: RecordPageArgs,
 ) -> Result<Value, String> {
+    load_records_page(token, object, args, 60, None).await
+}
+
+pub async fn load_records_cancellable(
+    token: &str,
+    object: &ObjectMetadata,
+    args: RecordPageArgs,
+    cancellation: &RecordScanCancellation,
+) -> Result<Value, String> {
+    load_records_page(token, object, args, 60, Some(cancellation.clone())).await
+}
+
+async fn load_records_page(
+    token: &str,
+    object: &ObjectMetadata,
+    args: RecordPageArgs,
+    first: usize,
+    cancellation: Option<RecordScanCancellation>,
+) -> Result<Value, String> {
+    let RecordPageArgs {
+        after,
+        filter,
+        order_by,
+        depth,
+        include_total_count,
+    } = args;
+    if let Some(cancellation) = cancellation.as_ref() {
+        cancellation.ensure_active()?;
+    }
     let document = find_many_query(
         object,
         FindManyArgs {
-            first: Some(60),
+            first: Some(first),
             after,
             filter,
             order_by,
@@ -197,16 +287,49 @@ pub async fn load_records(
         },
     )
     .map_err(|error| error.to_string())?;
-    BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            &document.query,
-            RequestOptions::new(Endpoint::Core)
-                .variables(Value::Object(document.variables))
-                .bearer_token(token),
-        )
+    let client = BrowserGraphQLClient::new();
+    let options = RequestOptions::new(Endpoint::Core)
+        .variables(Value::Object(document.variables))
+        .bearer_token(token);
+    #[cfg(target_arch = "wasm32")]
+    if let Some(signal) = cancellation
+        .as_ref()
+        .and_then(RecordScanCancellation::abort_signal)
+    {
+        return client
+            .execute_data_with_abort_signal(
+                &crate::app::server_url(),
+                &document.query,
+                options,
+                &signal,
+            )
+            .await
+            .map_err(|error| error.to_string());
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = cancellation;
+    client
+        .execute_data(&crate::app::server_url(), &document.query, options)
         .await
         .map_err(|error| error.to_string())
+}
+
+fn record_group_count_filter(
+    filter: Option<Value>,
+    field_name: &str,
+    field_value: Option<&str>,
+) -> Value {
+    let group_filter = match field_value {
+        Some(value) => serde_json::json!({ (field_name): { "eq": value } }),
+        None => serde_json::json!({
+            "or": [
+                { (field_name): { "is": "NULL" } },
+                { (field_name): { "eq": "" } },
+            ]
+        }),
+    };
+    combine_filters(filter.into_iter().chain([group_filter]).collect())
+        .expect("a group count filter has a group predicate")
 }
 
 pub async fn load_record_group_counts(
@@ -214,7 +337,12 @@ pub async fn load_record_group_counts(
     object: &ObjectMetadata,
     field: &front_core::projection::FieldMetadata,
     filter: Option<Value>,
+    cancellation: &RecordScanCancellation,
 ) -> Result<Vec<(Option<String>, usize)>, String> {
+    if field.field_type != "SELECT" {
+        return Ok(Vec::new());
+    }
+    cancellation.ensure_active()?;
     let options = field
         .options
         .as_ref()
@@ -225,50 +353,47 @@ pub async fn load_record_group_counts(
         .filter(|value| !value.is_empty())
         .map(str::to_string)
         .collect::<Vec<_>>();
-    let mut counts = HashMap::<Option<String>, usize>::new();
-    for value in &options {
-        counts.insert(Some(value.clone()), 0);
-    }
-    counts.insert(None, 0);
-
-    let mut after = None;
-    loop {
-        let include_total_count = after.is_none();
-        let response = load_records(
-            token,
-            object,
-            after,
-            filter.clone(),
-            None,
-            0,
-            include_total_count,
-        )
-        .await?;
-        for record in records_from_response(&response, &object.name_plural) {
-            let value = record
-                .get(&field.name)
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty())
-                .map(str::to_string);
-            *counts.entry(value).or_default() += 1;
+    let token = token.to_string();
+    let object = object.clone();
+    let field_name = field.name.clone();
+    let cancellation = cancellation.clone();
+    let mut count_targets = options.iter().cloned().map(Some).collect::<Vec<_>>();
+    count_targets.push(None);
+    let counts = stream::iter(count_targets.into_iter().map(|value| {
+        let token = token.clone();
+        let object = object.clone();
+        let field_name = field_name.clone();
+        let filter = filter.clone();
+        let cancellation = cancellation.clone();
+        async move {
+            cancellation.ensure_active()?;
+            let group_filter = record_group_count_filter(filter, &field_name, value.as_deref());
+            let response = load_records_page(
+                &token,
+                &object,
+                RecordPageArgs {
+                    filter: Some(group_filter),
+                    depth: 0,
+                    include_total_count: true,
+                    ..Default::default()
+                },
+                0,
+                Some(cancellation.clone()),
+            )
+            .await?;
+            let count = response[object.name_plural.as_str()]["totalCount"]
+                .as_u64()
+                .ok_or_else(|| {
+                    format!("The {} group count was not returned", object.label_plural)
+                })? as usize;
+            Ok::<_, String>((value, count))
         }
-        let connection = response
-            .get(&object.name_plural)
-            .ok_or_else(|| format!("The {} records were not returned", object.label_plural))?;
-        if !connection["pageInfo"]["hasNextPage"]
-            .as_bool()
-            .unwrap_or_default()
-        {
-            break;
-        }
-        after = end_cursor(&response, &object.name_plural);
-        if after.is_none() {
-            return Err(format!(
-                "The {} records did not include a next cursor",
-                object.label_plural
-            ));
-        }
-    }
+    }))
+    .buffer_unordered(GROUP_COUNT_CONCURRENCY)
+    .try_collect::<Vec<_>>()
+    .await?;
+    cancellation.ensure_active()?;
+    let counts = counts.into_iter().collect::<HashMap<_, _>>();
 
     let mut ordered_counts = options
         .into_iter()
@@ -299,7 +424,16 @@ pub async fn load_relation_options(
             continue;
         }
         let target = relation.target_object_metadata.as_ref();
-        let response = load_records(token, target, None, None, None, 1, false).await?;
+        let response = load_records(
+            token,
+            target,
+            RecordPageArgs {
+                depth: 1,
+                include_total_count: false,
+                ..Default::default()
+            },
+        )
+        .await?;
         options.insert(
             field.name.clone(),
             records_from_response(&response, &target.name_plural),
@@ -373,8 +507,8 @@ pub fn end_cursor(response: &Value, plural: &str) -> Option<String> {
         .map(str::to_string)
 }
 
-const UPDATE_VIEW_MUTATION: &str = r#"mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position } }"#;
-const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }"#;
+const UPDATE_VIEW_MUTATION: &str = r#"mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#;
+const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#;
 const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
@@ -648,20 +782,17 @@ pub async fn create_view_from_current(
     name: &str,
     view_type: &str,
     is_private: bool,
+    main_group_by_field_metadata_id: Option<&str>,
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<Value, String> {
-    let created = metadata_mutation(
-        token,
-        CREATE_VIEW_MUTATION,
-        json!({ "input": {
-            "objectMetadataId": source.object_metadata_id,
-            "name": name,
-            "icon": view_icon_for_type(view_type),
-            "type": view_type,
-            "isPrivate": is_private,
-        }}),
-    )
-    .await?;
+    let input = create_view_input(
+        source,
+        name,
+        view_type,
+        is_private,
+        main_group_by_field_metadata_id,
+    )?;
+    let created = metadata_mutation(token, CREATE_VIEW_MUTATION, json!({ "input": input })).await?;
     let view = created
         .get("createView")
         .cloned()
@@ -736,6 +867,29 @@ pub async fn create_view_from_current(
     Ok(view)
 }
 
+fn create_view_input(
+    source: &front_core::metadata_store::MinimalView,
+    name: &str,
+    view_type: &str,
+    is_private: bool,
+    main_group_by_field_metadata_id: Option<&str>,
+) -> Result<Value, String> {
+    let mut input = json!({
+        "objectMetadataId": source.object_metadata_id,
+        "name": name,
+        "icon": view_icon_for_type(view_type),
+        "type": view_type,
+        "isPrivate": is_private,
+    });
+    if view_type == "KANBAN" {
+        let field_id = main_group_by_field_metadata_id
+            .filter(|field_id| !field_id.is_empty())
+            .ok_or_else(|| String::from("Kanban views require a group-by field"))?;
+        input["mainGroupByFieldMetadataId"] = json!(field_id);
+    }
+    Ok(input)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -786,6 +940,71 @@ mod tests {
             change,
             ViewFieldVisibilityChange::Create { position: 10.0, .. }
         ));
+    }
+
+    #[test]
+    fn kanban_create_payload_includes_the_required_group_field_metadata_id() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            ..Default::default()
+        };
+        let input = create_view_input(&source, "By stage", "KANBAN", false, Some("stage-field"))
+            .expect("a Kanban payload has a group-by field");
+
+        assert_eq!(input["objectMetadataId"], "person-object");
+        assert_eq!(input["mainGroupByFieldMetadataId"], "stage-field");
+        assert_eq!(input["type"], "KANBAN");
+        assert_eq!(input["isPrivate"], false);
+    }
+
+    #[test]
+    fn kanban_create_payload_rejects_missing_group_field_metadata_id() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            ..Default::default()
+        };
+
+        assert_eq!(
+            create_view_input(&source, "By stage", "KANBAN", false, None)
+                .expect_err("a Kanban payload requires a group-by field"),
+            "Kanban views require a group-by field"
+        );
+    }
+
+    #[test]
+    fn group_count_filters_preserve_the_view_filter_and_target_the_group_field() {
+        let filter = record_group_count_filter(
+            Some(serde_json::json!({ "name": { "ilike": "%Ada%" } })),
+            "stage",
+            Some("WON"),
+        );
+
+        assert_eq!(
+            filter,
+            serde_json::json!({
+                "and": [
+                    { "name": { "ilike": "%Ada%" } },
+                    { "stage": { "eq": "WON" } },
+                ]
+            })
+        );
+    }
+
+    #[test]
+    fn record_scan_cancellation_is_shared_with_in_flight_clones() {
+        let scan = RecordScanCancellation::new();
+        let in_flight = scan.clone();
+        assert!(in_flight.ensure_active().is_ok());
+
+        scan.cancel();
+
+        assert!(in_flight.is_cancelled());
+        assert_eq!(
+            in_flight.ensure_active().unwrap_err(),
+            "Record scan cancelled"
+        );
     }
 
     #[test]

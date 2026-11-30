@@ -1366,6 +1366,8 @@ pub struct ViewRow {
     pub object_label_singular: Option<String>,
     pub object_label_plural: Option<String>,
     pub created_by_user_workspace_id: Option<Uuid>,
+    pub main_group_by_field_metadata_id: Option<Uuid>,
+    pub should_hide_empty_groups: bool,
 }
 
 pub fn resolve_view_name(
@@ -1464,6 +1466,8 @@ pub fn view_dto(view: &ViewRow) -> Value {
         "icon": view.icon,
         "visibility": view.visibility,
         "createdByUserWorkspaceId": view.created_by_user_workspace_id.map(|id| id.to_string()),
+        "mainGroupByFieldMetadataId": view.main_group_by_field_metadata_id.map(|id| id.to_string()),
+        "shouldHideEmptyGroups": view.should_hide_empty_groups,
     })
 }
 
@@ -4558,30 +4562,38 @@ mod db_tests {
             .unwrap_or_default()
     }
 
+    struct SelectFieldFixture<'a> {
+        id: Uuid,
+        name: &'a str,
+        label: &'a str,
+        options: &'a [&'a str],
+    }
+
     async fn insert_select_field(
         state: &AppState,
         workspace_id: Uuid,
         application_id: Uuid,
         object_id: Uuid,
-        field_id: Uuid,
-        options: &[&str],
+        field: SelectFieldFixture<'_>,
     ) {
         sqlx::query(
             "INSERT INTO core.\"fieldMetadata\" \
              (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
               \"universalIdentifier\", \"applicationId\", \"isNullable\") \
-             VALUES ($1, $2, 'SELECT', 'stage', 'Stage', $3, $4, $5, true)",
+             VALUES ($1, $2, 'SELECT', $3, $4, $5, $6, $7, true)",
         )
-        .bind(field_id)
+        .bind(field.id)
         .bind(object_id)
+        .bind(field.name)
+        .bind(field.label)
         .bind(workspace_id)
-        .bind(field_id)
+        .bind(field.id)
         .bind(application_id)
         .execute(&state.core_pool)
         .await
         .expect("inserting the select fixture field");
 
-        for (position, value) in options.iter().enumerate() {
+        for (position, value) in field.options.iter().enumerate() {
             let option_id = Uuid::new_v4();
 
             sqlx::query(
@@ -4592,7 +4604,7 @@ mod db_tests {
             )
             .bind(option_id)
             .bind(option_id)
-            .bind(field_id)
+            .bind(field.id)
             .bind(*value)
             .bind(workspace_id)
             .bind(application_id)
@@ -4619,8 +4631,12 @@ mod db_tests {
             workspace_id,
             application_id,
             object_id,
-            stage_field_id,
-            &["NEW", "WON"],
+            SelectFieldFixture {
+                id: stage_field_id,
+                name: "stage",
+                label: "Stage",
+                options: &["NEW", "WON"],
+            },
         )
         .await;
         let view_id = ranked_id(workspace_id, 101);
@@ -5558,7 +5574,7 @@ mod db_tests {
         let _guard = TEST_LOCK.lock().await;
         let state = test_state(&url).await;
         let (workspace_id, _) = create_workspace(&state).await;
-        let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
         let view_id = ranked_id(workspace_id, 501);
 
         let created = run_operation(
@@ -5570,6 +5586,7 @@ mod db_tests {
                 "objectMetadataId": object_id.to_string(),
                 "name": "Grouped",
                 "icon": "IconTable",
+                "mainGroupByFieldMetadataId": field_id.to_string(),
             }),
         )
         .await;
@@ -5619,6 +5636,46 @@ mod db_tests {
             "Lost"
         );
 
+        let listed_views = run_query(
+            &state,
+            workspace_id,
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"#,
+        )
+        .await;
+        assert!(
+            listed_views.errors.is_empty(),
+            "views with nested groups failed: {}",
+            listed_views.to_json()
+        );
+        let views_node = node(&listed_views, "views");
+        let listed_view = views_node["edges"]
+            .as_array()
+            .expect("views connection edges")
+            .iter()
+            .find(|edge| edge["node"]["id"] == view_id.to_string())
+            .expect("created view in views connection");
+        assert_eq!(
+            listed_view["node"]["mainGroupByFieldMetadataId"],
+            field_id.to_string()
+        );
+        assert_eq!(listed_view["node"]["shouldHideEmptyGroups"], false);
+        let listed_group = listed_view["node"]["viewGroups"]
+            .as_array()
+            .expect("view groups are returned as an array")
+            .iter()
+            .find(|group| group["id"] == group_id)
+            .expect("updated group in the views response");
+        assert_eq!(
+            listed_group,
+            &json!({
+                "id": group_id,
+                "viewId": view_id.to_string(),
+                "fieldValue": "Lost",
+                "position": 2.0,
+                "isVisible": true,
+            })
+        );
+
         let field_group = run_operation(
             &state,
             workspace_id,
@@ -5665,6 +5722,31 @@ mod db_tests {
             "Lost"
         );
 
+        let updated_view = run_operation(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({
+                "id": view_id.to_string(),
+                "mainGroupByFieldMetadataId": null,
+                "shouldHideEmptyGroups": true,
+            }),
+        )
+        .await;
+        assert!(
+            updated_view.errors.is_empty(),
+            "updateView grouping metadata failed: {}",
+            updated_view.to_json()
+        );
+        assert_eq!(
+            node(&updated_view, "updateView")["mainGroupByFieldMetadataId"],
+            Value::Null
+        );
+        assert_eq!(
+            node(&updated_view, "updateView")["shouldHideEmptyGroups"],
+            true
+        );
+
         let dropped_field_group = run_operation(
             &state,
             workspace_id,
@@ -5690,6 +5772,116 @@ mod db_tests {
                 .map(|items| items.len()),
             Some(0)
         );
+    }
+
+    #[tokio::test]
+    async fn changing_a_view_group_field_reseeds_groups_from_the_new_field_options() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let stage_field_id = ranked_id(workspace_id, 601);
+        let phase_field_id = ranked_id(workspace_id, 602);
+        insert_select_field(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            SelectFieldFixture {
+                id: stage_field_id,
+                name: "stage",
+                label: "Stage",
+                options: &["NEW", "WON"],
+            },
+        )
+        .await;
+        insert_select_field(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            SelectFieldFixture {
+                id: phase_field_id,
+                name: "phase",
+                label: "Phase",
+                options: &["QUALIFIED", "LOST", "ON_HOLD"],
+            },
+        )
+        .await;
+        let view_id = ranked_id(workspace_id, 603);
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": view_id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "name": "Grouped table",
+                "icon": "IconTable",
+                "mainGroupByFieldMetadataId": stage_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+        let initial = run_view_query(
+            &state,
+            workspace_id,
+            "getViewGroups",
+            vec![("viewId", json!(view_id.to_string()))],
+        )
+        .await;
+        let mut initial_values = node(&initial, "getViewGroups")
+            .as_array()
+            .expect("initial view groups")
+            .iter()
+            .filter_map(|group| group["fieldValue"].as_str().map(str::to_string))
+            .collect::<Vec<_>>();
+        initial_values.sort();
+        assert_eq!(initial_values, vec!["", "NEW", "WON"]);
+
+        let updated = run_operation(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({
+                "id": view_id.to_string(),
+                "mainGroupByFieldMetadataId": phase_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(
+            updated.errors.is_empty(),
+            "updateView failed: {}",
+            updated.to_json()
+        );
+        assert_eq!(
+            node(&updated, "updateView")["mainGroupByFieldMetadataId"],
+            phase_field_id.to_string()
+        );
+
+        let groups = run_view_query(
+            &state,
+            workspace_id,
+            "getViewGroups",
+            vec![("viewId", json!(view_id.to_string()))],
+        )
+        .await;
+        let mut values = node(&groups, "getViewGroups")
+            .as_array()
+            .expect("updated view groups")
+            .iter()
+            .filter_map(|group| group["fieldValue"].as_str().map(str::to_string))
+            .collect::<Vec<_>>();
+        values.sort();
+        assert_eq!(values, vec!["", "LOST", "ON_HOLD", "QUALIFIED"]);
     }
 
     #[tokio::test]
