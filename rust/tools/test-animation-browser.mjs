@@ -300,6 +300,31 @@ try {
   const dialogEntering = await lifecycle();
   assert.equal(dialogEntering.starting, true, 'modal rendered a starting-style frame before fading in');
   const dialogBackdrop = await mousePoint('.t-dialog-backdrop');
+  const dialogHitTest = await evaluate(`(() => {
+    const viewport = document.querySelector('.t-dialog-viewport');
+    const backdrop = document.querySelector('.t-dialog-backdrop');
+    const popup = document.querySelector('.t-dialog-popup');
+    const outside = document.elementFromPoint(2, 2);
+    const box = popup.getBoundingClientRect();
+    const centre = document.elementFromPoint(
+      Math.round(box.left + box.width / 2),
+      Math.round(box.top + box.height / 2),
+    );
+    const rect = (element) => { const r = element.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+    return {
+      viewportRect: rect(viewport),
+      backdropRect: rect(backdrop),
+      viewportPointerEvents: getComputedStyle(viewport).pointerEvents,
+      backdropPrecedesViewport: backdrop.parentElement === viewport.parentElement
+        && Boolean(backdrop.compareDocumentPosition(viewport) & Node.DOCUMENT_POSITION_FOLLOWING),
+      outsideHitsViewport: outside === viewport,
+      centreInsidePopup: popup.contains(centre),
+      centreTag: centre ? centre.nodeName + '.' + (centre.className || '') : 'null',
+    };
+  })()`);
+  assert.equal(dialogHitTest.backdropPrecedesViewport, true, 'the backdrop must precede the viewport as a sibling so it cannot paint over the popup: ' + JSON.stringify(dialogHitTest));
+  assert.equal(dialogHitTest.outsideHitsViewport, true, 'the outside point must land on the dismissable viewport surface: ' + JSON.stringify(dialogHitTest));
+  assert.equal(dialogHitTest.centreInsidePopup, true, 'the popup centre must stay above the backdrop: ' + JSON.stringify(dialogHitTest));
   const dialogOpen = await style('.t-dialog-popup');
   assert.equal(dialogOpen.opacity, '1');
   assert.equal(dialogOpen.starting, false);
@@ -309,7 +334,16 @@ try {
   assert.equal(dialogOpen.pointerEvents, 'auto');
   assert.equal(dialogOpen.inBody, true);
   assert.equal(dialogOpen.insideGallery, false);
-  evidence.normalMotion.dialogEnter = { lifecycle: dialogEntering, settled: dialogOpen, backdropPoint: dialogBackdrop };
+  evidence.normalMotion.dialogEnter = { lifecycle: dialogEntering, settled: dialogOpen, hitTest: dialogHitTest, backdropPoint: dialogBackdrop };
+  const popupCentre = await mousePoint('.t-dialog-popup');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: popupCentre.x, y: popupCentre.y });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: popupCentre.x, y: popupCentre.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: popupCentre.x, y: popupCentre.y, button: 'left', clickCount: 1 });
+  await frame();
+  const dialogAfterInsideClick = await style('.t-dialog-popup');
+  assert.equal(dialogAfterInsideClick.ending, false, 'a click inside the popup must not dismiss the dialog');
+  assert.equal(dialogAfterInsideClick.opacity, '1');
+  evidence.normalMotion.dialogInsideClick = dialogAfterInsideClick;
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 2, y: 2, button: 'left', clickCount: 1 });
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 2, y: 2, button: 'left', clickCount: 1 });
@@ -323,6 +357,60 @@ try {
   assert.equal(dialogLifecycle.ending, true, 'modal rendered an ending-style frame while fading out');
   await stopLifecycleWatch();
   evidence.normalMotion.dialogExit150ms = { style: dialogExit, lifecycle: dialogLifecycle, closePoint: dialogBackdrop };
+
+  await click('.light.gallery .t-button', 'Open backdrop-less modal');
+  await waitSelector('.t-dialog-popup');
+  await waitFor(() => evaluate('getComputedStyle(document.querySelector(".t-dialog-popup")).opacity === "1"'), 'backdrop-less modal enter fade complete');
+  const backdropless = await evaluate(`(() => {
+    const viewport = document.querySelector('.t-dialog-viewport');
+    const popup = document.querySelector('.t-dialog-popup');
+    const box = popup.getBoundingClientRect();
+    const centre = document.elementFromPoint(
+      Math.round(box.left + box.width / 2),
+      Math.round(box.top + box.height / 2),
+    );
+    return {
+      backdropCount: document.querySelectorAll('.t-dialog-backdrop').length,
+      backdropHiddenAttr: viewport.getAttribute('data-backdrop-hidden'),
+      viewportPointerEvents: getComputedStyle(viewport).pointerEvents,
+      popupPointerEvents: getComputedStyle(popup).pointerEvents,
+      outsideHitsViewport: document.elementFromPoint(2, 2) === viewport,
+      outsideTag: (() => { const e = document.elementFromPoint(2, 2); return e ? e.nodeName + '.' + (e.className || '') : 'null'; })(),
+      centreInsidePopup: popup.contains(centre),
+      centreTag: centre ? centre.nodeName + '.' + (centre.className || '') : 'null',
+    };
+  })()`);
+  assert.equal(backdropless.backdropCount, 0, 'a backdrop-less modal must omit the backdrop element: ' + JSON.stringify(backdropless));
+  assert.equal(backdropless.backdropHiddenAttr, 'true', JSON.stringify(backdropless));
+  assert.equal(backdropless.viewportPointerEvents, 'none', 'the full-bleed viewport must let clicks through: ' + JSON.stringify(backdropless));
+  assert.equal(backdropless.popupPointerEvents, 'auto', 'the popup must stay clickable: ' + JSON.stringify(backdropless));
+  assert.equal(backdropless.outsideHitsViewport, false, 'an outside point must reach the page, not the viewport: ' + JSON.stringify(backdropless));
+  assert.equal(backdropless.centreInsidePopup, true, JSON.stringify(backdropless));
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 2, y: 2, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 2, y: 2, button: 'left', clickCount: 1 });
+  await frame();
+  const backdroplessAfterOutsideClick = await style('.t-dialog-popup');
+  assert.equal(backdroplessAfterOutsideClick.ending, false, 'a click through the viewport must not dismiss a backdrop-less dialog');
+  assert.equal(backdroplessAfterOutsideClick.opacity, '1');
+  for (const type of ['keyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', {
+      type,
+      key: 'Escape',
+      code: 'Escape',
+      windowsVirtualKeyCode: 27,
+      nativeVirtualKeyCode: 27,
+    });
+  }
+  await delay(150);
+  const backdroplessAfterEscape = await style('.t-dialog-popup');
+  assert.equal(backdroplessAfterEscape.ending, true, 'Escape must dismiss a backdrop-less dialog');
+  await waitSelector('.t-dialog-popup', false);
+  evidence.normalMotion.dialogBackdropless = {
+    hitTest: backdropless,
+    afterOutsideClick: backdroplessAfterOutsideClick,
+    afterEscape: backdroplessAfterEscape,
+  };
 
   await send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],

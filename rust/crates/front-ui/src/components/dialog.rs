@@ -72,6 +72,7 @@ pub fn Modal(
     #[prop(optional, into)] on_open_change: Option<Callback<bool>>,
     #[prop(optional)] children: Option<ChildrenFn>,
     #[prop(optional)] footer: Option<ChildrenFn>,
+    #[prop(optional, default = true)] backdrop: bool,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {
     let controlled = open.is_some();
@@ -243,10 +244,23 @@ pub fn Modal(
             let body = body.unwrap_or_else(|| ChildrenFn::to_children(|| ()));
             let title_for_heading = title.clone();
             view! {
+                {if backdrop {
+                    Some(view! {
+                        <div
+                            class=DIALOG_BACKDROP_CLASS
+                            role="presentation"
+                            data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                            data-ending-style=move || (!open.get() && mounted.get()).then_some("")
+                        ></div>
+                    })
+                } else {
+                    None
+                }}
                 <div
                     class=viewport_class.clone()
                     role="presentation"
                     style=viewport_style.clone()
+                    data-backdrop-hidden=if backdrop { "false" } else { "true" }
                     data-state=move || {
                         if entered.get() {
                             "open"
@@ -255,14 +269,8 @@ pub fn Modal(
                         }
                     }
                     inert=move || (!open.get()).then_some("")
+                    on:click=move |_| request_close()
                 >
-                    <div
-                        class=DIALOG_BACKDROP_CLASS
-                        role="presentation"
-                        data-starting-style=move || (open.get() && !entered.get()).then_some("")
-                        data-ending-style=move || (!open.get() && mounted.get()).then_some("")
-                        on:click=move |_| request_close()
-                    ></div>
                     <div
                         node_ref=popup_ref
                         class=popup_class.clone()
@@ -289,6 +297,7 @@ pub fn Modal(
                     </div>
                 </div>
             }
+            .into_view()
             .into_any()
         })
         .into_view()
@@ -356,6 +365,39 @@ mod tests {
         let out = (view! { <Modal title="T"/> }).into_view().to_html();
         assert!(!out.contains(DIALOG_VIEWPORT_CLASS), "{out}");
         assert!(!out.contains("role=\"dialog\""), "{out}");
+    }
+
+    #[test]
+    fn backdrop_precedes_the_viewport_so_it_cannot_cover_the_popup() {
+        let out = (view! { <Modal title="T" default_open=true /> })
+            .into_view()
+            .to_html();
+        let backdrop = out
+            .find(DIALOG_BACKDROP_CLASS)
+            .expect("backdrop must be rendered");
+        let viewport = out
+            .find(DIALOG_VIEWPORT_CLASS)
+            .expect("viewport must be rendered");
+        assert!(
+            backdrop < viewport,
+            "backdrop must be emitted before the viewport: {out}"
+        );
+        assert!(out.contains("data-backdrop-hidden=\"false\""), "{out}");
+        assert!(!out.contains("hidden=\"\""), "{out}");
+    }
+
+    #[test]
+    fn backdrop_less_modal_marks_the_viewport_click_through() {
+        let out = (view! { <Modal title="T" default_open=true backdrop=false /> })
+            .into_view()
+            .to_html();
+        assert!(out.contains("data-backdrop-hidden=\"true\""), "{out}");
+        assert!(
+            !out.contains(DIALOG_BACKDROP_CLASS),
+            "backdrop-less modal must omit the backdrop element, not hide it: {out}"
+        );
+        assert!(out.contains(DIALOG_VIEWPORT_CLASS), "{out}");
+        assert!(out.contains(DIALOG_POPUP_CLASS), "{out}");
     }
 
     #[test]

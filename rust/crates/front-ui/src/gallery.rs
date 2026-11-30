@@ -97,6 +97,7 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
     let (menu_open, set_menu_open) = signal(false);
     let (popover_open, set_popover_open) = signal(false);
     let (modal_open, set_modal_open) = signal(false);
+    let (backdropless_open, set_backdropless_open) = signal(false);
     let (details_open, set_details_open) = signal(true);
     let (toast_visible, set_toast_visible) = signal(true);
     let menu_trigger_ref = NodeRef::<leptos::html::Button>::new();
@@ -308,6 +309,10 @@ pub fn gallery_section(scheme: Scheme) -> impl IntoView {
                             {"Open modal"}
                         </Button>
                         <Modal title="Create view" size=ModalSize::Md open=modal_open on_open_change=move |next| set_modal_open.set(next) description="Choose a view type">{"Modal body"}</Modal>
+                        <Button variant=ButtonVariant::Outline on_click=Callback::new(move |_| set_backdropless_open.set(true))>
+                            {"Open backdrop-less modal"}
+                        </Button>
+                        <Modal title="Inline editor" size=ModalSize::Sm backdrop=false open=backdropless_open on_open_change=move |next| set_backdropless_open.set(next) description="Clicks outside the popup reach the page behind it">{"Backdrop-less body"}</Modal>
                         <SidePanel open=true width=400u32>{"Side panel content"}</SidePanel>
                     </div>
                 </section>

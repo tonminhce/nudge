@@ -209,12 +209,6 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .gallery-record-name { overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
 .gallery-company-badge { max-width: 100%; overflow: hidden; padding: 2px 8px; border-radius: 999px; color: var(--t-font-color-secondary); background: var(--t-background-tertiary); font-size: var(--t-font-size-sm); text-overflow: ellipsis; }
 .gallery-popover-menu { display: grid; gap: 2px; }
-.gallery .t-dialog-viewport { position: static; display: grid; gap: 12px; }
-.gallery .t-dialog-backdrop { display: none; }
-.gallery .t-dialog-popup { width: 100%; max-width: 100%; border: 1px solid var(--t-color-gray5); border-radius: 8px; }
-.gallery .t-dialog-header, .gallery .t-dialog-body, .gallery .t-dialog-footer { padding: 12px; }
-.gallery .t-dialog-title { margin: 0; font-size: var(--t-font-size-lg); }
-.gallery .t-dialog-description { margin: 4px 0 0; color: var(--t-font-color-tertiary); }
 .gallery .t-sidePanel-wrapper, .gallery .t-sidePanel { width: 100% !important; max-width: 100%; }
 .gallery .t-sidePanel { border: 1px solid var(--t-color-gray5); border-radius: 6px; }
 .gallery .t-sidePanel-content { padding: 12px; }

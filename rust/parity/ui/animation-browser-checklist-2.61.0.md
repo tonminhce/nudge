@@ -1,6 +1,6 @@
 # Animation parity browser checklist
 
-Upstream: Twenty CRM 2.61.0 at `4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0`.
+Upstream: Twenty CRM 2.61.0 at `4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0`, checked out at `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`. Directory paths below are relative to `packages/twenty-ui/src`; a bare file name is the module that first defines the behavior.
 Local target: Nudge `/gallery` served from the `feature/animation-parity` worktree.
 Inventory: [animation-inventory-2.61.0.md](animation-inventory-2.61.0.md), 40 blocks across 39 unique names and 804 motion declaration lines.
 
@@ -60,11 +60,24 @@ Collected from actual click, mouse-enter/leave, and focus-capable DOM interactio
 | Popover open, portal target | `position: fixed`, attached to `document.body`, outside `.gallery`, transition `opacity 0.15s` |
 | Toast dismiss click | item `inert` true, `aria-hidden="true"`, pointer-events none, transition durations `0.5s, 0.5s, 0.5s`, `document.activeElement` is the `.t-toast-viewport` region, node removed after 500 ms |
 | Dialog open, first frame | `data-starting-style` present at insertion, opacity below 1, transition `opacity 0.3s ease-out` |
-| Dialog open, settled | opacity 1, `data-starting-style` removed, pointer-events auto |
-| Dialog close, about 150 ms, measured again | opacity 0.442300, `data-ending-style` present, pointer-events none, node removed after the 300 ms exit |
+| Dialog open, settled | opacity 1, `data-starting-style` removed, `elementFromPoint` at the popup centre resolves inside `.t-dialog-popup` |
+| Dialog inside click | real mouse press/release at the popup centre leaves the dialog mounted with opacity 1 and no `data-ending-style` |
+| Dialog outside click | `elementFromPoint(2, 2)` resolves to `.t-dialog-viewport`, which carries the dismiss handler |
+| Dialog close, about 150 ms | opacity 0.376787, `data-ending-style` present, pointer-events none, node removed after the 300 ms exit |
+| Backdrop-less dialog open | no `.t-dialog-backdrop` node in the document, `data-backdrop-hidden="true"`, viewport pointer-events `none`, popup pointer-events `auto` |
+| Backdrop-less dialog outside click | `elementFromPoint(2, 2)` resolves to `BODY`, so the click reaches the page; the dialog stays mounted at opacity 1 with no `data-ending-style` |
+| Backdrop-less dialog Escape | Escape dismisses it: `data-ending-style` present, opacity 0.315142 mid-ramp, node removed after the exit |
 | Skeleton shimmer, animated | animation name `_skeletonShimmer_17v1i_1`, duration `1.5s`, timing `ease-in-out`, iteration `infinite`, first-frame transform `matrix(1, 0, 0, 1, -120, 0)` |
 
-The portal rows and the dialog enter/exit pair come from `node rust/tools/test-animation-browser.mjs`, which drives the gallery through Chrome DevTools Protocol, asserts the lifecycle with a `MutationObserver` on `data-starting-style` / `data-ending-style`, and prints the collected JSON. The dialog step must wait for the enter fade to settle before the outside click: closing during the enter transition interrupts it at a near-zero opacity, so the exit then measures as an instant jump to 0 instead of a 300 ms ramp.
+The portal rows and the dialog enter/exit pair come from `node rust/tools/test-animation-browser.mjs`, which drives the gallery through Chrome DevTools Protocol, asserts the lifecycle with a `MutationObserver` on `data-starting-style` / `data-ending-style`, and prints the collected JSON.
+
+Three things surfaced while making that step reliable, and all are now covered:
+
+- Stacking. `.t-dialog-backdrop` used to be the first child of `.t-dialog-viewport` while `.t-dialog-popup` carried no `position`. A positioned child paints above its non-positioned siblings, so the backdrop covered the dialog and a click on the dialog body dismissed it. Upstream keeps the Backdrop as a sibling that precedes the Viewport (`primitives/surfaces/Dialog/__stories__/DialogExample.tsx:22-23`), letting `z-index: 39` on the backdrop and `40` on the viewport order them correctly, so the port now renders them as siblings and moves the dismiss handler onto the viewport, which is the full-bleed surface.
+- Sampling. Reading the popup in the same tick it mounts catches it inside its own enter fade at a near-zero opacity, so the following outside click measured as an instant jump to 0 instead of a 300 ms ramp. The step waits for the enter fade to settle before it clicks.
+- Dead gallery overrides. `style.css` carried six `.gallery .t-dialog-*` rules from when the demo rendered inline. Once the dialog routes through a real portal the node is a `document.body` child, which the browser run confirms with `insideGallery: false`, so those selectors can never match and one of them (`display: none` on the backdrop) actively contradicted the parity target. They are removed rather than left as misleading no-ops.
+
+Upstream also carries `.viewport[data-backdrop-hidden='true'] { pointer-events: none }` with `> .popup { pointer-events: auto }` (`primitives/surfaces/internal/Dialog.module.scss:30-35`) for dialogs rendered without a backdrop, where the full-bleed viewport would otherwise swallow every click. `Modal` now takes a `backdrop` prop that emits that state and omits the backdrop element outright, which is what upstream does with `{backdrop && <Dialog.Backdrop />}`; the style module has no `.backdrop[hidden]` rule, so rendering-then-hiding would rely on the browser default stylesheet instead of the port.
 
 With reduced motion emulated in Chrome, the button and switch-thumb computed transition properties are `none` with `0s` duration; the collapsible keeps `height, opacity` properties with `0s` duration; the toast item computes `transition: none`; the toast countdown computes `display: none`; and the tooltip computes `transition: none`. These values match the component-specific upstream reduced-motion rules cited above.
 

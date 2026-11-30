@@ -49,9 +49,16 @@
   pointer-events: none;
 }
 
-.t-dialog-viewport[data-state="closed"] .t-dialog-popup,
-.t-dialog-viewport[data-state="closed"] .t-dialog-backdrop {
+.t-dialog-viewport[data-state="closed"] .t-dialog-popup {
   opacity: 0;
+}
+
+.t-dialog-viewport[data-backdrop-hidden="true"] {
+  pointer-events: none;
+}
+
+.t-dialog-viewport[data-backdrop-hidden="true"] > .t-dialog-popup {
+  pointer-events: auto;
 }
 
 .t-dialog-backdrop[data-starting-style],
