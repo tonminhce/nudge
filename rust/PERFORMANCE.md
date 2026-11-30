@@ -74,7 +74,7 @@ No database is used by these two scenarios. Raw results:
 Both sides returned 0 errors. p50/p95 are in the evidence file. These are release-build results on the
 host above, not the historical measurements and not debug-build numbers.
 
-### Current frontend measurements — 2026-11-29
+### Previous frontend measurements — 2026-11-29
 
 Release bundle from `tools/build-frontend.sh` on commit `81f617e`:
 
@@ -88,9 +88,28 @@ Release bundle from `tools/build-frontend.sh` on commit `81f617e`:
 - Evidence: `parity/ui/create-view-private-evidence.json` includes the functional flow; these
   performance numbers were read with the Performance API in the same browser session.
 
-Still required: N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` on record/list/relation paths, queue
-latency and worker throughput, long-list render counts, repeated overlay memory growth, layout
-shifts and network waterfalls.
+### Current frontend measurements — 2026-11-30
+
+Release bundle from `tools/build-frontend.sh` on commit `dc96d4c`:
+
+- WASM: 3,473,702 bytes (3.31 MiB), SHA-256
+  `e51f8e63f45c98fc1980e02e6ec1938da63bfd54a329bab0d93ec0fabcfb2408`.
+- JS glue: 67,610 bytes; CSS: 255,644 bytes across the five emitted stylesheets.
+- Qoder built-in browser, cache-bypassing reload of `/objects/people`: response end 7.9 ms,
+  DOMContentLoaded 28.0 ms, first paint/first contentful paint 188 ms, 421 DOM nodes,
+  2.87 MB used JS heap, 25 resources totalling 1,261,171 transferred bytes.
+- Idle frame sample: 240 frames, p50 13.3 ms, p95 15.0 ms, p99 15.3 ms, worst 15.4 ms,
+  0 frames above 50 ms and 0 long tasks.
+- View picker open/close: 120 frames in each state, p50 13.3 ms, p95 14.7/14.9 ms,
+  p99/worst 15.2 ms, 0 frames above 50 ms; Escape closed the menu.
+- The load issued 20 authenticated fetch/XHR requests. All 26 observed network entries
+  returned 2xx, with 0 console errors. The only console warning is the existing Chromium
+  `integrity` preload warning. The build still reports the known missing `target_features`
+  warning caused by `strip = true`.
+
+Still required after this measurement: N+1 counts and `EXPLAIN (ANALYZE, BUFFERS)` on
+record/list/relation paths, queue latency and worker throughput, long-list render counts,
+repeated overlay memory growth, layout shifts and full network waterfalls.
 
 ## Security-updated release measurement — 2026-11-30
 
