@@ -10,7 +10,6 @@ use front_core::client::RequestOptions;
 use front_core::projection::ObjectMetadata;
 use front_core::query_builder::aggregate_query;
 use front_core::query_builder::find_many_query;
-use front_core::query_builder::find_one_workspace_member_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
 use front_core::query_builder::GraphQLDocument;
@@ -291,36 +290,6 @@ pub async fn load_record_total_count(
     Ok(response[object.name_plural.as_str()]["totalCount"]
         .as_i64()
         .unwrap_or(0))
-}
-
-pub async fn load_workspace_members(
-    token: &str,
-    objects: &[ObjectMetadata],
-    ids: &[String],
-    cancellation: &RecordScanCancellation,
-) -> Result<HashMap<String, Value>, String> {
-    let mut members = HashMap::new();
-    if !objects
-        .iter()
-        .any(|object| object.name_singular == "workspaceMember")
-    {
-        return Ok(members);
-    }
-    for id in ids {
-        if members.contains_key(id) {
-            continue;
-        }
-        cancellation.ensure_active()?;
-        let document = find_one_workspace_member_query(id.clone());
-        let response = execute_core_document(token, &document, Some(cancellation)).await?;
-        if let Some(member) = response
-            .get("workspaceMember")
-            .filter(|member| !member.is_null())
-        {
-            members.insert(id.clone(), member.clone());
-        }
-    }
-    Ok(members)
 }
 
 async fn execute_core_document(
