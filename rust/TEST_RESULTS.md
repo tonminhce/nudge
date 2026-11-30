@@ -560,22 +560,38 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
 - The order is upstream's, not a port bug: `email-verification-token.service.ts:68-100` looks up
   the verified user before it hashes the token, so an already-verified address short circuits to
   `EMAIL_ALREADY_VERIFIED` even when the token is nonsense. The assertion stays at 400.
-- Fix in the harness: the scenario now seeds the state with the existing
-  `e2e_psql_run` / `check_value` idiom that `e2e/sso.inc.sh:93-95` already uses, and asserts the
-  seed landed before calling the endpoint.
-- Mechanism proof, same build, same server, only the row changed:
-  `isEmailVerified` = `f` answers `403 INVALID_TOKEN`; after
-  `UPDATE core."user" SET "isEmailVerified" = true` the same request answers
-  `400 EMAIL_ALREADY_VERIFIED`.
+- Fix in the harness, revised after review: the scenario does not flip the flag with an `UPDATE`.
+  It mints a plaintext token, stores only its SHA-256 digest as an `EMAIL_VERIFICATION_TOKEN` row
+  for the disposable `tokens-$SUFFIX@nudge.test` user, the same `e2e_psql_run` idiom
+  `e2e/sso.inc.sh:88-95` uses for SSO exchange tokens, and then drives the endpoint for real
+  (`tools/e2e/account-tokens.inc.sh:93-120`). The token is seeded rather than emailed because the
+  server only issues one when `IS_EMAIL_VERIFICATION_REQUIRED` is set
+  (`crates/server/src/auth/account_tokens.rs:766-779`) while CI runs the default configuration, and
+  the plaintext is not recoverable from the stored hash. The emailed-token happy path stays covered
+  by `tools/email-flow-e2e.py:129-141`.
+- What the scenario asserts now: `verify_email_login_token` answers 200 with the verified email and
+  a login token (`crates/server/src/auth/account_tokens.rs:544-598`); that login token exchanges at
+  `/auth/tokens`; `isEmailVerified` reads `t` from the endpoint's own `mark_email_as_verified`
+  (`account_tokens.rs:381-390`); the token row is gone because
+  `consume_email_verification_token` deletes it (`account_tokens.rs:410-413`); replaying the used
+  token answers 400 `EMAIL_ALREADY_VERIFIED`; and the original synthetic-token case for the
+  verified address still answers 400 `EMAIL_ALREADY_VERIFIED`.
+- Ordering control inside one run: a synthetic token for an unverified address answers
+  403 `INVALID_TOKEN` at `account-tokens.inc.sh:89-91`, and the same-shape request answers 400 once
+  the address is genuinely verified, so the 400 comes from the verified state rather than being the
+  endpoint's default answer.
 - Local reproduction of the CI step: `nudge-server` against a freshly created database with
   CI's env (`NODE_ENV=development`, `APP_SECRET`, `SERVER_URL=http://localhost:3000`), only the
   listen port substituted to 3111 because 3000 belongs to another lane, with
   `AUTH_COOKIE_ALLOWED_ORIGINS` covering the origins the script hardcodes.
-  Pass 1: `373 checks, 0 failures`, exit 0. Pass 2 after a restart with
+  Pass 1 (CI-faithful, no server log): `382 checks, 0 failures`, exit 0. Pass 2 after a restart with
   `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0s` and `EXPECT_ROTATED_REUSE=401`, new suffix:
-  `373 checks, 0 failures`, exit 0. Logs `/tmp/e2e-final2-pass1.log`,
-  `/tmp/e2e-final2-pass2b.log`.
+  `382 checks, 0 failures`, exit 0. Pass 3 with `ACCOUNT_TOKENS_SERVER_LOG` pointed at the server
+  output, which additionally activates the hashed password-reset happy path:
+  `390 checks, 0 failures`, exit 0. Logs `/tmp/e2e-verify-passA.log`, `/tmp/e2e-verify-passB.log`,
+  `/tmp/e2e-verify-passC.log`.
 - No Rust source changed in this commit, so the fmt, clippy, wasm and workspace gates from
-  `1f607f1` stand; `bash -n` on the edited include passes. The four CI-equivalent databases
-  `nudge_e2e_ci_1801` through `nudge_e2e_ci_1804` are left in place for inspection and were not
-  dropped, and no existing database or row was modified.
+  `1f607f1` stand; `bash -n` on the edited include passes. The CI-equivalent databases
+  `nudge_e2e_ci_1801` through `nudge_e2e_ci_1804` and `nudge_e2e_ci_4101` are left in place for
+  inspection and were not dropped. Writes are scoped to the suffix-scoped disposable users created by
+  the run; no existing database, `twenty_ref` row, or shared row was modified.
