@@ -197,9 +197,7 @@ async fn execute_metadata_request(
             }),
         );
     }
-    if selected.kind == OperationKind::Query
-        && handlers::is_public_metadata_root_field(&selected.field.name)
-    {
+    if handlers::is_public_metadata_root_field(&selected.field.name) {
         let payload =
             handlers::dispatch_public(&state, &selected.field, &execution_request.variables).await;
         return graphql_json_response(StatusCode::OK, &parts.headers, payload.to_json());
@@ -453,6 +451,8 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "field"
             | "currentUser"
             | handlers::PUBLIC_WORKSPACE_DATA_FIELD
+            | handlers::SIGN_IN_FIELD
+            | handlers::GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD
             | "addQueryToEventStream"
             | "removeQueryFromEventStream"
     )
@@ -636,6 +636,34 @@ mod tests {
         assert!(!is_metadata_root_field("viewField"));
         assert!(!is_metadata_root_field("recordViews"));
         assert!(!is_metadata_root_field("unknownMetadataRoot"));
+    }
+
+    #[test]
+    fn sign_in_mutations_route_to_the_public_dispatch_without_an_access_token() {
+        for (query, root) in [
+            (
+                r#"mutation signIn { signIn(email: "user@example.com", password: "password") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"#,
+                "signIn",
+            ),
+            (
+                r#"mutation ex { getAuthTokensFromLoginToken(loginToken: "token", origin: "http://localhost:3001") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+                "getAuthTokensFromLoginToken",
+            ),
+        ] {
+            let request = parse_request(GraphqlRequestBody {
+                query: Some(query.to_string()),
+                operation_name: None,
+                variables: Some(json!({})),
+                extensions: None,
+            })
+            .expect("parsing the sign-in mutation");
+            let selected = select_operation(&request).expect("selecting the mutation root");
+
+            assert_eq!(selected.kind, OperationKind::Mutation);
+            assert_eq!(selected.field.name, root);
+            assert!(is_metadata_root_field(root));
+            assert!(handlers::is_public_metadata_root_field(root));
+        }
     }
 
     #[test]
