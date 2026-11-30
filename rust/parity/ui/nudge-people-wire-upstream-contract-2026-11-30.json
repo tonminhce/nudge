@@ -1,0 +1,397 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-11-30T18:08:13.329Z",
+  "source": "live reference front at http://127.0.0.1:3000",
+  "browser": "Chrome for Testing",
+  "action": "view label not found",
+  "viewport": {
+    "width": 756,
+    "height": 356,
+    "devicePixelRatio": 1
+  },
+  "requests": [
+    {
+      "at": 1796062075319,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796062076419,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation signIn { signIn(email: \\\"probe@local.test\\\", password: \\\"Probe12345!\\\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }\",\"variables\":{},\"operationName\":\"signIn\"}",
+      "operationName": "signIn",
+      "operation": "signIn",
+      "variables": {},
+      "selectionSet": "mutation signIn { signIn(email: \"probe@local.test\", password: \"Probe12345!\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"
+    },
+    {
+      "at": 1796062076646,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation ex { getAuthTokensFromLoginToken(loginToken: \\\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVmNmJmYjlmLTRkNWMtNGQ0NS04ZDE3LWI1YzY0ODAxMjUyZiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjVlNjg3ZjYwLTdkY2MtNGY5ZC1hZmQ5LWQwMGE2YjE4NDY5NyIsImlhdCI6MTc5NjA2MjA3NiwiZXhwIjoxNzk2MDYyOTc2fQ.AqC-S65U98zPIktAB2OttEDRiZDg3m7sQMojrBtkqOS3Bh-yqdgWKZd4W5iQrqDCG07F460wSCaul0-qEimkkw\\\", origin: \\\"http://127.0.0.1:3000\\\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }\",\"variables\":{},\"operationName\":\"ex\"}",
+      "operationName": "ex",
+      "operation": "ex",
+      "variables": {},
+      "selectionSet": "mutation ex { getAuthTokensFromLoginToken(loginToken: \"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVmNmJmYjlmLTRkNWMtNGQ0NS04ZDE3LWI1YzY0ODAxMjUyZiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjVlNjg3ZjYwLTdkY2MtNGY5ZC1hZmQ5LWQwMGE2YjE4NDY5NyIsImlhdCI6MTc5NjA2MjA3NiwiZXhwIjoxNzk2MDYyOTc2fQ.AqC-S65U98zPIktAB2OttEDRiZDg3m7sQMojrBtkqOS3Bh-yqdgWKZd4W5iQrqDCG07F460wSCaul0-qEimkkw\", origin: \"http://127.0.0.1:3000\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+    },
+    {
+      "at": 1796062076669,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796062076669,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796062076669,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796062077055,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"operationName\":\"FindAllViews\"}",
+      "operationName": "FindAllViews",
+      "operation": "FindAllViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE",
+          "KANBAN",
+          "CALENDAR",
+          "LIST"
+        ]
+      },
+      "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796062077113,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796062077113,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796062077114,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"operationName\":\"FindFieldsWidgetViews\"}",
+      "operationName": "FindFieldsWidgetViews",
+      "operation": "FindFieldsWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "FIELDS_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796062077119,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"operationName\":\"FindTableWidgetViews\"}",
+      "operationName": "FindTableWidgetViews",
+      "operation": "FindTableWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE_WIDGET",
+          "KANBAN_WIDGET",
+          "LIST_WIDGET",
+          "CALENDAR_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796062077158,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796062077162,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } companyId emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"filter\":{},\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"lastCursor\":null,\"limit\":60,\"offset\":null},\"operationName\":\"FindManyPeople\"}",
+      "operationName": "FindManyPeople",
+      "operation": "FindManyPeople",
+      "variables": {
+        "filter": {},
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "lastCursor": null,
+        "limit": 60,
+        "offset": null
+      },
+      "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } companyId emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796062077200,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
+      "operationName": "AggregatePeople",
+      "operation": "AggregatePeople",
+      "variables": {
+        "filter": {}
+      },
+      "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+    },
+    {
+      "at": 1796062081550,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796062081550,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796062081550,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796062081550,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796062081931,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"operationName\":\"FindAllViews\"}",
+      "operationName": "FindAllViews",
+      "operation": "FindAllViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE",
+          "KANBAN",
+          "CALENDAR",
+          "LIST"
+        ]
+      },
+      "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796062081951,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"operationName\":\"FindFieldsWidgetViews\"}",
+      "operationName": "FindFieldsWidgetViews",
+      "operation": "FindFieldsWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "FIELDS_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796062081964,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"operationName\":\"FindTableWidgetViews\"}",
+      "operationName": "FindTableWidgetViews",
+      "operation": "FindTableWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE_WIDGET",
+          "KANBAN_WIDGET",
+          "LIST_WIDGET",
+          "CALENDAR_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796062082002,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796062082007,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } companyId emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"filter\":{},\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"lastCursor\":null,\"limit\":60,\"offset\":null},\"operationName\":\"FindManyPeople\"}",
+      "operationName": "FindManyPeople",
+      "operation": "FindManyPeople",
+      "variables": {
+        "filter": {},
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "lastCursor": null,
+        "limit": 60,
+        "offset": null
+      },
+      "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } companyId emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796062082037,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
+      "operationName": "AggregatePeople",
+      "operation": "AggregatePeople",
+      "variables": {
+        "filter": {}
+      },
+      "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+    }
+  ],
+  "requestsAfterViewOpen": [],
+  "dom": {
+    "url": "http://127.0.0.1:3000/objects/people",
+    "viewport": {
+      "width": 756,
+      "height": 356,
+      "devicePixelRatio": 1
+    },
+    "title": "Nudge",
+    "icons": [],
+    "panels": [],
+    "bodyText": "P\npeople\n0\nAll people\n· 0\nFilter\nSort\nOptions\ngraphql returned 1 error(s): Column \"totalCount\" does not exist on \"person\"\nNo records found"
+  },
+  "table": {
+    "headers": [],
+    "rows": [],
+    "buttons": [
+      "NNudge workspace",
+      "Search⌘ K",
+      "P",
+      "Create new",
+      "All people· 0",
+      "Table",
+      "Kanban",
+      "Calendar",
+      "List",
+      "Filter",
+      "Sort",
+      "Options",
+      "Add record"
+    ]
+  },
+  "screenshot": "/tmp/nudge-people6.png"
+}

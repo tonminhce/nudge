@@ -563,3 +563,23 @@ distinct operations); the Nudge capture of the same route is
 `parity/ui/nudge-people-wire-2026-11-30.json` (30 requests). The two are not
 yet diffed operation by operation, and the reference DOM and pixels for the
 populated grid are not captured yet.
+
+### Wire contract and toolbar live on main (2026-11-30 evening)
+
+After merging the record-parity lanes and rebuilding, the live capture of
+`/objects/people` on http://127.0.0.1:3000
+(`rust/parity/ui/nudge-people-wire-upstream-contract-2026-11-30.json`,
+`nudge-people-upstream-toolbar-2026-11-30.png`) sends the upstream operations:
+`FindManyPeople($filter, $orderBy, $lastCursor, $limit, $offset)` with the
+full connection selection, a separate `AggregatePeople($filter)
+{ people { totalCount } }`, `FindAllViews` / `FindFieldsWidgetViews` /
+`FindTableWidgetViews` through `getViews(viewTypes:)`, plus `signIn`,
+the login-token exchange and `PublicWorkspaceData`. The toolbar renders the
+view name (`All people`), `Filter`, `Sort` and `Options`.
+
+Still open on this capture: the connection selection carries `totalCount` and
+the server answers `Column "totalCount" does not exist on "person"`, so the
+grid renders `No records found`; the fix is in flight on
+`feature/record-query-contract`. Until it lands and the capture shows rows,
+the objects plane stays without a rows-level verdict.
+
