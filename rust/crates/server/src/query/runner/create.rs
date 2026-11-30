@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde_json::Map;
 use serde_json::Value;
 use sqlx::Executor;
@@ -25,7 +27,7 @@ use super::files_field_sync::sync_file_fields_on_create;
 use super::mutation::MutationSnapshot;
 use super::permissions::validate_write;
 use super::position::override_position_on_records;
-use super::relation_nested::resolve_relation_nested_queries;
+use super::relation_nested::resolve_relation_nested_queries_in_transaction;
 use super::rls::requires_row_access;
 use super::rls::validate_created_rows;
 use super::snapshots::read_stored_records;
@@ -47,10 +49,10 @@ pub struct CreateManyEventSnapshots {
     pub updated_snapshots: Vec<MutationSnapshot>,
 }
 
-struct CreateManyExecution {
-    ids: Vec<Uuid>,
-    created_ids: Vec<Uuid>,
-    updated_snapshots: Vec<MutationSnapshot>,
+pub(crate) struct CreateManyExecution {
+    pub(crate) ids: Vec<Uuid>,
+    pub(crate) created_ids: Vec<Uuid>,
+    pub(crate) updated_snapshots: Vec<MutationSnapshot>,
 }
 
 pub async fn create_many(
@@ -59,15 +61,17 @@ pub async fn create_many(
     object_name_singular: &str,
     args: &CreateArgs,
 ) -> Result<Vec<Uuid>, RunnerError> {
-    Ok(
-        create_many_execution(pool, schema, object_name_singular, args)
-            .await?
-            .ids,
-    )
+    let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
+    let execution =
+        create_many_in_transaction(pool, &mut transaction, schema, object_name_singular, args)
+            .await?;
+    transaction.commit().await.map_err(RunnerError::database)?;
+    Ok(execution.ids)
 }
 
-async fn create_many_execution(
+pub(crate) async fn create_many_in_transaction(
     pool: &sqlx::PgPool,
+    transaction: &mut sqlx::PgConnection,
     schema: &RunnerSchema,
     object_name_singular: &str,
     args: &CreateArgs,
@@ -77,15 +81,19 @@ async fn create_many_execution(
     }
 
     let model = schema.object(object_name_singular)?;
+    crate::validation::record::validate_records_data(model, &args.records)
+        .map_err(RunnerError::from)?;
     let alias = object_name_singular;
     let mut records = args.records.clone();
 
     for record in &mut records {
+        crate::validation::record::normalize_record_data(model, record)?;
         normalize_record_links(model, record);
     }
 
-    resolve_relation_nested_queries(
+    resolve_relation_nested_queries_in_transaction(
         pool,
+        transaction,
         schema,
         object_name_singular,
         &mut records,
@@ -130,6 +138,16 @@ async fn create_many_execution(
         crate::permissions::ObjectRecordsOperationType::Create,
     )?;
     let recompute_access_groups = schema.requires_access_group_recompute(object_name_singular);
+    let validate_rules = !schema
+        .validation_rules_for_object(model.object.id)
+        .is_empty();
+    if recompute_access_groups {
+        crate::permissions::access_group::lock_company_access_groups(transaction, schema)
+            .await
+            .map_err(|error| {
+                RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
+            })?;
+    }
     if args.upsert {
         let mut ids = vec![None; records.len()];
         let mut pending = Vec::new();
@@ -137,9 +155,16 @@ async fn create_many_execution(
         let mut updated_snapshots = Vec::new();
 
         for (index, record) in records.into_iter().enumerate() {
-            if let Some((existing_id, snapshot)) =
-                upsert_existing_record(pool, schema, model, alias, &record, args.actor.as_ref())
-                    .await?
+            if let Some((existing_id, snapshot)) = upsert_existing_record_in_transaction(
+                pool,
+                transaction,
+                schema,
+                model,
+                &record,
+                index,
+                args.actor.as_ref(),
+            )
+            .await?
             {
                 ids[index] = Some(existing_id);
                 if let Some(snapshot) = snapshot {
@@ -155,51 +180,36 @@ async fn create_many_execution(
                 .iter()
                 .map(|(_, record)| record.clone())
                 .collect::<Vec<_>>();
-            let sync_files = has_file_field_values(model, &records);
-            let inserted = if validate_rls || recompute_access_groups || sync_files {
-                let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
-                if recompute_access_groups {
-                    crate::permissions::access_group::lock_company_access_groups(
-                        &mut transaction,
-                        schema,
-                    )
-                    .await
-                    .map_err(|error| {
-                        RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
-                    })?;
-                }
-                if sync_files {
-                    sync_file_fields_on_create(&mut transaction, model, &mut records).await?;
-                }
-                let inserted = insert_records(&mut *transaction, &model.shape, &records).await?;
-                if validate_rls {
-                    validate_created_rows(
-                        &mut *transaction,
-                        pool,
-                        schema,
-                        object_name_singular,
-                        &inserted,
-                    )
-                    .await?;
-                }
-                if recompute_access_groups {
-                    crate::permissions::access_group::recompute_after_write(
-                        pool,
-                        &mut transaction,
-                        schema,
-                        object_name_singular,
-                        &inserted,
-                    )
-                    .await
-                    .map_err(|error| {
-                        RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
-                    })?;
-                }
-                transaction.commit().await.map_err(RunnerError::database)?;
-                inserted
-            } else {
-                insert_records(pool, &model.shape, &records).await?
-            };
+            if has_file_field_values(model, &records) {
+                sync_file_fields_on_create(&mut *transaction, model, &mut records).await?;
+            }
+            let inserted = insert_records(&mut *transaction, &model.shape, &records).await?;
+            if validate_rls {
+                validate_created_rows(
+                    &mut *transaction,
+                    pool,
+                    schema,
+                    object_name_singular,
+                    &inserted,
+                )
+                .await?;
+            }
+            if validate_rules {
+                let input_index_by_record_id = pending
+                    .iter()
+                    .zip(&inserted)
+                    .map(|((index, _), id)| (*id, *index))
+                    .collect::<HashMap<_, _>>();
+                crate::validation::rules::validate_written_records(
+                    &mut *transaction,
+                    schema,
+                    model,
+                    &inserted,
+                    &HashMap::new(),
+                    &input_index_by_record_id,
+                )
+                .await?;
+            }
             for ((index, _), id) in pending.into_iter().zip(inserted) {
                 ids[index] = Some(id);
                 created_ids.push(id);
@@ -210,36 +220,10 @@ async fn create_many_execution(
             .into_iter()
             .map(|id| id.ok_or_else(RunnerError::record_not_found))
             .collect::<Result<Vec<_>, _>>()?;
-
-        return Ok(CreateManyExecution {
-            ids,
-            created_ids,
-            updated_snapshots,
-        });
-    }
-
-    let sync_files = has_file_field_values(model, &records);
-    let ids = if validate_rls || recompute_access_groups || sync_files {
-        let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
-        if recompute_access_groups {
-            crate::permissions::access_group::lock_company_access_groups(&mut transaction, schema)
-                .await
-                .map_err(|error| {
-                    RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
-                })?;
-        }
-        if sync_files {
-            sync_file_fields_on_create(&mut transaction, model, &mut records).await?;
-        }
-        let ids = insert_records(&mut *transaction, &model.shape, &records).await?;
-        if validate_rls {
-            validate_created_rows(&mut *transaction, pool, schema, object_name_singular, &ids)
-                .await?;
-        }
         if recompute_access_groups {
             crate::permissions::access_group::recompute_after_write(
                 pool,
-                &mut transaction,
+                transaction,
                 schema,
                 object_name_singular,
                 &ids,
@@ -249,12 +233,47 @@ async fn create_many_execution(
                 RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
             })?;
         }
-        transaction.commit().await.map_err(RunnerError::database)?;
-        ids
-    } else {
-        insert_records(pool, &model.shape, &records).await?
-    };
+        return Ok(CreateManyExecution {
+            ids,
+            created_ids,
+            updated_snapshots,
+        });
+    }
 
+    if has_file_field_values(model, &records) {
+        sync_file_fields_on_create(&mut *transaction, model, &mut records).await?;
+    }
+    let ids = insert_records(&mut *transaction, &model.shape, &records).await?;
+    if validate_rls {
+        validate_created_rows(&mut *transaction, pool, schema, object_name_singular, &ids).await?;
+    }
+    if validate_rules {
+        let input_index_by_record_id = ids
+            .iter()
+            .enumerate()
+            .map(|(index, id)| (*id, index))
+            .collect::<HashMap<_, _>>();
+        crate::validation::rules::validate_written_records(
+            &mut *transaction,
+            schema,
+            model,
+            &ids,
+            &HashMap::new(),
+            &input_index_by_record_id,
+        )
+        .await?;
+    }
+    if recompute_access_groups {
+        crate::permissions::access_group::recompute_after_write(
+            pool,
+            transaction,
+            schema,
+            object_name_singular,
+            &ids,
+        )
+        .await
+        .map_err(|error| RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string()))?;
+    }
     Ok(CreateManyExecution {
         created_ids: ids.clone(),
         ids,
@@ -288,7 +307,11 @@ pub async fn create_many_with_event_snapshots(
     object_name_singular: &str,
     args: &CreateArgs,
 ) -> Result<CreateManyEventSnapshots, RunnerError> {
-    let execution = create_many_execution(pool, schema, object_name_singular, args).await?;
+    let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
+    let execution =
+        create_many_in_transaction(pool, &mut transaction, schema, object_name_singular, args)
+            .await?;
+    transaction.commit().await.map_err(RunnerError::database)?;
     let model = schema.object(object_name_singular)?;
     let created_records = if execution.created_ids.is_empty() {
         Vec::new()
@@ -402,8 +425,8 @@ fn bind_insert_value<'q>(
     sqlx::query::QueryScalar<'q, sqlx::Postgres, Uuid, sqlx::postgres::PgArguments>,
     RunnerError,
 > {
-    let field_type = shape
-        .column(column_name)
+    let column = shape.column(column_name);
+    let field_type = column
         .map(|column| column.field_metadata_type)
         .unwrap_or(FieldMetadataType::Text);
 
@@ -418,8 +441,15 @@ fn bind_insert_value<'q>(
         }
     }
 
-    if matches!(field_type, FieldMetadataType::RawJson) {
-        return Ok(query.bind(value));
+    if matches!(
+        field_type,
+        FieldMetadataType::RawJson | FieldMetadataType::Files
+    ) {
+        if column.is_some_and(|column| column.composite_parent_field_name.is_some()) {
+            return Ok(query.bind(value));
+        }
+
+        return Ok(query.bind(super::base::raw_json_text(value)));
     }
 
     match value {
@@ -446,14 +476,16 @@ fn bind_insert_value<'q>(
     }
 }
 
-async fn upsert_existing_record(
+async fn upsert_existing_record_in_transaction(
     pool: &sqlx::PgPool,
+    transaction: &mut sqlx::PgConnection,
     schema: &RunnerSchema,
     model: &ObjectModel,
-    alias: &str,
     record: &Map<String, Value>,
+    input_index: usize,
     actor: Option<&ActorContext>,
 ) -> Result<Option<(Uuid, Option<MutationSnapshot>)>, RunnerError> {
+    let alias = model.object.name_singular.as_str();
     let unique_filters = unique_record_filters(model, record)?;
 
     if unique_filters.is_empty() {
@@ -522,7 +554,10 @@ async fn upsert_existing_record(
         query = bind_scalar_value(query, value)?;
     }
 
-    let existing = query.fetch_all(pool).await.map_err(RunnerError::database)?;
+    let existing = query
+        .fetch_all(&mut *transaction)
+        .await
+        .map_err(RunnerError::database)?;
 
     if existing.len() > 1 {
         return Err(RunnerError::new(
@@ -542,8 +577,10 @@ async fn upsert_existing_record(
     }
 
     update_data.remove("createdBy");
-    let snapshots = super::mutation::run_mutation_with_snapshots(
+    update_data.remove("updatedBy");
+    let snapshots = super::mutation::run_mutation_in_transaction(
         pool,
+        transaction,
         schema,
         model.object.name_singular.as_str(),
         super::mutation::FilteredMutationKind::Update,
@@ -552,8 +589,11 @@ async fn upsert_existing_record(
         actor,
         false,
         vec![String::from("id")],
+        true,
+        Some(input_index),
     )
-    .await?;
+    .await?
+    .snapshots;
 
     Ok(Some((existing_id, snapshots.into_iter().next())))
 }
@@ -1125,6 +1165,550 @@ mod db_tests {
             json!(null)
         );
 
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn validation_rules_reject_create_and_update_writes_with_snapshot_details() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded validation-rule workspace");
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("load validation-rule metadata");
+        let person = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|object| object.name_singular == "person")
+            .expect("person metadata");
+        let job_title = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|field| field.object_metadata_id == person.id && field.name == "jobTitle")
+            .expect("jobTitle metadata");
+        let blocked_rule_id = Uuid::new_v4();
+        let no_change_rule_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"validationRule\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", \
+              \"objectMetadataId\", \"errorFieldMetadataId\", name, expression, bindings, \
+              message, \"isActive\") \
+             VALUES ($1, $2, $3, $4, $5, $6, 'Blocked title', \
+                     'jobTitle != \"Blocked\"', $7, 'Job title must be approved', true)",
+        )
+        .bind(blocked_rule_id)
+        .bind(Uuid::new_v4())
+        .bind(person.application_id)
+        .bind(seeded.workspace_id)
+        .bind(person.id)
+        .bind(job_title.id)
+        .bind(json!({ "jobTitle": job_title.universal_identifier }))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert blocked-title validation rule");
+
+        let mut schema = test_support::runner_schema(&seeded).await;
+        assert_eq!(schema.validation_rules_for_object(person.id).len(), 1);
+        let blocked_records = vec![
+            test_support::record(
+                r#"{"name":{"firstName":"Rule","lastName":"First"},"jobTitle":"Approved"}"#,
+            ),
+            test_support::record(
+                r#"{"name":{"firstName":"Rule","lastName":"Second"},"jobTitle":"Blocked"}"#,
+            ),
+        ];
+        let create_error = create_many(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            &CreateArgs {
+                records: blocked_records,
+                backfill_position_undefined: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect_err("blocked validation rule must roll back the batch");
+
+        assert_eq!(create_error.code(), "VALIDATION_RULE_VIOLATION");
+        assert_eq!(create_error.message(), "Job title must be approved");
+        assert_eq!(
+            create_error.user_friendly_message(),
+            Some("Job title must be approved")
+        );
+        let create_violations = create_error
+            .extensions()
+            .and_then(|extensions| extensions.get("validationRuleViolations"))
+            .and_then(Value::as_array)
+            .expect("create rule violations");
+        assert_eq!(create_violations.len(), 1);
+        assert_eq!(create_violations[0]["ruleId"], json!(blocked_rule_id));
+        assert_eq!(create_violations[0]["fieldMetadataId"], json!(job_title.id));
+        assert_eq!(create_violations[0]["inputIndex"], json!(1));
+
+        let valid_record = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(
+                r#"{"name":{"firstName":"Rule","lastName":"Update"},"jobTitle":"Approved"}"#,
+            ),
+            false,
+            true,
+            None,
+        )
+        .await
+        .expect("valid rule-bound record");
+        let record_id =
+            Uuid::parse_str(valid_record["id"].as_str().expect("record id")).expect("record uuid");
+
+        sqlx::query(
+            "INSERT INTO core.\"validationRule\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", \
+              \"objectMetadataId\", \"errorFieldMetadataId\", name, expression, bindings, \
+              message, \"isActive\") \
+             VALUES ($1, $2, $3, $4, $5, $6, 'No unchanged title', \
+                     'previous.jobTitle != jobTitle', $7, 'Change the job title', true)"
+        )
+        .bind(no_change_rule_id)
+        .bind(Uuid::new_v4())
+        .bind(person.application_id)
+        .bind(seeded.workspace_id)
+        .bind(person.id)
+        .bind(job_title.id)
+        .bind(json!({ "previous.jobTitle": job_title.universal_identifier, "jobTitle": job_title.universal_identifier }))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert previous-value validation rule");
+
+        schema = test_support::runner_schema(&seeded).await;
+        let update_error = super::super::mutation::run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Update,
+            Some(value_object_for_id(record_id)),
+            Some(json!({ "jobTitle": "Approved" })),
+            None,
+            false,
+            Vec::new(),
+        )
+        .await
+        .expect_err("previous-value rule must reject an unchanged update");
+        assert_eq!(update_error.code(), "VALIDATION_RULE_VIOLATION");
+        assert_eq!(update_error.message(), "Change the job title");
+        let update_violations = update_error
+            .extensions()
+            .and_then(|extensions| extensions.get("validationRuleViolations"))
+            .and_then(Value::as_array)
+            .expect("update rule violations");
+        assert_eq!(update_violations.len(), 1);
+        assert_eq!(update_violations[0]["ruleId"], json!(no_change_rule_id));
+        assert_eq!(
+            update_violations[0]["recordId"],
+            json!(record_id.to_string())
+        );
+        assert!(update_violations[0]["inputIndex"].is_null());
+
+        let nested_company_name = format!("NestedRule{}", Uuid::new_v4().simple());
+        let nested_error = super::super::mutation::run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Update,
+            Some(value_object_for_id(record_id)),
+            Some(json!({
+                "jobTitle": "Blocked",
+                "company": { "create": { "name": nested_company_name } }
+            })),
+            None,
+            false,
+            Vec::new(),
+        )
+        .await
+        .expect_err("custom rule must roll back nested relation creation");
+        assert_eq!(nested_error.code(), "VALIDATION_RULE_VIOLATION");
+        let nested_companies = find_many::find_many(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            &find_many::FindManyArgs {
+                filter: Some(json!({ "name": { "eq": nested_company_name } })),
+                selected_field_names: vec![String::from("id")],
+                ..Default::default()
+            },
+            true,
+            &[],
+        )
+        .await
+        .expect("read nested test company");
+        assert_eq!(nested_companies.total_count, Some(0));
+
+        let person_model = schema.object("person").expect("person model");
+        let persisted = crate::query::runner::snapshots::read_stored_records(
+            &seeded.state.core_pool,
+            person_model,
+            &person_model.shape.columns,
+            &[record_id],
+        )
+        .await
+        .expect("load unchanged stored record");
+        assert_eq!(persisted[&record_id]["jobTitle"], json!("Approved"));
+
+        run_mutation_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Destroy,
+            Some(value_object_for_id(record_id)),
+            None,
+            None,
+            true,
+            vec![String::from("id")],
+        )
+        .await
+        .expect("destroy test-created validation record");
+        sqlx::query("DELETE FROM core.\"validationRule\" WHERE id = ANY($1::uuid[])")
+            .bind(vec![blocked_rule_id, no_change_rule_id])
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("delete test-created validation rules");
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn validation_rule_failure_rolls_back_an_existing_upsert() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded validation upsert workspace");
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("load validation upsert metadata");
+        let company = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|object| object.name_singular == "company")
+            .expect("company metadata");
+        let name_field = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|field| field.object_metadata_id == company.id && field.name == "name")
+            .expect("company name metadata");
+        let rule_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"validationRule\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", \
+              \"objectMetadataId\", \"errorFieldMetadataId\", name, expression, bindings, \
+              message, \"isActive\") \
+             VALUES ($1, $2, $3, $4, $5, $6, 'Block company name', \
+                     'name != ''Block upsert''', $7, 'Company name is blocked', true)",
+        )
+        .bind(rule_id)
+        .bind(Uuid::new_v4())
+        .bind(company.application_id)
+        .bind(seeded.workspace_id)
+        .bind(company.id)
+        .bind(name_field.id)
+        .bind(json!({ "name": name_field.universal_identifier }))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert upsert validation rule");
+
+        let schema = test_support::runner_schema(&seeded).await;
+        let domain = format!("https://{}.example.com", Uuid::new_v4().simple());
+        let existing_id = create_one(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            test_support::record(&format!(
+                r#"{{"name":"Allowed upsert","domainName":{{"primaryLinkUrl":"{domain}"}}}}"#
+            )),
+            false,
+            true,
+            None,
+        )
+        .await
+        .expect("create upsert target");
+
+        let error = create_many(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            &CreateArgs {
+                records: vec![test_support::record(&format!(
+                    r#"{{"name":"Block upsert","domainName":{{"primaryLinkUrl":"{domain}"}}}}"#
+                ))],
+                upsert: true,
+                backfill_position_undefined: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect_err("upsert validation rule must reject and roll back");
+        assert_eq!(error.code(), "VALIDATION_RULE_VIOLATION");
+        let violations = error
+            .extensions()
+            .and_then(|extensions| extensions.get("validationRuleViolations"))
+            .and_then(Value::as_array)
+            .expect("upsert validation violations");
+        assert_eq!(violations.len(), 1);
+        assert_eq!(violations[0]["ruleId"], json!(rule_id));
+        assert_eq!(violations[0]["inputIndex"], json!(0));
+
+        let company_model = schema.object("company").expect("company model");
+        let stored = crate::query::runner::snapshots::read_stored_records(
+            &seeded.state.core_pool,
+            company_model,
+            &company_model.shape.columns,
+            &[existing_id],
+        )
+        .await
+        .expect("read unchanged upsert target");
+        assert_eq!(stored[&existing_id]["name"], json!("Allowed upsert"));
+
+        run_mutation_one(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            FilteredMutationKind::Destroy,
+            Some(value_object_for_id(existing_id)),
+            None,
+            None,
+            true,
+            vec![String::from("id")],
+        )
+        .await
+        .expect("destroy test-created upsert target");
+        sqlx::query("DELETE FROM core.\"validationRule\" WHERE id = $1")
+            .bind(rule_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("delete test-created upsert rule");
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn validation_rules_read_a_soft_deleted_relation_target_as_null() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded soft-deleted relation workspace");
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("load soft-deleted relation metadata");
+        let person = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|object| object.name_singular == "person")
+            .expect("person metadata");
+        let company_field = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|field| field.object_metadata_id == person.id && field.name == "company")
+            .expect("person company relation metadata");
+        let rule_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"validationRule\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", \
+              \"objectMetadataId\", \"errorFieldMetadataId\", name, expression, bindings, \
+              message, \"isActive\") \
+             VALUES ($1, $2, $3, $4, $5, $6, 'Company must be live', \
+                     'isDefined(company) && isDefined(company.name)', $7, \
+                     'The company is no longer available', true)",
+        )
+        .bind(rule_id)
+        .bind(Uuid::new_v4())
+        .bind(person.application_id)
+        .bind(seeded.workspace_id)
+        .bind(person.id)
+        .bind(company_field.id)
+        .bind(json!({ "company": company_field.universal_identifier }))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert relation validation rule");
+
+        let schema = test_support::runner_schema(&seeded).await;
+        assert_eq!(
+            schema.validation_rules_for_object(person.id).len(),
+            1,
+            "the relation rule must be attached to the person object"
+        );
+        assert!(
+            schema
+                .object("company")
+                .expect("company model")
+                .shape
+                .has_deleted_at_column,
+            "company must be soft-deletable for this rule to mean anything"
+        );
+        let company_name = format!("Live Relation {}", Uuid::new_v4().simple());
+        let company_id = create_one(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            test_support::record(&json!({ "name": company_name }).to_string()),
+            false,
+            true,
+            None,
+        )
+        .await
+        .expect("create relation target");
+
+        let live_record = json!({
+            "name": { "firstName": "Live", "lastName": "Relation" },
+            "companyId": company_id.to_string(),
+        });
+        let live_person = create_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&live_record.to_string()),
+            false,
+            true,
+            None,
+        )
+        .await
+        .expect("person with a live company passes the rule");
+
+        let soft_delete = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE \"{}\".\"company\" SET \"deletedAt\" = now() WHERE id = $1",
+            seeded.schema_name
+        )))
+        .bind(company_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("soft delete the relation target");
+        assert_eq!(soft_delete.rows_affected(), 1);
+
+        let company_model = schema.object("company").expect("company model");
+        let mut connection = seeded
+            .state
+            .core_pool
+            .acquire()
+            .await
+            .expect("soft deleted company connection");
+        let stored = read_stored_records(
+            &mut *connection,
+            company_model,
+            &company_model.shape.columns,
+            &[company_id],
+        )
+        .await
+        .expect("read the soft deleted company row");
+        let stored_company = stored
+            .get(&company_id)
+            .expect("soft deleted company row is still stored");
+        assert!(
+            !stored_company["deletedAt"].is_null(),
+            "raw snapshot of the deleted target: {stored_company}"
+        );
+        drop(connection);
+
+        let dead_record = json!({
+            "name": { "firstName": "Dead", "lastName": "Relation" },
+            "companyId": company_id.to_string(),
+        });
+        let error = create_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&dead_record.to_string()),
+            false,
+            true,
+            None,
+        )
+        .await
+        .expect_err("a soft deleted target must read as an undefined relation");
+        assert_eq!(error.code(), "VALIDATION_RULE_VIOLATION");
+        assert_eq!(error.message(), "The company is no longer available");
+        let violations = error
+            .extensions()
+            .and_then(|extensions| extensions.get("validationRuleViolations"))
+            .and_then(Value::as_array)
+            .expect("relation rule violations");
+        assert_eq!(violations.len(), 1);
+        assert_eq!(violations[0]["ruleId"], json!(rule_id));
+
+        let people = find_many::find_many(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            &find_many::FindManyArgs {
+                filter: Some(json!({ "companyId": { "eq": company_id.to_string() } })),
+                selected_field_names: vec![String::from("id")],
+                ..Default::default()
+            },
+            true,
+            &[],
+        )
+        .await
+        .expect("read people linked to the deleted company");
+        assert_eq!(people.total_count, Some(1));
+        assert_eq!(people.records[0]["id"], json!(live_person.to_string()));
+
+        run_mutation_one(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Destroy,
+            Some(value_object_for_id(live_person)),
+            None,
+            None,
+            true,
+            vec![String::from("id")],
+        )
+        .await
+        .expect("destroy test-created person");
+        run_mutation_one(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            FilteredMutationKind::Destroy,
+            Some(value_object_for_id(company_id)),
+            None,
+            None,
+            true,
+            vec![String::from("id")],
+        )
+        .await
+        .expect("destroy test-created company");
+        sqlx::query("DELETE FROM core.\"validationRule\" WHERE id = $1")
+            .bind(rule_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("delete test-created relation rule");
         test_support::drop_workspace(&seeded).await;
     }
 }

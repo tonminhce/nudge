@@ -30,6 +30,7 @@ use super::base::row_to_json;
 use super::base::RunnerSchema;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_read;
+use super::rls::attach_relation_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -433,7 +434,7 @@ async fn search_vector_records(
         String::from("searchTermsOr"),
         Value::String(search_terms_or),
     );
-    let select_list = search_select_list(model, schema, alias, true)?;
+    let select_list = search_select_list(model, schema, alias, true, &mut parameters)?;
     let where_sql = resolve_where_clauses(schema, &object.name_singular, alias, &clauses)?;
     let sql = format!(
         "SELECT {select_list} FROM {}.{} AS {} WHERE {where_sql} ORDER BY \"tsRankCD\" DESC, \"tsRank\" DESC, {}.\"id\" ASC NULLS FIRST LIMIT {}",
@@ -497,7 +498,7 @@ async fn ilike_fallback_records(
             Value::String(format!("%{}%", escape_for_ilike(word))),
         );
     }
-    let select_list = search_select_list(model, schema, alias, false)?;
+    let select_list = search_select_list(model, schema, alias, false, &mut parameters)?;
     let where_sql = resolve_where_clauses(schema, &object.name_singular, alias, &clauses)?;
     let sql = format!(
         "SELECT {select_list} FROM {}.{} AS {} WHERE {where_sql} ORDER BY {}.\"id\" ASC LIMIT {}",
@@ -576,6 +577,16 @@ async fn add_common_clauses(
             ),
         ));
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        &object.name_singular,
+        ObjectRecordsOperationType::Read,
+        clauses,
+        suffixes,
+        parameters,
+    )
+    .await?;
     Ok(())
 }
 
@@ -625,16 +636,17 @@ fn add_cursor_clause(
     Ok(())
 }
 
-fn search_select_list(
+pub(crate) fn search_select_list(
     model: &super::base::ObjectModel,
     schema: &RunnerSchema,
     alias: &str,
     with_rank: bool,
+    parameters: &mut Map<String, Value>,
 ) -> Result<String, RunnerError> {
     let object = &model.object;
     let label_columns = label_identifier_columns(object, schema)?;
     let mut columns = vec![String::from("id")];
-    columns.extend(label_columns);
+    columns.extend(label_columns.iter().cloned());
     if let Some((column, _)) = image_identifier_column(object, schema) {
         columns.push(column);
     }
@@ -642,12 +654,21 @@ fn search_select_list(
     let mut selections = columns
         .iter()
         .map(|column| {
-            Ok(format!(
-                "{}.{} AS {}",
-                quote_identifier(alias)?,
-                quote_identifier(column)?,
-                quote_identifier(column)?
-            ))
+            let column_expression =
+                format!("{}.{}", quote_identifier(alias)?, quote_identifier(column)?);
+            let expression = if label_columns.contains(column) {
+                crate::query::visibility::mask_channel_restricted_sql_expression(
+                    schema,
+                    &object.name_singular,
+                    alias,
+                    column,
+                    &column_expression,
+                    parameters,
+                )?
+            } else {
+                column_expression
+            };
+            Ok(format!("{expression} AS {}", quote_identifier(column)?))
         })
         .collect::<Result<Vec<_>, RunnerError>>()?;
     if with_rank {

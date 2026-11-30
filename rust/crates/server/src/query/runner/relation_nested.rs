@@ -4,6 +4,8 @@ use std::pin::Pin;
 
 use serde_json::Map;
 use serde_json::Value;
+use sqlx::Executor;
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::metadata::flat::FieldMetadataType;
@@ -17,6 +19,7 @@ use super::base::ObjectModel;
 use super::base::RunnerSchema;
 use super::base::UniqueField;
 use super::create::create_many;
+use super::create::create_many_in_transaction;
 use super::create::CreateArgs;
 use super::RunnerError;
 
@@ -50,7 +53,35 @@ pub fn resolve_relation_nested_queries<'a>(
         let model = schema.object(object_name_singular)?;
 
         for record in records.iter_mut() {
-            resolve_record_relation_queries(pool, schema, model, record, actor).await?;
+            resolve_record_relation_queries(pool, None, schema, model, record, actor).await?;
+        }
+
+        Ok(())
+    })
+}
+
+pub fn resolve_relation_nested_queries_in_transaction<'a>(
+    pool: &'a sqlx::PgPool,
+    transaction: &'a mut PgConnection,
+    schema: &'a RunnerSchema,
+    object_name_singular: &'a str,
+    records: &'a mut [Map<String, Value>],
+    actor: Option<&'a ActorContext>,
+) -> Pin<Box<dyn Future<Output = Result<(), RunnerError>> + Send + 'a>> {
+    Box::pin(async move {
+        let model = schema.object(object_name_singular)?;
+        let mut transaction = Some(transaction);
+
+        for record in records.iter_mut() {
+            resolve_record_relation_queries(
+                pool,
+                transaction.as_deref_mut(),
+                schema,
+                model,
+                record,
+                actor,
+            )
+            .await?;
         }
 
         Ok(())
@@ -59,6 +90,7 @@ pub fn resolve_relation_nested_queries<'a>(
 
 async fn resolve_record_relation_queries(
     pool: &sqlx::PgPool,
+    mut transaction: Option<&mut PgConnection>,
     schema: &RunnerSchema,
     model: &ObjectModel,
     record: &mut Map<String, Value>,
@@ -101,17 +133,28 @@ async fn resolve_record_relation_queries(
                 }
 
                 let target = target.ok_or_else(|| malformed_target(&key))?;
-                let created = create_many(
-                    pool,
-                    schema,
-                    &target.object.name_singular,
-                    &CreateArgs {
-                        records: vec![nested],
-                        actor: actor.cloned(),
-                        ..Default::default()
-                    },
-                )
-                .await?;
+                let create_args = CreateArgs {
+                    records: vec![nested],
+                    actor: actor.cloned(),
+                    ..Default::default()
+                };
+                let created = match transaction.as_deref_mut() {
+                    Some(transaction) => {
+                        create_many_in_transaction(
+                            pool,
+                            transaction,
+                            schema,
+                            &target.object.name_singular,
+                            &create_args,
+                        )
+                        .await?
+                        .ids
+                    }
+                    None => {
+                        create_many(pool, schema, &target.object.name_singular, &create_args)
+                            .await?
+                    }
+                };
                 let connected_id = created.first().map(Uuid::to_string).unwrap_or_default();
 
                 if connected_id.is_empty() {
@@ -137,7 +180,12 @@ async fn resolve_record_relation_queries(
                 else {
                     continue;
                 };
-                let found = fetch_connect_candidates(pool, target, &conditions).await?;
+                let found = match transaction.as_deref_mut() {
+                    Some(transaction) => {
+                        fetch_connect_candidates(transaction, target, &conditions).await?
+                    }
+                    None => fetch_connect_candidates(pool, target, &conditions).await?,
+                };
 
                 if found.len() != 1 {
                     return Err(RunnerError::new(
@@ -383,11 +431,14 @@ fn format_conditions(conditions: &[ConnectCondition]) -> String {
         .join(" and ")
 }
 
-async fn fetch_connect_candidates(
-    pool: &sqlx::PgPool,
+async fn fetch_connect_candidates<'e, E>(
+    executor: E,
     target: &ObjectModel,
     conditions: &[ConnectCondition],
-) -> Result<Vec<Map<String, Value>>, RunnerError> {
+) -> Result<Vec<Map<String, Value>>, RunnerError>
+where
+    E: Executor<'e, Database = sqlx::Postgres>,
+{
     let quoted_alias = quote_identifier(&target.object.name_singular)?;
     let mut predicates = Vec::new();
     let mut parameters = Vec::new();
@@ -432,7 +483,7 @@ async fn fetch_connect_candidates(
         predicates.join(" AND ")
     );
 
-    execute_json_rows(pool, &sql, &parameters).await
+    execute_json_rows(executor, &sql, &parameters).await
 }
 
 #[cfg(test)]
