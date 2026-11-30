@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -11,7 +13,57 @@ import {
   saveDiff,
 } from './ui-parity-harness.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function resolveChromeBinary() {
+  const candidates = [];
+  if (process.env.CHROME_BIN) candidates.push(process.env.CHROME_BIN);
+  const cacheRoot = join(process.env.HOME ?? '', '.cache', 'puppeteer', 'chrome');
+  if (existsSync(cacheRoot)) {
+    for (const entry of readdirSync(cacheRoot)) {
+      for (const arch of ['mac_arm64', 'mac_x64']) {
+        candidates.push(join(
+          cacheRoot,
+          entry,
+          `chrome-${arch}`,
+          'Google Chrome for Testing.app',
+          'Contents',
+          'MacOS',
+          'Google Chrome for Testing',
+        ));
+      }
+    }
+  }
+  const found = candidates.find((candidate) => candidate.startsWith('/') && existsSync(candidate));
+  if (!found) throw new Error('Set CHROME_BIN to a Chrome for Testing binary');
+  if (found.includes('Google Chrome.app')) {
+    throw new Error('Refusing to spawn the production Chrome bundle; use Chrome for Testing');
+  }
+  return found;
+}
+
+async function portInUse(port) {
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/json/version`);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function allocatePort() {
+  const server = createServer();
+  await new Promise((resolveListen, rejectListen) => {
+    server.once('error', rejectListen);
+    server.listen(0, '127.0.0.1', resolveListen);
+  });
+  const { port } = server.address();
+  await new Promise((resolveClose) => server.close(resolveClose));
+  return port;
+}
+
+async function resolvePort(preferred) {
+  if (!(await portInUse(preferred))) return preferred;
+  return allocatePort();
+}
 
 async function waitForDebugger(port, timeoutMs = 40000) {
   const deadline = Date.now() + timeoutMs;
@@ -26,11 +78,11 @@ async function waitForDebugger(port, timeoutMs = 40000) {
 }
 
 export async function openSession(options = {}) {
-  const port = options.port ?? 9333;
+  const port = await resolvePort(options.port ?? 9333);
   const width = options.width ?? 1440;
   const height = options.height ?? 900;
   const profile = await mkdtemp(join(tmpdir(), 'nudge-ui-parity-'));
-  const proc = spawn(CHROME, [
+  const proc = spawn(resolveChromeBinary(), [
     '--headless=new',
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${profile}`,
@@ -51,6 +103,7 @@ export async function openSession(options = {}) {
   let nextId = 1;
   const pending = new Map();
   const listeners = new Set();
+  let closed = false;
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(event.data);
     if (message.id && pending.has(message.id)) {
@@ -168,10 +221,36 @@ export async function openSession(options = {}) {
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
     }),
     close: async () => {
-      proc.kill('SIGKILL');
-      socket.close();
+      if (closed) return;
+      closed = true;
+      try {
+        await browserSend('Browser.close');
+      } catch {}
+      try {
+        socket.close();
+      } catch {}
+      await new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          try {
+            proc.kill('SIGKILL');
+          } catch {}
+          resolve();
+        }, 5000);
+        timer.unref?.();
+        proc.once('exit', () => {
+          clearTimeout(timer);
+          resolve();
+        });
+        try {
+          proc.kill('SIGTERM');
+        } catch {
+          resolve();
+        }
+      });
       await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-        .catch(() => {});
+        .catch((error) => {
+          console.warn('failed to remove Chrome profile ' + profile + ': ' + error.message);
+        });
     },
   };
 }

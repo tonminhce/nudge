@@ -198,43 +198,48 @@ function ignoresFor(scenario) {
 async function runScenario(name, scenario, options) {
   const surfaces = {};
   const sessions = [];
-  for (const [surface, base, selectors] of [['reference', REFERENCE, scenario.reference], ['nudge', NUDGE, scenario.nudge]]) {
-    const session = await openSession({ port: options.port + (surface === 'reference' ? 0 : 1) });
-    sessions.push(session);
-    await session.goto(base + scenario.route);
-    await session.wait('Boolean(document.querySelector("form"))', 30000);
-    if (surface === 'nudge') {
-      await session.storage({ 'nudge.serverUrl': NUDGE });
-    }
-    await session.settle(1200);
-    if (scenario.prepare) {
-      await scenario.prepare(session, scenario);
+  try {
+    for (const [surface, base, selectors] of [['reference', REFERENCE, scenario.reference], ['nudge', NUDGE, scenario.nudge]]) {
+      const session = await openSession({ port: options.port + (surface === 'reference' ? 0 : 1) });
+      sessions.push(session);
+      await session.goto(base + scenario.route);
+      await session.wait('Boolean(document.querySelector("form"))', 30000);
+      if (surface === 'nudge') {
+        await session.storage({ 'nudge.serverUrl': NUDGE });
+      }
+      await session.settle(1200);
+      if (scenario.prepare) {
+        await scenario.prepare(session, scenario);
+      }
+      if (options.outline) {
+        console.log(`\n===== ${name} / ${surface} outline =====`);
+        console.log(await session.evaluate(outlineScript));
+        continue;
+      }
+      const capture = await captureSurface(session.tab, selectors, { settleMs: options.settleMs ?? 900 });
+      surfaces[surface] = capture;
+      await saveCapture(capture, `${name}-${surface}`, options.directory);
     }
     if (options.outline) {
-      console.log(`\n===== ${name} / ${surface} outline =====`);
-      console.log(await session.evaluate(outlineScript));
-      continue;
+      return null;
     }
-    const capture = await captureSurface(session.tab, selectors, { settleMs: options.settleMs ?? 900 });
-    surfaces[surface] = capture;
-    await saveCapture(capture, `${name}-${surface}`, options.directory);
-  }
-  if (options.outline) {
+    const diff = diffSurfaces(surfaces.reference, surfaces.nudge, {
+      tolerance: 0,
+      visualOnly: scenario.visualOnly === true,
+      ignore: ignoresFor(scenario),
+    });
+    const branding = diff.differences.filter((entry) => BRAND_PATTERN.test(`${entry.reference}${entry.nudge}`));
+    await saveDiff(diff, `${name}-diff`, options.directory);
+    console.log(`\n=== ${name} === differences ${diff.differenceCount}`);
+    console.log(formatDiff(diff).split('\n').slice(0, 40).join('\n'));
+    console.log(`branding-attributable entries: ${branding.length}`);
     for (const session of sessions) await session.close();
-    return null;
+    return diff;
+  } finally {
+    for (const session of sessions) {
+      await session.close().catch(() => {});
+    }
   }
-  const diff = diffSurfaces(surfaces.reference, surfaces.nudge, {
-    tolerance: 0,
-    visualOnly: scenario.visualOnly === true,
-    ignore: ignoresFor(scenario),
-  });
-  const branding = diff.differences.filter((entry) => BRAND_PATTERN.test(`${entry.reference}${entry.nudge}`));
-  await saveDiff(diff, `${name}-diff`, options.directory);
-  console.log(`\n=== ${name} === differences ${diff.differenceCount}`);
-  console.log(formatDiff(diff).split('\n').slice(0, 40).join('\n'));
-  console.log(`branding-attributable entries: ${branding.length}`);
-  for (const session of sessions) await session.close();
-  return diff;
 }
 
 const { values: options } = parseArgs({
