@@ -1164,7 +1164,19 @@ async fn create_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
         .find_by_universal_identifier(&universal_identifier)
         .ok_or_else(|| GraphQlError::internal("Created index metadata not found"))?;
 
-    Ok(index_dto(created))
+    let dto = index_dto(created);
+    publish_metadata_event(
+        ctx,
+        "indexMetadata",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(dto.clone()),
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 async fn delete_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1203,7 +1215,19 @@ async fn delete_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     )
     .await?;
 
-    Ok(index_dto(index))
+    let dto = index_dto(index);
+    publish_metadata_event(
+        ctx,
+        "indexMetadata",
+        MetadataEventType::Deleted,
+        &index.id.to_string(),
+        Some(dto.clone()),
+        None,
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 pub const PUBLIC_WORKSPACE_DATA_FIELD: &str = "getPublicWorkspaceDataByDomain";

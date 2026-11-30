@@ -5966,4 +5966,78 @@ mod db_tests {
             "Event view"
         );
     }
+
+    #[tokio::test]
+    async fn index_mutations_publish_metadata_events_to_the_subscribers() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        sqlx::query(&format!(
+            "CREATE TABLE \"{schema_name}\".\"_person\" (id uuid PRIMARY KEY, name text)"
+        ))
+        .execute(&state.core_pool)
+        .await
+        .expect("creating the person table for the index");
+        let auth = view_auth_context(workspace_id, Some(Uuid::new_v4()));
+        let mut stream = state
+            .event_streams
+            .open(workspace_id, "index-events".into(), &auth)
+            .expect("the metadata event stream");
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createOneIndex",
+            json!({ "index": {
+                "objectMetadataId": object_id.to_string(),
+                "name": "person_name_idx",
+                "fields": [{ "fieldMetadataId": field_id.to_string(), "order": 0 }],
+            }}),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createOneIndex failed: {}",
+            created.to_json()
+        );
+        let index_id = node(&created, "createOneIndex")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let payload = stream
+            .try_recv()
+            .expect("the index create event reaches the subscriber");
+        assert_eq!(
+            payload["metadataEvents"][0]["metadataName"],
+            "indexMetadata"
+        );
+        assert_eq!(payload["metadataEvents"][0]["type"], "created");
+
+        let deleted = run_operation(
+            &state,
+            workspace_id,
+            "deleteOneIndex",
+            json!({ "id": index_id }),
+        )
+        .await;
+        assert!(
+            deleted.errors.is_empty(),
+            "deleteOneIndex failed: {}",
+            deleted.to_json()
+        );
+        let payload = stream
+            .try_recv()
+            .expect("the index delete event reaches the subscriber");
+        assert_eq!(
+            payload["metadataEvents"][0]["metadataName"],
+            "indexMetadata"
+        );
+        assert_eq!(payload["metadataEvents"][0]["type"], "deleted");
+    }
 }

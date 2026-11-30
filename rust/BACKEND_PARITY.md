@@ -250,3 +250,7 @@ upstream `before`/`after` records and the parent view context so a private view 
 creator (`crates/server/src/metadata/api/events.rs`). Verified live: creating a view from the page
 published the event, the open tab refetched its metadata and the new view appeared in the picker
 without a reload. Evidence: `parity/ui/metadata-event-evidence.json`.
+
+The index mutations publish the same way (`indexMetadata` created and deleted), and the metadata
+events reach a subscriber with the upstream names. The `rls-criteria-deny-37` and
+`channel-visibility-36` branches are ancestors of main, so their work is already merged.

@@ -377,3 +377,7 @@ asserts the created and deleted events reach a subscribed stream with the upstre
 (`metadataName: view`, `type: created|deleted`) and the record payload. The live browser check is in
 `parity/ui/metadata-event-evidence.json`. `bash tools/test-workspace.sh`: 1,345 passed, 1 ignored,
 0 failed (server 1,001).
+
+`metadata::api::service::db_tests::index_mutations_publish_metadata_events_to_the_subscribers`
+covers the index create and delete events. The workspace branches `rls-criteria-deny-37` and
+`channel-visibility-36` are ancestors of main, so nothing of theirs is left unmerged.
