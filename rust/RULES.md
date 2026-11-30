@@ -34,6 +34,14 @@ rust-anything rules <repo> --add "<the rule, in one sentence>"
   `userWorkspaceId` and not by `userId`.
 - **How to apply:** When a flow disagrees with `research/auth-permissions.md`, the research wins.
   When the research is silent, read the upstream source before writing code, and add a test.
+  An end-to-end assertion has to create the state its name claims: `/auth/sign-up` leaves
+  `isEmailVerified` false in upstream (`signUpInWorkspace` passes no `isEmailAlreadyVerified`,
+  `auth.service.ts` `formatUserDataPayload`), so a check about an already-verified address has to
+  get there through the flow, not by flipping the column. Seed the credential the flow consumes
+  (a SHA-256 `EMAIL_VERIFICATION_TOKEN` row for the disposable run user, as `e2e/sso.inc.sh` does
+  for SSO exchange tokens), call `/auth/verify-email` for the 200, then assert the flag, the
+  consumed token, the replay rejection and the already-verified code. Writes stay inside the rows
+  the run created; never touch `twenty_ref` or another shared row.
 
 - DB-gated tests must run core migrations through workspace_migrations::ddl::test_support::migrate_core (pins search_path to public, advisory-locked, fails loudly); never sqlx::migrate! on the AppState pool and never swallow the result with .ok()? — the pool search_path makes sqlx re-apply migrations against a split _sqlx_migrations ledger and .ok()? turns every DB-gated test into a silent skip.
 - core.objectMetadata.targetTableName stores the literal 'DEPRECATED' upstream at 2.61.0; the physical workspace table name must be derived from nameSingular + application universal identifier (compute_object_target_table), never read from that column.

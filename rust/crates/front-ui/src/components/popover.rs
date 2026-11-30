@@ -100,7 +100,11 @@ pub const POPOVER_TRIGGER_CLASS: &str = "t-popover-trigger";
 pub const POPOVER_CONTENT_CLASS: &str = "t-popover-content";
 
 #[cfg(target_arch = "wasm32")]
-fn position_popover(trigger: &HtmlElement, content: &HtmlElement, placement: PopoverPlacement) {
+pub(crate) fn position_popover(
+    trigger: &HtmlElement,
+    content: &HtmlElement,
+    placement: PopoverPlacement,
+) {
     let Some(window) = window() else {
         return;
     };
@@ -180,6 +184,17 @@ fn position_popover(trigger: &HtmlElement, content: &HtmlElement, placement: Pop
     let _ = content.style().set_property("position", "fixed");
     let _ = content.style().set_property("left", &format!("{left}px"));
     let _ = content.style().set_property("top", &format!("{top}px"));
+    let _ = content
+        .style()
+        .set_property("--anchor-width", &format!("{}px", anchor.width()));
+    let _ = content.style().set_property(
+        "--available-width",
+        &format!("{}px", (viewport_width - 2.0 * padding).max(0.0)),
+    );
+    let _ = content.style().set_property(
+        "--available-height",
+        &format!("{}px", (viewport_height - 2.0 * padding).max(0.0)),
+    );
     let _ = content.set_attribute("data-side", side);
     let _ = content.set_attribute("data-align", align);
 }
@@ -481,6 +496,8 @@ pub fn Popover(
                             "closed"
                         }
                     }
+                    data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                    data-ending-style=move || (!open.get() && mounted.get()).then_some("")
                     data-placement=placement.as_str()
                     inert=move || (!open.get()).then_some("")
                 >
