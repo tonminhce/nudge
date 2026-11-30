@@ -3009,6 +3009,7 @@ fn root_record_fields_schemaless(field: &FieldSelection) -> Vec<String> {
     let mut names = record_selection
         .iter()
         .filter(|selection| selection.name != "__typename")
+        .filter(|selection| selection.name != "totalCount")
         .map(|selection| selection.name.clone())
         .collect::<Vec<_>>();
 
@@ -7327,6 +7328,21 @@ mod tests {
             graphql_error.message,
             "Max number of files is 1 for field \"avatarFile\""
         );
+    }
+
+    #[test]
+    fn a_total_count_selection_is_never_a_record_column_on_any_connection_shape() {
+        let connection = merge_field_selection(
+            "query AggregateCustom($filter: JSON) { customs(filter: $filter) { totalCount } }",
+            json!({"filter": {}}),
+        );
+        assert_eq!(root_record_fields_schemaless(&connection), vec!["id"]);
+
+        let paged = merge_field_selection(
+            "query FindManyCustom($filter: JSON) { customs(filter: $filter) { edges { node { id name } cursor } pageInfo { hasNextPage } totalCount } }",
+            json!({"filter": {}}),
+        );
+        assert_eq!(root_record_fields_schemaless(&paged), vec!["id", "name"]);
     }
 
     #[test]
