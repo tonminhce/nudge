@@ -1668,6 +1668,22 @@ async fn assert_origin_serves_workspace(
     Err(AuthError::workspace_not_found("Workspace not found"))
 }
 
+#[derive(sqlx::FromRow)]
+struct CurrentUserRow {
+    id: Uuid,
+    email: String,
+    first_name: String,
+    last_name: Option<String>,
+    is_email_verified: bool,
+    locale: String,
+    time_zone: String,
+    date_format: String,
+    time_format: String,
+    number_format: String,
+    color_scheme: String,
+    ui_scale: String,
+}
+
 async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let auth = ctx
         .auth
@@ -1675,9 +1691,12 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     let user_id = auth
         .user_id
         .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
-    let row = sqlx::query_as::<_, (Uuid, String, String, Option<String>, bool)>(
-        "SELECT id, email, \"firstName\", \"lastName\", \"isEmailVerified\" \
-         FROM core.\"user\" WHERE id = $1",
+    let row = sqlx::query_as::<_, CurrentUserRow>(
+        "SELECT id, email, \"firstName\" AS first_name, \"lastName\" AS last_name, \
+         \"isEmailVerified\" AS is_email_verified, locale, \"timeZone\" AS time_zone, \
+         \"dateFormat\" AS date_format, \"timeFormat\" AS time_format, \
+         \"numberFormat\" AS number_format, \"colorScheme\" AS color_scheme, \
+         \"uiScale\" AS ui_scale FROM core.\"user\" WHERE id = $1",
     )
     .bind(user_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1692,12 +1711,19 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
             .await
             .map_err(|error| GraphQlError::from_auth_error(&error))?;
     let mut record = json!({
-        "id": row.0,
-        "email": row.1,
-        "firstName": row.2,
-        "lastName": row.3,
-        "isEmailVerified": row.4,
+        "id": row.id,
+        "email": row.email,
+        "firstName": row.first_name,
+        "lastName": row.last_name,
+        "isEmailVerified": row.is_email_verified,
         "onboardingStatus": onboarding_status,
+        "locale": row.locale,
+        "timeZone": row.time_zone,
+        "dateFormat": row.date_format,
+        "timeFormat": row.time_format,
+        "numberFormat": row.number_format,
+        "colorScheme": row.color_scheme,
+        "uiScale": row.ui_scale,
     });
     if let Some(workspace) = workspace {
         record["currentUserWorkspace"] = workspace;
