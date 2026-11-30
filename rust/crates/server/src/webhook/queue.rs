@@ -8,7 +8,9 @@ use redis::Script;
 use serde::Deserialize;
 use serde::Serialize;
 
-use crate::webhook::dispatch::PreparedRecordEvent;
+use crate::webhook::dispatch::{
+    PreparedMetadataEvent, PreparedRecordEvent, PreparedWebhookDelivery,
+};
 
 pub const WEBHOOK_QUEUE_PREFIX: &str = "nudge:webhook:delivery:v1";
 pub const WEBHOOK_QUEUE_POLL_INTERVAL_MS: u64 = 250;
@@ -109,7 +111,9 @@ pub struct QueuedWebhookJob {
     pub workspace_id: String,
     pub webhook_id: String,
     pub event_name: String,
-    pub delivery: crate::webhook::dispatch::PreparedRecordDelivery,
+    pub delivery: PreparedWebhookDelivery,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub rate_limit_admitted: bool,
     #[serde(skip)]
     pub attempts: u32,
     #[serde(skip, default = "pending_state")]
@@ -118,6 +122,10 @@ pub struct QueuedWebhookJob {
     pub lease_token: Option<String>,
     #[serde(skip)]
     pub lease_until: Option<u64>,
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 fn pending_state() -> QueuedWebhookState {
@@ -131,7 +139,23 @@ impl QueuedWebhookJob {
             workspace_id: event.workspace_id.clone(),
             webhook_id: event.webhook_id.clone(),
             event_name: event.event_name.clone(),
-            delivery: event.delivery.clone(),
+            delivery: PreparedWebhookDelivery::Record(event.delivery.clone()),
+            rate_limit_admitted: false,
+            attempts: 0,
+            state: QueuedWebhookState::Pending,
+            lease_token: None,
+            lease_until: None,
+        }
+    }
+
+    fn new_metadata(event: &PreparedMetadataEvent) -> Self {
+        Self {
+            id: event.delivery_id.clone(),
+            workspace_id: event.workspace_id.clone(),
+            webhook_id: event.webhook_id.clone(),
+            event_name: event.event_name.clone(),
+            delivery: PreparedWebhookDelivery::Metadata(event.delivery.clone()),
+            rate_limit_admitted: true,
             attempts: 0,
             state: QueuedWebhookState::Pending,
             lease_token: None,
@@ -213,26 +237,60 @@ impl RedisWebhookQueue {
             .await
     }
 
+    pub async fn enqueue_metadata_many(
+        &self,
+        events: &[PreparedMetadataEvent],
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        if events.is_empty() {
+            return Ok(WebhookEnqueueCounts::default());
+        }
+
+        let mut connection = self.connection().await?;
+        self.enqueue_metadata_many_with_connection(&mut connection, events, unix_millis())
+            .await
+    }
+
     pub async fn enqueue_many_with_connection(
         &self,
         connection: &mut MultiplexedConnection,
         events: &[PreparedRecordEvent],
         now_ms: u64,
     ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
-        if events.is_empty() {
+        let jobs = events.iter().map(QueuedWebhookJob::new).collect::<Vec<_>>();
+        self.enqueue_jobs_with_connection(connection, &jobs, now_ms)
+            .await
+    }
+
+    pub async fn enqueue_metadata_many_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        events: &[PreparedMetadataEvent],
+        now_ms: u64,
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        let jobs = events
+            .iter()
+            .map(QueuedWebhookJob::new_metadata)
+            .collect::<Vec<_>>();
+        self.enqueue_jobs_with_connection(connection, &jobs, now_ms)
+            .await
+    }
+
+    async fn enqueue_jobs_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        jobs: &[QueuedWebhookJob],
+        now_ms: u64,
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        if jobs.is_empty() {
             return Ok(WebhookEnqueueCounts::default());
         }
 
-        let mut counts = WebhookEnqueueCounts {
-            enqueued: 0,
-            duplicates: 0,
-        };
+        let mut counts = WebhookEnqueueCounts::default();
         let script = Script::new(ENQUEUE_SCRIPT);
 
-        for event in events {
-            validate_prepared_event(event)?;
-            let job = QueuedWebhookJob::new(event);
-            let payload = serde_json::to_vec(&job).map_err(|_| WebhookQueueError::InvalidJob)?;
+        for job in jobs {
+            validate_queued_job(job)?;
+            let payload = serde_json::to_vec(job).map_err(|_| WebhookQueueError::InvalidJob)?;
             let inserted: u8 = script
                 .key(jobs_key())
                 .key(receipt_key(&job.id))
@@ -284,8 +342,8 @@ impl RedisWebhookQueue {
         if job.as_ref().is_none_or(|job| {
             job.id != id
                 || job.webhook_id.is_empty()
-                || job.workspace_id != job.delivery.workspace_id
-                || job.event_name != job.delivery.event_name
+                || job.workspace_id != job.delivery.workspace_id()
+                || job.event_name != job.delivery.event_name()
         }) {
             self.discard_claimed_id(connection, &id, &lease_token)
                 .await?;
@@ -402,6 +460,18 @@ fn validate_prepared_event(event: &PreparedRecordEvent) -> Result<(), WebhookQue
     Ok(())
 }
 
+fn validate_queued_job(job: &QueuedWebhookJob) -> Result<(), WebhookQueueError> {
+    if !valid_delivery_id(&job.id)
+        || job.webhook_id.is_empty()
+        || job.workspace_id != job.delivery.workspace_id()
+        || job.event_name != job.delivery.event_name()
+    {
+        return Err(WebhookQueueError::InvalidJob);
+    }
+
+    Ok(())
+}
+
 pub(crate) fn unix_millis() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -427,10 +497,16 @@ mod tests {
 
     use chrono::TimeZone;
     use chrono::Utc;
-    use serde_json::json;
+    use serde_json::{json, Value};
 
     use crate::webhook::matching::WebhookSubscription;
     use crate::webhook::sender::WebhookDeliveryRequest;
+    use crate::webhook::signature::generate_signature;
+
+    fn unique_delivery_id() -> String {
+        let id = uuid::Uuid::new_v4().simple().to_string();
+        format!("{id}{id}")
+    }
 
     fn prepared_event(id: &str, workspace_id: &str) -> PreparedRecordEvent {
         PreparedRecordEvent {
@@ -449,6 +525,32 @@ mod tests {
                 workspace_member_id: None,
                 record: json!({"id": "record-1", "name": "Ada"}),
                 updated_fields: Some(vec!["name".to_string()]),
+            },
+        }
+    }
+
+    fn prepared_metadata_event(id: &str, workspace_id: &str) -> PreparedMetadataEvent {
+        let event_name = "metadata.view.updated".to_string();
+        PreparedMetadataEvent {
+            delivery_id: id.to_string(),
+            workspace_id: workspace_id.to_string(),
+            webhook_id: "metadata-webhook".to_string(),
+            event_name: event_name.clone(),
+            delivery: crate::webhook::dispatch::PreparedMetadataDelivery {
+                workspace_id: workspace_id.to_string(),
+                event_name,
+                event_date: Utc.with_ymd_and_hms(2026, 7, 2, 10, 0, 0).unwrap(),
+                user_id: Some("user-1".to_string()),
+                api_key_id: None,
+                event: json!({
+                    "metadataName": "view",
+                    "type": "updated",
+                    "recordId": "view-1",
+                    "properties": {
+                        "before": { "name": "Accounts" },
+                        "after": { "name": "People" }
+                    }
+                }),
             },
         }
     }
@@ -485,7 +587,10 @@ mod tests {
             .remove("eventId");
 
         let job: QueuedWebhookJob = serde_json::from_value(legacy_payload).unwrap();
-        assert_eq!(job.delivery.event_id, None);
+        let PreparedWebhookDelivery::Record(delivery) = &job.delivery else {
+            panic!("legacy queue job retains its record delivery payload");
+        };
+        assert_eq!(delivery.event_id, None);
 
         let subscription = WebhookSubscription {
             id: job.webhook_id.clone(),
@@ -496,7 +601,7 @@ mod tests {
         let request = job
             .delivery
             .request_for_subscription(&subscription, &job.id);
-        let payload: serde_json::Value = serde_json::from_str(&request.payload_json).unwrap();
+        let payload: Value = serde_json::from_str(&request.payload_json).unwrap();
 
         assert!(payload.get("eventId").is_none());
     }
@@ -676,7 +781,14 @@ mod tests {
         let second = queue.claim(1 + delay, 30_000, "lease-2").unwrap();
         assert_eq!(second.job.id, first.job.id);
         assert_eq!(second.job.attempts, 1);
-        assert_eq!(second.job.delivery.record, first.job.delivery.record);
+        let (
+            PreparedWebhookDelivery::Record(second_delivery),
+            PreparedWebhookDelivery::Record(first_delivery),
+        ) = (second.job.delivery, first.job.delivery)
+        else {
+            panic!("record retries retain record delivery payloads");
+        };
+        assert_eq!(second_delivery.record, first_delivery.record);
     }
 
     #[test]
@@ -807,12 +919,8 @@ mod tests {
             .get_multiplexed_async_connection()
             .await
             .expect("connecting to test Redis");
-        redis::cmd("FLUSHDB")
-            .exec_async(&mut connection)
-            .await
-            .expect("clearing the isolated test Redis database");
         let queue = RedisWebhookQueue::new(client);
-        let event = prepared_event(&"a".repeat(64), "11111111-1111-1111-1111-111111111111");
+        let event = prepared_event(&unique_delivery_id(), &uuid::Uuid::new_v4().to_string());
 
         let counts = queue
             .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 100)
@@ -864,7 +972,7 @@ mod tests {
             .expect("reading the receipt TTL");
         assert!(ttl > 0);
 
-        let stale_event = prepared_event(&"b".repeat(64), "11111111-1111-1111-1111-111111111111");
+        let stale_event = prepared_event(&unique_delivery_id(), &uuid::Uuid::new_v4().to_string());
         queue
             .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&stale_event), 0)
             .await
@@ -888,6 +996,155 @@ mod tests {
             .finish_with_connection(&mut connection, &current, "delivered")
             .await
             .expect("finishing the current worker"));
+    }
+
+    #[tokio::test]
+    async fn redis_metadata_jobs_are_enqueued_claimed_and_delivered() {
+        let url = std::env::var("TEST_METADATA_REDIS_URL")
+            .expect("the standard test harness configures metadata test Redis");
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+        use tokio::net::TcpListener;
+
+        let client = Client::open(url).expect("opening metadata test Redis");
+        let queue = RedisWebhookQueue::new(client);
+        let mut connection = queue
+            .connection()
+            .await
+            .expect("connecting to metadata test Redis");
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("binding metadata delivery listener");
+        let address = listener.local_addr().expect("metadata listener address");
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener
+                .accept()
+                .await
+                .expect("accepting metadata delivery");
+            let mut request = Vec::new();
+            let mut buffer = [0_u8; 4096];
+            loop {
+                let read = socket.read(&mut buffer).await.expect("reading request");
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+                let Some(header_end) = request
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .map(|index| index + 4)
+                else {
+                    continue;
+                };
+                let headers = String::from_utf8_lossy(&request[..header_end]).to_lowercase();
+                let content_length = headers
+                    .lines()
+                    .find_map(|line| line.strip_prefix("content-length: "))
+                    .and_then(|value| value.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                if request.len() >= header_end + content_length {
+                    break;
+                }
+            }
+            socket
+                .write_all(b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n")
+                .await
+                .expect("responding to delivery");
+            request
+        });
+
+        let webhook = WebhookSubscription {
+            id: uuid::Uuid::new_v4().to_string(),
+            target_url: format!("http://{address}/metadata"),
+            operations: vec!["metadata.view.updated".to_string()],
+            secret: uuid::Uuid::new_v4().to_string(),
+        };
+        let batch = crate::webhook::dispatch::MetadataEventBatchInput {
+            name: "metadata.view.updated".to_string(),
+            workspace_id: uuid::Uuid::new_v4().to_string(),
+            user_id: Some(uuid::Uuid::new_v4().to_string()),
+            api_key_id: None,
+            events: vec![json!({
+                "metadataName": "view",
+                "type": "updated",
+                "recordId": "view-1",
+                "properties": {
+                    "before": { "name": "Accounts" },
+                    "after": { "name": "People" }
+                }
+            })],
+        };
+        let prepared = crate::webhook::dispatch::prepare_metadata_events(
+            &batch,
+            std::slice::from_ref(&webhook),
+        );
+        let counts = queue
+            .enqueue_metadata_many_with_connection(&mut connection, &prepared, unix_millis())
+            .await
+            .expect("enqueueing metadata webhook job");
+        assert_eq!(counts.enqueued, 1);
+        assert_eq!(counts.duplicates, 0);
+
+        let claimed = queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "metadata-lease".to_string(),
+            )
+            .await
+            .expect("claiming metadata webhook job")
+            .expect("metadata webhook job is queued");
+        assert_eq!(claimed.job.id, prepared[0].delivery_id);
+        assert!(claimed.job.rate_limit_admitted);
+        assert!(matches!(
+            &claimed.job.delivery,
+            PreparedWebhookDelivery::Metadata(_)
+        ));
+
+        let request = claimed
+            .job
+            .delivery
+            .request_for_subscription(&webhook, &claimed.job.id);
+        let outcome = crate::webhook::sender::call_webhook(
+            &crate::webhook::sender::default_webhook_client(),
+            &request,
+        )
+        .await;
+        let raw_request = server.await.expect("metadata listener task");
+        assert!(outcome.success);
+        assert_eq!(outcome.status, Some(204));
+        let header_end = raw_request
+            .windows(4)
+            .position(|window| window == b"\r\n\r\n")
+            .expect("metadata request headers")
+            + 4;
+        let header_text = String::from_utf8_lossy(&raw_request[..header_end]).to_lowercase();
+        let timestamp = header_text
+            .lines()
+            .find_map(|line| line.strip_prefix("x-twenty-webhook-timestamp: "))
+            .expect("metadata timestamp header");
+        let signature = header_text
+            .lines()
+            .find_map(|line| line.strip_prefix("x-twenty-webhook-signature: "))
+            .expect("metadata signature header");
+        let body = &raw_request[header_end..];
+        assert_eq!(body, request.payload_json.as_bytes());
+        assert_eq!(
+            signature,
+            generate_signature(&webhook.secret, timestamp, &request.payload_json)
+        );
+        let payload: Value =
+            serde_json::from_str(&request.payload_json).expect("metadata request body JSON");
+        assert_eq!(payload["eventName"], "metadata.view.updated");
+        assert_eq!(payload["event"]["metadataName"], "view");
+        assert_eq!(payload["event"]["recordId"], "view-1");
+        assert_eq!(payload["userId"], batch.user_id.as_deref().unwrap());
+        assert!(payload["event"].get("updatedCollectionHash").is_none());
+        assert!(request.delivery_id.is_none());
+        assert!(queue
+            .finish_with_connection(&mut connection, &claimed, "delivered")
+            .await
+            .expect("finishing metadata webhook job"));
     }
 
     #[test]
