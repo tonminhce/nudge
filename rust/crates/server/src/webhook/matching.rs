@@ -6,6 +6,7 @@ pub struct WebhookSubscription {
     pub target_url: String,
     pub operations: Vec<String>,
     pub secret: String,
+    pub role_id: Option<uuid::Uuid>,
 }
 
 impl std::fmt::Debug for WebhookSubscription {
@@ -15,6 +16,7 @@ impl std::fmt::Debug for WebhookSubscription {
             .field("target_url", &"[redacted]")
             .field("operations", &self.operations)
             .field("secret", &"[redacted]")
+            .field("role_id", &self.role_id)
             .finish()
     }
 }
@@ -104,6 +106,7 @@ mod tests {
             target_url: "https://example.com/hook".to_string(),
             operations: operations.iter().map(|value| value.to_string()).collect(),
             secret: "generated-signing-secret".to_string(),
+            role_id: Some(uuid::Uuid::new_v4()),
         }
     }
 

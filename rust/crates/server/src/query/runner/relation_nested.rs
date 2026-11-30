@@ -148,6 +148,7 @@ async fn resolve_record_relation_queries(
                             &create_args,
                         )
                         .await?
+                        .ids
                     }
                     None => {
                         create_many(pool, schema, &target.object.name_singular, &create_args)

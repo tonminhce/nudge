@@ -1,4 +1,7 @@
+use std::collections::HashSet;
+
 use serde_json::Value;
+use uuid::Uuid;
 
 use crate::metadata::flat::FieldMetadataType;
 use crate::query::filter::arg_processor::is_operator_allowed_for_field_type;
@@ -26,6 +29,14 @@ pub struct SnapshotCompositeSubField {
 
 pub trait SnapshotFilterSchema {
     fn snapshot_filter_key(&self, object_name: &str, key: &str) -> Option<SnapshotFilterKey>;
+
+    fn event_property_names(&self, field_metadata_ids: &HashSet<Uuid>) -> Vec<String>;
+
+    fn row_level_predicate_field(
+        &self,
+        object_metadata_id: Uuid,
+        field_metadata_id: Uuid,
+    ) -> Option<SnapshotCompositeSubField>;
 }
 
 impl SnapshotFilterSchema for RunnerSchema {
@@ -81,6 +92,29 @@ impl SnapshotFilterSchema for RunnerSchema {
         Some(SnapshotFilterKey::Scalar {
             field_type: field.field_type,
             path: vec![field.name.clone()],
+        })
+    }
+
+    fn event_property_names(&self, field_metadata_ids: &HashSet<Uuid>) -> Vec<String> {
+        let mut names = field_metadata_ids
+            .iter()
+            .filter_map(|field_metadata_id| self.field_metadata(*field_metadata_id))
+            .map(|field| field.name.clone())
+            .collect::<Vec<_>>();
+        names.sort();
+        names.dedup();
+        names
+    }
+
+    fn row_level_predicate_field(
+        &self,
+        object_metadata_id: Uuid,
+        field_metadata_id: Uuid,
+    ) -> Option<SnapshotCompositeSubField> {
+        let field = self.field_metadata(field_metadata_id)?;
+        (field.object_metadata_id == object_metadata_id).then(|| SnapshotCompositeSubField {
+            name: field.name.clone(),
+            field_type: field.field_type,
         })
     }
 }
@@ -570,6 +604,18 @@ mod tests {
                 "company" => Some(SnapshotFilterKey::Relation),
                 _ => None,
             }
+        }
+
+        fn event_property_names(&self, _field_metadata_ids: &HashSet<Uuid>) -> Vec<String> {
+            Vec::new()
+        }
+
+        fn row_level_predicate_field(
+            &self,
+            _object_metadata_id: Uuid,
+            _field_metadata_id: Uuid,
+        ) -> Option<SnapshotCompositeSubField> {
+            None
         }
     }
 

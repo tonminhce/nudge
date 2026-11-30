@@ -60,6 +60,74 @@ pub async fn records_permissions_for_auth(
     Ok(Some(permissions))
 }
 
+pub async fn webhook_record_read_access(
+    pool: &sqlx::PgPool,
+    workspace_id: Uuid,
+    role_ids: &[Uuid],
+    metadata_cache: &crate::metadata::cache::WorkspaceFlatMapsCache,
+    permission_cache: &super::PermissionCache,
+) -> Result<
+    (
+        crate::query::runner::base::RunnerSchema,
+        std::collections::HashMap<Uuid, Option<RoleRecordsPermissions>>,
+    ),
+    PermissionError,
+> {
+    let maps = metadata_cache
+        .get_or_recompute(pool, workspace_id)
+        .await
+        .map_err(|error| {
+            PermissionError::new(
+                PermissionErrorCode::RecordPermissionQueryFailed,
+                error.to_string(),
+            )
+        })?;
+    let runner_schema =
+        super::access_group::build_runner_schema(&workspace_id, &maps).map_err(|error| {
+            PermissionError::new(
+                PermissionErrorCode::RecordPermissionQueryFailed,
+                error.to_string(),
+            )
+        })?;
+    let objects = maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let fields = maps
+        .field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let workspace = super::loader::load_workspace_permission_set(
+        pool,
+        workspace_id,
+        &objects,
+        &fields,
+        permission_cache,
+    )
+    .await?;
+    Ok((
+        runner_schema,
+        role_ids
+            .iter()
+            .copied()
+            .map(|role_id| {
+                (
+                    role_id,
+                    super::kernel::webhook_role_records_permissions(
+                        &workspace,
+                        workspace_id,
+                        role_id,
+                    ),
+                )
+            })
+            .collect(),
+    ))
+}
+
 pub async fn current_user_workspace_permissions_for_auth(
     state: &AppState,
     auth: &AuthContext,

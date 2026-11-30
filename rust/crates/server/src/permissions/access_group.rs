@@ -850,7 +850,7 @@ async fn invalidate_company_arrays(
     Ok(())
 }
 
-fn build_runner_schema(
+pub(crate) fn build_runner_schema(
     workspace_id: &Uuid,
     maps: &FlatWorkspaceMaps,
 ) -> Result<RunnerSchema, AccessGroupError> {

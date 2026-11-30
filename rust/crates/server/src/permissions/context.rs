@@ -183,7 +183,7 @@ impl PermissionsContext {
                     }
                 }
             }
-            PermissionPrincipalKind::System => {}
+            PermissionPrincipalKind::System | PermissionPrincipalKind::Webhook => {}
         }
         Ok(context)
     }

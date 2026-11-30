@@ -8,6 +8,46 @@
 - Webhook record delivery uses a Redis-backed queue; enqueue/retry/finish,
   deduplication and lease fencing passed against isolated Redis 7. Live failover,
   receipt expiry and reference delivery parity have not been measured.
+- Webhook record delivery is role-filtered before enqueue. `WebhookDispatcher::dispatch_record_events`
+  (`crates/server/src/webhook/service.rs:233-279`) reads each matched webhook's role from
+  `core."roleTarget"` (`"webhookId"`, non-system-side-effect rows only, `crates/server/src/webhook/service.rs:87-107`),
+  builds one readable/masked event set per distinct role
+  (`crates/server/src/webhook/dispatch.rs:477-512`) with the same `RecordEventMask` row-level rules and
+  field masks the SSE path applies, and hands only that set to the queue, so the token bucket is spent on
+  admitted events. A webhook with no role, or a role whose permissions do not resolve, gets no delivery
+  (`crates/server/src/webhook/dispatch.rs:487-494`, `crates/server/src/permissions/settings.rs:63-126`),
+  which is what 2.61.0 does in `CallWebhookJobsJob.handle`
+  (`packages/twenty-server/src/engine/metadata-modules/webhook/jobs/call-webhook-jobs.job.ts:81-124`):
+  role from `findFlatRoleTargetFromForeignKey` with `targetMetadataForeignKey: 'webhookId'`
+  (`.../flat-role-target/utils/find-flat-role-target-from-foreign-key.util.ts:11-25`), skip with a warning
+  when undefined, memoized per role id, then `admitWebhookEventsWithinRateLimit`.
+  `createWebhook`/`updateWebhook` now write that binding in the same transaction as the webhook row
+  (`crates/server/src/metadata/api/handlers.rs:2886-2922` and `:2999-3044`, helpers at `:3090-3160`) and
+  reject a roleId outside the workspace with `Role <id> not found`, the message upstream throws in
+  `compute-webhook-role-target-operations-or-throw.util.ts:40-63`; `deleteWebhook` clears it (`:3071-3078`).
+  Open in this lane: the filtered path has not been replayed against the reference container, the worker
+  does not re-filter a queued job after a permission change (upstream does not either), and the dispatcher
+  shares the metadata/permission caches installed at `crates/server/src/main.rs:43-48`, whose invalidation
+  under load is unmeasured.
+- The rate-limit admission point differs from 2.61.0 for record deliveries. Upstream spends the batch
+  before queueing: `admitWebhookEventsWithinRateLimit`
+  (`packages/twenty-server/src/engine/metadata-modules/webhook/jobs/webhook-rate-limit.service.ts:34-49`)
+  consumes `maxCost = filtered length`, keeps `webhookEvents.slice(0, admittedCount)` and drops the rest
+  with a warning and a `JobWebhookCallThrottled` counter, and it is called from
+  `call-webhook-jobs.job.ts:120-124`, i.e. before `messageQueueService.add`; the HTTP executor
+  `call-webhook.job.ts:49-58` performs no admission at all. The port instead queues every filtered
+  record event (`crates/server/src/webhook/service.rs:273-277`) with `rate_limit_admitted: false`
+  (`crates/server/src/webhook/queue.rs:143`) and takes one token per claim
+  (`crates/server/src/webhook/service.rs:376-398`), so an over-budget event is deferred through
+  `release_with_connection` (`crates/server/src/webhook/service.rs:399-404`) and delivered after the
+  refill rather than dropped. Metadata jobs keep the upstream shape: admitted as a batch before queueing
+  and stored with `rate_limit_admitted: true` (`crates/server/src/webhook/queue.rs:158`).
+  `crates/server/src/webhook/service.rs:376` is the guard that keeps an already admitted job from paying
+  twice, and `process_claimed_defers_a_record_job_once_the_workspace_budget_is_spent` plus
+  `process_claimed_never_spends_a_second_token_on_an_admitted_job`
+  (`crates/server/src/webhook/service.rs:1492`, `:1585`) pin both halves; both are DB+Redis gated and
+  have only been run through `tools/test-workspace.sh`, which is currently blocked because the Docker
+  daemon and its published ports (`127.0.0.1:5433`, `:6380`) are not answering.
 - Existing UI evidence includes stale or mis-route captures; do not cite it as current
   parity proof.
 
@@ -57,6 +97,13 @@
 
 ## Evidence hygiene
 
+- `tools/test-workspace.sh` resolves `TEST_METADATA_REDIS_URL` to the shared
+  `redis://127.0.0.1:6380/15` unless the caller overrides it, and the webhook queue keys
+  (`nudge:webhook:delivery:v1:jobs`, `:due`) are one global FIFO with no per-workspace or
+  per-run namespacing. A harness run made while another lane executes `webhook::queue` or
+  `webhook::service` therefore claims that lane's job, so a webhook FIFO assertion can fail
+  without any change in the code under test. Isolate the metadata Redis (an ephemeral
+  `redis:7` container plus `TEST_METADATA_REDIS_URL`) before reading a red webhook result.
 - `FEATURE-PARITY.md` still contains historical prose that can overstate completion;
   the concrete command results and current source are authoritative.
 - `rust/HANDOFF.md` is an older 2026-11-26 snapshot. Prefer `PORTING_STATUS.md`,

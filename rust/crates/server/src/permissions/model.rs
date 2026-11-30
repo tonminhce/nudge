@@ -98,6 +98,7 @@ pub enum PermissionPrincipalKind {
     Agent,
     Application,
     System,
+    Webhook,
 }
 
 #[derive(Debug, Clone)]

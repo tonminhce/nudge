@@ -24,6 +24,7 @@ use super::base::ObjectModel;
 use super::base::RunnerSchema;
 use super::files_field_sync::has_file_field_values;
 use super::files_field_sync::sync_file_fields_on_create;
+use super::mutation::MutationSnapshot;
 use super::permissions::validate_write;
 use super::position::override_position_on_records;
 use super::relation_nested::resolve_relation_nested_queries_in_transaction;
@@ -41,6 +42,19 @@ pub struct CreateArgs {
     pub actor: Option<ActorContext>,
 }
 
+#[derive(Debug)]
+pub struct CreateManyEventSnapshots {
+    pub ids: Vec<Uuid>,
+    pub created_records: Vec<Value>,
+    pub updated_snapshots: Vec<MutationSnapshot>,
+}
+
+pub(crate) struct CreateManyExecution {
+    pub(crate) ids: Vec<Uuid>,
+    pub(crate) created_ids: Vec<Uuid>,
+    pub(crate) updated_snapshots: Vec<MutationSnapshot>,
+}
+
 pub async fn create_many(
     pool: &sqlx::PgPool,
     schema: &RunnerSchema,
@@ -48,20 +62,20 @@ pub async fn create_many(
     args: &CreateArgs,
 ) -> Result<Vec<Uuid>, RunnerError> {
     let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
-    let ids =
+    let execution =
         create_many_in_transaction(pool, &mut transaction, schema, object_name_singular, args)
             .await?;
     transaction.commit().await.map_err(RunnerError::database)?;
-    Ok(ids)
+    Ok(execution.ids)
 }
 
-pub async fn create_many_in_transaction(
+pub(crate) async fn create_many_in_transaction(
     pool: &sqlx::PgPool,
     transaction: &mut sqlx::PgConnection,
     schema: &RunnerSchema,
     object_name_singular: &str,
     args: &CreateArgs,
-) -> Result<Vec<Uuid>, RunnerError> {
+) -> Result<CreateManyExecution, RunnerError> {
     if args.records.len() > QUERY_MAX_RECORDS {
         return Err(RunnerError::too_many_records_to_update());
     }
@@ -137,9 +151,11 @@ pub async fn create_many_in_transaction(
     if args.upsert {
         let mut ids = vec![None; records.len()];
         let mut pending = Vec::new();
+        let mut created_ids = Vec::new();
+        let mut updated_snapshots = Vec::new();
 
         for (index, record) in records.into_iter().enumerate() {
-            if let Some(existing_id) = upsert_existing_record_in_transaction(
+            if let Some((existing_id, snapshot)) = upsert_existing_record_in_transaction(
                 pool,
                 transaction,
                 schema,
@@ -151,6 +167,9 @@ pub async fn create_many_in_transaction(
             .await?
             {
                 ids[index] = Some(existing_id);
+                if let Some(snapshot) = snapshot {
+                    updated_snapshots.push(snapshot);
+                }
             } else {
                 pending.push((index, record));
             }
@@ -193,6 +212,7 @@ pub async fn create_many_in_transaction(
             }
             for ((index, _), id) in pending.into_iter().zip(inserted) {
                 ids[index] = Some(id);
+                created_ids.push(id);
             }
         }
 
@@ -213,7 +233,11 @@ pub async fn create_many_in_transaction(
                 RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
             })?;
         }
-        return Ok(ids);
+        return Ok(CreateManyExecution {
+            ids,
+            created_ids,
+            updated_snapshots,
+        });
     }
 
     if has_file_field_values(model, &records) {
@@ -250,7 +274,11 @@ pub async fn create_many_in_transaction(
         .await
         .map_err(|error| RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string()))?;
     }
-    Ok(ids)
+    Ok(CreateManyExecution {
+        created_ids: ids.clone(),
+        ids,
+        updated_snapshots: Vec::new(),
+    })
 }
 
 pub async fn create_many_with_snapshots(
@@ -271,6 +299,42 @@ pub async fn create_many_with_snapshots(
                 .ok_or_else(RunnerError::record_not_found)
         })
         .collect()
+}
+
+pub async fn create_many_with_event_snapshots(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    args: &CreateArgs,
+) -> Result<CreateManyEventSnapshots, RunnerError> {
+    let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
+    let execution =
+        create_many_in_transaction(pool, &mut transaction, schema, object_name_singular, args)
+            .await?;
+    transaction.commit().await.map_err(RunnerError::database)?;
+    let model = schema.object(object_name_singular)?;
+    let created_records = if execution.created_ids.is_empty() {
+        Vec::new()
+    } else {
+        let columns = readable_stored_columns(schema, model);
+        let records = read_stored_records(pool, model, &columns, &execution.created_ids).await?;
+        execution
+            .created_ids
+            .iter()
+            .map(|id| {
+                records
+                    .get(id)
+                    .cloned()
+                    .ok_or_else(RunnerError::record_not_found)
+            })
+            .collect::<Result<Vec<_>, _>>()?
+    };
+
+    Ok(CreateManyEventSnapshots {
+        ids: execution.ids,
+        created_records,
+        updated_snapshots: execution.updated_snapshots,
+    })
 }
 
 pub async fn create_one_with_snapshot(
@@ -420,7 +484,7 @@ async fn upsert_existing_record_in_transaction(
     record: &Map<String, Value>,
     input_index: usize,
     actor: Option<&ActorContext>,
-) -> Result<Option<Uuid>, RunnerError> {
+) -> Result<Option<(Uuid, Option<MutationSnapshot>)>, RunnerError> {
     let alias = model.object.name_singular.as_str();
     let unique_filters = unique_record_filters(model, record)?;
 
@@ -514,7 +578,7 @@ async fn upsert_existing_record_in_transaction(
 
     update_data.remove("createdBy");
     update_data.remove("updatedBy");
-    super::mutation::run_mutation_in_transaction(
+    let snapshots = super::mutation::run_mutation_in_transaction(
         pool,
         transaction,
         schema,
@@ -525,12 +589,13 @@ async fn upsert_existing_record_in_transaction(
         actor,
         false,
         vec![String::from("id")],
-        false,
+        true,
         Some(input_index),
     )
-    .await?;
+    .await?
+    .snapshots;
 
-    Ok(Some(existing_id))
+    Ok(Some((existing_id, snapshots.into_iter().next())))
 }
 
 fn bind_scalar_value<'q>(
@@ -654,19 +719,24 @@ mod db_tests {
             Some(Uuid::nil().to_string()),
             Some(String::from("Ada Lovelace")),
         );
-        let created = create_one_with_snapshot(
+        let created = create_many_with_snapshots(
             &seeded.state.core_pool,
             &schema,
             "person",
-            test_support::record(
-                r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "Engineer"}"#,
-            ),
-            false,
-            true,
-            Some(&actor),
+            &CreateArgs {
+                records: vec![test_support::record(
+                    r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "Engineer"}"#,
+                )],
+                upsert: false,
+                backfill_position_undefined: true,
+                actor: Some(actor.clone()),
+            },
         )
         .await
-        .expect("created snapshot");
+        .expect("created snapshot")
+        .into_iter()
+        .next()
+        .expect("created record");
         let id = created["id"].as_str().expect("created id").to_string();
         assert_eq!(created["name"]["firstName"], json!("Ada"));
         assert_eq!(created["jobTitle"], json!("Engineer"));

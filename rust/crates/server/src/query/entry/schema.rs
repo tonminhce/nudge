@@ -15,6 +15,7 @@ pub enum ResolverMethod {
     CreateOne,
     CreateMany,
     UpdateOne,
+    UpdateMany,
     DeleteOne,
     DestroyOne,
     RestoreOne,
@@ -38,6 +39,7 @@ impl ResolverMethod {
             Self::CreateOne => "createOne",
             Self::CreateMany => "createMany",
             Self::UpdateOne => "updateOne",
+            Self::UpdateMany => "updateMany",
             Self::DeleteOne => "deleteOne",
             Self::DestroyOne => "destroyOne",
             Self::RestoreOne => "restoreOne",
@@ -100,6 +102,10 @@ impl WorkspaceSchema {
                 (
                     ResolverMethod::UpdateOne,
                     format!("update{}", pascal_case(&object.name_singular)),
+                ),
+                (
+                    ResolverMethod::UpdateMany,
+                    format!("updateMany{}", pascal_case(&object.name_plural)),
                 ),
                 (
                     ResolverMethod::DeleteOne,
@@ -207,6 +213,7 @@ impl WorkspaceSchema {
                     format!("create{}", pascal_case(&object.name_singular)),
                     format!("create{}", pascal_case(&object.name_plural)),
                     format!("update{}", pascal_case(&object.name_singular)),
+                    format!("updateMany{}", pascal_case(&object.name_plural)),
                     format!("delete{}", pascal_case(&object.name_singular)),
                     format!("destroy{}", pascal_case(&object.name_singular)),
                     format!("restore{}", pascal_case(&object.name_singular)),
@@ -356,6 +363,9 @@ impl WorkspaceSchema {
             let name = format!("create{plural}");
             sdl.push_str(&format!(
                 "  {name}(data: [JSON!]!, upsert: Boolean): [{type_name}!]!\n"
+            ));
+            sdl.push_str(&format!(
+                "  updateMany{plural}(filter: JSON!, data: JSON!): [{type_name}!]!\n"
             ));
             sdl.push_str(&format!(
                 "  merge{plural}(ids: [UUID!]!, conflictPriorityIndex: Int!, dryRun: Boolean = false): {type_name}!\n"
@@ -535,6 +545,7 @@ mod tests {
             ("createPerson", ResolverMethod::CreateOne),
             ("createPeople", ResolverMethod::CreateMany),
             ("updatePerson", ResolverMethod::UpdateOne),
+            ("updateManyPeople", ResolverMethod::UpdateMany),
             ("deletePerson", ResolverMethod::DeleteOne),
             ("destroyPerson", ResolverMethod::DestroyOne),
             ("restorePerson", ResolverMethod::RestoreOne),
@@ -602,6 +613,7 @@ mod tests {
             "upstream publishes includeRecords only in the direct-execution argument allowlist"
         );
         assert!(sdl.contains("person(filter: JSON!"));
+        assert!(sdl.contains("updateManyPeople(filter: JSON!, data: JSON!): [Person!]!"));
         assert!(sdl.contains(
             "personDuplicates(ids: [UUID], data: [PersonCreateInput]): [PersonConnection!]"
         ));

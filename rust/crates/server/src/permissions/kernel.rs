@@ -13,6 +13,7 @@ use super::context::PermissionsContext;
 use super::model::full_access_records_permissions;
 use super::model::ObjectRecordsOperationType;
 use super::model::ObjectRecordsPermissions;
+use super::model::PermissionPrincipalKind;
 use super::model::RoleDefinition;
 use super::model::RoleRecordsPermissions;
 use super::model::RowLevelRecordsPermissions;
@@ -531,6 +532,48 @@ fn attach_company_access(
         limiting_roles: !context.limiting_role_ids.is_empty(),
     });
     permissions
+}
+
+pub fn webhook_role_records_permissions(
+    workspace: &WorkspacePermissionSet,
+    workspace_id: Uuid,
+    role_id: Uuid,
+) -> Option<RoleRecordsPermissions> {
+    let mut permissions = workspace.role(role_id).cloned()?;
+    let relation_hop_enabled = workspace.relation_hop_enabled();
+    permissions.relation_hop_enabled = relation_hop_enabled;
+    let Some(company_object_id) = workspace.company_object_id else {
+        return Some(permissions);
+    };
+    permissions.company_access = Some(CompanyAccessStrategy {
+        workspace_id,
+        company_object_id,
+        principal_kind: PermissionPrincipalKind::Webhook,
+        workspace_member_id: None,
+        role_permissions: permissions
+            .object(company_object_id)
+            .cloned()
+            .map(|object| vec![object])
+            .unwrap_or_default(),
+        enabled: workspace
+            .feature_flags
+            .get("IS_ACCESS_GROUPS_ENABLED")
+            .copied()
+            .unwrap_or(false),
+        relation_hop_enabled,
+        overlays_enabled: workspace
+            .feature_flags
+            .get("IS_PRIVATE_RECORDS_ENABLED")
+            .copied()
+            .unwrap_or(false)
+            || workspace
+                .feature_flags
+                .get("IS_RECORD_LEVEL_SHARING_ENABLED")
+                .copied()
+                .unwrap_or(false),
+        limiting_roles: false,
+    });
+    Some(permissions)
 }
 
 fn to_limiting_role_records_permissions(

@@ -7,10 +7,12 @@ use sqlx::PgPool;
 use tokio::time::sleep;
 use uuid::Uuid;
 
+use crate::metadata::cache::WorkspaceFlatMapsCache;
+use crate::permissions::PermissionCache;
 use crate::webhook::dispatch::{
-    prepare_metadata_events, prepare_record_events, transform_event_batch_to_webhook_requests,
-    transform_metadata_event_batch_to_webhook_requests, MetadataEventBatchInput,
-    RecordEventBatchInput,
+    prepare_metadata_events, prepare_record_events_for_webhooks,
+    transform_event_batch_to_webhook_requests, transform_metadata_event_batch_to_webhook_requests,
+    MetadataEventBatchInput, RecordEventBatchInput,
 };
 use crate::webhook::matching::{
     find_webhooks_matching_event_name, find_webhooks_matching_metadata_event_name,
@@ -22,8 +24,9 @@ use crate::webhook::queue::{
     WEBHOOK_MAX_ATTEMPTS, WEBHOOK_QUEUE_LEASE_MS, WEBHOOK_QUEUE_POLL_INTERVAL_MS,
 };
 use crate::webhook::rate_limit::{
-    admit_webhook_event_count, build_webhook_response_event_properties, slice_admitted_events,
-    WEBHOOK_CALL_RATE_LIMITING_LIMIT, WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS,
+    admit_webhook_event, admit_webhook_event_count, build_webhook_response_event_properties,
+    slice_admitted_events, SpeedBucketOutcome, WEBHOOK_CALL_RATE_LIMITING_LIMIT,
+    WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS,
 };
 use crate::webhook::sender::{
     call_webhook, default_webhook_client, WebhookDeliveryOutcome, WebhookDeliveryRequest,
@@ -88,9 +91,15 @@ pub async fn load_workspace_webhooks(
     let workspace_uuid = Uuid::parse_str(workspace_id)
         .map_err(|_| WebhookDispatchError::InvalidWorkspaceId(workspace_id.to_string()))?;
 
-    let rows = sqlx::query_as::<_, (Uuid, String, Vec<String>, String)>(
-        "SELECT id, \"targetUrl\", operations, secret FROM core.webhook \
-         WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL",
+    let rows = sqlx::query_as::<_, (Uuid, String, Vec<String>, String, Option<Uuid>)>(
+        "SELECT w.id, w.\"targetUrl\", w.operations, w.secret, rt.\"roleId\" \
+         FROM core.webhook w \
+         LEFT JOIN LATERAL ( \
+             SELECT \"roleId\" FROM core.\"roleTarget\" \
+             WHERE \"webhookId\" = w.id AND \"isSystemSideEffect\" = false \
+             ORDER BY \"createdAt\", id LIMIT 1 \
+         ) rt ON true \
+         WHERE w.\"workspaceId\" = $1 AND w.\"deletedAt\" IS NULL",
     )
     .bind(workspace_uuid)
     .fetch_all(pool)
@@ -99,12 +108,15 @@ pub async fn load_workspace_webhooks(
 
     Ok(rows
         .into_iter()
-        .map(|(id, target_url, operations, secret)| WebhookSubscription {
-            id: id.to_string(),
-            target_url,
-            operations,
-            secret,
-        })
+        .map(
+            |(id, target_url, operations, secret, role_id)| WebhookSubscription {
+                id: id.to_string(),
+                target_url,
+                operations,
+                secret,
+                role_id,
+            },
+        )
         .collect())
 }
 
@@ -182,6 +194,8 @@ pub struct WebhookDispatcher {
     redis: Client,
     queue: RedisWebhookQueue,
     http: Arc<reqwest::Client>,
+    metadata_cache: Arc<WorkspaceFlatMapsCache>,
+    permission_cache: Arc<PermissionCache>,
 }
 
 impl WebhookDispatcher {
@@ -190,11 +204,29 @@ impl WebhookDispatcher {
     }
 
     pub fn with_http_client(pool: PgPool, redis: Client, http: Arc<reqwest::Client>) -> Self {
+        Self::with_caches(
+            pool,
+            redis,
+            http,
+            Arc::new(WorkspaceFlatMapsCache::new()),
+            Arc::new(PermissionCache::new()),
+        )
+    }
+
+    pub fn with_caches(
+        pool: PgPool,
+        redis: Client,
+        http: Arc<reqwest::Client>,
+        metadata_cache: Arc<WorkspaceFlatMapsCache>,
+        permission_cache: Arc<PermissionCache>,
+    ) -> Self {
         Self {
             pool,
             queue: RedisWebhookQueue::new(redis.clone()),
             redis,
             http,
+            metadata_cache,
+            permission_cache,
         }
     }
 
@@ -207,13 +239,59 @@ impl WebhookDispatcher {
             .into_iter()
             .cloned()
             .collect::<Vec<_>>();
-        let prepared = prepare_record_events(batch, &matched);
-        let admitted = self.admit_events(&batch.workspace_id, prepared).await;
+        let role_ids = matched
+            .iter()
+            .filter_map(|webhook| webhook.role_id)
+            .collect::<Vec<_>>();
+        if role_ids.is_empty() {
+            return Ok(WebhookEnqueueCounts::default());
+        }
+        let workspace_id = Uuid::parse_str(&batch.workspace_id)
+            .map_err(|_| WebhookDispatchError::InvalidWorkspaceId(batch.workspace_id.clone()))?;
+        let (schema, permissions) = crate::permissions::webhook_record_read_access(
+            &self.pool,
+            workspace_id,
+            &role_ids,
+            &self.metadata_cache,
+            &self.permission_cache,
+        )
+        .await
+        .map_err(|error| WebhookDispatchError::Database(error.message))?;
+        let masks = permissions
+            .into_iter()
+            .filter_map(|(role_id, permissions)| {
+                permissions.map(|permissions| {
+                    (
+                        role_id,
+                        crate::events::record::RecordEventMask::from_records_permissions(
+                            &permissions,
+                        ),
+                    )
+                })
+            })
+            .collect::<std::collections::HashMap<_, _>>();
+        let prepared = prepare_record_events_for_webhooks(batch, &matched, &masks, &schema);
+        let admitted = self
+            .admit_record_events(&batch.workspace_id, prepared)
+            .await;
 
         self.queue
-            .enqueue_many(&admitted)
+            .enqueue_many_admitted(&admitted)
             .await
             .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
+    }
+
+    async fn admit_record_events(
+        &self,
+        workspace_id: &str,
+        events: Vec<crate::webhook::dispatch::PreparedRecordEvent>,
+    ) -> Vec<crate::webhook::dispatch::PreparedRecordEvent> {
+        if events.is_empty() {
+            return events;
+        }
+
+        let admitted_count = self.admitted_event_count(workspace_id, events.len()).await;
+        slice_admitted_events(events, admitted_count)
     }
 
     async fn run_worker(self: Arc<Self>) {
@@ -310,6 +388,32 @@ impl WebhookDispatcher {
                 .await
                 .map(|_| ());
         };
+
+        if !claimed.job.rate_limit_admitted {
+            let admission =
+                match admit_webhook_event(connection, &claimed.job.workspace_id, 1).await {
+                    Ok(admission) => admission,
+                    Err(_) => {
+                        tracing::error!(
+                            workspace_id = claimed.job.workspace_id.as_str(),
+                            error_kind = "redis",
+                            "webhook speed bucket unavailable; allowing the delivery"
+                        );
+                        SpeedBucketOutcome {
+                            admitted_count: 1,
+                            exhausted_bucket_position: 0,
+                            retry_after_ms: 0,
+                        }
+                    }
+                };
+            if admission.admitted_count == 0 {
+                let delay = admission.retry_after_ms.max(WEBHOOK_QUEUE_POLL_INTERVAL_MS);
+                self.queue
+                    .release_with_connection(connection, claimed, unix_millis(), delay, false)
+                    .await?;
+                return Ok(());
+            }
+        }
 
         let request = claimed
             .job
@@ -432,12 +536,23 @@ impl WebhookDispatcher {
 
 static WEBHOOK_DISPATCHER: OnceLock<Arc<WebhookDispatcher>> = OnceLock::new();
 
-pub fn install(pool: PgPool, redis: Client) -> bool {
+pub fn install(
+    pool: PgPool,
+    redis: Client,
+    metadata_cache: Arc<WorkspaceFlatMapsCache>,
+    permission_cache: Arc<PermissionCache>,
+) -> bool {
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
     }
 
-    let dispatcher = Arc::new(WebhookDispatcher::new(pool, redis));
+    let dispatcher = Arc::new(WebhookDispatcher::with_caches(
+        pool,
+        redis,
+        Arc::new(default_webhook_client()),
+        metadata_cache,
+        permission_cache,
+    ));
     if WEBHOOK_DISPATCHER.set(Arc::clone(&dispatcher)).is_err() {
         return false;
     }
@@ -521,6 +636,7 @@ pub fn spawn_metadata_event_delivery(batch: MetadataEventBatchInput) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::webhook::dispatch::prepare_record_events;
     use serde_json::json;
     use sqlx::postgres::PgPoolOptions;
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -535,6 +651,7 @@ mod tests {
                 .map(|operation| operation.to_string())
                 .collect(),
             secret: format!("secret-{id}"),
+            role_id: Some(uuid::Uuid::new_v4()),
         }
     }
 
@@ -551,6 +668,45 @@ mod tests {
     fn test_redis() -> Option<Client> {
         let url = crate::test_support::test_redis_url()?;
         Some(Client::open(url).expect("opening the isolated test Redis client"))
+    }
+
+    fn isolated_queue_client(database: u8) -> Option<Client> {
+        let url = crate::test_support::test_redis_url()?;
+        let scheme_end = url.find("://")? + 3;
+        let authority_end = url[scheme_end..]
+            .find('/')
+            .map_or(url.len(), |index| scheme_end + index);
+        Some(
+            Client::open(format!("{}/{}", &url[..authority_end], database))
+                .expect("opening the isolated webhook queue client"),
+        )
+    }
+
+    async fn deferred_due_score(
+        connection: &mut MultiplexedConnection,
+        job_id: &str,
+    ) -> Option<f64> {
+        let score: Option<String> = redis::cmd("ZSCORE")
+            .arg(format!(
+                "{}:due",
+                crate::webhook::queue::WEBHOOK_QUEUE_PREFIX
+            ))
+            .arg(job_id)
+            .query_async(connection)
+            .await
+            .expect("reading the deferred webhook due score");
+        score.and_then(|value| value.parse::<f64>().ok())
+    }
+
+    async fn spend_webhook_budget(connection: &mut MultiplexedConnection, workspace_id: &Uuid) {
+        let spent = admit_webhook_event(
+            connection,
+            &workspace_id.to_string(),
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT,
+        )
+        .await
+        .expect("spending the fixture workspace budget");
+        assert_eq!(spent.admitted_count, WEBHOOK_CALL_RATE_LIMITING_LIMIT);
     }
 
     async fn insert_webhook_fixture(pool: &PgPool, target_url: &str) -> (Uuid, Uuid) {
@@ -621,6 +777,7 @@ mod tests {
             target_url: String::new(),
             operations: vec!["person.updated".to_string()],
             secret: String::new(),
+            role_id: Some(uuid::Uuid::new_v4()),
         };
         let mut batch = record_batch(vec![json!({
             "eventId": Uuid::new_v4().to_string(),
@@ -870,6 +1027,7 @@ mod tests {
             webhook_id: prepared.webhook_id,
             event_name: prepared.event_name,
             delivery: crate::webhook::dispatch::PreparedWebhookDelivery::Record(prepared.delivery),
+            rate_limit_admitted: true,
             attempts: 0,
             state: crate::webhook::queue::QueuedWebhookState::Pending,
             lease_token: None,
@@ -1016,6 +1174,7 @@ mod tests {
                         target_url: String::new(),
                         operations: vec!["person.updated".to_string()],
                         secret: String::new(),
+                        role_id: None,
                     }],
                 )
                 .pop()
@@ -1085,6 +1244,7 @@ mod tests {
                             target_url: String::new(),
                             operations: vec!["person.updated".to_string()],
                             secret: String::new(),
+                            role_id: None,
                         }],
                     )
                     .pop()
@@ -1180,8 +1340,67 @@ mod tests {
                 }
             }
         });
-        let (workspace_id, _webhook_id) =
-            insert_webhook_fixture(&pool, &format!("http://{address}/hook")).await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&database_url)
+            .await
+            .expect("seeding the exhausted bucket workspace");
+        let workspace_id = seeded.workspace_id;
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("loading the seeded workspace application");
+        let webhook_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.webhook \
+             (id, \"targetUrl\", operations, secret, \"workspaceId\", \"applicationId\", \"universalIdentifier\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(webhook_id)
+        .bind(format!("http://{address}/hook"))
+        .bind(vec!["company.*"])
+        .bind("exhausted-bucket-secret")
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(webhook_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the exhausted bucket webhook");
+        let role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.role \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \"canReadAllObjectRecords\") \
+             VALUES ($1, $2, 'Exhausted Bucket Role', $3, $4, true)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the exhausted bucket webhook role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&pool)
+        .await
+        .expect("binding the exhausted bucket webhook role");
+        let company_metadata_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'company'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("loading the seeded company metadata");
         let dispatcher = WebhookDispatcher::new(pool.clone(), redis);
         let mut connection = dispatcher.queue.connection().await.unwrap();
         drain_webhook_queue(&dispatcher, &mut connection, "exhausted-bucket").await;
@@ -1190,11 +1409,15 @@ mod tests {
                 .map(|index| {
                     json!({
                         "eventId": Uuid::new_v4().to_string(),
+                        "recordId": index.to_string(),
                         "properties": { "after": { "id": index.to_string() } }
                     })
                 })
                 .collect::<Vec<_>>(),
         );
+        batch.name = "company.created".to_string();
+        batch.object_metadata_id = company_metadata_id.to_string();
+        batch.object_metadata_name_singular = "company".to_string();
         batch.workspace_id = workspace_id.to_string();
         let counts = dispatcher
             .dispatch_record_events(&batch)
@@ -1323,5 +1546,465 @@ mod tests {
             serde_json::to_string(&properties).expect("the properties serialize"),
             "{\"success\":false,\"url\":\"http://169.254.169.254\",\"webhookId\":\"webhook-1\",\"eventName\":\"person.updated\",\"error\":\"Webhook URL resolves to a private/internal IP address\"}"
         );
+    }
+
+    const HIDDEN_FIELD_ID: Uuid = Uuid::from_u128(31);
+
+    struct HiddenFieldSchema;
+
+    impl crate::query::filter::SnapshotFilterSchema for HiddenFieldSchema {
+        fn snapshot_filter_key(
+            &self,
+            _object_name: &str,
+            _key: &str,
+        ) -> Option<crate::query::filter::SnapshotFilterKey> {
+            None
+        }
+
+        fn event_property_names(
+            &self,
+            field_metadata_ids: &std::collections::HashSet<Uuid>,
+        ) -> Vec<String> {
+            field_metadata_ids
+                .contains(&HIDDEN_FIELD_ID)
+                .then(|| String::from("jobTitle"))
+                .into_iter()
+                .collect()
+        }
+
+        fn row_level_predicate_field(
+            &self,
+            _object_metadata_id: Uuid,
+            _field_metadata_id: Uuid,
+        ) -> Option<crate::query::filter::SnapshotCompositeSubField> {
+            None
+        }
+    }
+
+    fn hidden_field_mask(object_metadata_id: Uuid) -> crate::events::record::RecordEventMask {
+        let mut permissions = crate::permissions::RoleRecordsPermissions::default();
+        permissions.objects.insert(
+            object_metadata_id.to_string(),
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_metadata_id.to_string(),
+                can_read_all_records: true,
+                unreadable_fields: vec![HIDDEN_FIELD_ID.to_string()],
+                ..Default::default()
+            },
+        );
+
+        crate::events::record::RecordEventMask::from_records_permissions(&permissions)
+    }
+
+    #[tokio::test]
+    async fn queued_webhook_deliveries_spend_rate_limit_budget_only_on_readable_events() {
+        let Some(client) = isolated_queue_client(7) else {
+            return;
+        };
+        let workspace_id = Uuid::new_v4();
+        let role_id = Uuid::new_v4();
+        let object_metadata_id = Uuid::new_v4();
+        let subscription = WebhookSubscription {
+            id: Uuid::new_v4().to_string(),
+            target_url: format!("https://{}.target.test/hooks", Uuid::new_v4().simple()),
+            operations: vec!["person.updated".to_string()],
+            secret: "budget-secret".to_string(),
+            role_id: Some(role_id),
+        };
+        let batch = RecordEventBatchInput {
+            name: "person.updated".to_string(),
+            workspace_id: workspace_id.to_string(),
+            object_metadata_id: object_metadata_id.to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events: vec![
+                json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "recordId": "person-1",
+                    "properties": {
+                        "before": { "id": "person-1", "jobTitle": "Engineer" },
+                        "after": { "id": "person-1", "jobTitle": "Lead" },
+                        "updatedFields": ["jobTitle"],
+                    }
+                }),
+                json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "recordId": "person-2",
+                    "properties": {
+                        "before": { "id": "person-2", "name": "Ada" },
+                        "after": { "id": "person-2", "name": "Grace" },
+                        "updatedFields": ["name"],
+                    }
+                }),
+                json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "recordId": "person-3",
+                    "properties": {
+                        "before": { "id": "person-3", "name": "Alan" },
+                        "after": { "id": "person-3", "name": "Edsger" },
+                        "updatedFields": ["name"],
+                    }
+                }),
+            ],
+        };
+        let masks =
+            std::collections::HashMap::from([(role_id, hidden_field_mask(object_metadata_id))]);
+        let prepared = prepare_record_events_for_webhooks(
+            &batch,
+            std::slice::from_ref(&subscription),
+            &masks,
+            &HiddenFieldSchema,
+        );
+
+        assert_eq!(
+            prepared.len(),
+            2,
+            "the fully hidden event must not be queued"
+        );
+
+        let queue = RedisWebhookQueue::new(client);
+        let mut connection = queue.connection().await.expect("redis connection");
+        let counts = queue
+            .enqueue_many_with_connection(&mut connection, &prepared, unix_millis())
+            .await
+            .expect("enqueueing the filtered webhook events");
+
+        assert_eq!(counts.enqueued, 2);
+
+        for job in &prepared {
+            let outcome = admit_webhook_event(&mut connection, &job.workspace_id, 1)
+                .await
+                .expect("admitting a queued delivery");
+            assert_eq!(outcome.admitted_count, 1);
+        }
+
+        let spent = prepared.len() as u64;
+        let leftover = admit_webhook_event(
+            &mut connection,
+            &workspace_id.to_string(),
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT - spent,
+        )
+        .await
+        .expect("admitting the remaining budget");
+        assert_eq!(
+            leftover.admitted_count,
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT - spent
+        );
+
+        let exhausted = admit_webhook_event(&mut connection, &workspace_id.to_string(), 1)
+            .await
+            .expect("admitting past the budget");
+        assert_eq!(exhausted.admitted_count, 0);
+    }
+
+    #[tokio::test]
+    async fn load_workspace_webhooks_resolves_the_role_bound_through_the_role_target() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .connect(&database_url)
+            .await
+            .expect("connecting to the isolated webhook test database");
+        let (workspace_id, webhook_id) =
+            insert_webhook_fixture(&pool, "https://role-binding.target.test/hooks").await;
+        let application_id: Uuid =
+            sqlx::query_scalar("SELECT \"applicationId\" FROM core.webhook WHERE id = $1")
+                .bind(webhook_id)
+                .fetch_one(&pool)
+                .await
+                .expect("loading the fixture webhook application");
+        let role_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.role \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \"isSystemSideEffect\") \
+             VALUES ($1, $2, 'Role Binding Test', $3, $4, false)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the fixture role");
+
+        let unbound = load_workspace_webhooks(&pool, &workspace_id.to_string())
+            .await
+            .expect("loading webhooks without a role binding");
+        assert_eq!(unbound.len(), 1);
+        assert_eq!(unbound[0].role_id, None);
+
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\", \"isSystemSideEffect\") \
+             VALUES ($1, $2, $3, $4, $5, true)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&pool)
+        .await
+        .expect("inserting a system side effect role target");
+
+        let side_effect = load_workspace_webhooks(&pool, &workspace_id.to_string())
+            .await
+            .expect("loading webhooks bound through a system side effect target");
+        assert_eq!(side_effect[0].role_id, None);
+
+        sqlx::query("DELETE FROM core.\"roleTarget\" WHERE \"webhookId\" = $1")
+            .bind(webhook_id)
+            .execute(&pool)
+            .await
+            .expect("clearing the system side effect role target");
+
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\", \"isSystemSideEffect\") \
+             VALUES ($1, $2, $3, $4, $5, false)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the webhook role target");
+
+        let bound = load_workspace_webhooks(&pool, &workspace_id.to_string())
+            .await
+            .expect("loading webhooks with a role binding");
+        assert_eq!(bound[0].role_id, Some(role_id));
+    }
+
+    #[tokio::test]
+    async fn process_claimed_defers_a_record_job_once_the_workspace_budget_is_spent() {
+        let Some(redis) = isolated_queue_client(8) else {
+            return;
+        };
+        let mut isolated = redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting to the isolated webhook queue");
+        let _: () = redis::cmd("FLUSHDB")
+            .query_async(&mut isolated)
+            .await
+            .expect("clearing the isolated webhook queue");
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .connect(&database_url)
+            .await
+            .expect("connecting to the isolated webhook test database");
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let received = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let request_count = Arc::clone(&received);
+        let receiver = tokio::spawn(async move {
+            let incoming = listener;
+            while let Ok((mut socket, _)) = incoming.accept().await {
+                let counter = Arc::clone(&request_count);
+                tokio::spawn(async move {
+                    let mut buffer = [0_u8; 4096];
+                    while let Ok(read) = socket.read(&mut buffer).await {
+                        if read == 0 {
+                            break;
+                        }
+                        if buffer[..read]
+                            .windows(4)
+                            .any(|window| window == b"\r\n\r\n")
+                        {
+                            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                            socket
+                                .write_all(b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n")
+                                .await
+                                .unwrap();
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        let (workspace_id, webhook_id) =
+            insert_webhook_fixture(&pool, &format!("http://{address}/hook")).await;
+        let dispatcher = WebhookDispatcher::new(pool, redis);
+        let mut connection = dispatcher.queue.connection().await.unwrap();
+        spend_webhook_budget(&mut connection, &workspace_id).await;
+        let event = prepared_record_event(workspace_id, webhook_id);
+        dispatcher
+            .queue
+            .enqueue_many_with_connection(
+                &mut connection,
+                std::slice::from_ref(&event),
+                unix_millis(),
+            )
+            .await
+            .unwrap();
+        let claimed = dispatcher
+            .queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "budget-spent".to_string(),
+            )
+            .await
+            .unwrap()
+            .expect("claiming the throttled record delivery");
+        assert_eq!(claimed.job.id, event.delivery_id);
+        assert!(!claimed.job.rate_limit_admitted);
+
+        dispatcher
+            .process_claimed(&mut connection, &claimed)
+            .await
+            .expect("deferring the throttled delivery");
+
+        assert_eq!(received.load(std::sync::atomic::Ordering::SeqCst), 0);
+        assert!(finish_receipt(&mut connection, &claimed.job.id)
+            .await
+            .is_none());
+        let due = deferred_due_score(&mut connection, &claimed.job.id)
+            .await
+            .expect("the throttled job stays queued");
+        assert!(due > unix_millis() as f64);
+        receiver.abort();
+    }
+
+    #[tokio::test]
+    async fn process_claimed_never_spends_a_second_token_on_an_admitted_job() {
+        let Some(redis) = isolated_queue_client(9) else {
+            return;
+        };
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .connect(&database_url)
+            .await
+            .expect("connecting to the isolated webhook test database");
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let received = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let request_count = Arc::clone(&received);
+        let receiver = tokio::spawn(async move {
+            let incoming = listener;
+            while let Ok((mut socket, _)) = incoming.accept().await {
+                let counter = Arc::clone(&request_count);
+                tokio::spawn(async move {
+                    let mut buffer = [0_u8; 4096];
+                    while let Ok(read) = socket.read(&mut buffer).await {
+                        if read == 0 {
+                            break;
+                        }
+                        if buffer[..read]
+                            .windows(4)
+                            .any(|window| window == b"\r\n\r\n")
+                        {
+                            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                            socket
+                                .write_all(b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n")
+                                .await
+                                .unwrap();
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        let (workspace_id, webhook_id) =
+            insert_webhook_fixture(&pool, &format!("http://{address}/hook")).await;
+        sqlx::query("UPDATE core.webhook SET operations = $2 WHERE id = $1")
+            .bind(webhook_id)
+            .bind(vec![
+                "person.updated".to_string(),
+                "metadata.view.updated".to_string(),
+            ])
+            .execute(&pool)
+            .await
+            .expect("subscribing the fixture webhook to the metadata event");
+        let subscription = WebhookSubscription {
+            id: webhook_id.to_string(),
+            target_url: format!("http://{address}/hook"),
+            operations: vec!["metadata.view.updated".to_string()],
+            secret: "already-admitted-secret".to_string(),
+            role_id: Some(Uuid::new_v4()),
+        };
+        let batch = MetadataEventBatchInput {
+            name: "metadata.view.updated".to_string(),
+            workspace_id: workspace_id.to_string(),
+            user_id: None,
+            api_key_id: None,
+            events: vec![json!({
+                "metadataName": "view",
+                "type": "updated",
+                "recordId": "view-1",
+                "properties": {
+                    "before": { "name": "Accounts" },
+                    "after": { "name": "People" }
+                }
+            })],
+        };
+        let prepared = prepare_metadata_events(&batch, std::slice::from_ref(&subscription));
+        assert_eq!(prepared.len(), 1);
+        let dispatcher = WebhookDispatcher::new(pool, redis);
+        let mut connection = dispatcher.queue.connection().await.unwrap();
+        let counts = dispatcher
+            .queue
+            .enqueue_metadata_many_with_connection(&mut connection, &prepared, unix_millis())
+            .await
+            .expect("enqueueing the admitted metadata delivery");
+        assert_eq!(counts.enqueued, 1);
+        spend_webhook_budget(&mut connection, &workspace_id).await;
+        let claimed = dispatcher
+            .queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                WEBHOOK_QUEUE_LEASE_MS,
+                "already-admitted".to_string(),
+            )
+            .await
+            .unwrap()
+            .expect("claiming the admitted metadata delivery");
+        assert_eq!(claimed.job.id, prepared[0].delivery_id);
+        assert!(claimed.job.rate_limit_admitted);
+
+        dispatcher
+            .process_claimed(&mut connection, &claimed)
+            .await
+            .expect("delivering the admitted job");
+
+        assert_eq!(received.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(
+            finish_receipt(&mut connection, &claimed.job.id)
+                .await
+                .as_deref(),
+            Some("delivered")
+        );
+        receiver.abort();
     }
 }

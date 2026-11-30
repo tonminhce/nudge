@@ -100,6 +100,14 @@ jobs:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379
           NUDGE_REQUIRE_REDIS_TESTS: "1"
+      - run: cargo test -p nudge-server bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+          NUDGE_REQUIRE_REDIS_TESTS: "1"
+      - run: cargo test -p nudge-server -- --test-threads=1 query::entry::graphql::tests::record_event_streams_mask_the_fields_each_subscriber_cannot_read query::entry::graphql::tests::record_event_streams_drop_records_each_subscriber_cannot_read query::entry::graphql::tests::create_one_upsert_publishes_updated_only_for_existing_records
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
       - name: visibility, group by, aggregate and rest database suites
         run: cargo test -p nudge-server -- --test-threads=1 query::visibility::db_tests query::runner::group_by::db_tests query::runner::aggregate::db_tests permissions::access_group::db_tests query::entry::rest::db_tests
         env:
