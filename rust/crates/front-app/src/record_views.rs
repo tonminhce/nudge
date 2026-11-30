@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_core::record_fields::display_field_value;
-use front_core::record_fields::field_label;
 use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
 use front_ui::icons::IconCalendar;
@@ -17,8 +17,13 @@ use front_ui::icons::IconTable;
 use js_sys::Date;
 use leptos::prelude::*;
 use leptos_router::components::A;
+use serde_json::json;
 use serde_json::Value;
 use wasm_bindgen::JsCast;
+use web_sys::DragEvent;
+
+use crate::app::AuthState;
+use crate::records::update_record;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecordViewType {
@@ -26,6 +31,13 @@ pub enum RecordViewType {
     Kanban,
     Calendar,
     List,
+}
+
+#[derive(Clone)]
+pub struct KanbanViewOptions {
+    pub group_counts: Vec<(Option<String>, usize)>,
+    pub on_drop_success: Callback<()>,
+    pub token: Option<String>,
 }
 
 impl RecordViewType {
@@ -63,6 +75,7 @@ pub fn alternate_view(
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
     selected_view_id: Option<&str>,
+    kanban_options: KanbanViewOptions,
 ) -> AnyView {
     let view_id = selected_view_id.map(str::to_string);
     match view_type {
@@ -70,7 +83,7 @@ pub fn alternate_view(
             view! { <RecordListView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Kanban => {
-            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
+            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
         }
         RecordViewType::Calendar => {
             view! { <RecordCalendarView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
@@ -181,30 +194,147 @@ pub fn RecordListView(
     }
 }
 
-fn kanban_group_field(object: &ObjectMetadata) -> FieldMetadata {
-    object
-        .fields_list
-        .iter()
-        .find(|field| field.field_type == "SELECT" && field.is_active && !field.is_system)
+pub(crate) fn kanban_group_field(
+    object: &ObjectMetadata,
+    view_metadata: &RecordViewMetadata,
+    view_id: Option<&str>,
+) -> FieldMetadata {
+    let configured_field_id = view_id
+        .and_then(|view_id| view_metadata.views.iter().find(|view| view.id == view_id))
+        .and_then(|view| view.main_group_by_field_metadata_id.as_deref());
+    configured_field_id
+        .and_then(|field_id| object.fields_list.iter().find(|field| field.id == field_id))
+        .filter(|field| field.field_type == "SELECT" && field.is_active)
+        .or_else(|| {
+            object
+                .fields_list
+                .iter()
+                .find(|field| field.field_type == "SELECT" && field.is_active && !field.is_system)
+        })
         .cloned()
         .unwrap_or_else(|| label_field(object))
 }
 
-fn group_records(records: &[Value], field: &FieldMetadata) -> BTreeMap<String, Vec<Value>> {
-    let mut groups = BTreeMap::new();
-    for record in records {
-        let value = display_record_field(record, field);
-        let value = if value.is_empty() {
-            format!("No {}", field_label(field))
-        } else {
-            value
-        };
-        groups
-            .entry(value)
-            .or_insert_with(Vec::new)
-            .push(record.clone());
+#[derive(Clone)]
+struct KanbanColumn {
+    value: Option<String>,
+    title: String,
+    count: usize,
+    records: Vec<Value>,
+}
+
+fn select_option(field: &FieldMetadata, value: &str) -> Option<(String, Option<String>)> {
+    field
+        .options
+        .as_ref()?
+        .as_array()?
+        .iter()
+        .find(|option| option.get("value").and_then(Value::as_str) == Some(value))
+        .map(|option| {
+            (
+                option
+                    .get("label")
+                    .and_then(Value::as_str)
+                    .unwrap_or(value)
+                    .to_string(),
+                option
+                    .get("color")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
+            )
+        })
+}
+
+fn kanban_columns(
+    records: &[Value],
+    field: &FieldMetadata,
+    view_metadata: &RecordViewMetadata,
+    view_id: Option<&str>,
+    group_counts: &[(Option<String>, usize)],
+) -> Vec<KanbanColumn> {
+    let mut configured_groups = view_id
+        .into_iter()
+        .flat_map(|view_id| {
+            view_metadata
+                .view_groups
+                .iter()
+                .filter(move |group| group.view_id == view_id && group.is_visible)
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    configured_groups.sort_by(|left, right| {
+        left.position
+            .partial_cmp(&right.position)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| left.id.cmp(&right.id))
+    });
+
+    let configured_values = if configured_groups.is_empty() {
+        field
+            .options
+            .as_ref()
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|option| option.get("value").and_then(Value::as_str))
+            .map(|value| Some(value.to_string()))
+            .collect::<Vec<_>>()
+    } else {
+        configured_groups
+            .iter()
+            .filter_map(|group| {
+                if group.field_value.is_empty() {
+                    field.is_nullable.then_some(None)
+                } else {
+                    select_option(field, &group.field_value)
+                        .map(|_| Some(group.field_value.clone()))
+                }
+            })
+            .collect::<Vec<_>>()
+    };
+
+    let has_empty_record = group_counts
+        .iter()
+        .any(|(value, count)| value.is_none() && *count > 0)
+        || records.iter().any(|record| {
+            record
+                .get(&field.name)
+                .is_none_or(|value| value.is_null() || value.as_str() == Some(""))
+        });
+    let mut values = configured_values;
+    if field.is_nullable && has_empty_record && !values.iter().any(Option::is_none) {
+        values.push(None);
     }
-    groups
+
+    let count_by_value = group_counts.iter().cloned().collect::<HashMap<_, _>>();
+    let mut columns = values
+        .into_iter()
+        .map(|value| {
+            let title = value
+                .as_deref()
+                .and_then(|value| select_option(field, value))
+                .map(|(label, _)| label)
+                .unwrap_or_else(|| String::from("No Value"));
+            KanbanColumn {
+                count: count_by_value.get(&value).copied().unwrap_or_default(),
+                value,
+                title,
+                records: Vec::new(),
+            }
+        })
+        .collect::<Vec<_>>();
+
+    for record in records {
+        let value = record
+            .get(&field.name)
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty())
+            .map(str::to_string);
+        if let Some(column) = columns.iter_mut().find(|column| column.value == value) {
+            column.records.push(record.clone());
+        }
+    }
+    columns
 }
 
 #[component]
@@ -213,54 +343,137 @@ pub fn RecordKanbanView(
     object: ObjectMetadata,
     view_metadata: RecordViewMetadata,
     view_id: Option<String>,
+    group_counts: Vec<(Option<String>, usize)>,
+    on_drop_success: Callback<()>,
+    token: Option<String>,
 ) -> impl IntoView {
-    let plural = RwSignal::new(object.name_plural.clone());
-    let label = RwSignal::new(label_field(&object));
-    let group_field = kanban_group_field(&object);
-    let fields = RwSignal::new(
-        detail_fields(&object, &view_metadata, view_id.as_deref())
-            .into_iter()
-            .filter(|field| field.name != group_field.name)
-            .collect::<Vec<_>>(),
-    );
-    let columns = group_records(&records, &group_field)
+    let plural = object.name_plural.clone();
+    let label = label_field(&object);
+    let group_field = kanban_group_field(&object, &view_metadata, view_id.as_deref());
+    let fields = detail_fields(&object, &view_metadata, view_id.as_deref())
         .into_iter()
+        .filter(|field| field.name != group_field.name)
         .collect::<Vec<_>>();
+    let columns = kanban_columns(
+        &records,
+        &group_field,
+        &view_metadata,
+        view_id.as_deref(),
+        &group_counts,
+    );
+    let auth = expect_context::<AuthState>();
+    let pending = RwSignal::new(false);
+    let drop_error = RwSignal::new(None::<String>);
     view! {
         <div class="record-kanban" role="region" aria-label="Kanban board">
-            <For each=move || columns.clone() key=|(name, _)| name.clone() let((name, group_records))>
-                <section class="record-kanban-column">
-                    <header class="record-kanban-header">
-                        <span>{name}</span>
-                        <span class="record-kanban-count">{group_records.len()}</span>
-                    </header>
-                    <div class="record-kanban-cards">
-                        <For each=move || group_records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
-                            {
-                                let record_id = record["id"].as_str().unwrap_or_default().to_string();
-                                let title = display_record_field(&record, &label.get());
-                                let values = fields
-                                    .get()
-                                    .iter()
-                                    .map(|field| {
-                                        (
-                                            field.name.clone(),
-                                            display_record_field(&record, field),
-                                        )
-                                    })
-                                    .collect::<Vec<_>>();
-                                view! {
-                                    <A href=move || format!("/objects/{}/{record_id}", plural.get()) attr:class="record-kanban-card">
-                                        <span class="record-kanban-card-title">{title}</span>
-                                        <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
-                                            <span class="record-kanban-card-email">{value}</span>
-                                        </For>
-                                    </A>
+            <Show when=move || drop_error.get().is_some()>
+                <p class="record-kanban-error" role="alert">{move || drop_error.get().unwrap_or_default()}</p>
+            </Show>
+            <For each=move || columns.clone() key=|column| column.value.clone().unwrap_or_default() let(column)>
+                {
+                    let target_value = column.value.clone();
+                    let target_records = column.records.clone();
+                    let target_count = column.count;
+                    let target_title = column.title.clone();
+                    let target_key = target_value.clone();
+                    let records_for_drop = records.clone();
+                    let object_for_drop = object.clone();
+                    let field_for_drop = group_field.clone();
+                    let token_for_drop = token.clone();
+                    let auth_for_drop = auth.clone();
+                    let pending_for_drop = pending;
+                    let error_for_drop = drop_error;
+                    let on_drop_success = on_drop_success;
+                    let plural_for_cards = plural.clone();
+                    let label_for_cards = label.clone();
+                    let fields_for_cards = fields.clone();
+                    view! {
+                        <section class="record-kanban-column" data-kanban-value=target_key.clone()
+                            on:dragover=move |event: DragEvent| event.prevent_default()
+                            on:drop=move |event: DragEvent| {
+                                event.prevent_default();
+                                if pending_for_drop.get_untracked() {
+                                    return;
                                 }
+                                let Some(record_id) = event.data_transfer()
+                                    .and_then(|transfer| transfer.get_data("text/plain").ok())
+                                else {
+                                    return;
+                                };
+                                let Some(record) = records_for_drop.iter().find(|record| {
+                                    record.get("id").and_then(Value::as_str) == Some(record_id.as_str())
+                                }) else {
+                                    return;
+                                };
+                                let current_value = record.get(&field_for_drop.name)
+                                    .and_then(Value::as_str)
+                                    .filter(|value| !value.is_empty())
+                                    .map(str::to_string);
+                                if current_value == target_value {
+                                    return;
+                                }
+                                let Some(token) = token_for_drop.clone().or_else(|| auth_for_drop.token.get_untracked()) else {
+                                    error_for_drop.set(Some(String::from("You must be signed in to move records")));
+                                    return;
+                                };
+                                let target_value = target_value.clone();
+                                let data = json!({ (field_for_drop.name.clone()): target_value });
+                                let object_for_request = object_for_drop.clone();
+                                pending_for_drop.set(true);
+                                error_for_drop.set(None);
+                                crate::app::spawn_scoped(async move {
+                                    match update_record(&token, &object_for_request, &record_id, data).await {
+                                        Ok(_) => {
+                                            pending_for_drop.set(false);
+                                            on_drop_success.run(());
+                                        }
+                                        Err(message) => {
+                                            pending_for_drop.set(false);
+                                            error_for_drop.set(Some(message));
+                                        }
+                                    }
+                                });
                             }
-                        </For>
-                    </div>
-                </section>
+                        >
+                            <header class="record-kanban-header">
+                                <span class="record-kanban-header-option">{target_title}</span>
+                                <span class="record-kanban-count">{target_count}</span>
+                            </header>
+                            <div class="record-kanban-cards">
+                                <For each=move || target_records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
+                                    {
+                                        let record_id = record["id"].as_str().unwrap_or_default().to_string();
+                                        let href_id = record_id.clone();
+                                        let title = display_record_field(&record, &label_for_cards);
+                                        let values = fields_for_cards
+                                            .iter()
+                                            .map(|field| {
+                                                (
+                                                    field.name.clone(),
+                                                    display_record_field(&record, field),
+                                                )
+                                            })
+                                            .collect::<Vec<_>>();
+                                        view! {
+                                            <A href=format!("/objects/{}/{href_id}", plural_for_cards) attr:class="record-kanban-card" attr:draggable="true"
+                                                on:dragstart=move |event: DragEvent| {
+                                                    if let Some(transfer) = event.data_transfer() {
+                                                        let _ = transfer.set_data("text/plain", &record_id);
+                                                    }
+                                                }
+                                            >
+                                                <span class="record-kanban-card-title">{title}</span>
+                                                <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
+                                                    <span class="record-kanban-card-email">{value}</span>
+                                                </For>
+                                            </A>
+                                        }
+                                    }
+                                </For>
+                            </div>
+                        </section>
+                    }
+                }
             </For>
         </div>
     }
@@ -642,7 +855,7 @@ mod tests {
             "fieldsList": [
                 {"id": "title-id", "name": "title", "label": "Custom title", "type": "TEXT", "isActive": true},
                 {"id": "legacy-stage-id", "name": "legacyStage", "label": "Legacy stage", "type": "SELECT", "isActive": false},
-                {"id": "stage-id", "name": "stage", "label": "Stage", "type": "SELECT", "isActive": true, "options": [{"value": "QUALIFIED", "label": "Qualified"}]},
+                {"id": "stage-id", "name": "stage", "label": "Stage", "type": "SELECT", "isActive": true, "options": [{"value": "QUALIFIED", "label": "Qualified"}, {"value": "NEW", "label": "New"}]},
                 {"id": "due-id", "name": "dueAt", "label": "Due", "type": "DATE_TIME", "isActive": true},
                 {"id": "created-id", "name": "createdAt", "label": "Created at", "type": "DATE_TIME", "isActive": true, "isSystem": true}
             ]
@@ -659,17 +872,31 @@ mod tests {
     }
 
     #[test]
-    fn kanban_uses_the_first_active_select_and_keeps_empty_groups() {
+    fn kanban_uses_view_select_options_and_keeps_empty_groups() {
         let object = custom_object();
         let records = vec![
             serde_json::json!({"id": "1", "title": "One", "stage": "QUALIFIED", "legacyStage": "Old"}),
             serde_json::json!({"id": "2", "title": "Two", "stage": "QUALIFIED"}),
             serde_json::json!({"id": "3", "title": "Three", "stage": null}),
         ];
-        let groups = group_records(&records, &kanban_group_field(&object));
-        assert_eq!(groups["Qualified"].len(), 2);
-        assert_eq!(groups["No Stage"].len(), 1);
-        assert!(!groups.contains_key("Old"));
+        let metadata = RecordViewMetadata::default();
+        let field = kanban_group_field(&object, &metadata, None);
+        let counts = vec![
+            (Some(String::from("QUALIFIED")), 2),
+            (Some(String::from("NEW")), 0),
+            (None, 1),
+        ];
+        let columns = kanban_columns(&records, &field, &metadata, None, &counts);
+        assert_eq!(columns.len(), 3);
+        assert_eq!(columns[0].title, "Qualified");
+        assert_eq!(columns[0].count, 2);
+        assert_eq!(columns[0].records.len(), 2);
+        assert_eq!(columns[1].title, "New");
+        assert_eq!(columns[1].count, 0);
+        assert!(columns[1].records.is_empty());
+        assert_eq!(columns[2].title, "No Value");
+        assert_eq!(columns[2].count, 1);
+        assert_eq!(columns[2].records.len(), 1);
     }
 
     #[test]

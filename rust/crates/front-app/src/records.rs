@@ -17,7 +17,7 @@ use serde_json::json;
 use serde_json::Value;
 
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
-const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId } } } }"#;
+const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId viewGroups { id viewId fieldValue position isVisible } } } } }"#;
 const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"#;
 const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
 const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
@@ -207,6 +207,83 @@ pub async fn load_records(
         )
         .await
         .map_err(|error| error.to_string())
+}
+
+pub async fn load_record_group_counts(
+    token: &str,
+    object: &ObjectMetadata,
+    field: &front_core::projection::FieldMetadata,
+    filter: Option<Value>,
+) -> Result<Vec<(Option<String>, usize)>, String> {
+    let options = field
+        .options
+        .as_ref()
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|option| option.get("value").and_then(Value::as_str))
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+        .collect::<Vec<_>>();
+    let mut counts = HashMap::<Option<String>, usize>::new();
+    for value in &options {
+        counts.insert(Some(value.clone()), 0);
+    }
+    counts.insert(None, 0);
+
+    let mut after = None;
+    loop {
+        let include_total_count = after.is_none();
+        let response = load_records(
+            token,
+            object,
+            after,
+            filter.clone(),
+            None,
+            0,
+            include_total_count,
+        )
+        .await?;
+        for record in records_from_response(&response, &object.name_plural) {
+            let value = record
+                .get(&field.name)
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+                .map(str::to_string);
+            *counts.entry(value).or_default() += 1;
+        }
+        let connection = response
+            .get(&object.name_plural)
+            .ok_or_else(|| format!("The {} records were not returned", object.label_plural))?;
+        if !connection["pageInfo"]["hasNextPage"]
+            .as_bool()
+            .unwrap_or_default()
+        {
+            break;
+        }
+        after = end_cursor(&response, &object.name_plural);
+        if after.is_none() {
+            return Err(format!(
+                "The {} records did not include a next cursor",
+                object.label_plural
+            ));
+        }
+    }
+
+    let mut ordered_counts = options
+        .into_iter()
+        .map(|value| {
+            let count = counts
+                .get(&Some(value.clone()))
+                .copied()
+                .unwrap_or_default();
+            (Some(value), count)
+        })
+        .collect::<Vec<_>>();
+    if field.is_nullable || counts.get(&None).copied().unwrap_or_default() > 0 {
+        ordered_counts.push((None, counts.get(&None).copied().unwrap_or_default()));
+    }
+    Ok(ordered_counts)
 }
 
 pub async fn load_relation_options(
