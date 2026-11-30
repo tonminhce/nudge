@@ -3276,23 +3276,44 @@ mod tests {
                 ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
             ],
         );
-        let create_error = core_operation(&seeded.state, seeded.workspace_id, &schema, &maps, &auth, &create)
-            .await
-            .expect_err("create upload is forbidden without UPLOAD_FILE");
+        let create_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &create,
+        )
+        .await
+        .expect_err("create upload is forbidden without UPLOAD_FILE");
         let complete = core_field(
             "completeFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let complete_error = core_operation(&seeded.state, seeded.workspace_id, &schema, &maps, &auth, &complete)
-            .await
-            .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        let complete_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &complete,
+        )
+        .await
+        .expect_err("complete upload is forbidden without UPLOAD_FILE");
         let abort = core_field(
             "abortFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let abort_error = core_operation(&seeded.state, seeded.workspace_id, &schema, &maps, &auth, &abort)
-            .await
-            .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
+        let abort_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &abort,
+        )
+        .await
+        .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
 
         for error in [create_error, complete_error, abort_error] {
             assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
