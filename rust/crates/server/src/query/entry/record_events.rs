@@ -32,14 +32,6 @@ pub(crate) fn publish_created_records(
         schema,
         object_name_singular,
         "created",
-        events.clone(),
-        actor,
-    );
-    publish_record_batch(
-        state,
-        schema,
-        object_name_singular,
-        "upserted",
         events,
         actor,
     );

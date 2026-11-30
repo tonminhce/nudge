@@ -2950,11 +2950,7 @@ mod tests {
             );
             return;
         };
-        let Ok(redis_url) = std::env::var("TEST_REDIS_URL") else {
-            eprintln!(
-                "skipping bulk record event regression: TEST_REDIS_URL is not set, \
-                 run it through tools/test-workspace.sh"
-            );
+        let Some(redis_url) = crate::test_support::test_redis_url() else {
             return;
         };
         let _guard = crate::query::runner::test_support::DB_TEST_LOCK
@@ -3013,7 +3009,7 @@ mod tests {
         let receiver_table = company_table.clone();
         let receiver = tokio::spawn(async move {
             let mut payloads = Vec::new();
-            for _ in 0..10 {
+            for _ in 0..6 {
                 let (mut socket, _) =
                     tokio::time::timeout(Duration::from_secs(20), listener.accept())
                         .await
@@ -3126,8 +3122,8 @@ mod tests {
             .map(|record| record["id"].as_str().unwrap().to_string())
             .collect::<Vec<_>>();
         let graphql_events = drain_record_events(&mut event_stream);
-        assert_eq!(graphql_events.len(), 2);
-        assert_sse_actions(&graphql_events, &["created", "upserted"], 2);
+        assert_eq!(graphql_events.len(), 1);
+        assert_sse_actions(&graphql_events, &["created"], 2);
 
         let actor = ActorContext::from_auth(&auth);
         let rest_created = super::super::rest::dispatch_rest(
@@ -3162,8 +3158,8 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(rest_ids.len(), 2);
         let rest_create_events = drain_record_events(&mut event_stream);
-        assert_eq!(rest_create_events.len(), 2);
-        assert_sse_actions(&rest_create_events, &["created", "upserted"], 2);
+        assert_eq!(rest_create_events.len(), 1);
+        assert_sse_actions(&rest_create_events, &["created"], 2);
 
         let mut parameters = HashMap::new();
         parameters.insert(
@@ -3255,7 +3251,7 @@ mod tests {
         assert_eq!(unchanged, 2);
         let _ = receiver_finish.send(());
         let webhook_payloads = receiver.await.expect("joining webhook receiver");
-        assert_eq!(webhook_payloads.len(), 10);
+        assert_eq!(webhook_payloads.len(), 6);
         let mut event_names = HashMap::new();
         let mut event_ids = std::collections::HashSet::new();
         for payload in webhook_payloads {
@@ -3265,9 +3261,10 @@ mod tests {
             assert!(event_ids.insert(payload["eventId"].as_str().unwrap().to_string()));
         }
         assert_eq!(event_names.get("company.created"), Some(&4));
-        assert_eq!(event_names.get("company.upserted"), Some(&4));
         assert_eq!(event_names.get("company.updated"), Some(&2));
-        assert_eq!(event_ids.len(), 10);
+        assert_eq!(event_names.get("company.upserted"), None);
+        assert_eq!(event_names.len(), 2);
+        assert_eq!(event_ids.len(), 6);
         assert_ne!(graphql_ids[0], graphql_ids[1]);
     }
 }
