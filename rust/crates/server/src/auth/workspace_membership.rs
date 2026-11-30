@@ -99,10 +99,10 @@ pub async fn add_user_to_workspace(
     .await?;
 
     let workspace_member_schema = nudge_core::ids::workspace_schema_name(&workspace_id);
-    let existing_member: bool = sqlx::query_scalar(&format!(
+    let existing_member: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT EXISTS(SELECT 1 FROM \"{workspace_member_schema}\".\"workspaceMember\" \
          WHERE \"userId\" = $1 AND \"deletedAt\" IS NULL)"
-    ))
+    )))
     .bind(user_id)
     .fetch_one(&mut *transaction)
     .await?;
@@ -115,12 +115,12 @@ pub async fn add_user_to_workspace(
         .fetch_one(&mut *transaction)
         .await?;
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{workspace_member_schema}\".\"workspaceMember\" \
              (\"nameFirstName\", \"nameLastName\", \"colorScheme\", \"uiScale\", \"openRecordIn\", \
               \"userId\", \"userEmail\", \"avatarUrl\", locale) \
              VALUES ($1, $2, 'System', 'Default', 'SIDE_PANEL', $3, $4, $5, $6)"
-        ))
+        )))
         .bind(first_name.unwrap_or_default())
         .bind(last_name.unwrap_or_default())
         .bind(user_id)
@@ -164,10 +164,10 @@ pub async fn ensure_workspace_member(
     workspace_id: Uuid,
 ) -> AuthResult<()> {
     let workspace_member_schema = nudge_core::ids::workspace_schema_name(&workspace_id);
-    let exists: bool = sqlx::query_scalar(&format!(
+    let exists: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT EXISTS(SELECT 1 FROM \"{workspace_member_schema}\".\"workspaceMember\" \
          WHERE \"userId\" = $1 AND \"deletedAt\" IS NULL)"
-    ))
+    )))
     .bind(user_id)
     .fetch_one(&state.core_pool)
     .await?;
@@ -198,12 +198,12 @@ pub async fn ensure_workspace_member(
     .await?
     .flatten();
 
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "INSERT INTO \"{workspace_member_schema}\".\"workspaceMember\" \
          (\"nameFirstName\", \"nameLastName\", \"colorScheme\", \"uiScale\", \"openRecordIn\", \
           \"userId\", \"userEmail\", \"avatarUrl\", locale) \
          VALUES ($1, $2, 'System', 'Default', 'SIDE_PANEL', $3, $4, $5, $6)"
-    ))
+    )))
     .bind(first_name.unwrap_or_default())
     .bind(last_name.unwrap_or_default())
     .bind(user_id)

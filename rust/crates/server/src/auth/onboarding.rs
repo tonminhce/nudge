@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use sqlx::{PgConnection, Row};
 use uuid::Uuid;
@@ -9,6 +9,37 @@ use crate::state::AppState;
 pub const CONNECT_ACCOUNT_PENDING: &str = "ONBOARDING_CONNECT_ACCOUNT_PENDING";
 pub const CREATE_PROFILE_PENDING: &str = "ONBOARDING_CREATE_PROFILE_PENDING";
 pub const INVITE_TEAM_PENDING: &str = "ONBOARDING_INVITE_TEAM_PENDING";
+
+#[derive(Debug, Clone)]
+struct UserVariableRow {
+    key: String,
+    value: Option<serde_json::Value>,
+    user_id: Option<Uuid>,
+    workspace_id: Option<Uuid>,
+}
+
+fn merge_user_variables(
+    rows: impl IntoIterator<Item = UserVariableRow>,
+) -> HashMap<String, serde_json::Value> {
+    let mut workspace_variables = HashMap::new();
+    let mut user_variables = HashMap::new();
+    let mut workspace_user_variables = HashMap::new();
+
+    for row in rows {
+        let target = match (row.user_id.is_some(), row.workspace_id.is_some()) {
+            (false, true) => &mut workspace_variables,
+            (true, false) => &mut user_variables,
+            (true, true) => &mut workspace_user_variables,
+            (false, false) => continue,
+        };
+
+        target.insert(row.key, row.value.unwrap_or(serde_json::Value::Null));
+    }
+
+    workspace_variables.extend(user_variables);
+    workspace_variables.extend(workspace_user_variables);
+    workspace_variables
+}
 
 pub async fn set_user_pending(
     connection: &mut PgConnection,
@@ -94,32 +125,40 @@ pub async fn onboarding_status(
     };
 
     let rows = sqlx::query(
-        "SELECT key, value FROM core.\"keyValuePair\" \
+        "SELECT key, value, \"userId\", \"workspaceId\" FROM core.\"keyValuePair\" \
          WHERE type::text = 'USER_VARIABLE' AND \"deletedAt\" IS NULL \
-           AND \"workspaceId\" = $2 AND (\"userId\" = $1 OR \"userId\" IS NULL)",
+           AND ((\"workspaceId\" = $2 AND \"userId\" IS NULL) \
+             OR (\"workspaceId\" IS NULL AND \"userId\" = $1) \
+             OR (\"workspaceId\" = $2 AND \"userId\" = $1))",
     )
     .bind(user_id)
     .bind(workspace_id)
     .fetch_all(&state.core_pool)
     .await?;
 
-    let pending = rows
-        .into_iter()
-        .filter_map(|row| {
-            let key: String = row.try_get("key").ok()?;
-            let value: Option<serde_json::Value> = row.try_get("value").ok()?;
-            value
-                .and_then(|value| value.as_bool().filter(|enabled| *enabled))
-                .map(|_| key)
+    let merged = merge_user_variables(rows.into_iter().filter_map(|row| {
+        let key: String = row.try_get("key").ok()?;
+        let value: Option<serde_json::Value> = row.try_get("value").ok()?;
+        let user_id: Option<Uuid> = row.try_get("userId").ok()?;
+        let workspace_id: Option<Uuid> = row.try_get("workspaceId").ok()?;
+        Some(UserVariableRow {
+            key,
+            value,
+            user_id,
+            workspace_id,
         })
-        .collect::<HashSet<_>>();
+    }));
 
     Ok(Some(resolve_onboarding_status(
         &activation_status,
-        pending.contains(CONNECT_ACCOUNT_PENDING),
-        pending.contains(CREATE_PROFILE_PENDING),
-        pending.contains(INVITE_TEAM_PENDING),
+        variable_is_true(&merged, CONNECT_ACCOUNT_PENDING),
+        variable_is_true(&merged, CREATE_PROFILE_PENDING),
+        variable_is_true(&merged, INVITE_TEAM_PENDING),
     )))
+}
+
+fn variable_is_true(variables: &HashMap<String, serde_json::Value>, key: &str) -> bool {
+    variables.get(key).and_then(serde_json::Value::as_bool) == Some(true)
 }
 
 #[cfg(test)]
@@ -156,5 +195,59 @@ mod tests {
             resolve_onboarding_status("CREATED", false, false, false),
             "COMPLETED"
         );
+    }
+
+    #[test]
+    fn workspace_user_variables_override_user_global_and_workspace_variables() {
+        let user_id = Uuid::new_v4();
+        let workspace_id = Uuid::new_v4();
+        let rows = [
+            UserVariableRow {
+                key: CONNECT_ACCOUNT_PENDING.to_string(),
+                value: Some(serde_json::json!(true)),
+                user_id: None,
+                workspace_id: Some(workspace_id),
+            },
+            UserVariableRow {
+                key: CONNECT_ACCOUNT_PENDING.to_string(),
+                value: Some(serde_json::json!(false)),
+                user_id: Some(user_id),
+                workspace_id: None,
+            },
+            UserVariableRow {
+                key: CONNECT_ACCOUNT_PENDING.to_string(),
+                value: Some(serde_json::json!(true)),
+                user_id: Some(user_id),
+                workspace_id: Some(workspace_id),
+            },
+        ];
+
+        let merged = merge_user_variables(rows);
+
+        assert!(variable_is_true(&merged, CONNECT_ACCOUNT_PENDING));
+    }
+
+    #[test]
+    fn user_global_variables_override_workspace_variables_when_no_workspace_user_value_exists() {
+        let user_id = Uuid::new_v4();
+        let workspace_id = Uuid::new_v4();
+        let rows = [
+            UserVariableRow {
+                key: CONNECT_ACCOUNT_PENDING.to_string(),
+                value: Some(serde_json::json!(true)),
+                user_id: None,
+                workspace_id: Some(workspace_id),
+            },
+            UserVariableRow {
+                key: CONNECT_ACCOUNT_PENDING.to_string(),
+                value: Some(serde_json::json!(false)),
+                user_id: Some(user_id),
+                workspace_id: None,
+            },
+        ];
+
+        let merged = merge_user_variables(rows);
+
+        assert!(!variable_is_true(&merged, CONNECT_ACCOUNT_PENDING));
     }
 }
