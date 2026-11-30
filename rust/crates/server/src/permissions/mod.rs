@@ -18,6 +18,7 @@ use model::WorkspacePermissionSet;
 
 pub use error::PermissionError;
 pub use model::ObjectRecordsOperationType;
+pub use model::ObjectRecordsPermissions;
 pub use model::RecordsAccessSource;
 pub use model::RoleRecordsPermissions;
 pub use model::RowLevelRecordsPermissions;

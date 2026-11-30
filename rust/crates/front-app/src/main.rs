@@ -17,9 +17,12 @@ mod pages;
 mod record_field_editor;
 mod record_filters;
 mod record_index;
+mod record_merge;
 mod record_order;
 mod record_views;
 mod records;
+#[cfg(test)]
+mod rendered_dom;
 mod settings;
 mod side_panel;
 mod view_query;

@@ -387,7 +387,7 @@ pub(crate) async fn fetch_current_user(token: &str) -> Result<serde_json::Value,
     let response = BrowserGraphQLClient::new()
         .execute_data(
             &server_url(),
-            "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords uneditableFields } } } } }",
+            "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }",
             RequestOptions::new(Endpoint::Metadata).bearer_token(token),
         )
         .await

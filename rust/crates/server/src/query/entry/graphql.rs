@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use axum::extract::FromRequestParts;
@@ -40,7 +41,9 @@ use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
 use crate::permissions::user_workspace_permissions_for_auth;
+use crate::permissions::ObjectRecordsOperationType;
 use crate::query::cursor::encode_cursor_data;
+use crate::query::runner::accessible_record_ids;
 use crate::query::runner::create_many;
 use crate::query::runner::create_one_with_snapshot;
 use crate::query::runner::find_duplicates;
@@ -291,7 +294,8 @@ async fn execute_graphql(
                 );
             }
 
-            match core_operation(&state, workspace_id, &auth, &selected.field).await {
+            match core_operation(&state, workspace_id, &schema, &maps, &auth, &selected.field).await
+            {
                 Ok(value) => data_response(&parts.headers, selected.field.response_key(), value),
                 Err(error) => error_response_for_key(
                     &parts.headers,
@@ -1595,7 +1599,7 @@ async fn merge_many_root(
         &MergeManyArgs {
             ids,
             conflict_priority_index,
-            dry_run: optional_bool_arg(field, "dryRun"),
+            dry_run: checked_bool_arg(field, "dryRun")?,
         },
         actor,
         root_record_fields_schemaless(field),
@@ -2080,6 +2084,16 @@ fn optional_bool_arg(field: &FieldSelection, name: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn checked_bool_arg(field: &FieldSelection, name: &str) -> Result<bool, GraphQlError> {
+    match field.argument(name) {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(GraphQlError::user_input(format!(
+            "{name} must be a boolean"
+        ))),
+    }
+}
+
 fn optional_string_arg(field: &FieldSelection, name: &str) -> Option<String> {
     field
         .argument(name)
@@ -2112,12 +2126,17 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
 async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
+    schema: &WorkspaceSchema,
+    maps: &crate::metadata::flat::FlatWorkspaceMaps,
     auth: &AuthContext,
     field: &FieldSelection,
 ) -> Result<Value, GraphQlError> {
     match field.name.as_str() {
         "currentUser" => current_user(state, auth, &field.selection).await,
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
+        "recordPermissions" => {
+            record_permissions(state, workspace_id, schema, maps, auth, field).await
+        }
         "createFileUpload" => {
             let raw_folder = field
                 .argument("fileFolder")
@@ -2219,6 +2238,194 @@ async fn require_file_upload_permission(
     } else {
         Err(permission_flag_denied())
     }
+}
+
+async fn record_permissions(
+    state: &AppState,
+    workspace_id: Uuid,
+    schema: &WorkspaceSchema,
+    maps: &crate::metadata::flat::FlatWorkspaceMaps,
+    auth: &AuthContext,
+    field: &FieldSelection,
+) -> Result<Value, GraphQlError> {
+    const MAX_TARGETS: usize = 100;
+    if auth.user_id.is_none() {
+        return Err(GraphQlError::forbidden("User authentication required"));
+    }
+    let targets = field
+        .argument("targets")
+        .and_then(Value::as_array)
+        .ok_or_else(|| GraphQlError::user_input("targets must be a list"))?;
+    if targets.len() > MAX_TARGETS {
+        return Err(GraphQlError::user_input("Too many permission targets"));
+    }
+    let mut target_keys = HashSet::new();
+    let mut targets_by_object = BTreeMap::<Uuid, Vec<Uuid>>::new();
+    let mut targets_in_order = Vec::new();
+    for target in targets {
+        let object_metadata_id = target
+            .get("objectMetadataId")
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| GraphQlError::user_input("objectMetadataId must be a UUID"))?;
+        let record_id = target
+            .get("recordId")
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(|| GraphQlError::user_input("recordId must be a UUID"))?;
+        if target_keys.insert((object_metadata_id, record_id)) {
+            targets_by_object
+                .entry(object_metadata_id)
+                .or_default()
+                .push(record_id);
+            targets_in_order.push((object_metadata_id, record_id));
+        }
+    }
+    if targets_in_order.is_empty() {
+        return Ok(Value::Array(Vec::new()));
+    }
+
+    let permissions = records_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?;
+    let Some(permissions) = permissions else {
+        return Ok(denied_record_permissions(&targets_in_order));
+    };
+    let runner_schema = RunnerSchema::build_with_permissions(
+        &workspace_id,
+        schema.objects(),
+        &maps.field_metadata_maps,
+        &maps.index_metadata_maps,
+        permissions,
+        auth.workspace_member_id,
+    )
+    .map_err(runner_graphql_error)?
+    .with_user_workspace_id(auth.user_workspace_id);
+
+    let mut granted = BTreeMap::<(Uuid, Uuid), (bool, bool, bool, bool)>::new();
+    for (object_metadata_id, record_ids) in targets_by_object {
+        let Some(object) = schema
+            .objects()
+            .iter()
+            .find(|object| object.id == object_metadata_id)
+        else {
+            continue;
+        };
+        let readable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Read,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let updatable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Update,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let deletable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::Destroy,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let soft_deletable = accessible_record_ids(
+            &state.core_pool,
+            &runner_schema,
+            &object.name_singular,
+            &record_ids,
+            ObjectRecordsOperationType::SoftDelete,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        for record_id in record_ids {
+            let can_read = readable.contains(&record_id);
+            granted.insert(
+                (object_metadata_id, record_id),
+                effective_record_permissions(
+                    can_read,
+                    updatable.contains(&record_id),
+                    deletable.contains(&record_id),
+                    soft_deletable.contains(&record_id),
+                ),
+            );
+        }
+    }
+
+    Ok(serialize_record_permission_results(
+        &targets_in_order,
+        &granted,
+    ))
+}
+
+fn denied_record_permissions(targets: &[(Uuid, Uuid)]) -> Value {
+    Value::Array(
+        targets
+            .iter()
+            .map(|(object_metadata_id, record_id)| {
+                json!({
+                    "objectMetadataId": object_metadata_id,
+                    "recordId": record_id,
+                    "permissions": {
+                        "canRead": false,
+                        "canUpdate": false,
+                        "canDelete": false,
+                        "canSoftDelete": false
+                    }
+                })
+            })
+            .collect(),
+    )
+}
+
+fn serialize_record_permission_results(
+    targets: &[(Uuid, Uuid)],
+    granted: &BTreeMap<(Uuid, Uuid), (bool, bool, bool, bool)>,
+) -> Value {
+    Value::Array(
+        targets
+            .iter()
+            .map(|(object_metadata_id, record_id)| {
+                let (can_read, can_update, can_delete, can_soft_delete) = granted
+                    .get(&(*object_metadata_id, *record_id))
+                    .copied()
+                    .unwrap_or_default();
+                json!({
+                    "objectMetadataId": object_metadata_id,
+                    "recordId": record_id,
+                    "permissions": {
+                        "canRead": can_read,
+                        "canUpdate": can_update,
+                        "canDelete": can_delete,
+                        "canSoftDelete": can_soft_delete
+                    }
+                })
+            })
+            .collect(),
+    )
+}
+
+fn effective_record_permissions(
+    can_read: bool,
+    can_update: bool,
+    can_delete: bool,
+    can_soft_delete: bool,
+) -> (bool, bool, bool, bool) {
+    (
+        can_read,
+        can_read && can_update,
+        can_read && can_delete,
+        can_read && can_soft_delete,
+    )
 }
 
 async fn current_user(
@@ -2420,6 +2627,34 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
     }));
 
     specs.push(json!({
+        "kind": "INPUT_OBJECT",
+        "name": "RecordTargetInput",
+        "inputFields": [
+            input_value_entry("objectMetadataId", non_null(scalar_type("UUID"))),
+            input_value_entry("recordId", non_null(scalar_type("UUID"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RecordPermissionsDTO",
+        "fields": [
+            field_entry("canRead", non_null(scalar_type("Boolean"))),
+            field_entry("canUpdate", non_null(scalar_type("Boolean"))),
+            field_entry("canDelete", non_null(scalar_type("Boolean"))),
+            field_entry("canSoftDelete", non_null(scalar_type("Boolean"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RecordPermissionsResult",
+        "fields": [
+            field_entry("objectMetadataId", non_null(scalar_type("UUID"))),
+            field_entry("recordId", non_null(scalar_type("UUID"))),
+            field_entry("permissions", non_null(named_type("RecordPermissionsDTO"))),
+        ],
+    }));
+
+    specs.push(json!({
         "kind": "OBJECT",
         "name": "SearchRecord",
         "fields": [
@@ -2475,10 +2710,22 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             list(non_null(scalar_type("String"))),
         ),
     ]);
+    let mut record_permissions_field = field_entry(
+        "recordPermissions",
+        non_null(list(non_null(named_type("RecordPermissionsResult")))),
+    );
+    record_permissions_field["args"] = Value::Array(vec![input_value_entry(
+        "targets",
+        non_null(list(non_null(schema_type(
+            "INPUT_OBJECT",
+            "RecordTargetInput",
+        )))),
+    )]);
     let mut query_fields = vec![
         field_entry("currentUser", non_null(named_type("User"))),
         field_entry("currentWorkspace", non_null(named_type("Workspace"))),
         search_field,
+        record_permissions_field,
     ];
     let mut mutation_fields = Vec::new();
 
@@ -3576,6 +3823,81 @@ mod tests {
     }
 
     #[test]
+    fn record_permissions_introspection_matches_the_frontend_target_contract() {
+        let schema = WorkspaceSchema::build(&FlatWorkspaceMaps::default());
+        let specs = schema_type_specs(&schema);
+        let query = specs
+            .iter()
+            .find(|spec| spec["name"] == "Query")
+            .expect("Query");
+        let field = query["fields"]
+            .as_array()
+            .expect("query fields")
+            .iter()
+            .find(|field| field["name"] == "recordPermissions")
+            .expect("recordPermissions");
+        assert_eq!(field["type"]["kind"], "NON_NULL");
+        assert_eq!(field["type"]["ofType"]["kind"], "LIST");
+        assert_eq!(field["args"][0]["name"], "targets");
+        assert_eq!(field["args"][0]["type"]["kind"], "NON_NULL");
+
+        let target = specs
+            .iter()
+            .find(|spec| spec["name"] == "RecordTargetInput")
+            .expect("RecordTargetInput");
+        let target_fields = target["inputFields"].as_array().expect("target fields");
+        assert_eq!(target["kind"], "INPUT_OBJECT");
+        assert_eq!(target_fields[0]["name"], "objectMetadataId");
+        assert_eq!(target_fields[1]["name"], "recordId");
+        assert_eq!(
+            field["args"][0]["type"]["ofType"]["ofType"]["kind"],
+            "NON_NULL"
+        );
+
+        let permissions = specs
+            .iter()
+            .find(|spec| spec["name"] == "RecordPermissionsDTO")
+            .expect("RecordPermissionsDTO");
+        let permission_names = permissions["fields"]
+            .as_array()
+            .expect("permission fields")
+            .iter()
+            .filter_map(|field| field["name"].as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            permission_names,
+            ["canRead", "canUpdate", "canDelete", "canSoftDelete"]
+        );
+    }
+
+    #[test]
+    fn record_permission_results_require_read_access_for_update_and_delete() {
+        let object_id = Uuid::new_v4();
+        let readable = Uuid::new_v4();
+        let unreadable = Uuid::new_v4();
+        let targets = [(object_id, readable), (object_id, unreadable)];
+        let grants = BTreeMap::from([
+            (
+                (object_id, readable),
+                effective_record_permissions(true, true, false, false),
+            ),
+            (
+                (object_id, unreadable),
+                effective_record_permissions(false, true, true, true),
+            ),
+        ]);
+        let result = serialize_record_permission_results(&targets, &grants);
+        let results = result.as_array().expect("record permission results");
+
+        assert_eq!(results[0]["permissions"]["canRead"], true);
+        assert_eq!(results[0]["permissions"]["canUpdate"], true);
+        assert_eq!(results[0]["permissions"]["canDelete"], false);
+        assert_eq!(results[1]["permissions"]["canRead"], false);
+        assert_eq!(results[1]["permissions"]["canUpdate"], false);
+        assert_eq!(results[1]["permissions"]["canDelete"], false);
+    }
+
+    #[test]
     fn search_filter_validation_matches_the_upstream_input_type() {
         let id = Uuid::new_v4().to_string();
         assert!(validate_search_filter(&json!({
@@ -3910,5 +4232,77 @@ mod tests {
             String::from("/file/files-field/file-id"),
         );
         assert_eq!(hidden_file["extension"], ".env");
+    }
+
+    fn merge_field_selection(query: &str, variables: Value) -> FieldSelection {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parses the merge document");
+        request
+            .document
+            .expect("document")
+            .operations
+            .first()
+            .expect("operation")
+            .fields
+            .first()
+            .expect("merge field")
+            .clone()
+    }
+
+    #[test]
+    fn dry_run_reads_booleans_from_variables_and_literals() {
+        let query = "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }";
+        let ids = json!(["11111111-1111-4111-8111-111111111111"]);
+        let preview = merge_field_selection(query, json!({"ids": ids, "dryRun": true}));
+        assert!(checked_bool_arg(&preview, "dryRun").expect("boolean dry run"));
+        let commit = merge_field_selection(query, json!({"ids": ids, "dryRun": false}));
+        assert!(!checked_bool_arg(&commit, "dryRun").expect("boolean dry run"));
+
+        let literal = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: true) { id } }",
+            json!({}),
+        );
+        assert!(checked_bool_arg(&literal, "dryRun").expect("boolean dry run"));
+
+        let omitted = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"]) { id } }",
+            json!({}),
+        );
+        assert!(!checked_bool_arg(&omitted, "dryRun").expect("boolean dry run"));
+        assert!(!optional_bool_arg(&omitted, "dryRun"));
+    }
+
+    #[test]
+    fn a_non_boolean_dry_run_is_rejected_before_the_merge_runs() {
+        let typed = merge_field_selection(
+            "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }",
+            json!({"ids": ["11111111-1111-4111-8111-111111111111"], "dryRun": "true"}),
+        );
+        assert_eq!(
+            checked_bool_arg(&typed, "dryRun")
+                .expect_err("a string cannot be a dry run flag")
+                .message,
+            "dryRun must be a boolean"
+        );
+
+        for literal in ["\"true\"", "1", "[true]", "{value: true}"] {
+            let field = merge_field_selection(
+                &format!(
+                    "mutation {{ mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: {literal}) {{ id }} }}"
+                ),
+                json!({}),
+            );
+            assert_eq!(
+                checked_bool_arg(&field, "dryRun")
+                    .expect_err("a non-boolean cannot be a dry run flag")
+                    .message,
+                "dryRun must be a boolean"
+            );
+        }
     }
 }
