@@ -445,3 +445,7 @@ vulnerabilities (three unmaintained warnings remain): crypto-bigint 0.7.11, libs
 quick-xml 0.41.0 and rsa 0.10.0. OIDC remains RS256/PKCS#1 v1.5 with issuer/audience/expiry checks,
 XML entity handling remains bounded, and SVG attribute decoding strengthens sanitization. Main
 fmt, workspace Clippy with `-D warnings`, wasm check and 1,033 server tests passed after the merge.
+
+The security-updated release server also re-passed all 11 read-only record parity scenarios with
+0 gaps and 0 diffs, and the authenticated People page loaded with no console errors or failed
+requests. Evidence: `parity/reference/read-only-record-parity-security-release-2026-11-30.json`.
