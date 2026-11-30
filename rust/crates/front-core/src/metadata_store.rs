@@ -222,22 +222,43 @@ pub struct RecordViewMetadata {
 impl RecordViewMetadata {
     pub fn from_response(data: &Value) -> Self {
         let payload = data.get("data").unwrap_or(data);
-        let views = parse_connection(payload.get("views"));
-        let mut view_groups = parse_connection(payload.get("viewGroups"));
-        if view_groups.is_empty() {
-            view_groups = views
-                .iter()
-                .flat_map(|view: &MinimalView| view.view_groups.iter().cloned())
-                .collect();
+        let raw_views = payload
+            .get("getViews")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut views = Vec::new();
+        let mut view_fields = Vec::new();
+        let mut view_filters = Vec::new();
+        let mut view_sorts = Vec::new();
+        let mut view_groups = Vec::new();
+
+        for raw in &raw_views {
+            let Ok(view) = serde_json::from_value::<MinimalView>(raw.clone()) else {
+                continue;
+            };
+            view_fields.extend(parse_connection(raw.get("viewFields")));
+            view_filters.extend(parse_connection(raw.get("viewFilters")));
+            view_sorts.extend(parse_connection(raw.get("viewSorts")));
+            view_groups.extend(parse_connection(raw.get("viewGroups")));
+            views.push(view);
         }
 
         Self {
             views,
-            view_fields: parse_connection(payload.get("viewFields")),
-            view_filters: parse_connection(payload.get("viewFilters")),
-            view_sorts: parse_connection(payload.get("viewSorts")),
+            view_fields,
+            view_filters,
+            view_sorts,
             view_groups,
         }
+    }
+
+    pub fn merge(&mut self, other: RecordViewMetadata) {
+        self.views.extend(other.views);
+        self.view_fields.extend(other.view_fields);
+        self.view_filters.extend(other.view_filters);
+        self.view_sorts.extend(other.view_sorts);
+        self.view_groups.extend(other.view_groups);
     }
 
     pub fn filters_for_view(&self, view_id: &str) -> Vec<&RecordViewFilter> {
@@ -653,36 +674,32 @@ mod tests {
     }
 
     #[test]
-    fn record_view_metadata_parses_graphql_edges_and_view_field_defaults() {
+    fn record_view_metadata_parses_nested_view_children_and_defaults() {
         let metadata = RecordViewMetadata::from_response(&json!({
             "data": {
-                "views": {
-                    "edges": [{"node": {
-                        "id": "index",
-                        "type": "TABLE",
-                        "key": "INDEX",
-                        "objectMetadataId": "person",
-                        "mainGroupByFieldMetadataId": "stage",
-                        "viewGroups": [{
-                            "id": "group-qualified",
-                            "viewId": "index",
-                            "fieldValue": "QUALIFIED",
-                            "position": 1,
-                            "isVisible": true
-                        }]
-                    }}]
-                },
-                "viewFields": {
-                    "edges": [
-                        {"node": {
+                "getViews": [{
+                    "id": "index",
+                    "type": "TABLE",
+                    "key": "INDEX",
+                    "objectMetadataId": "person",
+                    "mainGroupByFieldMetadataId": "stage",
+                    "viewGroups": [{
+                        "id": "group-qualified",
+                        "viewId": "index",
+                        "fieldValue": "QUALIFIED",
+                        "position": 1,
+                        "isVisible": true
+                    }],
+                    "viewFields": [
+                        {
                             "id": "view-name",
                             "fieldMetadataId": "name",
                             "viewId": "index",
                             "position": 2
-                        }},
-                        {"node": {"id": "invalid"}}
+                        },
+                        {"id": "invalid"}
                     ]
-                }
+                }]
             }
         }));
 
@@ -703,20 +720,20 @@ mod tests {
     #[test]
     fn record_view_metadata_parses_unwrapped_arrays() {
         let metadata = RecordViewMetadata::from_response(&json!({
-            "views": [{
+            "getViews": [{
                 "id": "record-page",
                 "name": "personRecordPageFields",
                 "type": "FIELDS_WIDGET",
                 "key": null,
-                "objectMetadataId": "person"
-            }],
-            "viewFields": [{
-                "id": "view-email",
-                "fieldMetadataId": "email",
-                "viewId": "record-page",
-                "isVisible": false,
-                "isActive": false,
-                "position": 4
+                "objectMetadataId": "person",
+                "viewFields": [{
+                    "id": "view-email",
+                    "fieldMetadataId": "email",
+                    "viewId": "record-page",
+                    "isVisible": false,
+                    "isActive": false,
+                    "position": 4
+                }]
             }]
         }));
 
@@ -729,17 +746,50 @@ mod tests {
     #[test]
     fn record_view_filters_and_sorts_parse_and_select_one_view() {
         let metadata = RecordViewMetadata::from_response(&json!({
-            "viewFilters": [
-                {"id": "second", "viewId": "custom", "fieldMetadataId": "name", "operand": "IS", "value": "Ada", "positionInViewFilterGroup": 2},
-                {"id": "first", "viewId": "custom", "fieldMetadataId": "email", "operand": "CONTAINS", "value": "@example.com", "positionInViewFilterGroup": 1},
-                {"id": "other", "viewId": "index", "fieldMetadataId": "name", "operand": "IS", "value": "Grace"}
-            ],
-            "viewSorts": [{"id": "sort", "viewId": "custom", "fieldMetadataId": "name", "direction": "DESC"}]
+            "getViews": [{
+                "id": "custom",
+                "type": "TABLE",
+                "objectMetadataId": "person",
+                "viewFilters": [
+                    {"id": "second", "viewId": "custom", "fieldMetadataId": "name", "operand": "IS", "value": "Ada", "positionInViewFilterGroup": 2},
+                    {"id": "first", "viewId": "custom", "fieldMetadataId": "email", "operand": "CONTAINS", "value": "@example.com", "positionInViewFilterGroup": 1},
+                    {"id": "other", "viewId": "index", "fieldMetadataId": "name", "operand": "IS", "value": "Grace"}
+                ],
+                "viewSorts": [{"id": "sort", "viewId": "custom", "fieldMetadataId": "name", "direction": "DESC"}]
+            }]
         }));
         assert_eq!(metadata.filters_for_view("custom").len(), 2);
         assert_eq!(metadata.filters_for_view("custom")[0].id, "first");
         assert_eq!(metadata.sorts_for_view("custom")[0].direction, "DESC");
         assert_eq!(metadata.view_filters[0].value, "Ada");
+    }
+
+    #[test]
+    fn record_view_metadata_merges_the_view_type_batches() {
+        let first = RecordViewMetadata::from_response(&json!({
+            "getViews": [{
+                "id": "index",
+                "type": "TABLE",
+                "objectMetadataId": "person",
+                "viewFields": [{"id": "field-a", "fieldMetadataId": "name", "viewId": "index", "position": 0}]
+            }]
+        }));
+        let second = RecordViewMetadata::from_response(&json!({
+            "getViews": [{
+                "id": "widget",
+                "type": "FIELDS_WIDGET",
+                "objectMetadataId": "person",
+                "viewSorts": [{"id": "sort-a", "viewId": "widget", "fieldMetadataId": "name", "direction": "ASC"}]
+            }]
+        }));
+
+        let mut merged = RecordViewMetadata::default();
+        merged.merge(first);
+        merged.merge(second);
+
+        assert_eq!(merged.views.len(), 2);
+        assert_eq!(merged.view_fields.len(), 1);
+        assert_eq!(merged.view_sorts.len(), 1);
     }
 
     #[test]
