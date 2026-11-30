@@ -402,6 +402,18 @@ shared select builder used by `findMany`; the company-edge divergence reported a
 is not present on the current HEAD. Evidence: `parity/reference/find-many-first2-verification.json`.
 No database rows were deleted or modified.
 
+### Email templates and webhook delivery merge (2026-11-30)
+
+`feature/email-templates` was reviewed against exact Twenty 2.61.0 source and merged at
+`3d2ffcc`. All production upstream email templates are covered by rendered-output/hash tests;
+the upstream non-production test email is not exposed. Webhook event IDs are generated at
+event production, receiver HTTP failures are terminal, processing failures retain bounded
+queue retries, and legacy queued payloads without `eventId` remain readable. Main gates passed:
+fmt, workspace clippy with `-D warnings`, wasm check and 1,025 server tests (0 failed). After
+rebuilding and restarting Nudge, `findMany-first2` and the API shell comparison both reported
+0 differences; the authenticated People page loaded with no console errors or failed requests.
+Live reference webhook delivery and Redis integration remain follow-up gates.
+
 ### Read-only record parity sweep (2026-11-30)
 
 All 11 read-only `record-parity.py` scenarios matched Twenty 2.61.0 on commit `8375393` with
