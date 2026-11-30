@@ -265,6 +265,14 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   `/rest/`. A capture that only records `/metadata` and `/rest/` misses it
   entirely and makes a working plane look empty; the harness now records
   `/graphql` too.
+- Record transport divergence, measured on both sides: the reference front
+  loads the people rows with `GET /people` on its REST surface
+  (`parity/reference/reference-view-wire-2026-11-30.json`, the `GET` entries
+  carrying `/people`), while Nudge posts `FindManyPeople` to `/graphql`
+  (`parity/ui/nudge-people-wire-2026-11-30.json`). The operation name follows
+  upstream style, but the endpoint and the request shape do not. The upstream
+  generic record query is `findManyRecords` on the metadata surface, which the
+  reference capture does not use either.
 - Cause of the earlier empty grid, measured: the welcome form could not
   complete the sign-in, because the frontend calls the GraphQL mutations
   `signIn` and `getAuthTokensFromLoginToken`
