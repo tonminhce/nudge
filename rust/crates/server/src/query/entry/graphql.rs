@@ -3249,8 +3249,10 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
         let before = sqlx::query_scalar::<_, i64>(
@@ -3260,6 +3262,11 @@ mod tests {
         .fetch_one(&seeded.state.core_pool)
         .await
         .expect("file count before denied requests");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
         let create = core_field(
             "createFileUpload",
             &[
@@ -3269,21 +3276,21 @@ mod tests {
                 ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
             ],
         );
-        let create_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &create)
+        let create_error = core_operation(&seeded.state, seeded.workspace_id, &schema, &maps, &auth, &create)
             .await
             .expect_err("create upload is forbidden without UPLOAD_FILE");
         let complete = core_field(
             "completeFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let complete_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &complete)
+        let complete_error = core_operation(&seeded.state, seeded.workspace_id, &schema, &maps, &auth, &complete)
             .await
             .expect_err("complete upload is forbidden without UPLOAD_FILE");
         let abort = core_field(
             "abortFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let abort_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &abort)
+        let abort_error = core_operation(&seeded.state, seeded.workspace_id, &schema, &maps, &auth, &abort)
             .await
             .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
 
@@ -3419,8 +3426,10 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
         let pending = files_field_row(
@@ -3448,10 +3457,17 @@ mod tests {
         )
         .await;
 
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
         for file_id in [pending, temporary] {
             let cancelled = core_operation(
                 &seeded.state,
                 seeded.workspace_id,
+                &schema,
+                &maps,
                 &auth,
                 &core_field("abortFileUpload", &[("fileId", json!(file_id.to_string()))]),
             )
@@ -3471,6 +3487,8 @@ mod tests {
         let attached_error = core_operation(
             &seeded.state,
             seeded.workspace_id,
+            &schema,
+            &maps,
             &auth,
             &core_field(
                 "abortFileUpload",
@@ -3492,6 +3510,8 @@ mod tests {
         let foreign = core_operation(
             &seeded.state,
             Uuid::new_v4(),
+            &schema,
+            &maps,
             &auth,
             &core_field(
                 "abortFileUpload",
@@ -3588,9 +3608,16 @@ mod tests {
         .fetch_one(&seeded.state.core_pool)
         .await
         .expect("a field the upload can be declared against");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
         let created = core_operation(
             &seeded.state,
             seeded.workspace_id,
+            &schema,
+            &maps,
             &owner,
             &core_field_with_selection(
                 "createFileUpload",
@@ -3625,6 +3652,8 @@ mod tests {
         let refused = core_operation(
             &seeded.state,
             seeded.workspace_id,
+            &schema,
+            &maps,
             &co_worker,
             &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
         )
@@ -3645,6 +3674,8 @@ mod tests {
         let cancelled = core_operation(
             &seeded.state,
             seeded.workspace_id,
+            &schema,
+            &maps,
             &owner,
             &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
         )
@@ -3707,8 +3738,10 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         }
     }
