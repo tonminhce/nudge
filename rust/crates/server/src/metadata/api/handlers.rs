@@ -112,6 +112,11 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "deleteOneField" | "deleteFieldMetadata" if !ctx.is_query => delete_one_field(ctx).await,
         "createOneIndex" if !ctx.is_query => create_one_index(ctx).await,
         "deleteOneIndex" if !ctx.is_query => delete_one_index(ctx).await,
+        "validationRules"
+        | "validationRulesReadingField"
+        | "createValidationRule"
+        | "updateValidationRule"
+        | "deleteValidationRule" => super::validation_rules::dispatch(ctx).await,
         "createWebhook" if !ctx.is_query => create_webhook(ctx).await,
         "updateWebhook" if !ctx.is_query => update_webhook(ctx).await,
         "deleteWebhook" if !ctx.is_query => delete_webhook(ctx).await,

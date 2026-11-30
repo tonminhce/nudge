@@ -2172,6 +2172,21 @@ mod db_tests {
         }
     }
 
+    fn selection_with_arguments(name: &str, arguments: Vec<(&str, Value)>) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: arguments
+                .into_iter()
+                .map(|(key, value)| (key.to_string(), value))
+                .collect(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
+    }
+
     async fn run_operation(
         state: &AppState,
         workspace_id: Uuid,
@@ -2228,6 +2243,33 @@ mod db_tests {
             selection: &selected.field,
             variables: &request.variables,
             is_query: true,
+        };
+
+        dispatch(&ctx).await
+    }
+
+    async fn run_query_with_variables_and_auth(
+        state: &AppState,
+        workspace_id: Uuid,
+        query: &str,
+        variables: Value,
+        auth: Option<&crate::auth::middleware::AuthContext>,
+    ) -> ResponsePayload {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parsing the metadata query");
+        let selected = select_operation(&request).expect("selecting the metadata query");
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth,
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: selected.kind == crate::metadata::api::graphql::OperationKind::Query,
         };
 
         dispatch(&ctx).await
@@ -4721,6 +4763,93 @@ mod db_tests {
         }
     }
 
+    async fn validation_rule_auth_context(
+        state: &AppState,
+        workspace_id: Uuid,
+        grant_data_model: bool,
+    ) -> crate::auth::middleware::AuthContext {
+        let user_id = Uuid::new_v4();
+        let user_workspace_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"passwordHash\", \"isEmailVerified\", \
+             \"firstName\", \"lastName\") VALUES ($1, $2, 'hash', true, 'Validation', 'Member')",
+        )
+        .bind(user_id)
+        .bind(format!("validation-{user_id}@nudge.test"))
+        .execute(&state.core_pool)
+        .await
+        .expect("insert validation-rule test user");
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" (id, \"userId\", \"workspaceId\", locale) \
+             VALUES ($1, $2, $3, 'en')",
+        )
+        .bind(user_workspace_id)
+        .bind(user_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("insert validation-rule test workspace membership");
+
+        if grant_data_model {
+            let role_id: Uuid =
+                sqlx::query_scalar("SELECT \"defaultRoleId\" FROM core.workspace WHERE id = $1")
+                    .bind(workspace_id)
+                    .fetch_one(&state.core_pool)
+                    .await
+                    .expect("read validation-rule test role");
+            let permission_flag_id = Uuid::new_v4();
+            sqlx::query(
+                "INSERT INTO core.\"roleTarget\" \
+                 (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \"applicationId\") \
+                 VALUES ($1, $2, $3, $4, $5, (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $3))",
+            )
+            .bind(Uuid::new_v4())
+            .bind(Uuid::new_v4())
+            .bind(workspace_id)
+            .bind(role_id)
+            .bind(user_workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("grant test member the default role");
+            sqlx::query(
+                "INSERT INTO core.\"permissionFlag\" \
+                 (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \"permissionType\") \
+                 VALUES ($1, $2, (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $2), $3, 'DATA_MODEL', 'Data model', 'SETTINGS')",
+            )
+            .bind(permission_flag_id)
+            .bind(workspace_id)
+            .bind(Uuid::new_v4())
+            .execute(&state.core_pool)
+            .await
+            .expect("create DATA_MODEL permission flag");
+            sqlx::query(
+                "INSERT INTO core.\"rolePermissionFlag\" \
+                 (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \"permissionFlagId\") \
+                 VALUES ($1, $2, $3, $4, (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $3), $5)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(role_id)
+            .bind(workspace_id)
+            .bind(Uuid::new_v4())
+            .bind(permission_flag_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("grant DATA_MODEL to test role");
+        }
+
+        crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: Some("password".to_string()),
+            is_impersonating: false,
+        }
+    }
+
     async fn run_operation_with_auth(
         state: &AppState,
         workspace_id: Uuid,
@@ -4739,6 +4868,27 @@ mod db_tests {
             is_query: false,
         };
 
+        dispatch(&ctx).await
+    }
+
+    async fn run_field_with_auth(
+        state: &AppState,
+        workspace_id: Uuid,
+        name: &str,
+        arguments: Vec<(&str, Value)>,
+        is_query: bool,
+        auth: Option<&crate::auth::middleware::AuthContext>,
+    ) -> ResponsePayload {
+        let selected = selection_with_arguments(name, arguments);
+        let variables = json!({});
+        let ctx = OperationContext {
+            state,
+            workspace_id,
+            auth,
+            selection: &selected,
+            variables: &variables,
+            is_query,
+        };
         dispatch(&ctx).await
     }
 
@@ -7955,5 +8105,527 @@ mod db_tests {
                 .get_version_num(),
             4
         );
+    }
+
+    #[tokio::test]
+    async fn validation_rule_management_matches_active_draft_permission_and_event_contracts() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "ruleFixture").await;
+        let granted = validation_rule_auth_context(&state, workspace_id, true).await;
+        let denied = validation_rule_auth_context(&state, workspace_id, false).await;
+        let mut metadata_stream = state
+            .event_streams
+            .open(workspace_id, "validation-rule-management".into(), &granted)
+            .expect("metadata event stream");
+
+        let unauthenticated = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createValidationRule",
+            json!({
+                "objectMetadataId": object_id,
+                "name": "Unauthenticated",
+                "expression": "",
+                "message": "blocked",
+                "isActive": false
+            }),
+            None,
+        )
+        .await;
+        assert_eq!(unauthenticated.errors[0].code, "UNAUTHENTICATED");
+
+        let denied_write = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createValidationRule",
+            json!({
+                "objectMetadataId": object_id,
+                "name": "Denied",
+                "expression": "",
+                "message": "blocked",
+                "isActive": false
+            }),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(denied_write.errors[0].code, "FORBIDDEN");
+        assert_eq!(
+            denied_write.errors[0].extensions["subCode"],
+            "PERMISSION_DENIED"
+        );
+
+        let literal_boolean_error = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            &format!(
+                "mutation {{ createValidationRule(input: {{ objectMetadataId: \"{object_id}\", name: \"Invalid literal\", expression: \"\", message: \"blocked\", isActive: \"true\" }}) {{ id }} }}"
+            ),
+            json!({}),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(literal_boolean_error.errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(
+            literal_boolean_error.errors[0].message,
+            "isActive must be a boolean"
+        );
+        assert_eq!(
+            literal_boolean_error.errors[0].extensions["subCode"],
+            "INVALID_VALIDATION_RULE_INPUT"
+        );
+        assert_eq!(
+            literal_boolean_error.errors[0].extensions["userFriendlyMessage"],
+            "Invalid validation rule input."
+        );
+
+        let variable_boolean_error = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }",
+            json!({"input": {
+                "objectMetadataId": object_id,
+                "name": "Invalid variable",
+                "expression": "",
+                "message": "blocked",
+                "isActive": 1
+            }}),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(variable_boolean_error.errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(
+            variable_boolean_error.errors[0].message,
+            "isActive must be a boolean"
+        );
+
+        let invalid_dto_field = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id bindings } }",
+            json!({ "objectMetadataId": object_id }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(
+            invalid_dto_field.errors[0].code,
+            "GRAPHQL_VALIDATION_FAILED"
+        );
+        assert!(invalid_dto_field.errors[0]
+            .message
+            .contains("Cannot query field \"bindings\" on type \"ValidationRule\"."));
+
+        let invalid_create_input_field = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }",
+            json!({ "input": {
+                "objectMetadataId": object_id,
+                "name": "Invalid input shape",
+                "expression": "",
+                "message": "Invalid input shape",
+                "unexpected": true
+            }}),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(
+            invalid_create_input_field.errors[0].code,
+            "GRAPHQL_VALIDATION_FAILED"
+        );
+        assert!(invalid_create_input_field.errors[0].message.contains(
+            "Field \"unexpected\" is not defined by type \"CreateValidationRuleInput\"."
+        ));
+
+        for input in [
+            json!({ "objectMetadataId": object_id, "name": "  ", "expression": "", "message": "blocked", "isActive": false }),
+            json!({ "objectMetadataId": object_id, "name": "named", "expression": "", "message": " \t ", "isActive": false }),
+        ] {
+            let rejected = run_operation_with_auth(
+                &state,
+                workspace_id,
+                "createValidationRule",
+                input,
+                Some(&granted),
+            )
+            .await;
+            assert_eq!(rejected.errors[0].code, "BAD_USER_INPUT");
+            assert_eq!(
+                rejected.errors[0].extensions["subCode"],
+                "INVALID_VALIDATION_RULE_INPUT"
+            );
+        }
+
+        let created = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "input": {
+                "objectMetadataId": object_id,
+                "errorFieldMetadataId": field_id,
+                "name": "  Is named  ",
+                "description": "Draft description",
+                "icon": "IconCheck",
+                "expression": "",
+                "message": "  Explain the error  ",
+                "isActive": false
+            }}),
+            Some(&granted),
+        )
+        .await;
+        assert!(created.errors.is_empty(), "{}", created.to_json());
+        let created_rule = node(&created, "createValidationRule");
+        let rule_id =
+            Uuid::parse_str(created_rule["id"].as_str().expect("rule id")).expect("rule uuid");
+        assert_eq!(created_rule["name"], "Is named");
+        assert_eq!(created_rule["message"], "Explain the error");
+        assert_eq!(created_rule["description"], "Draft description");
+        assert_eq!(created_rule["icon"], "IconCheck");
+        assert_eq!(created_rule["isActive"], false);
+        assert_eq!(created_rule.as_object().unwrap().len(), 9);
+        for field in [
+            "id",
+            "objectMetadataId",
+            "errorFieldMetadataId",
+            "name",
+            "description",
+            "icon",
+            "expression",
+            "message",
+            "isActive",
+        ] {
+            assert!(
+                created_rule.get(field).is_some(),
+                "missing DTO field {field}"
+            );
+        }
+        let create_event = metadata_stream.try_recv().expect("create metadata event");
+        assert_eq!(
+            create_event["metadataEvents"][0]["metadataName"],
+            "validationRule"
+        );
+        assert_eq!(create_event["metadataEvents"][0]["type"], "created");
+
+        let listed = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "objectMetadataId": object_id }),
+            Some(&granted),
+        )
+        .await;
+        assert!(listed.errors.is_empty(), "{}", listed.to_json());
+        assert_eq!(
+            node(&listed, "validationRules").as_array().unwrap().len(),
+            1
+        );
+
+        let default_active = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createValidationRule",
+            json!({
+                "objectMetadataId": object_id,
+                "name": "Defaults active",
+                "expression": "name == \"Widget\"",
+                "message": "Default active rule"
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            default_active.errors.is_empty(),
+            "{}",
+            default_active.to_json()
+        );
+        let default_active_id = Uuid::parse_str(
+            node(&default_active, "createValidationRule")["id"]
+                .as_str()
+                .expect("default active rule id"),
+        )
+        .expect("default active rule UUID");
+        assert_eq!(
+            node(&default_active, "createValidationRule")["isActive"],
+            true
+        );
+        let default_active_create_event = metadata_stream
+            .try_recv()
+            .expect("default active rule create event");
+        assert_eq!(
+            default_active_create_event["metadataEvents"][0]["type"],
+            "created"
+        );
+        let default_active_delete = run_field_with_auth(
+            &state,
+            workspace_id,
+            "deleteValidationRule",
+            vec![("id", json!(default_active_id.to_string()))],
+            false,
+            Some(&granted),
+        )
+        .await;
+        assert!(default_active_delete.errors.is_empty());
+        let default_active_delete_event = metadata_stream
+            .try_recv()
+            .expect("default active rule delete event");
+        assert_eq!(
+            default_active_delete_event["metadataEvents"][0]["type"],
+            "deleted"
+        );
+
+        let api_key = crate::auth::api_keys::create_api_key(
+            &state,
+            workspace_id,
+            crate::auth::api_keys::CreateApiKeyInput {
+                name: String::from("Validation rule read test"),
+                expires_at: (Utc::now() + chrono::Duration::days(1)).to_rfc3339(),
+                revoked_at: None,
+                role_id: sqlx::query_scalar(
+                    "SELECT \"defaultRoleId\" FROM core.workspace WHERE id = $1",
+                )
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("read test role"),
+            },
+        )
+        .await
+        .expect("create test API key");
+        let api_key_auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::ApiKey,
+            user_id: None,
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: Some(api_key.id),
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        };
+        let api_key_list = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "objectMetadataId": object_id }),
+            Some(&api_key_auth),
+        )
+        .await;
+        assert!(api_key_list.errors.is_empty(), "{}", api_key_list.to_json());
+
+        let inactive_reading_field = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "query ValidationRulesReadingField($fieldMetadataId: UUID!) { validationRulesReadingField(fieldMetadataId: $fieldMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "fieldMetadataId": field_id }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            inactive_reading_field.errors.is_empty(),
+            "{}",
+            inactive_reading_field.to_json()
+        );
+        assert_eq!(
+            node(&inactive_reading_field, "validationRulesReadingField"),
+            json!([])
+        );
+
+        let empty_update = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+            json!({ "input": { "id": rule_id, "update": { "message": "  " } } }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(empty_update.errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(
+            empty_update.errors[0].extensions["subCode"],
+            "INVALID_VALIDATION_RULE_INPUT"
+        );
+
+        let empty_name_update = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+            json!({ "input": { "id": rule_id, "update": { "name": " \t " } } }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(
+            empty_name_update.errors[0].extensions["subCode"],
+            "INVALID_VALIDATION_RULE_INPUT"
+        );
+
+        let string_active_update = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+            json!({ "input": { "id": rule_id, "update": { "isActive": "false" } } }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(string_active_update.errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(
+            string_active_update.errors[0].message,
+            "isActive must be a boolean"
+        );
+
+        let api_key_created = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "input": {
+                "objectMetadataId": object_id,
+                "name": "API key draft",
+                "expression": "",
+                "message": "API key write principal",
+                "isActive": false
+            }}),
+            Some(&api_key_auth),
+        )
+        .await;
+        assert!(
+            api_key_created.errors.is_empty(),
+            "{}",
+            api_key_created.to_json()
+        );
+        let api_key_rule_id = Uuid::parse_str(
+            node(&api_key_created, "createValidationRule")["id"]
+                .as_str()
+                .expect("API key rule id"),
+        )
+        .expect("API key rule UUID");
+        let api_key_create_event = metadata_stream
+            .try_recv()
+            .expect("API key rule create event");
+        assert_eq!(api_key_create_event["metadataEvents"][0]["type"], "created");
+
+        let invalid_activation = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+            json!({ "input": { "id": rule_id, "update": { "expression": "unknownField == 1", "isActive": true } } }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(invalid_activation.errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(
+            invalid_activation.errors[0].extensions["subCode"],
+            "INVALID_VALIDATION_RULE_EXPRESSION"
+        );
+
+        let activated = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "input": { "id": rule_id, "update": { "expression": "name == \"Widget\"", "isActive": true } } }),
+            Some(&granted),
+        )
+        .await;
+        assert!(activated.errors.is_empty(), "{}", activated.to_json());
+        let activation_event = metadata_stream
+            .try_recv()
+            .expect("rule activation metadata event");
+        assert_eq!(activation_event["metadataEvents"][0]["type"], "updated");
+        let activated_rule = node(&activated, "updateValidationRule");
+        assert_eq!(activated_rule["description"], "Draft description");
+        assert_eq!(activated_rule["icon"], "IconCheck");
+        assert_eq!(activated_rule["message"], "Explain the error");
+        let bindings: Value =
+            sqlx::query_scalar("SELECT bindings FROM core.\"validationRule\" WHERE id = $1")
+                .bind(rule_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("read active rule bindings");
+        assert_eq!(bindings["name"], json!(field_id.to_string()));
+
+        let cleared_description = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "input": { "id": rule_id, "update": { "description": null } } }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            cleared_description.errors.is_empty(),
+            "{}",
+            cleared_description.to_json()
+        );
+        assert_eq!(
+            node(&cleared_description, "updateValidationRule")["description"],
+            Value::Null
+        );
+        let clear_description_event = metadata_stream
+            .try_recv()
+            .expect("description clear metadata event");
+        assert_eq!(
+            clear_description_event["metadataEvents"][0]["type"],
+            "updated"
+        );
+
+        let active_reading_field = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "query ValidationRulesReadingField($fieldMetadataId: UUID!) { validationRulesReadingField(fieldMetadataId: $fieldMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "fieldMetadataId": field_id }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(
+            node(&active_reading_field, "validationRulesReadingField")
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+
+        let deleted = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+            json!({ "id": rule_id }),
+            Some(&granted),
+        )
+        .await;
+        assert!(deleted.errors.is_empty(), "{}", deleted.to_json());
+        assert_eq!(node(&deleted, "deleteValidationRule")["id"], json!(rule_id));
+        let delete_event = metadata_stream.try_recv().expect("delete metadata event");
+        assert_eq!(delete_event["metadataEvents"][0]["type"], "deleted");
+        let deleted_count: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM core.\"validationRule\" WHERE id = $1")
+                .bind(rule_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("verify deleted rule row");
+        assert_eq!(deleted_count, 0);
+        let api_key_deleted = run_query_with_variables_and_auth(
+            &state,
+            workspace_id,
+            "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }",
+            json!({ "id": api_key_rule_id }),
+            Some(&api_key_auth),
+        )
+        .await;
+        assert!(
+            api_key_deleted.errors.is_empty(),
+            "{}",
+            api_key_deleted.to_json()
+        );
+        let api_key_delete_event = metadata_stream
+            .try_recv()
+            .expect("API key rule delete event");
+        assert_eq!(api_key_delete_event["metadataEvents"][0]["type"], "deleted");
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE id = $1 AND \"workspaceId\" = $2")
+            .bind(api_key.id)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("delete test-created API key");
     }
 }

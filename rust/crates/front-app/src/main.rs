@@ -25,6 +25,7 @@ mod records;
 mod rendered_dom;
 mod settings;
 mod side_panel;
+mod validation_rules;
 mod view_query;
 
 use app::App;
