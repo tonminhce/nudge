@@ -203,7 +203,7 @@ fn validate_filter_value(
     Ok(())
 }
 
-fn field_id(model: &ObjectModel, name: &str) -> Option<Uuid> {
+pub(crate) fn field_id(model: &ObjectModel, name: &str) -> Option<Uuid> {
     model
         .fields_by_name
         .get(name)

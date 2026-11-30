@@ -6155,7 +6155,7 @@ mod db_tests {
              BEGIN IF NEW.\"viewId\" = '{view_id}' THEN RAISE EXCEPTION 'view group seed failed'; \
              END IF; RETURN NEW; END; $fn$"
         );
-        sqlx::query(&create_function)
+        sqlx::query(sqlx::AssertSqlSafe(create_function))
             .execute(&state.core_pool)
             .await
             .expect("creating a scoped group insert failure");
@@ -6163,7 +6163,7 @@ mod db_tests {
             "CREATE TRIGGER \"{trigger_name}\" BEFORE INSERT ON core.\"viewGroup\" \
              FOR EACH ROW EXECUTE FUNCTION core.\"{function_name}\"()"
         );
-        sqlx::query(&create_trigger)
+        sqlx::query(sqlx::AssertSqlSafe(create_trigger))
             .execute(&state.core_pool)
             .await
             .expect("installing the scoped group insert failure");
@@ -6207,12 +6207,12 @@ mod db_tests {
         );
 
         let drop_trigger = format!("DROP TRIGGER \"{trigger_name}\" ON core.\"viewGroup\"");
-        sqlx::query(&drop_trigger)
+        sqlx::query(sqlx::AssertSqlSafe(drop_trigger))
             .execute(&state.core_pool)
             .await
             .expect("removing the scoped group insert failure");
         let drop_function = format!("DROP FUNCTION core.\"{function_name}\"()");
-        sqlx::query(&drop_function)
+        sqlx::query(sqlx::AssertSqlSafe(drop_function))
             .execute(&state.core_pool)
             .await
             .expect("removing the scoped group failure function");
@@ -6250,14 +6250,14 @@ mod db_tests {
         let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
         let create_company_table =
             format!("CREATE TABLE \"{schema_name}\".\"_company\" (id uuid PRIMARY KEY, name text)");
-        sqlx::query(&create_company_table)
+        sqlx::query(sqlx::AssertSqlSafe(create_company_table))
             .execute(&state.core_pool)
             .await
             .expect("creating the related record table");
         let related_record_id = Uuid::new_v4();
         let insert_company =
             format!("INSERT INTO \"{schema_name}\".\"_company\" (id, name) VALUES ($1, 'Acme')");
-        sqlx::query(&insert_company)
+        sqlx::query(sqlx::AssertSqlSafe(insert_company))
             .bind(related_record_id)
             .execute(&state.core_pool)
             .await

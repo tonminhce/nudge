@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use serde_json::Map;
 use serde_json::Value;
 use sqlx::Column;
@@ -20,10 +22,11 @@ use super::base::normalize_record_links;
 use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::permissions::field_id;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_write;
 use super::relation_nested::resolve_relation_nested_queries;
-use super::rls::row_write_access_filter;
+use super::rls::row_write_access_filter_for_fields;
 use super::rls::validate_updated_rows;
 use super::snapshots::read_stored_records;
 use super::snapshots::readable_stored_columns;
@@ -249,12 +252,20 @@ async fn run_mutation_inner(
         &data,
         &returning_columns,
     )?;
-    let access = row_write_access_filter(
+    let updated_field_ids = if kind == FilteredMutationKind::Update {
+        data.keys()
+            .filter_map(|name| field_id(model, name))
+            .collect::<BTreeSet<_>>()
+    } else {
+        BTreeSet::new()
+    };
+    let access = row_write_access_filter_for_fields(
         pool,
         schema,
         object_name_singular,
         kind.permission_operation(),
         &mut suffixes,
+        &updated_field_ids,
     )
     .await?;
     let update_access = if kind == FilteredMutationKind::Update {
@@ -810,6 +821,215 @@ mod db_tests {
             allowed?,
             json!({ "item_jobTitle": "Engineer" }),
             "internal id must not leak into mutation results"
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn update_locks_only_the_rows_whose_rule_marks_the_written_field_uneditable(
+    ) -> Result<(), RunnerError> {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return Ok(());
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .map_err(RunnerError::database)?;
+        let workspace_id = Uuid::new_v4();
+        let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let schema_sql = quote_identifier(&schema_name)?;
+        let table_sql = format!("{schema_sql}.{}", quote_identifier("task")?);
+        let object_id = Uuid::new_v4();
+        let stage_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("stage"),
+            label: String::from("stage"),
+            ..Default::default()
+        };
+        let title_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("title"),
+            label: String::from("title"),
+            ..Default::default()
+        };
+        let fields = vec![
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Uuid,
+                name: String::from("id"),
+                label: String::from("id"),
+                ..Default::default()
+            },
+            stage_field.clone(),
+            title_field.clone(),
+        ];
+        let mut field_maps = FlatEntityMaps::default();
+        for field in &fields {
+            field_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            name_singular: String::from("task"),
+            name_plural: String::from("tasks"),
+            label_singular: String::from("task"),
+            label_plural: String::from("tasks"),
+            target_table_name: Some(String::from("task")),
+            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
+            ..Default::default()
+        };
+        let stage_rule =
+            |value: &str, uneditable: Vec<Uuid>| crate::permissions::RowLevelRecordsPermissions {
+                rule_id: Uuid::new_v4().to_string(),
+                can_update_records: true,
+                predicates: vec![json!({
+                    "id": Uuid::new_v4().to_string(),
+                    "fieldMetadataId": stage_field.id.to_string(),
+                    "objectMetadataId": object_id.to_string(),
+                    "operand": "IS",
+                    "value": value
+                })],
+                uneditable_fields: uneditable.iter().map(|id| id.to_string()).collect(),
+                ..Default::default()
+            };
+        let mut permissions = crate::permissions::RoleRecordsPermissions {
+            objects: [(object_id.to_string(), Default::default())]
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        };
+        let object_permission = permissions
+            .objects
+            .get_mut(&object_id.to_string())
+            .expect("object permission");
+        object_permission.object_metadata_id = object_id.to_string();
+        object_permission.row_level_records_permissions = Some(vec![
+            stage_rule("CLOSED", vec![stage_field.id]),
+            stage_rule("OPEN", Vec::new()),
+            stage_rule("IN_PROGRESS", Vec::new()),
+        ]);
+        let schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[object],
+            &field_maps,
+            &FlatEntityMaps::default(),
+            permissions,
+            None,
+        )?;
+
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema_sql}")))
+            .execute(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE TABLE {table_sql} (id uuid PRIMARY KEY, stage text NOT NULL, title text NOT NULL)"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let locked_row = Uuid::new_v4();
+        let movable_row = Uuid::new_v4();
+        for (id, stage) in [(locked_row, "CLOSED"), (movable_row, "OPEN")] {
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "INSERT INTO {table_sql} (id, stage, title) VALUES ($1, $2, 'before')"
+            )))
+            .bind(id)
+            .bind(stage)
+            .execute(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        }
+
+        let denied = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": locked_row.to_string() } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let other_field = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": locked_row.to_string() } })),
+            Some(json!({ "title": "after" })),
+            None,
+            false,
+            vec![String::from("title")],
+        )
+        .await;
+        let moved = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": movable_row.to_string() } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let stored_locked = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
+            "SELECT stage, title FROM {table_sql} WHERE id = $1"
+        )))
+        .bind(locked_row)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let stored_movable = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
+            "SELECT stage, title FROM {table_sql} WHERE id = $1"
+        )))
+        .bind(movable_row)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {schema_sql} CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+
+        let denied = denied.expect_err("a locked stage move must not apply");
+        assert_eq!(denied.code(), "RECORD_NOT_FOUND");
+        assert_eq!(
+            other_field?,
+            json!({ "task_title": "after" }),
+            "fields outside the rule list stay editable"
+        );
+        assert_eq!(
+            moved?,
+            json!({ "task_stage": "IN_PROGRESS" }),
+            "rows matched by rules without the field stay movable"
+        );
+        assert_eq!(
+            stored_locked,
+            (String::from("CLOSED"), String::from("after")),
+            "the row matched by the locking rule keeps its stage"
+        );
+        assert_eq!(
+            stored_movable,
+            (String::from("IN_PROGRESS"), String::from("before")),
+            "the row matched by a rule without the field moves"
         );
         Ok(())
     }

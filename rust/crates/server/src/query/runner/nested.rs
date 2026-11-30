@@ -50,6 +50,7 @@ pub async fn load_nested_relations(
             &child_alias,
             &mut suffixes,
             true,
+            &std::collections::BTreeSet::new(),
         )
         .await?;
         let access_sql = access

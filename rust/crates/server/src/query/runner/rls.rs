@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::collections::HashSet;
 
@@ -44,6 +45,7 @@ pub async fn row_access_filter(
         object_name_singular,
         suffixes,
         true,
+        &BTreeSet::new(),
     )
     .await
 }
@@ -55,6 +57,25 @@ pub async fn row_write_access_filter(
     operation: ObjectRecordsOperationType,
     suffixes: &mut Suffixes,
 ) -> Result<Option<CompiledFilter>, RunnerError> {
+    row_write_access_filter_for_fields(
+        pool,
+        schema,
+        object_name_singular,
+        operation,
+        suffixes,
+        &BTreeSet::new(),
+    )
+    .await
+}
+
+pub async fn row_write_access_filter_for_fields(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    operation: ObjectRecordsOperationType,
+    suffixes: &mut Suffixes,
+    updated_field_ids: &BTreeSet<Uuid>,
+) -> Result<Option<CompiledFilter>, RunnerError> {
     row_access_filter_with_alias(
         pool,
         schema,
@@ -63,10 +84,12 @@ pub async fn row_write_access_filter(
         object_name_singular,
         suffixes,
         false,
+        updated_field_ids,
     )
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) async fn row_access_filter_with_alias(
     pool: &PgPool,
     schema: &RunnerSchema,
@@ -75,6 +98,7 @@ pub(super) async fn row_access_filter_with_alias(
     alias: &str,
     suffixes: &mut Suffixes,
     allow_company_access_groups: bool,
+    updated_field_ids: &BTreeSet<Uuid>,
 ) -> Result<Option<CompiledFilter>, RunnerError> {
     let model = schema.object(object_name_singular)?;
     if operation == ObjectRecordsOperationType::Read {
@@ -126,7 +150,13 @@ pub(super) async fn row_access_filter_with_alias(
         relation_stack: HashSet::new(),
     };
     let filter = compiler
-        .compile_access(object_name_singular, operation, alias, false)
+        .compile_access(
+            object_name_singular,
+            operation,
+            alias,
+            false,
+            updated_field_ids,
+        )
         .await?;
     if let Some(compiled) = filter.as_ref() {
         tracing::debug!(
@@ -177,6 +207,7 @@ impl AccessCompiler<'_> {
         operation: ObjectRecordsOperationType,
         alias: &str,
         deny_missing: bool,
+        updated_field_ids: &BTreeSet<Uuid>,
     ) -> Result<Option<CompiledFilter>, RunnerError> {
         let model = self.schema.object(object_name)?;
         let Some(permissions) = self.schema.records_permissions() else {
@@ -202,9 +233,35 @@ impl AccessCompiler<'_> {
         if !self.relation_stack.insert(model.object.id) {
             return Err(invalid("Row-level permission relation cycle detected"));
         }
-        let result = self.compile_rules(object_name, alias, &rules).await;
+        let result = self
+            .compile_restricted_rules(object_name, alias, &rules, operation, updated_field_ids)
+            .await;
         self.relation_stack.remove(&model.object.id);
         Ok(Some(result?))
+    }
+
+    async fn compile_restricted_rules(
+        &mut self,
+        object_name: &str,
+        alias: &str,
+        rules: &[&RowLevelRecordsPermissions],
+        operation: ObjectRecordsOperationType,
+        updated_field_ids: &BTreeSet<Uuid>,
+    ) -> Result<CompiledFilter, RunnerError> {
+        let access = self.compile_rules(object_name, alias, rules).await?;
+        if operation != ObjectRecordsOperationType::Update || updated_field_ids.is_empty() {
+            return Ok(access);
+        }
+        let restricted = rules
+            .iter()
+            .copied()
+            .filter(|rule| rule_restricts_fields(rule, updated_field_ids))
+            .collect::<Vec<_>>();
+        if restricted.is_empty() {
+            return Ok(access);
+        }
+        let blocked = self.compile_rules(object_name, alias, &restricted).await?;
+        Ok(deny_rows_matching(access, blocked))
     }
 
     async fn compile_rules(
@@ -491,6 +548,7 @@ impl AccessCompiler<'_> {
             ObjectRecordsOperationType::Read,
             &target_alias,
             true,
+            &BTreeSet::new(),
         ))
         .await?;
         let predicate_sql = super::base::resolve_where_clauses(
@@ -809,6 +867,21 @@ fn bind_access_value<'q>(
         ),
         Value::Object(_) => query.bind(value.to_string()),
     })
+}
+
+fn rule_restricts_fields(rule: &RowLevelRecordsPermissions, field_ids: &BTreeSet<Uuid>) -> bool {
+    rule.uneditable_fields
+        .iter()
+        .filter_map(|id| Uuid::parse_str(id).ok())
+        .any(|id| field_ids.contains(&id))
+}
+
+fn deny_rows_matching(mut access: CompiledFilter, restricted: CompiledFilter) -> CompiledFilter {
+    access
+        .clauses
+        .push(WhereClause::group(JoinOp::And, true, restricted.clauses));
+    access.params.extend(restricted.params);
+    access
 }
 
 fn rule_allows(rule: &RowLevelRecordsPermissions, operation: ObjectRecordsOperationType) -> bool {
@@ -2084,5 +2157,135 @@ mod tests {
             predicates,
             ..Default::default()
         }
+    }
+
+    fn param_names_value(value: &Value, expected: &str) -> bool {
+        match value {
+            Value::Array(items) => items.iter().any(|item| item.as_str() == Some(expected)),
+            other => other.as_str() == Some(expected),
+        }
+    }
+
+    async fn stage_scoped_update_access(
+        stage_id: Uuid,
+        title_id: Uuid,
+        written: &[Uuid],
+    ) -> CompiledFilter {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let mut stage = field(object_id, "stage");
+        stage.id = stage_id;
+        stage.field_type = FieldMetadataType::Select;
+        let mut title = field(object_id, "title");
+        title.id = title_id;
+        title.field_type = FieldMetadataType::Text;
+        let fields = vec![field(object_id, "id"), stage.clone(), title.clone()];
+        let mut field_maps = crate::metadata::flat::FlatEntityMaps::default();
+        for item in &fields {
+            field_maps.add(
+                item.id.to_string(),
+                item.clone(),
+                item.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let stage_predicate = |value: &str| {
+            json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": stage.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS",
+                "value": value
+            })
+        };
+        let mut locked = rule(vec![stage_predicate("CLOSED")]);
+        locked.can_update_records = true;
+        locked.uneditable_fields = vec![stage.id.to_string()];
+        let mut open = rule(vec![stage_predicate("OPEN")]);
+        open.can_update_records = true;
+        let mut permissions = crate::permissions::RoleRecordsPermissions {
+            objects: [(object_id.to_string(), Default::default())]
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        };
+        let object_permission = permissions
+            .objects
+            .get_mut(&object_id.to_string())
+            .expect("object permission");
+        object_permission.object_metadata_id = object_id.to_string();
+        object_permission.row_level_records_permissions = Some(vec![locked, open]);
+        let schema = RunnerSchema::build_with_permissions(
+            &workspace_id,
+            &[object(workspace_id, object_id, "task", &fields)],
+            &field_maps,
+            &crate::metadata::flat::FlatEntityMaps::default(),
+            permissions,
+            None,
+        )
+        .expect("stage scoped schema");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/nudge")
+            .expect("lazy stage scoped pool");
+        row_write_access_filter_for_fields(
+            &pool,
+            &schema,
+            "task",
+            ObjectRecordsOperationType::Update,
+            &mut Suffixes::new(),
+            &written.iter().copied().collect::<BTreeSet<_>>(),
+        )
+        .await
+        .expect("stage scoped update access")
+        .expect("stage scoped update filter")
+    }
+
+    #[tokio::test]
+    async fn update_scope_excludes_rows_whose_rule_locks_the_written_field() {
+        let stage = Uuid::new_v4();
+        let title = Uuid::new_v4();
+        let access = stage_scoped_update_access(stage, title, &[stage]).await;
+        let sql = access.render();
+
+        assert!(sql.contains("NOT ("), "{sql}");
+        assert_eq!(
+            access
+                .params
+                .iter()
+                .filter(|(_, value)| param_names_value(value, "CLOSED"))
+                .count(),
+            2,
+            "{:?}",
+            access.params
+        );
+        assert_eq!(
+            access
+                .params
+                .iter()
+                .filter(|(_, value)| param_names_value(value, "OPEN"))
+                .count(),
+            1,
+            "{:?}",
+            access.params
+        );
+    }
+
+    #[tokio::test]
+    async fn update_scope_only_locks_rows_for_the_written_field() {
+        let stage = Uuid::new_v4();
+        let title = Uuid::new_v4();
+        let without_fields = stage_scoped_update_access(stage, title, &[]).await;
+        let unrelated_field = stage_scoped_update_access(stage, title, &[title]).await;
+
+        assert!(
+            !without_fields.render().contains("NOT ("),
+            "{}",
+            without_fields.render()
+        );
+        assert!(
+            !unrelated_field.render().contains("NOT ("),
+            "{}",
+            unrelated_field.render()
+        );
     }
 }

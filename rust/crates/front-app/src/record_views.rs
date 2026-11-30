@@ -1792,4 +1792,102 @@ mod tests {
         assert_eq!(groups["2026-11-20"].len(), 2);
         assert_eq!(groups.len(), 1);
     }
+
+    fn rendered_board(hide_empty_groups: bool) -> String {
+        let mut object = custom_object();
+        object.is_ui_editable = true;
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "kanban".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("stage-id".to_string()),
+                should_hide_empty_groups: hide_empty_groups,
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            view_groups: vec![
+                RecordViewGroup {
+                    id: "qualified".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: "QUALIFIED".to_string(),
+                    position: 0.0,
+                    is_visible: true,
+                },
+                RecordViewGroup {
+                    id: "new".to_string(),
+                    view_id: "kanban".to_string(),
+                    field_value: "NEW".to_string(),
+                    position: 1.0,
+                    is_visible: true,
+                },
+            ],
+            ..Default::default()
+        };
+        let records: Vec<Value> = Vec::new();
+        let group_counts: Vec<(Option<String>, usize)> = Vec::new();
+        let user = json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": object.id.clone(),
+                    "canUpdateAllRecords": true,
+                    "uneditableFields": [],
+                    "rowLevelRecordsPermissions": [],
+                }]
+            }
+        });
+        Owner::default().with(move || {
+            provide_context(AuthState {
+                token: RwSignal::new(Some(String::from("token"))),
+                workspace_id: RwSignal::new(Some(String::from("workspace"))),
+                user: RwSignal::new(Some(user)),
+            });
+            view! {
+                <RecordKanbanView
+                    records=records
+                    object=object
+                    view_metadata=metadata
+                    view_id=Some(String::from("kanban"))
+                    group_counts=group_counts
+                    relation_group_labels=HashMap::new()
+                    on_drop_success=Callback::new(|_: ()| {})
+                    token=Some(String::from("token"))
+                />
+            }
+            .into_view()
+            .to_html()
+        })
+    }
+
+    #[test]
+    fn the_rendered_board_exposes_the_region_headers_and_live_status() {
+        let html = rendered_board(false);
+
+        assert!(html.contains("role=\"region\""), "{html}");
+        assert!(html.contains("aria-label=\"Kanban board\""), "{html}");
+        assert!(html.contains("record-kanban-column"), "{html}");
+        assert!(
+            html.contains("class=\"record-kanban-count\""),
+            "each column shows its count: {html}"
+        );
+        assert!(
+            html.contains("class=\"record-kanban-sr-only\"")
+                && html.contains("role=\"status\"")
+                && html.contains("aria-live=\"polite\""),
+            "the announcement region must exist before the first move: {html}"
+        );
+        let qualified = html.find("Qualified").expect("qualified header");
+        let new = html.find("New").expect("new header");
+        assert!(qualified < new, "columns follow stored position: {html}");
+    }
+
+    #[test]
+    fn the_rendered_board_drops_empty_columns_when_the_view_hides_them() {
+        let html = rendered_board(true);
+
+        assert!(
+            !html.contains("record-kanban-column"),
+            "empty columns must not render: {html}"
+        );
+        assert!(html.contains("aria-label=\"Kanban board\""), "{html}");
+    }
 }
