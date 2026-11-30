@@ -90,6 +90,10 @@ post /auth/verify-email "{\"emailVerificationToken\":\"$(printf 'c%.0s' {1..64})
 check "tokens: unknown verification token rejected" 403 "$STATUS"
 check_value "  invalid token code" "$([ "$(error_code)" = "INVALID_TOKEN" ] && echo 1 || echo 0)"
 
+e2e_psql_run -q \
+  -c "UPDATE core.\"user\" SET \"isEmailVerified\" = true WHERE email = '$AT_EMAIL'"
+check_value "  fixture user marked verified" "$([ "$(at_db "SELECT \"isEmailVerified\" FROM core.\"user\" WHERE email = '$AT_EMAIL'")" = "t" ] && echo 1 || echo 0)"
+
 post /auth/verify-email "{\"emailVerificationToken\":\"$(printf 'd%.0s' {1..64})\",\"email\":\"$AT_EMAIL\"}"
 check "tokens: verify for verified email rejected" 400 "$STATUS"
 check_value "  already verified code" "$([ "$(error_code)" = "EMAIL_ALREADY_VERIFIED" ] && echo 1 || echo 0)"

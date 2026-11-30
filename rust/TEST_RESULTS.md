@@ -541,3 +541,41 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   the run), isolated redis 57719 and metadata redis redis://127.0.0.1:6380/15`. After the run
   `nudge_workspace_test_81197` still exists on the instance and the
   `nudge_test_redis_81197` container is gone; `twenty_ref` is untouched at 67 workspaces.
+
+### Auth e2e already-verified fixture (2026-11-30)
+
+- CI evidence: main run 46379302043, `gate` and `db-tests` green, `auth end to end` red with
+  `370 checks, 2 failures`:
+  `FAIL  tokens: verify for verified email rejected HTTP 403 (expected 400)` and
+  `FAIL    already verified code`. Only that one scenario failed.
+- The check asserts the `EMAIL_ALREADY_VERIFIED` branch, but `tools/e2e/account-tokens.inc.sh`
+  only signed the address up through `/auth/sign-up`, and password sign-up creates the user with
+  `"isEmailVerified"` false, matching upstream: `signUpInWorkspace` builds its payload from
+  `{ email, locale }` with no `isEmailAlreadyVerified`
+  (`auth.resolver.ts:674-680`) and `formatUserDataPayload` stores
+  `isEmailVerified: isUserExist ? user.isEmailVerified : false` (`auth.service.ts:534`).
+  With the flag false, `validate_email_verification_token` falls through its first check
+  (`crates/server/src/auth/account_tokens.rs:320-338`) to the token lookup and answers
+  403 `INVALID_TOKEN` for the synthetic token, so the scenario never reached the branch it names.
+- The order is upstream's, not a port bug: `email-verification-token.service.ts:68-100` looks up
+  the verified user before it hashes the token, so an already-verified address short circuits to
+  `EMAIL_ALREADY_VERIFIED` even when the token is nonsense. The assertion stays at 400.
+- Fix in the harness: the scenario now seeds the state with the existing
+  `e2e_psql_run` / `check_value` idiom that `e2e/sso.inc.sh:93-95` already uses, and asserts the
+  seed landed before calling the endpoint.
+- Mechanism proof, same build, same server, only the row changed:
+  `isEmailVerified` = `f` answers `403 INVALID_TOKEN`; after
+  `UPDATE core."user" SET "isEmailVerified" = true` the same request answers
+  `400 EMAIL_ALREADY_VERIFIED`.
+- Local reproduction of the CI step: `nudge-server` against a freshly created database with
+  CI's env (`NODE_ENV=development`, `APP_SECRET`, `SERVER_URL=http://localhost:3000`), only the
+  listen port substituted to 3111 because 3000 belongs to another lane, with
+  `AUTH_COOKIE_ALLOWED_ORIGINS` covering the origins the script hardcodes.
+  Pass 1: `373 checks, 0 failures`, exit 0. Pass 2 after a restart with
+  `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0s` and `EXPECT_ROTATED_REUSE=401`, new suffix:
+  `373 checks, 0 failures`, exit 0. Logs `/tmp/e2e-final2-pass1.log`,
+  `/tmp/e2e-final2-pass2b.log`.
+- No Rust source changed in this commit, so the fmt, clippy, wasm and workspace gates from
+  `1f607f1` stand; `bash -n` on the edited include passes. The four CI-equivalent databases
+  `nudge_e2e_ci_1801` through `nudge_e2e_ci_1804` are left in place for inspection and were not
+  dropped, and no existing database or row was modified.
