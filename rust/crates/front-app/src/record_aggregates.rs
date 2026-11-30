@@ -141,20 +141,29 @@ pub fn aggregate_value(
     operation: Option<&str>,
     field: &FieldMetadata,
     records: &[Value],
+    total_count: i64,
 ) -> Option<String> {
-    aggregate_value_at(operation, field, records, current_time_millis())
+    aggregate_value_at(
+        operation,
+        field,
+        records,
+        total_count,
+        current_time_millis(),
+    )
 }
 
 pub fn aggregate_value_at(
     operation: Option<&str>,
     field: &FieldMetadata,
     records: &[Value],
+    total_count: i64,
     now_millis: i64,
 ) -> Option<String> {
     aggregate_operation_value(
         operation.and_then(AggregateOperation::parse),
         field,
         records,
+        total_count,
         now_millis,
     )
 }
@@ -163,6 +172,7 @@ fn aggregate_operation_value(
     operation: Option<AggregateOperation>,
     field: &FieldMetadata,
     records: &[Value],
+    total_count: i64,
     now_millis: i64,
 ) -> Option<String> {
     let operation = operation?;
@@ -171,10 +181,7 @@ fn aggregate_operation_value(
         .map(|record| cell(field, record, now_millis))
         .collect::<Vec<_>>();
     let total = records.len();
-    if matches!(operation, AggregateOperation::Count) {
-        return Some(format_count(total as f64));
-    }
-    if total == 0 {
+    if total == 0 && operation != AggregateOperation::Count {
         return Some(String::from("-"));
     }
     let filled = cells
@@ -268,7 +275,7 @@ fn aggregate_operation_value(
                 total
             }))
         }
-        AggregateOperation::Count => Some(format_count(total as f64)),
+        AggregateOperation::Count => Some(format_count(total_count.max(0) as f64)),
     }
 }
 
@@ -339,7 +346,7 @@ mod tests {
         let name = field("name", "FULL_NAME", None);
         assert_eq!(aggregate_label(None, &name), CALCULATE_LABEL);
         assert_eq!(aggregate_label(Some("UNKNOWN"), &name), CALCULATE_LABEL);
-        assert!(aggregate_value(None, &name, &[]).is_none());
+        assert!(aggregate_value(None, &name, &[], 0).is_none());
     }
 
     #[test]
@@ -378,24 +385,34 @@ mod tests {
             json!({}),
         ];
         assert_eq!(
-            aggregate_value(Some("COUNT_UNIQUE_VALUES"), &emails, &records).as_deref(),
+            aggregate_value(Some("COUNT_UNIQUE_VALUES"), &emails, &records, 4).as_deref(),
             Some("1")
         );
         assert_eq!(
-            aggregate_value(Some("COUNT_EMPTY"), &emails, &records).as_deref(),
+            aggregate_value(Some("COUNT_EMPTY"), &emails, &records, 4).as_deref(),
             Some("2")
         );
         assert_eq!(
-            aggregate_value(Some("COUNT_NOT_EMPTY"), &emails, &records).as_deref(),
+            aggregate_value(Some("COUNT_NOT_EMPTY"), &emails, &records, 4).as_deref(),
             Some("2")
         );
         assert_eq!(
-            aggregate_value(Some("PERCENTAGE_EMPTY"), &emails, &records).as_deref(),
+            aggregate_value(Some("PERCENTAGE_EMPTY"), &emails, &records, 4).as_deref(),
             Some("50%")
         );
         assert_eq!(
-            aggregate_value(Some("COUNT"), &emails, &records).as_deref(),
+            aggregate_value(Some("COUNT"), &emails, &records, 4).as_deref(),
             Some("4")
+        );
+    }
+
+    #[test]
+    fn a_count_reports_the_filtered_total_not_the_loaded_page() {
+        let name = field("name", "FULL_NAME", None);
+        let records = vec![json!({ "name": { "firstName": "Ada" } })];
+        assert_eq!(
+            aggregate_value(Some("COUNT"), &name, &records, 482).as_deref(),
+            Some("482")
         );
     }
 
@@ -404,11 +421,11 @@ mod tests {
         let phones = field("phones", "PHONES", None);
         let records = vec![json!({ "phones": {} }), json!({ "phones": {} })];
         assert_eq!(
-            aggregate_value(Some("PERCENTAGE_EMPTY"), &phones, &records).as_deref(),
+            aggregate_value(Some("PERCENTAGE_EMPTY"), &phones, &records, 2).as_deref(),
             Some("100%")
         );
         assert_eq!(
-            aggregate_value(Some("PERCENTAGE_NOT_EMPTY"), &phones, &records).as_deref(),
+            aggregate_value(Some("PERCENTAGE_NOT_EMPTY"), &phones, &records, 2).as_deref(),
             Some("0%")
         );
     }
@@ -418,19 +435,19 @@ mod tests {
         let amount = field("amount", "NUMBER", None);
         let records = vec![json!({ "amount": 10 }), json!({ "amount": 4 }), json!({})];
         assert_eq!(
-            aggregate_value(Some("SUM"), &amount, &records).as_deref(),
+            aggregate_value(Some("SUM"), &amount, &records, 3).as_deref(),
             Some("14")
         );
         assert_eq!(
-            aggregate_value(Some("AVG"), &amount, &records).as_deref(),
+            aggregate_value(Some("AVG"), &amount, &records, 3).as_deref(),
             Some("7")
         );
         assert_eq!(
-            aggregate_value(Some("MIN"), &amount, &records).as_deref(),
+            aggregate_value(Some("MIN"), &amount, &records, 3).as_deref(),
             Some("4")
         );
         assert_eq!(
-            aggregate_value(Some("MAX"), &amount, &records).as_deref(),
+            aggregate_value(Some("MAX"), &amount, &records, 3).as_deref(),
             Some("10")
         );
     }
@@ -450,11 +467,11 @@ mod tests {
             .unwrap()
             .timestamp_millis();
         assert_eq!(
-            aggregate_value_at(Some("MIN"), &created, &records, now).as_deref(),
+            aggregate_value_at(Some("MIN"), &created, &records, 2, now).as_deref(),
             Some("10 days ago")
         );
         assert_eq!(
-            aggregate_value_at(Some("MAX"), &created, &records, now).as_deref(),
+            aggregate_value_at(Some("MAX"), &created, &records, 2, now).as_deref(),
             Some("2 days ago")
         );
     }
@@ -463,11 +480,11 @@ mod tests {
     fn an_empty_table_has_no_numeric_aggregate_to_show() {
         let amount = field("amount", "NUMBER", None);
         assert_eq!(
-            aggregate_value(Some("SUM"), &amount, &[]).as_deref(),
+            aggregate_value(Some("SUM"), &amount, &[], 0).as_deref(),
             Some("-")
         );
         assert_eq!(
-            aggregate_value(Some("COUNT"), &amount, &[]).as_deref(),
+            aggregate_value(Some("COUNT"), &amount, &[], 0).as_deref(),
             Some("0")
         );
     }
