@@ -164,7 +164,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
     }
 }
 
-async fn resolve_application_identity(
+pub(crate) async fn resolve_application_identity(
     state: &AppState,
     context: &mut AuthContext,
     issued_at: Option<i64>,
@@ -188,6 +188,7 @@ async fn resolve_application_identity(
         assert_application_authorization_active(
             &state.core_pool,
             authorization_id,
+            application.application_id,
             workspace_id,
             issued_at,
         )
@@ -242,14 +243,16 @@ type AuthorizationTimestamps = (Option<DateTime<Utc>>, Option<DateTime<Utc>>);
 async fn assert_application_authorization_active(
     pool: &sqlx::PgPool,
     authorization_id: Uuid,
+    application_id: Uuid,
     workspace_id: Uuid,
     issued_at: Option<i64>,
 ) -> AuthResult<()> {
     let row: Option<AuthorizationTimestamps> = sqlx::query_as(
         "SELECT \"lastAuthorizedAt\", \"revokedAt\" FROM core.\"applicationAuthorization\" \
-         WHERE id = $1 AND \"workspaceId\" = $2",
+         WHERE id = $1 AND \"applicationId\" = $2 AND \"workspaceId\" = $3",
     )
     .bind(authorization_id)
+    .bind(application_id)
     .bind(workspace_id)
     .fetch_optional(pool)
     .await?;
@@ -911,27 +914,45 @@ mod tests {
             .expect("inserting the test authorization");
         }
 
-        assert_application_authorization_active(&pool, active, workspace_id, Some(issued_at))
-            .await
-            .expect("an active authorization");
+        assert_application_authorization_active(
+            &pool,
+            active,
+            active_application_id,
+            workspace_id,
+            Some(issued_at),
+        )
+        .await
+        .expect("an active authorization");
 
         assert_application_authorization_active(
             &pool,
             rotated,
+            rotated_application_id,
             workspace_id,
             Some((Utc::now() - chrono::Duration::seconds(120)).timestamp()),
         )
         .await
         .expect_err("a token issued before the re-authorization");
 
-        assert_application_authorization_active(&pool, rotated, workspace_id, Some(issued_at))
-            .await
-            .expect("a token issued after the re-authorization");
+        assert_application_authorization_active(
+            &pool,
+            rotated,
+            rotated_application_id,
+            workspace_id,
+            Some(issued_at),
+        )
+        .await
+        .expect("a token issued after the re-authorization");
 
-        let error =
-            assert_application_authorization_active(&pool, revoked, workspace_id, Some(issued_at))
-                .await
-                .expect_err("a revoked authorization");
+        let error = assert_application_authorization_active(
+            &pool,
+            revoked,
+            revoked_application_id,
+            workspace_id,
+            Some(issued_at),
+        )
+        .await
+        .expect_err("a revoked authorization");
 
         assert_eq!(error.status, 401);
         assert_eq!(error.code, "UNAUTHENTICATED");
@@ -940,6 +961,7 @@ mod tests {
         let error = assert_application_authorization_active(
             &pool,
             Uuid::new_v4(),
+            active_application_id,
             workspace_id,
             Some(issued_at),
         )

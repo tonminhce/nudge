@@ -542,6 +542,347 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   `nudge_workspace_test_81197` still exists on the instance and the
   `nudge_test_redis_81197` container is gone; `twenty_ref` is untouched at 67 workspaces.
 
+### GraphQL GroupBy argument surface and visibility masking (2026-11-30)
+
+- Reference tree verified at the pinned commit before reading it:
+  `git -C /Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0 log --oneline -1` returns
+  `4bac2940dcd Emit permissions metrics for adoption, access group sync, propagation and the read
+  path (#31148)`.
+- The GroupBy root published `includeRecords: Boolean`, but the 2.61.0 schema builder declares only
+  `groupBy`, `filter`, `orderBy`, `orderByForRecords`, `viewId`, `limit`, `offsetForRecords`
+  (`workspace-schema-builder/utils/get-resolver-args.util.ts:183-212`). `includeRecords` appears in
+  the direct-execution allowlist instead
+  (`direct-execution/utils/assert-group-by-args.util.ts:27-36`). Removed from the SDL
+  (`query/entry/schema.rs:328`) and introspection (`query/entry/graphql.rs:3058-3062`); the
+  validator keeps it (`query/entry/graphql.rs:1234-1242`), mirroring the same asymmetry upstream
+  has. `schema.rs` now asserts the full argument string and that `includeRecords` is absent.
+- Two aggregate lists disagreed: introspection omitted Currency, the resolver candidate list
+  omitted RawJson, TsVector, Files, Position and composites, so the resolver accepted aggregates the
+  schema never published. One shared predicate `is_group_by_aggregatable_field`
+  (`query/entry/schema.rs:366`) now drives both (`query/entry/graphql.rs:1521-1524`).
+- `maxSubject` was asserted on a Text column, which upstream cannot aggregate: min/max are gated on
+  `isFieldMetadataDateKind` (DATE | DATE_TIME only,
+  `twenty-shared/src/utils/fieldMetadata/isFieldMetadataDateKind.ts:3-9`, applied at
+  `get-available-aggregations-from-object-fields.util.ts:77`). The product code was correct and the
+  assertion was not. Replaced with `countUniqueValuesSubject` plus `maxCreatedAt`, which keeps
+  date-kind coverage, and the unit test now asserts `minSubject` is rejected rather than merely
+  dropping the case. Same reasoning for the group counts: a fourth message seeded earlier in that
+  test joins the `isDraft = false` group, so 2 became 3; the masking assertion was added, not
+  removed.
+- `group_by_with_records` had no caller left, so it and its re-export are gone.
+- New coverage: `group_by_relation_dimension_masks_channel_restricted_target_field`
+  (`query/visibility.rs:2861`) groups `messageChannelMessageAssociations` by
+  `{"message": {"subject": true}}` over a real MANY_TO_ONE relation and shows the channel outsider
+  never receives the restricted subject; three unit tests in `query/entry/graphql.rs:3830+` cover
+  groupable field types, the declared-aggregate gate, and the order/aggregate coupling.
+  `attachment.targetMessage` turned out to be MORPH_RELATION, so it cannot exercise the join path.
+- The channel-visibility DB tests could not have run in CI: both early-returned when
+  `NUDGE_TEST_DATABASE_URL` was absent, and no job provided it. They now use the loud `.expect`
+  idiom (`query/visibility.rs:2097`, `2863`) and run in `db-tests`, excluded from `gate` by module
+  path the way `query::record_export::tests::fixture_` already is. Confirmed the failure mode is
+  real, not cosmetic: with no database URL the pair reports
+  `0 passed; 2 failed` instead of skipping.
+- Local reproduction of both CI commands: gate-equivalent (no database URL, `TEST_REDIS_URL`,
+  `TEST_METADATA_REDIS_URL`, `NUDGE_REQUIRE_REDIS_TESTS=1`) → nudge-core 5 passed, server
+  `1076 passed; 0 failed; 5 filtered out` in 14.11s. db-tests-equivalent
+  (`query::visibility::db_tests`) → `2 passed; 0 failed; 1079 filtered out` in 3.04s.
+  Logs: `/tmp/ci_gate.log`, `/tmp/ci_dbtests.log`.
+- Gates on the merged tree (`7023c71`, origin/main `19bcb0f` merged in):
+  `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets -- -D warnings` exit 0
+  (`/tmp/clippy_m.log`); `cargo check -p nudge-front-app -p nudge-front-ui -p nudge-front-core
+  --target wasm32-unknown-unknown` exit 0 (`/tmp/wasm_m.log`); `bash tools/test-workspace.sh` exit 0
+  → 1,425 passed, 1 ignored, 0 failed (server 1,081 in 59.62s), log `/tmp/ws_m.log`, header
+  `Running workspace tests against isolated database nudge_workspace_test_5817 (retained after the
+  run), isolated redis 63825 and metadata redis redis://127.0.0.1:6380/15`. Both
+  `query::visibility::db_tests` cases appear as `... ok` in that log, so they executed rather than
+  skipped. `twenty_ref` untouched at 67 workspaces before and after.
+- Merge fallout, not a GroupBy defect: `application_id` reached `AuthContext` through the branch
+  commit `5866b7f`, so the two fixtures on origin/main that build an `AuthContext` needed the field
+  (`query/record_export.rs:2185`, `metadata/api/service.rs:2220`). Three `sqlx::query(&String)`
+  calls in the visibility tests needed `sqlx::AssertSqlSafe`; they predate the merge and mean the
+  branch's DB tests had never compiled under `--all-targets`.
+- The REST group-by endpoint used to keep its own `group_by` call (`query/entry/rest.rs:426`) with
+  no records or `orderByForRecords`; the finding-5 section below replaces that. Still open: the SDL
+  types GroupBy `filter` as `JSON` while upstream emits the object filter input type; that
+  difference is common to every resolver in this entry layer and is untouched here.
+
+### Relation filters fold the target object's permissions into the join (2026-11-30)
+
+Third review blocker on the same permission boundary, ported against Twenty 2.61.0
+(`4bac2940dc`). A filter on a related record used to compile to a plain join or `EXISTS` with the
+target's own row-level and access-group predicates nowhere in it, so `{"company": {"name": {"eq":
+"Hidden"}}}` answered with the root rows whose company the actor is not allowed to see. Two separate
+leaks: the predicate itself, and the target's field permissions, which the caller only checked
+against the root object.
+
+Upstream folds both. `applyRowLevelPermissionPredicates`
+(`workspace-repository.ts:2062-2092`) walks every alias the builder created — `getJoinAliases()`
+(`workspace-select-query-builder.ts:124-134`) returns join clauses *and* exists-filter clauses — and
+pushes the result through `denyAccessForAlias` (`:2288`, an `ALWAYS_FALSE_CONDITION`) or
+`addConditionForAlias` (`:2308`), both of which land in `addJoinCondition` (`:797-810`) and write
+`additionalOnConditions` on the join clause and the exists clause. `build-select-statement.util.ts:594`
+renders them inside the `ON`, with the child `deletedAt IS NULL` guard at `:628-631`. Per-alias
+column checks come separately from `assertCanRunOperationOrThrow({selectedColumns})`
+(`workspace-repository.ts:2026-2059`), and role-wide readability of a relation key is enforced by
+`assertFieldIsReadableOrThrow` in `common-query-filter-field.parser.ts:119-123` at
+`MAX_RELATION_FILTER_DEPTH = 1`.
+
+- One decision point for both shapes: `alias_access_condition` (`query/runner/rls.rs:205`) returns
+  `"FALSE"` when the role cannot read the target object at all, otherwise the resolved predicates of
+  `row_access_filter_with_alias`, and `None` when the object carries no row-level condition. The two
+  attachment functions only differ in where they put the result —
+  `attach_relation_access_conditions` (`rls.rs:143`) appends to each `EXISTS` target's conditions,
+  `attach_relation_join_access_conditions` (`rls.rs:176`) adds them to the `ON` of the to-one joins.
+- `RelationJoin` gained `access_object`/`conditions` (`query/runner/find_many.rs:481`, `:510`,
+  `:521`) and `sql() folds each condition into the `ON`. The field is `Option` because
+  `add_group_by_relation_join` (`query/runner/group_by.rs:798-866`) already builds its own access
+  predicate for grouped dimensions; registering those as targets would apply the same condition
+  twice and duplicate the bind parameters.
+- `ClauseKind::ExistsToken` gained `additional_conditions` (`query/filter/model.rs:297`), rendered in
+  `resolve_clause` (`query/runner/base.rs:605`) before the inner filter. The compiler still leaves it
+  empty: the runner owns access predicates, the compiler owns shape.
+- Call sites: `find_many.rs:146`/`:156`, `aggregate.rs:139`/`:152`, `group_by.rs:246`/`:302` get both
+  halves; `find_one.rs:63`, `mutation.rs:193`, `search.rs:580` get the `EXISTS` half only because
+  those paths never call `collect_filter_relation_joins` — a to-one relation filter there still
+  compiles without a join, which is the remaining gap noted below.
+- `validate_filter_read` now checks nested keys against the *target* object's unreadable fields
+  (`query/runner/permissions.rs:212-227`) instead of matching them only against the root's id set.
+  A target the role cannot read is deliberately not rejected here — the folded `FALSE` makes the
+  relation match nothing, which is what upstream does.
+- New coverage: `to_one_relation_filters_join_the_target_objects_row_access_predicate`
+  (`query/runner/rls.rs:2044`) asserts the `ON` clause is free of the target predicate before the
+  fold and carries `"person_company"."status" = :status` plus the `"ACTIVE"` parameter after it;
+  `to_many_relation_filters_fold_the_target_predicate_into_the_exists` (`rls.rs:2088`) does the same
+  for the `EXISTS` path on a one-to-many. Against a real database:
+  `relation_filters_fold_the_target_objects_row_level_permissions`
+  (`permissions/access_group.rs:3275`) seeds two people and two companies, gives the company object a
+  `name IS 'Visible'` rule and the person object a `jobTitle IS 'ok'` rule, and shows
+  `{company:{name:{eq:"Visible"}}}` returns 1 while `{company:{name:{eq:"Hidden"}}}` returns nothing —
+  the unfiltered person read still returns 2, so the person rule alone is not what hides the row.
+  `relation_filters_on_a_denied_target_object_match_nothing` (`access_group.rs:3357`) turns on access
+  groups and private records, proves the company object is `PERMISSION_DENIED` on its own, and shows
+  the relation filter over it yields nothing instead of revealing the row. `access_group.rs` also
+  gained `insert_rule` (`:2558`), the object-generic builder the person rules need; the company wrapper
+  now delegates to it and keeps the cache-clear and flag-update steps.
+- Proof the tests can fail: with `alias_access_condition` returning `Ok(None)` unconditionally, the
+  `relation_filters` selection drops from `6 passed; 0 failed` (`/tmp/rel_restored.log`) to
+  `2 passed; 4 failed` (`/tmp/neuter_rel.log`) — the two `rls` unit tests report the `ON` clause and
+  the `EXISTS` subquery missing the target predicate, and both database cases fail on row counts.
+  Restoring only the product code brings the same selection back to `6 passed`; no assertion was
+  edited.
+- Where each high-severity finding is now executed: REST GroupBy unreadable fields — unit
+  `rest_masking_still_rejects_group_by_fields_the_role_cannot_read` (`query/runner/base.rs:1211`) and
+  route-level database
+  `group_by_rejects_fields_the_role_cannot_read_before_running_sql` (`query/runner/aggregate.rs:760`),
+  which asserts `PERMISSION_DENIED` for both an unreadable dimension and an unreadable
+  `percentageNotEmpty` aggregate and that a readable grouping still returns its two groups.
+  Restricted-filter oracle — database
+  `restricted_field_filters_cannot_reveal_group_counts` (`query/visibility.rs:2985`). Relation-filter
+  RLS — the four tests above. The percentage decode fix (`c602a36`) is covered by
+  `percentage_aggregates_decode_as_numbers_in_aggregate_and_group_by` (`query/runner/aggregate.rs:627`).
+  Harness log lines for each: `1052`, `1061`, `823`, `824`, `1051`, `1110`, `1111`, `1130`.
+- The EOF blank line that `git diff --check origin/main..HEAD` flagged at `rust/TEST_RESULTS.md:609`
+  is gone; `git diff --check` is clean for the working tree and after the commit.
+- Gates on this tree: `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets --
+  -D warnings` exit 0 (`/tmp/clippy_rel3.log`, re-run after the tests as `/tmp/clippy_final.log`);
+  `cargo check -p nudge-front-app -p nudge-front-ui -p nudge-front-core
+  --target wasm32-unknown-unknown` exit 0 (`/tmp/wasm_rel.log`, re-run as `/tmp/wasm_final.log`);
+  `bash tools/test-workspace.sh` exit 0 → 1,436 passed, 1 ignored, 0 failed (server bin 1,092 in
+  134.26s), log `/tmp/ws_rel.log`, header `Running workspace tests against isolated database
+  nudge_workspace_test_93613 (retained after the run), isolated redis 63486 and metadata redis
+  redis://127.0.0.1:6380/15`. All six high-severity cases above appear as `... ok` in that log
+  (`823`, `824`, `1051`, `1110`, `1111`, `1130`), so they executed rather than skipped. `twenty_ref`
+  is untouched (67 rows in `core.workspace`, same as before the run); the only databases written are
+  the harness's own `nudge_workspace_test_93613` and the local scratch `nudge_pct_test_20261130`.
+- Open: `find_one.rs:63`, `mutation.rs:193` and `search.rs:580` only reach the `EXISTS` fold. They
+  never call `collect_filter_relation_joins`, so the to-one branch of the compiler
+  (`query/filter/model.rs:653`, a plain group of child-alias predicates) has no join on those paths
+  for the target predicate to fold into. What a to-one relation filter actually returns there — a
+  database error on the unresolved alias, or a match — was not measured in this session, so it is
+  recorded as open rather than assumed safe.
+
+### GroupBy per-group records rank before the page cut (2026-11-30)
+
+Fourth review blocker. The group query published `jsonb_agg(id::text)` — no ordering — and the
+GraphQL root then issued one `find_many` per group with `first: 10, offset: offsetForRecords` over
+that unordered id list. Two defects: the page was cut against an arbitrary aggregation order, and a
+fifty-group response cost fifty round trips. Upstream resolves the ranking first
+(`group-by-with-records.service.ts:200-233`): a `ROW_NUMBER() OVER (PARTITION BY <group expressions>
+ORDER BY <orderByForRecords>)` subquery, then
+`JSONB_AGG(record ORDER BY record_row_number) FILTER (WHERE record_row_number > start AND
+record_row_number <= end)`, with `RECORDS_PER_GROUP_LIMIT = 10`
+(`group-by-with-records.constants.ts:1`) and the record order's relation joins added before
+`applyRowLevelPermissions()` (`:278-285`), so the target predicates fold into them the same way
+finding 3 does.
+
+- `group_by_with_options` and `group_by_internal` take `record_order_by`
+  (`query/runner/group_by.rs:167`, `:202`). The order resolves through the same
+  `parse_order_by` that `find_many` uses — so composite paths, to-one relation keys and rejected
+  to-many keys behave identically — followed by
+  `mask_channel_visibility_order_expressions` and the `id_order` tie-breaker
+  (`query/runner/group_by.rs:309`). It is parsed before
+  `attach_relation_join_access_conditions`, so a join the record order introduces gets the target
+  access predicate folded into its `ON`.
+- The aggregate became `jsonb_agg("person"."id"::text ORDER BY <record order>, id)`
+  (`query/runner/group_by.rs:482`). Because the tie-breaker is always appended, the list a group
+  publishes is deterministic whether or not the caller supplied `orderByForRecords`.
+- The entry layer now slices each group's ranked list in Rust
+  (`query/entry/graphql.rs:1076`) and loads every page through one `find_many`, chunked at
+  `QUERY_MAX_RECORDS` (`graphql.rs:1093`), then rebuilds each group's edges in ranked order from the
+  id map (`graphql.rs:1090` and the loop at `:1126`). A fifty-group page costs two or three
+  statements instead of fifty-one.
+- Deviation from upstream, deliberate: upstream scopes its ranked subquery to the resolved groups
+  with `buildGroupByRecordConditions` and cuts the page in SQL. That needs the group key values bound
+  back as typed parameters, and our row decoder returns group keys as JSON text
+  (`base.rs:855` binds a string for `Value::String`), which Postgres rejects against a `date` or
+  enum column. Paging a ranked list in Rust keeps the property the review asked for — the ranking is
+  settled before the limit and offset — without inventing a cast table for every group expression.
+  The trade-off is that the aggregate still materialises every id in a group rather than ten.
+- Not a gap: `hasNextPage`/`hasPreviousPage` stay `false` for GroupBy connections because upstream
+  hardcodes them (`workspace-resolver-runner.service.ts:215-216`) and encodes record cursors from
+  `orderByForRecords ?? []`, which the chunked `find_many` already passes.
+- Coverage: `group_by_record_ids_rank_by_the_record_order_before_the_page_cut`
+  (`query/runner/group_by.rs:974`) seeds twelve people in one `jobTitle` group and asserts the
+  published ids equal the ids read back with `ORDER BY "nameFirstName" DESC`, then with `ASC`, then
+  that an unordered call returns the id-ascending ranking and repeats identically. Deleting only the
+  `ORDER BY` from the aggregate turns it into `0 passed; 1 failed` with the ids coming back in the
+  exact reverse of the requested order; restoring the product code returns it to green. No assertion
+  was edited. The existing entry-level page assertions
+  (`query::visibility::db_tests::channel_visibility_masks_database_queries_and_injections...`,
+  offset case at `query/visibility.rs:2718`) still pass through the new single-fetch path.
+- `insert_rows` moved from `query::runner::aggregate::db_tests` to
+  `query/runner/test_support.rs:46` so both runner suites share one insert helper.
+- CI execution gap found while wiring this test: the `gate` job skipped only
+  `query::visibility::db_tests`, and the `db-tests` job ran only that module, so every other
+  `db_tests` module reported success by early-returning in both jobs — including the finding 1
+  aggregate route test and the finding 3 `permissions::access_group::db_tests` pair. `gate` now
+  skips every `::db_tests::` module and `db-tests` runs four of them explicitly
+  (`query::visibility`, `query::runner::group_by`, `query::runner::aggregate`,
+  `permissions::access_group`), with `TEST_METADATA_REDIS_URL` added because
+  `metadata::api::service` defaults to `redis://127.0.0.1:6399` when it is absent
+  (`metadata/api/service.rs:2024`). The nine soft `let Ok(url) = ... else { return }` gates in those
+  two modules became loud `.expect` (`permissions/access_group.rs` six,
+  `query/runner/aggregate.rs` three); with the URL unset the selection reports
+  `access group database tests require the isolated workspace test database: NotPresent` panics and
+  exits 101 instead of skipping, and with it set the four modules report `13 passed; 0 failed`
+  locally.
+- Comment cleanup for the whole branch: every comment line this branch introduced is gone —
+  38 lines across `query/runner/rls.rs` (11), `query/filter/model.rs` (7),
+  `query/runner/permissions.rs` (5), `query/entry/graphql.rs` (3), `query/runner/aggregate.rs` (3),
+  `query/runner/find_many.rs` (3), `query/runner/base.rs` (2), `query/filter/sql.rs` (2) and
+  `query/runner/group_by.rs` (2). Enumerated from `git diff fe7e04d -U0 -- '*.rs'` rather than by
+  eye, and the same grep now returns nothing for `+` lines starting with `//`, `/*` or `*`. No
+  pre-existing comment was touched: the diff of every other file is unchanged, and
+  `git diff fe7e04d --numstat` shows deletions only on the lines named above. The invariants those
+  comments stated stay executable: the `ON`-clause and `EXISTS` assertions
+  (`rls.rs:2044`, `rls.rs:2088`), the denied-target and restricted-filter database cases
+  (`permissions/access_group.rs:3271`, `permissions/access_group.rs:3357`,
+  `query/visibility.rs:2985`), the NUMERIC decode coverage
+  (`query/runner/aggregate.rs:627`) and the new ranking test
+  (`query/runner/group_by.rs:974`). Names carry what the comments said: `access_object`,
+  `additional_conditions`, `masked_column`, `attach_relation_join_access_conditions`.
+### REST GroupBy keeps the upstream parameter surface (2026-11-30)
+
+Fifth review blocker. The REST `groupBy` branch parsed `group_by` into `(field, granularity)` pairs
+and threw the rest away: composite sub-fields, relation targets, `unnest`, per-definition `timeZone`,
+`weekStartDay` and `QUARTER_OF_THE_YEAR` were unreachable over REST, the group limit defaulted to
+`DEFAULT_PAGE_SIZE` (60), and `order_by`, `order_by_for_records` and `include_records_sample` were
+ignored outright. Twenty 2.61.0 reads every one of them
+(`rest-api-group-by.handler.ts:82-133`); its own error text advertises the composite, relation and
+granularity forms (`parse-group-by-rest-request.util.ts:15-17`), and the group limit defaults to
+`DEFAULT_NUMBER_OF_GROUPS_LIMIT = 50` (`DefaultNumberOfGroupsLimit.ts:1`,
+`parse-limit-rest-request.util.ts:15-36`).
+
+- `parse_group_definitions` (`rest.rs`, deleted) and `rest_parser::parse_group_by` (deleted) are
+  replaced by one shared path: `rest_group_by_request` (`query/entry/rest.rs:1097`) calls the
+  GraphQL parsers `parse_group_by_definitions` (`query/entry/graphql.rs:1258`),
+  `group_by_aggregate_candidates` (`graphql.rs:1521`) and `parse_group_by_order`
+  (`graphql.rs:1631`), made `pub(crate)` for this. Nothing about how a definition is validated is
+  duplicated, so REST and GraphQL cannot drift again without failing the same tests.
+- Limit: `parse_limit` result is passed through unfiltered (`rest.rs:1142-1145`), so an absent
+  `limit` reaches `group_by_internal`'s `DEFAULT_NUMBER_OF_GROUPS_LIMIT` default
+  (`query/runner/group_by.rs:493`); `0` and negatives fall back to the default, and the value is
+  capped at `QUERY_MAX_RECORDS`, which is what upstream's `parseLimitRestRequest` does with
+  `Math.min(limit, QUERY_MAX_RECORDS)`.
+- Ordering: `order_by` is parsed by the same `parse_group_by_order` the GraphQL root uses, so an
+  aggregate referenced only by the ordering is added to the selection exactly as upstream's
+  `assertGroupByArgs` does. `Aggregate::total_count()` is appended to the candidates so
+  `{"aggregate":{"totalCount":...}}` resolves; `group_by_internal` already ordered by that alias
+  (`group_by.rs:505`).
+- Records: `include_records_sample=true` turns on `include_record_ids` and
+  `order_by_for_records` is the record ranking; `rest_group_by_output` (`rest.rs:1164`) takes the
+  first ten ranked ids per group (`GROUP_BY_RECORDS_PER_GROUP_LIMIT`, `graphql.rs:989`), loads them
+  through `find_many` in `QUERY_MAX_RECORDS` chunks, shapes them with `shape_rest_records`, and
+  attaches `records` per group — the shape upstream publishes
+  (`common-group-by-output-item.type.ts:1-18`).
+- `viewId` is rejected with a 400 (`rest.rs:1105`) instead of being silently ignored, matching the
+  GraphQL root's existing rejection (`graphql.rs:999-1006`). There is no query-side view resolver
+  anywhere in this repo — `viewFilter`/`viewSort` exist only as metadata rows — so wiring it is a
+  separate subsystem, recorded as open rather than half-built. Two other honest divergences:
+  upstream translates day/month names through lingui
+  (`format-result-with-group-by-dimension-values.util.ts:107-170`) and this server has no i18n
+  layer, so raw English names are returned; and the SDL `filter: JSON` typing noted earlier is
+  unchanged.
+- Coverage, database `query::entry::rest::db_tests` (added to the `db-tests` CI step,
+  `ci.yml:77`): `rest_group_by_request_mirrors_the_upstream_parameter_surface`
+  (`rest.rs:2067`) walks every parameter above against a seeded workspace — composite
+  `name.firstName`, relation `company.name`, `QUARTER_OF_THE_YEAR`, `WEEK` with
+  `timeZone`/`weekStartDay`, `order_by` on a dimension and on `totalCount`, the record order, the
+  50-default (limit absent stays `None`), the `viewId` rejection and a granularity on a text field
+  failing. `rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups` (`rest.rs:2184`)
+  seeds 62 people across 51 job titles and asserts 50 groups come back by default (SQL counts 51
+  distinct), the `Eng` group carries `totalCount = 12` and exactly ten records in
+  `name.firstName DESC` order read back from SQL. Flipping only the product code — restoring
+  `or(Some(DEFAULT_PAGE_SIZE))` and reversing the page slice — turns them red with
+  `left: Some(60) right: None`, `left: 51 right: 50` (`/tmp/rest_neuter.log`) and
+  `left: ["p00".."p09"] right: ["p11".."p02"]` (`/tmp/rest_neuter2.log`); the restored code returns
+  `2 passed` (`/tmp/rest_dbtests.log`). No assertion was edited.
+
+### Day-of-week and month-of-year dimensions order by the calendar (2026-11-30)
+
+Sixth review blocker. Dimension ordering ordered by the projected alias, so `DAY_OF_THE_WEEK`
+returned Friday, Monday, Tuesday, Wednesday — alphabetical, not the week — and `MONTH_OF_THE_YEAR`
+would return April before January. Upstream builds the ORDER BY term from `getGroupByOrderExpression`
+(`get-group-by-order-expression.util.ts:47-82`): a `CASE` numbering the days from `weekStartDay`
+(Monday by default, Saturday and Sunday rotate the window, `:12-45`) and the months January to
+December (`:78`), with every other granularity falling back to the plain group expression. It is
+applied identically for atomic, composite and relation dimensions
+(`common-query-order-group-by.parser.ts:405-418`, `:509-518`, `:646-652`).
+
+- `dimension_order_expression` (`query/runner/group_by.rs:693`) renders that `CASE` from the
+  definition's `granularity` and `week_start_day`; `order_by_sql` (`group_by.rs:494`) uses it for
+  `GroupByOrderTarget::Dimension` and for the default order when no `orderBy` is supplied. It
+  composes the group *expression* rather than the alias because Postgres resolves an output name
+  only as a bare ORDER BY term, never inside a `CASE`.
+- Coverage: unit `day_and_month_dimension_orders_follow_the_calendar`
+  (`query/runner/group_by.rs:906`) pins the exact `CASE` for Monday, Saturday and Sunday starts,
+  the month `CASE` and the pass-through for a plain granularity. Database
+  `group_by_orders_day_of_week_and_month_of_year_chronologically` (`group_by.rs:1167`) seeds rows on
+  a Wednesday, a Friday, a Monday and a February Tuesday (the timestamps are set with a typed
+  `UPDATE ... ::timestamptz` after the insert) and asserts: unordered returns Monday, Tuesday,
+  Wednesday, Friday — an alphabetical order would start with Friday; explicit `DescNullsLast`
+  reverses it; `MONTH_OF_THE_YEAR` returns January, February. Replacing only the product function's
+  body with the old pass-through turns it red with
+  `left: [Friday, Monday, Tuesday, Wednesday]` (`/tmp/g6_neuter.log`); restoring it returns green
+  (`/tmp/g6_tests.log`). No assertion was edited.
+
+- Gates on the final tree, every one of them after the last edit: `cargo fmt --all --check` exit 0;
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` exit 0 (`/tmp/clippy_g56.log`);
+  `cargo check -j 2 -p nudge-front-app -p nudge-front-ui -p nudge-front-core
+  --target wasm32-unknown-unknown` exit 0 (`/tmp/wasm_g56.log`); the five-module DB selection
+  `16 passed; 0 failed` in 35.55s (`/tmp/dbtests_g56.log`); `CARGO_BUILD_JOBS=2 bash
+  tools/test-workspace.sh` exit 0 → core 150, server 1,097 passed, 0 failed (93.95s), log
+  `/tmp/ws_g56.log`, header `isolated database nudge_workspace_test_43847 (retained after the
+  run), isolated redis 63452 and metadata redis redis://127.0.0.1:6380/15`. The two REST tests and
+  the chronological test appear as `... ok` in that log, and no `nudge_server-*` test binary
+  survived the run. Every Cargo command this round ran with `-j 2`, wrappers through
+  `CARGO_BUILD_JOBS=2`.
+- Open after this round: `viewId` for GroupBy still has no query-side resolver (above), and ten
+  `db_tests` modules still run in neither CI job (`metadata::api::service`,
+  `permissions::kernel`, `query::repository::sql`, `query::runner::{find_many, mutation, create,
+  nested, search}`, `file::mod`, `file::upload`). Widening to those needs each one's redis and
+  fixture assumptions checked, which is outside this branch's scope.
+
 ### Auth e2e already-verified fixture (2026-11-30)
 
 - CI evidence: main run 46379302043, `gate` and `db-tests` green, `auth end to end` red with
@@ -595,3 +936,20 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   `nudge_e2e_ci_1801` through `nudge_e2e_ci_1804` and `nudge_e2e_ci_4101` are left in place for
   inspection and were not dropped. Writes are scoped to the suffix-scoped disposable users created by
   the run; no existing database, `twenty_ref` row, or shared row was modified.
+
+### Merge of main c084ca8 into channel visibility completion (2026-11-30)
+
+- Resolution keeps both lanes: the channel visibility masking and GroupBy work, and main's
+  application principal resolution, actor naming, API-key file sync, and standard application
+  catalogue. `TokenType::ApplicationAccess` is unified on main's `TokenType::Application`, and
+  `AuthContext.application_id` is read from main's `application` identity.
+- The application authorization lookup now binds `applicationId` alongside `id` and
+  `workspaceId`, retaining the branch's cross-check while keeping main's resolver.
+- `cargo fmt --all -- --check` exit 0; `cargo check -p nudge-server -j 2` exit 0;
+  `cargo test -p nudge-server --no-run -j 2` exit 0; `cargo clippy -p nudge-server --all-targets
+  -j 2 -- -D warnings` exit 0. Every Cargo command ran with `-j 2` and `CARGO_BUILD_JOBS=2`.
+- The five CI database selections ran against a fresh isolated database
+  `nudge_visibility_merge_1796043720` (retained after the run): `16 passed; 0 failed` in 20.91s.
+  `auth::middleware::tests` ran against the same database: `17 passed; 0 failed` in 0.62s.
+  The targeted unit selections `auth::jwt_service::tests` (6), `permissions::context::tests` (2)
+  and `query::runner::actors::tests` (3) passed. No database, row, or test was dropped or edited.

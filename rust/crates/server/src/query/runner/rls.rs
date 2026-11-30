@@ -167,6 +167,151 @@ pub(super) async fn row_access_filter_with_alias(
     Ok(filter)
 }
 
+pub(crate) async fn attach_relation_access_conditions(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    operation: ObjectRecordsOperationType,
+    clauses: &mut [WhereClause],
+    suffixes: &mut Suffixes,
+    parameters: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    let mut targets = Vec::new();
+    collect_exists_targets(schema, object_name_singular, clauses, &mut targets)?;
+
+    for target in targets.iter_mut() {
+        let Some(condition) = alias_access_condition(
+            pool,
+            schema,
+            &target.object_name,
+            operation,
+            &target.alias,
+            suffixes,
+            parameters,
+        )
+        .await?
+        else {
+            continue;
+        };
+
+        target.conditions.push(condition);
+    }
+
+    Ok(())
+}
+
+pub(crate) async fn attach_relation_join_access_conditions(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    operation: ObjectRecordsOperationType,
+    joins: &mut super::find_many::RelationJoins,
+    suffixes: &mut Suffixes,
+    parameters: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    for (alias, object_name) in joins.access_targets() {
+        let Some(condition) = alias_access_condition(
+            pool,
+            schema,
+            &object_name,
+            operation,
+            &alias,
+            suffixes,
+            parameters,
+        )
+        .await?
+        else {
+            continue;
+        };
+
+        joins.add_condition(&alias, condition);
+    }
+
+    Ok(())
+}
+
+async fn alias_access_condition(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name: &str,
+    operation: ObjectRecordsOperationType,
+    alias: &str,
+    suffixes: &mut Suffixes,
+    parameters: &mut Map<String, Value>,
+) -> Result<Option<String>, RunnerError> {
+    let model = schema.object(object_name)?;
+    let denied = schema.records_permissions().is_some_and(|permissions| {
+        crate::permissions::assert_operation_allowed(permissions, model.object.id, operation)
+            .is_err()
+    });
+
+    if denied {
+        return Ok(Some(String::from("FALSE")));
+    }
+
+    let Some(access) = row_access_filter_with_alias(
+        pool,
+        schema,
+        object_name,
+        operation,
+        alias,
+        suffixes,
+        operation == ObjectRecordsOperationType::Read,
+    )
+    .await?
+    else {
+        return Ok(None);
+    };
+    let rendered = super::base::resolve_where_clauses(schema, object_name, alias, &access.clauses)?;
+
+    for (name, value) in access.params {
+        parameters.insert(name, value);
+    }
+
+    if rendered.is_empty() {
+        return Ok(None);
+    }
+
+    Ok(Some(rendered))
+}
+
+struct ExistsTarget<'a> {
+    object_name: String,
+    alias: String,
+    conditions: &'a mut Vec<String>,
+}
+
+fn collect_exists_targets<'a>(
+    schema: &RunnerSchema,
+    object_name: &str,
+    clauses: &'a mut [WhereClause],
+    out: &mut Vec<ExistsTarget<'a>>,
+) -> Result<(), RunnerError> {
+    for clause in clauses.iter_mut() {
+        match &mut clause.kind {
+            crate::query::filter::ClauseKind::ExistsToken {
+                relation,
+                alias,
+                additional_conditions,
+                ..
+            } => {
+                let (_, _, child) = schema.relation(object_name, relation)?;
+
+                out.push(ExistsTarget {
+                    object_name: child.object.name_singular.clone(),
+                    alias: alias.clone(),
+                    conditions: additional_conditions,
+                });
+            }
+            crate::query::filter::ClauseKind::Group { clauses: inner, .. } => {
+                collect_exists_targets(schema, object_name, inner, out)?;
+            }
+            crate::query::filter::ClauseKind::Sql(_) => {}
+        }
+    }
+
+    Ok(())
+}
+
 struct AccessCompiler<'a> {
     pool: &'a PgPool,
     schema: &'a RunnerSchema,
@@ -174,7 +319,6 @@ struct AccessCompiler<'a> {
     member_values: HashMap<String, Value>,
     relation_stack: HashSet<Uuid>,
 }
-
 struct AliasedFilterSchema<'a> {
     schema: &'a RunnerSchema,
     object_name: &'a str,
@@ -2051,6 +2195,92 @@ mod tests {
         .expect("disabled member relation filter");
 
         assert_eq!(access.render(), "(FALSE)");
+    }
+
+    #[tokio::test]
+    async fn to_one_relation_filters_join_the_target_objects_row_access_predicate() {
+        let (pool, schema) = relation_schema("person", "company", "company", true, false);
+        let filter = json!({ "company": { "name": { "eq": "Acme" } } });
+        let mut suffixes = Suffixes::new();
+        let mut joins = crate::query::runner::find_many::RelationJoins::default();
+
+        crate::query::runner::find_many::collect_filter_relation_joins(
+            &schema,
+            "person",
+            "person",
+            Some(&filter),
+            &mut joins,
+        )
+        .expect("relation join");
+        let before = joins.sql();
+        let mut parameters = Map::new();
+        attach_relation_join_access_conditions(
+            &pool,
+            &schema,
+            ObjectRecordsOperationType::Read,
+            &mut joins,
+            &mut suffixes,
+            &mut parameters,
+        )
+        .await
+        .expect("relation join access");
+        let sql = joins.sql();
+        let on_clause = sql.split_once(" ON ").expect("join condition").1;
+
+        assert!(
+            !before.contains("\"status\""),
+            "the join starts out unrestricted: {before}"
+        );
+        assert!(
+            on_clause.contains("\"person_company\".\"status\" = :status"),
+            "joined alias must carry the target predicate: {sql}"
+        );
+        assert!(
+            parameters.values().any(|value| value == &json!("ACTIVE")),
+            "target predicate parameters reach the query: {parameters:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn to_many_relation_filters_fold_the_target_predicate_into_the_exists() {
+        let (pool, schema) = relation_schema("company", "person", "people", true, false);
+        let filter = json!({ "people": { "name": { "eq": "Ada" } } });
+        let mut suffixes = Suffixes::new();
+        let compiled = crate::query::runner::base::compile_runner_filter(
+            &schema,
+            "company",
+            Some(&filter),
+            &mut suffixes,
+        )
+        .expect("compile relation filter")
+        .expect("compiled filter");
+        let mut clauses = compiled.clauses;
+        let mut parameters = Map::new();
+        parameters.extend(compiled.params);
+        attach_relation_access_conditions(
+            &pool,
+            &schema,
+            "company",
+            ObjectRecordsOperationType::Read,
+            &mut clauses,
+            &mut suffixes,
+            &mut parameters,
+        )
+        .await
+        .expect("relation exists access");
+        let sql =
+            super::super::base::resolve_where_clauses(&schema, "company", "company", &clauses)
+                .expect("render exists");
+
+        assert!(sql.contains("EXISTS"), "{sql}");
+        assert!(
+            sql.contains("\"company_people\".\"status\" = :status"),
+            "exists subquery must carry the target predicate: {sql}"
+        );
+        assert!(
+            parameters.values().any(|value| value == &json!("ACTIVE")),
+            "target predicate parameters reach the query: {parameters:?}"
+        );
     }
 
     fn relation_schema(

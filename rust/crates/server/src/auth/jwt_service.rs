@@ -307,6 +307,7 @@ mod tests {
             TokenType::WorkspaceAgnostic,
             TokenType::Login,
             TokenType::ApiKey,
+            TokenType::Application,
             TokenType::Playground,
             TokenType::File,
             TokenType::FileUpload,

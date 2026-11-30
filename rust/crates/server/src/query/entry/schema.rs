@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::flat::FlatFieldMetadata;
 use crate::metadata::flat::FlatObjectMetadata;
 use crate::metadata::flat::FlatWorkspaceMaps;
@@ -190,6 +191,11 @@ impl WorkspaceSchema {
                 .as_ref()
                 .map(|_| format!("{}Duplicates", camel_case(&object.name_singular)))
         }));
+        fields.extend(
+            self.objects
+                .iter()
+                .map(|object| format!("{}GroupBy", camel_case(&object.name_plural))),
+        );
         fields
     }
 
@@ -281,6 +287,22 @@ impl WorkspaceSchema {
             sdl.push_str(&format!(
                 "type {connection_name} {{\n  edges: [{edge_name}!]\n  pageInfo: PageInfo!\n  totalCount: Int\n}}\n\n"
             ));
+            let group_by_connection_name = format!("{type_name}GroupByConnection");
+            let group_by_input_name = format!("{type_name}GroupByInput");
+            sdl.push_str(&format!("input {group_by_input_name} {{\n"));
+            for field in self.fields(&object.name_singular) {
+                sdl.push_str(&format!("  {}: JSON\n", field.name));
+            }
+            sdl.push_str("}\n\n");
+            sdl.push_str(&format!("type {group_by_connection_name} {{\n"));
+            sdl.push_str(&format!("  edges: [{edge_name}!]\n"));
+            sdl.push_str("  pageInfo: PageInfo!\n  groupByDimensionValues: JSON!\n");
+            for (aggregate_name, aggregate_type) in
+                group_by_aggregate_output_fields(self.fields(&object.name_singular))
+            {
+                sdl.push_str(&format!("  {aggregate_name}: {aggregate_type}\n"));
+            }
+            sdl.push_str("}\n\n");
         }
 
         sdl.push_str("type SearchRecord {\n  recordId: UUID!\n  objectNameSingular: String!\n  objectLabelSingular: String!\n  label: String!\n  imageUrl: String\n  tsRankCD: Float!\n  tsRank: Float!\n}\n\n");
@@ -303,6 +325,11 @@ impl WorkspaceSchema {
             ));
             sdl.push_str(&format!(
                 "  {singular_camel}(filter: JSON!): {type_name}!\n"
+            ));
+            let group_by_input_name = format!("{type_name}GroupByInput");
+            let group_by_connection_name = format!("{type_name}GroupByConnection");
+            sdl.push_str(&format!(
+                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
             ));
             if object.duplicate_criteria.is_some() {
                 sdl.push_str(&format!(
@@ -337,6 +364,84 @@ impl WorkspaceSchema {
 
         sdl.push_str("}\n");
         sdl
+    }
+}
+
+pub fn is_group_by_aggregatable_field(field: &FlatFieldMetadata) -> bool {
+    !matches!(
+        field.field_type,
+        FieldMetadataType::Relation
+            | FieldMetadataType::MorphRelation
+            | FieldMetadataType::Currency
+            | FieldMetadataType::RawJson
+            | FieldMetadataType::TsVector
+            | FieldMetadataType::Files
+            | FieldMetadataType::Position
+    ) && !crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+        crate::workspace_migrations::runner::ddl_field_type(field.field_type),
+    )
+}
+
+pub fn group_by_aggregate_output_fields(
+    fields: &[FlatFieldMetadata],
+) -> Vec<(String, &'static str)> {
+    let mut output = vec![(String::from("totalCount"), "Int")];
+
+    for field in fields {
+        if !is_group_by_aggregatable_field(field) {
+            continue;
+        }
+
+        let suffix = capitalize_first(&field.name);
+        for operation in [
+            "countUniqueValues",
+            "countEmpty",
+            "countNotEmpty",
+            "percentageEmpty",
+            "percentageNotEmpty",
+        ] {
+            output.push((
+                format!("{operation}{suffix}"),
+                if operation.starts_with("percentage") {
+                    "Float"
+                } else {
+                    "Int"
+                },
+            ));
+        }
+
+        match field.field_type {
+            FieldMetadataType::Date | FieldMetadataType::DateTime => {
+                output.push((format!("min{suffix}"), "DateTime"));
+                output.push((format!("max{suffix}"), "DateTime"));
+            }
+            FieldMetadataType::Boolean => {
+                output.push((format!("countTrue{suffix}"), "Int"));
+                output.push((format!("countFalse{suffix}"), "Int"));
+            }
+            FieldMetadataType::Number | FieldMetadataType::Numeric => {
+                output.push((format!("min{suffix}"), "Float"));
+                output.push((format!("max{suffix}"), "Float"));
+                output.push((format!("avg{suffix}"), "Float"));
+                output.push((format!("sum{suffix}"), "Float"));
+            }
+            FieldMetadataType::Rating => {
+                output.push((format!("min{suffix}"), "Float"));
+                output.push((format!("max{suffix}"), "Float"));
+                output.push((format!("avg{suffix}"), "Float"));
+            }
+            _ => {}
+        }
+    }
+
+    output
+}
+
+fn capitalize_first(value: &str) -> String {
+    let mut characters = value.chars();
+    match characters.next() {
+        None => String::new(),
+        Some(first) => first.to_uppercase().collect::<String>() + characters.as_str(),
     }
 }
 
@@ -462,6 +567,10 @@ mod tests {
             RootClassification::Workspace
         );
         assert_eq!(
+            classify_root("peopleGroupBy", &schema),
+            RootClassification::Workspace
+        );
+        assert_eq!(
             classify_root("search", &schema),
             RootClassification::Workspace
         );
@@ -483,7 +592,15 @@ mod tests {
         assert!(sdl.contains("type Person {"));
         assert!(sdl.contains("type PersonEdge {"));
         assert!(sdl.contains("type PersonConnection {"));
+        assert!(sdl.contains("input PersonGroupByInput {"));
+        assert!(sdl.contains("type PersonGroupByConnection {"));
+        assert!(sdl.contains("groupByDimensionValues: JSON!"));
         assert!(sdl.contains("people(first: Int"));
+        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, limit: Int, offsetForRecords: Int): [PersonGroupByConnection!]!"));
+        assert!(
+            !sdl.contains("includeRecords"),
+            "upstream publishes includeRecords only in the direct-execution argument allowlist"
+        );
         assert!(sdl.contains("person(filter: JSON!"));
         assert!(sdl.contains(
             "personDuplicates(ids: [UUID], data: [PersonCreateInput]): [PersonConnection!]"
@@ -499,6 +616,9 @@ mod tests {
         assert!(sdl.contains("search(searchInput: String!, limit: Int!"));
         assert!(sdl.contains("filter: ObjectRecordFilterInput"));
         assert!(sdl.contains("createPerson(data: JSON"));
+        assert!(schema_with_person()
+            .query_root_fields()
+            .contains(&String::from("peopleGroupBy")));
     }
 
     #[test]

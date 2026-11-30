@@ -33,6 +33,7 @@ use super::permissions::validate_write;
 use super::relation_nested::resolve_relation_nested_queries;
 use super::relation_nested::resolve_relation_nested_queries_in_transaction;
 use super::rls::assert_locked_fields_were_unlocked;
+use super::rls::attach_relation_access_conditions;
 use super::rls::row_locked_field_filter;
 use super::rls::row_write_access_filter;
 use super::rls::validate_updated_rows;
@@ -235,7 +236,7 @@ async fn run_mutation_inner(
     let compiled_filter =
         compile_runner_filter(schema, object_name_singular, filter.as_ref(), &mut suffixes)?;
     let mut parameter_map = serde_json::Map::new();
-    let clauses;
+    let mut clauses;
 
     if let Some(compiled_filter) = compiled_filter {
         clauses = compiled_filter.clauses;
@@ -243,6 +244,16 @@ async fn run_mutation_inner(
     } else {
         clauses = Vec::new();
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        kind.permission_operation(),
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
 
     let mut user_where = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let where_clauses = if user_where.is_empty() {

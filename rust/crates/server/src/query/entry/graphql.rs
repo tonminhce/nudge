@@ -43,13 +43,18 @@ use crate::permissions::records_permissions_for_auth;
 use crate::permissions::user_workspace_permissions_for_auth;
 use crate::permissions::ObjectRecordsOperationType;
 use crate::query::cursor::encode_cursor_data;
+use crate::query::order::OrderByDirection;
 use crate::query::runner::accessible_record_ids;
+use crate::query::runner::aggregate::aggregate_result_name;
+use crate::query::runner::aggregate::Aggregate;
+use crate::query::runner::aggregate::AggregateOperation;
 use crate::query::runner::create_many;
 use crate::query::runner::create_one_with_snapshot;
 use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
 use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
+use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
 use crate::query::runner::run_mutation_one;
 use crate::query::runner::run_mutation_one_with_snapshot;
@@ -58,6 +63,10 @@ use crate::query::runner::ActorContext;
 use crate::query::runner::CreateArgs;
 use crate::query::runner::FilteredMutationKind;
 use crate::query::runner::FindManyArgs;
+use crate::query::runner::Granularity;
+use crate::query::runner::GroupByDefinition;
+use crate::query::runner::GroupByOrder;
+use crate::query::runner::GroupByOrderTarget;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
@@ -655,7 +664,13 @@ async fn execute_workspace(
             },
         )
         .map_err(runner_graphql_error)?
-        .with_user_workspace_id(auth.user_workspace_id),
+        .with_user_workspace_id(auth.user_workspace_id)
+        .with_application_id(
+            auth.application
+                .as_ref()
+                .map(|application| application.application_id),
+        )
+        .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
         None => RunnerSchema::build_with_validation_rules(
             &workspace_id,
             schema.objects(),
@@ -670,7 +685,13 @@ async fn execute_workspace(
             },
         )
         .map_err(runner_graphql_error)?
-        .with_user_workspace_id(auth.user_workspace_id),
+        .with_user_workspace_id(auth.user_workspace_id)
+        .with_application_id(
+            auth.application
+                .as_ref()
+                .map(|application| application.application_id),
+        )
+        .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
     });
     let actor = Some(ActorContext::from_auth(auth));
 
@@ -950,9 +971,9 @@ async fn execute_workspace(
             )
             .await
         }
-        ResolverMethod::GroupBy => Err(GraphQlError::user_input(
-            "GroupBy is executed by the group-by runner endpoint in a following slice",
-        )),
+        ResolverMethod::GroupBy => {
+            group_by_root(state, schema, &runner_schema, field, resolver).await
+        }
     }
 }
 
@@ -1042,6 +1063,877 @@ async fn find_many_root(
         &field.selection,
         &object_type,
     ))
+}
+
+pub(crate) const GROUP_BY_RECORDS_PER_GROUP_LIMIT: usize = 10;
+
+pub(crate) async fn group_by_root(
+    state: &AppState,
+    schema: &WorkspaceSchema,
+    runner_schema: &RunnerSchema,
+    field: &FieldSelection,
+    resolver: &super::schema::RootResolver,
+) -> Result<Value, GraphQlError> {
+    validate_group_by_arguments(field)?;
+    if field
+        .argument("viewId")
+        .is_some_and(|value| !value.is_null())
+    {
+        return Err(GraphQlError::user_input(
+            "viewId based GroupBy filters are not supported by this resolver",
+        ));
+    }
+
+    let definitions = parse_group_by_definitions(
+        schema,
+        runner_schema,
+        &resolver.object_name_singular,
+        field
+            .argument("groupBy")
+            .expect("validated groupBy argument"),
+    )?;
+    let candidates = group_by_aggregate_candidates(schema, &resolver.object_name_singular);
+    let mut aggregates = selected_group_by_aggregates(field, &candidates)?;
+    let order_by = parse_group_by_order(
+        field.argument("orderBy"),
+        &definitions,
+        &candidates,
+        &mut aggregates,
+    )?;
+    let filter = field.argument("filter").filter(|value| !value.is_null());
+    let limit = field
+        .argument("limit")
+        .and_then(Value::as_i64)
+        .filter(|value| *value > 0)
+        .map(|value| value as usize);
+    let timezone = definitions
+        .iter()
+        .find_map(|definition| definition.time_zone.as_deref());
+    let record_field = group_by_records_root_field(field);
+    let node_fields = node_selection(&record_field);
+    let include_records = optional_bool_arg(field, "includeRecords")
+        || field
+            .selection
+            .iter()
+            .any(|selection| selection.name == "edges" && !selection.selection.is_empty())
+        || node_fields
+            .iter()
+            .any(|selection| selection.name != "__typename");
+    let groups = group_by_with_options(
+        &state.core_pool,
+        runner_schema,
+        &resolver.object_name_singular,
+        filter,
+        false,
+        &definitions,
+        &aggregates,
+        limit,
+        timezone,
+        &order_by,
+        include_records,
+        field.argument("orderByForRecords"),
+    )
+    .await
+    .map_err(runner_graphql_error)?;
+    let group_limit = limit.unwrap_or(crate::query::runner::DEFAULT_NUMBER_OF_GROUPS_LIMIT);
+    let offset_for_records = field
+        .argument("offsetForRecords")
+        .and_then(Value::as_i64)
+        .unwrap_or_default()
+        .max(0) as usize;
+    let selected_record_fields = if include_records {
+        root_record_fields(schema, &record_field, resolver)
+    } else {
+        Vec::new()
+    };
+    let nested = if include_records {
+        nested_relations(schema, &record_field, resolver)
+    } else {
+        Vec::new()
+    };
+    let object_type = pascal_case(&resolver.object_name_singular);
+    let groups = groups.into_iter().take(group_limit).collect::<Vec<_>>();
+    let pages = groups
+        .iter()
+        .map(|group| {
+            group
+                .record_ids
+                .iter()
+                .copied()
+                .skip(offset_for_records)
+                .take(GROUP_BY_RECORDS_PER_GROUP_LIMIT)
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    let page_ids = pages.iter().flatten().copied().collect::<Vec<uuid::Uuid>>();
+    let mut records_by_id = HashMap::<String, Value>::new();
+    let mut cursors_by_id = HashMap::<String, String>::new();
+
+    for chunk in page_ids.chunks(crate::query::runner::QUERY_MAX_RECORDS) {
+        let ids = chunk
+            .iter()
+            .map(|id| Value::String(id.to_string()))
+            .collect::<Vec<_>>();
+        let result = find_many(
+            &state.core_pool,
+            runner_schema,
+            &resolver.object_name_singular,
+            &FindManyArgs {
+                filter: Some(json!({"id": {"in": ids}})),
+                order_by: field.argument("orderByForRecords").cloned(),
+                first: Some(chunk.len()),
+                selected_field_names: selected_record_fields.clone(),
+                ..Default::default()
+            },
+            false,
+            &nested,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        let cursors = result.cursors;
+
+        for record in result.records {
+            if let Some(id) = record.get("id").and_then(Value::as_str) {
+                if let Some(cursor) = cursors.get(id) {
+                    cursors_by_id.insert(id.to_string(), cursor.clone());
+                }
+                records_by_id.insert(id.to_string(), record);
+            }
+        }
+    }
+
+    let mut connections = Vec::with_capacity(pages.len());
+
+    for (group_index, group) in groups.into_iter().enumerate() {
+        let records = pages[group_index]
+            .iter()
+            .filter_map(|id| records_by_id.get(&id.to_string()))
+            .map(|record| {
+                let id = record.get("id").and_then(Value::as_str).unwrap_or_default();
+                let cursor = cursors_by_id.get(id).cloned().unwrap_or_else(|| {
+                    encode_cursor_data(&Map::from_iter([(
+                        String::from("id"),
+                        Value::String(id.to_string()),
+                    )]))
+                });
+                json!({"node": record, "cursor": cursor})
+            })
+            .collect::<Vec<_>>();
+
+        let mut connection = Map::new();
+        for (name, value) in group.values {
+            connection.insert(name, value);
+        }
+        connection.insert(String::from("groupByDimensionValues"), group.group_key);
+        connection.insert(String::from("edges"), Value::Array(records.clone()));
+        connection.insert(
+            String::from("pageInfo"),
+            json!({
+                "startCursor": records.first().and_then(|edge| edge.get("cursor")).cloned().unwrap_or(Value::Null),
+                "endCursor": records.last().and_then(|edge| edge.get("cursor")).cloned().unwrap_or(Value::Null),
+                "hasNextPage": false,
+                "hasPreviousPage": false,
+            }),
+        );
+        connection.insert(
+            String::from("__typename"),
+            Value::String(format!("{object_type}GroupByConnection")),
+        );
+        connections.push(project_group_by_connection(
+            &Value::Object(connection),
+            &field.selection,
+            &object_type,
+        ));
+    }
+
+    Ok(Value::Array(connections))
+}
+
+fn validate_group_by_arguments(field: &FieldSelection) -> Result<(), GraphQlError> {
+    let allowed = [
+        "filter",
+        "orderBy",
+        "orderByForRecords",
+        "groupBy",
+        "viewId",
+        "includeRecords",
+        "limit",
+        "offsetForRecords",
+    ];
+    for (name, _) in &field.arguments {
+        if !allowed.contains(&name.as_str()) {
+            return Err(GraphQlError::user_input(format!(
+                "Argument not allowed: {name}"
+            )));
+        }
+    }
+
+    let Some(group_by) = field.argument("groupBy") else {
+        return Err(GraphQlError::user_input(
+            "Missing required argument: \"groupBy\" must be an array.",
+        ));
+    };
+    if !group_by.is_array() && !group_by.is_object() {
+        return Err(GraphQlError::user_input(
+            "Missing required argument: \"groupBy\" must be an array.",
+        ));
+    }
+    if field
+        .argument("filter")
+        .filter(|value| !value.is_null())
+        .is_some_and(|value| !value.is_object())
+    {
+        return Err(GraphQlError::user_input(
+            "Invalid argument: \"filter\" must be an object",
+        ));
+    }
+    for argument in ["orderBy", "orderByForRecords"] {
+        if let Some(value) = field.argument(argument).filter(|value| !value.is_null()) {
+            if !value.is_array() && !value.is_object() {
+                let display = if argument == "orderBy" {
+                    "orderBy"
+                } else {
+                    "orderByForRecords"
+                };
+                return Err(GraphQlError::user_input(format!(
+                    "Invalid argument: \"{display}\" must be an array"
+                )));
+            }
+        }
+    }
+    if field
+        .argument("viewId")
+        .filter(|value| !value.is_null())
+        .is_some_and(|value| !value.is_string())
+    {
+        return Err(GraphQlError::user_input(
+            "Invalid argument: \"viewId\" must be a string",
+        ));
+    }
+    if field
+        .argument("includeRecords")
+        .filter(|value| !value.is_null())
+        .is_some_and(|value| !value.is_boolean())
+    {
+        return Err(GraphQlError::user_input(
+            "Invalid argument: \"includeRecords\" must be a boolean",
+        ));
+    }
+    for argument in ["limit", "offsetForRecords"] {
+        if field
+            .argument(argument)
+            .filter(|value| !value.is_null())
+            .is_some_and(|value| !value.is_number())
+        {
+            return Err(GraphQlError::user_input(format!(
+                "Invalid argument: \"{argument}\" must be a number"
+            )));
+        }
+    }
+
+    Ok(())
+}
+
+pub(crate) fn parse_group_by_definitions(
+    schema: &WorkspaceSchema,
+    runner_schema: &RunnerSchema,
+    object_name: &str,
+    value: &Value,
+) -> Result<Vec<GroupByDefinition>, GraphQlError> {
+    let values = if let Some(values) = value.as_array() {
+        values.iter().collect::<Vec<_>>()
+    } else if value.is_object() {
+        vec![value]
+    } else {
+        return Err(GraphQlError::user_input(
+            "Missing required argument: \"groupBy\" must be an array.",
+        ));
+    };
+    let mut definitions = Vec::new();
+    for entry in values {
+        let Some(entries) = entry.as_object() else {
+            return Err(GraphQlError::user_input(
+                "Invalid groupBy definition: each entry must be an object",
+            ));
+        };
+        if entries.len() != 1 {
+            return Err(GraphQlError::user_input(
+                "You cannot provide multiple fields in one GroupByInput, split them into multiple GroupByInput",
+            ));
+        }
+        let (field_name, definition) = entries.iter().next().expect("one group field");
+        let Some(metadata) = schema
+            .fields(object_name)
+            .iter()
+            .find(|metadata| metadata.name == *field_name)
+        else {
+            return Err(GraphQlError::user_input(format!(
+                "Unidentified field in groupBy: {field_name}"
+            )));
+        };
+        validate_groupable_field(metadata)?;
+
+        if matches!(
+            metadata.field_type,
+            FieldMetadataType::Relation | FieldMetadataType::MorphRelation
+        ) && definition.is_object()
+        {
+            definitions.push(parse_relation_group_by_definition(
+                schema,
+                runner_schema,
+                object_name,
+                metadata,
+                definition,
+            )?);
+            continue;
+        }
+
+        let mut group_definition = GroupByDefinition {
+            field_name: field_name.clone(),
+            ..Default::default()
+        };
+        apply_group_by_value(
+            runner_schema,
+            object_name,
+            metadata,
+            definition,
+            &mut group_definition,
+        )?;
+        definitions.push(group_definition);
+    }
+
+    if definitions.is_empty() {
+        return Err(GraphQlError::user_input("groupBy must not be empty"));
+    }
+    Ok(definitions)
+}
+
+fn validate_groupable_field(
+    metadata: &crate::metadata::flat::FlatFieldMetadata,
+) -> Result<(), GraphQlError> {
+    if matches!(
+        metadata.field_type,
+        FieldMetadataType::TsVector
+            | FieldMetadataType::RawJson
+            | FieldMetadataType::Files
+            | FieldMetadataType::Position
+    ) {
+        return Err(GraphQlError::user_input(format!(
+            "Field \"{}\" is not supported in groupBy",
+            metadata.name
+        )));
+    }
+    if matches!(
+        metadata.field_type,
+        FieldMetadataType::Relation | FieldMetadataType::MorphRelation
+    ) && metadata
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("relationType"))
+        .and_then(Value::as_str)
+        == Some("ONE_TO_MANY")
+    {
+        return Err(GraphQlError::user_input(format!(
+            "Field \"{}\" is not supported in groupBy",
+            metadata.name
+        )));
+    }
+    Ok(())
+}
+
+fn parse_relation_group_by_definition(
+    schema: &WorkspaceSchema,
+    runner_schema: &RunnerSchema,
+    object_name: &str,
+    relation_metadata: &crate::metadata::flat::FlatFieldMetadata,
+    value: &Value,
+) -> Result<GroupByDefinition, GraphQlError> {
+    let Some(fields) = value.as_object() else {
+        return Err(GraphQlError::user_input(format!(
+            "Invalid groupBy definition for relation field \"{}\"",
+            relation_metadata.name
+        )));
+    };
+    if fields.len() != 1 {
+        return Err(GraphQlError::user_input(
+            "You cannot provide multiple nested fields in one relation GroupByInput, split them into multiple GroupByInput",
+        ));
+    }
+    let (target_field_name, target_value) = fields.iter().next().expect("one related field");
+    let (_, _, target_model) = runner_schema
+        .relation(object_name, &relation_metadata.name)
+        .map_err(runner_graphql_error)?;
+    let Some(target_metadata) = schema
+        .fields(&target_model.object.name_singular)
+        .iter()
+        .find(|metadata| metadata.name == *target_field_name)
+    else {
+        return Err(GraphQlError::user_input(format!(
+            "Nested field \"{target_field_name}\" not found in target object \"{}\"",
+            target_model.object.name_singular
+        )));
+    };
+    validate_groupable_field(target_metadata)?;
+    if matches!(
+        target_metadata.field_type,
+        FieldMetadataType::Relation | FieldMetadataType::MorphRelation
+    ) {
+        return Err(GraphQlError::user_input(format!(
+            "Cannot group by a relation field of the relation field: \"{target_field_name}\" is a relation field of \"{}\"",
+            target_model.object.name_singular
+        )));
+    }
+    let mut definition = GroupByDefinition {
+        field_name: relation_metadata.name.clone(),
+        relation_target_field_name: Some(target_field_name.clone()),
+        ..Default::default()
+    };
+    apply_group_by_value(
+        runner_schema,
+        &target_model.object.name_singular,
+        target_metadata,
+        target_value,
+        &mut definition,
+    )?;
+    Ok(definition)
+}
+
+fn apply_group_by_value(
+    runner_schema: &RunnerSchema,
+    object_name: &str,
+    metadata: &crate::metadata::flat::FlatFieldMetadata,
+    value: &Value,
+    definition: &mut GroupByDefinition,
+) -> Result<(), GraphQlError> {
+    if value == &Value::Bool(true) {
+        return Ok(());
+    }
+    let Some(fields) = value.as_object() else {
+        return Err(GraphQlError::user_input(format!(
+            "Invalid groupBy definition for field \"{}\"",
+            metadata.name
+        )));
+    };
+    if fields.contains_key("granularity") {
+        if !matches!(
+            metadata.field_type,
+            FieldMetadataType::Date | FieldMetadataType::DateTime
+        ) {
+            return Err(GraphQlError::user_input(
+                "A granularity is only valid for date fields",
+            ));
+        }
+        if fields
+            .keys()
+            .any(|key| !["granularity", "weekStartDay", "timeZone"].contains(&key.as_str()))
+        {
+            return Err(GraphQlError::user_input(format!(
+                "Invalid groupBy definition for field \"{}\"",
+                metadata.name
+            )));
+        }
+        let granularity = fields
+            .get("granularity")
+            .and_then(Value::as_str)
+            .and_then(Granularity::parse)
+            .ok_or_else(|| GraphQlError::user_input("The groupBy granularity is invalid"))?;
+        definition.granularity = granularity;
+        definition.time_zone = fields
+            .get("timeZone")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        if let Some(week_start_day) = fields.get("weekStartDay") {
+            let value = week_start_day
+                .as_str()
+                .filter(|value| ["MONDAY", "SATURDAY", "SUNDAY"].contains(value))
+                .ok_or_else(|| GraphQlError::user_input("The groupBy weekStartDay is invalid"))?;
+            definition.week_start_day = Some(value.to_string());
+        }
+        return Ok(());
+    }
+    if fields.contains_key("unnest") {
+        if fields.len() != 1
+            || fields.get("unnest") != Some(&Value::Bool(true))
+            || !matches!(
+                metadata.field_type,
+                FieldMetadataType::Array | FieldMetadataType::MultiSelect
+            )
+        {
+            return Err(GraphQlError::user_input(format!(
+                "Invalid unnest groupBy for field \"{}\". Use {{\"{}\": {{\"unnest\": true}}}} on ARRAY or MULTI_SELECT fields.",
+                metadata.name, metadata.name
+            )));
+        }
+        definition.should_unnest = Some(true);
+        return Ok(());
+    }
+    if fields.len() != 1 {
+        return Err(GraphQlError::user_input(
+            "You cannot provide multiple composite subfields in one GroupByInput, split them into multiple GroupByInput",
+        ));
+    }
+    let (sub_field_name, sub_field_value) = fields.iter().next().expect("one composite subfield");
+    if sub_field_value != &Value::Bool(true) {
+        return Err(GraphQlError::user_input(format!(
+            "Composite subfield \"{sub_field_name}\" must be set to true in groupBy for \"{}\"",
+            metadata.name
+        )));
+    }
+    let model = runner_schema
+        .object(object_name)
+        .map_err(runner_graphql_error)?;
+    let column_name = compute_composite_column_name(&metadata.name, sub_field_name);
+    if model.shape.column(&column_name).is_none() {
+        return Err(GraphQlError::user_input(format!(
+            "Composite subfield \"{sub_field_name}\" is not supported in groupBy for \"{}\"",
+            metadata.name
+        )));
+    }
+    if definition.relation_target_field_name.is_some() {
+        definition.relation_target_sub_field_name = Some(sub_field_name.clone());
+    } else {
+        definition.sub_field_name = Some(sub_field_name.clone());
+    }
+    Ok(())
+}
+
+pub(crate) fn group_by_aggregate_candidates(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+) -> Vec<Aggregate> {
+    let mut aggregates = Vec::new();
+    for field in schema.fields(object_name) {
+        if !super::schema::is_group_by_aggregatable_field(field) {
+            continue;
+        }
+        for operation in [
+            AggregateOperation::CountUniqueValues,
+            AggregateOperation::CountEmpty,
+            AggregateOperation::CountNotEmpty,
+            AggregateOperation::PercentageEmpty,
+            AggregateOperation::PercentageNotEmpty,
+        ] {
+            aggregates.push(Aggregate {
+                operation,
+                field_name: Some(field.name.clone()),
+                sub_field_name: None,
+            });
+        }
+        match field.field_type {
+            FieldMetadataType::Date | FieldMetadataType::DateTime => {
+                for operation in [AggregateOperation::Min, AggregateOperation::Max] {
+                    aggregates.push(Aggregate {
+                        operation,
+                        field_name: Some(field.name.clone()),
+                        sub_field_name: None,
+                    });
+                }
+            }
+            FieldMetadataType::Boolean => {
+                for operation in [
+                    AggregateOperation::CountTrue,
+                    AggregateOperation::CountFalse,
+                ] {
+                    aggregates.push(Aggregate {
+                        operation,
+                        field_name: Some(field.name.clone()),
+                        sub_field_name: None,
+                    });
+                }
+            }
+            FieldMetadataType::Number | FieldMetadataType::Numeric => {
+                for operation in [
+                    AggregateOperation::Min,
+                    AggregateOperation::Max,
+                    AggregateOperation::Average,
+                    AggregateOperation::Sum,
+                ] {
+                    aggregates.push(Aggregate {
+                        operation,
+                        field_name: Some(field.name.clone()),
+                        sub_field_name: None,
+                    });
+                }
+            }
+            FieldMetadataType::Rating => {
+                for operation in [
+                    AggregateOperation::Min,
+                    AggregateOperation::Max,
+                    AggregateOperation::Average,
+                ] {
+                    aggregates.push(Aggregate {
+                        operation,
+                        field_name: Some(field.name.clone()),
+                        sub_field_name: None,
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+    aggregates
+}
+
+fn selected_group_by_aggregates(
+    field: &FieldSelection,
+    candidates: &[Aggregate],
+) -> Result<Vec<Aggregate>, GraphQlError> {
+    let mut selected = Vec::new();
+    for selection in &field.selection {
+        if ["edges", "pageInfo", "groupByDimensionValues", "__typename"]
+            .contains(&selection.name.as_str())
+        {
+            continue;
+        }
+        if selection.name == "totalCount" {
+            continue;
+        }
+        let Some(candidate) = candidates
+            .iter()
+            .find(|aggregate| aggregate_result_name(aggregate) == selection.name)
+        else {
+            return Err(GraphQlError::user_input(format!(
+                "Cannot query field \"{}\" on GroupByConnection",
+                selection.name
+            )));
+        };
+        if !selected
+            .iter()
+            .any(|aggregate: &Aggregate| aggregate_result_name(aggregate) == selection.name)
+        {
+            selected.push(candidate.clone());
+        }
+    }
+    Ok(selected)
+}
+
+pub(crate) fn parse_group_by_order(
+    value: Option<&Value>,
+    definitions: &[GroupByDefinition],
+    candidates: &[Aggregate],
+    aggregates: &mut Vec<Aggregate>,
+) -> Result<Vec<GroupByOrder>, GraphQlError> {
+    let entries = match value.filter(|value| !value.is_null()) {
+        Some(Value::Array(entries)) => entries.iter().collect::<Vec<_>>(),
+        Some(Value::Object(_)) => vec![value.expect("orderBy value")],
+        Some(_) => {
+            return Err(GraphQlError::user_input(
+                "Invalid argument: \"orderBy\" must be an array",
+            ))
+        }
+        None => return Ok(Vec::new()),
+    };
+    let mut orders = Vec::new();
+    for entry in entries {
+        let Some(fields) = entry.as_object() else {
+            return Err(GraphQlError::user_input("Invalid orderBy field"));
+        };
+        if fields.len() != 1 {
+            return Err(GraphQlError::user_input(
+                "Please provide orderBy field criteria one by one in orderBy array",
+            ));
+        }
+        let (field_name, order_value) = fields.iter().next().expect("one order field");
+        if field_name == "aggregate" {
+            let Some(aggregate_fields) = order_value.as_object() else {
+                return Err(GraphQlError::user_input(
+                    "Aggregate orderBy must be an object",
+                ));
+            };
+            if aggregate_fields.len() != 1 {
+                return Err(GraphQlError::user_input(
+                    "Please provide aggregate criteria one by one in orderBy array",
+                ));
+            }
+            let (aggregate_name, direction_value) = aggregate_fields
+                .iter()
+                .next()
+                .expect("one aggregate order field");
+            let candidate = candidates
+                .iter()
+                .find(|aggregate| aggregate_result_name(aggregate) == *aggregate_name)
+                .ok_or_else(|| {
+                    GraphQlError::user_input(format!("Unknown aggregate field: {aggregate_name}"))
+                })?;
+            if !aggregates
+                .iter()
+                .any(|aggregate| aggregate_result_name(aggregate) == *aggregate_name)
+            {
+                aggregates.push(candidate.clone());
+            }
+            orders.push(GroupByOrder {
+                target: GroupByOrderTarget::Aggregate(aggregate_name.clone()),
+                direction: parse_group_by_order_direction(direction_value)?,
+            });
+            continue;
+        }
+        let Some(index) = definitions
+            .iter()
+            .position(|definition| definition.field_name == *field_name)
+        else {
+            return Err(GraphQlError::user_input(format!(
+                "Cannot orderBy unknown field: {field_name}."
+            )));
+        };
+        let (direction_value, granularity) = if let Some(order_fields) = order_value.as_object() {
+            let direction = order_fields
+                .get("orderBy")
+                .ok_or_else(|| GraphQlError::user_input("Invalid date groupBy orderBy"))?;
+            let granularity = order_fields.get("granularity").and_then(Value::as_str);
+            (direction, granularity)
+        } else {
+            (order_value, None)
+        };
+        if let Some(granularity) = granularity {
+            if Granularity::parse(granularity) != Some(definitions[index].granularity) {
+                return Err(GraphQlError::user_input(format!(
+                    "Cannot order by a date granularity that is not in groupBy criteria: {granularity}"
+                )));
+            }
+        }
+        orders.push(GroupByOrder {
+            target: GroupByOrderTarget::Dimension(index),
+            direction: parse_group_by_order_direction(direction_value)?,
+        });
+    }
+    Ok(orders)
+}
+
+fn parse_group_by_order_direction(value: &Value) -> Result<OrderByDirection, GraphQlError> {
+    value
+        .as_str()
+        .and_then(OrderByDirection::parse)
+        .ok_or_else(|| GraphQlError::user_input("Invalid groupBy orderBy direction"))
+}
+
+fn group_by_records_root_field(field: &FieldSelection) -> FieldSelection {
+    let node_fields = field
+        .selection
+        .iter()
+        .find(|selection| selection.name == "edges")
+        .and_then(|edges| {
+            edges
+                .selection
+                .iter()
+                .find(|selection| selection.name == "node")
+        })
+        .map(|node| node.selection.clone())
+        .unwrap_or_default();
+    let node = FieldSelection {
+        alias: None,
+        name: String::from("node"),
+        line: field.line,
+        column: field.column,
+        arguments: Vec::new(),
+        selection: node_fields,
+        spreads: Vec::new(),
+    };
+    let edges = FieldSelection {
+        alias: None,
+        name: String::from("edges"),
+        line: field.line,
+        column: field.column,
+        arguments: Vec::new(),
+        selection: vec![node],
+        spreads: Vec::new(),
+    };
+    let mut record_field = field.clone();
+    record_field.selection = vec![edges];
+    record_field
+}
+
+fn project_group_by_connection(
+    connection: &Value,
+    selections: &[FieldSelection],
+    object_type: &str,
+) -> Value {
+    if selections.is_empty() {
+        return connection.clone();
+    }
+    let mut output = Map::new();
+    for selection in selections {
+        let key = selection.response_key().to_string();
+        match selection.name.as_str() {
+            "groupByDimensionValues" => {
+                output.insert(
+                    key,
+                    connection
+                        .get("groupByDimensionValues")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                );
+            }
+            "edges" => {
+                let edges = connection
+                    .get("edges")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                output.insert(
+                    key,
+                    Value::Array(
+                        edges
+                            .iter()
+                            .map(|edge| {
+                                let mut projected = Map::new();
+                                for edge_selection in &selection.selection {
+                                    let edge_key = edge_selection.response_key().to_string();
+                                    match edge_selection.name.as_str() {
+                                        "node" => {
+                                            projected.insert(
+                                                edge_key,
+                                                project_record(
+                                                    edge.get("node").unwrap_or(&Value::Null),
+                                                    &edge_selection.selection,
+                                                    &format!("{object_type}WithRelations"),
+                                                ),
+                                            );
+                                        }
+                                        "cursor" => {
+                                            projected.insert(
+                                                edge_key,
+                                                edge.get("cursor").cloned().unwrap_or(Value::Null),
+                                            );
+                                        }
+                                        "__typename" => {
+                                            projected.insert(
+                                                edge_key,
+                                                Value::String(format!("{object_type}Edge")),
+                                            );
+                                        }
+                                        _ => {}
+                                    }
+                                }
+                                Value::Object(projected)
+                            })
+                            .collect(),
+                    ),
+                );
+            }
+            "pageInfo" => {
+                output.insert(
+                    key,
+                    project_plain(connection.get("pageInfo"), &selection.selection, "PageInfo"),
+                );
+            }
+            "__typename" => {
+                output.insert(
+                    key,
+                    Value::String(format!("{object_type}GroupByConnection")),
+                );
+            }
+            _ => {
+                output.insert(
+                    key,
+                    connection
+                        .get(&selection.name)
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                );
+            }
+        }
+    }
+    Value::Object(output)
 }
 
 fn parse_search_args(
@@ -2564,7 +3456,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         ],
     }));
 
-    for name in ["DateTime", "JSON", "RawJson", "UUID"] {
+    for name in ["Date", "DateTime", "JSON", "RawJson", "UUID"] {
         specs.push(json!({
             "kind": "SCALAR",
             "name": name,
@@ -2745,6 +3637,31 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
 
         query_fields.push(field_entry(&plural, non_null(named_type(&connection_name))));
         query_fields.push(field_entry(&singular, non_null(named_type(&type_name))));
+        let group_by_input_name = format!("{type_name}GroupByInput");
+        let group_by_connection_name = format!("{type_name}GroupByConnection");
+        let mut group_by_root = field_entry(
+            &format!("{plural}GroupBy"),
+            non_null(list(non_null(named_type(&group_by_connection_name)))),
+        );
+        group_by_root["args"] = Value::Array(vec![
+            input_value_entry(
+                "groupBy",
+                non_null(list(non_null(schema_type(
+                    "INPUT_OBJECT",
+                    &group_by_input_name,
+                )))),
+            ),
+            input_value_entry(
+                "filter",
+                schema_type("INPUT_OBJECT", "ObjectRecordFilterInput"),
+            ),
+            input_value_entry("orderBy", list(non_null(scalar_type("JSON")))),
+            input_value_entry("orderByForRecords", list(non_null(scalar_type("JSON")))),
+            input_value_entry("viewId", scalar_type("UUID")),
+            input_value_entry("limit", scalar_type("Int")),
+            input_value_entry("offsetForRecords", scalar_type("Int")),
+        ]);
+        query_fields.push(group_by_root);
         if object.duplicate_criteria.is_some() {
             let mut duplicates = field_entry(
                 &format!("{singular}Duplicates"),
@@ -2913,6 +3830,30 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 field_entry("pageInfo", non_null(named_type("PageInfo"))),
                 field_entry("totalCount", scalar_type("Int")),
             ],
+        }));
+        let mut group_by_fields = vec![
+            field_entry("edges", list(non_null(named_type(&edge_name)))),
+            field_entry("pageInfo", non_null(named_type("PageInfo"))),
+            field_entry("groupByDimensionValues", non_null(scalar_type("JSON"))),
+        ];
+        group_by_fields.extend(
+            super::schema::group_by_aggregate_output_fields(schema.fields(&object.name_singular))
+                .into_iter()
+                .map(|(name, scalar)| field_entry(&name, scalar_type(scalar))),
+        );
+        specs.push(json!({
+            "kind": "OBJECT",
+            "name": format!("{type_name}GroupByConnection"),
+            "fields": group_by_fields,
+        }));
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": format!("{type_name}GroupByInput"),
+            "inputFields": schema
+                .fields(&object.name_singular)
+                .iter()
+                .map(|field| input_value_entry(&field.name, scalar_type("JSON")))
+                .collect::<Vec<_>>(),
         }));
     }
 
@@ -3166,6 +4107,59 @@ mod tests {
     use crate::metadata::flat::FlatFieldMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::flat::FlatWorkspaceMaps;
+
+    fn group_by_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let fields = ["subject", "text"]
+            .into_iter()
+            .map(|name| FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Text,
+                name: name.to_string(),
+                label: name.to_string(),
+                ..Default::default()
+            })
+            .collect::<Vec<_>>();
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            name_singular: String::from("message"),
+            name_plural: String::from("messages"),
+            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    fn group_by_field(arguments: Vec<(String, Value)>) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: String::from("messagesGroupBy"),
+            line: 1,
+            column: 1,
+            arguments,
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
+    }
 
     fn core_field(name: &str, arguments: &[(&str, Value)]) -> FieldSelection {
         core_field_with_selection(name, arguments, &[])
@@ -3975,6 +4969,260 @@ mod tests {
         assert!(validate_search_filter(&json!({"createdAt": {"eq": "yesterday"}})).is_err());
         assert!(validate_search_filter(&json!({"id": {"is": "EMPTY"}})).is_err());
         assert!(validate_search_filter(&json!({"and": {"id": {"eq": id}}})).is_err());
+    }
+
+    #[test]
+    fn group_by_argument_validation_matches_the_pinned_upstream_assertion() {
+        assert!(validate_group_by_arguments(&group_by_field(vec![(
+            String::from("groupBy"),
+            json!({"subject": true}),
+        )]))
+        .is_ok());
+        assert!(validate_group_by_arguments(&group_by_field(vec![
+            (String::from("groupBy"), json!([{"subject": true}])),
+            (String::from("filter"), json!({"isDraft": {"eq": true}})),
+            (
+                String::from("orderBy"),
+                json!([{"aggregate": {"totalCount": "DescNullsLast"}}])
+            ),
+            (
+                String::from("orderByForRecords"),
+                json!([{"id": "AscNullsLast"}])
+            ),
+            (String::from("viewId"), json!(Uuid::new_v4().to_string())),
+            (String::from("includeRecords"), Value::Bool(true)),
+            (String::from("limit"), json!(20)),
+            (String::from("offsetForRecords"), json!(10)),
+        ]))
+        .is_ok());
+
+        assert!(validate_group_by_arguments(&group_by_field(Vec::new())).is_err());
+        assert!(validate_group_by_arguments(&group_by_field(vec![
+            (String::from("groupBy"), json!([{"subject": true}])),
+            (String::from("unexpected"), Value::Null),
+        ]))
+        .is_err());
+        for (name, value) in [
+            ("filter", json!([])),
+            ("orderBy", json!("subject")),
+            ("orderByForRecords", json!("id")),
+            ("viewId", json!(10)),
+            ("includeRecords", json!(10)),
+            ("limit", json!("10")),
+            ("offsetForRecords", json!("10")),
+        ] {
+            assert!(
+                validate_group_by_arguments(&group_by_field(vec![
+                    (String::from("groupBy"), json!([{"subject": true}])),
+                    (name.to_string(), value),
+                ]))
+                .is_err(),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn group_by_introspection_exposes_the_plural_root_and_connection_fields() {
+        let specs = schema_type_specs(&group_by_schema());
+        let query = specs
+            .iter()
+            .find(|spec| spec["name"] == "Query")
+            .expect("Query type");
+        let root = query["fields"]
+            .as_array()
+            .expect("query fields")
+            .iter()
+            .find(|field| field["name"] == "messagesGroupBy")
+            .expect("plural GroupBy root field");
+        let args = root["args"].as_array().expect("GroupBy args");
+        let arg_names = args
+            .iter()
+            .map(|arg| arg["name"].as_str().unwrap_or_default())
+            .collect::<Vec<_>>();
+
+        assert_eq!(
+            arg_names,
+            [
+                "groupBy",
+                "filter",
+                "orderBy",
+                "orderByForRecords",
+                "viewId",
+                "limit",
+                "offsetForRecords"
+            ]
+        );
+        assert_eq!(root["type"]["kind"], "NON_NULL");
+        assert_eq!(root["type"]["ofType"]["kind"], "LIST");
+        assert_eq!(args[0]["type"]["kind"], "NON_NULL");
+
+        let connection = specs
+            .iter()
+            .find(|spec| spec["name"] == "MessageGroupByConnection")
+            .expect("GroupBy connection type");
+        let connection_fields = connection["fields"]
+            .as_array()
+            .expect("GroupBy connection fields");
+        let field_names = connection_fields
+            .iter()
+            .map(|field| field["name"].as_str().unwrap_or_default())
+            .collect::<Vec<_>>();
+        assert!(field_names.contains(&"groupByDimensionValues"));
+        assert!(field_names.contains(&"totalCount"));
+        assert!(field_names.contains(&"countUniqueValuesText"));
+
+        let input = specs
+            .iter()
+            .find(|spec| spec["name"] == "MessageGroupByInput")
+            .expect("GroupBy input type");
+        assert_eq!(input["kind"], "INPUT_OBJECT");
+        assert_eq!(input["inputFields"][0]["type"]["name"], "JSON");
+    }
+
+    fn group_by_selection(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
+    }
+
+    fn group_by_field_metadata(
+        name: &str,
+        field_type: FieldMetadataType,
+        settings: Option<Value>,
+    ) -> FlatFieldMetadata {
+        FlatFieldMetadata {
+            name: name.to_string(),
+            label: name.to_string(),
+            field_type,
+            settings,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn group_by_rejects_field_types_upstream_cannot_group() {
+        for (name, field_type) in [
+            ("searchVector", FieldMetadataType::TsVector),
+            ("raw", FieldMetadataType::RawJson),
+            ("files", FieldMetadataType::Files),
+            ("position", FieldMetadataType::Position),
+        ] {
+            let metadata = group_by_field_metadata(name, field_type, None);
+            assert!(validate_groupable_field(&metadata).is_err(), "{name}");
+        }
+
+        let one_to_many = group_by_field_metadata(
+            "attachments",
+            FieldMetadataType::Relation,
+            Some(json!({"relationType": "ONE_TO_MANY"})),
+        );
+        assert!(validate_groupable_field(&one_to_many).is_err());
+
+        let many_to_one = group_by_field_metadata(
+            "author",
+            FieldMetadataType::Relation,
+            Some(json!({"relationType": "MANY_TO_ONE"})),
+        );
+        assert!(validate_groupable_field(&many_to_one).is_ok());
+        assert!(validate_groupable_field(&group_by_field_metadata(
+            "subject",
+            FieldMetadataType::Text,
+            None,
+        ))
+        .is_ok());
+    }
+
+    #[test]
+    fn group_by_connection_only_accepts_aggregates_it_declares() {
+        let candidates = group_by_aggregate_candidates(&group_by_schema(), "message");
+        assert!(!candidates.is_empty(), "text fields expose aggregates");
+
+        let mut field = group_by_field(vec![(String::from("groupBy"), json!([{"subject": true}]))]);
+        field.selection = vec![group_by_selection("minSubject")];
+        assert!(
+            selected_group_by_aggregates(&field, &candidates).is_err(),
+            "upstream restricts min/max to date-kind fields"
+        );
+
+        field.selection = vec![
+            group_by_selection("countUniqueValuesSubject"),
+            group_by_selection("edges"),
+            group_by_selection("pageInfo"),
+            group_by_selection("groupByDimensionValues"),
+            group_by_selection("totalCount"),
+            group_by_selection("__typename"),
+        ];
+        let selected = selected_group_by_aggregates(&field, &candidates)
+            .expect("declared aggregate selection");
+        assert_eq!(selected.len(), 1);
+        assert_eq!(
+            aggregate_result_name(&selected[0]),
+            "countUniqueValuesSubject"
+        );
+    }
+
+    #[test]
+    fn group_by_order_resolves_dimensions_and_forces_aggregate_selection() {
+        let candidates = group_by_aggregate_candidates(&group_by_schema(), "message");
+        let definitions = vec![GroupByDefinition {
+            field_name: String::from("subject"),
+            ..Default::default()
+        }];
+        let mut aggregates = Vec::new();
+
+        for rejected in [
+            json!([{"unknownField": "AscNullsLast"}]),
+            json!([{"subject": "Desc"}]),
+            json!("subject"),
+            json!([{"subject": "AscNullsLast"}, {"text": "AscNullsLast"}]),
+            json!([{"aggregate": {
+                "countUniqueValuesSubject": "AscNullsLast",
+                "countEmptySubject": "DescNullsLast"
+            }}]),
+        ] {
+            assert!(
+                parse_group_by_order(Some(&rejected), &definitions, &candidates, &mut aggregates,)
+                    .is_err(),
+                "{rejected}"
+            );
+        }
+        assert!(parse_group_by_order(None, &definitions, &candidates, &mut aggregates).is_ok());
+        assert!(aggregates.is_empty());
+
+        let orders = parse_group_by_order(
+            Some(&json!([{"aggregate": {"countUniqueValuesSubject": "DescNullsFirst"}}])),
+            &definitions,
+            &candidates,
+            &mut aggregates,
+        )
+        .expect("aggregate order");
+        assert_eq!(
+            orders[0].target,
+            GroupByOrderTarget::Aggregate(String::from("countUniqueValuesSubject"))
+        );
+        assert!(
+            aggregates
+                .iter()
+                .any(|aggregate| aggregate_result_name(aggregate) == "countUniqueValuesSubject"),
+            "ordering by an aggregate must add it to the executed select list"
+        );
+
+        let orders = parse_group_by_order(
+            Some(&json!([{"subject": "AscNullsLast"}])),
+            &definitions,
+            &candidates,
+            &mut aggregates,
+        )
+        .expect("dimension order");
+        assert_eq!(orders[0].target, GroupByOrderTarget::Dimension(0));
+        assert_eq!(aggregates.len(), 1, "dimension order adds no aggregate");
     }
 
     #[test]

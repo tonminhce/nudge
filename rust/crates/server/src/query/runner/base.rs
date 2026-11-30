@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use serde_json::Map;
 use serde_json::Value;
 use sqlx::query::Query;
 use sqlx::Column;
@@ -25,6 +26,7 @@ use crate::query::filter::compile_filter;
 use crate::query::filter::model::ClauseKind;
 use crate::query::filter::model::CompiledFilter;
 use crate::query::filter::model::CompositeSubFieldInfo;
+use crate::query::filter::model::FilterError;
 use crate::query::filter::model::FilterKeyInfo;
 use crate::query::filter::model::FilterSchema;
 use crate::query::filter::model::WhereClause;
@@ -85,6 +87,8 @@ pub struct RunnerSchema {
     mask_unreadable_fields: bool,
     workspace_member_id: Option<Uuid>,
     user_workspace_id: Option<Uuid>,
+    application_id: Option<Uuid>,
+    application_auth: bool,
 }
 
 impl RunnerSchema {
@@ -355,11 +359,23 @@ impl RunnerSchema {
             mask_unreadable_fields: options.mask_unreadable_fields,
             workspace_member_id: options.workspace_member_id,
             user_workspace_id: None,
+            application_id: None,
+            application_auth: false,
         })
     }
 
     pub fn with_user_workspace_id(mut self, user_workspace_id: Option<Uuid>) -> Self {
         self.user_workspace_id = user_workspace_id;
+        self
+    }
+
+    pub fn with_application_id(mut self, application_id: Option<Uuid>) -> Self {
+        self.application_id = application_id;
+        self
+    }
+
+    pub fn with_application_auth(mut self, application_auth: bool) -> Self {
+        self.application_auth = application_auth;
         self
     }
 
@@ -377,6 +393,14 @@ impl RunnerSchema {
 
     pub fn user_workspace_id(&self) -> Option<Uuid> {
         self.user_workspace_id
+    }
+
+    pub fn application_id(&self) -> Option<Uuid> {
+        self.application_id
+    }
+
+    pub fn is_application_auth(&self) -> bool {
+        self.application_auth
     }
 
     pub(crate) fn company_access(
@@ -801,6 +825,33 @@ impl FilterSchema for RunnerSchema {
 
         Some(FilterKeyInfo::Scalar(field.field_type))
     }
+
+    fn masked_column(
+        &self,
+        object_name: &str,
+        alias: &str,
+        key: &str,
+        expression: &str,
+        params: &mut Map<String, Value>,
+    ) -> Result<Option<String>, FilterError> {
+        if !crate::query::visibility::is_channel_restricted_field(object_name, key) {
+            return Ok(None);
+        }
+
+        crate::query::visibility::mask_channel_restricted_sql_expression(
+            self,
+            object_name,
+            alias,
+            key,
+            expression,
+            params,
+        )
+        .map(Some)
+        .map_err(|_| FilterError::RestrictedFieldMaskUnavailable {
+            object: object_name.to_string(),
+            key: key.to_string(),
+        })
+    }
 }
 
 pub fn compile_runner_filter(
@@ -866,6 +917,7 @@ fn resolve_clause(
             relation,
             alias: child_alias,
             inner,
+            additional_conditions,
         } => {
             let (_, relation_shape, child) = schema.relation(object_name, relation)?;
             let child_join_column = schema.child_join_column(object_name, relation)?;
@@ -891,6 +943,12 @@ fn resolve_clause(
             if let Some(predicate) = live_predicate {
                 conditions.push(predicate);
             }
+
+            conditions.extend(
+                additional_conditions
+                    .iter()
+                    .map(|condition| format!("({condition})")),
+            );
 
             if !inner_sql.is_empty() {
                 conditions.push(format!("({inner_sql})"));
@@ -1253,7 +1311,7 @@ fn number(value: i64) -> Value {
     serde_json::Number::from(value).into()
 }
 
-fn number_f64(value: f64) -> Value {
+pub(crate) fn number_f64(value: f64) -> Value {
     if value.fract() == 0.0 && value.abs() < 9.007_199_254_740_992e15 {
         return serde_json::Number::from(value as i64).into();
     }
@@ -1261,6 +1319,16 @@ fn number_f64(value: f64) -> Value {
     serde_json::Number::from_f64(value)
         .unwrap_or_else(|| serde_json::Number::from(0))
         .into()
+}
+
+pub(crate) fn coerce_aggregate_number(value: &Value) -> Value {
+    match value {
+        Value::String(text) => match text.parse::<f64>() {
+            Ok(parsed) if parsed.is_finite() => number_f64(parsed),
+            _ => value.clone(),
+        },
+        other => other.clone(),
+    }
 }
 
 pub fn validate_complexity(
@@ -1281,6 +1349,7 @@ mod tests {
     use super::*;
     use crate::query::runner::find_many::parse_order_by;
     use crate::query::runner::find_many::RelationJoins;
+    use crate::query::runner::permissions::validate_named_read;
 
     const PERSON_TABLE: &str = "person";
 
@@ -1318,7 +1387,11 @@ mod tests {
         }
     }
 
-    fn runner_fixture_schema() -> RunnerSchema {
+    fn runner_fixture_parts() -> (
+        FlatObjectMetadata,
+        FlatObjectMetadata,
+        FlatEntityMaps<FlatFieldMetadata>,
+    ) {
         let mut fields: FlatEntityMaps<FlatFieldMetadata> = FlatEntityMaps::default();
         let many_to_one = json!({ "relationType": "MANY_TO_ONE" });
 
@@ -1400,6 +1473,12 @@ mod tests {
             }
         }
 
+        (person, company, combined)
+    }
+
+    fn runner_fixture_schema() -> RunnerSchema {
+        let (person, company, combined) = runner_fixture_parts();
+
         RunnerSchema::build(
             &Uuid::nil(),
             &[person, company],
@@ -1407,6 +1486,123 @@ mod tests {
             &FlatEntityMaps::default(),
         )
         .expect("fixture runner schema")
+    }
+
+    fn runner_fixture_schema_with_permissions(
+        permissions: crate::permissions::RoleRecordsPermissions,
+        mask_unreadable: bool,
+    ) -> RunnerSchema {
+        let (person, company, combined) = runner_fixture_parts();
+
+        if mask_unreadable {
+            RunnerSchema::build_for_rest_with_permissions(
+                &Uuid::nil(),
+                &[person, company],
+                &combined,
+                &FlatEntityMaps::default(),
+                permissions,
+                None,
+            )
+        } else {
+            RunnerSchema::build_with_permissions(
+                &Uuid::nil(),
+                &[person, company],
+                &combined,
+                &FlatEntityMaps::default(),
+                permissions,
+                None,
+            )
+        }
+        .expect("fixture permission runner schema")
+    }
+
+    fn unreadable_position_permissions() -> crate::permissions::RoleRecordsPermissions {
+        let person = FlatObjectMetadata {
+            id: fixture_id(0x10),
+            universal_identifier: "person-object".to_string(),
+            name_singular: PERSON_TABLE.to_string(),
+            name_plural: "people".to_string(),
+            label_singular: "Person".to_string(),
+            label_plural: "People".to_string(),
+            application_universal_identifier:
+                crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER.to_string(),
+            target_table_name: Some(PERSON_TABLE.to_string()),
+            field_ids: vec![fixture_id(3).to_string()],
+            ..Default::default()
+        };
+        let role = crate::permissions::RoleDefinition {
+            can_read_all_object_records: true,
+            field_permissions: vec![crate::permissions::FieldPermissionDefinition {
+                object_metadata_id: fixture_id(0x10),
+                field_metadata_id: fixture_id(3),
+                can_read_field_value: Some(false),
+                can_update_field_value: None,
+                row_level_permission_rule_id: None,
+            }],
+            ..crate::permissions::RoleDefinition::empty(fixture_id(0x30))
+        };
+
+        crate::permissions::compute_role_records_permissions(
+            &role,
+            &[person],
+            &[fixture_field(
+                3,
+                "position",
+                FieldMetadataType::Position,
+                None,
+                None,
+            )],
+            false,
+            None,
+        )
+    }
+
+    #[test]
+    fn rest_masking_still_rejects_group_by_fields_the_role_cannot_read() {
+        let masked =
+            runner_fixture_schema_with_permissions(unreadable_position_permissions(), true);
+        let plain =
+            runner_fixture_schema_with_permissions(unreadable_position_permissions(), false);
+        let model = masked.object("person").expect("person model");
+        let requested = [String::from("position")];
+
+        assert!(
+            masked.masks_unreadable_fields(),
+            "the REST schema is the one that enables masking"
+        );
+        assert_eq!(
+            validate_named_read(&masked, model, &requested)
+                .err()
+                .map(|error| error.code().to_string()),
+            Some(String::from("PERMISSION_DENIED")),
+            "masking must not let GroupBy aggregate a field the role cannot read"
+        );
+        assert_eq!(
+            validate_named_read(&plain, model, &requested)
+                .err()
+                .map(|error| error.code().to_string()),
+            Some(String::from("PERMISSION_DENIED")),
+            "the masked and unmasked paths must agree"
+        );
+
+        let readable = [String::from("id")];
+        assert!(validate_named_read(&masked, model, &readable).is_ok());
+    }
+
+    #[test]
+    fn numeric_aggregate_text_becomes_a_json_number_without_touching_dates() {
+        assert_eq!(
+            coerce_aggregate_number(&json!("33.3333333333333333")),
+            json!(33.333_333_333_333_333)
+        );
+        assert_eq!(coerce_aggregate_number(&json!("100")), json!(100));
+        assert_eq!(
+            coerce_aggregate_number(&json!("2026-11-30T09:00:00.000Z")),
+            json!("2026-11-30T09:00:00.000Z")
+        );
+        assert_eq!(coerce_aggregate_number(&json!("NaN")), json!("NaN"));
+        assert_eq!(coerce_aggregate_number(&Value::Null), Value::Null);
+        assert_eq!(coerce_aggregate_number(&json!(7)), json!(7));
     }
 
     fn select_sql(model: &ObjectModel, field_names: &[&str]) -> String {

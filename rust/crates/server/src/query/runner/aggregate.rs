@@ -13,6 +13,8 @@ use super::find_many::from_with_joins;
 use super::find_many::RelationJoins;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_named_read;
+use super::rls::attach_relation_access_conditions;
+use super::rls::attach_relation_join_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -134,9 +136,28 @@ pub async fn aggregate(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
 
     let mut joins = RelationJoins::default();
     collect_filter_relation_joins(schema, object_name_singular, alias, filter, &mut joins)?;
+    attach_relation_join_access_conditions(
+        pool,
+        schema,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut joins,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let where_expression = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let mut predicates = Vec::new();
 
@@ -162,7 +183,20 @@ pub async fn aggregate(
 
     for aggregate in aggregates {
         let name = aggregate_result_name(aggregate);
-        let expression = aggregate_expression(model, alias, aggregate)?;
+        let field_expression = masked_aggregate_field_expression(
+            schema,
+            model,
+            object_name_singular,
+            alias,
+            aggregate,
+            &mut parameter_map,
+        )?;
+        let expression = aggregate_expression_with_field_expression(
+            model,
+            alias,
+            aggregate,
+            field_expression.as_deref(),
+        )?;
         expressions.push((name, expression));
     }
 
@@ -191,7 +225,9 @@ pub async fn aggregate(
 
             AggregateValue {
                 name,
-                value: row.get(&result_alias).cloned().unwrap_or(Value::Null),
+                value: super::base::coerce_aggregate_number(
+                    row.get(&result_alias).unwrap_or(&Value::Null),
+                ),
             }
         })
         .collect())
@@ -207,10 +243,11 @@ pub fn aggregate_result_name(aggregate: &Aggregate) -> String {
     }
 }
 
-pub fn aggregate_expression(
+pub fn aggregate_expression_with_field_expression(
     model: &super::base::ObjectModel,
     alias: &str,
     aggregate: &Aggregate,
+    field_expression: Option<&str>,
 ) -> Result<String, RunnerError> {
     let Some(field_name) = aggregate.field_name.as_deref() else {
         return Ok(String::from("count(*)::bigint"));
@@ -218,7 +255,38 @@ pub fn aggregate_expression(
 
     let (column_name, field_type) =
         physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
-    let column = super::base::quoted_column(alias, &column_name)?;
+    let column = match field_expression {
+        Some(expression) => expression.to_string(),
+        None => super::base::quoted_column(alias, &column_name)?,
+    };
+
+    let numeric_family = matches!(
+        field_type,
+        FieldMetadataType::Number
+            | FieldMetadataType::Numeric
+            | FieldMetadataType::Position
+            | FieldMetadataType::Rating
+            | FieldMetadataType::Currency
+    );
+    let ratios = matches!(
+        aggregate.operation,
+        AggregateOperation::PercentageEmpty | AggregateOperation::PercentageNotEmpty
+    );
+    let sums = matches!(
+        aggregate.operation,
+        AggregateOperation::Min
+            | AggregateOperation::Max
+            | AggregateOperation::Average
+            | AggregateOperation::Sum
+    );
+    let project_as_text = ratios || (numeric_family && sums);
+    let project = |expression: String| -> String {
+        if project_as_text {
+            format!("{expression}::text")
+        } else {
+            expression
+        }
+    };
 
     match aggregate.operation {
         AggregateOperation::TotalCount => Ok(String::from("count(*)::bigint")),
@@ -231,49 +299,78 @@ pub fn aggregate_expression(
         AggregateOperation::CountUniqueValues => Ok(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE count(DISTINCT {column}) END"
         )),
-        AggregateOperation::PercentageEmpty => Ok(format!(
+        AggregateOperation::PercentageEmpty => Ok(project(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE CAST((count(*) - count({column})::decimal) / count(*) AS decimal) END"
-        )),
-        AggregateOperation::PercentageNotEmpty => Ok(format!(
+        ))),
+        AggregateOperation::PercentageNotEmpty => Ok(project(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE CAST(count({column})::decimal / count(*) AS decimal) END"
-        )),
+        ))),
         AggregateOperation::CountTrue => Ok(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {column}::boolean = TRUE THEN 1 END) END"
         )),
         AggregateOperation::CountFalse => Ok(format!(
             "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {column}::boolean = FALSE THEN 1 END) END"
         )),
-        AggregateOperation::Min | AggregateOperation::Max => Ok(format!(
+        AggregateOperation::Min | AggregateOperation::Max => Ok(project(format!(
             "{}({column})",
             if aggregate.operation == AggregateOperation::Min {
                 "min"
             } else {
                 "max"
             }
-        )),
+        ))),
         AggregateOperation::Average | AggregateOperation::Sum => {
             if field_type == FieldMetadataType::Rating {
                 let cast = format!("CAST(SPLIT_PART({column}::text, '_', 2) AS INTEGER)");
-                return Ok(format!(
+                return Ok(project(format!(
                     "{}({cast})",
                     if aggregate.operation == AggregateOperation::Average {
                         "avg"
                     } else {
                         "sum"
                     }
-                ));
+                )));
             }
 
-            Ok(format!(
+            Ok(project(format!(
                 "{}({column})",
                 if aggregate.operation == AggregateOperation::Average {
                     "avg"
                 } else {
                     "sum"
                 }
-            ))
+            )))
         }
     }
+}
+
+fn masked_aggregate_field_expression(
+    schema: &RunnerSchema,
+    model: &super::base::ObjectModel,
+    object_name: &str,
+    alias: &str,
+    aggregate: &Aggregate,
+    parameters: &mut serde_json::Map<String, Value>,
+) -> Result<Option<String>, RunnerError> {
+    let Some(field_name) = aggregate.field_name.as_deref() else {
+        return Ok(None);
+    };
+    if aggregate.operation == AggregateOperation::TotalCount {
+        return Ok(None);
+    }
+
+    let (column_name, _) = physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
+    let column = super::base::quoted_column(alias, &column_name)?;
+    let masked = crate::query::visibility::mask_channel_restricted_sql_expression(
+        schema,
+        object_name,
+        alias,
+        field_name,
+        &column,
+        parameters,
+    )?;
+
+    Ok(Some(masked))
 }
 
 pub fn physical_field(
@@ -313,61 +410,20 @@ fn capitalize(value: &str) -> String {
 #[cfg(test)]
 mod db_tests {
     use super::*;
-    use crate::query::compile::compile_named_parameters;
     use crate::query::repository::build_insert_rows;
     use crate::query::repository::build_insert_statement;
     use crate::query::runner::group_by;
     use crate::query::runner::test_support;
+    use crate::query::runner::test_support::insert_rows;
     use crate::query::runner::Granularity;
     use crate::query::runner::GroupByDefinition;
     use serde_json::json;
     use uuid::Uuid;
 
-    async fn insert_rows(
-        state: &crate::state::AppState,
-        shape: &crate::query::repository::table_shape::TableShape,
-        sql: &str,
-        parameters: &serde_json::Map<String, Value>,
-        column_names: &[String],
-    ) -> Vec<Uuid> {
-        let compiled = compile_named_parameters(sql, parameters).expect("compiled insert");
-        let mut query =
-            sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
-
-        for (index, value) in compiled.values.iter().enumerate() {
-            let column_name = &column_names[index % column_names.len()];
-            let column_type = shape
-                .column(column_name)
-                .map(|column| column.field_metadata_type)
-                .unwrap_or(crate::metadata::flat::FieldMetadataType::Text);
-
-            if matches!(
-                column_type,
-                crate::metadata::flat::FieldMetadataType::Uuid
-                    | crate::metadata::flat::FieldMetadataType::Relation
-                    | crate::metadata::flat::FieldMetadataType::MorphRelation
-            ) {
-                let value = value
-                    .as_str()
-                    .and_then(|value| Uuid::parse_str(value).ok())
-                    .expect("uuid insert value");
-                query = query.bind(value);
-            } else {
-                query = query.bind(value.as_str().expect("text insert value").to_string());
-            }
-        }
-
-        query
-            .fetch_all(&state.core_pool)
-            .await
-            .expect("aggregate insert executes")
-    }
-
     #[tokio::test]
     async fn aggregate_and_group_by_match_the_upstream_field_names_and_limits() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("aggregate database tests require the isolated workspace test database");
 
         let _guard = test_support::DB_TEST_LOCK.lock().await;
         let seeded = test_support::seeded_workspace(&url)
@@ -482,7 +538,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("jobTitle"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -492,7 +553,13 @@ mod db_tests {
         .expect("person group by");
         let keys = groups
             .iter()
-            .map(|row| row.group_key.as_str().unwrap_or_default())
+            .map(|row| {
+                row.group_key
+                    .as_array()
+                    .and_then(|values| values.first())
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+            })
             .collect::<Vec<_>>();
 
         assert_eq!(keys, vec!["Admiral", "Engineer", "Mathematician"]);
@@ -511,7 +578,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("createdAt"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::Day,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -533,7 +605,12 @@ mod db_tests {
             &[GroupByDefinition {
                 field_name: String::from("createdAt"),
                 sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
                 granularity: Granularity::Day,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
             }],
             &[],
             None,
@@ -542,6 +619,316 @@ mod db_tests {
         .await
         .unwrap_err();
         assert_eq!(invalid_timezone.code(), "INVALID_TIMEZONE");
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn percentage_aggregates_decode_as_numbers_in_aggregate_and_group_by() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("aggregate database tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded percentage workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let person_shape = schema.object("person").expect("person").shape.clone();
+
+        let raw_people = [
+            r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "Engineer"}"#,
+            r#"{"name": {"firstName": "Grace", "lastName": "Hopper"}, "jobTitle": "Engineer"}"#,
+            r#"{"name": {"firstName": "Alan", "lastName": "Turing"}}"#,
+        ];
+        let person_rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|json| test_support::record(json))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let person_sql = build_insert_statement(
+            &person_shape,
+            &person_rows.column_names,
+            &person_rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person sql");
+        let inserted = insert_rows(
+            &seeded.state,
+            &person_shape,
+            &person_sql,
+            &person_rows.parameters,
+            &person_rows.column_names,
+        )
+        .await;
+        assert_eq!(inserted.len(), 3);
+
+        let percentages = [
+            Aggregate {
+                operation: AggregateOperation::PercentageNotEmpty,
+                field_name: Some(String::from("jobTitle")),
+                sub_field_name: None,
+            },
+            Aggregate {
+                operation: AggregateOperation::PercentageEmpty,
+                field_name: Some(String::from("jobTitle")),
+                sub_field_name: None,
+            },
+        ];
+        let aggregates = aggregate(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &percentages,
+        )
+        .await
+        .expect("person percentage aggregates");
+        let by_name = aggregates
+            .iter()
+            .map(|value| (value.name.as_str(), value.value.clone()))
+            .collect::<std::collections::HashMap<_, _>>();
+
+        assert_eq!(
+            by_name.get("percentageNotEmptyJobTitle"),
+            Some(&json!(2.0 / 3.0)),
+            "a NUMERIC ratio must reach the client as a JSON number like GraphQLFloat"
+        );
+        assert_eq!(
+            by_name.get("percentageEmptyJobTitle"),
+            Some(&json!(1.0 / 3.0))
+        );
+
+        let groups = group_by(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("jobTitle"),
+                sub_field_name: None,
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
+                granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
+            }],
+            &percentages,
+            None,
+            None,
+        )
+        .await
+        .expect("person group by with percentages");
+        let engineers = groups
+            .iter()
+            .find(|row| {
+                row.group_key
+                    .as_array()
+                    .and_then(|values| values.first())
+                    .and_then(Value::as_str)
+                    == Some("Engineer")
+            })
+            .expect("engineer group");
+
+        assert!(
+            engineers
+                .values
+                .iter()
+                .all(|(_, value)| value.is_number() || value.is_null()),
+            "group aggregate values reached the client as strings: {:?}",
+            engineers.values
+        );
+        assert_eq!(
+            engineers
+                .values
+                .iter()
+                .find(|(name, _)| name == "percentageNotEmptyJobTitle")
+                .map(|(_, value)| value.clone()),
+            Some(json!(1))
+        );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn group_by_rejects_fields_the_role_cannot_read_before_running_sql() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("aggregate database tests require the isolated workspace test database");
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded group by permission workspace");
+        let plain = test_support::runner_schema(&seeded).await;
+        let person_shape = plain.object("person").expect("person").shape.clone();
+        let raw_people = [
+            r#"{"name": {"firstName": "Ada"}, "jobTitle": "Engineer"}"#,
+            r#"{"name": {"firstName": "Grace"}, "jobTitle": "Designer"}"#,
+        ];
+        let person_rows = build_insert_rows(
+            &person_shape,
+            &raw_people
+                .iter()
+                .map(|json| test_support::record(json))
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let person_sql = build_insert_statement(
+            &person_shape,
+            &person_rows.column_names,
+            &person_rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person insert sql");
+        assert_eq!(
+            insert_rows(
+                &seeded.state,
+                &person_shape,
+                &person_sql,
+                &person_rows.parameters,
+                &person_rows.column_names,
+            )
+            .await
+            .len(),
+            2,
+            "both people are stored"
+        );
+
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("permission fixture maps");
+        let objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let fields = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let person = objects
+            .iter()
+            .find(|object| object.name_singular == "person")
+            .expect("person object metadata");
+        let job_title = fields
+            .iter()
+            .find(|field| field.object_metadata_id == person.id && field.name == "jobTitle")
+            .expect("jobTitle field metadata");
+        let role = crate::permissions::RoleDefinition {
+            can_read_all_object_records: true,
+            field_permissions: vec![crate::permissions::FieldPermissionDefinition {
+                object_metadata_id: person.id,
+                field_metadata_id: job_title.id,
+                can_read_field_value: Some(false),
+                can_update_field_value: None,
+                row_level_permission_rule_id: None,
+            }],
+            ..crate::permissions::RoleDefinition::empty(Uuid::new_v4())
+        };
+        let permissions = crate::permissions::compute_role_records_permissions(
+            &role, &objects, &fields, false, None,
+        );
+        let schema = crate::query::runner::RunnerSchema::build_for_rest_with_permissions(
+            &seeded.workspace_id,
+            &objects,
+            &maps.field_metadata_maps,
+            &maps.index_metadata_maps,
+            permissions,
+            None,
+        )
+        .expect("restricted REST runner schema");
+        assert!(
+            schema.masks_unreadable_fields(),
+            "the REST entry is the masking one"
+        );
+        let count = [Aggregate {
+            operation: AggregateOperation::TotalCount,
+            field_name: None,
+            sub_field_name: None,
+        }];
+        let definition = |field_name: &str, sub_field_name: Option<&str>| {
+            vec![GroupByDefinition {
+                field_name: String::from(field_name),
+                sub_field_name: sub_field_name.map(String::from),
+                relation_target_field_name: None,
+                relation_target_sub_field_name: None,
+                granularity: Granularity::None,
+                week_start_day: None,
+                should_unnest: None,
+                time_zone: None,
+            }]
+        };
+        assert_eq!(
+            group_by(
+                &seeded.state.core_pool,
+                &schema,
+                "person",
+                None,
+                false,
+                &definition("jobTitle", None),
+                &count,
+                None,
+                None,
+            )
+            .await
+            .err()
+            .map(|error| error.code().to_string()),
+            Some(String::from("PERMISSION_DENIED")),
+            "an unreadable dimension must be rejected instead of grouping on hidden data"
+        );
+        assert_eq!(
+            group_by(
+                &seeded.state.core_pool,
+                &schema,
+                "person",
+                None,
+                false,
+                &definition("name", Some("firstName")),
+                &[Aggregate {
+                    operation: AggregateOperation::PercentageNotEmpty,
+                    field_name: Some(String::from("jobTitle")),
+                    sub_field_name: None,
+                }],
+                None,
+                None,
+            )
+            .await
+            .err()
+            .map(|error| error.code().to_string()),
+            Some(String::from("PERMISSION_DENIED")),
+            "an unreadable aggregate field must be rejected too"
+        );
+        let readable = group_by(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            None,
+            false,
+            &definition("name", Some("firstName")),
+            &count,
+            None,
+            None,
+        )
+        .await
+        .expect("readable grouping");
+        assert_eq!(
+            readable.len(),
+            2,
+            "fields the role can read must still group"
+        );
 
         test_support::drop_workspace(&seeded).await;
     }

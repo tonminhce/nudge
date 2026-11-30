@@ -11,6 +11,7 @@ use super::find_many::NestedRelationSelection;
 use super::format_result_rows;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_read;
+use super::rls::attach_relation_access_conditions;
 use super::rls::row_access_filter;
 use super::RunnerError;
 
@@ -59,6 +60,16 @@ pub async fn find_one(
         clauses.extend(access.clauses);
         parameter_map.extend(access.params);
     }
+    attach_relation_access_conditions(
+        pool,
+        schema,
+        object_name_singular,
+        crate::permissions::ObjectRecordsOperationType::Read,
+        &mut clauses,
+        &mut suffixes,
+        &mut parameter_map,
+    )
+    .await?;
     let where_expression = resolve_where_clauses(schema, object_name_singular, alias, &clauses)?;
     let mut predicates = Vec::new();
 
@@ -79,10 +90,35 @@ pub async fn find_one(
     } else {
         format!(" WHERE {}", predicates.join(" AND "))
     };
-    let columns = schema.select_read_columns(
-        model,
-        &Selection::from_fields(args.selected_field_names.clone()),
-    )?;
+    let mut selected_field_names = Vec::new();
+    let mut injected_field_names = Vec::new();
+    let needs_channel_visibility_scan = args.selected_field_names.iter().any(|field_name| {
+        crate::query::visibility::is_channel_restricted_field(object_name_singular, field_name)
+    });
+    if needs_channel_visibility_scan
+        && !args
+            .selected_field_names
+            .iter()
+            .any(|field_name| field_name == "id")
+    {
+        selected_field_names.push(String::from("id"));
+        injected_field_names.push(String::from("id"));
+    }
+    for field_name in &args.selected_field_names {
+        if let Some(relation) = model.shape.relation(field_name) {
+            if let Some(join_column) = relation.join_column_name.as_ref() {
+                if !args.selected_field_names.contains(join_column)
+                    && !selected_field_names.contains(join_column)
+                {
+                    selected_field_names.push(join_column.clone());
+                }
+            }
+        } else {
+            selected_field_names.push(field_name.clone());
+        }
+    }
+    let columns =
+        schema.select_read_columns(model, &Selection::from_fields(selected_field_names))?;
     validate_read(schema, model, &columns)?;
     let mapped_columns = columns
         .into_iter()
@@ -128,6 +164,14 @@ pub async fn find_one(
         &mut records,
     )
     .await?;
+
+    for record in &mut records {
+        if let Some(entries) = record.as_object_mut() {
+            for field_name in &injected_field_names {
+                entries.remove(field_name);
+            }
+        }
+    }
 
     Ok(records.into_iter().next())
 }
