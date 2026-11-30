@@ -161,6 +161,8 @@ struct StoredFileRow {
     settings: Option<Value>,
     #[sqlx(rename = "createdAt")]
     created_at: DateTime<Utc>,
+    #[sqlx(rename = "deletedAt")]
+    deleted_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone)]
@@ -783,7 +785,7 @@ async fn find_file(
 ) -> Result<StoredFileRow, UploadError> {
     sqlx::query_as::<_, StoredFileRow>(
         "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
-         \"applicationId\", settings, \"createdAt\" \
+         \"applicationId\", settings, \"createdAt\", \"deletedAt\" \
          FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
     )
     .bind(file_id)
@@ -1285,7 +1287,7 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
     let storage = file_storage(state)?;
     let stale = sqlx::query_as::<_, StoredFileRow>(
         "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
-         \"applicationId\", settings, \"createdAt\" \
+         \"applicationId\", settings, \"createdAt\", \"deletedAt\" \
          FROM core.file \
          WHERE (status = 'PENDING'::core.file_status_enum \
                 AND \"createdAt\" < now() - make_interval(secs => $1) \
@@ -1299,6 +1301,7 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
                 AND settings @> '{\"isTemporaryFile\": true}' \
                 AND \"settings\"->>'expiresAt' <= to_char(now(), 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') \
                 AND \"deletedAt\" IS NULL) \
+            OR (\"deletedAt\" IS NOT NULL AND \"workspaceId\" IS NOT NULL) \
          LIMIT $3",
     )
     .bind(PENDING_FILE_MAX_AGE_SECS)
@@ -1321,7 +1324,8 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
             continue;
         };
 
-        if folder == FileFolder::RecordExport
+        if file.deleted_at.is_some()
+            || folder == FileFolder::RecordExport
             || (file.status == "UPLOADED" && temporary_file(&file.settings))
         {
             let application = application_by_id(state, workspace_id, file.application_id).await;
@@ -1338,6 +1342,17 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
                 continue;
             };
 
+            if file.deleted_at.is_some()
+                && storage
+                    .delete_file(
+                        &location,
+                        &build_pending_upload_resource_path(file.id, &resource_path),
+                    )
+                    .await
+                    .is_err()
+            {
+                continue;
+            }
             if storage
                 .delete_file(&location, &resource_path)
                 .await
@@ -1346,14 +1361,18 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
                 continue;
             }
 
-            let affected =
-                sqlx::query("DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2")
-                    .bind(file.id)
-                    .bind(workspace_id)
-                    .execute(&state.core_pool)
-                    .await
-                    .map(|result| result.rows_affected())
-                    .unwrap_or_default();
+            let delete_sql = if file.deleted_at.is_some() {
+                "DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NOT NULL"
+            } else {
+                "DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2"
+            };
+            let affected = sqlx::query(delete_sql)
+                .bind(file.id)
+                .bind(workspace_id)
+                .execute(&state.core_pool)
+                .await
+                .map(|result| result.rows_affected())
+                .unwrap_or_default();
 
             deleted += affected as i64;
 

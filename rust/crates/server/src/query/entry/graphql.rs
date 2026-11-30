@@ -39,6 +39,7 @@ use crate::metadata::names::pascal_case;
 use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::permissions::current_user_workspace_permissions_for_auth;
 use crate::permissions::records_permissions_for_auth;
+use crate::permissions::user_workspace_permissions_for_auth;
 use crate::query::cursor::encode_cursor_data;
 use crate::query::runner::create_many;
 use crate::query::runner::create_one_with_snapshot;
@@ -1863,7 +1864,7 @@ async fn sign_record_file_fields(
 
 fn file_extension_from_stored_path(path: &str) -> String {
     let filename = path.rsplit('/').next().unwrap_or(path);
-    crate::file::validation::file_extension(filename).to_ascii_lowercase()
+    crate::file::validation::extname(filename)
 }
 
 fn apply_file_preview_metadata(file: &mut Value, path: &str, url: String) {
@@ -2092,9 +2093,20 @@ async fn core_operation(
         "currentUser" => current_user(state, auth, &field.selection).await,
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
         "createFileUpload" => {
+            let raw_folder = field
+                .argument("fileFolder")
+                .and_then(Value::as_str)
+                .ok_or_else(|| GraphQlError::user_input("Argument \"fileFolder\" is required"))?;
+            let folder = FileFolder::parse(raw_folder).ok_or_else(|| {
+                GraphQlError::user_input(format!(
+                    "Argument \"fileFolder\" got invalid value \"{raw_folder}\""
+                ))
+            })?;
+            require_file_upload_permission(state, workspace_id, auth, Some(folder), true).await?;
             crate::file::upload::graphql_create_file_upload(state, workspace_id, field).await
         }
         "completeFileUpload" => {
+            require_file_upload_permission(state, workspace_id, auth, None, false).await?;
             crate::file::upload::graphql_complete_file_upload(state, workspace_id, field).await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
@@ -2102,6 +2114,76 @@ async fn core_operation(
             "Core field \"{}\" is not implemented by this endpoint",
             field.name
         ))),
+    }
+}
+
+fn permission_flag_denied() -> GraphQlError {
+    GraphQlError::forbidden("Entity performing the request does not have permission")
+        .with_extensions(json!({
+            "subCode": "PERMISSION_DENIED",
+            "userFriendlyMessage": "You do not have permission to access this feature. Please contact your workspace administrator for access."
+        }))
+}
+
+async fn require_file_upload_permission(
+    state: &AppState,
+    workspace_id: Uuid,
+    auth: &AuthContext,
+    folder: Option<FileFolder>,
+    allow_workspace_activation: bool,
+) -> Result<(), GraphQlError> {
+    if folder == Some(FileFolder::AppTarball) && auth.application_id.is_some() {
+        let scoped_application = auth
+            .application_source_type
+            .as_deref()
+            .is_none_or(|source| !source.eq_ignore_ascii_case("oauth-only"));
+        if scoped_application {
+            return Err(permission_flag_denied());
+        }
+    }
+
+    if allow_workspace_activation {
+        let activation_status = sqlx::query_scalar::<_, String>(
+            "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_optional(&state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?
+        .ok_or_else(|| GraphQlError::not_found("Workspace not found"))?;
+        if matches!(
+            activation_status.as_str(),
+            "PENDING_CREATION" | "ONGOING_CREATION"
+        ) {
+            return Ok(());
+        }
+    }
+
+    let accepted_flags: &[&str] = match folder {
+        Some(FileFolder::CorePicture) => &[
+            "UPLOAD_FILE",
+            "WORKSPACE",
+            "WORKSPACE_MEMBERS",
+            "PROFILE_INFORMATION",
+        ],
+        _ => &["UPLOAD_FILE"],
+    };
+    let permission_set = user_workspace_permissions_for_auth(state, auth)
+        .await
+        .map_err(GraphQlError::from)?
+        .ok_or_else(permission_flag_denied)?;
+    let flags = permission_set
+        .get("permissionFlags")
+        .and_then(Value::as_object);
+    if accepted_flags.iter().any(|flag| {
+        flags
+            .and_then(|flags| flags.get(*flag))
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    }) {
+        Ok(())
+    } else {
+        Err(permission_flag_denied())
     }
 }
 
@@ -2796,6 +2878,145 @@ mod tests {
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::flat::FlatWorkspaceMaps;
 
+    fn core_field(name: &str, arguments: &[(&str, Value)]) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: arguments
+                .iter()
+                .map(|(key, value)| (String::from(*key), value.clone()))
+                .collect(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
+    }
+
+    #[tokio::test]
+    async fn direct_file_upload_graphql_mutations_deny_without_permission_and_create_no_rows() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded upload authorization workspace");
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("file-upload-{}@example.test", user_id.simple()))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("upload authorization user");
+        let user_workspace_id = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("upload authorization membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload authorization role target");
+
+        let auth = AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            application_id: None,
+            application_authorization_id: None,
+            application_source_type: None,
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        };
+        let before = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file count before denied requests");
+        let create = core_field(
+            "createFileUpload",
+            &[
+                ("filename", json!("contract.pdf")),
+                ("size", json!(12.0)),
+                ("fileFolder", json!("files-field")),
+                ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
+            ],
+        );
+        let create_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &create)
+            .await
+            .expect_err("create upload is forbidden without UPLOAD_FILE");
+        let complete = core_field(
+            "completeFileUpload",
+            &[("fileId", json!(Uuid::new_v4().to_string()))],
+        );
+        let complete_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &complete)
+            .await
+            .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        let mut scoped_application = auth.clone();
+        scoped_application.token_type = crate::auth::jwt_service::TokenType::ApplicationAccess;
+        scoped_application.application_id = Some(application_id);
+        scoped_application.application_source_type = Some(String::from("local"));
+        let app_tarball = core_field(
+            "createFileUpload",
+            &[
+                ("filename", json!("application.tgz")),
+                ("size", json!(12.0)),
+                ("fileFolder", json!("app-tarball")),
+            ],
+        );
+        let app_tarball_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &scoped_application,
+            &app_tarball,
+        )
+        .await
+        .expect_err("scoped applications cannot upload application tarballs");
+
+        for error in [create_error, complete_error, app_tarball_error] {
+            assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
+            assert_eq!(error.extensions["subCode"], "PERMISSION_DENIED");
+        }
+        let after = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file count after denied requests");
+        assert_eq!(after, before);
+    }
+
     #[test]
     fn search_locale_header_normalization_matches_upstream() {
         assert_eq!(normalize_locale(None), "en");
@@ -3058,5 +3279,25 @@ mod tests {
             json!("This record already exists. Please check your data and try again.")
         );
         assert!(error["extensions"].get("subCode").is_none());
+    }
+
+    #[test]
+    fn file_preview_metadata_is_derived_from_the_persisted_filename() {
+        let mut file = json!({"fileId": "file-id", "label": "contract.pdf"});
+        apply_file_preview_metadata(
+            &mut file,
+            "files-field/file-id.PDF",
+            String::from("/file/files-field/file-id"),
+        );
+        assert_eq!(file["extension"], ".PDF");
+        assert_eq!(file["url"], "/file/files-field/file-id");
+
+        let mut hidden_file = json!({"fileId": "file-id", "label": ".env"});
+        apply_file_preview_metadata(
+            &mut hidden_file,
+            "files-field/file-id.env",
+            String::from("/file/files-field/file-id"),
+        );
+        assert_eq!(hidden_file["extension"], ".env");
     }
 }

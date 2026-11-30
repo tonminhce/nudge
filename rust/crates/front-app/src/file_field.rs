@@ -2,6 +2,8 @@ use front_core::access_context::PermissionFlag;
 #[cfg(target_arch = "wasm32")]
 use front_core::file_upload::files_field_accepts_mime_type;
 #[cfg(target_arch = "wasm32")]
+use front_core::file_upload::files_field_extension_from_name;
+#[cfg(target_arch = "wasm32")]
 use front_core::file_upload::files_field_max_values;
 #[cfg(target_arch = "wasm32")]
 use front_core::file_upload::files_field_value;
@@ -20,6 +22,8 @@ use serde_json::Value;
 use std::rc::Rc;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use web_sys::AbortController;
 #[cfg(target_arch = "wasm32")]
 use web_sys::DragEvent;
 #[cfg(target_arch = "wasm32")]
@@ -55,6 +59,7 @@ pub fn FileFieldEditor(
     let upload_rows = RwSignal::new(Vec::<UploadRow>::new());
     let next_upload_id = RwSignal::new(0_u64);
     let is_uploading = RwSignal::new(false);
+    let active_upload = RwSignal::new(None::<AbortController>);
     let error = RwSignal::new(None::<String>);
     let is_dragging = RwSignal::new(false);
     let field_name = field.name.clone();
@@ -63,6 +68,17 @@ pub fn FileFieldEditor(
     let field_metadata_id = field.id.clone();
     let max_number_of_values = files_field_max_values(field.settings.as_ref());
     let can_remove = field.is_ui_editable;
+    let cleanup_active_upload = active_upload;
+    let cleanup_pending_uploads = pending_uploads;
+    let cleanup_is_uploading = is_uploading;
+    on_cleanup(move || {
+        if let Some(controller) = cleanup_active_upload.get_untracked() {
+            controller.abort();
+            cleanup_active_upload.set(None);
+            cleanup_is_uploading.set(false);
+            cleanup_pending_uploads.update(|count| *count = count.saturating_sub(1));
+        }
+    });
     let upload_selected = {
         let access = access.clone();
         Rc::new(move |files: Vec<File>| {
@@ -151,6 +167,22 @@ pub fn FileFieldEditor(
                 return;
             }
 
+            let controller = match AbortController::new() {
+                Ok(controller) => controller,
+                Err(_) => {
+                    for (id, _) in &queued_files {
+                        upload_rows.update(|rows| {
+                            if let Some(row) = rows.iter_mut().find(|row| row.id == *id) {
+                                row.state.fail(String::from("Could not start file upload."));
+                            }
+                        });
+                    }
+                    return;
+                }
+            };
+            let signal = controller.signal();
+            active_upload.set(Some(controller.clone()));
+
             is_uploading.set(true);
             pending_uploads.update(|count| *count += 1);
             let field_name = upload_field_name.clone();
@@ -159,6 +191,19 @@ pub fn FileFieldEditor(
             crate::app::spawn_scoped(async move {
                 let client = front_core::client::BrowserGraphQLClient::new();
                 for (id, file) in queued_files {
+                    if signal.aborted() {
+                        upload_rows.update(|rows| {
+                            for row in rows.iter_mut() {
+                                if matches!(
+                                    &row.state,
+                                    FileUploadState::Queued | FileUploadState::Uploading { .. }
+                                ) {
+                                    row.state.cancel();
+                                }
+                            }
+                        });
+                        break;
+                    }
                     let total = file.size() as u64;
                     upload_rows.update(|rows| {
                         if let Some(row) = rows.iter_mut().find(|row| row.id == id) {
@@ -172,6 +217,7 @@ pub fn FileFieldEditor(
                         &file,
                         &field_metadata_id,
                         &token,
+                        &signal,
                         move |loaded, total| {
                             progress_rows.update(|rows| {
                                 if let Some(row) = rows.iter_mut().find(|row| row.id == id) {
@@ -183,7 +229,7 @@ pub fn FileFieldEditor(
                     .await;
                     match result {
                         Ok(uploaded) => {
-                            let extension = file_extension(&file.name());
+                            let extension = files_field_extension_from_name(&file.name());
                             let value = files_field_value(&uploaded, &file.name(), &extension);
                             draft.update(|draft| {
                                 let files = draft
@@ -201,6 +247,19 @@ pub fn FileFieldEditor(
                                 }
                             });
                         }
+                        Err(front_core::client::ClientError::Cancelled) => {
+                            upload_rows.update(|rows| {
+                                for row in rows.iter_mut() {
+                                    if matches!(
+                                        &row.state,
+                                        FileUploadState::Queued | FileUploadState::Uploading { .. }
+                                    ) {
+                                        row.state.cancel();
+                                    }
+                                }
+                            });
+                            break;
+                        }
                         Err(upload_error) => {
                             upload_rows.update(|rows| {
                                 if let Some(row) = rows.iter_mut().find(|row| row.id == id) {
@@ -210,6 +269,7 @@ pub fn FileFieldEditor(
                         }
                     }
                 }
+                active_upload.set(None);
                 is_uploading.set(false);
                 pending_uploads.update(|count| *count = count.saturating_sub(1));
             });
@@ -333,6 +393,7 @@ fn FileAttachmentItem(
     let extension = file["extension"]
         .as_str()
         .unwrap_or_default()
+        .trim_start_matches('.')
         .to_ascii_lowercase();
     let show_image_preview = is_image_extension(&extension);
     let show_browser_preview = is_browser_preview_extension(&extension);
@@ -465,6 +526,7 @@ fn UploadProgressRow(row: UploadRow, rows: RwSignal<Vec<UploadRow>>) -> impl Int
             }.into_any()
         }
         FileUploadState::Completed => view! { <span>"Uploaded"</span> }.into_any(),
+        FileUploadState::Cancelled => view! { <span>"Cancelled"</span> }.into_any(),
         FileUploadState::Failed(message) => view! {
             <span class="files-field-error">{message}</span>
             <button type="button" class="files-field-dismiss" aria-label=format!("Dismiss error for {filename}") on:click=move |_| {
@@ -506,15 +568,6 @@ fn file_key(index: usize, file: &Value) -> String {
         .filter(|file_id| !file_id.is_empty())
         .map(str::to_string)
         .unwrap_or_else(|| index.to_string())
-}
-
-#[cfg(target_arch = "wasm32")]
-fn file_extension(filename: &str) -> String {
-    filename
-        .rsplit_once('.')
-        .map(|(_, extension)| extension.trim().to_ascii_lowercase())
-        .filter(|extension| !extension.is_empty())
-        .unwrap_or_default()
 }
 
 fn file_extension_label(extension: &str) -> String {
@@ -593,12 +646,5 @@ mod tests {
             safe_file_url(Some("/file/files-field/id")),
             Some(String::from("/file/files-field/id"))
         );
-    }
-
-    #[cfg(target_arch = "wasm32")]
-    #[test]
-    fn uploaded_file_extensions_are_normalized() {
-        assert_eq!(super::file_extension("Proposal.PDF"), "pdf");
-        assert_eq!(super::file_extension("README"), "");
     }
 }

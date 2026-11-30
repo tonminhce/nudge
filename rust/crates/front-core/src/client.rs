@@ -76,6 +76,8 @@ pub enum ClientError {
     MissingData,
     #[error("transport failed: {0}")]
     Transport(String),
+    #[error("File upload was cancelled")]
+    Cancelled,
     #[error("SSE failed: {0}")]
     Sse(#[from] crate::sse::SseError),
     #[cfg(target_arch = "wasm32")]
@@ -94,6 +96,8 @@ pub struct RequestOptions {
     pub variables: Option<Value>,
     pub bearer_token: Option<String>,
     pub session_cookie: Option<String>,
+    #[cfg(target_arch = "wasm32")]
+    pub abort_signal: Option<web_sys::AbortSignal>,
 }
 
 impl RequestOptions {
@@ -104,6 +108,8 @@ impl RequestOptions {
             variables: None,
             bearer_token: None,
             session_cookie: None,
+            #[cfg(target_arch = "wasm32")]
+            abort_signal: None,
         }
     }
 
@@ -124,6 +130,12 @@ impl RequestOptions {
 
     pub fn session_cookie(mut self, cookie: impl Into<String>) -> Self {
         self.session_cookie = Some(cookie.into());
+        self
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn abort_signal(mut self, signal: web_sys::AbortSignal) -> Self {
+        self.abort_signal = Some(signal);
         self
     }
 }
@@ -314,6 +326,7 @@ impl GraphQLClient for BrowserGraphQLClient {
         }
 
         let mut builder = gloo_net::http::Request::post(&url);
+        builder = builder.abort_signal(options.abort_signal.as_ref());
         let uses_bearer = options.bearer_token.is_some();
         if let Some(token) = options.bearer_token {
             builder = builder.header("authorization", &format!("Bearer {token}"));

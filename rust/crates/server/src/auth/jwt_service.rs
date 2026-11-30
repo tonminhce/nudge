@@ -23,6 +23,7 @@ pub enum TokenType {
     Playground,
     File,
     FileUpload,
+    ApplicationAccess,
 }
 
 impl TokenType {
@@ -36,6 +37,7 @@ impl TokenType {
             TokenType::Playground => "PLAYGROUND",
             TokenType::File => "FILE",
             TokenType::FileUpload => "FILE_UPLOAD",
+            TokenType::ApplicationAccess => "APPLICATION_ACCESS",
         }
     }
 
@@ -49,6 +51,7 @@ impl TokenType {
             "PLAYGROUND" => TokenType::Playground,
             "FILE" => TokenType::File,
             "FILE_UPLOAD" => TokenType::FileUpload,
+            "APPLICATION_ACCESS" => TokenType::ApplicationAccess,
             _ => return None,
         })
     }
@@ -307,6 +310,7 @@ mod tests {
             TokenType::Playground,
             TokenType::File,
             TokenType::FileUpload,
+            TokenType::ApplicationAccess,
         ] {
             assert_eq!(TokenType::parse(token_type.as_str()), Some(token_type));
         }

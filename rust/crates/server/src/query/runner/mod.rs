@@ -11,6 +11,7 @@ pub mod aggregate;
 pub mod base;
 pub mod create;
 pub mod duplicates;
+pub(crate) mod files_field_sync;
 pub mod find_many;
 pub mod find_one;
 pub mod group_by;

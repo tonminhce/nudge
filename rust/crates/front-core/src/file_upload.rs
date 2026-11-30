@@ -38,6 +38,7 @@ pub enum FileUploadState {
     Uploading { loaded: u64, total: u64 },
     Completed,
     Failed(String),
+    Cancelled,
 }
 
 impl FileUploadState {
@@ -50,7 +51,7 @@ impl FileUploadState {
                 };
                 true
             }
-            Self::Completed | Self::Failed(_) => false,
+            Self::Completed | Self::Failed(_) | Self::Cancelled => false,
         }
     }
 
@@ -60,7 +61,7 @@ impl FileUploadState {
                 *self = Self::Completed;
                 true
             }
-            Self::Completed | Self::Failed(_) => false,
+            Self::Completed | Self::Failed(_) | Self::Cancelled => false,
         }
     }
 
@@ -70,7 +71,17 @@ impl FileUploadState {
                 *self = Self::Failed(message);
                 true
             }
-            Self::Completed | Self::Failed(_) => false,
+            Self::Completed | Self::Failed(_) | Self::Cancelled => false,
+        }
+    }
+
+    pub fn cancel(&mut self) -> bool {
+        match self {
+            Self::Queued | Self::Uploading { .. } => {
+                *self = Self::Cancelled;
+                true
+            }
+            Self::Completed | Self::Failed(_) | Self::Cancelled => false,
         }
     }
 
@@ -129,6 +140,15 @@ pub fn files_field_value(uploaded: &CompletedFileUpload, label: &str, extension:
         "extension": extension,
         "url": uploaded.url,
     })
+}
+
+pub fn files_field_extension_from_name(filename: &str) -> String {
+    let mut parts = filename.split('.').collect::<Vec<_>>();
+    if parts.len() > 1 {
+        String::from(parts.pop().unwrap_or_default())
+    } else {
+        String::new()
+    }
 }
 
 pub fn sanitize_files_field_value(value: &Value) -> Value {
@@ -211,12 +231,59 @@ pub async fn complete_file_upload<C: GraphQLClient + ?Sized>(
 }
 
 #[cfg(target_arch = "wasm32")]
+async fn create_file_upload_with_signal<C: GraphQLClient + ?Sized>(
+    client: &C,
+    base_url: &str,
+    filename: &str,
+    size: u64,
+    field_metadata_id: &str,
+    bearer_token: &str,
+    signal: &web_sys::AbortSignal,
+) -> Result<FileUploadTarget, ClientError> {
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
+    let options = create_upload_request_options(filename, size, field_metadata_id, bearer_token)
+        .abort_signal(signal.clone());
+    let response = client
+        .execute_data(base_url, CREATE_FILE_UPLOAD_MUTATION, options)
+        .await?;
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
+    serde_json::from_value(response["createFileUpload"].clone()).map_err(ClientError::Json)
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn complete_file_upload_with_signal<C: GraphQLClient + ?Sized>(
+    client: &C,
+    base_url: &str,
+    file_id: &str,
+    bearer_token: &str,
+    signal: &web_sys::AbortSignal,
+) -> Result<CompletedFileUpload, ClientError> {
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
+    let options =
+        complete_upload_request_options(file_id, bearer_token).abort_signal(signal.clone());
+    let response = client
+        .execute_data(base_url, COMPLETE_FILE_UPLOAD_MUTATION, options)
+        .await?;
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
+    serde_json::from_value(response["completeFileUpload"].clone()).map_err(ClientError::Json)
+}
+
+#[cfg(target_arch = "wasm32")]
 pub async fn upload_file_with_progress<C, F>(
     client: &C,
     base_url: &str,
     file: &web_sys::File,
     field_metadata_id: &str,
     bearer_token: &str,
+    signal: &web_sys::AbortSignal,
     on_progress: F,
 ) -> Result<CompletedFileUpload, ClientError>
 where
@@ -225,29 +292,35 @@ where
 {
     validate_files_field_file(file.size() as u64)
         .map_err(|error| ClientError::Transport(error.to_string()))?;
-    let target = create_file_upload(
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
+    let target = create_file_upload_with_signal(
         client,
         base_url,
         &file.name(),
         file.size() as u64,
         field_metadata_id,
         bearer_token,
+        signal,
     )
     .await?;
-    put_file(&target, file, on_progress).await?;
-    complete_file_upload(client, base_url, &target.file_id, bearer_token).await
+    put_file(&target, file, signal, on_progress).await?;
+    complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal).await
 }
 
 #[cfg(target_arch = "wasm32")]
 async fn put_file<F>(
     target: &FileUploadTarget,
     file: &web_sys::File,
+    signal: &web_sys::AbortSignal,
     mut on_progress: F,
 ) -> Result<(), ClientError>
 where
     F: FnMut(u64, u64) + 'static,
 {
     use futures_channel::oneshot;
+    use std::cell::Cell;
     use std::cell::RefCell;
     use std::rc::Rc;
     use wasm_bindgen::closure::Closure;
@@ -255,6 +328,10 @@ where
     use web_sys::Event;
     use web_sys::ProgressEvent;
     use web_sys::XmlHttpRequest;
+
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
 
     let request = XmlHttpRequest::new()
         .map_err(|_| ClientError::Transport(String::from("Could not start file upload")))?;
@@ -283,9 +360,12 @@ where
 
     let (sender, receiver) = oneshot::channel::<Result<(), String>>();
     let sender = Rc::new(RefCell::new(Some(sender)));
+    let terminal = Rc::new(Cell::new(false));
     let load_sender = Rc::clone(&sender);
     let load_request = request.clone();
+    let load_terminal = Rc::clone(&terminal);
     let load = Closure::<dyn FnMut(Event)>::new(move |_: Event| {
+        load_terminal.set(true);
         let status = load_request.status().unwrap_or_default();
         let result = if (200..300).contains(&status) {
             Ok(())
@@ -297,7 +377,9 @@ where
         }
     });
     let error_sender = Rc::clone(&sender);
+    let error_terminal = Rc::clone(&terminal);
     let error = Closure::<dyn FnMut(Event)>::new(move |_: Event| {
+        error_terminal.set(true);
         if let Some(sender) = error_sender.borrow_mut().take() {
             let _ = sender.send(Err(String::from(
                 "File upload failed because of a network error.",
@@ -305,9 +387,11 @@ where
         }
     });
     let abort_sender = Rc::clone(&sender);
+    let abort_terminal = Rc::clone(&terminal);
     let abort = Closure::<dyn FnMut(Event)>::new(move |_: Event| {
+        abort_terminal.set(true);
         if let Some(sender) = abort_sender.borrow_mut().take() {
-            let _ = sender.send(Err(String::from("File upload was cancelled.")));
+            let _ = sender.send(Err(String::from("File upload was cancelled")));
         }
     });
 
@@ -346,7 +430,14 @@ where
         )));
     }
 
-    if request.send_with_opt_blob(Some(file)).is_err() {
+    let abort_request = request.clone();
+    let signal_abort = Closure::<dyn FnMut(Event)>::new(move |_: Event| {
+        let _ = abort_request.abort();
+    });
+    if signal
+        .add_event_listener_with_callback("abort", signal_abort.as_ref().unchecked_ref())
+        .is_err()
+    {
         let _ = upload
             .remove_event_listener_with_callback("progress", progress.as_ref().unchecked_ref());
         let _ = request.remove_event_listener_with_callback("load", load.as_ref().unchecked_ref());
@@ -355,21 +446,82 @@ where
         let _ =
             request.remove_event_listener_with_callback("abort", abort.as_ref().unchecked_ref());
         return Err(ClientError::Transport(String::from(
+            "Could not prepare file upload cancellation",
+        )));
+    }
+
+    let guard = XhrUploadGuard {
+        request: request.clone(),
+        upload: upload.clone(),
+        signal: signal.clone(),
+        progress,
+        load,
+        error,
+        abort,
+        signal_abort,
+        terminal,
+    };
+
+    if signal.aborted() {
+        return Err(ClientError::Cancelled);
+    }
+
+    if request.send_with_opt_blob(Some(file)).is_err() {
+        return Err(ClientError::Transport(String::from(
             "Could not send file upload",
         )));
     }
 
     let result = receiver.await;
-    let _ =
-        upload.remove_event_listener_with_callback("progress", progress.as_ref().unchecked_ref());
-    let _ = request.remove_event_listener_with_callback("load", load.as_ref().unchecked_ref());
-    let _ = request.remove_event_listener_with_callback("error", error.as_ref().unchecked_ref());
-    let _ = request.remove_event_listener_with_callback("abort", abort.as_ref().unchecked_ref());
+    drop(guard);
     match result {
-        Ok(result) => result.map_err(ClientError::Transport),
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(message)) if message == "File upload was cancelled" => Err(ClientError::Cancelled),
+        Ok(Err(message)) => Err(ClientError::Transport(message)),
         Err(_) => Err(ClientError::Transport(String::from(
             "File upload ended unexpectedly",
         ))),
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+struct XhrUploadGuard {
+    request: web_sys::XmlHttpRequest,
+    upload: web_sys::XmlHttpRequestUpload,
+    signal: web_sys::AbortSignal,
+    progress: wasm_bindgen::closure::Closure<dyn FnMut(web_sys::ProgressEvent)>,
+    load: wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)>,
+    error: wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)>,
+    abort: wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)>,
+    signal_abort: wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)>,
+    terminal: std::rc::Rc<std::cell::Cell<bool>>,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for XhrUploadGuard {
+    fn drop(&mut self) {
+        use wasm_bindgen::JsCast;
+
+        let _ = self.upload.remove_event_listener_with_callback(
+            "progress",
+            self.progress.as_ref().unchecked_ref(),
+        );
+        let _ = self
+            .request
+            .remove_event_listener_with_callback("load", self.load.as_ref().unchecked_ref());
+        let _ = self
+            .request
+            .remove_event_listener_with_callback("error", self.error.as_ref().unchecked_ref());
+        let _ = self
+            .request
+            .remove_event_listener_with_callback("abort", self.abort.as_ref().unchecked_ref());
+        let _ = self.signal.remove_event_listener_with_callback(
+            "abort",
+            self.signal_abort.as_ref().unchecked_ref(),
+        );
+        if !self.terminal.get() {
+            let _ = self.request.abort();
+        }
     }
 }
 
@@ -443,6 +595,15 @@ mod tests {
     }
 
     #[test]
+    fn file_extension_matches_the_upstream_split_behavior() {
+        assert_eq!(files_field_extension_from_name(".env"), "env");
+        assert_eq!(files_field_extension_from_name("archive.tar.gz"), "gz");
+        assert_eq!(files_field_extension_from_name("Proposal.PDF"), "PDF");
+        assert_eq!(files_field_extension_from_name("README"), "");
+        assert_eq!(files_field_extension_from_name("filename."), "");
+    }
+
+    #[test]
     fn file_field_accepts_any_mime_and_enforces_nonempty_one_gib_uploads() {
         assert!(files_field_accepts_mime_type("application/pdf"));
         assert!(files_field_accepts_mime_type("application/octet-stream"));
@@ -486,5 +647,13 @@ mod tests {
         let mut failed = FileUploadState::Queued;
         assert!(failed.fail(String::from("network error")));
         assert!(!failed.set_progress(5, 10));
+
+        let mut cancelled = FileUploadState::Uploading {
+            loaded: 5,
+            total: 10,
+        };
+        assert!(cancelled.cancel());
+        assert_eq!(cancelled, FileUploadState::Cancelled);
+        assert!(!cancelled.complete());
     }
 }

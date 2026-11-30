@@ -20,6 +20,8 @@ use super::base::normalize_record_links;
 use super::base::resolve_where_clauses;
 use super::base::ObjectModel;
 use super::base::RunnerSchema;
+use super::files_field_sync::has_file_field_values;
+use super::files_field_sync::sync_file_fields_on_create;
 use super::permissions::validate_write;
 use super::position::override_position_on_records;
 use super::relation_nested::resolve_relation_nested_queries;
@@ -117,11 +119,12 @@ pub async fn create_many(
         }
 
         if !pending.is_empty() {
-            let records = pending
+            let mut records = pending
                 .iter()
                 .map(|(_, record)| record.clone())
                 .collect::<Vec<_>>();
-            let inserted = if validate_rls || recompute_access_groups {
+            let sync_files = has_file_field_values(model, &records);
+            let inserted = if validate_rls || recompute_access_groups || sync_files {
                 let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
                 if recompute_access_groups {
                     crate::permissions::access_group::lock_company_access_groups(
@@ -132,6 +135,9 @@ pub async fn create_many(
                     .map_err(|error| {
                         RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
                     })?;
+                }
+                if sync_files {
+                    sync_file_fields_on_create(&mut transaction, model, &mut records).await?;
                 }
                 let inserted = insert_records(&mut *transaction, &model.shape, &records).await?;
                 if validate_rls {
@@ -173,7 +179,8 @@ pub async fn create_many(
             .collect();
     }
 
-    if validate_rls || recompute_access_groups {
+    let sync_files = has_file_field_values(model, &records);
+    if validate_rls || recompute_access_groups || sync_files {
         let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
         if recompute_access_groups {
             crate::permissions::access_group::lock_company_access_groups(&mut transaction, schema)
@@ -181,6 +188,9 @@ pub async fn create_many(
                 .map_err(|error| {
                     RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
                 })?;
+        }
+        if sync_files {
+            sync_file_fields_on_create(&mut transaction, model, &mut records).await?;
         }
         let ids = insert_records(&mut *transaction, &model.shape, &records).await?;
         if validate_rls {
