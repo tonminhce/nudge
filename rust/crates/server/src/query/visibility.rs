@@ -2509,6 +2509,318 @@ mod db_tests {
         let maps = load_workspace_flat_maps(&seeded.state.core_pool, seeded.workspace_id)
             .await
             .expect("load flat maps for missing association schema");
+        let all_objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let message_object = all_objects
+            .iter()
+            .find(|object| object.name_singular == MESSAGE_OBJECT)
+            .expect("message object metadata");
+        let is_draft_field = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|field| field.object_metadata_id == message_object.id && field.name == "isDraft")
+            .expect("message draft field metadata");
+        let message_view_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.view WHERE \"workspaceId\" = $1 AND \"objectMetadataId\" = $2 \
+             AND key = 'INDEX' AND \"deletedAt\" IS NULL ORDER BY id LIMIT 1",
+        )
+        .bind(seeded.workspace_id)
+        .bind(message_object.id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("seeded message index view");
+        sqlx::query(
+            "INSERT INTO core.\"viewFilter\" \
+             (id, \"universalIdentifier\", \"fieldMetadataId\", operand, value, \
+              \"viewFilterGroupId\", \"positionInViewFilterGroup\", \"subFieldName\", \
+              \"relationTargetFieldMetadataId\", \"viewId\", \"workspaceId\", \"applicationId\") \
+             VALUES ($1, $2, $3, 'IS', $4::jsonb, NULL, 0, NULL, NULL, $5, $6, $7)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(is_draft_field.id)
+        .bind(json!(false))
+        .bind(message_view_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert view filter for GroupBy parity");
+        let view_filter = crate::query::runner::merge_group_by_view_filter(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            &message_view_id.to_string(),
+            None,
+        )
+        .await
+        .expect("resolve view filters for GroupBy")
+        .expect("view filter value");
+        assert_eq!(view_filter, json!({"isDraft": {"eq": false}}));
+        let view_groups = group_by(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            Some(&view_filter),
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("isDraft"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect("run GroupBy using view filters");
+        assert_eq!(view_groups.len(), 1);
+        assert_eq!(view_groups[0].group_key, json!([false]));
+        sqlx::query(
+            "UPDATE core.view SET \"anyFieldFilterValue\" = 'Secret' WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(message_view_id)
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("set GroupBy view search filter");
+        let owner_view_filter = crate::query::runner::merge_group_by_view_filter(
+            &seeded.state.core_pool,
+            &owner_schema,
+            MESSAGE_OBJECT,
+            &message_view_id.to_string(),
+            None,
+        )
+        .await
+        .expect("resolve view filters for owner")
+        .expect("owner view filter value");
+        let owner_view_groups = group_by(
+            &seeded.state.core_pool,
+            &owner_schema,
+            MESSAGE_OBJECT,
+            Some(&owner_view_filter),
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("isDraft"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect("run owner GroupBy using view search filter");
+        assert_eq!(owner_view_groups.len(), 1);
+        assert_eq!(owner_view_groups[0].group_key, json!([false]));
+        assert_eq!(
+            owner_view_groups[0]
+                .values
+                .iter()
+                .find(|(name, _)| name == "totalCount")
+                .map(|(_, count)| count),
+            Some(&json!(2))
+        );
+        let outsider_view_filter = crate::query::runner::merge_group_by_view_filter(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            &message_view_id.to_string(),
+            None,
+        )
+        .await
+        .expect("resolve view filters for outsider")
+        .expect("outsider view filter value");
+        let outsider_view_groups = group_by(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            Some(&outsider_view_filter),
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("isDraft"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect("run outsider GroupBy using masked view search filter");
+        assert!(outsider_view_groups.is_empty());
+        let mut unreadable_permissions = crate::permissions::full_access_records_permissions(
+            all_objects.iter().map(|object| object.id),
+        );
+        unreadable_permissions
+            .objects
+            .get_mut(&message_object.id.to_string())
+            .expect("message permissions")
+            .unreadable_fields
+            .push(is_draft_field.id.to_string());
+        let rest_group_by_schema = RunnerSchema::build_for_rest_with_permissions(
+            &seeded.workspace_id,
+            &all_objects,
+            &maps.field_metadata_maps,
+            &maps.index_metadata_maps,
+            unreadable_permissions,
+            Some(outsider_user_workspace_id),
+        )
+        .expect("REST permissions schema with unreadable GroupBy field");
+        let unreadable_dimension_error = group_by(
+            &seeded.state.core_pool,
+            &rest_group_by_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("isDraft"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect_err("REST GroupBy rejects an unreadable dimension before SQL");
+        assert_eq!(unreadable_dimension_error.code(), "PERMISSION_DENIED");
+        let unreadable_aggregate_error = group_by(
+            &seeded.state.core_pool,
+            &rest_group_by_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("subject"),
+                ..Default::default()
+            }],
+            &[Aggregate {
+                operation: AggregateOperation::CountTrue,
+                field_name: Some(String::from("isDraft")),
+                sub_field_name: None,
+            }],
+            None,
+            None,
+        )
+        .await
+        .expect_err("REST GroupBy rejects an unreadable aggregate before SQL");
+        assert_eq!(unreadable_aggregate_error.code(), "PERMISSION_DENIED");
+
+        let company_object = all_objects
+            .iter()
+            .find(|object| object.name_singular == "company")
+            .expect("company object metadata");
+        let mut relation_permissions = crate::permissions::full_access_records_permissions(
+            all_objects.iter().map(|object| object.id),
+        );
+        relation_permissions
+            .objects
+            .get_mut(&company_object.id.to_string())
+            .expect("company permissions")
+            .can_read_all_records = false;
+        let relation_filter_schema = RunnerSchema::build_with_permissions(
+            &seeded.workspace_id,
+            &all_objects,
+            &maps.field_metadata_maps,
+            &maps.index_metadata_maps,
+            relation_permissions,
+            Some(outsider_user_workspace_id),
+        )
+        .expect("relation filter permissions schema");
+        let relation_filter_error = group_by(
+            &seeded.state.core_pool,
+            &relation_filter_schema,
+            "person",
+            Some(&json!({"company": {"name": {"eq": "Private Company"}}})),
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("jobTitle"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect_err("relation filters fail closed for RLS-restricted targets");
+        assert_eq!(relation_filter_error.code(), "PERMISSION_DENIED");
+        let relation_id_filter_error = group_by(
+            &seeded.state.core_pool,
+            &relation_filter_schema,
+            "person",
+            Some(&json!({"companyId": {"eq": Uuid::new_v4().to_string()}})),
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("jobTitle"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect_err("relation id filters fail closed for RLS-restricted targets");
+        assert_eq!(relation_id_filter_error.code(), "PERMISSION_DENIED");
+        let relation_find_many_error = crate::query::runner::find_many(
+            &seeded.state.core_pool,
+            &relation_filter_schema,
+            "person",
+            &crate::query::runner::FindManyArgs {
+                filter: Some(json!({"company": {"name": {"eq": "Private Company"}}})),
+                first: Some(10),
+                selected_field_names: vec![String::from("id")],
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect_err("findMany relation filters fail closed for RLS-restricted targets");
+        assert_eq!(relation_find_many_error.code(), "PERMISSION_DENIED");
+        let company_name_field = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|field| field.object_metadata_id == company_object.id && field.name == "name")
+            .expect("company name metadata");
+        let mut relation_field_permissions = crate::permissions::full_access_records_permissions(
+            all_objects.iter().map(|object| object.id),
+        );
+        relation_field_permissions
+            .objects
+            .get_mut(&company_object.id.to_string())
+            .expect("company field permissions")
+            .unreadable_fields
+            .push(company_name_field.id.to_string());
+        let relation_field_schema = RunnerSchema::build_with_permissions(
+            &seeded.workspace_id,
+            &all_objects,
+            &maps.field_metadata_maps,
+            &maps.index_metadata_maps,
+            relation_field_permissions,
+            Some(outsider_user_workspace_id),
+        )
+        .expect("relation field permissions schema");
+        let relation_field_error = group_by(
+            &seeded.state.core_pool,
+            &relation_field_schema,
+            "person",
+            Some(&json!({"company": {"name": {"eq": "Private Company"}}})),
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("jobTitle"),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect_err("relation filters reject unreadable target fields");
+        assert_eq!(relation_field_error.code(), "PERMISSION_DENIED");
+
         let objects = maps
             .object_metadata_maps
             .by_universal_identifier
@@ -2693,6 +3005,71 @@ mod db_tests {
         assert_eq!(
             graphql_groups[0]["edges"][0]["node"]["text"],
             json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+        let mut view_group_by = graphql_group_by.clone();
+        view_group_by.arguments.push((
+            String::from("viewId"),
+            Value::String(message_view_id.to_string()),
+        ));
+        let owner_view_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &owner_schema,
+            &view_group_by,
+            resolver,
+        )
+        .await
+        .expect("owner GraphQL GroupBy viewId filters");
+        let owner_view_groups = owner_view_groups
+            .as_array()
+            .expect("owner view GroupBy connections");
+        assert_eq!(owner_view_groups.len(), 2);
+        assert!(owner_view_groups.iter().any(|group| {
+            group["groupByDimensionValues"] == json!([false, "Secret Alpha"])
+                && group["totalCount"] == json!(1)
+        }));
+        let outsider_view_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &outsider_schema,
+            &view_group_by,
+            resolver,
+        )
+        .await
+        .expect("outsider GraphQL GroupBy viewId filters");
+        assert!(outsider_view_groups.as_array().is_some_and(Vec::is_empty));
+
+        let mut owner_record_order_group_by = graphql_group_by.clone();
+        owner_record_order_group_by
+            .arguments
+            .iter_mut()
+            .find(|(name, _)| name == "groupBy")
+            .expect("groupBy argument")
+            .1 = json!([{"isDraft": true}]);
+        owner_record_order_group_by.arguments.push((
+            String::from("filter"),
+            json!({"id": {"in": [first_message_id.to_string(), second_message_id.to_string()]}}),
+        ));
+        let owner_record_order_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &owner_schema,
+            &owner_record_order_group_by,
+            resolver,
+        )
+        .await
+        .expect("owner GroupBy record ordering");
+        let owner_record_order_group = owner_record_order_groups
+            .as_array()
+            .expect("owner record order groups");
+        assert_eq!(owner_record_order_group.len(), 1);
+        assert_eq!(
+            owner_record_order_group[0]["edges"][0]["node"]["subject"],
+            json!("Secret Zulu")
+        );
+        assert_eq!(
+            owner_record_order_group[0]["edges"][1]["node"]["subject"],
+            json!("Secret Alpha")
         );
         let private_draft_group = graphql_groups
             .iter()
@@ -2978,6 +3355,72 @@ mod db_tests {
             !outsider_dimension.contains(&json!("Relation group subject")),
             "relation group keys must not leak a channel-restricted subject: {outsider_dimension:?}"
         );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn group_by_unnest_pages_each_array_dimension_from_ranked_rows() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("GroupBy unnest test requires an isolated workspace database");
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded GroupBy array workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let thread = schema
+            .object("agentChatThread")
+            .expect("agent chat thread model");
+        let table = format!(
+            "{}.{}",
+            quoted_identifier(&thread.shape.schema_name).expect("thread schema"),
+            quoted_identifier(&thread.shape.table_name).expect("thread table")
+        );
+        let insert_sql =
+            format!("INSERT INTO {table} (\"id\", \"writerWorkspaceMemberIds\") VALUES ($1, $2)");
+        for values in [
+            Vec::<String>::new(),
+            vec![String::from("member-a"), String::from("member-b")],
+        ] {
+            sqlx::query(sqlx::AssertSqlSafe(insert_sql.clone()))
+                .bind(Uuid::new_v4())
+                .bind(values)
+                .execute(&seeded.state.core_pool)
+                .await
+                .expect("insert GroupBy array fixture");
+        }
+
+        let groups = group_by(
+            &seeded.state.core_pool,
+            &schema,
+            "agentChatThread",
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("writerWorkspaceMemberIds"),
+                should_unnest: Some(true),
+                ..Default::default()
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect("group by unnest array values");
+        let keys = groups
+            .iter()
+            .map(|group| group.group_key.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            keys,
+            vec![json!(["member-a"]), json!(["member-b"]), json!([null])]
+        );
+        assert!(groups.iter().all(|group| {
+            group
+                .values
+                .iter()
+                .any(|(name, count)| name == "totalCount" && count == &json!(1))
+        }));
 
         test_support::drop_workspace(&seeded).await;
     }

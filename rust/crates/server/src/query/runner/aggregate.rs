@@ -238,7 +238,17 @@ pub fn aggregate_result_name(aggregate: &Aggregate) -> String {
         AggregateOperation::TotalCount => String::from("totalCount"),
         operation => {
             let field_name = aggregate.field_name.as_deref().unwrap_or_default();
-            format!("{}{}", operation.prefix(), capitalize(field_name))
+            let sub_field_name = aggregate
+                .sub_field_name
+                .as_deref()
+                .map(capitalize)
+                .unwrap_or_default();
+            format!(
+                "{}{}{}",
+                operation.prefix(),
+                capitalize(field_name),
+                sub_field_name
+            )
         }
     }
 }

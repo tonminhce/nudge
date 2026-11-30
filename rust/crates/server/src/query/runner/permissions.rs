@@ -13,6 +13,8 @@ use crate::permissions::ObjectRecordsPermissions;
 use crate::permissions::PermissionError;
 use crate::permissions::RecordsAccessSource;
 use crate::permissions::RoleRecordsPermissions;
+use crate::query::filter::FilterKeyInfo;
+use crate::query::filter::FilterSchema;
 use crate::query::filter::Suffixes;
 use crate::query::repository::quote_identifier;
 use crate::query::repository::table_shape::ColumnShape;
@@ -24,6 +26,36 @@ use super::base::RunnerSchema;
 use super::rls::row_access_filter;
 use super::rls::row_write_access_filter;
 use super::RunnerError;
+
+pub(crate) fn validate_group_by_read(
+    schema: &RunnerSchema,
+    model: &ObjectModel,
+    definitions: &[super::group_by::GroupByDefinition],
+    aggregates: &[super::aggregate::Aggregate],
+) -> Result<(), RunnerError> {
+    let field_names = definitions
+        .iter()
+        .map(|definition| definition.field_name.clone())
+        .chain(
+            aggregates
+                .iter()
+                .filter_map(|aggregate| aggregate.field_name.clone()),
+        )
+        .collect::<Vec<_>>();
+    validate_named_read(schema, model, &field_names)?;
+
+    for definition in definitions {
+        let Some(target_field_name) = definition.relation_target_field_name.as_deref() else {
+            continue;
+        };
+        let (_, _, target) =
+            schema.relation(&model.object.name_singular, &definition.field_name)?;
+        let target_model = schema.object(&target.object.name_singular)?;
+        validate_named_read(schema, target_model, &[target_field_name.to_string()])?;
+    }
+
+    Ok(())
+}
 
 pub async fn accessible_record_ids(
     pool: &PgPool,
@@ -187,11 +219,7 @@ pub(crate) fn validate_filter_read(
     model: &ObjectModel,
     filter: Option<&Value>,
 ) -> Result<(), RunnerError> {
-    let Some(permissions) = schema.records_permissions() else {
-        return Ok(());
-    };
-    let unreadable = unreadable_fields(permissions, model.object.id);
-    validate_filter_value(schema, permissions, model, &unreadable, filter)
+    validate_filter_value(schema, model, filter, 0)
 }
 
 pub(crate) fn validate_order_read(
@@ -199,11 +227,7 @@ pub(crate) fn validate_order_read(
     model: &ObjectModel,
     order_by: Option<&Value>,
 ) -> Result<(), RunnerError> {
-    let Some(permissions) = schema.records_permissions() else {
-        return Ok(());
-    };
-    let unreadable = unreadable_fields(permissions, model.object.id);
-    validate_filter_value(schema, permissions, model, &unreadable, order_by)
+    validate_filter_value(schema, model, order_by, 0)
 }
 
 pub(crate) fn validate_write(
@@ -283,10 +307,9 @@ fn unreadable_fields(
 
 fn validate_filter_value(
     schema: &RunnerSchema,
-    permissions: &RoleRecordsPermissions,
     model: &ObjectModel,
-    unreadable: &BTreeSet<Uuid>,
     value: Option<&Value>,
+    relation_depth: usize,
 ) -> Result<(), RunnerError> {
     let Some(value) = value else {
         return Ok(());
@@ -294,38 +317,97 @@ fn validate_filter_value(
     match value {
         Value::Object(fields) => {
             for (name, child) in fields {
-                if let Some(field_id) = field_id(model, name) {
-                    if unreadable.contains(&field_id) {
+                if matches!(name.as_str(), "and" | "or" | "not") {
+                    validate_filter_value(schema, model, Some(child), relation_depth)?;
+                    continue;
+                }
+                if let Some(column) = model.shape.column(name) {
+                    if matches!(
+                        column.field_metadata_type,
+                        crate::metadata::flat::FieldMetadataType::Relation
+                            | crate::metadata::flat::FieldMetadataType::MorphRelation
+                    ) {
+                        let relation_name = &column.field_name;
+                        if let Ok((_, _, target)) =
+                            schema.relation(&model.object.name_singular, relation_name)
+                        {
+                            validate_relation_filter_access(schema, &target.object.name_singular)?;
+                        } else {
+                            return Err(RunnerError::permission_denied(
+                                "Entity performing the request does not have permission to filter by this relation",
+                            ));
+                        }
+                    }
+                }
+                if let Some(FilterKeyInfo::Relation { child_object, .. }) =
+                    schema.lookup(&model.object.name_singular, name)
+                {
+                    if schema.records_permissions().is_some_and(|permissions| {
+                        field_id(model, name).is_some_and(|field_id| {
+                            unreadable_fields(permissions, model.object.id).contains(&field_id)
+                        })
+                    }) {
+                        return Err(RunnerError::permission_denied(
+                            "Entity performing the request does not have permission",
+                        ));
+                    }
+                    validate_relation_filter_access(schema, &child_object)?;
+                    if relation_depth >= crate::query::filter::MAX_RELATION_FILTER_DEPTH {
+                        return Err(RunnerError::invalid_query(
+                            "Relation filter nesting is too deep",
+                        ));
+                    }
+                    let child_model = schema.object(&child_object)?;
+                    validate_filter_value(schema, child_model, Some(child), relation_depth + 1)?;
+                    continue;
+                }
+
+                if let Some(permissions) = schema.records_permissions() {
+                    if field_id(model, name).is_some_and(|field_id| {
+                        unreadable_fields(permissions, model.object.id).contains(&field_id)
+                    }) {
                         return Err(RunnerError::permission_denied(
                             "Entity performing the request does not have permission",
                         ));
                     }
                 }
-
-                let target = schema
-                    .relation(&model.object.name_singular, name)
-                    .ok()
-                    .map(|(_, _, target)| target);
-                let Some(target) = target else {
-                    validate_filter_value(schema, permissions, model, unreadable, Some(child))?;
-                    continue;
-                };
-                validate_filter_value(
-                    schema,
-                    permissions,
-                    target,
-                    &unreadable_fields(permissions, target.object.id),
-                    Some(child),
-                )?;
+                validate_filter_value(schema, model, Some(child), relation_depth)?;
             }
         }
         Value::Array(items) => {
             for item in items {
-                validate_filter_value(schema, permissions, model, unreadable, Some(item))?;
+                validate_filter_value(schema, model, Some(item), relation_depth)?;
             }
         }
         _ => {}
     }
+    Ok(())
+}
+
+fn validate_relation_filter_access(
+    schema: &RunnerSchema,
+    child_object_name: &str,
+) -> Result<(), RunnerError> {
+    let Some(permissions) = schema.records_permissions() else {
+        return Ok(());
+    };
+    let child = schema.object(child_object_name)?;
+    if schema.denies_company_overlays(&child.object.name_singular) {
+        return Err(RunnerError::permission_denied(
+            "Entity performing the request does not have permission to filter by this relation",
+        ));
+    }
+    let Some(child_permissions) = permissions.object(child.object.id) else {
+        return Err(RunnerError::permission_denied(
+            "Entity performing the request does not have permission to filter by this relation",
+        ));
+    };
+    if !child_permissions.can_read_all_records {
+        return Err(RunnerError::permission_denied(
+            "Relation filters require read access to all records of the related object",
+        ));
+    }
+
     Ok(())
 }
 

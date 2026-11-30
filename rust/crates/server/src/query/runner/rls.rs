@@ -31,6 +31,13 @@ use super::RunnerError;
 
 mod relative_date;
 
+pub(crate) fn resolve_relative_date_filter(
+    value: &Value,
+    date_time: bool,
+) -> Result<Value, RunnerError> {
+    relative_date::resolve_filter(value, date_time, chrono::Utc::now()).map_err(invalid)
+}
+
 pub async fn row_access_filter(
     pool: &PgPool,
     schema: &RunnerSchema,

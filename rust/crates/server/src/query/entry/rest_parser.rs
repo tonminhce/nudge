@@ -169,6 +169,49 @@ pub fn parse_depth(raw: Option<&str>) -> Result<usize, RestError> {
     }
 }
 
+pub fn parse_group_by(raw: Option<&str>) -> Result<Vec<Value>, RestError> {
+    let Some(raw) = raw.filter(|raw| !raw.trim().is_empty()) else {
+        return Ok(Vec::new());
+    };
+
+    let parsed: Value = serde_json::from_str(raw)
+        .map_err(|_| RestError::invalid_group_by("The group_by query param is invalid"))?;
+    let Value::Array(items) = parsed else {
+        return Err(RestError::invalid_group_by(
+            "The group_by query param is invalid",
+        ));
+    };
+
+    for item in &items {
+        let Some(object) = item.as_object() else {
+            return Err(RestError::invalid_group_by(
+                "The group_by query param is invalid",
+            ));
+        };
+        if object.len() != 1 {
+            return Err(RestError::invalid_group_by(
+                "The group_by query param is invalid",
+            ));
+        }
+    }
+
+    Ok(items)
+}
+
+pub fn parse_group_order_by(raw: Option<&str>) -> Result<Option<Value>, RestError> {
+    let Some(raw) = raw.filter(|raw| !raw.trim().is_empty()) else {
+        return Ok(None);
+    };
+    let value = serde_json::from_str::<Value>(raw)
+        .map_err(|_| RestError::invalid_order_by("The order_by query param is invalid"))?;
+    if !value.is_array() && !value.is_object() {
+        return Err(RestError::invalid_order_by(
+            "The order_by query param is invalid",
+        ));
+    }
+    Ok(Some(value))
+}
+
 pub fn parse_aggregates(raw: Option<&str>) -> Result<Vec<Value>, RestError> {
     let Some(raw) = raw.filter(|raw| !raw.trim().is_empty()) else {
         return Ok(Vec::new());
@@ -498,6 +541,47 @@ mod tests {
         assert_eq!(
             parse_fields(Some(" ")).unwrap_err().code,
             "INVALID_FIELDS_QUERY_PARAM"
+        );
+    }
+
+    #[test]
+    fn group_by_rest_inputs_preserve_relation_unnest_timezone_and_quarter_definitions() {
+        let definitions = parse_group_by(Some(
+            r#"[{"tags":{"unnest":true}},{"createdAt":{"granularity":"QUARTER_OF_THE_YEAR","timeZone":"Asia/Saigon","weekStartDay":"SUNDAY"}},{"company":{"name":true}}]"#,
+        ))
+        .expect("GroupBy definitions");
+
+        assert_eq!(
+            definitions,
+            vec![
+                json!({"tags": {"unnest": true}}),
+                json!({"createdAt": {
+                    "granularity": "QUARTER_OF_THE_YEAR",
+                    "timeZone": "Asia/Saigon",
+                    "weekStartDay": "SUNDAY"
+                }}),
+                json!({"company": {"name": true}}),
+            ]
+        );
+        assert_eq!(
+            parse_group_order_by(Some(
+                r#"[{"aggregate":{"totalCount":"DescNullsLast"}},{"createdAt":{"orderBy":"AscNullsFirst","granularity":"QUARTER_OF_THE_YEAR"}}]"#
+            ))
+            .expect("GroupBy order"),
+            Some(json!([
+                {"aggregate": {"totalCount": "DescNullsLast"}},
+                {"createdAt": {
+                    "orderBy": "AscNullsFirst",
+                    "granularity": "QUARTER_OF_THE_YEAR"
+                }}
+            ]))
+        );
+        assert_eq!(
+            parse_order_by(Some("subject[DescNullsLast],id")).expect("record order"),
+            Some(json!([
+                {"subject": "DescNullsLast"},
+                {"id": "AscNullsFirst"}
+            ]))
         );
     }
 
