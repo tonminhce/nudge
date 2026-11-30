@@ -56,11 +56,9 @@ use crate::query::runner::FindManyArgs;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
+use crate::query::runner::RunnerValidationMetadata;
 use crate::query::runner::SearchArgs;
 use crate::state::AppState;
-use crate::validation::validate_data_for_runner;
-use crate::validation::validate_for_runner;
-use crate::validation::validate_record_for_runner;
 
 use super::schema::classify_root;
 use super::schema::ResolverMethod;
@@ -375,6 +373,27 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
     let code = error.code();
     let user_friendly = error.user_friendly_message();
 
+    if matches!(
+        code,
+        "VALIDATION_RULE_VIOLATION" | "VALIDATION_RULE_EVALUATION_FAILED"
+    ) {
+        let mut extensions = error.extensions().cloned().unwrap_or_else(|| json!({}));
+        if let Some(object) = extensions.as_object_mut() {
+            object.insert("subCode".to_string(), json!(code));
+            if let Some(user_friendly) = user_friendly {
+                object.insert("userFriendlyMessage".to_string(), json!(user_friendly));
+            }
+        }
+
+        let mut graphql_error = if code == "VALIDATION_RULE_EVALUATION_FAILED" {
+            GraphQlError::internal(message)
+        } else {
+            GraphQlError::user_input(message)
+        };
+        graphql_error.extensions = extensions;
+        return graphql_error;
+    }
+
     if code == "RECORD_NOT_FOUND" {
         if let Some(user_friendly) = user_friendly {
             return GraphQlError::not_found(message).with_extensions(json!({
@@ -614,21 +633,35 @@ async fn execute_workspace(
         .await
         .map_err(GraphQlError::from)?;
     let runner_schema = Arc::new(match permissions {
-        Some(permissions) => RunnerSchema::build_with_permissions(
+        Some(permissions) => RunnerSchema::build_with_permissions_and_validation_rules(
             &workspace_id,
             schema.objects(),
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
             permissions,
             auth.workspace_member_id,
+            RunnerValidationMetadata {
+                validation_rules: &maps.validation_rules,
+                field_options: &maps.field_metadata_option_maps,
+                workspace_custom_application_universal_identifier: maps
+                    .workspace_custom_application_universal_identifier
+                    .as_deref(),
+            },
         )
         .map_err(runner_graphql_error)?
         .with_user_workspace_id(auth.user_workspace_id),
-        None => RunnerSchema::build(
+        None => RunnerSchema::build_with_validation_rules(
             &workspace_id,
             schema.objects(),
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
+            RunnerValidationMetadata {
+                validation_rules: &maps.validation_rules,
+                field_options: &maps.field_metadata_option_maps,
+                workspace_custom_application_universal_identifier: maps
+                    .workspace_custom_application_universal_identifier
+                    .as_deref(),
+            },
         )
         .map_err(runner_graphql_error)?
         .with_user_workspace_id(auth.user_workspace_id),
@@ -687,13 +720,6 @@ async fn execute_workspace(
         ResolverMethod::CreateOne => {
             let data = required_object(field, "data")?;
             let upsert = optional_bool_arg(field, "upsert");
-            validate_record_for_runner(
-                runner_schema
-                    .object(&resolver.object_name_singular)
-                    .map_err(runner_graphql_error)?,
-                &data,
-            )
-            .map_err(runner_graphql_error)?;
             let after = create_one_with_snapshot(
                 &state.core_pool,
                 &runner_schema,
@@ -736,13 +762,6 @@ async fn execute_workspace(
                 .into_iter()
                 .filter_map(|value| value.as_object().cloned())
                 .collect::<Vec<_>>();
-            validate_for_runner(
-                runner_schema
-                    .object(&resolver.object_name_singular)
-                    .map_err(runner_graphql_error)?,
-                &records,
-            )
-            .map_err(runner_graphql_error)?;
             let ids = create_many(
                 &state.core_pool,
                 &runner_schema,
@@ -1558,17 +1577,6 @@ async fn mutate_existing_record(
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
     let id = required_id(field)?;
-    if kind == FilteredMutationKind::Update {
-        if let Some(data) = data.as_ref() {
-            validate_data_for_runner(
-                runner_schema
-                    .object(&resolver.object_name_singular)
-                    .map_err(runner_graphql_error)?,
-                data,
-            )
-            .map_err(runner_graphql_error)?;
-        }
-    }
     let snapshot = run_mutation_one_with_snapshot(
         &state.core_pool,
         runner_schema,

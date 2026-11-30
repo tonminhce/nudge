@@ -1,10 +1,12 @@
 use serde_json::Map;
+use serde_json::Number;
 use serde_json::Value;
 
 use crate::metadata::flat::enums::FieldMetadataType;
 use crate::metadata::flat::FlatFieldMetadata;
 use crate::metadata::names::compute_relation_join_column_name;
 use crate::query::runner::base::ObjectModel;
+use crate::query::runner::RunnerError;
 use crate::validation::error::ValidationError;
 use crate::validation::validate_actor_field;
 use crate::validation::validate_address_field;
@@ -28,6 +30,7 @@ use crate::validation::validate_rich_text_field;
 use crate::validation::validate_text_field;
 use crate::validation::validate_uuid_field;
 use crate::validation::values::is_null;
+use crate::validation::values::js_to_number;
 use crate::validation::ValidationResult;
 
 const RELATION_NESTED_OPERATIONS: [&str; 3] = ["connect", "create", "disconnect"];
@@ -221,6 +224,160 @@ pub fn validate_records_data(
 ) -> ValidationResult<()> {
     for record in records {
         validate_record_data(model, record)?;
+    }
+
+    Ok(())
+}
+
+pub fn normalize_record_data(
+    model: &ObjectModel,
+    record: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    let keys = record.keys().cloned().collect::<Vec<_>>();
+
+    for key in keys {
+        let Some(field) = field_for_key(model, &key) else {
+            continue;
+        };
+        let Some(value) = record.get_mut(&key) else {
+            continue;
+        };
+
+        match field.field_type {
+            FieldMetadataType::Numeric => normalize_numeric_value(value),
+            FieldMetadataType::Text => normalize_text_value(value),
+            FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
+                normalize_array_value(value)
+            }
+            FieldMetadataType::RawJson => normalize_raw_json_value(value)?,
+            FieldMetadataType::Files => normalize_json_string_value(value)?,
+            field_type if field_type.is_composite() => {
+                normalize_composite_value(field_type, value)?
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
+}
+
+fn normalize_numeric_value(value: &mut Value) {
+    if value.as_str().is_some_and(str::is_empty) || value.is_null() {
+        *value = Value::Null;
+        return;
+    }
+
+    let number = js_to_number(value);
+    if let Some(number) = Number::from_f64(number) {
+        *value = Value::Number(number);
+    }
+}
+
+fn normalize_text_value(value: &mut Value) {
+    if value.as_str() == Some("") {
+        *value = Value::Null;
+    }
+}
+
+fn normalize_array_value(value: &mut Value) {
+    match value {
+        Value::String(text) => *value = Value::Array(vec![Value::String(text.clone())]),
+        Value::Array(values) if values.is_empty() => *value = Value::Null,
+        _ => {}
+    }
+}
+
+fn normalize_raw_json_value(value: &mut Value) -> Result<(), RunnerError> {
+    if let Value::String(text) = value {
+        *value = serde_json::from_str(text).map_err(|error| {
+            RunnerError::new(
+                "INVALID_ARGS_DATA",
+                format!("Invalid JSON value after validation: {error}"),
+            )
+        })?;
+    } else if value.as_object().is_some_and(Map::is_empty) {
+        *value = Value::Null;
+    }
+
+    Ok(())
+}
+
+fn normalize_json_string_value(value: &mut Value) -> Result<(), RunnerError> {
+    if let Value::String(text) = value {
+        *value = serde_json::from_str(text).map_err(|error| {
+            RunnerError::new(
+                "INVALID_ARGS_DATA",
+                format!("Invalid JSON value after validation: {error}"),
+            )
+        })?;
+    }
+
+    Ok(())
+}
+
+fn normalize_composite_value(
+    field_type: FieldMetadataType,
+    value: &mut Value,
+) -> Result<(), RunnerError> {
+    let Some(object) = value.as_object_mut() else {
+        return Ok(());
+    };
+
+    let keys = object.keys().cloned().collect::<Vec<_>>();
+    for key in keys {
+        let Some(value) = object.get_mut(&key) else {
+            continue;
+        };
+        match (field_type, key.as_str()) {
+            (FieldMetadataType::Currency, "amountMicros")
+            | (FieldMetadataType::Address, "addressLat" | "addressLng") => {
+                normalize_numeric_value(value)
+            }
+            (FieldMetadataType::Currency, "currencyCode")
+            | (FieldMetadataType::FullName, "firstName" | "lastName")
+            | (
+                FieldMetadataType::Address,
+                "addressStreet1" | "addressStreet2" | "addressCity" | "addressState"
+                | "addressPostcode" | "addressCountry",
+            )
+            | (FieldMetadataType::Actor, "name")
+            | (
+                FieldMetadataType::Phones,
+                "primaryPhoneNumber" | "primaryPhoneCountryCode" | "primaryPhoneCallingCode",
+            )
+            | (FieldMetadataType::Emails, "primaryEmail")
+            | (FieldMetadataType::Links, "primaryLinkUrl" | "primaryLinkLabel")
+            | (FieldMetadataType::RichText, "markdown") => {
+                normalize_text_value(value);
+                if field_type == FieldMetadataType::Emails {
+                    if let Some(text) = value.as_str() {
+                        *value = Value::String(text.to_lowercase());
+                    }
+                }
+            }
+            (FieldMetadataType::Actor, "context")
+            | (FieldMetadataType::Emails, "additionalEmails")
+            | (FieldMetadataType::Phones, "additionalPhones")
+            | (FieldMetadataType::Links, "secondaryLinks")
+            | (FieldMetadataType::RichText, "blocknote" | "tiptap") => {
+                normalize_json_string_value(value)?;
+                if value.as_object().is_some_and(Map::is_empty)
+                    || value.as_array().is_some_and(Vec::is_empty)
+                {
+                    *value = Value::Null;
+                }
+                if field_type == FieldMetadataType::Emails {
+                    if let Some(entries) = value.as_array_mut() {
+                        for entry in entries {
+                            if let Some(email) = entry.as_str() {
+                                *entry = Value::String(email.to_lowercase());
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
     }
 
     Ok(())

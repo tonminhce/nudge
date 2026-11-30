@@ -298,6 +298,7 @@ mod tests {
             field_metadata_type: crate::metadata::flat::FieldMetadataType::Text,
             composite_parent_field_name: parent.map(str::to_string),
             is_array: false,
+            is_enum_column: false,
             empty_string_default: false,
         }
     }

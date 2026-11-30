@@ -10,6 +10,7 @@ pub mod option;
 pub mod rows;
 pub mod search_field;
 pub mod timestamp;
+pub mod validation_rule;
 
 pub use crate::metadata::builders::UniversalEntityLike;
 pub use enums::FieldMetadataType;
@@ -42,6 +43,7 @@ pub use rows::load_workspace_flat_maps_with_executor;
 pub use search_field::FlatSearchFieldMetadata;
 pub use search_field::SearchFieldMetadataMinimalInformation;
 pub use search_field::UniversalFlatSearchFieldMetadata;
+pub use validation_rule::FlatValidationRule;
 
 #[cfg(test)]
 mod tests {
