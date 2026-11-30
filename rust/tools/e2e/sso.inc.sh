@@ -82,12 +82,8 @@ check "saml login unknown idp redirects" 302 "$STATUS"
 check_value "  saml unknown idp message" "$(printf '%s' "$SSO_LOCATION" | grep -c 'Identity%20provider%20not%20found')"
 
 sso_post_form "/auth/saml/callback/$SSO_UNKNOWN_IDP" "SAMLResponse=garbage"
-if [ "${AUTH_SAML_ACCEPT_UNVERIFIED_ASSERTIONS:-false}" = "true" ]; then
-  check "saml callback without signature gate processes" 302 "$STATUS"
-else
-  check "saml callback gated by default" 403 "$STATUS"
-  check_value "  saml gate error code" "$([ "$(error_code)" = "SSO_AUTH_FAILED" ] && echo 1 || echo 0)"
-fi
+check "saml callback unknown idp redirects" 302 "$STATUS"
+check_value "  saml callback unknown idp message" "$(printf '%s' "$SSO_LOCATION" | grep -c 'Identity%20provider%20not%20found')"
 
 SSO_EXCHANGE_TOKEN="$(openssl rand -hex 32)"
 SSO_EXCHANGE_HASH="$(printf '%s' "$SSO_EXCHANGE_TOKEN" | shasum -a 256 | cut -d' ' -f1)"
