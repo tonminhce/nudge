@@ -1897,7 +1897,7 @@ mod db_tests {
             "INSERT INTO {table} (\"id\", \"subject\", \"text\", \"isDraft\") VALUES ($1, $2, $3, $4)"
         );
 
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(id)
             .bind(subject)
             .bind(text)
@@ -1967,7 +1967,7 @@ mod db_tests {
             "INSERT INTO {table} (\"id\", \"messageId\", \"messageChannelId\") VALUES ($1, $2, $3)"
         );
 
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(Uuid::new_v4())
             .bind(message_id)
             .bind(channel_id)
@@ -2590,7 +2590,9 @@ mod db_tests {
             selection: vec![
                 graphql_field("groupByDimensionValues", Vec::new()),
                 graphql_field("totalCount", Vec::new()),
-                graphql_field("maxSubject", Vec::new()),
+                graphql_field("countUniqueValuesSubject", Vec::new()),
+                graphql_field("countNotEmptySubject", Vec::new()),
+                graphql_field("maxCreatedAt", Vec::new()),
                 graphql_field("countUniqueValuesText", Vec::new()),
                 graphql_field(
                     "edges",
@@ -2633,8 +2635,16 @@ mod db_tests {
         );
         assert_eq!(graphql_groups[0]["totalCount"], json!(1));
         assert_eq!(
-            graphql_groups[0]["maxSubject"],
-            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+            graphql_groups[0]["countUniqueValuesSubject"],
+            json!(1),
+            "restricted subject values must collapse into one masked aggregate bucket"
+        );
+        assert_eq!(graphql_groups[0]["countNotEmptySubject"], json!(1));
+        assert!(
+            graphql_groups[0]["maxCreatedAt"]
+                .as_str()
+                .is_some_and(|value| !value.is_empty()),
+            "date-kind aggregates must stay available on GroupByConnection"
         );
         assert_eq!(graphql_groups[0]["pageInfo"]["hasNextPage"], json!(false));
         assert_eq!(
@@ -2652,14 +2662,19 @@ mod db_tests {
                     == json!([false, FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED])
             })
             .expect("private draft group");
-        assert_eq!(private_draft_group["totalCount"], json!(2));
+        assert_eq!(private_draft_group["totalCount"], json!(3));
+        assert_eq!(
+            private_draft_group["countUniqueValuesSubject"],
+            json!(1),
+            "two distinct restricted subjects must aggregate as a single masked value"
+        );
         let private_record_ids = private_draft_group["edges"]
             .as_array()
             .expect("private records")
             .iter()
             .map(|edge| edge["node"]["id"].as_str().expect("record id"))
             .collect::<Vec<_>>();
-        assert_eq!(private_record_ids.len(), 2);
+        assert_eq!(private_record_ids.len(), 3);
         assert!(private_record_ids.windows(2).all(|pair| pair[0] < pair[1]));
 
         let mut offset_graphql_group_by = graphql_group_by.clone();
@@ -2684,10 +2699,10 @@ mod db_tests {
         assert!(offset_graphql_groups[0]["edges"]
             .as_array()
             .is_some_and(Vec::is_empty));
-        assert_eq!(offset_graphql_groups[1]["totalCount"], json!(2));
+        assert_eq!(offset_graphql_groups[1]["totalCount"], json!(3));
         assert_eq!(
             offset_graphql_groups[1]["edges"].as_array().map(Vec::len),
-            Some(1)
+            Some(2)
         );
 
         let attachment = owner_schema.object(ATTACHMENT_OBJECT).expect("attachment");
@@ -2697,7 +2712,7 @@ mod db_tests {
             quoted_identifier(&attachment.shape.schema_name).expect("attachment schema"),
             quoted_identifier(&attachment.shape.table_name).expect("attachment table")
         );
-        sqlx::query(&attachment_sql)
+        sqlx::query(sqlx::AssertSqlSafe(attachment_sql))
             .bind(attachment_id)
             .bind("secret-attachment.pdf")
             .bind(first_message_id)
@@ -2800,6 +2815,131 @@ mod db_tests {
             json!(first_message_id.to_string())
         );
         assert!(attachment_one.get("id").is_none());
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn group_by_relation_dimension_masks_channel_restricted_target_field() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded relation group-by workspace");
+        let owner_user_workspace_id = Uuid::new_v4();
+        let outsider_user_workspace_id = Uuid::new_v4();
+        let owner_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(owner_user_workspace_id));
+        let outsider_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(outsider_user_workspace_id));
+        let channel_id = insert_message_channel(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            owner_user_workspace_id,
+            None,
+        )
+        .await;
+        let message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Relation group subject",
+            "Relation group body",
+            false,
+        )
+        .await;
+        associate_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            message_id,
+            channel_id,
+        )
+        .await;
+
+        let maps = load_workspace_flat_maps(&seeded.state.core_pool, seeded.workspace_id)
+            .await
+            .expect("load flat maps for relation group-by");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let resolver = workspace_schema
+            .resolver("messageChannelMessageAssociationsGroupBy")
+            .expect("association GroupBy resolver");
+        let group_by = FieldSelection {
+            alias: None,
+            name: String::from("messageChannelMessageAssociationsGroupBy"),
+            line: 1,
+            column: 1,
+            arguments: vec![
+                (
+                    String::from("groupBy"),
+                    json!([{"message": {"subject": true}}]),
+                ),
+                (String::from("includeRecords"), Value::Bool(true)),
+            ],
+            selection: vec![
+                graphql_field("groupByDimensionValues", Vec::new()),
+                graphql_field("totalCount", Vec::new()),
+                graphql_field(
+                    "edges",
+                    vec![graphql_field("node", vec![graphql_field("id", Vec::new())])],
+                ),
+                graphql_field("pageInfo", vec![graphql_field("startCursor", Vec::new())]),
+            ],
+            spreads: Vec::new(),
+        };
+
+        let owner_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &owner_schema,
+            &group_by,
+            resolver,
+        )
+        .await
+        .expect("owner relation GroupBy query");
+        let owner_groups = owner_groups.as_array().expect("owner GroupBy connections");
+        assert_eq!(owner_groups.len(), 1, "one relation subject per group");
+        assert_eq!(
+            owner_groups[0]["groupByDimensionValues"],
+            json!(["Relation group subject"]),
+            "the channel owner must group associations by the real relation subject"
+        );
+        assert_eq!(owner_groups[0]["totalCount"], json!(1));
+        assert!(owner_groups[0]["edges"][0]["node"]["id"]
+            .as_str()
+            .is_some_and(|value| !value.is_empty()));
+        assert!(
+            owner_groups[0]["pageInfo"]["startCursor"]
+                .as_str()
+                .is_some_and(|value| !value.is_empty()),
+            "cursors must be derived from the record order"
+        );
+
+        let outsider_groups = crate::query::entry::graphql::group_by_root(
+            &seeded.state,
+            &workspace_schema,
+            &outsider_schema,
+            &group_by,
+            resolver,
+        )
+        .await
+        .expect("outsider relation GroupBy query");
+        let outsider_groups = outsider_groups
+            .as_array()
+            .expect("outsider GroupBy connections");
+        let outsider_dimension = outsider_groups
+            .iter()
+            .filter_map(|group| group["groupByDimensionValues"].as_array())
+            .flatten()
+            .cloned()
+            .collect::<Vec<_>>();
+        assert!(
+            !outsider_dimension.contains(&json!("Relation group subject")),
+            "relation group keys must not leak a channel-restricted subject: {outsider_dimension:?}"
+        );
 
         test_support::drop_workspace(&seeded).await;
     }

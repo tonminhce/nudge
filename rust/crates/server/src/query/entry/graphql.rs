@@ -1495,12 +1495,7 @@ fn apply_group_by_value(
 fn group_by_aggregate_candidates(schema: &WorkspaceSchema, object_name: &str) -> Vec<Aggregate> {
     let mut aggregates = Vec::new();
     for field in schema.fields(object_name) {
-        if matches!(
-            field.field_type,
-            FieldMetadataType::Relation
-                | FieldMetadataType::MorphRelation
-                | FieldMetadataType::Currency
-        ) {
+        if !super::schema::is_group_by_aggregatable_field(field) {
             continue;
         }
         for operation in [
@@ -3037,7 +3032,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             input_value_entry("orderBy", list(non_null(scalar_type("JSON")))),
             input_value_entry("orderByForRecords", list(non_null(scalar_type("JSON")))),
             input_value_entry("viewId", scalar_type("UUID")),
-            input_value_entry("includeRecords", scalar_type("Boolean")),
             input_value_entry("limit", scalar_type("Int")),
             input_value_entry("offsetForRecords", scalar_type("Int")),
         ]);
@@ -3746,7 +3740,6 @@ mod tests {
                 "orderBy",
                 "orderByForRecords",
                 "viewId",
-                "includeRecords",
                 "limit",
                 "offsetForRecords"
             ]
@@ -3776,6 +3769,151 @@ mod tests {
             .expect("GroupBy input type");
         assert_eq!(input["kind"], "INPUT_OBJECT");
         assert_eq!(input["inputFields"][0]["type"]["name"], "JSON");
+    }
+
+    fn group_by_selection(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        }
+    }
+
+    fn group_by_field_metadata(
+        name: &str,
+        field_type: FieldMetadataType,
+        settings: Option<Value>,
+    ) -> FlatFieldMetadata {
+        FlatFieldMetadata {
+            name: name.to_string(),
+            label: name.to_string(),
+            field_type,
+            settings,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn group_by_rejects_field_types_upstream_cannot_group() {
+        for (name, field_type) in [
+            ("searchVector", FieldMetadataType::TsVector),
+            ("raw", FieldMetadataType::RawJson),
+            ("files", FieldMetadataType::Files),
+            ("position", FieldMetadataType::Position),
+        ] {
+            let metadata = group_by_field_metadata(name, field_type, None);
+            assert!(validate_groupable_field(&metadata).is_err(), "{name}");
+        }
+
+        let one_to_many = group_by_field_metadata(
+            "attachments",
+            FieldMetadataType::Relation,
+            Some(json!({"relationType": "ONE_TO_MANY"})),
+        );
+        assert!(validate_groupable_field(&one_to_many).is_err());
+
+        let many_to_one = group_by_field_metadata(
+            "author",
+            FieldMetadataType::Relation,
+            Some(json!({"relationType": "MANY_TO_ONE"})),
+        );
+        assert!(validate_groupable_field(&many_to_one).is_ok());
+        assert!(validate_groupable_field(&group_by_field_metadata(
+            "subject",
+            FieldMetadataType::Text,
+            None,
+        ))
+        .is_ok());
+    }
+
+    #[test]
+    fn group_by_connection_only_accepts_aggregates_it_declares() {
+        let candidates = group_by_aggregate_candidates(&group_by_schema(), "message");
+        assert!(!candidates.is_empty(), "text fields expose aggregates");
+
+        let mut field = group_by_field(vec![(String::from("groupBy"), json!([{"subject": true}]))]);
+        field.selection = vec![group_by_selection("minSubject")];
+        assert!(
+            selected_group_by_aggregates(&field, &candidates).is_err(),
+            "upstream restricts min/max to date-kind fields"
+        );
+
+        field.selection = vec![
+            group_by_selection("countUniqueValuesSubject"),
+            group_by_selection("edges"),
+            group_by_selection("pageInfo"),
+            group_by_selection("groupByDimensionValues"),
+            group_by_selection("totalCount"),
+            group_by_selection("__typename"),
+        ];
+        let selected = selected_group_by_aggregates(&field, &candidates)
+            .expect("declared aggregate selection");
+        assert_eq!(selected.len(), 1);
+        assert_eq!(
+            aggregate_result_name(&selected[0]),
+            "countUniqueValuesSubject"
+        );
+    }
+
+    #[test]
+    fn group_by_order_resolves_dimensions_and_forces_aggregate_selection() {
+        let candidates = group_by_aggregate_candidates(&group_by_schema(), "message");
+        let definitions = vec![GroupByDefinition {
+            field_name: String::from("subject"),
+            ..Default::default()
+        }];
+        let mut aggregates = Vec::new();
+
+        for rejected in [
+            json!([{"unknownField": "AscNullsLast"}]),
+            json!([{"subject": "Desc"}]),
+            json!("subject"),
+            json!([{"subject": "AscNullsLast"}, {"text": "AscNullsLast"}]),
+            json!([{"aggregate": {
+                "countUniqueValuesSubject": "AscNullsLast",
+                "countEmptySubject": "DescNullsLast"
+            }}]),
+        ] {
+            assert!(
+                parse_group_by_order(Some(&rejected), &definitions, &candidates, &mut aggregates,)
+                    .is_err(),
+                "{rejected}"
+            );
+        }
+        assert!(parse_group_by_order(None, &definitions, &candidates, &mut aggregates).is_ok());
+        assert!(aggregates.is_empty());
+
+        let orders = parse_group_by_order(
+            Some(&json!([{"aggregate": {"countUniqueValuesSubject": "DescNullsFirst"}}])),
+            &definitions,
+            &candidates,
+            &mut aggregates,
+        )
+        .expect("aggregate order");
+        assert_eq!(
+            orders[0].target,
+            GroupByOrderTarget::Aggregate(String::from("countUniqueValuesSubject"))
+        );
+        assert!(
+            aggregates
+                .iter()
+                .any(|aggregate| aggregate_result_name(aggregate) == "countUniqueValuesSubject"),
+            "ordering by an aggregate must add it to the executed select list"
+        );
+
+        let orders = parse_group_by_order(
+            Some(&json!([{"subject": "AscNullsLast"}])),
+            &definitions,
+            &candidates,
+            &mut aggregates,
+        )
+        .expect("dimension order");
+        assert_eq!(orders[0].target, GroupByOrderTarget::Dimension(0));
+        assert_eq!(aggregates.len(), 1, "dimension order adds no aggregate");
     }
 
     #[test]

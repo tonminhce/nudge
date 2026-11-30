@@ -156,38 +156,6 @@ pub async fn group_by(
 
 #[expect(
     clippy::too_many_arguments,
-    reason = "passes GraphQL group-by execution parameters to the SQL runner"
-)]
-pub async fn group_by_with_records(
-    pool: &sqlx::PgPool,
-    schema: &RunnerSchema,
-    object_name_singular: &str,
-    filter: Option<&Value>,
-    with_deleted: bool,
-    definitions: &[GroupByDefinition],
-    aggregates: &[Aggregate],
-    limit: Option<usize>,
-    timezone: Option<&str>,
-    order_by: &[GroupByOrder],
-) -> Result<Vec<GroupByRow>, RunnerError> {
-    group_by_with_options(
-        pool,
-        schema,
-        object_name_singular,
-        filter,
-        with_deleted,
-        definitions,
-        aggregates,
-        limit,
-        timezone,
-        order_by,
-        true,
-    )
-    .await
-}
-
-#[expect(
-    clippy::too_many_arguments,
     reason = "passes GraphQL group-by ordering and optional record selection"
 )]
 pub async fn group_by_with_options(
@@ -709,6 +677,10 @@ async fn validate_definition(
     Ok(())
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "threads the join target, soft-delete and SQL parameter state to the relation join"
+)]
 async fn add_group_by_relation_join(
     pool: &sqlx::PgPool,
     schema: &RunnerSchema,

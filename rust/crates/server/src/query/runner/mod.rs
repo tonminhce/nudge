@@ -52,7 +52,6 @@ pub use find_many::NestedRelationSelection;
 pub use find_one::find_one;
 pub use group_by::group_by;
 pub use group_by::group_by_with_options;
-pub use group_by::group_by_with_records;
 pub use group_by::group_expression;
 pub use group_by::Granularity;
 pub use group_by::GroupByDefinition;

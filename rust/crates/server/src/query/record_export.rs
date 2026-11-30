@@ -2181,6 +2181,7 @@ mod tests {
             workspace_id: Some(workspace_id),
             user_workspace_id: token_uuid(&claims, "userWorkspaceId"),
             workspace_member_id: token_uuid(&claims, "workspaceMemberId"),
+            application_id: token_uuid(&claims, "applicationId"),
             api_key_id: token_uuid(&claims, "jti"),
             agent_id: token_uuid(&claims, "agentId"),
             auth_provider: claims

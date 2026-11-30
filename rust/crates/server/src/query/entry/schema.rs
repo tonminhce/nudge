@@ -325,7 +325,7 @@ impl WorkspaceSchema {
             let group_by_input_name = format!("{type_name}GroupByInput");
             let group_by_connection_name = format!("{type_name}GroupByConnection");
             sdl.push_str(&format!(
-                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, includeRecords: Boolean, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
+                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
             ));
             if object.duplicate_criteria.is_some() {
                 sdl.push_str(&format!(
@@ -363,23 +363,28 @@ impl WorkspaceSchema {
     }
 }
 
+pub fn is_group_by_aggregatable_field(field: &FlatFieldMetadata) -> bool {
+    !matches!(
+        field.field_type,
+        FieldMetadataType::Relation
+            | FieldMetadataType::MorphRelation
+            | FieldMetadataType::Currency
+            | FieldMetadataType::RawJson
+            | FieldMetadataType::TsVector
+            | FieldMetadataType::Files
+            | FieldMetadataType::Position
+    ) && !crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+        crate::workspace_migrations::runner::ddl_field_type(field.field_type),
+    )
+}
+
 pub fn group_by_aggregate_output_fields(
     fields: &[FlatFieldMetadata],
 ) -> Vec<(String, &'static str)> {
     let mut output = vec![(String::from("totalCount"), "Int")];
 
     for field in fields {
-        if matches!(
-            field.field_type,
-            FieldMetadataType::Relation
-                | FieldMetadataType::MorphRelation
-                | FieldMetadataType::RawJson
-                | FieldMetadataType::TsVector
-                | FieldMetadataType::Files
-                | FieldMetadataType::Position
-        ) || crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
-            crate::workspace_migrations::runner::ddl_field_type(field.field_type),
-        ) {
+        if !is_group_by_aggregatable_field(field) {
             continue;
         }
 
@@ -557,6 +562,10 @@ mod tests {
             RootClassification::Workspace
         );
         assert_eq!(
+            classify_root("peopleGroupBy", &schema),
+            RootClassification::Workspace
+        );
+        assert_eq!(
             classify_root("search", &schema),
             RootClassification::Workspace
         );
@@ -577,7 +586,11 @@ mod tests {
         assert!(sdl.contains("type PersonGroupByConnection {"));
         assert!(sdl.contains("groupByDimensionValues: JSON!"));
         assert!(sdl.contains("people(first: Int"));
-        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!"));
+        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, limit: Int, offsetForRecords: Int): [PersonGroupByConnection!]!"));
+        assert!(
+            !sdl.contains("includeRecords"),
+            "upstream publishes includeRecords only in the direct-execution argument allowlist"
+        );
         assert!(sdl.contains("person(filter: JSON!"));
         assert!(sdl.contains(
             "personDuplicates(ids: [UUID], data: [PersonCreateInput]): [PersonConnection!]"
