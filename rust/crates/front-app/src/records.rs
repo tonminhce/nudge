@@ -742,6 +742,8 @@ const DESTROY_VIEW_FILTER_MUTATION: &str = r#"mutation DestroyViewFilter($input:
 const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
 const DESTROY_VIEW_SORT_MUTATION: &str =
     r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
+const DESTROY_VIEW_MUTATION: &str =
+    r#"mutation DestroyView($input: DestroyViewInput!) { destroyView(input: $input) { id } }"#;
 
 pub const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
@@ -937,38 +939,224 @@ pub async fn move_view(token: &str, view_id: &str, position: f64) -> Result<(), 
     Ok(())
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ViewChildCall {
+    pub document: &'static str,
+    pub variables: Value,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ViewChildRollback {
+    DestroyCreated {
+        document: &'static str,
+        response_key: &'static str,
+    },
+    Recreate(ViewChildCall),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ViewChildStep {
+    pub call: ViewChildCall,
+    pub rollback: Option<ViewChildRollback>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ViewChildSwap {
+    steps: Vec<ViewChildStep>,
+    applied: usize,
+    rollback: Vec<ViewChildCall>,
+}
+
+impl ViewChildSwap {
+    pub fn new(steps: Vec<ViewChildStep>) -> Self {
+        Self {
+            steps,
+            ..Default::default()
+        }
+    }
+
+    pub fn next_call(&self) -> Option<&ViewChildCall> {
+        self.steps.get(self.applied).map(|step| &step.call)
+    }
+
+    pub fn record_success(&mut self, response: Value) {
+        match self
+            .steps
+            .get(self.applied)
+            .and_then(|step| step.rollback.clone())
+        {
+            Some(ViewChildRollback::Recreate(call)) => self.rollback.push(call),
+            Some(ViewChildRollback::DestroyCreated {
+                document,
+                response_key,
+            }) => {
+                if let Some(id) = response[response_key]["id"].as_str() {
+                    self.rollback.push(ViewChildCall {
+                        document,
+                        variables: json!({ "input": { "id": id } }),
+                    });
+                }
+            }
+            None => {}
+        }
+        self.applied += 1;
+    }
+
+    pub fn rollback_calls(&self) -> Vec<ViewChildCall> {
+        self.rollback.iter().rev().cloned().collect()
+    }
+}
+
+fn create_filter_step(view_id: &str, filter: &ViewFilterPayload, position: usize) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": filter.field_metadata_id,
+                "operand": filter.operand,
+                "value": filter.value.clone().unwrap_or(Value::Null),
+                "subFieldName": filter.sub_field_name.clone(),
+                "positionInViewFilterGroup": position as f64,
+            }}),
+        },
+        rollback: Some(ViewChildRollback::DestroyCreated {
+            document: DESTROY_VIEW_FILTER_MUTATION,
+            response_key: "createViewFilter",
+        }),
+    }
+}
+
+fn destroy_filter_step(filter: &front_core::metadata_store::RecordViewFilter) -> ViewChildStep {
+    let mut restore = json!({
+        "id": filter.id,
+        "viewId": filter.view_id,
+        "fieldMetadataId": filter.field_metadata_id,
+        "operand": filter.operand,
+        "value": filter.value,
+        "subFieldName": filter.sub_field_name,
+    });
+    if let Some(group_id) = &filter.view_filter_group_id {
+        restore["viewFilterGroupId"] = json!(group_id);
+    }
+    if let Some(position) = filter.position_in_view_filter_group {
+        restore["positionInViewFilterGroup"] = json!(position);
+    }
+    if let Some(target) = &filter.relation_target_field_metadata_id {
+        restore["relationTargetFieldMetadataId"] = json!(target);
+    }
+    ViewChildStep {
+        call: ViewChildCall {
+            document: DESTROY_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": { "id": filter.id } }),
+        },
+        rollback: Some(ViewChildRollback::Recreate(ViewChildCall {
+            document: CREATE_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": restore }),
+        })),
+    }
+}
+
+pub fn view_filter_swap_steps(
+    view_id: &str,
+    filters: &[ViewFilterPayload],
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewChildStep> {
+    let mut steps = filters
+        .iter()
+        .enumerate()
+        .map(|(position, filter)| create_filter_step(view_id, filter, position))
+        .collect::<Vec<_>>();
+    steps.extend(
+        view_metadata
+            .filters_for_view(view_id)
+            .into_iter()
+            .map(destroy_filter_step),
+    );
+    steps
+}
+
+fn create_sort_step(view_id: &str, field_metadata_id: &str, direction: &str) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_SORT_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": field_metadata_id,
+                "direction": direction,
+            }}),
+        },
+        rollback: Some(ViewChildRollback::DestroyCreated {
+            document: DESTROY_VIEW_SORT_MUTATION,
+            response_key: "createViewSort",
+        }),
+    }
+}
+
+fn destroy_sort_step(sort: &front_core::metadata_store::RecordViewSort) -> ViewChildStep {
+    let mut restore = json!({
+        "id": sort.id,
+        "viewId": sort.view_id,
+        "fieldMetadataId": sort.field_metadata_id,
+        "direction": sort.direction,
+        "subFieldName": sort.sub_field_name,
+    });
+    if let Some(target) = &sort.relation_target_field_metadata_id {
+        restore["relationTargetFieldMetadataId"] = json!(target);
+    }
+    ViewChildStep {
+        call: ViewChildCall {
+            document: DESTROY_VIEW_SORT_MUTATION,
+            variables: json!({ "input": { "id": sort.id } }),
+        },
+        rollback: Some(ViewChildRollback::Recreate(ViewChildCall {
+            document: CREATE_VIEW_SORT_MUTATION,
+            variables: json!({ "input": restore }),
+        })),
+    }
+}
+
+pub fn view_sort_swap_steps(
+    view_id: &str,
+    field_metadata_id: &str,
+    direction: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewChildStep> {
+    let mut steps = view_metadata
+        .sorts_for_view(view_id)
+        .into_iter()
+        .map(destroy_sort_step)
+        .collect::<Vec<_>>();
+    steps.push(create_sort_step(view_id, field_metadata_id, direction));
+    steps
+}
+
+async fn run_view_child_swap(token: &str, mut swap: ViewChildSwap) -> Result<(), String> {
+    while let Some(call) = swap.next_call().cloned() {
+        match metadata_mutation(token, call.document, call.variables).await {
+            Ok(response) => swap.record_success(response),
+            Err(error) => {
+                for undo in swap.rollback_calls() {
+                    let _ = metadata_mutation(token, undo.document, undo.variables).await;
+                }
+                return Err(error);
+            }
+        }
+    }
+    Ok(())
+}
+
 pub async fn set_view_filters(
     token: &str,
     view_id: &str,
     filters: &[ViewFilterPayload],
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<(), String> {
-    for filter in view_metadata.filters_for_view(view_id) {
-        metadata_mutation(
-            token,
-            DESTROY_VIEW_FILTER_MUTATION,
-            json!({ "input": { "id": filter.id } }),
-        )
-        .await?;
-    }
-
-    for (position, filter) in filters.iter().enumerate() {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_FILTER_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": filter.field_metadata_id,
-                "operand": filter.operand,
-                "value": filter.value.clone().unwrap_or(Value::Null),
-                "subFieldName": filter.sub_field_name,
-                "positionInViewFilterGroup": position as f64,
-            }}),
-        )
-        .await?;
-    }
-
-    Ok(())
+    run_view_child_swap(
+        token,
+        ViewChildSwap::new(view_filter_swap_steps(view_id, filters, view_metadata)),
+    )
+    .await
 }
 
 pub async fn set_view_sort(
@@ -978,27 +1166,115 @@ pub async fn set_view_sort(
     direction: &str,
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<(), String> {
-    for sort in view_metadata.sorts_for_view(view_id) {
-        metadata_mutation(
-            token,
-            DESTROY_VIEW_SORT_MUTATION,
-            json!({ "input": { "id": sort.id } }),
-        )
-        .await?;
-    }
-
-    metadata_mutation(
+    run_view_child_swap(
         token,
-        CREATE_VIEW_SORT_MUTATION,
-        json!({ "input": {
-            "viewId": view_id,
-            "fieldMetadataId": field_metadata_id,
-            "direction": direction,
-        }}),
+        ViewChildSwap::new(view_sort_swap_steps(
+            view_id,
+            field_metadata_id,
+            direction,
+            view_metadata,
+        )),
     )
-    .await?;
+    .await
+}
 
-    Ok(())
+fn copy_view_filter_step(
+    view_id: &str,
+    filter: &front_core::metadata_store::RecordViewFilter,
+) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": filter.field_metadata_id,
+                "operand": filter.operand,
+                "value": filter.value,
+                "subFieldName": filter.sub_field_name,
+            }}),
+        },
+        rollback: None,
+    }
+}
+
+fn copy_view_sort_step(
+    view_id: &str,
+    sort: &front_core::metadata_store::RecordViewSort,
+) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_SORT_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": sort.field_metadata_id,
+                "direction": sort.direction,
+                "subFieldName": sort.sub_field_name,
+            }}),
+        },
+        rollback: None,
+    }
+}
+
+pub fn view_copy_steps(
+    source_id: &str,
+    new_view_id: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewChildStep> {
+    let fields = view_metadata
+        .view_fields
+        .iter()
+        .filter(|field| field.view_id == source_id && field.is_active)
+        .map(|field| {
+            let mut input = json!({
+                "viewId": new_view_id,
+                "fieldMetadataId": field.field_metadata_id,
+                "isVisible": field.is_visible,
+                "isCanonical": field.is_canonical.unwrap_or(true),
+                "position": field.position,
+                "relationTargetFieldMetadataId": field.relation_target_field_metadata_id,
+                "viewFieldGroupId": field.view_field_group_id,
+            });
+            if field.size > 0 {
+                input["size"] = json!(field.size);
+            }
+            if let Some(operation) = &field.aggregate_operation {
+                input["aggregateOperation"] = json!(operation);
+            }
+            input
+        })
+        .collect::<Vec<Value>>();
+
+    let mut steps = if fields.is_empty() {
+        Vec::new()
+    } else {
+        vec![ViewChildStep {
+            call: ViewChildCall {
+                document: CREATE_MANY_VIEW_FIELDS_MUTATION,
+                variables: json!({ "inputs": fields }),
+            },
+            rollback: None,
+        }]
+    };
+    steps.extend(
+        view_metadata
+            .filters_for_view(source_id)
+            .into_iter()
+            .map(|filter| copy_view_filter_step(new_view_id, filter)),
+    );
+    steps.extend(
+        view_metadata
+            .sorts_for_view(source_id)
+            .into_iter()
+            .map(|sort| copy_view_sort_step(new_view_id, sort)),
+    );
+    steps
+}
+
+fn destroy_view_call(view_id: &str) -> ViewChildCall {
+    ViewChildCall {
+        document: DESTROY_VIEW_MUTATION,
+        variables: json!({ "input": { "id": view_id } }),
+    }
 }
 
 pub async fn create_view_from_current(
@@ -1027,66 +1303,11 @@ pub async fn create_view_from_current(
         .ok_or_else(|| "The createView mutation returned no id".to_string())?
         .to_string();
 
-    let fields = view_metadata
-        .view_fields
-        .iter()
-        .filter(|field| field.view_id == source.id && field.is_active)
-        .map(|field| {
-            let mut input = json!({
-                "viewId": view_id,
-                "fieldMetadataId": field.field_metadata_id,
-                "isVisible": field.is_visible,
-                "isCanonical": field.is_canonical.unwrap_or(true),
-                "position": field.position,
-                "relationTargetFieldMetadataId": field.relation_target_field_metadata_id,
-                "viewFieldGroupId": field.view_field_group_id,
-            });
-            if field.size > 0 {
-                input["size"] = json!(field.size);
-            }
-            if let Some(operation) = &field.aggregate_operation {
-                input["aggregateOperation"] = json!(operation);
-            }
-            input
-        })
-        .collect::<Vec<Value>>();
-
-    if !fields.is_empty() {
-        metadata_mutation(
-            token,
-            CREATE_MANY_VIEW_FIELDS_MUTATION,
-            json!({ "inputs": fields }),
-        )
-        .await?;
-    }
-
-    for filter in view_metadata.filters_for_view(&source.id) {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_FILTER_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": filter.field_metadata_id,
-                "operand": filter.operand,
-                "value": filter.value,
-                "subFieldName": filter.sub_field_name,
-            }}),
-        )
-        .await?;
-    }
-
-    for sort in view_metadata.sorts_for_view(&source.id) {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_SORT_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": sort.field_metadata_id,
-                "direction": sort.direction,
-                "subFieldName": sort.sub_field_name,
-            }}),
-        )
-        .await?;
+    let steps = view_copy_steps(&source.id, &view_id, view_metadata);
+    if let Err(error) = run_view_child_swap(token, ViewChildSwap::new(steps)).await {
+        let undo = destroy_view_call(&view_id);
+        let _ = metadata_mutation(token, undo.document, undo.variables).await;
+        return Err(error);
     }
 
     Ok(view)
@@ -1467,5 +1688,186 @@ mod tests {
         assert!(cache.error_token.get_untracked().is_none());
         assert!(cache.error.get_untracked().is_none());
         assert!(cache.data.get_untracked().is_none());
+    }
+
+    fn child_metadata() -> front_core::metadata_store::RecordViewMetadata {
+        serde_json::from_value(serde_json::json!({
+            "viewFields": [
+                {"id": "field-1", "viewId": "view-1", "fieldMetadataId": "name", "position": 0, "isVisible": true, "isActive": true, "size": 120},
+                {"id": "field-2", "viewId": "view-1", "fieldMetadataId": "company", "position": 1, "isVisible": false, "isActive": false},
+                {"id": "field-3", "viewId": "view-2", "fieldMetadataId": "stage", "position": 2, "isVisible": true, "isActive": true, "aggregateOperation": "SUM"}
+            ],
+            "viewFilters": [
+                {"id": "filter-1", "viewId": "view-1", "fieldMetadataId": "name", "operand": "CONTAINS", "value": "old", "viewFilterGroupId": "group-1", "positionInViewFilterGroup": 0, "subFieldName": "firstName", "relationTargetFieldMetadataId": "target-1"},
+                {"id": "filter-2", "viewId": "view-1", "fieldMetadataId": "stage", "operand": "EQ", "value": "NEW"},
+                {"id": "filter-3", "viewId": "view-2", "fieldMetadataId": "name", "operand": "EQ", "value": "other view"}
+            ],
+            "viewSorts": [
+                {"id": "sort-1", "viewId": "view-1", "fieldMetadataId": "name", "direction": "ASC", "subFieldName": "firstName"},
+                {"id": "sort-2", "viewId": "view-2", "fieldMetadataId": "stage", "direction": "DESC"}
+            ]
+        }))
+        .expect("child metadata")
+    }
+
+    fn payload(field: &str, value: &str) -> ViewFilterPayload {
+        ViewFilterPayload {
+            field_metadata_id: field.to_string(),
+            operand: "EQ".to_string(),
+            value: Some(Value::String(value.to_string())),
+            sub_field_name: None,
+        }
+    }
+
+    #[test]
+    fn a_filter_replacement_adds_the_new_set_before_it_removes_the_replaced_one() {
+        let steps = view_filter_swap_steps(
+            "view-1",
+            &[payload("city", "Oslo"), payload("name", "Ada")],
+            &child_metadata(),
+        );
+
+        assert_eq!(steps.len(), 4, "two additions and two replacements");
+        assert_eq!(steps[0].call.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(steps[2].call.document, DESTROY_VIEW_FILTER_MUTATION);
+        assert_eq!(
+            steps[0].call.variables["input"]["positionInViewFilterGroup"],
+            json!(0.0)
+        );
+        assert_eq!(
+            steps[1].call.variables["input"]["positionInViewFilterGroup"],
+            json!(1.0)
+        );
+        assert_eq!(
+            steps[2].call.variables,
+            json!({ "input": { "id": "filter-1" } })
+        );
+    }
+
+    #[test]
+    fn a_replaced_filter_is_restored_with_the_row_it_removed() {
+        let steps = view_filter_swap_steps("view-1", &[payload("city", "Oslo")], &child_metadata());
+        let destroy = &steps[1];
+        let restore = match &destroy.rollback {
+            Some(ViewChildRollback::Recreate(call)) => call,
+            other => panic!("a destroyed filter must carry its own restore: {other:?}"),
+        };
+
+        assert_eq!(restore.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(
+            restore.variables["input"],
+            json!({
+                "id": "filter-1",
+                "viewId": "view-1",
+                "fieldMetadataId": "name",
+                "operand": "CONTAINS",
+                "value": "old",
+                "subFieldName": "firstName",
+                "viewFilterGroupId": "group-1",
+                "positionInViewFilterGroup": 0.0,
+                "relationTargetFieldMetadataId": "target-1"
+            })
+        );
+    }
+
+    #[test]
+    fn a_failed_addition_rolls_back_only_the_rows_the_plan_added() {
+        let mut swap = ViewChildSwap::new(view_filter_swap_steps(
+            "view-1",
+            &[payload("city", "Oslo"), payload("name", "Ada")],
+            &child_metadata(),
+        ));
+        swap.record_success(json!({ "createViewFilter": { "id": "new-1" } }));
+
+        assert_eq!(
+            swap.rollback_calls(),
+            vec![ViewChildCall {
+                document: DESTROY_VIEW_FILTER_MUTATION,
+                variables: json!({ "input": { "id": "new-1" } })
+            }],
+            "the replaced filters were never touched, so they must not be recreated"
+        );
+    }
+
+    #[test]
+    fn a_failed_replacement_restores_removed_rows_and_drops_added_ones() {
+        let mut swap = ViewChildSwap::new(view_filter_swap_steps(
+            "view-1",
+            &[payload("city", "Oslo")],
+            &child_metadata(),
+        ));
+        swap.record_success(json!({ "createViewFilter": { "id": "new-1" } }));
+        swap.record_success(json!({ "destroyViewFilter": { "id": "filter-1" } }));
+        let restored = swap.rollback_calls();
+
+        assert_eq!(restored.len(), 2);
+        assert_eq!(restored[0].document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(restored[0].variables["input"]["id"], json!("filter-1"));
+        assert_eq!(restored[1].document, DESTROY_VIEW_FILTER_MUTATION);
+        assert_eq!(
+            restored[1].variables,
+            json!({ "input": { "id": "new-1" } }),
+            "the rollback unwinds in the order the plan was applied"
+        );
+    }
+
+    #[test]
+    fn a_sort_replacement_removes_the_conflicting_row_before_adding_the_next() {
+        let steps = view_sort_swap_steps("view-1", "name", "DESC", &child_metadata());
+
+        assert_eq!(steps.len(), 2, "only the sorted view contributes a removal");
+        assert_eq!(
+            steps[0].call.variables,
+            json!({ "input": { "id": "sort-1" } })
+        );
+        assert_eq!(steps[1].call.document, CREATE_VIEW_SORT_MUTATION);
+        assert_eq!(
+            steps[1].call.variables["input"],
+            json!({ "viewId": "view-1", "fieldMetadataId": "name", "direction": "DESC" })
+        );
+        match &steps[0].rollback {
+            Some(ViewChildRollback::Recreate(restore)) => {
+                assert_eq!(restore.variables["input"]["id"], json!("sort-1"));
+                assert_eq!(restore.variables["input"]["direction"], json!("ASC"));
+                assert_eq!(
+                    restore.variables["input"]["subFieldName"],
+                    json!("firstName")
+                );
+            }
+            other => panic!("the removed sort must be restorable: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_view_copy_leaves_every_child_to_the_destroy_of_its_parent() {
+        let steps = view_copy_steps("view-1", "copy-1", &child_metadata());
+
+        assert_eq!(steps.len(), 4, "one field batch, two filters, one sort");
+        assert_eq!(steps[0].call.document, CREATE_MANY_VIEW_FIELDS_MUTATION);
+        assert_eq!(
+            steps[0].call.variables["inputs"].as_array().map(Vec::len),
+            Some(1),
+            "inactive and foreign view fields are not copied"
+        );
+        assert_eq!(
+            steps[0].call.variables["inputs"][0]["fieldMetadataId"],
+            json!("name")
+        );
+        assert_eq!(steps[1].call.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(steps[1].call.variables["input"]["viewId"], json!("copy-1"));
+        assert_eq!(steps[2].call.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(steps[3].call.document, CREATE_VIEW_SORT_MUTATION);
+        assert_eq!(steps[3].call.variables["input"]["viewId"], json!("copy-1"));
+        assert!(
+            steps.iter().all(|step| step.rollback.is_none()),
+            "destroying the copied view cascades to every child, so per-child undo would fight it"
+        );
+        assert_eq!(
+            destroy_view_call("copy-1"),
+            ViewChildCall {
+                document: DESTROY_VIEW_MUTATION,
+                variables: json!({ "input": { "id": "copy-1" } })
+            }
+        );
     }
 }
