@@ -47,6 +47,7 @@ use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::merge_many;
 use crate::query::runner::run_mutation_one;
 use crate::query::runner::run_mutation_one_with_snapshot;
+use crate::query::runner::run_mutation_with_snapshots;
 use crate::query::runner::search;
 use crate::query::runner::ActorContext;
 use crate::query::runner::CreateArgs;
@@ -820,6 +821,92 @@ async fn execute_workspace(
                 false,
             )
             .await
+        }
+        ResolverMethod::UpdateMany => {
+            let filter = field
+                .argument("filter")
+                .and_then(Value::as_object)
+                .cloned()
+                .ok_or_else(|| GraphQlError::user_input("UpdateMany requires filter"))?;
+            let data = required_object(field, "data")?;
+            validate_data_for_runner(
+                runner_schema
+                    .object(&resolver.object_name_singular)
+                    .map_err(runner_graphql_error)?,
+                &Value::Object(data.clone()),
+            )
+            .map_err(runner_graphql_error)?;
+            let snapshots = run_mutation_with_snapshots(
+                &state.core_pool,
+                &runner_schema,
+                &resolver.object_name_singular,
+                FilteredMutationKind::Update,
+                Some(Value::Object(filter)),
+                Some(Value::Object(data)),
+                actor.as_ref(),
+                false,
+                vec![String::from("id")],
+            )
+            .await
+            .map_err(runner_graphql_error)?;
+            let updated_ids = snapshots
+                .iter()
+                .filter_map(|snapshot| {
+                    snapshot
+                        .after
+                        .as_ref()?
+                        .get("id")?
+                        .as_str()?
+                        .parse::<Uuid>()
+                        .ok()
+                })
+                .collect::<Vec<_>>();
+            super::record_events::publish_mutation_snapshots(
+                state,
+                &runner_schema,
+                &resolver.object_name_singular,
+                "updated",
+                snapshots,
+                actor.as_ref(),
+            );
+            if updated_ids.is_empty() {
+                return Ok(Value::Array(Vec::new()));
+            }
+            let filters = updated_ids
+                .iter()
+                .map(|id| id_filter(*id))
+                .collect::<Vec<_>>();
+
+            find_many(
+                &state.core_pool,
+                &runner_schema,
+                &resolver.object_name_singular,
+                &FindManyArgs {
+                    filter: Some(Value::Object(single_entry("or", Value::Array(filters)))),
+                    selected_field_names: root_record_fields(schema, field, resolver),
+                    ..Default::default()
+                },
+                false,
+                &nested_relations(schema, field, resolver),
+            )
+            .await
+            .map(|result| {
+                let mut records = result.records;
+                let order_map = updated_ids
+                    .iter()
+                    .enumerate()
+                    .map(|(index, id)| (id.to_string(), index))
+                    .collect::<std::collections::HashMap<_, _>>();
+                records.sort_by_key(|record| {
+                    record
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .and_then(|id| order_map.get(id).copied())
+                        .unwrap_or(usize::MAX)
+                });
+                Value::Array(records)
+            })
+            .map_err(runner_graphql_error)
         }
         ResolverMethod::DeleteOne => {
             let id = required_id(field)?;
@@ -3037,7 +3124,7 @@ mod tests {
         let receiver_table = company_table.clone();
         let receiver = tokio::spawn(async move {
             let mut payloads = Vec::new();
-            for _ in 0..6 {
+            for _ in 0..12 {
                 let (mut socket, _) =
                     tokio::time::timeout(Duration::from_secs(20), listener.accept())
                         .await
@@ -3155,6 +3242,39 @@ mod tests {
         let graphql_events = drain_record_events(&mut event_stream);
         assert_eq!(graphql_events.len(), 1);
         assert_sse_actions(&graphql_events, &["created"], 2);
+
+        let graphql_filter_ids = graphql_ids
+            .iter()
+            .map(|id| format!("\"{id}\""))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let graphql_update_request = parse_request(GraphqlRequestBody {
+            query: Some(format!(
+                "mutation {{ updateManyCompanies(filter: {{ id: {{ in: [{graphql_filter_ids}] }} }}, data: {{ name: \"GraphQL Bulk Updated\" }}) {{ id name }} }}"
+            )),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing GraphQL bulk update");
+        let selected = select_operation(&graphql_update_request).expect("selecting bulk update");
+        let graphql_updated = execute_workspace(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &auth,
+            &selected.field,
+            &graphql_update_request,
+            &HeaderMap::new(),
+            false,
+        )
+        .await
+        .expect("executing GraphQL bulk update");
+        assert_eq!(graphql_updated.as_array().map(Vec::len), Some(2));
+        let graphql_update_events = drain_record_events(&mut event_stream);
+        assert_eq!(graphql_update_events.len(), 1);
+        assert_sse_actions(&graphql_update_events, &["updated"], 2);
 
         let actor = ActorContext::from_auth(&auth);
         let rest_created = super::super::rest::dispatch_rest(
@@ -3282,7 +3402,7 @@ mod tests {
         assert_eq!(unchanged, 2);
         let _ = receiver_finish.send(());
         let webhook_payloads = receiver.await.expect("joining webhook receiver");
-        assert_eq!(webhook_payloads.len(), 6);
+        assert_eq!(webhook_payloads.len(), 12);
         let mut event_names = HashMap::new();
         let mut event_ids = std::collections::HashSet::new();
         for payload in webhook_payloads {
@@ -3292,10 +3412,10 @@ mod tests {
             assert!(event_ids.insert(payload["eventId"].as_str().unwrap().to_string()));
         }
         assert_eq!(event_names.get("company.created"), Some(&4));
-        assert_eq!(event_names.get("company.updated"), Some(&2));
-        assert_eq!(event_names.get("company.upserted"), None);
-        assert_eq!(event_names.len(), 2);
-        assert_eq!(event_ids.len(), 6);
+        assert_eq!(event_names.get("company.upserted"), Some(&4));
+        assert_eq!(event_names.get("company.updated"), Some(&4));
+        assert_eq!(event_names.len(), 3);
+        assert_eq!(event_ids.len(), 12);
         assert_ne!(graphql_ids[0], graphql_ids[1]);
     }
 
