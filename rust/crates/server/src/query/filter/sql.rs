@@ -26,8 +26,6 @@ pub struct WhereConditionInput<'a> {
     pub second_param_suffix: &'a str,
     pub use_direct_table_reference: bool,
     pub cast_uuid_parameters: bool,
-    /// Pre-rendered left-hand side replacing `"alias"."key"` when the raw column
-    /// must not be read directly, e.g. channel visibility masking.
     pub column_override: Option<&'a str>,
 }
 

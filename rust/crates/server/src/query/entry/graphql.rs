@@ -66,6 +66,7 @@ use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
 use crate::query::runner::SearchArgs;
+use crate::query::runner::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 use crate::state::AppState;
 use crate::validation::validate_data_for_runner;
 use crate::validation::validate_for_runner;
@@ -986,8 +987,6 @@ async fn find_many_root(
     ))
 }
 
-const GROUP_BY_RECORDS_PER_GROUP_LIMIT: usize = 10;
-
 pub(crate) async fn group_by_root(
     state: &AppState,
     schema: &WorkspaceSchema,
@@ -996,14 +995,6 @@ pub(crate) async fn group_by_root(
     resolver: &super::schema::RootResolver,
 ) -> Result<Value, GraphQlError> {
     validate_group_by_arguments(field)?;
-    if field
-        .argument("viewId")
-        .is_some_and(|value| !value.is_null())
-    {
-        return Err(GraphQlError::user_input(
-            "viewId based GroupBy filters are not supported by this resolver",
-        ));
-    }
 
     let definitions = parse_group_by_definitions(
         schema,
@@ -1021,7 +1012,21 @@ pub(crate) async fn group_by_root(
         &candidates,
         &mut aggregates,
     )?;
-    let filter = field.argument("filter").filter(|value| !value.is_null());
+    let mut filter = field
+        .argument("filter")
+        .filter(|value| !value.is_null())
+        .cloned();
+    if let Some(view_id) = field.argument("viewId").and_then(Value::as_str) {
+        filter = crate::query::runner::merge_group_by_view_filter(
+            &state.core_pool,
+            runner_schema,
+            &resolver.object_name_singular,
+            view_id,
+            filter,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+    }
     let limit = field
         .argument("limit")
         .and_then(Value::as_i64)
@@ -1040,11 +1045,19 @@ pub(crate) async fn group_by_root(
         || node_fields
             .iter()
             .any(|selection| selection.name != "__typename");
+    let offset_for_records = field
+        .argument("offsetForRecords")
+        .and_then(Value::as_i64)
+        .unwrap_or_default()
+        .max(0) as usize;
+    let order_by_for_records = field
+        .argument("orderByForRecords")
+        .filter(|value| !value.is_null());
     let groups = group_by_with_options(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
-        filter,
+        filter.as_ref(),
         false,
         &definitions,
         &aggregates,
@@ -1052,15 +1065,13 @@ pub(crate) async fn group_by_root(
         timezone,
         &order_by,
         include_records,
+        order_by_for_records,
+        offset_for_records,
+        DEFAULT_RECORDS_PER_GROUP_LIMIT,
     )
     .await
     .map_err(runner_graphql_error)?;
     let group_limit = limit.unwrap_or(crate::query::runner::DEFAULT_NUMBER_OF_GROUPS_LIMIT);
-    let offset_for_records = field
-        .argument("offsetForRecords")
-        .and_then(Value::as_i64)
-        .unwrap_or_default()
-        .max(0);
     let selected_record_fields = if include_records {
         root_record_fields(schema, &record_field, resolver)
     } else {
@@ -1089,8 +1100,7 @@ pub(crate) async fn group_by_root(
                 &FindManyArgs {
                     filter: Some(json!({"id": {"in": ids}})),
                     order_by: field.argument("orderByForRecords").cloned(),
-                    first: Some(GROUP_BY_RECORDS_PER_GROUP_LIMIT),
-                    offset: Some(offset_for_records),
+                    first: Some(DEFAULT_RECORDS_PER_GROUP_LIMIT),
                     selected_field_names: selected_record_fields.clone(),
                     ..Default::default()
                 },
@@ -1229,7 +1239,7 @@ fn validate_group_by_arguments(field: &FieldSelection) -> Result<(), GraphQlErro
     Ok(())
 }
 
-fn parse_group_by_definitions(
+pub(crate) fn parse_group_by_definitions(
     schema: &WorkspaceSchema,
     runner_schema: &RunnerSchema,
     object_name: &str,
@@ -1262,6 +1272,44 @@ fn parse_group_by_definitions(
             .iter()
             .find(|metadata| metadata.name == *field_name)
         else {
+            let model = runner_schema
+                .object(object_name)
+                .map_err(runner_graphql_error)?;
+            if let Some(relation) = model
+                .shape
+                .relation_shape_by_field_name
+                .values()
+                .find(|relation| relation.join_column_name.as_deref() == Some(field_name))
+            {
+                if definition != &Value::Bool(true) {
+                    return Err(GraphQlError::user_input(format!(
+                        "Invalid GroupBy definition for relation join column: {field_name}"
+                    )));
+                }
+                let relation_metadata = schema
+                    .fields(object_name)
+                    .iter()
+                    .find(|metadata| metadata.id == relation.field_metadata_id)
+                    .ok_or_else(|| {
+                        GraphQlError::user_input(format!(
+                            "Unidentified field in groupBy: {field_name}"
+                        ))
+                    })?;
+                let (_, relation_shape, _) = runner_schema
+                    .relation(object_name, &relation_metadata.name)
+                    .map_err(runner_graphql_error)?;
+                if relation_shape.relation_type != crate::metadata::flat::RelationType::ManyToOne {
+                    return Err(GraphQlError::user_input(format!(
+                        "Field \"{field_name}\" is not supported in groupBy"
+                    )));
+                }
+                definitions.push(GroupByDefinition {
+                    field_name: relation_metadata.name.clone(),
+                    relation_target_field_name: Some(String::from("id")),
+                    ..Default::default()
+                });
+                continue;
+            }
             return Err(GraphQlError::user_input(format!(
                 "Unidentified field in groupBy: {field_name}"
             )));
@@ -1306,28 +1354,7 @@ fn parse_group_by_definitions(
 fn validate_groupable_field(
     metadata: &crate::metadata::flat::FlatFieldMetadata,
 ) -> Result<(), GraphQlError> {
-    if matches!(
-        metadata.field_type,
-        FieldMetadataType::TsVector
-            | FieldMetadataType::RawJson
-            | FieldMetadataType::Files
-            | FieldMetadataType::Position
-    ) {
-        return Err(GraphQlError::user_input(format!(
-            "Field \"{}\" is not supported in groupBy",
-            metadata.name
-        )));
-    }
-    if matches!(
-        metadata.field_type,
-        FieldMetadataType::Relation | FieldMetadataType::MorphRelation
-    ) && metadata
-        .settings
-        .as_ref()
-        .and_then(|settings| settings.get("relationType"))
-        .and_then(Value::as_str)
-        == Some("ONE_TO_MANY")
-    {
+    if !super::schema::is_group_by_dimension_field(metadata) {
         return Err(GraphQlError::user_input(format!(
             "Field \"{}\" is not supported in groupBy",
             metadata.name
@@ -1492,9 +1519,27 @@ fn apply_group_by_value(
     Ok(())
 }
 
-fn group_by_aggregate_candidates(schema: &WorkspaceSchema, object_name: &str) -> Vec<Aggregate> {
-    let mut aggregates = Vec::new();
+pub(crate) fn group_by_aggregate_candidates(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+) -> Vec<Aggregate> {
+    let mut aggregates = vec![Aggregate::total_count()];
     for field in schema.fields(object_name) {
+        if field.field_type == FieldMetadataType::Currency {
+            for operation in [
+                AggregateOperation::Min,
+                AggregateOperation::Max,
+                AggregateOperation::Average,
+                AggregateOperation::Sum,
+            ] {
+                aggregates.push(Aggregate {
+                    operation,
+                    field_name: Some(field.name.clone()),
+                    sub_field_name: Some(String::from("amountMicros")),
+                });
+            }
+            continue;
+        }
         if !super::schema::is_group_by_aggregatable_field(field) {
             continue;
         }
@@ -1599,7 +1644,7 @@ fn selected_group_by_aggregates(
     Ok(selected)
 }
 
-fn parse_group_by_order(
+pub(crate) fn parse_group_by_order(
     value: Option<&Value>,
     definitions: &[GroupByDefinition],
     candidates: &[Aggregate],
@@ -1647,9 +1692,10 @@ fn parse_group_by_order(
                 .ok_or_else(|| {
                     GraphQlError::user_input(format!("Unknown aggregate field: {aggregate_name}"))
                 })?;
-            if !aggregates
-                .iter()
-                .any(|aggregate| aggregate_result_name(aggregate) == *aggregate_name)
+            if aggregate_name != "totalCount"
+                && !aggregates
+                    .iter()
+                    .any(|aggregate| aggregate_result_name(aggregate) == *aggregate_name)
             {
                 aggregates.push(candidate.clone());
             }
@@ -1667,22 +1713,57 @@ fn parse_group_by_order(
                 "Cannot orderBy unknown field: {field_name}."
             )));
         };
-        let (direction_value, granularity) = if let Some(order_fields) = order_value.as_object() {
+        let definition = &definitions[index];
+        let mut dimension_order_value = order_value;
+        if let Some(target_field_name) = definition.relation_target_field_name.as_deref() {
+            let relation_fields = dimension_order_value
+                .as_object()
+                .filter(|fields| fields.len() == 1)
+                .ok_or_else(|| GraphQlError::user_input("Invalid relation GroupBy orderBy"))?;
+            dimension_order_value = relation_fields.get(target_field_name).ok_or_else(|| {
+                GraphQlError::user_input("GroupBy orderBy relation field does not match groupBy")
+            })?;
+        }
+        let expected_sub_field = definition
+            .relation_target_sub_field_name
+            .as_deref()
+            .or(definition.sub_field_name.as_deref());
+        if let Some(expected_sub_field) = expected_sub_field {
+            let sub_fields = dimension_order_value
+                .as_object()
+                .filter(|fields| fields.len() == 1)
+                .ok_or_else(|| GraphQlError::user_input("Invalid composite GroupBy orderBy"))?;
+            dimension_order_value = sub_fields.get(expected_sub_field).ok_or_else(|| {
+                GraphQlError::user_input("GroupBy orderBy composite field does not match groupBy")
+            })?;
+        }
+        let direction_value = if let Some(order_fields) = dimension_order_value.as_object() {
+            if order_fields.len() != 2 && order_fields.len() != 1 {
+                return Err(GraphQlError::user_input("Invalid date groupBy orderBy"));
+            }
             let direction = order_fields
                 .get("orderBy")
                 .ok_or_else(|| GraphQlError::user_input("Invalid date groupBy orderBy"))?;
-            let granularity = order_fields.get("granularity").and_then(Value::as_str);
-            (direction, granularity)
-        } else {
-            (order_value, None)
-        };
-        if let Some(granularity) = granularity {
-            if Granularity::parse(granularity) != Some(definitions[index].granularity) {
+            let granularity = order_fields
+                .get("granularity")
+                .and_then(Value::as_str)
+                .ok_or_else(|| {
+                    GraphQlError::user_input("Missing date granularity in GroupBy orderBy")
+                })?;
+            if Granularity::parse(granularity) != Some(definition.granularity) {
                 return Err(GraphQlError::user_input(format!(
                     "Cannot order by a date granularity that is not in groupBy criteria: {granularity}"
                 )));
             }
-        }
+            direction
+        } else {
+            if definition.granularity != Granularity::None {
+                return Err(GraphQlError::user_input(
+                    "Date GroupBy ordering requires a granularity",
+                ));
+            }
+            dimension_order_value
+        };
         orders.push(GroupByOrder {
             target: GroupByOrderTarget::Dimension(index),
             direction: parse_group_by_order_direction(direction_value)?,
@@ -2850,6 +2931,23 @@ fn input_value_entry(name: &str, type_value: Value) -> Value {
     })
 }
 
+fn input_type_ref(type_name: &str) -> Value {
+    if let Some(inner) = type_name.strip_suffix('!') {
+        return non_null(input_type_ref(inner));
+    }
+    if let Some(inner) = type_name
+        .strip_prefix('[')
+        .and_then(|value| value.strip_suffix(']'))
+    {
+        return list(input_type_ref(inner));
+    }
+    match type_name {
+        "Boolean" | "Date" | "DateTime" | "Float" | "ID" | "Int" | "JSON" | "RawJson"
+        | "String" | "UUID" => scalar_type(type_name),
+        _ => named_type(type_name),
+    }
+}
+
 fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
     let mut specs = vec![
         field_entry("queryType", non_null(named_type("Query"))),
@@ -2939,6 +3037,64 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             {"name": "NOT_NULL"},
         ],
     }));
+    specs.push(json!({
+        "kind": "ENUM",
+        "name": "DateGranularityEnum",
+        "enumValues": [
+            {"name": "DAY"}, {"name": "MONTH"}, {"name": "QUARTER"},
+            {"name": "YEAR"}, {"name": "WEEK"}, {"name": "DAY_OF_THE_WEEK"},
+            {"name": "MONTH_OF_THE_YEAR"}, {"name": "QUARTER_OF_THE_YEAR"}, {"name": "NONE"}
+        ],
+    }));
+    specs.push(json!({
+        "kind": "ENUM",
+        "name": "FirstDayOfTheWeek",
+        "enumValues": [{"name": "MONDAY"}, {"name": "SUNDAY"}, {"name": "SATURDAY"}],
+    }));
+    specs.push(json!({
+        "kind": "ENUM",
+        "name": "OrderByDirection",
+        "enumValues": [
+            {"name": "AscNullsFirst"}, {"name": "AscNullsLast"},
+            {"name": "DescNullsFirst"}, {"name": "DescNullsLast"}
+        ],
+    }));
+    specs.push(json!({
+        "kind": "INPUT_OBJECT",
+        "name": "GroupByDateGranularityInput",
+        "inputFields": [
+            input_value_entry("granularity", named_type("DateGranularityEnum")),
+            input_value_entry("weekStartDay", named_type("FirstDayOfTheWeek")),
+            input_value_entry("timeZone", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "INPUT_OBJECT",
+        "name": "OrderByDateGranularityInput",
+        "inputFields": [
+            input_value_entry("orderBy", named_type("OrderByDirection")),
+            input_value_entry("granularity", named_type("DateGranularityEnum")),
+        ],
+    }));
+    for field_type in super::schema::group_by_composite_types(schema) {
+        let type_name = super::schema::composite_type_name(field_type);
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": format!("{type_name}GroupByInput"),
+            "inputFields": super::schema::composite_group_by_input_fields(field_type)
+                .into_iter()
+                .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
+                .collect::<Vec<_>>(),
+        }));
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": format!("{type_name}OrderByInput"),
+            "inputFields": super::schema::composite_order_by_input_fields(field_type)
+                .into_iter()
+                .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
+                .collect::<Vec<_>>(),
+        }));
+    }
 
     specs.push(json!({
         "kind": "OBJECT",
@@ -3013,6 +3169,9 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         query_fields.push(field_entry(&singular, non_null(named_type(&type_name))));
         let group_by_input_name = format!("{type_name}GroupByInput");
         let group_by_connection_name = format!("{type_name}GroupByConnection");
+        let group_order_type = format!("{type_name}OrderByWithGroupByInput");
+        let record_order_type = format!("{type_name}OrderByInput");
+        let filter_type = format!("{type_name}FilterInput");
         let mut group_by_root = field_entry(
             &format!("{plural}GroupBy"),
             non_null(list(non_null(named_type(&group_by_connection_name)))),
@@ -3025,12 +3184,12 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                     &group_by_input_name,
                 )))),
             ),
+            input_value_entry("filter", schema_type("INPUT_OBJECT", &filter_type)),
+            input_value_entry("orderBy", list(non_null(named_type(&group_order_type)))),
             input_value_entry(
-                "filter",
-                schema_type("INPUT_OBJECT", "ObjectRecordFilterInput"),
+                "orderByForRecords",
+                list(non_null(named_type(&record_order_type))),
             ),
-            input_value_entry("orderBy", list(non_null(scalar_type("JSON")))),
-            input_value_entry("orderByForRecords", list(non_null(scalar_type("JSON")))),
             input_value_entry("viewId", scalar_type("UUID")),
             input_value_entry("limit", scalar_type("Int")),
             input_value_entry("offsetForRecords", scalar_type("Int")),
@@ -3220,13 +3379,61 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             "name": format!("{type_name}GroupByConnection"),
             "fields": group_by_fields,
         }));
+        let filter_fields =
+            super::schema::group_by_filter_input_fields(schema, &object.name_singular)
+                .into_iter()
+                .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
+                .collect::<Vec<_>>();
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": format!("{type_name}FilterInput"),
+            "inputFields": filter_fields,
+        }));
         specs.push(json!({
             "kind": "INPUT_OBJECT",
             "name": format!("{type_name}GroupByInput"),
-            "inputFields": schema
-                .fields(&object.name_singular)
-                .iter()
-                .map(|field| input_value_entry(&field.name, scalar_type("JSON")))
+            "inputFields": super::schema::group_by_input_fields(
+                schema,
+                &object.name_singular,
+            )
+                .into_iter()
+                .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
+                .collect::<Vec<_>>(),
+        }));
+        let aggregate_order_name = format!("{type_name}OrderByWithGroupByAggregateInput");
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": aggregate_order_name,
+            "inputFields": super::schema::group_by_aggregate_output_fields(
+                schema.fields(&object.name_singular),
+            )
+                .into_iter()
+                .map(|(name, _)| input_value_entry(&name, named_type("OrderByDirection")))
+                .collect::<Vec<_>>(),
+        }));
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": format!("{type_name}OrderByWithGroupByInput"),
+            "inputFields": std::iter::once(input_value_entry(
+                "aggregate",
+                named_type(&aggregate_order_name),
+            ))
+            .chain(
+                super::schema::group_by_order_dimension_fields(
+                    schema,
+                    &object.name_singular,
+                )
+                .into_iter()
+                .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind))),
+            )
+            .collect::<Vec<_>>(),
+        }));
+        specs.push(json!({
+            "kind": "INPUT_OBJECT",
+            "name": format!("{type_name}OrderByInput"),
+            "inputFields": super::schema::order_by_input_fields(schema, &object.name_singular)
+                .into_iter()
+                .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
                 .collect::<Vec<_>>(),
         }));
     }
@@ -3485,27 +3692,77 @@ mod tests {
     fn group_by_schema() -> WorkspaceSchema {
         let workspace_id = Uuid::new_v4();
         let object_id = Uuid::new_v4();
-        let fields = ["subject", "text"]
-            .into_iter()
-            .map(|name| FlatFieldMetadata {
-                id: Uuid::new_v4(),
-                object_metadata_id: object_id,
-                field_type: FieldMetadataType::Text,
-                name: name.to_string(),
-                label: name.to_string(),
-                ..Default::default()
-            })
-            .collect::<Vec<_>>();
+        let person_id = Uuid::new_v4();
+        let fields = [
+            ("subject", FieldMetadataType::Text),
+            ("text", FieldMetadataType::Text),
+            ("createdAt", FieldMetadataType::DateTime),
+            ("name", FieldMetadataType::FullName),
+            ("currency", FieldMetadataType::Currency),
+        ]
+        .into_iter()
+        .map(|(name, field_type)| FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type,
+            name: name.to_string(),
+            label: name.to_string(),
+            ..Default::default()
+        })
+        .collect::<Vec<_>>();
+        let relation_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Relation,
+            name: String::from("person"),
+            label: String::from("person"),
+            settings: Some(json!({"relationType": "MANY_TO_ONE"})),
+            relation_target_object_metadata_id: Some(person_id),
+            ..Default::default()
+        };
+        let person_fields = [FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: person_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("name"),
+            label: String::from("name"),
+            ..Default::default()
+        }];
         let object = FlatObjectMetadata {
             id: object_id,
             workspace_id,
+            universal_identifier: String::from("message-object"),
             name_singular: String::from("message"),
             name_plural: String::from("messages"),
-            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
+            field_ids: fields
+                .iter()
+                .map(|field| field.id.to_string())
+                .chain(std::iter::once(relation_field.id.to_string()))
+                .collect(),
+            ..Default::default()
+        };
+        let person = FlatObjectMetadata {
+            id: person_id,
+            workspace_id,
+            universal_identifier: String::from("person-object"),
+            name_singular: String::from("person"),
+            name_plural: String::from("people"),
+            field_ids: person_fields
+                .iter()
+                .map(|field| field.id.to_string())
+                .collect(),
             ..Default::default()
         };
         let mut maps = FlatWorkspaceMaps::default();
-        for field in &fields {
+        for field in fields.iter().chain(std::iter::once(&relation_field)) {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        for field in &person_fields {
             maps.field_metadata_maps.add(
                 field.id.to_string(),
                 field.clone(),
@@ -3517,6 +3774,12 @@ mod tests {
             object.id.to_string(),
             object.clone(),
             object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+        maps.object_metadata_maps.add(
+            person.id.to_string(),
+            person.clone(),
+            person.universal_identifier.clone(),
             workspace_id.to_string(),
         );
 
@@ -3768,7 +4031,66 @@ mod tests {
             .find(|spec| spec["name"] == "MessageGroupByInput")
             .expect("GroupBy input type");
         assert_eq!(input["kind"], "INPUT_OBJECT");
-        assert_eq!(input["inputFields"][0]["type"]["name"], "JSON");
+        assert_eq!(input["inputFields"][0]["type"]["name"], "Boolean");
+        let group_order = specs
+            .iter()
+            .find(|spec| spec["name"] == "MessageOrderByWithGroupByInput")
+            .expect("GroupBy order input type");
+        assert!(group_order["inputFields"]
+            .as_array()
+            .expect("group order fields")
+            .iter()
+            .any(|field| field["name"] == "aggregate"));
+        assert!(specs
+            .iter()
+            .any(|spec| spec["name"] == "GroupByDateGranularityInput"));
+        let find_input_field = |type_name: &str, field_name: &str| {
+            specs
+                .iter()
+                .find(|spec| spec["name"] == type_name)
+                .and_then(|spec| spec["inputFields"].as_array())
+                .and_then(|fields| fields.iter().find(|field| field["name"] == field_name))
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+        assert_eq!(
+            find_input_field("MessageGroupByInput", "createdAt")["type"]["name"],
+            "GroupByDateGranularityInput"
+        );
+        assert_eq!(
+            find_input_field("MessageGroupByInput", "name")["type"]["name"],
+            "FullNameGroupByInput"
+        );
+        assert_eq!(
+            find_input_field("MessageGroupByInput", "person")["type"]["name"],
+            "PersonGroupByInput"
+        );
+        assert_eq!(
+            find_input_field("MessageOrderByWithGroupByInput", "createdAt")["type"]["name"],
+            "OrderByDateGranularityInput"
+        );
+        assert_eq!(
+            find_input_field("MessageOrderByWithGroupByInput", "name")["type"]["name"],
+            "FullNameOrderByInput"
+        );
+        assert_eq!(
+            find_input_field("MessageOrderByWithGroupByInput", "person")["type"]["name"],
+            "PersonOrderByWithGroupByInput"
+        );
+        assert!(specs
+            .iter()
+            .find(|spec| spec["name"] == "MessageGroupByConnection")
+            .expect("message group connection")["fields"]
+            .as_array()
+            .expect("group connection fields")
+            .iter()
+            .any(|field| field["name"] == "minCurrencyAmountMicros"));
+        let sdl = group_by_schema().sdl();
+        assert!(sdl.contains("createdAt: GroupByDateGranularityInput"));
+        assert!(sdl.contains("name: FullNameGroupByInput"));
+        assert!(sdl.contains("person: PersonGroupByInput"));
+        assert!(sdl.contains("name: FullNameOrderByInput"));
+        assert!(sdl.contains("person: PersonOrderByWithGroupByInput"));
     }
 
     fn group_by_selection(name: &str) -> FieldSelection {
@@ -3834,6 +4156,9 @@ mod tests {
     fn group_by_connection_only_accepts_aggregates_it_declares() {
         let candidates = group_by_aggregate_candidates(&group_by_schema(), "message");
         assert!(!candidates.is_empty(), "text fields expose aggregates");
+        assert!(candidates
+            .iter()
+            .any(|aggregate| aggregate_result_name(aggregate) == "minCurrencyAmountMicros"));
 
         let mut field = group_by_field(vec![(String::from("groupBy"), json!([{"subject": true}]))]);
         field.selection = vec![group_by_selection("minSubject")];
@@ -3914,6 +4239,46 @@ mod tests {
         .expect("dimension order");
         assert_eq!(orders[0].target, GroupByOrderTarget::Dimension(0));
         assert_eq!(aggregates.len(), 1, "dimension order adds no aggregate");
+
+        let complex_definitions = vec![
+            GroupByDefinition {
+                field_name: String::from("createdAt"),
+                granularity: Granularity::Month,
+                ..Default::default()
+            },
+            GroupByDefinition {
+                field_name: String::from("name"),
+                sub_field_name: Some(String::from("firstName")),
+                ..Default::default()
+            },
+            GroupByDefinition {
+                field_name: String::from("person"),
+                relation_target_field_name: Some(String::from("name")),
+                ..Default::default()
+            },
+        ];
+        let orders = parse_group_by_order(
+            Some(&json!([
+                {"createdAt": {"orderBy": "AscNullsLast", "granularity": "MONTH"}},
+                {"name": {"firstName": "DescNullsLast"}},
+                {"person": {"name": "AscNullsFirst"}}
+            ])),
+            &complex_definitions,
+            &candidates,
+            &mut aggregates,
+        )
+        .expect("date, composite and relation dimension order");
+        assert_eq!(
+            orders
+                .iter()
+                .map(|order| order.target.clone())
+                .collect::<Vec<_>>(),
+            [
+                GroupByOrderTarget::Dimension(0),
+                GroupByOrderTarget::Dimension(1),
+                GroupByOrderTarget::Dimension(2),
+            ]
+        );
     }
 
     #[test]

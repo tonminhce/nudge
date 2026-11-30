@@ -343,7 +343,7 @@ pub async fn find_many(
     Ok(result)
 }
 
-fn mask_channel_visibility_order_expressions(
+pub(crate) fn mask_channel_visibility_order_expressions(
     schema: &RunnerSchema,
     object_name: &str,
     alias: &str,
@@ -742,7 +742,10 @@ fn scalar_order(
     })
 }
 
-fn id_order(model: &super::base::ObjectModel, alias: &str) -> Result<ResolvedOrder, RunnerError> {
+pub(crate) fn id_order(
+    model: &super::base::ObjectModel,
+    alias: &str,
+) -> Result<ResolvedOrder, RunnerError> {
     let id_column = model
         .shape
         .column("id")

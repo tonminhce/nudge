@@ -964,8 +964,6 @@ pub(crate) fn number_f64(value: f64) -> Value {
         .into()
 }
 
-/// `AVG`, `SUM` and the percentage casts come back as NUMERIC text, which
-/// upstream `GraphQLFloat`/`BigFloat` serialize as numbers.
 pub(crate) fn coerce_aggregate_number(value: &Value) -> Value {
     match value {
         Value::String(text) => match text.parse::<f64>() {

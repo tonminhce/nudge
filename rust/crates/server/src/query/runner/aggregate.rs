@@ -217,7 +217,17 @@ pub fn aggregate_result_name(aggregate: &Aggregate) -> String {
         AggregateOperation::TotalCount => String::from("totalCount"),
         operation => {
             let field_name = aggregate.field_name.as_deref().unwrap_or_default();
-            format!("{}{}", operation.prefix(), capitalize(field_name))
+            let sub_field_name = aggregate
+                .sub_field_name
+                .as_deref()
+                .map(capitalize)
+                .unwrap_or_default();
+            format!(
+                "{}{}{}",
+                operation.prefix(),
+                capitalize(field_name),
+                sub_field_name
+            )
         }
     }
 }
@@ -258,9 +268,6 @@ pub fn aggregate_expression_with_field_expression(
             | AggregateOperation::Average
             | AggregateOperation::Sum
     );
-    // Postgres returns NUMERIC in a binary form the row decoder cannot read as
-    // text, so numeric aggregate results are projected like NUMERIC record
-    // columns already are in `render_select_list`.
     let project_as_text = ratios || (numeric_family && sums);
     let project = |expression: String| -> String {
         if project_as_text {

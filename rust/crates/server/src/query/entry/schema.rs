@@ -220,6 +220,26 @@ impl WorkspaceSchema {
         sdl.push_str("input DateTimeFilter {\n  eq: DateTime\n  gt: DateTime\n  gte: DateTime\n  in: [DateTime!]\n  lt: DateTime\n  lte: DateTime\n  neq: DateTime\n  is: FilterIs\n  gtField: String\n  gteField: String\n  ltField: String\n  lteField: String\n}\n\n");
         sdl.push_str("input ObjectRecordFilterInput {\n  and: [ObjectRecordFilterInput]\n  not: ObjectRecordFilterInput\n  or: [ObjectRecordFilterInput]\n  id: UUIDFilter\n  createdAt: DateTimeFilter\n  updatedAt: DateTimeFilter\n  deletedAt: DateTimeFilter\n}\n\n");
         sdl.push_str("type PageInfo {\n  startCursor: String\n  endCursor: String\n  hasNextPage: Boolean!\n  hasPreviousPage: Boolean!\n}\n\n");
+        sdl.push_str("enum DateGranularityEnum {\n  DAY\n  MONTH\n  QUARTER\n  YEAR\n  WEEK\n  DAY_OF_THE_WEEK\n  MONTH_OF_THE_YEAR\n  QUARTER_OF_THE_YEAR\n  NONE\n}\n\n");
+        sdl.push_str("enum FirstDayOfTheWeek {\n  MONDAY\n  SUNDAY\n  SATURDAY\n}\n\n");
+        sdl.push_str("enum OrderByDirection {\n  AscNullsFirst\n  AscNullsLast\n  DescNullsFirst\n  DescNullsLast\n}\n\n");
+        sdl.push_str("input GroupByDateGranularityInput {\n  granularity: DateGranularityEnum\n  weekStartDay: FirstDayOfTheWeek\n  timeZone: String\n}\n\n");
+        sdl.push_str("input OrderByDateGranularityInput {\n  orderBy: OrderByDirection\n  granularity: DateGranularityEnum\n}\n\n");
+        for field_type in group_by_composite_types(self) {
+            let type_name = composite_type_name(field_type);
+            let group_by_fields = composite_group_by_input_fields(field_type);
+            sdl.push_str(&format!("input {type_name}GroupByInput {{\n"));
+            for (name, field_type) in group_by_fields {
+                sdl.push_str(&format!("  {name}: {field_type}\n"));
+            }
+            sdl.push_str("}\n\n");
+            let order_by_fields = composite_order_by_input_fields(field_type);
+            sdl.push_str(&format!("input {type_name}OrderByInput {{\n"));
+            for (name, field_type) in order_by_fields {
+                sdl.push_str(&format!("  {name}: {field_type}\n"));
+            }
+            sdl.push_str("}\n\n");
+        }
 
         for object in &self.objects {
             let type_name = pascal_case(&object.name_singular);
@@ -285,9 +305,40 @@ impl WorkspaceSchema {
             ));
             let group_by_connection_name = format!("{type_name}GroupByConnection");
             let group_by_input_name = format!("{type_name}GroupByInput");
+            let filter_input_name = format!("{type_name}FilterInput");
+            sdl.push_str(&format!("input {filter_input_name} {{\n"));
+            for (field_name, field_type) in
+                group_by_filter_input_fields(self, &object.name_singular)
+            {
+                sdl.push_str(&format!("  {field_name}: {field_type}\n"));
+            }
+            sdl.push_str("}\n\n");
             sdl.push_str(&format!("input {group_by_input_name} {{\n"));
-            for field in self.fields(&object.name_singular) {
-                sdl.push_str(&format!("  {}: JSON\n", field.name));
+            for (field_name, field_type) in group_by_input_fields(self, &object.name_singular) {
+                sdl.push_str(&format!("  {field_name}: {field_type}\n"));
+            }
+            sdl.push_str("}\n\n");
+            let group_order_aggregate_type = format!("{type_name}OrderByWithGroupByAggregateInput");
+            sdl.push_str(&format!("input {group_order_aggregate_type} {{\n"));
+            for (field_name, _) in
+                group_by_aggregate_output_fields(self.fields(&object.name_singular))
+            {
+                sdl.push_str(&format!("  {field_name}: OrderByDirection\n"));
+            }
+            sdl.push_str("}\n\n");
+            let group_order_type = format!("{type_name}OrderByWithGroupByInput");
+            sdl.push_str(&format!("input {group_order_type} {{\n"));
+            sdl.push_str(&format!("  aggregate: {group_order_aggregate_type}\n"));
+            for (field_name, field_type) in
+                group_by_order_dimension_fields(self, &object.name_singular)
+            {
+                sdl.push_str(&format!("  {field_name}: {field_type}\n"));
+            }
+            sdl.push_str("}\n\n");
+            let record_order_type = format!("{type_name}OrderByInput");
+            sdl.push_str(&format!("input {record_order_type} {{\n"));
+            for (field_name, field_type) in order_by_input_fields(self, &object.name_singular) {
+                sdl.push_str(&format!("  {field_name}: {field_type}\n"));
             }
             sdl.push_str("}\n\n");
             sdl.push_str(&format!("type {group_by_connection_name} {{\n"));
@@ -324,8 +375,10 @@ impl WorkspaceSchema {
             ));
             let group_by_input_name = format!("{type_name}GroupByInput");
             let group_by_connection_name = format!("{type_name}GroupByConnection");
+            let group_order_type = format!("{type_name}OrderByWithGroupByInput");
+            let record_order_type = format!("{type_name}OrderByInput");
             sdl.push_str(&format!(
-                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
+                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: {type_name}FilterInput, orderBy: [{group_order_type}!], orderByForRecords: [{record_order_type}!], viewId: UUID, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
             ));
             if object.duplicate_criteria.is_some() {
                 sdl.push_str(&format!(
@@ -378,12 +431,244 @@ pub fn is_group_by_aggregatable_field(field: &FlatFieldMetadata) -> bool {
     )
 }
 
+pub fn is_group_by_dimension_field(field: &FlatFieldMetadata) -> bool {
+    if matches!(
+        field.field_type,
+        FieldMetadataType::TsVector
+            | FieldMetadataType::RawJson
+            | FieldMetadataType::Files
+            | FieldMetadataType::Position
+    ) || matches!(field.name.as_str(), "id" | "deletedAt" | "searchVector")
+    {
+        return false;
+    }
+    if field.is_system
+        && !matches!(
+            field.name.as_str(),
+            "createdAt" | "updatedAt" | "createdBy" | "updatedBy"
+        )
+    {
+        return false;
+    }
+    if matches!(
+        field.field_type,
+        FieldMetadataType::Relation | FieldMetadataType::MorphRelation
+    ) && field
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("relationType"))
+        .and_then(serde_json::Value::as_str)
+        == Some("ONE_TO_MANY")
+    {
+        return false;
+    }
+
+    true
+}
+
+pub fn group_by_input_fields(schema: &WorkspaceSchema, object_name: &str) -> Vec<(String, String)> {
+    schema
+        .fields(object_name)
+        .iter()
+        .filter(|field| is_group_by_dimension_field(field))
+        .filter_map(|field| {
+            let input_type = match field.field_type {
+                FieldMetadataType::Date | FieldMetadataType::DateTime => {
+                    String::from("GroupByDateGranularityInput")
+                }
+                FieldMetadataType::Relation | FieldMetadataType::MorphRelation => {
+                    let target = relation_target_object(schema, field)?;
+                    format!("{}GroupByInput", pascal_case(&target.name_singular))
+                }
+                field_type
+                    if crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+                        crate::workspace_migrations::runner::ddl_field_type(field_type),
+                    ) =>
+                {
+                    format!("{}GroupByInput", composite_type_name(field_type))
+                }
+                _ => String::from("Boolean"),
+            };
+            Some((field.name.clone(), input_type))
+        })
+        .collect()
+}
+
+pub fn group_by_filter_input_fields(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+) -> Vec<(String, String)> {
+    let type_name = pascal_case(object_name);
+    let mut fields = vec![
+        (String::from("and"), format!("[{type_name}FilterInput!]")),
+        (String::from("not"), format!("{type_name}FilterInput")),
+        (String::from("or"), format!("[{type_name}FilterInput!]")),
+    ];
+    for field in schema.fields(object_name) {
+        match field.field_type {
+            FieldMetadataType::Relation | FieldMetadataType::MorphRelation => {
+                let relation_type = field
+                    .settings
+                    .as_ref()
+                    .and_then(|settings| settings.get("relationType"))
+                    .and_then(serde_json::Value::as_str);
+                if relation_type == Some("ONE_TO_MANY") {
+                    continue;
+                }
+                fields.push((
+                    crate::metadata::names::compute_relation_join_column_name(&field.name),
+                    String::from("UUIDFilter"),
+                ));
+                if let Some(target) = relation_target_object(schema, field) {
+                    fields.push((
+                        field.name.clone(),
+                        format!("{}FilterInput", pascal_case(&target.name_singular)),
+                    ));
+                }
+            }
+            _ => fields.push((field.name.clone(), String::from("JSON"))),
+        }
+    }
+    fields
+}
+
+pub fn group_by_order_dimension_fields(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+) -> Vec<(String, String)> {
+    schema
+        .fields(object_name)
+        .iter()
+        .filter(|field| is_group_by_dimension_field(field))
+        .filter_map(|field| {
+            let input_type = match field.field_type {
+                FieldMetadataType::Date | FieldMetadataType::DateTime => {
+                    String::from("OrderByDateGranularityInput")
+                }
+                FieldMetadataType::Relation | FieldMetadataType::MorphRelation => {
+                    let target = relation_target_object(schema, field)?;
+                    format!("{}OrderByWithGroupByInput", pascal_case(&target.name_singular))
+                }
+                field_type
+                    if crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+                        crate::workspace_migrations::runner::ddl_field_type(field_type),
+                    ) =>
+                {
+                    format!("{}OrderByInput", composite_type_name(field_type))
+                }
+                _ => String::from("OrderByDirection"),
+            };
+            Some((field.name.clone(), input_type))
+        })
+        .collect()
+}
+
+pub fn order_by_input_fields(schema: &WorkspaceSchema, object_name: &str) -> Vec<(String, String)> {
+    let mut output = Vec::new();
+    for field in schema.fields(object_name) {
+        match field.field_type {
+            FieldMetadataType::Relation | FieldMetadataType::MorphRelation => {
+                let relation_type = field
+                    .settings
+                    .as_ref()
+                    .and_then(|settings| settings.get("relationType"))
+                    .and_then(serde_json::Value::as_str);
+                if relation_type == Some("ONE_TO_MANY") {
+                    continue;
+                }
+                output.push((
+                    crate::metadata::names::compute_relation_join_column_name(&field.name),
+                    String::from("OrderByDirection"),
+                ));
+                if let Some(target) = relation_target_object(schema, field) {
+                    output.push((
+                        field.name.clone(),
+                        format!("{}OrderByInput", pascal_case(&target.name_singular)),
+                    ));
+                }
+            }
+            field_type
+                if crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+                    crate::workspace_migrations::runner::ddl_field_type(field_type),
+                ) =>
+            {
+                output.push((
+                    field.name.clone(),
+                    format!("{}OrderByInput", composite_type_name(field_type)),
+                ));
+            }
+            _ => output.push((field.name.clone(), String::from("OrderByDirection"))),
+        }
+    }
+    output
+}
+
+pub fn group_by_composite_types(schema: &WorkspaceSchema) -> Vec<FieldMetadataType> {
+    let mut types = Vec::new();
+    for field in schema
+        .objects()
+        .iter()
+        .flat_map(|object| schema.fields(&object.name_singular))
+    {
+        if crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+            crate::workspace_migrations::runner::ddl_field_type(field.field_type),
+        ) && !types.contains(&field.field_type)
+        {
+            types.push(field.field_type);
+        }
+    }
+    types
+}
+
+pub fn composite_group_by_input_fields(field_type: FieldMetadataType) -> Vec<(String, String)> {
+    crate::workspace_migrations::column_defs::composite_types::composite_properties(
+        crate::workspace_migrations::runner::ddl_field_type(field_type),
+    )
+    .iter()
+    .filter(|property| {
+        property.field_type != crate::workspace_migrations::column_defs::FieldMetadataType::RawJson
+    })
+    .map(|property| (property.name.to_string(), String::from("Boolean")))
+    .collect()
+}
+
+pub fn composite_order_by_input_fields(field_type: FieldMetadataType) -> Vec<(String, String)> {
+    crate::workspace_migrations::column_defs::composite_types::composite_properties(
+        crate::workspace_migrations::runner::ddl_field_type(field_type),
+    )
+    .iter()
+    .map(|property| (property.name.to_string(), String::from("OrderByDirection")))
+    .collect()
+}
+
+fn relation_target_object<'a>(
+    schema: &'a WorkspaceSchema,
+    field: &FlatFieldMetadata,
+) -> Option<&'a FlatObjectMetadata> {
+    field
+        .relation_target_object_metadata_id
+        .and_then(|target_id| schema.objects.iter().find(|object| object.id == target_id))
+}
+
+pub fn composite_type_name(field_type: FieldMetadataType) -> String {
+    pascal_case(&field_type.as_str().to_ascii_lowercase())
+}
+
 pub fn group_by_aggregate_output_fields(
     fields: &[FlatFieldMetadata],
 ) -> Vec<(String, &'static str)> {
     let mut output = vec![(String::from("totalCount"), "Int")];
 
     for field in fields {
+        if field.field_type == FieldMetadataType::Currency {
+            for operation in ["min", "max", "avg", "sum"] {
+                output.push((
+                    format!("{operation}{}AmountMicros", capitalize_first(&field.name)),
+                    "Float",
+                ));
+            }
+            continue;
+        }
         if !is_group_by_aggregatable_field(field) {
             continue;
         }
@@ -586,7 +871,7 @@ mod tests {
         assert!(sdl.contains("type PersonGroupByConnection {"));
         assert!(sdl.contains("groupByDimensionValues: JSON!"));
         assert!(sdl.contains("people(first: Int"));
-        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!, filter: JSON, orderBy: [JSON!], orderByForRecords: [JSON!], viewId: UUID, limit: Int, offsetForRecords: Int): [PersonGroupByConnection!]!"));
+        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!, filter: PersonFilterInput, orderBy: [PersonOrderByWithGroupByInput!], orderByForRecords: [PersonOrderByInput!], viewId: UUID, limit: Int, offsetForRecords: Int): [PersonGroupByConnection!]!"));
         assert!(
             !sdl.contains("includeRecords"),
             "upstream publishes includeRecords only in the direct-execution argument allowlist"
@@ -602,6 +887,10 @@ mod tests {
         assert!(sdl.contains("input ObjectRecordFilterInput"));
         assert!(sdl.contains("input UUIDFilter"));
         assert!(sdl.contains("input DateTimeFilter"));
+        assert!(sdl.contains("input PersonFilterInput"));
+        assert!(sdl.contains("input GroupByDateGranularityInput"));
+        assert!(sdl.contains("input OrderByDateGranularityInput"));
+        assert!(sdl.contains("input PersonOrderByWithGroupByInput"));
         assert!(sdl.contains("enum FilterIs"));
         assert!(sdl.contains("search(searchInput: String!, limit: Int!"));
         assert!(sdl.contains("filter: ObjectRecordFilterInput"));

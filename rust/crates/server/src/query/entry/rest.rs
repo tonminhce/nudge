@@ -28,6 +28,7 @@ use crate::metadata::names::pascal_case;
 use crate::permissions::records_permissions_for_auth;
 use crate::permissions::PermissionError;
 use crate::query::cursor::decode_cursor;
+use crate::query::runner::aggregate::aggregate_result_name;
 use crate::query::runner::aggregate::Aggregate;
 use crate::query::runner::aggregate::AggregateOperation;
 use crate::query::runner::create_many;
@@ -36,7 +37,7 @@ use crate::query::runner::find_duplicates;
 use crate::query::runner::find_many;
 use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
-use crate::query::runner::group_by;
+use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
 use crate::query::runner::require_filtered_mutation;
 use crate::query::runner::run_mutation;
@@ -45,11 +46,12 @@ use crate::query::runner::ActorContext;
 use crate::query::runner::CreateArgs;
 use crate::query::runner::FilteredMutationKind;
 use crate::query::runner::FindManyArgs;
-use crate::query::runner::Granularity;
 use crate::query::runner::GroupByDefinition;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
+use crate::query::runner::DEFAULT_NUMBER_OF_GROUPS_LIMIT;
+use crate::query::runner::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 use crate::state::AppState;
 
 use super::rest_parser::coerce_filter_values;
@@ -58,6 +60,7 @@ use super::rest_parser::parse_bool;
 use super::rest_parser::parse_depth;
 use super::rest_parser::parse_fields;
 use super::rest_parser::parse_filter;
+use super::rest_parser::parse_group_order_by;
 use super::rest_parser::parse_limit;
 use super::rest_parser::parse_order_by;
 use super::rest_parser::pick_fields;
@@ -424,44 +427,132 @@ async fn dispatch_rest(
     if let Some(id_or_action) = path.get(1).copied() {
         match id_or_action {
             "groupBy" if *method == Method::GET => {
-                let definitions =
-                    parse_group_definitions(schema, object, parameter(parameters, "group_by"))?;
-                let filter = coerce_filter(parameter(parameters, "filter"), object_model)?;
+                let definitions = parse_group_definitions(
+                    schema,
+                    runner_schema,
+                    object,
+                    parameter(parameters, "group_by"),
+                )?;
+                let mut filter = coerce_filter(parameter(parameters, "filter"), object_model)?;
+                if let Some(view_id) = parameter(parameters, "viewId") {
+                    filter = crate::query::runner::merge_group_by_view_filter(
+                        &state.core_pool,
+                        runner_schema,
+                        object,
+                        view_id,
+                        filter,
+                    )
+                    .await
+                    .map_err(rest_runner_error)?;
+                }
                 let aggregate_names = parse_aggregates(parameter(parameters, "aggregate"))?;
-                let mut aggregates = vec![Aggregate::total_count()];
+                let candidates = super::graphql::group_by_aggregate_candidates(schema, object);
+                let mut aggregates = Vec::new();
 
                 for name in aggregate_names {
                     if let Some(parsed) = aggregate_from_name(name)? {
-                        aggregates.push(parsed);
+                        if parsed.operation == AggregateOperation::TotalCount {
+                            continue;
+                        }
+                        if !candidates.iter().any(|candidate| {
+                            aggregate_result_name(candidate) == aggregate_result_name(&parsed)
+                        }) {
+                            return Err(RestError::invalid_aggregates(
+                                "The aggregate query param is invalid",
+                            ));
+                        }
+                        if !aggregates.iter().any(|aggregate: &Aggregate| {
+                            aggregate_result_name(aggregate) == aggregate_result_name(&parsed)
+                        }) {
+                            aggregates.push(parsed);
+                        }
                     }
                 }
+                let group_order = parse_group_order_by(parameter(parameters, "order_by"))?;
+                let group_order = super::graphql::parse_group_by_order(
+                    group_order.as_ref(),
+                    &definitions,
+                    &candidates,
+                    &mut aggregates,
+                )
+                .map_err(|error| RestError::invalid_order_by(error.message))?;
+                let include_records =
+                    parameter(parameters, "include_records_sample") == Some("true");
+                let order_by_for_records =
+                    parse_order_by(parameter(parameters, "order_by_for_records"))?;
+                let offset_for_records =
+                    parse_limit(parameter(parameters, "offset_for_records"))?.unwrap_or_default();
 
-                let groups = group_by(
+                let with_deleted =
+                    parse_bool(parameter(parameters, "soft_delete"))?.unwrap_or(false);
+                let groups = group_by_with_options(
                     &state.core_pool,
                     runner_schema,
                     object,
                     filter.as_ref(),
-                    parse_bool(parameter(parameters, "soft_delete"))?.unwrap_or(false),
+                    with_deleted,
                     &definitions,
                     &aggregates,
-                    parse_limit(parameter(parameters, "limit"))?.or(Some(DEFAULT_PAGE_SIZE)),
+                    parse_limit(parameter(parameters, "limit"))?
+                        .or(Some(DEFAULT_NUMBER_OF_GROUPS_LIMIT)),
                     parameter(parameters, "timeZone"),
+                    &group_order,
+                    include_records,
+                    order_by_for_records.as_ref(),
+                    offset_for_records,
+                    DEFAULT_RECORDS_PER_GROUP_LIMIT,
                 )
                 .await
                 .map_err(rest_runner_error)?;
-                let output = groups
-                    .into_iter()
-                    .map(|row| {
-                        let mut record = Map::new();
-                        record.insert(String::from("groupByDimensionValues"), row.group_key);
+                let mut output = Vec::with_capacity(groups.len());
+                for row in groups {
+                    let mut record = Map::new();
+                    record.insert(String::from("groupByDimensionValues"), row.group_key);
 
-                        for (name, value) in row.values {
-                            record.insert(name, value);
-                        }
-
-                        Value::Object(record)
-                    })
-                    .collect::<Vec<_>>();
+                    for (name, value) in row.values {
+                        record.insert(name, value);
+                    }
+                    if include_records {
+                        let ids = row
+                            .record_ids
+                            .iter()
+                            .map(|id| Value::String(id.to_string()))
+                            .collect::<Vec<_>>();
+                        let records = if ids.is_empty() {
+                            Vec::new()
+                        } else {
+                            let result = find_many(
+                                &state.core_pool,
+                                runner_schema,
+                                object,
+                                &FindManyArgs {
+                                    filter: Some(json!({"id": {"in": ids}})),
+                                    order_by: order_by_for_records.clone(),
+                                    first: Some(DEFAULT_RECORDS_PER_GROUP_LIMIT),
+                                    selected_field_names: picked_fields.clone().unwrap_or_default(),
+                                    with_deleted,
+                                    ..Default::default()
+                                },
+                                false,
+                                &nested,
+                            )
+                            .await
+                            .map_err(rest_runner_error)?
+                            .records;
+                            result
+                        };
+                        let mut records = records;
+                        shape_rest_records(
+                            runner_schema,
+                            object,
+                            &mut records,
+                            picked_fields.as_deref(),
+                            &nested,
+                        );
+                        record.insert(String::from("records"), Value::Array(records));
+                    }
+                    output.push(Value::Object(record));
+                }
 
                 return Ok(Json(Value::Array(output)).into_response());
             }
@@ -1094,6 +1185,7 @@ fn optional_cursor(raw: Option<&str>) -> Result<Option<String>, RestError> {
 
 fn parse_group_definitions(
     schema: &WorkspaceSchema,
+    runner_schema: &RunnerSchema,
     object: &str,
     raw: Option<&str>,
 ) -> Result<Vec<GroupByDefinition>, RestError> {
@@ -1105,58 +1197,13 @@ fn parse_group_definitions(
         ));
     }
 
-    definitions
-        .into_iter()
-        .map(|(field, granularity)| {
-            let _model = schema
-                .object(object)
-                .ok_or_else(|| RestError::unknown_object(object))?;
-            let field_type = schema
-                .fields(object)
-                .iter()
-                .find(|metadata| metadata.name == field)
-                .map(|field| field.field_type)
-                .ok_or_else(|| RestError::bad_request(format!("Unknown group_by field {field}")))?;
-            let granularity = match granularity.as_deref() {
-                None => Granularity::None,
-                Some("NONE") => Granularity::None,
-                Some("DAY") => Granularity::Day,
-                Some("WEEK") => Granularity::Week,
-                Some("MONTH") => Granularity::Month,
-                Some("QUARTER") => Granularity::Quarter,
-                Some("YEAR") => Granularity::Year,
-                Some("DAY_OF_THE_WEEK") => Granularity::DayOfTheWeek,
-                Some("MONTH_OF_THE_YEAR") => Granularity::MonthOfTheYear,
-                Some(_) => {
-                    return Err(RestError::invalid_group_by(
-                        "The group_by query param is invalid",
-                    ))
-                }
-            };
-
-            if granularity != Granularity::None
-                && !matches!(
-                    field_type,
-                    FieldMetadataType::Date | FieldMetadataType::DateTime
-                )
-            {
-                return Err(RestError::invalid_group_by(
-                    "A granularity is only valid for date fields",
-                ));
-            }
-
-            Ok(GroupByDefinition {
-                field_name: field,
-                sub_field_name: None,
-                relation_target_field_name: None,
-                relation_target_sub_field_name: None,
-                granularity,
-                week_start_day: None,
-                should_unnest: None,
-                time_zone: None,
-            })
-        })
-        .collect()
+    super::graphql::parse_group_by_definitions(
+        schema,
+        runner_schema,
+        object,
+        &Value::Array(definitions),
+    )
+    .map_err(|error| RestError::invalid_group_by(error.message))
 }
 
 fn aggregate_from_name(name: Value) -> Result<Option<Aggregate>, RestError> {
@@ -1187,6 +1234,10 @@ fn aggregate_from_name(name: Value) -> Result<Option<Aggregate>, RestError> {
     .find(|(prefix, _)| name.starts_with(prefix))
     .ok_or_else(|| RestError::invalid_aggregates("The aggregate query param is invalid"))?;
     let raw_field = &name[prefix.len()..];
+    let (raw_field, sub_field_name) = raw_field
+        .strip_suffix("AmountMicros")
+        .map(|field| (field, Some(String::from("amountMicros"))))
+        .unwrap_or((raw_field, None));
     let mut field = String::with_capacity(raw_field.len());
 
     for (index, character) in raw_field.chars().enumerate() {
@@ -1206,7 +1257,7 @@ fn aggregate_from_name(name: Value) -> Result<Option<Aggregate>, RestError> {
     Ok(Some(Aggregate {
         operation,
         field_name: Some(field),
-        sub_field_name: None,
+        sub_field_name,
     }))
 }
 
@@ -1679,6 +1730,8 @@ mod tests {
     use crate::metadata::flat::FlatIndexMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
+    use crate::query::entry::schema::WorkspaceSchema;
+    use crate::query::runner::test_support;
 
     fn fixture_uuid(value: u128) -> Uuid {
         Uuid::from_u128(value)
@@ -1962,5 +2015,85 @@ mod tests {
         )
         .await;
         assert!(body.get("code").is_none());
+    }
+
+    #[tokio::test]
+    async fn rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("REST GroupBy security test requires an isolated workspace database");
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded REST GroupBy permission workspace");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("REST GroupBy flat maps");
+        let objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .cloned()
+            .collect::<Vec<_>>();
+        let message = objects
+            .iter()
+            .find(|object| object.name_singular == "message")
+            .expect("message metadata");
+        let is_draft = maps
+            .field_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|field| field.object_metadata_id == message.id && field.name == "isDraft")
+            .expect("message isDraft metadata");
+        let mut permissions = crate::permissions::full_access_records_permissions(
+            objects.iter().map(|object| object.id),
+        );
+        permissions
+            .objects
+            .get_mut(&message.id.to_string())
+            .expect("message object permissions")
+            .unreadable_fields
+            .push(is_draft.id.to_string());
+        let runner_schema = Arc::new(
+            RunnerSchema::build_for_rest_with_permissions(
+                &seeded.workspace_id,
+                &objects,
+                &maps.field_metadata_maps,
+                &maps.index_metadata_maps,
+                permissions,
+                None,
+            )
+            .expect("REST GroupBy permission runner schema"),
+        );
+        let schema = WorkspaceSchema::build(&maps);
+        let query = |group_by: &str, aggregate: Option<&str>| {
+            let mut parameters = HashMap::from([(String::from("group_by"), group_by.to_string())]);
+            if let Some(aggregate) = aggregate {
+                parameters.insert(String::from("aggregate"), aggregate.to_string());
+            }
+            parameters
+        };
+        for parameters in [
+            query(r#"[{"isDraft":true}]"#, None),
+            query(r#"[{"subject":true}]"#, Some(r#"["countTrueIsDraft"]"#)),
+        ] {
+            let error = match dispatch_rest(
+                &seeded.state,
+                &maps,
+                &schema,
+                &runner_schema,
+                &Method::GET,
+                &["messages", "groupBy"],
+                &parameters,
+                Value::Object(Map::new()),
+                ActorContext::manual(None, None),
+            )
+            .await
+            {
+                Ok(_) => panic!("REST GroupBy exposed an unreadable field"),
+                Err(error) => error,
+            };
+            assert_eq!(error.status, StatusCode::FORBIDDEN);
+            assert_eq!(error.code, "PERMISSION_DENIED");
+        }
     }
 }

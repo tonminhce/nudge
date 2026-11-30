@@ -397,10 +397,6 @@ pub struct CompositeSubFieldInfo {
 pub trait FilterSchema {
     fn lookup(&self, object_name: &str, key: &str) -> Option<FilterKeyInfo>;
 
-    /// SQL expression standing in for `"alias"."key"` when reading the column
-    /// directly would leak it, plus any bound parameters the expression needs.
-    /// Compilers leave the raw reference alone unless this returns `Some`; an
-    /// `Err` means the field is restricted and must not be read unmasked.
     fn masked_column(
         &self,
         _object_name: &str,

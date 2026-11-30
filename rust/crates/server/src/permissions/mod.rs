@@ -22,6 +22,8 @@ pub use error::PermissionError;
 #[cfg(test)]
 pub(crate) use kernel::compute_role_records_permissions;
 #[cfg(test)]
+pub(crate) use model::full_access_records_permissions;
+#[cfg(test)]
 pub(crate) use model::FieldPermissionDefinition;
 pub use model::ObjectRecordsOperationType;
 #[cfg(test)]
