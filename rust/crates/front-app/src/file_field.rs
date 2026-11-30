@@ -50,11 +50,24 @@ struct UploadRow {
 }
 
 #[cfg(target_arch = "wasm32")]
+use front_core::file_upload::cleanup_upload_ids;
+#[cfg(target_arch = "wasm32")]
+use front_core::file_upload::detached_upload_ids;
+#[cfg(target_arch = "wasm32")]
+use front_core::file_upload::mark_upload_in_flight;
+#[cfg(target_arch = "wasm32")]
+use front_core::file_upload::mark_upload_unattached;
+#[cfg(any(target_arch = "wasm32", test))]
+use front_core::file_upload::unreferenced_file_ids;
+pub use front_core::file_upload::TrackedUpload;
+
+#[cfg(target_arch = "wasm32")]
 #[component]
 pub fn FileFieldEditor(
     field: FieldMetadata,
     draft: RwSignal<Map<String, Value>>,
     pending_uploads: RwSignal<usize>,
+    unattached_files: RwSignal<Vec<TrackedUpload>>,
 ) -> impl IntoView {
     let auth = expect_context::<AuthState>();
     let access = expect_context::<WorkspaceAccess>();
@@ -73,6 +86,8 @@ pub fn FileFieldEditor(
     let cleanup_active_upload = active_upload;
     let cleanup_pending_uploads = pending_uploads;
     let cleanup_is_uploading = is_uploading;
+    let cleanup_unattached_files = unattached_files;
+    let cleanup_auth = auth.token;
     on_cleanup(move || {
         if let Some(controller) = cleanup_active_upload.get_untracked() {
             controller.abort();
@@ -80,7 +95,21 @@ pub fn FileFieldEditor(
             cleanup_is_uploading.set(false);
             cleanup_pending_uploads.update(|count| *count = count.saturating_sub(1));
         }
+        abort_all_uploads(cleanup_unattached_files, cleanup_auth.get_untracked());
     });
+    let draft_unattached_files = unattached_files;
+    let draft_auth_token = auth.token;
+    Effect::watch(
+        move || draft.get(),
+        move |values, _, _| {
+            abort_uploads_missing_from_draft(
+                draft_unattached_files,
+                values,
+                draft_auth_token.get_untracked(),
+            );
+        },
+        false,
+    );
     let upload_selected = {
         let access = access.clone();
         Rc::new(move |files: Vec<File>| {
@@ -206,6 +235,7 @@ pub fn FileFieldEditor(
                         }
                     });
                     let progress_rows = upload_rows;
+                    let tracked_on_create = unattached_files;
                     let result = upload_file_with_progress(
                         &client,
                         &crate::app::server_url(),
@@ -220,12 +250,18 @@ pub fn FileFieldEditor(
                                 }
                             });
                         },
+                        move |file_id| {
+                            tracked_on_create
+                                .update(|tracked| mark_upload_in_flight(tracked, file_id));
+                        },
                     )
                     .await;
                     match result {
                         Ok(uploaded) => {
                             let extension = files_field_extension_from_name(&file.name());
                             let value = files_field_value(&uploaded, &file.name(), &extension);
+                            unattached_files
+                                .update(|tracked| mark_upload_unattached(tracked, &uploaded.id));
                             draft.update(|draft| {
                                 let files = draft
                                     .get(&field_name)
@@ -666,6 +702,63 @@ fn safe_file_url(value: Option<&str>) -> Option<String> {
         .map(str::to_string)
 }
 
+#[cfg(any(target_arch = "wasm32", test))]
+fn draft_file_ids(draft: &Map<String, Value>) -> Vec<String> {
+    draft
+        .values()
+        .filter_map(Value::as_array)
+        .flat_map(|files| {
+            files
+                .iter()
+                .filter_map(|file| file["fileId"].as_str().map(str::to_string))
+        })
+        .collect()
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn abort_file_uploads(
+    unattached: RwSignal<Vec<TrackedUpload>>,
+    ids: Vec<String>,
+    token: Option<String>,
+) {
+    if ids.is_empty() {
+        return;
+    }
+    unattached.update(|tracked| tracked.retain(|upload| !ids.contains(&upload.id)));
+    let Some(token) = token else {
+        return;
+    };
+    let client = front_core::client::BrowserGraphQLClient::new();
+    let base_url = crate::app::server_url();
+    crate::app::spawn_detached(async move {
+        for id in ids {
+            let _ =
+                front_core::file_upload::abort_file_upload(&client, &base_url, &id, &token).await;
+        }
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn abort_all_uploads(unattached: RwSignal<Vec<TrackedUpload>>, token: Option<String>) {
+    let ids = cleanup_upload_ids(&unattached.get_untracked());
+    abort_file_uploads(unattached, ids, token);
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn abort_uploads_missing_from_draft(
+    unattached: RwSignal<Vec<TrackedUpload>>,
+    draft: &Map<String, Value>,
+    token: Option<String>,
+) {
+    let referenced = draft_file_ids(draft);
+    let tracked = unattached.get_untracked();
+    abort_file_uploads(
+        unattached,
+        unreferenced_file_ids(&detached_upload_ids(&tracked), &referenced),
+        token,
+    );
+}
+
 fn remove_file_value(
     draft: &RwSignal<Map<String, Value>>,
     field_name: &str,
@@ -694,11 +787,42 @@ fn remove_file_value(
 #[cfg(test)]
 mod tests {
     use super::attachment_trigger;
+    use super::draft_file_ids;
     use super::file_extension_label;
     use super::is_browser_preview_extension;
     use super::is_image_extension;
     use super::safe_file_url;
+    use super::unreferenced_file_ids;
     use super::AttachmentTrigger;
+    use serde_json::json;
+    use serde_json::Map;
+    use serde_json::Value;
+
+    #[test]
+    fn a_draft_attachment_dropped_from_the_form_becomes_an_abort_candidate() {
+        let draft = Map::from_iter([(
+            String::from("avatarFiles"),
+            json!([
+                {"fileId": "kept", "label": "kept.pdf"},
+                {"label": "no-identifier"},
+                Value::Null
+            ]),
+        )]);
+
+        assert_eq!(draft_file_ids(&draft), vec![String::from("kept")]);
+
+        let tracked = vec![
+            String::from("kept"),
+            String::from("dropped"),
+            String::from("never-saved"),
+        ];
+        assert_eq!(
+            unreferenced_file_ids(&tracked, &draft_file_ids(&draft)),
+            vec![String::from("dropped"), String::from("never-saved")]
+        );
+        assert_eq!(unreferenced_file_ids(&tracked, &[]), tracked.clone());
+        assert_eq!(draft_file_ids(&Map::new()), Vec::<String>::new());
+    }
 
     #[test]
     fn the_attachment_trigger_follows_the_preview_policy_before_download() {

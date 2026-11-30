@@ -14,6 +14,7 @@ use web_sys::HtmlSelectElement;
 
 #[cfg(target_arch = "wasm32")]
 use crate::file_field::FileFieldEditor;
+use crate::file_field::TrackedUpload;
 
 #[component]
 pub fn RecordFieldEditor(
@@ -21,9 +22,12 @@ pub fn RecordFieldEditor(
     draft: RwSignal<Map<String, Value>>,
     relation_options: HashMap<String, Vec<Value>>,
     pending_uploads: RwSignal<usize>,
+    unattached_files: RwSignal<Vec<TrackedUpload>>,
 ) -> impl IntoView {
     #[cfg(not(target_arch = "wasm32"))]
     let _ = pending_uploads;
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = unattached_files;
     match field.field_type.as_str() {
         "TEXT" | "UUID" => view! {
             <TextFieldInput field=field.clone() draft=draft subfield=None input_type="text" label=field_label(&field).to_string() />
@@ -39,7 +43,7 @@ pub fn RecordFieldEditor(
         }.into_any(),
         #[cfg(target_arch = "wasm32")]
         "FILES" => view! {
-            <FileFieldEditor field=field draft=draft pending_uploads=pending_uploads />
+            <FileFieldEditor field=field draft=draft pending_uploads=pending_uploads unattached_files=unattached_files />
         }.into_any(),
         "LINKS" => view! {
             <div class="record-edit-grid">

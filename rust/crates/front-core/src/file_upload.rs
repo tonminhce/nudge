@@ -12,6 +12,8 @@ pub const DEFAULT_FILES_FIELD_MAX_VALUES: usize = 10;
 
 const CREATE_FILE_UPLOAD_MUTATION: &str = r#"mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: String!, $fieldMetadataId: String!) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }"#;
 const COMPLETE_FILE_UPLOAD_MUTATION: &str = r#"mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }"#;
+const ABORT_FILE_UPLOAD_MUTATION: &str =
+    r#"mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }"#;
 
 #[derive(Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -106,6 +108,58 @@ where
         }
     }
     cancelled
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UploadPhase {
+    InFlight,
+    Unattached,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrackedUpload {
+    pub id: String,
+    pub phase: UploadPhase,
+}
+
+pub fn mark_upload_in_flight(tracked: &mut Vec<TrackedUpload>, id: &str) {
+    if !tracked.iter().any(|upload| upload.id == id) {
+        tracked.push(TrackedUpload {
+            id: id.to_string(),
+            phase: UploadPhase::InFlight,
+        });
+    }
+}
+
+pub fn mark_upload_unattached(tracked: &mut Vec<TrackedUpload>, id: &str) {
+    if let Some(upload) = tracked.iter_mut().find(|upload| upload.id == id) {
+        upload.phase = UploadPhase::Unattached;
+        return;
+    }
+    tracked.push(TrackedUpload {
+        id: id.to_string(),
+        phase: UploadPhase::Unattached,
+    });
+}
+
+pub fn cleanup_upload_ids(tracked: &[TrackedUpload]) -> Vec<String> {
+    tracked.iter().map(|upload| upload.id.clone()).collect()
+}
+
+pub fn detached_upload_ids(tracked: &[TrackedUpload]) -> Vec<String> {
+    tracked
+        .iter()
+        .filter(|upload| upload.phase == UploadPhase::Unattached)
+        .map(|upload| upload.id.clone())
+        .collect()
+}
+
+pub fn unreferenced_file_ids(tracked: &[String], referenced: &[String]) -> Vec<String> {
+    tracked
+        .iter()
+        .filter(|id| !referenced.contains(id))
+        .cloned()
+        .collect()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -207,6 +261,13 @@ pub fn complete_upload_request_options(file_id: &str, bearer_token: &str) -> Req
         .bearer_token(bearer_token.to_string())
 }
 
+pub fn abort_upload_request_options(file_id: &str, bearer_token: &str) -> RequestOptions {
+    RequestOptions::new(Endpoint::Core)
+        .operation_name("AbortFileUpload")
+        .variables(json!({"fileId": file_id}))
+        .bearer_token(bearer_token.to_string())
+}
+
 pub async fn create_file_upload<C: GraphQLClient + ?Sized>(
     client: &C,
     base_url: &str,
@@ -239,6 +300,23 @@ pub async fn complete_file_upload<C: GraphQLClient + ?Sized>(
         )
         .await?;
     serde_json::from_value(response["completeFileUpload"].clone()).map_err(ClientError::Json)
+}
+
+pub async fn abort_file_upload<C: GraphQLClient + ?Sized>(
+    client: &C,
+    base_url: &str,
+    file_id: &str,
+    bearer_token: &str,
+) -> Result<bool, ClientError> {
+    let response = client
+        .execute_data(
+            base_url,
+            ABORT_FILE_UPLOAD_MUTATION,
+            abort_upload_request_options(file_id, bearer_token),
+        )
+        .await?;
+
+    Ok(response["abortFileUpload"].as_bool().unwrap_or(false))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -288,7 +366,7 @@ async fn complete_file_upload_with_signal<C: GraphQLClient + ?Sized>(
 }
 
 #[cfg(target_arch = "wasm32")]
-pub async fn upload_file_with_progress<C, F>(
+pub async fn upload_file_with_progress<C, F, G>(
     client: &C,
     base_url: &str,
     file: &web_sys::File,
@@ -296,10 +374,12 @@ pub async fn upload_file_with_progress<C, F>(
     bearer_token: &str,
     signal: &web_sys::AbortSignal,
     on_progress: F,
+    on_created: G,
 ) -> Result<CompletedFileUpload, ClientError>
 where
     C: GraphQLClient + ?Sized,
     F: FnMut(u64, u64) + 'static,
+    G: FnOnce(&str) + 'static,
 {
     validate_files_field_file(file.size() as u64)
         .map_err(|error| ClientError::Transport(error.to_string()))?;
@@ -316,8 +396,26 @@ where
         signal,
     )
     .await?;
-    put_file(&target, file, signal, on_progress).await?;
-    complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal).await
+    on_created(&target.file_id);
+    if signal.aborted() {
+        let _ = abort_file_upload(client, base_url, &target.file_id, bearer_token).await;
+        return Err(ClientError::Cancelled);
+    }
+    if let Err(error) = put_file(&target, file, signal, on_progress).await {
+        if matches!(&error, ClientError::Cancelled) {
+            let _ = abort_file_upload(client, base_url, &target.file_id, bearer_token).await;
+        }
+        return Err(error);
+    }
+    match complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal)
+        .await
+    {
+        Err(error) if matches!(&error, ClientError::Cancelled) => {
+            let _ = abort_file_upload(client, base_url, &target.file_id, bearer_token).await;
+            Err(ClientError::Cancelled)
+        }
+        other => other,
+    }
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -539,6 +637,8 @@ impl Drop for XhrUploadGuard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::client::GraphQlError;
+    use crate::client::GraphQlResponse;
 
     #[test]
     fn create_upload_uses_the_existing_graphql_mutation_payload() {
@@ -565,6 +665,82 @@ mod tests {
             Some("CompleteFileUpload")
         );
         assert_eq!(options.variables.unwrap(), json!({"fileId": "file-id"}));
+    }
+
+    #[test]
+    fn cancellation_uses_a_dedicated_abort_mutation_payload() {
+        let options = abort_upload_request_options("file-id", "token");
+        assert_eq!(options.endpoint, Endpoint::Core);
+        assert_eq!(options.operation_name.as_deref(), Some("AbortFileUpload"));
+        assert_eq!(options.variables.unwrap(), json!({"fileId": "file-id"}));
+        assert_eq!(options.bearer_token.as_deref(), Some("token"));
+    }
+
+    #[derive(Clone)]
+    struct AbortRecorder {
+        seen: std::rc::Rc<std::cell::RefCell<Vec<(String, RequestOptions)>>>,
+        reply: GraphQlResponse,
+    }
+
+    #[async_trait::async_trait(?Send)]
+    impl GraphQLClient for AbortRecorder {
+        async fn execute(
+            &self,
+            _base_url: &str,
+            query: &str,
+            options: RequestOptions,
+        ) -> Result<GraphQlResponse, ClientError> {
+            self.seen.borrow_mut().push((query.to_string(), options));
+            Ok(self.reply.clone())
+        }
+    }
+
+    #[tokio::test]
+    async fn cancelling_an_upload_sends_the_abort_mutation_and_reports_the_server_answer() {
+        let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let client = AbortRecorder {
+            seen: seen.clone(),
+            reply: GraphQlResponse {
+                data: Some(json!({ "abortFileUpload": true })),
+                errors: None,
+                extensions: None,
+            },
+        };
+
+        let cancelled = abort_file_upload(&client, "http://localhost:3000", "file-id", "token")
+            .await
+            .expect("the abort request completes");
+
+        assert!(cancelled);
+        let requests = seen.borrow();
+        let (query, options) = &requests[0];
+        assert_eq!(
+            query,
+            r#"mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }"#
+        );
+        assert_eq!(options.operation_name.as_deref(), Some("AbortFileUpload"));
+    }
+
+    #[tokio::test]
+    async fn a_refused_abort_surfaces_the_graphql_error_instead_of_a_silent_success() {
+        let client = AbortRecorder {
+            seen: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
+            reply: GraphQlResponse {
+                data: None,
+                errors: Some(vec![GraphQlError {
+                    message: String::from("This file is already attached to a record"),
+                    locations: Vec::new(),
+                    extensions: Some(json!({ "subCode": "BAD_REQUEST" })),
+                }]),
+                extensions: None,
+            },
+        };
+
+        let error = abort_file_upload(&client, "http://localhost:3000", "file-id", "token")
+            .await
+            .expect_err("an attached file cannot be cancelled");
+
+        assert!(matches!(error, ClientError::GraphQl(_)));
     }
 
     #[test]
@@ -702,5 +878,43 @@ mod tests {
         );
         assert_eq!(states[4], FileUploadState::Cancelled);
         assert_eq!(cancel_active_states(states.iter_mut()), 0);
+    }
+
+    #[test]
+    fn an_in_flight_upload_is_cleaned_up_without_the_draft_cancelling_it() {
+        let mut tracked = Vec::new();
+
+        mark_upload_in_flight(&mut tracked, "upload-1");
+        mark_upload_in_flight(&mut tracked, "upload-1");
+
+        assert_eq!(
+            tracked,
+            vec![TrackedUpload {
+                id: String::from("upload-1"),
+                phase: UploadPhase::InFlight,
+            }]
+        );
+        assert_eq!(
+            cleanup_upload_ids(&tracked),
+            vec![String::from("upload-1")],
+            "unmount and navigation must cancel the upload that is mid-PUT"
+        );
+        assert_eq!(
+            detached_upload_ids(&tracked),
+            Vec::<String>::new(),
+            "a draft change while the PUT is running is not a removal"
+        );
+
+        mark_upload_unattached(&mut tracked, "upload-1");
+
+        assert_eq!(
+            detached_upload_ids(&tracked),
+            vec![String::from("upload-1")]
+        );
+        assert_eq!(
+            unreferenced_file_ids(&detached_upload_ids(&tracked), &[]),
+            vec![String::from("upload-1")],
+            "once completed, dropping the attachment from the draft cancels it"
+        );
     }
 }

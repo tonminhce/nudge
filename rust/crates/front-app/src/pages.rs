@@ -18,7 +18,12 @@ use serde_json::Map;
 use serde_json::Value;
 
 use crate::app::AuthState;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_all_uploads;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_uploads_missing_from_draft;
 use crate::file_field::FileFieldDisplay;
+use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_views::display_record_field;
@@ -45,6 +50,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let show_side_panel = RwSignal::new(false);
     let saving = RwSignal::new(false);
     let pending_uploads = RwSignal::new(0_usize);
+    let unattached_files = RwSignal::new(Vec::<TrackedUpload>::new());
     let edit_error = RwSignal::new(None::<String>);
     let duplicates = RwSignal::new(Vec::<Value>::new());
     let duplicates_loading = RwSignal::new(false);
@@ -70,6 +76,8 @@ pub fn RecordShowPage() -> impl IntoView {
         saving.set(false);
         edit_error.set(None);
         pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         record.set(None);
         object.set(None);
         view_metadata.set(None);
@@ -147,6 +155,8 @@ pub fn RecordShowPage() -> impl IntoView {
         editing.set(true);
         edit_error.set(None);
         pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         relation_options.set(HashMap::new());
         relation_generation.set(relation_generation.get_untracked() + 1);
         let generation = relation_generation.get_untracked();
@@ -225,6 +235,7 @@ pub fn RecordShowPage() -> impl IntoView {
                     )));
                     saving.set(false);
                     editing.set(false);
+                    unattached_files.set(Vec::new());
                 }
                 Err(message) => {
                     if record_generation.get_untracked() != generation {
@@ -232,6 +243,12 @@ pub fn RecordShowPage() -> impl IntoView {
                     }
                     saving.set(false);
                     edit_error.set(Some(message));
+                    #[cfg(target_arch = "wasm32")]
+                    abort_uploads_missing_from_draft(
+                        unattached_files,
+                        &current_draft,
+                        Some(token.clone()),
+                    );
                 }
             }
         });
@@ -449,7 +466,7 @@ pub fn RecordShowPage() -> impl IntoView {
                                         let fields = editable_fields(&object).into_iter().cloned().collect::<Vec<_>>();
                                         view! {
                                             <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
-                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() pending_uploads=pending_uploads />
+                                                <RecordFieldEditor field=field draft=draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
                                             </For>
                                         }
                                     })}

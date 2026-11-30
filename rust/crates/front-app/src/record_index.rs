@@ -51,6 +51,11 @@ use crate::app::remove_storage;
 use crate::app::server_url;
 use crate::app::write_storage;
 use crate::app::AuthState;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_all_uploads;
+#[cfg(target_arch = "wasm32")]
+use crate::file_field::abort_uploads_missing_from_draft;
+use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
@@ -369,6 +374,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let create_draft = RwSignal::new(Map::<String, Value>::new());
     let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
     let pending_uploads = RwSignal::new(0_usize);
+    let unattached_files = RwSignal::new(Vec::<TrackedUpload>::new());
     let loaded_order = RwSignal::new(None::<(String, Option<Value>)>);
     let cursor = RwSignal::new(None::<String>);
     let total_count = RwSignal::new(0_i64);
@@ -799,6 +805,8 @@ pub fn RecordIndexPage() -> impl IntoView {
         create_error.set(None);
         relation_options.set(HashMap::new());
         pending_uploads.set(0);
+        #[cfg(target_arch = "wasm32")]
+        abort_all_uploads(unattached_files, auth.token.get_untracked());
         let Some(object) = metadata
             .get()
             .and_then(|metadata| metadata.objects.first().cloned())
@@ -858,11 +866,18 @@ pub fn RecordIndexPage() -> impl IntoView {
                     show_create.set(false);
                     create_draft.set(Map::new());
                     relation_options.set(HashMap::new());
+                    unattached_files.set(Vec::new());
                     revision.update(|revision| *revision += 1);
                 }
                 Err(message) => {
                     creating.set(false);
                     create_error.set(Some(message));
+                    #[cfg(target_arch = "wasm32")]
+                    abort_uploads_missing_from_draft(
+                        unattached_files,
+                        &create_draft.get_untracked(),
+                        Some(token.clone()),
+                    );
                 }
             }
         });
@@ -1787,7 +1802,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     submit_create();
                 }>
                     <For each=move || create_fields.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
-                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() pending_uploads=pending_uploads />
+                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
                     </For>
                     {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                 </form>
