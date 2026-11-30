@@ -8404,7 +8404,7 @@ mod db_tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: Some(api_key.id),
-            api_key_name: None,
+            api_key_name: Some(api_key.name),
             agent_id: None,
             auth_provider: None,
             application: None,
