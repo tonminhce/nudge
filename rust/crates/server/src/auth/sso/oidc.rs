@@ -2,12 +2,13 @@ use axum::extract::{Path, Query, State};
 use axum::response::Response;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
+use crypto_bigint::BoxedUint;
 use rsa::pkcs1v15::{Signature, VerifyingKey};
+use rsa::sha2::Sha256;
 use rsa::signature::Verifier;
-use rsa::{BigUint, RsaPublicKey};
+use rsa::PublicKey;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sha2::Sha256;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -27,6 +28,8 @@ const PREFERRED_ID_TOKEN_SIGNING_ALGORITHM: &str = "RS256";
 const DISCOVERY_CACHE_TTL_SECS: u64 = 600;
 const JWKS_CACHE_TTL_SECS: u64 = 600;
 const ENDPOINT_TIMEOUT: Duration = Duration::from_secs(10);
+const MAX_RSA_MODULUS_BYTES: usize = PublicKey::MAX_SIZE.div_ceil(8);
+const MAX_RSA_EXPONENT_BYTES: usize = 8;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DiscoveryDocument {
@@ -324,19 +327,25 @@ pub fn verify_id_token(
         }
     };
 
-    let modulus_bytes = URL_SAFE_NO_PAD
-        .decode(key.n.as_deref().unwrap_or_default())
-        .map_err(|_| AuthError::unauthenticated("Token invalid."))?;
-
-    let exponent_bytes = URL_SAFE_NO_PAD
-        .decode(key.e.as_deref().unwrap_or_default())
-        .map_err(|_| AuthError::unauthenticated("Token invalid."))?;
-
-    let public_key = RsaPublicKey::new(
-        BigUint::from_bytes_be(&modulus_bytes),
-        BigUint::from_bytes_be(&exponent_bytes),
+    let modulus_bytes =
+        decode_rsa_component(key.n.as_deref().unwrap_or_default(), MAX_RSA_MODULUS_BYTES)?;
+    let exponent_bytes =
+        decode_rsa_component(key.e.as_deref().unwrap_or_default(), MAX_RSA_EXPONENT_BYTES)?;
+    let modulus = BoxedUint::from_be_slice(
+        &modulus_bytes,
+        u32::try_from(modulus_bytes.len() * 8)
+            .map_err(|_| AuthError::unauthenticated("Token invalid."))?,
     )
     .map_err(|_| AuthError::unauthenticated("Token invalid."))?;
+    let exponent = BoxedUint::from_be_slice(
+        &exponent_bytes,
+        u32::try_from(exponent_bytes.len() * 8)
+            .map_err(|_| AuthError::unauthenticated("Token invalid."))?,
+    )
+    .map_err(|_| AuthError::unauthenticated("Token invalid."))?;
+
+    let public_key = PublicKey::new(modulus, exponent)
+        .map_err(|_| AuthError::unauthenticated("Token invalid."))?;
 
     let verifying_key: VerifyingKey<Sha256> = VerifyingKey::new(public_key);
 
@@ -396,6 +405,22 @@ pub fn verify_id_token(
     }
 
     Ok(payload)
+}
+
+fn decode_rsa_component(encoded: &str, max_bytes: usize) -> AuthResult<Vec<u8>> {
+    if encoded.len() > max_bytes.div_ceil(3) * 4 {
+        return Err(AuthError::unauthenticated("Token invalid."));
+    }
+
+    let bytes = URL_SAFE_NO_PAD
+        .decode(encoded)
+        .map_err(|_| AuthError::unauthenticated("Token invalid."))?;
+
+    if bytes.is_empty() || bytes.len() > max_bytes {
+        return Err(AuthError::unauthenticated("Token invalid."));
+    }
+
+    Ok(bytes)
 }
 
 struct IdentityProviderRow {
@@ -689,6 +714,7 @@ async fn fetch_user_info(userinfo_endpoint: &str, access_token: &str) -> AuthRes
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rsa::PrivateKey;
 
     #[tokio::test]
     async fn discovery_refuses_an_issuer_on_the_loopback_interface() {
@@ -870,17 +896,17 @@ mod tests {
         assert_eq!(well_known_configuration_url("https://"), None);
     }
 
-    fn test_rsa_jwk_and_key() -> (JsonWebKey, rsa::RsaPrivateKey) {
-        use rand::rngs::StdRng;
-        use rand::SeedableRng;
+    fn test_rsa_jwk_and_key() -> (JsonWebKey, PrivateKey) {
+        use rand_10::rngs::StdRng;
+        use rand_10::SeedableRng;
         use rsa::traits::PublicKeyParts;
 
         let mut rng = StdRng::seed_from_u64(42);
-        let private_key = rsa::RsaPrivateKey::new(&mut rng, 2048).unwrap();
-        let public_key = rsa::RsaPublicKey::from(&private_key);
+        let private_key = PrivateKey::new(&mut rng, 2048).unwrap();
+        let public_key = PublicKey::from(&private_key);
 
-        let modulus = public_key.n().to_bytes_be();
-        let exponent = public_key.e().to_bytes_be();
+        let modulus = public_key.n().as_ref().to_be_bytes_trimmed_vartime();
+        let exponent = public_key.e().to_be_bytes_trimmed_vartime();
 
         let jwk = JsonWebKey {
             kty: "RSA".to_string(),
@@ -893,7 +919,7 @@ mod tests {
         (jwk, private_key)
     }
 
-    fn sign_id_token(private_key: &rsa::RsaPrivateKey, header: &Value, payload: &Value) -> String {
+    fn sign_id_token(private_key: &PrivateKey, header: &Value, payload: &Value) -> String {
         use rsa::pkcs1v15::SigningKey;
         use rsa::signature::{SignatureEncoding, Signer};
 
@@ -1051,5 +1077,60 @@ mod tests {
             1700000000,
         )
         .is_err());
+    }
+
+    #[test]
+    fn rs256_rejects_jwks_with_an_invalid_rsa_exponent() {
+        let (mut jwk, private_key) = test_rsa_jwk_and_key();
+        jwk.e = Some(URL_SAFE_NO_PAD.encode([2]));
+
+        let jwks = JsonWebKeySet { keys: vec![jwk] };
+        let header = serde_json::json!({ "alg": "RS256", "kid": "test-key", "typ": "JWT" });
+        let payload = serde_json::json!({
+            "iss": "https://idp.example.com",
+            "aud": "client-1",
+            "sub": "user-1",
+            "exp": 4102444800i64,
+        });
+        let token = sign_id_token(&private_key, &header, &payload);
+
+        let error = verify_id_token(
+            &token,
+            &jwks,
+            "RS256",
+            "https://idp.example.com",
+            "client-1",
+            1700000000,
+        )
+        .unwrap_err();
+
+        assert_eq!(error.code, "UNAUTHENTICATED");
+    }
+
+    #[test]
+    fn rs256_rejects_oversized_jwk_moduli_before_building_the_rsa_key() {
+        let jwk = JsonWebKey {
+            kty: "RSA".to_string(),
+            kid: Some("oversized-key".to_string()),
+            use_: Some("sig".to_string()),
+            n: Some(URL_SAFE_NO_PAD.encode(vec![0xff; MAX_RSA_MODULUS_BYTES + 1])),
+            e: Some(URL_SAFE_NO_PAD.encode([3])),
+        };
+        let jwks = JsonWebKeySet { keys: vec![jwk] };
+        let header = URL_SAFE_NO_PAD
+            .encode(serde_json::json!({ "alg": "RS256", "kid": "oversized-key" }).to_string());
+        let token = format!("{header}.e30.AA");
+
+        let error = verify_id_token(
+            &token,
+            &jwks,
+            "RS256",
+            "https://idp.example.com",
+            "client-1",
+            1700000000,
+        )
+        .unwrap_err();
+
+        assert_eq!(error.code, "UNAUTHENTICATED");
     }
 }

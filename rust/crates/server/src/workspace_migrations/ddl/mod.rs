@@ -47,10 +47,12 @@ pub(crate) mod test_support {
     }
 
     pub async fn create_schema(connection: &mut PgConnection, schema_name: &str) {
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""))
-            .execute(&mut *connection)
-            .await
-            .expect("creating the test schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""
+        )))
+        .execute(&mut *connection)
+        .await
+        .expect("creating the test schema");
     }
 
     static EXTENSION_SETUP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -64,10 +66,12 @@ pub(crate) mod test_support {
             .expect("taking the extension lock");
 
         for extension in ["uuid-ossp", "unaccent", "citext"] {
-            sqlx::query(&format!("CREATE EXTENSION IF NOT EXISTS \"{extension}\""))
-                .execute(&mut *connection)
-                .await
-                .expect("creating the upstream extension");
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "CREATE EXTENSION IF NOT EXISTS \"{extension}\""
+            )))
+            .execute(&mut *connection)
+            .await
+            .expect("creating the upstream extension");
         }
 
         sqlx::query(
@@ -90,10 +94,12 @@ $$;",
     }
 
     pub async fn drop_schema(connection: &mut PgConnection, schema_name: &str) {
-        sqlx::query(&format!("DROP SCHEMA IF EXISTS \"{schema_name}\" CASCADE"))
-            .execute(&mut *connection)
-            .await
-            .expect("dropping the test schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA IF EXISTS \"{schema_name}\" CASCADE"
+        )))
+        .execute(&mut *connection)
+        .await
+        .expect("dropping the test schema");
     }
 
     pub fn unique_schema_name(prefix: &str) -> String {

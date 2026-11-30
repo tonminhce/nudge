@@ -86,7 +86,7 @@ where
         quote_identifier(alias)?,
         quote_identifier("id")?,
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
         .bind(ids.to_vec())
         .fetch_all(executor)
         .await

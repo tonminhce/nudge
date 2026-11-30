@@ -2025,7 +2025,8 @@ mod db_tests {
             server_url: "http://localhost:3999".to_string(),
             pg_database_url,
             pg_pool_max_connections: 4,
-            redis_url: "redis://127.0.0.1:6399".to_string(),
+            redis_url: std::env::var("TEST_METADATA_REDIS_URL")
+                .unwrap_or_else(|_| "redis://127.0.0.1:6399".to_string()),
             redis_cache_prefix: String::new(),
             app_secret: "integration-test-secret".to_string(),
             encryption_key: None,
@@ -2125,10 +2126,12 @@ mod db_tests {
         .await
         .expect("activating the workspace");
 
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""))
-            .execute(&mut *transaction)
-            .await
-            .expect("creating the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""
+        )))
+        .execute(&mut *transaction)
+        .await
+        .expect("creating the workspace schema");
 
         transaction.commit().await.expect("committing the fixture");
 
@@ -2703,7 +2706,7 @@ mod db_tests {
     }
 
     async fn count_bound(state: &AppState, sql: &str, first: Uuid, second: Uuid) -> i64 {
-        let row: (i64,) = sqlx::query_as(sql)
+        let row: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(sql.to_owned()))
             .bind(first)
             .bind(second)
             .fetch_one(&state.core_pool)
@@ -4181,10 +4184,12 @@ mod db_tests {
             "metadataVersion bumped from {before} to {after}"
         );
 
-        sqlx::query(&format!("DROP SCHEMA \"{schema_name}\" CASCADE"))
-            .execute(&state.core_pool)
-            .await
-            .expect("dropping the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{schema_name}\" CASCADE"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the workspace schema");
     }
 
     #[tokio::test]
@@ -4378,10 +4383,12 @@ mod db_tests {
             "the surviving field keeps its options"
         );
 
-        sqlx::query(&format!("DROP SCHEMA \"{schema_name}\" CASCADE"))
-            .execute(&state.core_pool)
-            .await
-            .expect("dropping the workspace schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{schema_name}\" CASCADE"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the workspace schema");
     }
 
     async fn seed_search_vector_fixture(
@@ -4453,12 +4460,12 @@ mod db_tests {
             .expect("seeding a search field row");
         }
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE \"{schema}\".\"_gadget\" ADD COLUMN \"searchVector\" tsvector \
              GENERATED ALWAYS AS (to_tsvector('simple', \
              COALESCE(public.unaccent_immutable(\"name\"), '') || ' ' || \
              COALESCE(public.unaccent_immutable(\"title\"), ''))) STORED"
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("adding the searchVector generated column");
@@ -6473,6 +6480,56 @@ mod db_tests {
             .as_str()
             .unwrap_or_default()
             .to_string();
+        let mut creator_stream = state
+            .event_streams
+            .open(workspace_id, "view-transition-creator".into(), &granted)
+            .expect("the creator metadata event stream");
+        let mut outsider_stream = state
+            .event_streams
+            .open(workspace_id, "view-transition-outsider".into(), &denied)
+            .expect("the outsider metadata event stream");
+        let transitioned = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id, "isPrivate": true }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            transitioned.errors.is_empty(),
+            "the view creator can make the view private: {}",
+            transitioned.to_json()
+        );
+        let creator_events = creator_stream
+            .try_recv()
+            .expect("the creator receives the view update")["metadataEvents"]
+            .as_array()
+            .cloned()
+            .expect("creator metadata events are an array");
+        let outsider_events = outsider_stream
+            .try_recv()
+            .expect("the outsider receives a synthetic view eviction")["metadataEvents"]
+            .as_array()
+            .cloned()
+            .expect("outsider metadata events are an array");
+        assert_eq!(creator_events.len(), 1);
+        assert_eq!(creator_events[0]["type"], "updated");
+        assert!(creator_events[0]["properties"]["after"]
+            .get("overrides")
+            .is_some());
+        assert!(
+            creator_events[0]["properties"]["after"]["applicationUniversalIdentifier"]
+                .as_str()
+                .is_some()
+        );
+        assert_eq!(outsider_events.len(), 1);
+        assert_eq!(outsider_events[0]["type"], "deleted");
+        assert_eq!(outsider_events[0]["recordId"], view_id);
+        assert!(outsider_events[0]["properties"]["before"]
+            .get("overrides")
+            .is_some());
+
         let modify_refused = run_operation_with_auth(
             &state,
             workspace_id,
@@ -6531,6 +6588,12 @@ mod db_tests {
         assert_eq!(event["type"], "created");
         assert_eq!(event["recordId"], view_id);
         assert_eq!(event["properties"]["after"]["name"], "Event view");
+        assert!(event["properties"]["after"].get("overrides").is_some());
+        assert!(
+            event["properties"]["after"]["applicationUniversalIdentifier"]
+                .as_str()
+                .is_some()
+        );
 
         run_operation(
             &state,
@@ -6599,9 +6662,9 @@ mod db_tests {
         let (workspace_id, _) = create_workspace(&state).await;
         let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
         let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE \"{schema_name}\".\"_person\" (id uuid PRIMARY KEY, name text)"
-        ))
+        )))
         .execute(&state.core_pool)
         .await
         .expect("creating the person table for the index");
@@ -6635,11 +6698,18 @@ mod db_tests {
         let payload = stream
             .try_recv()
             .expect("the index create event reaches the subscriber");
-        assert_eq!(
-            payload["metadataEvents"][0]["metadataName"],
-            "indexMetadata"
-        );
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "index");
         assert_eq!(payload["metadataEvents"][0]["type"], "created");
+        assert_eq!(
+            Uuid::parse_str(
+                payload["metadataEvents"][0]["updatedCollectionHash"]
+                    .as_str()
+                    .expect("index create events carry a collection token"),
+            )
+            .expect("index collection tokens use UUIDv4 format")
+            .get_version_num(),
+            4
+        );
 
         let deleted = run_operation(
             &state,
@@ -6656,15 +6726,22 @@ mod db_tests {
         let payload = stream
             .try_recv()
             .expect("the index delete event reaches the subscriber");
-        assert_eq!(
-            payload["metadataEvents"][0]["metadataName"],
-            "indexMetadata"
-        );
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "index");
         assert_eq!(payload["metadataEvents"][0]["type"], "deleted");
+        assert_eq!(
+            Uuid::parse_str(
+                payload["metadataEvents"][0]["updatedCollectionHash"]
+                    .as_str()
+                    .expect("index delete events carry a collection token"),
+            )
+            .expect("index collection tokens use UUIDv4 format")
+            .get_version_num(),
+            4
+        );
     }
 
     #[tokio::test]
-    async fn update_many_objects_publishes_one_event_per_updated_object() {
+    async fn update_many_objects_publishes_one_grouped_batch_with_one_collection_token() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
@@ -6723,22 +6800,31 @@ mod db_tests {
             updated.to_json()
         );
 
-        let mut delivered = Vec::new();
-        while let Ok(payload) = stream.try_recv() {
-            if let Some(events) = payload["metadataEvents"].as_array() {
-                for event in events {
-                    delivered.push((
-                        event["metadataName"]
-                            .as_str()
-                            .unwrap_or_default()
-                            .to_string(),
-                        event["type"].as_str().unwrap_or_default().to_string(),
-                        event["recordId"].as_str().unwrap_or_default().to_string(),
-                    ));
-                }
-            }
-        }
+        let payload = stream
+            .try_recv()
+            .expect("the batch update publishes one grouped metadata event");
+        assert!(
+            stream.try_recv().is_err(),
+            "the batch update does not publish per-record event batches"
+        );
+        let events = payload["metadataEvents"]
+            .as_array()
+            .expect("metadata event payload is an array");
+        assert_eq!(events.len(), ids.len());
 
+        let mut delivered = events
+            .iter()
+            .map(|event| {
+                (
+                    event["metadataName"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_string(),
+                    event["type"].as_str().unwrap_or_default().to_string(),
+                    event["recordId"].as_str().unwrap_or_default().to_string(),
+                )
+            })
+            .collect::<Vec<_>>();
         delivered.sort();
         let mut expected = ids
             .iter()
@@ -6752,5 +6838,21 @@ mod db_tests {
             .collect::<Vec<_>>();
         expected.sort();
         assert_eq!(delivered, expected);
+
+        let tokens = events
+            .iter()
+            .map(|event| {
+                event["updatedCollectionHash"]
+                    .as_str()
+                    .expect("batch events share a collection token")
+            })
+            .collect::<Vec<_>>();
+        assert!(tokens.iter().all(|token| *token == tokens[0]));
+        assert_eq!(
+            Uuid::parse_str(tokens[0])
+                .expect("batch collection token uses UUIDv4 format")
+                .get_version_num(),
+            4
+        );
     }
 }

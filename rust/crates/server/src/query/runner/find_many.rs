@@ -51,6 +51,7 @@ pub struct FindManyArgs {
     pub with_deleted: bool,
     pub selected_field_names: Vec<String>,
     pub skip_channel_visibility: bool,
+    pub should_bypass_query_max_records: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -381,12 +382,17 @@ pub fn validate_pagination_args(args: &FindManyArgs) -> Result<(), RunnerError> 
 }
 
 pub fn page_size(args: &FindManyArgs) -> Result<usize, RunnerError> {
+    let limit = if args.should_bypass_query_max_records {
+        1000
+    } else {
+        QUERY_MAX_RECORDS
+    };
     if let Some(first) = args.first {
         if first == usize::MAX {
             return Err(RunnerError::invalid_page_argument());
         }
 
-        return Ok(first.min(QUERY_MAX_RECORDS));
+        return Ok(first.min(limit));
     }
 
     if let Some(last) = args.last {
@@ -394,7 +400,7 @@ pub fn page_size(args: &FindManyArgs) -> Result<usize, RunnerError> {
             return Err(RunnerError::invalid_page_argument());
         }
 
-        return Ok(last.min(QUERY_MAX_RECORDS));
+        return Ok(last.min(limit));
     }
 
     Ok(DEFAULT_PAGE_SIZE)
@@ -944,10 +950,12 @@ mod db_tests {
 
         fixture.commit().await.expect("commit runner fixture");
 
-        sqlx::query(&format!("CREATE SCHEMA \"{schema_name}\""))
-            .execute(&state.core_pool)
-            .await
-            .expect("create runner schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA \"{schema_name}\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("create runner schema");
 
         let outcome = crate::standard_objects::seed_standard_objects(&state, workspace_id)
             .await
@@ -977,7 +985,8 @@ mod db_tests {
         column_names: &[String],
     ) -> Vec<Uuid> {
         let compiled = compile_named_parameters(sql, parameters).expect("compiled insert");
-        let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+        let mut query =
+            sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
 
         for (index, value) in compiled.values.iter().enumerate() {
             let column_name = &column_names[index % column_names.len()];
@@ -1228,9 +1237,12 @@ mod db_tests {
         .unwrap_err();
         assert_eq!(conflict.code(), "ARGS_CONFLICT");
 
-        sqlx::query(&format!("DROP SCHEMA \"{}\" CASCADE", seeded.schema_name))
-            .execute(&state.core_pool)
-            .await
-            .expect("drop runner schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{}\" CASCADE",
+            seeded.schema_name
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("drop runner schema");
     }
 }

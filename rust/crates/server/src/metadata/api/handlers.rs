@@ -9,7 +9,7 @@ use url::Url;
 use uuid::Uuid;
 
 use super::errors::GraphQlError;
-use super::events::publish_metadata_event;
+use super::events::{publish_metadata_event, publish_metadata_events};
 use super::graphql::FieldSelection;
 use super::input::optional_string;
 use super::service::build_options;
@@ -47,7 +47,7 @@ use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
 use super::views::view_group_dto;
-use crate::events::gate::MetadataEventType;
+use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
 use crate::file::FileUrlSigner;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -420,18 +420,17 @@ async fn update_many_objects(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
 
     let results = update_objects(ctx, inputs).await?;
 
-    for node in &results {
-        publish_metadata_event(
-            ctx,
-            "objectMetadata",
-            MetadataEventType::Updated,
-            node["id"].as_str().unwrap_or_default(),
-            None,
-            Some(node.clone()),
-            None,
-        )
-        .await;
-    }
+    let events = results
+        .iter()
+        .map(|node| {
+            MetadataBroadcastEvent::new(
+                MetadataEventType::Updated,
+                node["id"].as_str().unwrap_or_default(),
+                json!({"after": node}),
+            )
+        })
+        .collect();
+    publish_metadata_events(ctx, "objectMetadata", events, None).await;
 
     Ok(Value::Array(results))
 }
@@ -1184,7 +1183,7 @@ async fn create_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     let dto = index_dto(created);
     publish_metadata_event(
         ctx,
-        "indexMetadata",
+        "index",
         MetadataEventType::Created,
         &created.id.to_string(),
         None,
@@ -1235,7 +1234,7 @@ async fn delete_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     let dto = index_dto(index);
     publish_metadata_event(
         ctx,
-        "indexMetadata",
+        "index",
         MetadataEventType::Deleted,
         &index.id.to_string(),
         Some(dto.clone()),
@@ -1501,7 +1500,8 @@ async fn upstream_view_rows<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    let mut query = sqlx::query_as::<_, R>(sql).bind(ctx.workspace_id);
+    let mut query =
+        sqlx::query_as::<_, R>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     for param in params {
         query = match param {
@@ -1527,7 +1527,8 @@ async fn upstream_view_row<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    let mut query = sqlx::query_as::<_, R>(sql).bind(ctx.workspace_id);
+    let mut query =
+        sqlx::query_as::<_, R>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     query = match param {
         ViewParam::Uuid(value) => query.bind(value),
@@ -1573,10 +1574,10 @@ where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
     views::assert_view_visible(ctx, view_id).await?;
-    let rows: Vec<R> = sqlx::query_as(&format!(
+    let rows: Vec<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
          AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
-    ))
+    )))
     .bind(ctx.workspace_id)
     .bind(view_id)
     .fetch_all(&ctx.state.core_pool)
@@ -1605,10 +1606,10 @@ where
             | "viewGroup"
             | "viewFieldGroup"
     ) {
-        let parent_view_id: Option<(Uuid,)> = sqlx::query_as(&format!(
+        let parent_view_id: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT \"viewId\" FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
              AND id = $2 AND \"deletedAt\" IS NULL"
-        ))
+        )))
         .bind(ctx.workspace_id)
         .bind(id)
         .fetch_optional(&ctx.state.core_pool)
@@ -1619,10 +1620,10 @@ where
         }
     }
 
-    let row: Option<R> = sqlx::query_as(&format!(
+    let row: Option<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND id = $2 \
          AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(ctx.workspace_id)
     .bind(id)
     .fetch_optional(&ctx.state.core_pool)
@@ -2193,7 +2194,8 @@ where
         " ORDER BY position {order}, id {order} LIMIT ${limit_index}"
     ));
 
-    let mut rows_query = sqlx::query_as::<_, R>(&sql).bind(ctx.workspace_id);
+    let mut rows_query =
+        sqlx::query_as::<_, R>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     for param in &params {
         match param {
@@ -2375,7 +2377,8 @@ async fn list_page(
 
     sql.push_str(&format!(" ORDER BY id {order} LIMIT ${limit_index}"));
 
-    let mut rows_query = sqlx::query_as::<_, (Uuid,)>(&sql).bind(ctx.workspace_id);
+    let mut rows_query =
+        sqlx::query_as::<_, (Uuid,)>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     for param in &params {
         match param {

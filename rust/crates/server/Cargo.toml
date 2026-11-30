@@ -14,6 +14,7 @@ path = "src/main.rs"
 nudge-core = { workspace = true }
 
 anyhow = { workspace = true }
+crypto-bigint = { workspace = true }
 aes-gcm = { workspace = true }
 async-stream = "0.3"
 axum = { workspace = true }
@@ -24,6 +25,7 @@ chrono-tz = { workspace = true }
 bcrypt = { workspace = true }
 hkdf = { workspace = true }
 flate2 = { workspace = true }
+futures-util = "0.3"
 hex = { workspace = true }
 hmac = { workspace = true }
 http-body-util = "0.1"
@@ -53,3 +55,6 @@ tracing-subscriber = { workspace = true }
 url = "2.5.9"
 webpki-roots = "0.26"
 uuid = { workspace = true }
+
+[dev-dependencies]
+rand_10 = { package = "rand", version = "0.10" }
