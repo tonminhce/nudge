@@ -177,6 +177,14 @@ pub fn Menu(
     let _ = trigger_ref;
     let (internal_open, set_internal_open) = signal(default_open);
     let open = open.unwrap_or(internal_open.into());
+    let mounted = RwSignal::new(open.get_untracked());
+    let entered = RwSignal::new(if cfg!(target_arch = "wasm32") {
+        false
+    } else {
+        open.get_untracked()
+    });
+    #[cfg(target_arch = "wasm32")]
+    let was_motion_open = RwSignal::new(false);
     let request_close = move || {
         if let Some(on_close) = on_close {
             on_close.run(());
@@ -206,6 +214,31 @@ pub fn Menu(
     let was_open = RwSignal::new(false);
     #[cfg(target_arch = "wasm32")]
     let refs_for_effect = item_refs.clone();
+
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        let is_open = open.get();
+        if is_open {
+            mounted.set(true);
+            if !was_motion_open.get_untracked() {
+                entered.set(false);
+                request_animation_frame(move || {
+                    if open.get_untracked() {
+                        entered.set(true);
+                    }
+                });
+            }
+        } else {
+            entered.set(false);
+            crate::spawn_scoped(async move {
+                gloo_timers::future::TimeoutFuture::new(150).await;
+                if !open.get_untracked() {
+                    mounted.set(false);
+                }
+            });
+        }
+        was_motion_open.set(is_open);
+    });
 
     #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
@@ -399,7 +432,10 @@ pub fn Menu(
             aria-label=aria_label
             data-placement=placement.as_str()
             data-state=move || if open.get() { "open" } else { "closed" }
-            hidden=move || !open.get()
+            data-starting-style=move || (open.get() && !entered.get()).then_some("")
+            data-ending-style=move || (!open.get() && mounted.get()).then_some("")
+            inert=move || (!open.get()).then_some("")
+            hidden=move || !mounted.get()
             on:keydown=move |event| {
                 if !open.get_untracked() {
                     return;
