@@ -104,6 +104,92 @@ impl PreparedRecordDelivery {
     }
 }
 
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreparedMetadataDelivery {
+    pub workspace_id: String,
+    pub event_name: String,
+    pub event_date: DateTime<Utc>,
+    pub user_id: Option<String>,
+    pub api_key_id: Option<String>,
+    pub event: Value,
+}
+
+impl std::fmt::Debug for PreparedMetadataDelivery {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PreparedMetadataDelivery")
+            .field("workspace_id", &self.workspace_id)
+            .field("event_name", &self.event_name)
+            .field("event_date", &self.event_date)
+            .field("has_user_id", &self.user_id.is_some())
+            .field("has_api_key_id", &self.api_key_id.is_some())
+            .field("event", &"[redacted]")
+            .finish()
+    }
+}
+
+impl PreparedMetadataDelivery {
+    pub fn request_for_subscription(
+        &self,
+        subscription: &WebhookSubscription,
+    ) -> WebhookDeliveryRequest {
+        let payload = metadata_event_payload(&MetadataWebhookEventInput {
+            target_url: subscription.target_url.clone(),
+            event_name: self.event_name.clone(),
+            workspace_id: self.workspace_id.clone(),
+            webhook_id: subscription.id.clone(),
+            event_date: self.event_date,
+            user_id: self.user_id.clone(),
+            api_key_id: self.api_key_id.clone(),
+            event: self.event.clone(),
+        });
+
+        WebhookDeliveryRequest {
+            target_url: subscription.target_url.clone(),
+            webhook_id: subscription.id.clone(),
+            event_name: self.event_name.clone(),
+            secret: Some(subscription.secret.clone()),
+            payload_json: serialize_payload(&payload),
+            delivery_id: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum PreparedWebhookDelivery {
+    Record(PreparedRecordDelivery),
+    Metadata(PreparedMetadataDelivery),
+}
+
+impl PreparedWebhookDelivery {
+    pub fn workspace_id(&self) -> &str {
+        match self {
+            Self::Record(delivery) => &delivery.workspace_id,
+            Self::Metadata(delivery) => &delivery.workspace_id,
+        }
+    }
+
+    pub fn event_name(&self) -> &str {
+        match self {
+            Self::Record(delivery) => &delivery.event_name,
+            Self::Metadata(delivery) => &delivery.event_name,
+        }
+    }
+
+    pub fn request_for_subscription(
+        &self,
+        subscription: &WebhookSubscription,
+        delivery_id: &str,
+    ) -> WebhookDeliveryRequest {
+        match self {
+            Self::Record(delivery) => delivery.request_for_subscription(subscription, delivery_id),
+            Self::Metadata(delivery) => delivery.request_for_subscription(subscription),
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct PreparedRecordEvent {
     pub delivery_id: String,
@@ -120,6 +206,24 @@ impl PreparedRecordEvent {
     ) -> WebhookDeliveryRequest {
         self.delivery
             .request_for_subscription(subscription, &self.delivery_id)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct PreparedMetadataEvent {
+    pub delivery_id: String,
+    pub workspace_id: String,
+    pub webhook_id: String,
+    pub event_name: String,
+    pub delivery: PreparedMetadataDelivery,
+}
+
+impl PreparedMetadataEvent {
+    pub fn request_for_subscription(
+        &self,
+        subscription: &WebhookSubscription,
+    ) -> WebhookDeliveryRequest {
+        self.delivery.request_for_subscription(subscription)
     }
 }
 
@@ -211,6 +315,55 @@ pub fn record_event_id(batch: &RecordEventBatchInput, event: &Value) -> String {
     hex::encode(Sha256::digest(bytes))
 }
 
+pub fn metadata_delivery_id(
+    batch: &MetadataEventBatchInput,
+    webhook_id: &str,
+    event_index: usize,
+    event: &Value,
+) -> String {
+    let material = (
+        "nudge-webhook-metadata-delivery-v1",
+        &batch.workspace_id,
+        webhook_id,
+        &batch.name,
+        event_index,
+        batch.user_id.as_deref(),
+        batch.api_key_id.as_deref(),
+        canonical_json(event),
+    );
+    let bytes = serde_json::to_vec(&material).expect("webhook metadata delivery ids serialize");
+    hex::encode(Sha256::digest(bytes))
+}
+
+pub fn prepare_metadata_events(
+    batch: &MetadataEventBatchInput,
+    webhooks: &[WebhookSubscription],
+) -> Vec<PreparedMetadataEvent> {
+    let mut prepared = Vec::with_capacity(webhooks.len().saturating_mul(batch.events.len()));
+
+    for subscription in webhooks {
+        let event_date = Utc::now();
+        for (event_index, event) in batch.events.iter().enumerate() {
+            prepared.push(PreparedMetadataEvent {
+                delivery_id: metadata_delivery_id(batch, &subscription.id, event_index, event),
+                workspace_id: batch.workspace_id.clone(),
+                webhook_id: subscription.id.clone(),
+                event_name: batch.name.clone(),
+                delivery: PreparedMetadataDelivery {
+                    workspace_id: batch.workspace_id.clone(),
+                    event_name: batch.name.clone(),
+                    event_date,
+                    user_id: batch.user_id.clone(),
+                    api_key_id: batch.api_key_id.clone(),
+                    event: event.clone(),
+                },
+            });
+        }
+    }
+
+    prepared
+}
+
 pub fn prepare_record_event(
     batch: &RecordEventBatchInput,
     subscription: &WebhookSubscription,
@@ -288,35 +441,16 @@ pub fn transform_metadata_event_batch_to_webhook_requests(
     batch: &MetadataEventBatchInput,
     webhooks: &[WebhookSubscription],
 ) -> Vec<WebhookDeliveryRequest> {
-    let mut requests = Vec::new();
-
-    for webhook in webhooks {
-        let event_date: DateTime<Utc> = Utc::now();
-
-        for event in &batch.events {
-            let payload = metadata_event_payload(&MetadataWebhookEventInput {
-                target_url: webhook.target_url.clone(),
-                event_name: batch.name.clone(),
-                workspace_id: batch.workspace_id.clone(),
-                webhook_id: webhook.id.clone(),
-                event_date,
-                user_id: batch.user_id.clone(),
-                api_key_id: batch.api_key_id.clone(),
-                event: event.clone(),
-            });
-
-            requests.push(WebhookDeliveryRequest {
-                target_url: webhook.target_url.clone(),
-                webhook_id: webhook.id.clone(),
-                event_name: batch.name.clone(),
-                secret: Some(webhook.secret.clone()),
-                payload_json: serialize_payload(&payload),
-                delivery_id: None,
-            });
-        }
-    }
-
-    requests
+    prepare_metadata_events(batch, webhooks)
+        .into_iter()
+        .map(|event| {
+            let subscription = webhooks
+                .iter()
+                .find(|webhook| webhook.id == event.webhook_id)
+                .expect("prepared metadata events belong to a webhook subscription");
+            event.request_for_subscription(subscription)
+        })
+        .collect()
 }
 
 pub async fn deliver_webhook_requests(
@@ -550,6 +684,33 @@ mod tests {
         );
         assert_eq!(first.delivery.event_id, replay.delivery.event_id);
         assert_eq!(first.delivery_id, replay.delivery_id);
+    }
+
+    #[test]
+    fn metadata_queue_ids_are_stable_and_scoped_to_webhook_and_event_position() {
+        let batch = MetadataEventBatchInput {
+            name: "metadata.view.updated".to_string(),
+            workspace_id: "workspace-1".to_string(),
+            user_id: Some("user-1".to_string()),
+            api_key_id: None,
+            events: vec![serde_json::json!({
+                "metadataName": "view",
+                "type": "updated",
+                "recordId": "view-1",
+                "properties": {
+                    "before": { "name": "Accounts" },
+                    "after": { "name": "People" }
+                }
+            })],
+        };
+        let event = &batch.events[0];
+        let first = metadata_delivery_id(&batch, "webhook-1", 0, event);
+        let repeated = metadata_delivery_id(&batch, "webhook-1", 0, event);
+
+        assert_eq!(first, repeated);
+        assert!(crate::webhook::queue::valid_delivery_id(&first));
+        assert_ne!(first, metadata_delivery_id(&batch, "webhook-2", 0, event));
+        assert_ne!(first, metadata_delivery_id(&batch, "webhook-1", 1, event));
     }
 
     #[test]
