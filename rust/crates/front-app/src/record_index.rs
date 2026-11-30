@@ -368,6 +368,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let create_fields = RwSignal::new(Vec::<FieldMetadata>::new());
     let create_draft = RwSignal::new(Map::<String, Value>::new());
     let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
+    let pending_uploads = RwSignal::new(0_usize);
     let loaded_order = RwSignal::new(None::<(String, Option<Value>)>);
     let cursor = RwSignal::new(None::<String>);
     let total_count = RwSignal::new(0_i64);
@@ -797,6 +798,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         show_create.set(true);
         create_error.set(None);
         relation_options.set(HashMap::new());
+        pending_uploads.set(0);
         let Some(object) = metadata
             .get()
             .and_then(|metadata| metadata.objects.first().cloned())
@@ -830,6 +832,12 @@ pub fn RecordIndexPage() -> impl IntoView {
     });
 
     let submit_create = move || {
+        if pending_uploads.get_untracked() > 0 {
+            create_error.set(Some(String::from(
+                "Wait for file uploads to finish before creating this record.",
+            )));
+            return;
+        }
         let Some(token) = auth.token.get() else {
             return;
         };
@@ -1758,13 +1766,17 @@ pub fn RecordIndexPage() -> impl IntoView {
             <Modal
                 title=move || create_label()
                 open=show_create
-                on_open_change=move |next| show_create.set(next)
+                on_open_change=move |next| {
+                    if next || pending_uploads.get_untracked() == 0 {
+                        show_create.set(next);
+                    }
+                }
                 footer=ChildrenFn::to_children(move || view! {
                     <button type="button" form="record-create-form" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                        on:click=move |_| show_create.set(false)>"Cancel"</button>
+                        disabled=move || pending_uploads.get().gt(&0) on:click=move |_| show_create.set(false)>"Cancel"</button>
                     <button type="submit" form="record-create-form" class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                        disabled=move || creating.get()>
-                        {move || if creating.get() { "Creating..." } else { "Create" }}
+                        disabled=move || creating.get() || (pending_uploads.get() > 0)>
+                        {move || if creating.get() { "Creating..." } else if pending_uploads.get() > 0 { "Uploading..." } else { "Create" }}
                     </button>
                 })
             >
@@ -1773,7 +1785,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     submit_create();
                 }>
                     <For each=move || create_fields.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
-                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() />
+                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() pending_uploads=pending_uploads />
                     </For>
                     {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
                 </form>
@@ -2183,6 +2195,35 @@ mod tests {
                 Value::String(String::from("company-1"))
             )])
         );
+    }
+
+    #[test]
+    fn create_payload_includes_uploaded_files_and_omits_empty_file_fields() {
+        let files_field = metadata_field("attachments", "FILES");
+        let uploaded_files = serde_json::json!([{
+            "fileId": "file-1",
+            "label": "contract.pdf",
+            "extension": "pdf",
+            "url": "/file/files-field/file-1"
+        }]);
+        let draft = serde_json::json!({"attachments": uploaded_files})
+            .as_object()
+            .unwrap()
+            .clone();
+
+        assert_eq!(
+            create_payload(std::slice::from_ref(&files_field), &draft)["attachments"],
+            uploaded_files
+        );
+        assert!(
+            !create_payload(std::slice::from_ref(&files_field), &Map::new())
+                .contains_key("attachments")
+        );
+        assert!(!create_payload(
+            &[files_field],
+            &Map::from_iter([(String::from("attachments"), serde_json::json!([]))])
+        )
+        .contains_key("attachments"));
     }
 
     #[test]

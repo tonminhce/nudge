@@ -230,7 +230,7 @@ async fn file_download(
     };
     let disposition = content_disposition(&record.2);
 
-    if let Some(url) = storage.presigned_download_url(
+    let presigned_url = match storage.presigned_download_url(
         &location,
         resource_path,
         crate::file::upload::presigned_url_expires_in(),
@@ -238,6 +238,11 @@ async fn file_download(
         disposition.to_str().unwrap_or_default(),
         folder.cache_control(),
     ) {
+        Ok(url) => url,
+        Err(error) => return file_error(storage_error_status(&error)),
+    };
+
+    if let Some(url) = presigned_url {
         let Ok(url) = HeaderValue::from_str(&url) else {
             return file_error(StatusCode::INTERNAL_SERVER_ERROR);
         };

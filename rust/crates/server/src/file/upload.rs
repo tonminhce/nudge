@@ -549,13 +549,16 @@ pub async fn build_upload_target(
         })?;
     let storage = file_storage(state)?;
 
-    if let Some(presigned) = storage.presigned_upload_url(
-        &location,
-        &pending_resource_path,
-        &content_type,
-        size,
-        expires_in_secs,
-    ) {
+    if let Some(presigned) = storage
+        .presigned_upload_url(
+            &location,
+            &pending_resource_path,
+            &content_type,
+            size,
+            expires_in_secs,
+        )
+        .map_err(UploadError::from)?
+    {
         return Ok(UploadTarget {
             file_id,
             upload_url: presigned,

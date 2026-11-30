@@ -21,6 +21,7 @@ use uuid::Uuid;
 
 use crate::auth::error::AuthError;
 use crate::auth::middleware::AuthContext;
+use crate::file::folder::FileFolder;
 use crate::file::sign_search_avatars;
 use crate::file::FileUrlSigner;
 use crate::metadata::api::errors::GraphQlError;
@@ -676,13 +677,13 @@ async fn execute_workspace(
 
     match resolver.method {
         ResolverMethod::FindMany => {
-            find_many_root(state, schema, &runner_schema, field, resolver).await
+            find_many_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::FindOne => {
-            find_one_root(state, schema, &runner_schema, field, resolver).await
+            find_one_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::FindDuplicates => {
-            find_duplicates_root(state, schema, &runner_schema, field, resolver).await
+            find_duplicates_root(state, schema, &runner_schema, field, resolver, workspace_id).await
         }
         ResolverMethod::CreateOne => {
             let data = required_object(field, "data")?;
@@ -724,7 +725,17 @@ async fn execute_workspace(
                 actor.as_ref(),
             );
 
-            find_record(state, schema, &runner_schema, field, resolver, id, false).await
+            find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                false,
+            )
+            .await
         }
         ResolverMethod::CreateMany => {
             let data = field
@@ -758,7 +769,7 @@ async fn execute_workspace(
             .map_err(runner_graphql_error)?;
             let filters = ids.iter().map(|id| id_filter(*id)).collect::<Vec<_>>();
 
-            find_many(
+            let mut result = find_many(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -771,23 +782,31 @@ async fn execute_workspace(
                 &nested_relations(schema, field, resolver),
             )
             .await
-            .map(|result| {
-                let mut records = result.records;
-                let order_map = ids
-                    .iter()
-                    .enumerate()
-                    .map(|(index, id)| (id.to_string(), index))
-                    .collect::<std::collections::HashMap<_, _>>();
-                records.sort_by_key(|record| {
-                    record
-                        .get("id")
-                        .and_then(Value::as_str)
-                        .and_then(|id| order_map.get(id).copied())
-                        .unwrap_or(usize::MAX)
-                });
-                Value::Array(records)
-            })
-            .map_err(runner_graphql_error)
+            .map_err(runner_graphql_error)?;
+            let order_map = ids
+                .iter()
+                .enumerate()
+                .map(|(index, id)| (id.to_string(), index))
+                .collect::<std::collections::HashMap<_, _>>();
+            result.records.sort_by_key(|record| {
+                record
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .and_then(|id| order_map.get(id).copied())
+                    .unwrap_or(usize::MAX)
+            });
+            let signer = file_url_signer(state);
+            for record in &mut result.records {
+                sign_record_file_fields(
+                    schema,
+                    &resolver.object_name_singular,
+                    workspace_id,
+                    &signer,
+                    record,
+                )
+                .await?;
+            }
+            Ok(Value::Array(result.records))
         }
         ResolverMethod::UpdateOne => {
             mutate_existing_record(
@@ -796,6 +815,7 @@ async fn execute_workspace(
                 &runner_schema,
                 field,
                 resolver,
+                workspace_id,
                 FilteredMutationKind::Update,
                 field.argument("data").cloned(),
                 actor.as_ref(),
@@ -838,12 +858,31 @@ async fn execute_workspace(
                 actor.as_ref(),
             );
 
-            find_record(state, schema, &runner_schema, field, resolver, id, true).await
+            find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                true,
+            )
+            .await
         }
         ResolverMethod::DestroyOne => {
             let id = required_id(field)?;
-            let before =
-                find_record(state, schema, &runner_schema, field, resolver, id, true).await?;
+            let before = find_record(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                workspace_id,
+                id,
+                true,
+            )
+            .await?;
 
             run_mutation_one(
                 &state.core_pool,
@@ -868,6 +907,7 @@ async fn execute_workspace(
                 &runner_schema,
                 field,
                 resolver,
+                workspace_id,
                 FilteredMutationKind::Restore,
                 None,
                 actor.as_ref(),
@@ -883,6 +923,7 @@ async fn execute_workspace(
                 field,
                 resolver,
                 actor.as_ref(),
+                workspace_id,
             )
             .await
         }
@@ -898,6 +939,7 @@ async fn find_many_root(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let mut args = FindManyArgs {
         filter: field.argument("filter").cloned(),
@@ -919,7 +961,7 @@ async fn find_many_root(
         .selection
         .iter()
         .any(|selection| selection.name == "totalCount");
-    let result = find_many(
+    let mut result = find_many(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -929,6 +971,17 @@ async fn find_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    let signer = file_url_signer(state);
+    for record in &mut result.records {
+        sign_record_file_fields(
+            schema,
+            &resolver.object_name_singular,
+            workspace_id,
+            &signer,
+            record,
+        )
+        .await?;
+    }
     let object_type = pascal_case(&resolver.object_name_singular);
     let edges = result
         .records
@@ -1410,6 +1463,7 @@ async fn find_duplicates_root(
     runner_schema: &Arc<RunnerSchema>,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let ids = optional_uuid_list_arg(field, "ids")?;
     let data = field
@@ -1443,7 +1497,7 @@ async fn find_duplicates_root(
         }
         _ => {}
     }
-    let connections = find_duplicates(
+    let mut connections = find_duplicates(
         &state.core_pool,
         runner_schema.clone(),
         &resolver.object_name_singular,
@@ -1454,6 +1508,25 @@ async fn find_duplicates_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    let signer = file_url_signer(state);
+    for connection in connections.as_array_mut().into_iter().flatten() {
+        let Some(edges) = connection.get_mut("edges").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for edge in edges {
+            let Some(record) = edge.get_mut("node") else {
+                continue;
+            };
+            sign_record_file_fields(
+                schema,
+                &resolver.object_name_singular,
+                workspace_id,
+                &signer,
+                record,
+            )
+            .await?;
+        }
+    }
     let object_type = pascal_case(&resolver.object_name_singular);
     Ok(Value::Array(
         connections
@@ -1472,6 +1545,7 @@ async fn merge_many_root(
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
     actor: Option<&ActorContext>,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let ids = field
         .argument("ids")
@@ -1490,7 +1564,7 @@ async fn merge_many_root(
         .and_then(Value::as_u64)
         .and_then(|value| usize::try_from(value).ok())
         .ok_or_else(|| GraphQlError::user_input("conflictPriorityIndex is required"))?;
-    let record = merge_many(
+    let mut record = merge_many(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -1505,6 +1579,15 @@ async fn merge_many_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    let signer = file_url_signer(state);
+    sign_record_file_fields(
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &signer,
+        &mut record,
+    )
+    .await?;
     Ok(project_record(
         &record,
         &field.selection,
@@ -1518,12 +1601,13 @@ async fn find_one_root(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
     let filter = field
         .argument("filter")
         .cloned()
         .ok_or_else(|| GraphQlError::user_input("Missing filter argument"))?;
-    let record = find_one(
+    let mut record = find_one(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -1537,6 +1621,15 @@ async fn find_one_root(
     .await
     .map_err(runner_graphql_error)?
     .ok_or_else(record_not_found_graphql_error)?;
+    let signer = file_url_signer(state);
+    sign_record_file_fields(
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &signer,
+        &mut record,
+    )
+    .await?;
 
     Ok(project_record(
         &record,
@@ -1552,6 +1645,7 @@ async fn mutate_existing_record(
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
     kind: FilteredMutationKind,
     data: Option<Value>,
     actor: Option<&ActorContext>,
@@ -1611,18 +1705,21 @@ async fn mutate_existing_record(
         runner_schema,
         field,
         resolver,
+        workspace_id,
         id,
         with_deleted,
     )
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn find_record(
     state: &AppState,
     schema: &WorkspaceSchema,
     runner_schema: &RunnerSchema,
     field: &FieldSelection,
     resolver: &super::schema::RootResolver,
+    workspace_id: Uuid,
     id: Uuid,
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
@@ -1641,17 +1738,121 @@ async fn find_record(
     )
     .await
     .map_err(runner_graphql_error)?;
-    let record = result
+    let mut record = result
         .records
         .into_iter()
         .next()
         .ok_or_else(record_not_found_graphql_error)?;
+    let signer = file_url_signer(state);
+    sign_record_file_fields(
+        schema,
+        &resolver.object_name_singular,
+        workspace_id,
+        &signer,
+        &mut record,
+    )
+    .await?;
 
     Ok(project_record(
         &record,
         &field.selection,
         &pascal_case(&resolver.object_name_singular),
     ))
+}
+
+fn file_url_signer(state: &AppState) -> FileUrlSigner {
+    FileUrlSigner::new(
+        state.jwt.clone(),
+        state.config.server_url.clone(),
+        state.config.file_token_expires_in_secs,
+    )
+}
+
+async fn sign_record_file_fields(
+    schema: &WorkspaceSchema,
+    object_name_singular: &str,
+    workspace_id: Uuid,
+    signer: &FileUrlSigner,
+    record: &mut Value,
+) -> Result<(), GraphQlError> {
+    let fields = schema
+        .fields(object_name_singular)
+        .iter()
+        .map(|field| {
+            (
+                field.name.clone(),
+                field.field_type,
+                field.relation_target_object_metadata_id,
+            )
+        })
+        .collect::<Vec<_>>();
+
+    for (field_name, field_type, relation_target_id) in fields {
+        match field_type {
+            FieldMetadataType::Files => {
+                let Some(files) = record.get_mut(&field_name).and_then(Value::as_array_mut) else {
+                    continue;
+                };
+
+                for file in files {
+                    let Some(file_id) = file
+                        .get("fileId")
+                        .and_then(Value::as_str)
+                        .and_then(|file_id| Uuid::parse_str(file_id).ok())
+                    else {
+                        continue;
+                    };
+                    let url = signer
+                        .signed_url_in_folder(file_id, workspace_id, FileFolder::FilesField)
+                        .await
+                        .map_err(|error| auth_error(&error))?;
+                    if let Some(file) = file.as_object_mut() {
+                        file.insert(String::from("url"), Value::String(url));
+                    }
+                }
+            }
+            FieldMetadataType::Relation => {
+                let Some(target_id) = relation_target_id else {
+                    continue;
+                };
+                let Some(target_object) = schema.object_by_id(&target_id) else {
+                    continue;
+                };
+                let target_name = target_object.name_singular.clone();
+                let Some(value) = record.get_mut(&field_name) else {
+                    continue;
+                };
+                match value {
+                    Value::Array(records) => {
+                        for related_record in records {
+                            Box::pin(sign_record_file_fields(
+                                schema,
+                                &target_name,
+                                workspace_id,
+                                signer,
+                                related_record,
+                            ))
+                            .await?;
+                        }
+                    }
+                    Value::Object(_) => {
+                        Box::pin(sign_record_file_fields(
+                            schema,
+                            &target_name,
+                            workspace_id,
+                            signer,
+                            value,
+                        ))
+                        .await?;
+                    }
+                    _ => {}
+                }
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
 }
 
 fn root_record_fields(
