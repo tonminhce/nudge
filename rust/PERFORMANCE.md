@@ -116,6 +116,24 @@ Still required after this measurement: N+1 counts and `EXPLAIN (ANALYZE, BUFFERS
 record/list/relation paths, queue latency and worker throughput, long-list render counts,
 repeated overlay memory growth, layout shifts and full network waterfalls.
 
+## Query-plan probe — 2026-11-30
+
+The largest existing `person` table in `twenty_ref` has 12 rows, so plans on the live six-row
+People workspace are not representative. A session-local temporary table with 100,000 rows,
+the same `createdAt`/`deletedAt`/email/name columns and the existing partial unique email index
+produced these `EXPLAIN (ANALYZE, BUFFERS)` results:
+
+| Scenario | Plan | Execution |
+| --- | --- | ---: |
+| `ORDER BY createdAt DESC,id ASC LIMIT 60` | Seq Scan + top-N heapsort | 9.543 ms |
+| live-row `count(*)` | Seq Scan + aggregate | 7.045 ms |
+| three-field `%Dup%` ILIKE search plus sort | Seq Scan + top-N heapsort | 28.293 ms |
+
+Adding a partial `(createdAt DESC,id ASC) WHERE deletedAt IS NULL` index changed the sort plan
+to an Index Only Scan and reduced execution to 0.023 ms on the same temporary dataset. This is
+synthetic evidence for the missing-sort-index hotspot, not a production latency gate; the temp
+table was dropped with its session and no reference rows were modified.
+
 ## Security-updated release measurement — 2026-11-30
 
 Release binary built after the dependency-security merge: 15 MiB, SHA-256
