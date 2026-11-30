@@ -474,7 +474,18 @@ fn invalid_file(message: String) -> RunnerError {
 #[cfg(test)]
 mod tests {
     use super::parse_file_items;
+    use super::validate_max_values;
+    use crate::metadata::flat::FlatFieldMetadata;
     use serde_json::json;
+
+    fn files_field(max_number_of_values: u64) -> FlatFieldMetadata {
+        FlatFieldMetadata {
+            name: String::from("avatarFile"),
+            field_type: crate::metadata::flat::FieldMetadataType::Files,
+            settings: Some(json!({ "maxNumberOfValues": max_number_of_values })),
+            ..Default::default()
+        }
+    }
 
     #[test]
     fn files_field_diff_inputs_accept_only_id_and_label_properties() {
@@ -484,6 +495,28 @@ mod tests {
         assert!(
             parse_file_items(Some(&json!([{"fileId": "not-a-uuid", "label": "File"}]))).is_err()
         );
+    }
+
+    #[test]
+    fn the_files_sync_limit_rejects_the_value_over_the_field_limit() {
+        let field = files_field(1);
+        let error = validate_max_values(&field, 2).expect_err("the limit must be enforced");
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert_eq!(error.message(), "Max number of files is 1");
+        assert!(validate_max_values(&field, 1).is_ok());
+    }
+
+    #[test]
+    fn the_files_sync_limit_falls_back_to_ten_values_without_settings() {
+        let field = FlatFieldMetadata {
+            name: String::from("attachments"),
+            field_type: crate::metadata::flat::FieldMetadataType::Files,
+            ..Default::default()
+        };
+        assert!(validate_max_values(&field, 10).is_ok());
+        let error = validate_max_values(&field, 11).expect_err("the default limit must hold");
+        assert_eq!(error.code(), "INVALID_INPUT");
+        assert_eq!(error.message(), "Max number of files is 10");
     }
 }
 
@@ -785,8 +818,11 @@ mod db_tests {
         .await
         .expect_err("field limit must be enforced");
 
-        assert_eq!(error.code(), "INVALID_INPUT");
-        assert_eq!(error.message(), "Max number of files is 1");
+        assert_eq!(error.code(), "INVALID_ARGS_DATA");
+        assert_eq!(
+            error.message(),
+            "Max number of files is 1 for field \"avatarFile\""
+        );
         assert_eq!(person_count(&seeded).await, before);
         for file_id in [first, second] {
             let (status, settings, deleted) = file_state(&seeded.state, file_id).await;
