@@ -268,3 +268,24 @@ with "This record already exists. Please check your data and try again."; 22P02,
 and restrict guidance. Unknown failures stay INTERNAL_SERVER_ERROR. The GraphQL adapter returns
 code BAD_USER_INPUT and the userFriendlyMessage without an extra subCode, matching the upstream
 `UserInputError` path.
+
+### The FILES field limit carries two upstream checks
+
+Twenty 2.61.0 checks the `maxNumberOfValues` of a FILES field twice, and the API check runs
+first:
+
+- `engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util.ts`
+  raises `CommonQueryRunnerException` with code `INVALID_ARGS_DATA` and the message
+  `Max number of files is <n> for field "<field>"`. The create-many runner calls the argument
+  processor before the ORM (`common-create-many-query-runner.service.ts`), so this is the error a
+  write over the limit returns.
+- `engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts` raises
+  `TwentyOrmException` with code `INVALID_INPUT` and the message `Max number of files is <n>`. It
+  is the ORM safety net for the flows that do not pass through the argument processor.
+
+Nudge mirrors both: `validation/composites.rs` answers `INVALID_ARGS_DATA` with the field name
+in the message, `query/runner/files_field_sync.rs` answers `INVALID_INPUT` without it, and the
+GraphQL adapter maps the legacy code to `UserInputError`, so the client sees code BAD_USER_INPUT
+with subCode INVALID_ARGS_DATA, the message and the userFriendlyMessage of the argument
+processor (`query/entry/graphql.rs`). A write over the limit therefore reports the argument
+processor error, and the ORM error is reachable only from the flows that skip that validation.

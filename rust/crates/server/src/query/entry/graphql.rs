@@ -7309,6 +7309,26 @@ mod tests {
     }
 
     #[test]
+    fn the_files_limit_validation_error_reaches_the_client_with_the_upstream_extensions() {
+        let error = crate::query::runner::RunnerError::new_with_user_friendly(
+            "INVALID_ARGS_DATA",
+            "Max number of files is 1 for field \"avatarFile\"",
+            "Max number of files is 1 for field \"avatarFile\"",
+        );
+        let graphql_error = runner_graphql_error(error);
+        assert_eq!(graphql_error.code, "BAD_USER_INPUT");
+        assert_eq!(graphql_error.extensions["subCode"], "INVALID_ARGS_DATA");
+        assert_eq!(
+            graphql_error.extensions["userFriendlyMessage"],
+            "Max number of files is 1 for field \"avatarFile\""
+        );
+        assert_eq!(
+            graphql_error.message,
+            "Max number of files is 1 for field \"avatarFile\""
+        );
+    }
+
+    #[test]
     fn a_non_boolean_dry_run_is_rejected_before_the_merge_runs() {
         let typed = merge_field_selection(
             "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }",
