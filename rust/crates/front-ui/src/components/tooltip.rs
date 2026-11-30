@@ -54,9 +54,9 @@ pub const TOOLTIP_ARROW_CLASS: &str = "t-tooltip-arrow";
 #[component]
 pub fn Tooltip(
     trigger: AnyView,
-    content: &'static str,
-    #[prop(optional)] title: &'static str,
-    #[prop(optional)] description: &'static str,
+    #[prop(into)] content: String,
+    #[prop(optional, into)] title: String,
+    #[prop(optional, into)] description: String,
     #[prop(optional)] icon: Option<ChildrenFn>,
     #[prop(optional)] side: Option<TooltipSide>,
     #[prop(optional, into)] open: Option<Signal<bool>>,
@@ -185,6 +185,9 @@ pub fn Tooltip(
         if class.is_empty() { None } else { Some(class) },
     ]);
     let icon_slot = StoredValue::new_local(icon);
+    let title_slot = StoredValue::new_local(title);
+    let description_slot = StoredValue::new_local(description);
+    let content_slot = StoredValue::new_local(content);
     let popup_id_for_portal = popup_id.clone();
     let portal_children = move || {
         let root_class = root_class.clone();
@@ -213,12 +216,12 @@ pub fn Tooltip(
                     >
                         <div class=TOOLTIP_CONTENT_CLASS>
                             {icon_slot.with_value(|icon| icon.clone().map(|render| view! { <span class=TOOLTIP_ICON_CLASS>{render()}</span> }))}
-                            {title_present.then(|| view! { <span class=TOOLTIP_TITLE_CLASS>{title}</span> })}
+                            {title_present.then(|| view! { <span class=TOOLTIP_TITLE_CLASS>{title_slot.with_value(String::clone)}</span> })}
                             {description_present.then(|| {
-                                view! { <span class=TOOLTIP_DESCRIPTION_CLASS>{description}</span> }
+                                view! { <span class=TOOLTIP_DESCRIPTION_CLASS>{description_slot.with_value(String::clone)}</span> }
                             })}
                             {if !title_present && !description_present {
-                                Some(view! { <span class=TOOLTIP_TITLE_CLASS>{content}</span> })
+                                Some(view! { <span class=TOOLTIP_TITLE_CLASS>{content_slot.with_value(String::clone)}</span> })
                             } else {
                                 None
                             }}

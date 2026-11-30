@@ -130,11 +130,12 @@ pub fn string_to_theme_color_p3(string: &str, variant: u8, scheme: Scheme) -> Op
 
 #[component]
 pub fn Avatar(
-    #[prop(optional)] name: &'static str,
+    #[prop(optional, into)] name: String,
+    #[prop(optional, into)] color_seed: String,
     #[prop(optional)] size: Option<AvatarSize>,
     #[prop(optional)] shape: Option<AvatarShape>,
     #[prop(optional)] variant: Option<AvatarVariant>,
-    #[prop(optional)] image_url: &'static str,
+    #[prop(optional, into)] image_url: String,
     #[prop(optional)] pulsing: bool,
     #[prop(optional)] ring: bool,
     #[prop(optional)] class: &'static str,
@@ -142,8 +143,13 @@ pub fn Avatar(
     let size = size.unwrap_or_default();
     let shape = shape.unwrap_or_default();
     let variant = variant.unwrap_or_default();
-    let initial = get_avatar_initial(name);
-    let hue = string_to_theme_color(name);
+    let initial = get_avatar_initial(&name);
+    let color_seed = if color_seed.is_empty() {
+        name.clone()
+    } else {
+        color_seed
+    };
+    let hue = string_to_theme_color(&color_seed);
     let text_variant: u8 = 12;
     let background_variant: u8 = if variant == AvatarVariant::Outline {
         5
@@ -155,22 +161,39 @@ pub fn Avatar(
         Some(AVATAR_ROOT_CLASS),
         if class.is_empty() { None } else { Some(class) },
     ]);
-    let style = format!(
-        "block-size: {w}; inline-size: {w}; font-size: {f}; \
-         --tw-avatar-color: var(--t-color-{hue}{tv}); \
-         --tw-avatar-background: var(--t-color-{hue}{bv}); \
-         --tw-avatar-border: {border};",
-        w = size.width(),
-        f = size.font_size(),
-        tv = text_variant,
-        bv = background_variant,
-        border = if variant == AvatarVariant::Outline {
-            format!("1px solid var(--t-color-{hue}{bvv})", bvv = border_variant)
-        } else {
-            "none".to_string()
-        },
-    );
+    let style = if initial.is_empty() {
+        format!(
+            "block-size: {w}; inline-size: {w}; font-size: {f}; \
+             --tw-avatar-color: var(--t-font-color-tertiary); \
+             --tw-avatar-background: var(--t-background-transparent-light); \
+             --tw-avatar-border: none;",
+            w = size.width(),
+            f = size.font_size(),
+        )
+    } else {
+        format!(
+            "block-size: {w}; inline-size: {w}; font-size: {f}; \
+             --tw-avatar-color: var(--t-color-{hue}{tv}); \
+             --tw-avatar-background: var(--t-color-{hue}{bv}); \
+             --tw-avatar-border: {border};",
+            w = size.width(),
+            f = size.font_size(),
+            tv = text_variant,
+            bv = background_variant,
+            border = if variant == AvatarVariant::Outline {
+                format!("1px solid var(--t-color-{hue}{bvv})", bvv = border_variant)
+            } else {
+                "none".to_string()
+            },
+        )
+    };
     let img = !image_url.is_empty();
+    let alt = name.clone();
+    let fallback = if initial.is_empty() {
+        "-".to_owned()
+    } else {
+        initial.clone()
+    };
     view! {
         <div
             class=root_class
@@ -180,8 +203,8 @@ pub fn Avatar(
             data-pulsing=pulsing.then_some("")
             data-ring=ring.then_some("")
         >
-            {img.then(|| view! { <img class=AVATAR_IMAGE_CLASS alt=name src=image_url /> })}
-            <span class=AVATAR_FALLBACK_CLASS aria-hidden="true">{initial}</span>
+            {img.then(|| view! { <img class=AVATAR_IMAGE_CLASS alt=alt src=image_url /> })}
+            <span class=AVATAR_FALLBACK_CLASS aria-hidden="true">{fallback}</span>
         </div>
     }
 }
@@ -284,5 +307,54 @@ mod tests {
         assert!(out.contains(AVATAR_IMAGE_CLASS), "{out}");
         assert!(out.contains("src=\"/a.png\""), "{out}");
         assert!(out.contains(AVATAR_FALLBACK_CLASS), "{out}");
+    }
+
+    #[test]
+    fn empty_name_falls_back_to_the_upstream_dash_glyph_and_neutral_tokens() {
+        let out = (view! { <Avatar name="" size=AvatarSize::Sm shape=AvatarShape::Circle/> })
+            .into_view()
+            .to_html();
+        assert!(
+            out.contains(&format!("{AVATAR_FALLBACK_CLASS}\">-<")),
+            "{out}"
+        );
+        assert!(
+            out.contains("--tw-avatar-color: var(--t-font-color-tertiary)"),
+            "{out}"
+        );
+        assert!(
+            out.contains("--tw-avatar-background: var(--t-background-transparent-light)"),
+            "{out}"
+        );
+        assert!(out.contains("--tw-avatar-border: none"), "{out}");
+    }
+
+    #[test]
+    fn color_seed_overrides_the_name_used_for_the_hue() {
+        let seeded = (view! { <Avatar name="Bob Diaz" color_seed="tony"/> })
+            .into_view()
+            .to_html();
+        let unseeded = (view! { <Avatar name="Bob Diaz"/> }).into_view().to_html();
+        assert!(
+            seeded.contains("--tw-avatar-color: var(--t-color-grass12)"),
+            "{seeded}"
+        );
+        assert!(
+            seeded.contains("--tw-avatar-background: var(--t-color-grass4)"),
+            "{seeded}"
+        );
+        assert!(
+            unseeded.contains("--tw-avatar-color: var(--t-color-purple12)"),
+            "{unseeded}"
+        );
+    }
+
+    #[test]
+    fn avatar_names_may_be_dynamic() {
+        let out = (view! { <Avatar name=String::from("Ada Lovelace") size=AvatarSize::Md/> })
+            .into_view()
+            .to_html();
+        assert!(out.contains("data-size=\"md\""), "{out}");
+        assert!(out.contains(">A</span>"), "{out}");
     }
 }
