@@ -248,20 +248,27 @@ impl AccessCompiler<'_> {
         operation: ObjectRecordsOperationType,
         updated_field_ids: &BTreeSet<Uuid>,
     ) -> Result<CompiledFilter, RunnerError> {
-        let access = self.compile_rules(object_name, alias, rules).await?;
+        let mut access = self.compile_rules(object_name, alias, rules).await?;
         if operation != ObjectRecordsOperationType::Update || updated_field_ids.is_empty() {
             return Ok(access);
         }
-        let restricted = rules
-            .iter()
-            .copied()
-            .filter(|rule| rule_restricts_fields(rule, updated_field_ids))
-            .collect::<Vec<_>>();
-        if restricted.is_empty() {
-            return Ok(access);
+        for field_id in updated_field_ids {
+            let permitted = rules
+                .iter()
+                .copied()
+                .filter(|rule| !rule_restricts_field(rule, *field_id))
+                .collect::<Vec<_>>();
+            if permitted.len() == rules.len() {
+                continue;
+            }
+            let allowed = if permitted.is_empty() {
+                unsatisfiable_filter()
+            } else {
+                self.compile_rules(object_name, alias, &permitted).await?
+            };
+            access = require_rows_to_match(access, allowed);
         }
-        let blocked = self.compile_rules(object_name, alias, &restricted).await?;
-        Ok(deny_rows_matching(access, blocked))
+        Ok(access)
     }
 
     async fn compile_rules(
@@ -869,19 +876,15 @@ fn bind_access_value<'q>(
     })
 }
 
-fn rule_restricts_fields(rule: &RowLevelRecordsPermissions, field_ids: &BTreeSet<Uuid>) -> bool {
+fn rule_restricts_field(rule: &RowLevelRecordsPermissions, field_id: Uuid) -> bool {
     rule.uneditable_fields
         .iter()
         .filter_map(|id| Uuid::parse_str(id).ok())
-        .any(|id| field_ids.contains(&id))
+        .any(|id| id == field_id)
 }
 
-fn deny_rows_matching(mut access: CompiledFilter, restricted: CompiledFilter) -> CompiledFilter {
-    access
-        .clauses
-        .push(WhereClause::group(JoinOp::And, true, restricted.clauses));
-    access.params.extend(restricted.params);
-    access
+fn require_rows_to_match(access: CompiledFilter, permitted: CompiledFilter) -> CompiledFilter {
+    combine_compiled_filters(JoinOp::And, vec![access, permitted])
 }
 
 fn rule_allows(rule: &RowLevelRecordsPermissions, operation: ObjectRecordsOperationType) -> bool {
@@ -2166,6 +2169,14 @@ mod tests {
         }
     }
 
+    fn count_stage_params(access: &CompiledFilter, expected: &str) -> usize {
+        access
+            .params
+            .iter()
+            .filter(|(_, value)| param_names_value(value, expected))
+            .count()
+    }
+
     async fn stage_scoped_update_access(
         stage_id: Uuid,
         title_id: Uuid,
@@ -2247,27 +2258,9 @@ mod tests {
         let access = stage_scoped_update_access(stage, title, &[stage]).await;
         let sql = access.render();
 
-        assert!(sql.contains("NOT ("), "{sql}");
-        assert_eq!(
-            access
-                .params
-                .iter()
-                .filter(|(_, value)| param_names_value(value, "CLOSED"))
-                .count(),
-            2,
-            "{:?}",
-            access.params
-        );
-        assert_eq!(
-            access
-                .params
-                .iter()
-                .filter(|(_, value)| param_names_value(value, "OPEN"))
-                .count(),
-            1,
-            "{:?}",
-            access.params
-        );
+        assert_eq!(count_stage_params(&access, "CLOSED"), 1, "{sql}");
+        assert_eq!(count_stage_params(&access, "OPEN"), 2, "{sql}");
+        assert_eq!(access.params.len(), 3, "{sql}");
     }
 
     #[tokio::test]
@@ -2277,15 +2270,11 @@ mod tests {
         let without_fields = stage_scoped_update_access(stage, title, &[]).await;
         let unrelated_field = stage_scoped_update_access(stage, title, &[title]).await;
 
-        assert!(
-            !without_fields.render().contains("NOT ("),
-            "{}",
-            without_fields.render()
-        );
-        assert!(
-            !unrelated_field.render().contains("NOT ("),
-            "{}",
-            unrelated_field.render()
-        );
+        for access in [&without_fields, &unrelated_field] {
+            let sql = access.render();
+            assert_eq!(count_stage_params(access, "CLOSED"), 1, "{sql}");
+            assert_eq!(count_stage_params(access, "OPEN"), 1, "{sql}");
+            assert_eq!(access.params.len(), 2, "{sql}");
+        }
     }
 }

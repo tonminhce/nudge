@@ -904,6 +904,18 @@ mod db_tests {
                 uneditable_fields: uneditable.iter().map(|id| id.to_string()).collect(),
                 ..Default::default()
             };
+        let title_rule = || crate::permissions::RowLevelRecordsPermissions {
+            rule_id: Uuid::new_v4().to_string(),
+            can_update_records: true,
+            predicates: vec![json!({
+                "id": Uuid::new_v4().to_string(),
+                "fieldMetadataId": title_field.id.to_string(),
+                "objectMetadataId": object_id.to_string(),
+                "operand": "IS",
+                "value": "shared"
+            })],
+            ..Default::default()
+        };
         let mut permissions = crate::permissions::RoleRecordsPermissions {
             objects: [(object_id.to_string(), Default::default())]
                 .into_iter()
@@ -919,6 +931,7 @@ mod db_tests {
             stage_rule("CLOSED", vec![stage_field.id]),
             stage_rule("OPEN", Vec::new()),
             stage_rule("IN_PROGRESS", Vec::new()),
+            title_rule(),
         ]);
         let schema = RunnerSchema::build_with_permissions(
             &workspace_id,
@@ -941,12 +954,18 @@ mod db_tests {
         .map_err(RunnerError::database)?;
         let locked_row = Uuid::new_v4();
         let movable_row = Uuid::new_v4();
-        for (id, stage) in [(locked_row, "CLOSED"), (movable_row, "OPEN")] {
+        let overlap_row = Uuid::new_v4();
+        for (id, stage, title) in [
+            (locked_row, "CLOSED", "before"),
+            (movable_row, "OPEN", "before"),
+            (overlap_row, "CLOSED", "shared"),
+        ] {
             sqlx::query(sqlx::AssertSqlSafe(format!(
-                "INSERT INTO {table_sql} (id, stage, title) VALUES ($1, $2, 'before')"
+                "INSERT INTO {table_sql} (id, stage, title) VALUES ($1, $2, $3)"
             )))
             .bind(id)
             .bind(stage)
+            .bind(title)
             .execute(&pool)
             .await
             .map_err(RunnerError::database)?;
@@ -988,6 +1007,18 @@ mod db_tests {
             vec![String::from("stage")],
         )
         .await;
+        let overlapped = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": overlap_row.to_string() } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
         let stored_locked = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
             "SELECT stage, title FROM {table_sql} WHERE id = $1"
         )))
@@ -999,6 +1030,13 @@ mod db_tests {
             "SELECT stage, title FROM {table_sql} WHERE id = $1"
         )))
         .bind(movable_row)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
+        let stored_overlap = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
+            "SELECT stage, title FROM {table_sql} WHERE id = $1"
+        )))
+        .bind(overlap_row)
         .fetch_one(&pool)
         .await
         .map_err(RunnerError::database)?;
@@ -1030,6 +1068,16 @@ mod db_tests {
             stored_movable,
             (String::from("IN_PROGRESS"), String::from("before")),
             "the row matched by a rule without the field moves"
+        );
+        assert_eq!(
+            overlapped?,
+            json!({ "task_stage": "IN_PROGRESS" }),
+            "every matching rule must restrict the field before the write is denied"
+        );
+        assert_eq!(
+            stored_overlap,
+            (String::from("IN_PROGRESS"), String::from("shared")),
+            "the overlapping row moves despite the locking rule"
         );
         Ok(())
     }
