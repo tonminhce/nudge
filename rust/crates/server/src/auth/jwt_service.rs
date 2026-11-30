@@ -5,7 +5,7 @@ use p256::ecdsa::signature::{Signer, Verifier};
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
 use p256::pkcs8::{DecodePrivateKey, DecodePublicKey};
 use serde_json::{json, Value};
-use sha2::Sha256;
+use sha2::Sha256 as HmacSha256;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -279,8 +279,8 @@ fn verify_signature_parts(
 
         let secret = crypto::legacy_jwt_secret(app_secret, Some(&body), token_type);
 
-        let mut mac =
-            Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("hmac accepts any key length");
+        let mut mac = Hmac::<HmacSha256>::new_from_slice(secret.as_bytes())
+            .expect("hmac accepts any key length");
         mac.update(signing_input.as_bytes());
 
         mac.verify_slice(&signature_bytes)

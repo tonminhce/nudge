@@ -253,7 +253,8 @@ async fn find_invitation_row(
         });
     }
 
-    let mut statement = sqlx::query_as::<_, (Uuid,)>(&query).bind(workspace_id);
+    let mut statement =
+        sqlx::query_as::<_, (Uuid,)>(sqlx::AssertSqlSafe(query.to_owned())).bind(workspace_id);
 
     if let Some(email) = email {
         statement = statement.bind(email);

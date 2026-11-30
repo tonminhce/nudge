@@ -185,7 +185,7 @@ fn sanitized_element(element: BytesStart) -> Result<BytesStart, String> {
         let name = local_name(attribute.key.as_ref());
         let attribute_name = String::from_utf8_lossy(attribute.key.as_ref()).into_owned();
         let value = attribute
-            .unescape_value()
+            .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, element.decoder())
             .map_err(|_| String::from("SVG attribute value is invalid"))?;
 
         if let Some(value) = safe_attribute(&name, &value) {
@@ -329,5 +329,15 @@ mod tests {
         let text = String::from_utf8(output).expect("UTF-8 SVG");
         assert!(text.contains("id=\"shape\""));
         assert!(text.contains("href=\"#shape\""));
+    }
+
+    #[test]
+    fn svg_sanitizer_removes_entity_encoded_unsafe_links() {
+        let output = sanitize_svg(br#"<svg><a href="javascript&#58;alert(1)">link</a></svg>"#)
+            .expect("sanitizing entity-encoded link");
+        let text = String::from_utf8(output).expect("UTF-8 SVG");
+
+        assert!(!text.contains("href="));
+        assert!(!text.contains("javascript"));
     }
 }

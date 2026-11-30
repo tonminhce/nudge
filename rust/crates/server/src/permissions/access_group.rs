@@ -550,13 +550,13 @@ async fn rebuild_company_access_groups_inner(
         .iter()
         .map(|plan| plan.group.group_hash.clone())
         .collect::<Vec<_>>();
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "DELETE FROM {}.{} WHERE {} = $1 AND NOT ({} = ANY($2::text[]))",
         quote_identifier(&schema_name)?,
         quote_identifier("accessGroup")?,
         quote_identifier("objectMetadataId")?,
         quote_identifier("groupHash")?
-    ))
+    )))
     .bind(company.id)
     .bind(group_hashes)
     .execute(&mut *transaction)
@@ -607,18 +607,18 @@ async fn ensure_company_access_storage(
         .fetch_one(&mut *transaction)
         .await?;
     if !state_exists {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {} (id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1), generation bigint \
              NOT NULL DEFAULT 0, {} integer NOT NULL DEFAULT 0)",
             state_table,
             quote_identifier(ACCESS_GROUP_MATERIALIZED_GENERATION_COLUMN_NAME)?
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO {} (id, generation) VALUES (1, 0) ON CONFLICT DO NOTHING",
             state_table
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
     } else {
@@ -632,11 +632,11 @@ async fn ensure_company_access_storage(
         .fetch_one(&mut *transaction)
         .await?;
         if !materialized_column_exists {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "ALTER TABLE {} ADD COLUMN IF NOT EXISTS {} integer NOT NULL DEFAULT 0",
                 state_table,
                 quote_identifier(ACCESS_GROUP_MATERIALIZED_GENERATION_COLUMN_NAME)?
-            ))
+            )))
             .execute(&mut *transaction)
             .await?;
         }
@@ -651,12 +651,12 @@ async fn ensure_company_access_storage(
     .fetch_one(&mut *transaction)
     .await?;
     if !generation_column_exists {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE {}.{} ADD COLUMN {} bigint",
             quote_identifier(schema_name)?,
             quote_identifier(&company.shape.table_name)?,
             quote_identifier(ACCESS_GROUP_GENERATION_COLUMN_NAME)?
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
     }
@@ -669,7 +669,7 @@ async fn ensure_company_access_storage(
         .fetch_one(&mut *transaction)
         .await?;
     if !dirty_index_exists {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE INDEX IF NOT EXISTS {} ON {}.{} ({}) WHERE {} IS NULL OR {} IS NULL",
             quote_identifier(ACCESS_GROUP_DIRTY_INDEX_NAME)?,
             quote_identifier(schema_name)?,
@@ -677,7 +677,7 @@ async fn ensure_company_access_storage(
             quote_identifier("id")?,
             quote_identifier(ACCESS_GROUP_IDS_COLUMN_NAME)?,
             quote_identifier(ACCESS_GROUP_GENERATION_COLUMN_NAME)?
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
     }
@@ -689,7 +689,7 @@ async fn ensure_company_access_storage(
     )
     .await?
     {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE OR REPLACE FUNCTION {}.nudge_invalidate_company_access_groups() RETURNS trigger \
              LANGUAGE plpgsql AS $$ BEGIN \
              IF current_setting('{}', true) = 'on' THEN RETURN NEW; END IF; \
@@ -698,17 +698,17 @@ async fn ensure_company_access_storage(
             ACCESS_GROUP_REBUILD_SETTING,
             quote_identifier(ACCESS_GROUP_IDS_COLUMN_NAME)?,
             quote_identifier(ACCESS_GROUP_GENERATION_COLUMN_NAME)?
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TRIGGER nudge_invalidate_company_access_groups \
              BEFORE INSERT OR UPDATE ON {}.{} FOR EACH ROW \
              EXECUTE FUNCTION {}.nudge_invalidate_company_access_groups()",
             quote_identifier(schema_name)?,
             quote_identifier(&company.shape.table_name)?,
             quote_identifier(schema_name)?
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
     }
@@ -720,24 +720,24 @@ async fn ensure_company_access_storage(
     )
     .await?
     {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE OR REPLACE FUNCTION {}.nudge_bump_access_group_generation() RETURNS trigger \
              LANGUAGE plpgsql AS $$ BEGIN \
              UPDATE {} SET generation = generation + 1 WHERE id = 1; \
              IF TG_OP = 'DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $$",
             quote_identifier(schema_name)?,
             state_table
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TRIGGER nudge_bump_access_group_generation \
              AFTER INSERT OR UPDATE OR DELETE ON {}.{} FOR EACH ROW \
              EXECUTE FUNCTION {}.nudge_bump_access_group_generation()",
             quote_identifier(schema_name)?,
             quote_identifier(&member.shape.table_name)?,
             quote_identifier(schema_name)?
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
     }
@@ -749,7 +749,7 @@ async fn ensure_company_access_storage(
     )
     .await?
     {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE OR REPLACE FUNCTION core.nudge_invalidate_feature_flag_access_groups() RETURNS trigger \
              LANGUAGE plpgsql AS $$ DECLARE workspace_id uuid; workspace_schema text; flag_key text; BEGIN \
              workspace_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.\"workspaceId\" ELSE NEW.\"workspaceId\" END; \
@@ -772,7 +772,7 @@ async fn ensure_company_access_storage(
                 .map(|flag| format!("'{flag}'"))
                 .collect::<Vec<_>>()
                 .join(", ")
-        ))
+        )))
         .execute(&mut *transaction)
         .await?;
         sqlx::query(
@@ -811,11 +811,11 @@ async fn bump_access_group_generation(
     let company = schema
         .object(COMPANY_OBJECT_NAME)
         .map_err(|error| AccessGroupError::invalid(error.to_string()))?;
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "UPDATE {}.{} SET generation = generation + 1 WHERE id = 1",
         quote_identifier(&company.shape.schema_name)?,
         quote_identifier(ACCESS_GROUP_STATE_TABLE_NAME)?
-    ))
+    )))
     .execute(&mut *transaction)
     .await?;
     Ok(())
@@ -842,7 +842,7 @@ async fn invalidate_company_arrays(
         quote_identifier(ACCESS_GROUP_IDS_COLUMN_NAME)?,
         quote_identifier(ACCESS_GROUP_GENERATION_COLUMN_NAME)?
     );
-    let mut query = sqlx::query(&sql);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()));
     if record_ids.is_some_and(|ids| !ids.is_empty()) {
         query = query.bind(record_ids.unwrap_or_default());
     }
@@ -877,7 +877,7 @@ async fn load_workspace_members(
     let member_model = schema
         .object(WORKSPACE_MEMBER_OBJECT_NAME)
         .map_err(|error| AccessGroupError::unsupported(error.to_string()))?;
-    let rows: Vec<(Uuid, Uuid)> = sqlx::query_as(&format!(
+    let rows: Vec<(Uuid, Uuid)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT DISTINCT rt.\"roleId\", member.id \
          FROM core.\"roleTarget\" rt \
          JOIN core.\"userWorkspace\" membership ON membership.id = rt.\"userWorkspaceId\" \
@@ -887,7 +887,7 @@ async fn load_workspace_members(
            AND member.\"deletedAt\" IS NULL",
         quote_identifier(&member_model.shape.schema_name)?,
         quote_identifier(&member_model.shape.table_name)?
-    ))
+    )))
     .bind(workspace_id)
     .fetch_all(&mut *connection)
     .await?;
@@ -941,9 +941,9 @@ async fn load_member_field_values(
         } else {
             ""
         };
-        let value = sqlx::query_scalar::<_, Option<Value>>(&format!(
+        let value = sqlx::query_scalar::<_, Option<Value>>(sqlx::AssertSqlSafe(format!(
             "SELECT to_jsonb(member)->$2 FROM {table} member WHERE member.id = $1 {deleted_predicate}"
-        ))
+        )))
         .bind(member_id)
         .bind(column_name)
         .fetch_optional(&mut *connection)
@@ -1575,7 +1575,7 @@ async fn insert_access_group(
     schema_name: &str,
     group: &AccessGroupWithoutCompactId,
 ) -> Result<(), AccessGroupError> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "INSERT INTO {}.{} ({}, {}, {}, {}, {}, {}, {}) \
          VALUES ($1, $2::text::{}.{}, $3, $4, $5::jsonb, $6, $7) \
          ON CONFLICT DO NOTHING",
@@ -1590,7 +1590,7 @@ async fn insert_access_group(
         quote_identifier("groupHash")?,
         quote_identifier(schema_name)?,
         quote_identifier("accessGroup_type_enum")?
-    ))
+    )))
     .bind(group.object_metadata_id)
     .bind(group.group_type.as_str())
     .bind(&group.rule_shape_hash)
@@ -1621,7 +1621,7 @@ async fn load_company_access_groups(
         Vec<Uuid>,
         Option<Value>,
         Option<String>,
-    )> = sqlx::query_as(&format!(
+    )> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {}, {}, {}, {}, {}, {} FROM {}.{} WHERE {} = $1 ORDER BY {}",
         quote_identifier("compactId")?,
         quote_identifier("groupHash")?,
@@ -1633,11 +1633,11 @@ async fn load_company_access_groups(
         quote_identifier("accessGroup")?,
         quote_identifier("objectMetadataId")?,
         quote_identifier("compactId")?
-    ))
+    )))
     .bind(object_metadata_id)
     .fetch_all(&mut *transaction)
     .await?;
-    let mut type_rows: Vec<(i32, String)> = sqlx::query_as(&format!(
+    let mut type_rows: Vec<(i32, String)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {}, {}::text FROM {}.{} WHERE {} = $1 ORDER BY {}",
         quote_identifier("compactId")?,
         quote_identifier("type")?,
@@ -1645,7 +1645,7 @@ async fn load_company_access_groups(
         quote_identifier("accessGroup")?,
         quote_identifier("objectMetadataId")?,
         quote_identifier("compactId")?
-    ))
+    )))
     .bind(object_metadata_id)
     .fetch_all(&mut *transaction)
     .await?;
@@ -1685,11 +1685,11 @@ async fn recompute_company_arrays(
     if record_ids.is_some_and(|ids| ids.is_empty()) {
         return Ok(0);
     }
-    let generation: i64 = sqlx::query_scalar(&format!(
+    let generation: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT generation FROM {}.{} WHERE id = 1",
         quote_identifier(schema_name)?,
         quote_identifier(ACCESS_GROUP_STATE_TABLE_NAME)?
-    ))
+    )))
     .fetch_one(&mut *transaction)
     .await?;
     let table_name = company_target_table(company);
@@ -1767,7 +1767,7 @@ async fn recompute_company_arrays(
     );
     let compiled = crate::query::compile::compile_named_parameters(&sql, &parameters)
         .map_err(|error| AccessGroupError::invalid(error.message()))?;
-    let mut query = sqlx::query(&compiled.text);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(compiled.text.to_owned()));
     for value in &compiled.values {
         query = crate::query::runner::base::bind_json_value(query, value)
             .map_err(|error| AccessGroupError::invalid(error.to_string()))?;
@@ -1778,12 +1778,12 @@ async fn recompute_company_arrays(
         .await?;
     let rows = query.fetch_all(&mut *transaction).await?;
     if record_ids.is_none() {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE {}.{} SET {} = $1::integer WHERE id = 1",
             quote_identifier(schema_name)?,
             quote_identifier(ACCESS_GROUP_STATE_TABLE_NAME)?,
             quote_identifier(ACCESS_GROUP_MATERIALIZED_GENERATION_COLUMN_NAME)?
-        ))
+        )))
         .bind(generation)
         .execute(&mut *transaction)
         .await?;
@@ -1842,10 +1842,11 @@ async fn find_materialized_compact_ids(
     if !storage_ready {
         return Ok(None);
     }
-    let generation_materialized: bool =
-        sqlx::query_scalar(&format!("SELECT COALESCE({generation_matches}, false)"))
-            .fetch_one(&mut *transaction)
-            .await?;
+    let generation_materialized: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT COALESCE({generation_matches}, false)"
+    )))
+    .fetch_one(&mut *transaction)
+    .await?;
     if !generation_materialized {
         return Ok(None);
     }
@@ -1870,11 +1871,11 @@ async fn find_materialized_compact_ids(
         }
         compact_ids.push(stored.compact_id);
     }
-    let arrays_complete: bool = sqlx::query_scalar(&company_dirty_probe_sql(
+    let arrays_complete: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(company_dirty_probe_sql(
         &schema_name,
         &company.shape.table_name,
         &generation_matches,
-    )?)
+    )?))
     .fetch_one(&mut *transaction)
     .await?;
     if !arrays_complete {
@@ -2359,14 +2360,14 @@ mod db_tests {
             .find(|object| object.name_singular == COMPANY_OBJECT_NAME)
             .cloned()
             .expect("company metadata");
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE {}.{} ADD COLUMN IF NOT EXISTS \"category\" text",
             quote_identifier(&nudge_core::ids::workspace_schema_name(
                 &seeded.workspace_id
             ))
             .unwrap(),
             quote_identifier(&company_target_table(&company)).unwrap()
-        ))
+        )))
         .execute(&seeded.state.core_pool)
         .await
         .expect("adding company select column");
@@ -2418,11 +2419,11 @@ mod db_tests {
         let member_model = runner
             .object(WORKSPACE_MEMBER_OBJECT_NAME)
             .expect("workspace member model");
-        let member_id: Uuid = sqlx::query_scalar(&format!(
+        let member_id: Uuid = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "INSERT INTO {}.{} (\"userId\", \"userEmail\") VALUES ($1, $2) RETURNING id",
             quote_identifier(&member_model.shape.schema_name).unwrap(),
             quote_identifier(&member_model.shape.table_name).unwrap()
-        ))
+        )))
         .bind(user_id)
         .bind(format!("member-{}@example.test", user_id.simple()))
         .fetch_one(&seeded.state.core_pool)
@@ -2616,10 +2617,10 @@ mod db_tests {
         }
 
         async fn insert_company(&self, name: &str) -> Uuid {
-            sqlx::query_scalar(&format!(
+            sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO {} (name) VALUES ($1) RETURNING id",
                 self.company_table()
-            ))
+            )))
             .bind(name)
             .fetch_one(&self.seeded.state.core_pool)
             .await
@@ -2627,10 +2628,10 @@ mod db_tests {
         }
 
         async fn insert_company_category(&self, name: &str, category: &str) -> Uuid {
-            sqlx::query_scalar(&format!(
+            sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO {} (name, \"category\") VALUES ($1, $2) RETURNING id",
                 self.company_table()
-            ))
+            )))
             .bind(name)
             .bind(category)
             .fetch_one(&self.seeded.state.core_pool)
@@ -2639,11 +2640,11 @@ mod db_tests {
         }
 
         async fn array(&self, company_id: Uuid) -> Vec<i32> {
-            sqlx::query_scalar(&format!(
+            sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
                 "SELECT {} FROM {} WHERE id = $1",
                 quote_identifier(ACCESS_GROUP_IDS_COLUMN_NAME).unwrap(),
                 self.company_table()
-            ))
+            )))
             .bind(company_id)
             .fetch_one(&self.seeded.state.core_pool)
             .await
@@ -2651,11 +2652,11 @@ mod db_tests {
         }
 
         async fn group_types(&self) -> Vec<String> {
-            sqlx::query_scalar(&format!(
+            sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
                 "SELECT type::text FROM {}.{} WHERE \"objectMetadataId\" = $1 ORDER BY \"compactId\"",
                 quote_identifier(&self.seeded.schema_name).unwrap(),
                 quote_identifier("accessGroup").unwrap()
-            ))
+            )))
             .bind(self.company_id)
             .fetch_all(&self.seeded.state.core_pool)
             .await
@@ -2735,11 +2736,11 @@ mod db_tests {
         names.sort_unstable();
         assert_eq!(names, vec!["Acme", "Beta"]);
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE {} SET {} = NULL WHERE id = $1",
             fixture.company_table(),
             quote_identifier(ACCESS_GROUP_IDS_COLUMN_NAME).unwrap()
-        ))
+        )))
         .bind(other)
         .execute(&fixture.seeded.state.core_pool)
         .await
@@ -2863,18 +2864,18 @@ mod db_tests {
         .expect("company access groups");
 
         let state = || async {
-            sqlx::query_as::<_, (i64, i32)>(&format!(
+            sqlx::query_as::<_, (i64, i32)>(sqlx::AssertSqlSafe(format!(
                 "SELECT generation, {materialized_column} FROM {state_table} WHERE id = 1"
-            ))
+            )))
             .fetch_one(pool)
             .await
             .expect("reading access group state")
         };
         let dirty_rows = || async {
-            sqlx::query_scalar::<_, i64>(&format!(
+            sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
                 "SELECT count(*) FROM {} WHERE {ids_column} IS NULL OR {generation_column} IS NULL",
                 fixture.company_table()
-            ))
+            )))
             .fetch_one(pool)
             .await
             .expect("counting dirty company rows")
@@ -2925,10 +2926,12 @@ mod db_tests {
             .execute(&mut *connection)
             .await
             .expect("disabling sequential scans");
-        let plan: Vec<String> = sqlx::query_scalar(&format!("EXPLAIN (COSTS OFF) {probe_sql}"))
-            .fetch_all(&mut *connection)
-            .await
-            .expect("planning dirty probe");
+        let plan: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "EXPLAIN (COSTS OFF) {probe_sql}"
+        )))
+        .fetch_all(&mut *connection)
+        .await
+        .expect("planning dirty probe");
         sqlx::query("RESET enable_seqscan")
             .execute(&mut *connection)
             .await
@@ -2940,9 +2943,9 @@ mod db_tests {
             plan.join("\n")
         );
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE {state_table} SET generation = generation + 1 WHERE id = 1"
-        ))
+        )))
         .execute(pool)
         .await
         .expect("advancing state generation");
@@ -2960,10 +2963,10 @@ mod db_tests {
         assert_eq!(generation, i64::from(materialized));
         assert!(materializable().await.is_some());
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE {} SET name = 'Renamed' WHERE id = $1",
             fixture.company_table()
-        ))
+        )))
         .bind(other)
         .execute(pool)
         .await
@@ -2987,11 +2990,11 @@ mod db_tests {
         assert!(fixture.array(other).await.is_empty());
         assert_eq!(fixture.array(acme).await.len(), 1);
         assert_eq!(dirty_rows().await, 0);
-        let stale_generation: i64 = sqlx::query_scalar(&format!(
+        let stale_generation: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM {} WHERE {generation_column} IS DISTINCT FROM \
              (SELECT generation FROM {state_table} WHERE id = 1)",
             fixture.company_table()
-        ))
+        )))
         .fetch_one(pool)
         .await
         .expect("counting stale generations");
@@ -3024,11 +3027,11 @@ mod db_tests {
                 (field.name == "userEmail").then_some(field.id)
             })
             .expect("workspace member email field");
-        let email: String = sqlx::query_scalar(&format!(
+        let email: String = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "SELECT \"userEmail\" FROM {}.{} WHERE id = $1",
             quote_identifier(&fixture.seeded.schema_name).unwrap(),
             quote_identifier(&company_target_table(member_object)).unwrap()
-        ))
+        )))
         .bind(fixture.member_id)
         .fetch_one(&fixture.seeded.state.core_pool)
         .await
@@ -3044,11 +3047,11 @@ mod db_tests {
         assert_eq!(fixture.array(matching).await.len(), 1);
         assert!(fixture.array(other).await.is_empty());
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE {}.{} SET \"userEmail\" = 'changed@example.test' WHERE id = $1",
             quote_identifier(&fixture.seeded.schema_name).unwrap(),
             quote_identifier(&company_target_table(member_object)).unwrap()
-        ))
+        )))
         .bind(fixture.member_id)
         .execute(&fixture.seeded.state.core_pool)
         .await
@@ -3064,11 +3067,11 @@ mod db_tests {
         assert!(fixture.array(matching).await.is_empty());
         assert!(fixture.array(other).await.is_empty());
         assert_eq!(fixture.array(changed).await.len(), 1);
-        let group_count: i64 = sqlx::query_scalar(&format!(
+        let group_count: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM {}.{} WHERE \"objectMetadataId\" = $1",
             quote_identifier(&fixture.seeded.schema_name).unwrap(),
             quote_identifier("accessGroup").unwrap()
-        ))
+        )))
         .bind(fixture.company_id)
         .fetch_one(&fixture.seeded.state.core_pool)
         .await

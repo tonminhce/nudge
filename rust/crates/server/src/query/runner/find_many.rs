@@ -950,10 +950,12 @@ mod db_tests {
 
         fixture.commit().await.expect("commit runner fixture");
 
-        sqlx::query(&format!("CREATE SCHEMA \"{schema_name}\""))
-            .execute(&state.core_pool)
-            .await
-            .expect("create runner schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA \"{schema_name}\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("create runner schema");
 
         let outcome = crate::standard_objects::seed_standard_objects(&state, workspace_id)
             .await
@@ -983,7 +985,8 @@ mod db_tests {
         column_names: &[String],
     ) -> Vec<Uuid> {
         let compiled = compile_named_parameters(sql, parameters).expect("compiled insert");
-        let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+        let mut query =
+            sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
 
         for (index, value) in compiled.values.iter().enumerate() {
             let column_name = &column_names[index % column_names.len()];
@@ -1234,9 +1237,12 @@ mod db_tests {
         .unwrap_err();
         assert_eq!(conflict.code(), "ARGS_CONFLICT");
 
-        sqlx::query(&format!("DROP SCHEMA \"{}\" CASCADE", seeded.schema_name))
-            .execute(&state.core_pool)
-            .await
-            .expect("drop runner schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{}\" CASCADE",
+            seeded.schema_name
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("drop runner schema");
     }
 }

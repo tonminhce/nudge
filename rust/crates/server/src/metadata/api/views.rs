@@ -327,10 +327,10 @@ async fn view_owner(
 }
 
 async fn load_view_node(ctx: &OperationContext<'_>, id: Uuid) -> Result<ViewNodeRow, GraphQlError> {
-    sqlx::query_as(&format!(
+    sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_NODE_COLUMNS} FROM core.view WHERE id = $1 AND \"workspaceId\" = $2 \
          AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -357,10 +357,10 @@ async fn resolve_child_id(
         ))
     })?;
 
-    let row: Option<(Uuid,)> = sqlx::query_as(&format!(
+    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT id FROM core.\"{table}\" WHERE \"universalIdentifier\" = $1 \
          AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(universal_identifier)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -658,9 +658,9 @@ async fn child_parent_view_id(
     table: &str,
     child_id: Uuid,
 ) -> Result<Option<Uuid>, GraphQlError> {
-    let row: Option<(Uuid,)> = sqlx::query_as(&format!(
+    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT \"viewId\" FROM core.\"{table}\" WHERE id = $1 AND \"workspaceId\" = $2"
-    ))
+    )))
     .bind(child_id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -865,7 +865,7 @@ async fn insert_view(
     ctx: &OperationContext<'_>,
     view: &ResolvedView,
 ) -> Result<ViewNodeRow, GraphQlError> {
-    sqlx::query_as::<_, ViewNodeRow>(&format!(
+    sqlx::query_as::<_, ViewNodeRow>(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.view \
          (id, \"universalIdentifier\", name, \"objectMetadataId\", type, key, icon, position, \
           \"isCompact\", \"openRecordIn\", \"kanbanAggregateOperation\", \
@@ -880,7 +880,7 @@ async fn insert_view(
           $13, $14, $15::core.view_calendarlayout_enum, $16, $17, $18, \
           $19::core.view_visibility_enum, $20, $21, $22, NULL, $23, $24, $25, $26, $27) \
          RETURNING {VIEW_NODE_COLUMNS}"
-    ))
+    )))
     .bind(view.id)
     .bind(view.universal_identifier)
     .bind(&view.name)
@@ -1030,7 +1030,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     apply_view_input(&mut view, &input)?;
     validate_view(ctx, &view).await?;
 
-    let updated = sqlx::query_as::<_, ViewNodeRow>(&format!(
+    let updated = sqlx::query_as::<_, ViewNodeRow>(sqlx::AssertSqlSafe(format!(
         "UPDATE core.view SET name = $3, type = $4::core.view_type_enum, icon = $5, \
          position = $6, \"isCompact\" = $7, \"openRecordIn\" = $8::core.view_openrecordin_enum, \
          \"kanbanAggregateOperation\" = $9::core.view_kanbanaggregateoperation_enum, \
@@ -1043,7 +1043,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
          \"isActive\" = $21, \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          RETURNING {VIEW_NODE_COLUMNS}"
-    ))
+    )))
     .bind(view.id)
     .bind(ctx.workspace_id)
     .bind(&view.name)
@@ -1211,7 +1211,7 @@ async fn create_view_field(
         None => next_view_field_position(ctx, view_id).await?,
     };
     let id = optional_uuid(input, "id")?.unwrap_or_else(Uuid::new_v4);
-    let row: ViewFieldRow = sqlx::query_as(&format!(
+    let row: ViewFieldRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.\"viewField\" \
          (id, \"universalIdentifier\", \"fieldMetadataId\", \"isVisible\", size, position, \
           \"aggregateOperation\", \"viewId\", \"workspaceId\", \"applicationId\", \"isCanonical\", \
@@ -1219,7 +1219,7 @@ async fn create_view_field(
          VALUES ($1, $2, $3, $4, $5, $6, $7::core.\"viewField_aggregateoperation_enum\", $8, $9, \
           $10, $11, $12, $13) \
          RETURNING {VIEW_FIELD_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(id)
     .bind(field_metadata_id)
@@ -1311,14 +1311,14 @@ pub async fn update_view_field(ctx: &OperationContext<'_>) -> Result<Value, Grap
             optional_uuid(&effective, "relationTargetFieldMetadataId")?;
     }
 
-    let updated = sqlx::query_as::<_, ViewFieldRow>(&format!(
+    let updated = sqlx::query_as::<_, ViewFieldRow>(sqlx::AssertSqlSafe(format!(
         "UPDATE core.\"viewField\" SET \"isVisible\" = $3, size = $4, position = $5, \
          \"aggregateOperation\" = $6::core.\"viewField_aggregateoperation_enum\", \
          \"isActive\" = $7, \"viewFieldGroupId\" = $8, \
          \"relationTargetFieldMetadataId\" = $9, \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 \
          AND \"deletedAt\" IS NULL RETURNING {VIEW_FIELD_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .bind(row.is_visible)
@@ -1360,10 +1360,10 @@ async fn load_view_field(
     ctx: &OperationContext<'_>,
     id: Uuid,
 ) -> Result<ViewFieldRow, GraphQlError> {
-    sqlx::query_as(&format!(
+    sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_FIELD_NODE_COLUMNS} FROM core.\"viewField\" WHERE id = $1 \
          AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1375,10 +1375,10 @@ async fn load_view_field(
 pub async fn destroy_view_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewField", &input).await?;
-    let row: Option<ViewFieldRow> = sqlx::query_as(&format!(
+    let row: Option<ViewFieldRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewField\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FIELD_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1427,7 +1427,7 @@ pub async fn create_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
         None => Some(next_filter_position(ctx, view_id, group_id).await?),
     };
     let id = optional_uuid(&input, "id")?.unwrap_or_else(Uuid::new_v4);
-    let row: ViewFilterRow = sqlx::query_as(&format!(
+    let row: ViewFilterRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.\"viewFilter\" \
          (id, \"universalIdentifier\", \"fieldMetadataId\", operand, value, \"viewFilterGroupId\", \
           \"positionInViewFilterGroup\", \"subFieldName\", \"viewId\", \"workspaceId\", \
@@ -1435,7 +1435,7 @@ pub async fn create_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
          VALUES ($1, $2, $3, $4::core.\"viewFilter_operand_enum\", $5::jsonb, $6, $7, $8, $9, \
           $10, $11, $12) \
          RETURNING {VIEW_FILTER_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(id)
     .bind(field_metadata_id)
@@ -1543,14 +1543,14 @@ pub async fn update_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
         update.position = optional_number(&payload, "positionInViewFilterGroup")?;
     }
 
-    let row: ViewFilterRow = sqlx::query_as(&format!(
+    let row: ViewFilterRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "UPDATE core.\"viewFilter\" SET \"fieldMetadataId\" = $3, \
          operand = $4::core.\"viewFilter_operand_enum\", value = $5::jsonb, \
          \"subFieldName\" = $6, \"relationTargetFieldMetadataId\" = $7, \
          \"viewFilterGroupId\" = $8, \"positionInViewFilterGroup\" = $9, \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          RETURNING {VIEW_FILTER_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .bind(update.field_metadata_id)
@@ -1592,10 +1592,10 @@ async fn load_view_filter(
     ctx: &OperationContext<'_>,
     id: Uuid,
 ) -> Result<ViewFilterRow, GraphQlError> {
-    sqlx::query_as(&format!(
+    sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_FILTER_NODE_COLUMNS} FROM core.\"viewFilter\" WHERE id = $1 \
          AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1607,10 +1607,10 @@ async fn load_view_filter(
 pub async fn destroy_view_filter(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilter", &input).await?;
-    let row: Option<ViewFilterRow> = sqlx::query_as(&format!(
+    let row: Option<ViewFilterRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewFilter\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FILTER_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1642,7 +1642,7 @@ async fn mutate_view_filter_group(
     event_type: MetadataEventType,
     before: Option<Value>,
 ) -> Result<Value, GraphQlError> {
-    let mut query = sqlx::query_as::<_, ViewFilterGroupRow>(&sql)
+    let mut query = sqlx::query_as::<_, ViewFilterGroupRow>(sqlx::AssertSqlSafe(sql.to_owned()))
         .bind(id)
         .bind(ctx.workspace_id);
 
@@ -1684,13 +1684,13 @@ pub async fn create_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
     let _ = view_owner(ctx, view_id).await?;
     let id = optional_uuid(&input, "id")?.unwrap_or_else(Uuid::new_v4);
 
-    let row: ViewFilterGroupRow = sqlx::query_as(&format!(
+    let row: ViewFilterGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.\"viewFilterGroup\" \
          (id, \"universalIdentifier\", \"parentViewFilterGroupId\", \"logicalOperator\", \
           \"positionInViewFilterGroup\", \"viewId\", \"workspaceId\", \"applicationId\") \
          VALUES ($1, $2, $3, $4::core.\"viewFilterGroup_logicaloperator_enum\", $5, $6, $7, $8) \
          {VIEW_FILTER_GROUP_RETURNING}"
-    ))
+    )))
     .bind(id)
     .bind(id)
     .bind(optional_uuid(&input, "parentViewFilterGroupId")?)
@@ -1831,13 +1831,13 @@ pub async fn create_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
     }
 
     let id = optional_uuid(&input, "id")?.unwrap_or_else(Uuid::new_v4);
-    let row: ViewSortRow = sqlx::query_as(&format!(
+    let row: ViewSortRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.\"viewSort\" \
          (id, \"universalIdentifier\", \"fieldMetadataId\", direction, \"viewId\", \"workspaceId\", \
           \"applicationId\", \"subFieldName\", \"relationTargetFieldMetadataId\") \
          VALUES ($1, $2, $3, $4::core.\"viewSort_direction_enum\", $5, $6, $7, $8, $9) \
          RETURNING {VIEW_SORT_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(id)
     .bind(field_metadata_id)
@@ -1868,10 +1868,10 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewSort", &input).await?;
     assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewSort", id).await?, None).await?;
-    let before = sqlx::query_as::<_, ViewSortRow>(&format!(
+    let before = sqlx::query_as::<_, ViewSortRow>(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_SORT_NODE_COLUMNS} FROM core.\"viewSort\" WHERE id = $1 \
          AND \"workspaceId\" = $2"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1891,7 +1891,7 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
              AND \"workspaceId\" = $2 RETURNING {VIEW_SORT_NODE_COLUMNS}"
         ),
     };
-    let mut query = sqlx::query_as::<_, ViewSortRow>(&sql)
+    let mut query = sqlx::query_as::<_, ViewSortRow>(sqlx::AssertSqlSafe(sql.to_owned()))
         .bind(id)
         .bind(ctx.workspace_id);
 
@@ -1921,10 +1921,10 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
 pub async fn destroy_view_sort(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewSort", &input).await?;
-    let before = sqlx::query_as::<_, ViewSortRow>(&format!(
+    let before = sqlx::query_as::<_, ViewSortRow>(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_SORT_NODE_COLUMNS} FROM core.\"viewSort\" WHERE id = $1 \
          AND \"workspaceId\" = $2"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -2020,12 +2020,12 @@ async fn create_view_group_entry(
     let _ = view_owner(ctx, view_id).await?;
     let id = optional_uuid(input, "id")?.unwrap_or_else(Uuid::new_v4);
 
-    let row: ViewGroupRow = sqlx::query_as(&format!(
+    let row: ViewGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.\"viewGroup\" \
          (id, \"universalIdentifier\", \"isVisible\", \"fieldValue\", position, \"viewId\", \
           \"workspaceId\", \"applicationId\") \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING {VIEW_GROUP_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(id)
     .bind(optional_bool(input, "isVisible")?.unwrap_or(true))
@@ -2073,10 +2073,10 @@ async fn update_view_group_entry(
 ) -> Result<Value, GraphQlError> {
     let id = resolve_child_id(ctx, "viewGroup", input).await?;
     assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewGroup", id).await?, None).await?;
-    let current: ViewGroupRow = sqlx::query_as(&format!(
+    let current: ViewGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_GROUP_NODE_COLUMNS} FROM core.\"viewGroup\" WHERE id = $1 \
          AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -2100,11 +2100,11 @@ async fn update_view_group_entry(
         position = value;
     }
 
-    let row: ViewGroupRow = sqlx::query_as(&format!(
+    let row: ViewGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "UPDATE core.\"viewGroup\" SET \"isVisible\" = $3, \"fieldValue\" = $4, position = $5, \
          \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          RETURNING {VIEW_GROUP_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .bind(is_visible)
@@ -2141,10 +2141,10 @@ pub async fn update_many_view_groups(ctx: &OperationContext<'_>) -> Result<Value
 pub async fn destroy_view_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewGroup", &input).await?;
-    let row: Option<ViewGroupRow> = sqlx::query_as(&format!(
+    let row: Option<ViewGroupRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewGroup\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_GROUP_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -2184,13 +2184,13 @@ async fn create_view_field_group_entry(
     let _ = view_owner(ctx, view_id).await?;
     let id = optional_uuid(input, "id")?.unwrap_or_else(Uuid::new_v4);
 
-    let row: ViewFieldGroupRow = sqlx::query_as(&format!(
+    let row: ViewFieldGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO core.\"viewFieldGroup\" \
          (id, \"universalIdentifier\", name, position, \"isVisible\", \"viewId\", \"workspaceId\", \
           \"applicationId\", \"isActive\") \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true) \
          RETURNING {VIEW_FIELD_GROUP_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(id)
     .bind(optional_string(input, "name")?.unwrap_or_default())
@@ -2237,10 +2237,10 @@ pub async fn update_view_field_group(ctx: &OperationContext<'_>) -> Result<Value
         None,
     )
     .await?;
-    let current: ViewFieldGroupRow = sqlx::query_as(&format!(
+    let current: ViewFieldGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_FIELD_GROUP_NODE_COLUMNS} FROM core.\"viewFieldGroup\" WHERE id = $1 \
          AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -2263,11 +2263,11 @@ pub async fn update_view_field_group(ctx: &OperationContext<'_>) -> Result<Value
         is_visible = value;
     }
 
-    let row: ViewFieldGroupRow = sqlx::query_as(&format!(
+    let row: ViewFieldGroupRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "UPDATE core.\"viewFieldGroup\" SET name = $3, position = $4, \"isVisible\" = $5, \
          \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          RETURNING {VIEW_FIELD_GROUP_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .bind(&name)
@@ -2294,10 +2294,10 @@ pub async fn update_view_field_group(ctx: &OperationContext<'_>) -> Result<Value
 pub async fn destroy_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFieldGroup", &input).await?;
-    let row: Option<ViewFieldGroupRow> = sqlx::query_as(&format!(
+    let row: Option<ViewFieldGroupRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewFieldGroup\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FIELD_GROUP_NODE_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(ctx.workspace_id)
     .fetch_optional(&ctx.state.core_pool)
