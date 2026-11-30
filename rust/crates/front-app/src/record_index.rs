@@ -71,7 +71,9 @@ use crate::records::load_records;
 use crate::records::load_relation_options;
 use crate::records::records_from_response;
 use crate::records::set_view_field_visibility;
+use crate::records::set_view_filters;
 use crate::records::set_view_sort;
+use crate::records::view_filter_payloads;
 use crate::records::RecordMetadata;
 use crate::records::WorkspaceMetadata;
 use crate::view_query::view_filter;
@@ -418,6 +420,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let metadata_cache_for_create = metadata_cache.clone();
     let metadata_cache_for_columns = metadata_cache.clone();
     let metadata_cache_for_sort = StoredValue::new(metadata_cache.clone());
+    let metadata_cache_for_filters = StoredValue::new(metadata_cache.clone());
     #[cfg(target_arch = "wasm32")]
     let metadata_cache_for_stream = metadata_cache.clone();
     Effect::new(move |_| {
@@ -1242,7 +1245,46 @@ pub fn RecordIndexPage() -> impl IntoView {
                 <form class="record-filter-bar" on:submit=move |event| {
                     event.prevent_default();
                     applied_search.set(search.get());
-                    applied_filters.set(filter_rules.get());
+                    let rules = filter_rules.get();
+                    let Some(view_id) = selected_view_id.get_untracked() else {
+                        applied_filters.set(rules);
+                        return;
+                    };
+                    if !can_persist_view_changes.get_untracked() {
+                        applied_filters.set(rules);
+                        return;
+                    }
+                    let Some(token) = auth.token.get_untracked() else {
+                        applied_filters.set(rules);
+                        return;
+                    };
+                    let Some(record_metadata) = metadata.get_untracked() else {
+                        applied_filters.set(rules);
+                        return;
+                    };
+                    let Some(object) = record_metadata.objects.first().cloned() else {
+                        applied_filters.set(rules);
+                        return;
+                    };
+                    let (payloads, unsupported) = view_filter_payloads(&object, &rules);
+                    let view_metadata = record_metadata.view_metadata.clone();
+                    let cache = metadata_cache_for_filters.get_value();
+                    leptos::task::spawn_local(async move {
+                        match set_view_filters(&token, &view_id, &payloads, &view_metadata).await {
+                            Ok(()) => {
+                                applied_filters.set(Vec::new());
+                                cache.invalidate();
+                                revision.update(|revision| *revision += 1);
+                                if !unsupported.is_empty() {
+                                    error.set(Some(format!(
+                                        "These filters stay for this session only: {}",
+                                        unsupported.join(", ")
+                                    )));
+                                }
+                            }
+                            Err(message) => error.set(Some(message)),
+                        }
+                    });
                 }>
                     <IconSearch size=16 />
                     <input class="t-input" placeholder=move || format!("Search by {}", label_name()) bind:value=search />

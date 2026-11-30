@@ -215,3 +215,15 @@ current-user query returns `currentUserWorkspace.id`. A stored token now
 restores the current user on reload with `spawn_local`; a `spawn_scoped` task
 inside the auth `Effect` was aborted before the fetch completed. Browser
 evidence: `parity/ui/view-permission-gate-evidence.json`.
+
+## View filter persistence (VERIFIED 2026-11-29)
+
+The record index filter builder now writes to the selected view: `set_view_filters`
+(`crates/front-app/src/records.rs`) destroys the view's filters and calls `createViewFilter`
+with the upstream operand for each rule, and the view's filters then drive the query through
+`view_filter`. The port's operators map to upstream operands as `eq` to `IS`, `neq` to `IS_NOT`,
+`contains` to `CONTAINS`, `isEmpty` to `IS_EMPTY`, `isNotEmpty` to `IS_NOT_EMPTY`, `lte` to
+`LESS_THAN_OR_EQUAL`, `gte` to `GREATER_THAN_OR_EQUAL` and `lt` to `IS_BEFORE`. `gt`,
+`startsWith` and `endsWith` have no upstream operand that means the same thing, so those rules
+stay local for the session and the interface says so. Browser evidence:
+`parity/ui/view-filter-evidence.json`.

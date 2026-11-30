@@ -301,6 +301,7 @@ const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields(
 const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FILTER_MUTATION: &str = r#"mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"#;
+const DESTROY_VIEW_FILTER_MUTATION: &str = r#"mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }"#;
 const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
 const DESTROY_VIEW_SORT_MUTATION: &str =
     r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
@@ -412,6 +413,100 @@ pub async fn set_view_field_visibility(
             )
             .await?;
         }
+    }
+
+    Ok(())
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ViewFilterPayload {
+    pub field_metadata_id: String,
+    pub operand: String,
+    pub value: Option<Value>,
+    pub sub_field_name: Option<String>,
+}
+
+pub fn view_filter_payloads(
+    object: &front_core::projection::ObjectMetadata,
+    rules: &[crate::record_filters::FilterRule],
+) -> (Vec<ViewFilterPayload>, Vec<String>) {
+    let mut payloads = Vec::new();
+    let mut unsupported = Vec::new();
+
+    for rule in rules {
+        let (field_name, sub_field_name) = match rule.field.split_once('.') {
+            Some((name, sub_field)) => (name.to_string(), Some(sub_field.to_string())),
+            None => (rule.field.clone(), None),
+        };
+        let Some(field) = object
+            .fields_list
+            .iter()
+            .find(|field| field.name == field_name)
+        else {
+            unsupported.push(rule.field.clone());
+            continue;
+        };
+        let operand = match rule.operator {
+            crate::record_filters::FilterOperator::Eq => "IS",
+            crate::record_filters::FilterOperator::NotEq => "IS_NOT",
+            crate::record_filters::FilterOperator::Contains => "CONTAINS",
+            crate::record_filters::FilterOperator::IsEmpty => "IS_EMPTY",
+            crate::record_filters::FilterOperator::IsNotEmpty => "IS_NOT_EMPTY",
+            crate::record_filters::FilterOperator::LessThanOrEqual => "LESS_THAN_OR_EQUAL",
+            crate::record_filters::FilterOperator::GreaterThanOrEqual => "GREATER_THAN_OR_EQUAL",
+            crate::record_filters::FilterOperator::LessThan => "IS_BEFORE",
+            crate::record_filters::FilterOperator::GreaterThan
+            | crate::record_filters::FilterOperator::StartsWith
+            | crate::record_filters::FilterOperator::EndsWith => {
+                unsupported.push(rule.field.clone());
+                continue;
+            }
+        };
+        let value = match operand {
+            "IS_EMPTY" | "IS_NOT_EMPTY" => None,
+            _ => Some(Value::String(rule.value.clone())),
+        };
+
+        payloads.push(ViewFilterPayload {
+            field_metadata_id: field.id.clone(),
+            operand: operand.to_string(),
+            value,
+            sub_field_name,
+        });
+    }
+
+    (payloads, unsupported)
+}
+
+pub async fn set_view_filters(
+    token: &str,
+    view_id: &str,
+    filters: &[ViewFilterPayload],
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Result<(), String> {
+    for filter in view_metadata.filters_for_view(view_id) {
+        metadata_mutation(
+            token,
+            DESTROY_VIEW_FILTER_MUTATION,
+            json!({ "input": { "id": filter.id } }),
+        )
+        .await?;
+    }
+
+    for (position, filter) in filters.iter().enumerate() {
+        metadata_mutation(
+            token,
+            CREATE_VIEW_FILTER_MUTATION,
+            json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": filter.field_metadata_id,
+                "operand": filter.operand,
+                "value": filter.value.clone().unwrap_or(Value::Null),
+                "subFieldName": filter.sub_field_name,
+                "positionInViewFilterGroup": position as f64,
+            }}),
+        )
+        .await?;
     }
 
     Ok(())
@@ -591,6 +686,80 @@ mod tests {
             change,
             ViewFieldVisibilityChange::Create { position: 10.0, .. }
         ));
+    }
+
+    #[test]
+    fn view_filter_payloads_use_the_upstream_operands_and_report_what_cannot_be_saved() {
+        let object: front_core::projection::ObjectMetadata = serde_json::from_value(serde_json::json!({
+            "nameSingular": "person",
+            "namePlural": "people",
+            "fieldsList": [
+                {"id": "name-id", "name": "name", "label": "Name", "type": "FULL_NAME", "isActive": true},
+                {"id": "job-id", "name": "jobTitle", "label": "Job title", "type": "TEXT", "isActive": true}
+            ]
+        }))
+        .expect("the object metadata");
+
+        let rules = vec![
+            crate::record_filters::FilterRule {
+                field: "jobTitle".to_string(),
+                operator: crate::record_filters::FilterOperator::Eq,
+                value: "Engineer".to_string(),
+            },
+            crate::record_filters::FilterRule {
+                field: "jobTitle".to_string(),
+                operator: crate::record_filters::FilterOperator::Contains,
+                value: "Eng".to_string(),
+            },
+            crate::record_filters::FilterRule {
+                field: "jobTitle".to_string(),
+                operator: crate::record_filters::FilterOperator::IsEmpty,
+                value: String::new(),
+            },
+            crate::record_filters::FilterRule {
+                field: "name.firstName".to_string(),
+                operator: crate::record_filters::FilterOperator::LessThan,
+                value: "M".to_string(),
+            },
+            crate::record_filters::FilterRule {
+                field: "jobTitle".to_string(),
+                operator: crate::record_filters::FilterOperator::StartsWith,
+                value: "Eng".to_string(),
+            },
+        ];
+
+        let (payloads, unsupported) = view_filter_payloads(&object, &rules);
+
+        assert_eq!(
+            payloads,
+            vec![
+                ViewFilterPayload {
+                    field_metadata_id: "job-id".to_string(),
+                    operand: "IS".to_string(),
+                    value: Some(serde_json::json!("Engineer")),
+                    sub_field_name: None,
+                },
+                ViewFilterPayload {
+                    field_metadata_id: "job-id".to_string(),
+                    operand: "CONTAINS".to_string(),
+                    value: Some(serde_json::json!("Eng")),
+                    sub_field_name: None,
+                },
+                ViewFilterPayload {
+                    field_metadata_id: "job-id".to_string(),
+                    operand: "IS_EMPTY".to_string(),
+                    value: None,
+                    sub_field_name: None,
+                },
+                ViewFilterPayload {
+                    field_metadata_id: "name-id".to_string(),
+                    operand: "IS_BEFORE".to_string(),
+                    value: Some(serde_json::json!("M")),
+                    sub_field_name: Some("firstName".to_string()),
+                },
+            ]
+        );
+        assert_eq!(unsupported, vec!["jobTitle".to_string()]);
     }
 
     #[test]

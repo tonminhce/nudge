@@ -1,0 +1,28 @@
+{
+ "capturedAt": "2026-11-29",
+ "surface": "Qoder built-in browser, /objects/people",
+ "flow": [
+  "a private view 'Filter probe' was created and selected",
+  "a filter rule was added on Job Title with the eq operator and the value Engineer",
+  "Apply sent destroyViewFilter for the previous filters and createViewFilter for the new one",
+  "the record count went from 6 to 0 and no error was raised",
+  "getViewFilters returned one row: operand IS, value Engineer, positionInViewFilterGroup 0",
+  "a hard reload kept the count at 0, so the view filter drives the query"
+ ],
+ "operatorMapping": {
+  "eq": "IS",
+  "neq": "IS_NOT",
+  "contains": "CONTAINS",
+  "isEmpty": "IS_EMPTY",
+  "isNotEmpty": "IS_NOT_EMPTY",
+  "lte": "LESS_THAN_OR_EQUAL",
+  "gte": "GREATER_THAN_OR_EQUAL",
+  "lt": "IS_BEFORE",
+  "notRepresentable": [
+   "gt",
+   "startsWith",
+   "endsWith"
+  ]
+ },
+ "cleanup": "the probe view was destroyed through destroyView"
+}
