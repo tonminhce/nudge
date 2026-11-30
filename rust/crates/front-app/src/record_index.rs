@@ -908,18 +908,22 @@ pub fn RecordIndexPage() -> impl IntoView {
                             filter: filter.clone(),
                             order_by: order_by.clone(),
                             depth,
-                            include_total_count: true,
                             ..Default::default()
                         },
+                        &cancellation,
+                    )
+                    .await?;
+                    let total_count = load_record_total_count(
+                        &token,
+                        &object,
+                        filter.clone(),
                         &cancellation,
                     )
                     .await?;
                     LoadedRecordPage {
                         records: records_from_response(&response, &object.name_plural),
                         cursor: end_cursor(&response, &object.name_plural),
-                        total_count: response[object.name_plural.as_str()]["totalCount"]
-                            .as_i64()
-                            .unwrap_or(0),
+                        total_count,
                         group_pages: Vec::new(),
                     }
                 };
@@ -1211,7 +1215,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                     filter: applied_filter.get_untracked(),
                     order_by: applied_order.get_untracked(),
                     depth,
-                    include_total_count: false,
                 },
                 &cancellation,
             )
