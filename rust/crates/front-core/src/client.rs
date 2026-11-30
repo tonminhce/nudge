@@ -281,16 +281,25 @@ impl BrowserGraphQLClient {
             .map_err(|error| ClientError::Transport(error.to_string()))?;
         decode_json_response(status, text.as_bytes())
     }
-}
 
-#[cfg(target_arch = "wasm32")]
-#[async_trait::async_trait(?Send)]
-impl GraphQLClient for BrowserGraphQLClient {
-    async fn execute(
+    pub async fn execute_data_with_abort_signal(
         &self,
         base_url: &str,
         query: &str,
         options: RequestOptions,
+        signal: &web_sys::AbortSignal,
+    ) -> Result<Value, ClientError> {
+        self.execute_with_abort_signal(base_url, query, options, Some(signal))
+            .await?
+            .into_data()
+    }
+
+    async fn execute_with_abort_signal(
+        &self,
+        base_url: &str,
+        query: &str,
+        options: RequestOptions,
+        signal: Option<&web_sys::AbortSignal>,
     ) -> Result<GraphQlResponse, ClientError> {
         if !(base_url.starts_with("http://") || base_url.starts_with("https://")) {
             return Err(ClientError::InvalidBaseUrl);
@@ -325,6 +334,7 @@ impl GraphQLClient for BrowserGraphQLClient {
             web_sys::RequestCredentials::Include
         };
         let request = builder
+            .abort_signal(signal)
             .credentials(credentials)
             .json(&body)
             .map_err(|error| ClientError::Transport(error.to_string()))?;
@@ -341,6 +351,20 @@ impl GraphQLClient for BrowserGraphQLClient {
             .await
             .map_err(|error| ClientError::Transport(error.to_string()))?;
         GraphQlResponse::from_bytes(text.as_bytes())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[async_trait::async_trait(?Send)]
+impl GraphQLClient for BrowserGraphQLClient {
+    async fn execute(
+        &self,
+        base_url: &str,
+        query: &str,
+        options: RequestOptions,
+    ) -> Result<GraphQlResponse, ClientError> {
+        self.execute_with_abort_signal(base_url, query, options, None)
+            .await
     }
 }
 

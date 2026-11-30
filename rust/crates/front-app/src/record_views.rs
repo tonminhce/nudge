@@ -252,6 +252,9 @@ fn kanban_columns(
     view_id: Option<&str>,
     group_counts: &[(Option<String>, usize)],
 ) -> Vec<KanbanColumn> {
+    let hide_empty_groups = view_id
+        .and_then(|view_id| view_metadata.views.iter().find(|view| view.id == view_id))
+        .is_some_and(|view| view.should_hide_empty_groups);
     let mut configured_groups = view_id
         .into_iter()
         .flat_map(|view_id| {
@@ -334,7 +337,56 @@ fn kanban_columns(
             column.records.push(record.clone());
         }
     }
+    if hide_empty_groups {
+        columns.retain(|column| column.count > 0 || !column.records.is_empty());
+    }
     columns
+}
+
+fn kanban_records_are_movable(
+    object: &ObjectMetadata,
+    field: &FieldMetadata,
+    user: Option<&Value>,
+) -> bool {
+    if !object.is_ui_editable
+        || object.is_remote
+        || !field.is_active
+        || !field.is_ui_editable
+        || field.field_type != "SELECT"
+    {
+        return false;
+    }
+
+    let Some(permission) = user
+        .and_then(|user| user.get("currentUserWorkspace"))
+        .and_then(|workspace| workspace.get("objectRecordsPermissions"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|permission| permission["objectMetadataId"].as_str() == Some(object.id.as_str()))
+    else {
+        return false;
+    };
+
+    let field_is_uneditable = permission["uneditableFields"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|field_id| field_id.as_str() == Some(field.id.as_str()));
+    if field_is_uneditable {
+        return false;
+    }
+
+    permission["canUpdateAllRecords"].as_bool() == Some(true)
+        || permission["rowLevelRecordsPermissions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|row_permission| row_permission["canUpdateRecords"].as_bool() == Some(true))
+}
+
+fn kanban_drop_update(field: &FieldMetadata, target: Option<String>) -> Value {
+    json!({ (field.name.clone()): target })
 }
 
 #[component]
@@ -347,9 +399,12 @@ pub fn RecordKanbanView(
     on_drop_success: Callback<()>,
     token: Option<String>,
 ) -> impl IntoView {
+    let auth = expect_context::<AuthState>();
     let plural = object.name_plural.clone();
     let label = label_field(&object);
     let group_field = kanban_group_field(&object, &view_metadata, view_id.as_deref());
+    let user = auth.user.get();
+    let can_move_records = kanban_records_are_movable(&object, &group_field, user.as_ref());
     let fields = detail_fields(&object, &view_metadata, view_id.as_deref())
         .into_iter()
         .filter(|field| field.name != group_field.name)
@@ -361,7 +416,6 @@ pub fn RecordKanbanView(
         view_id.as_deref(),
         &group_counts,
     );
-    let auth = expect_context::<AuthState>();
     let pending = RwSignal::new(false);
     let drop_error = RwSignal::new(None::<String>);
     view! {
@@ -389,9 +443,16 @@ pub fn RecordKanbanView(
                     let fields_for_cards = fields.clone();
                     view! {
                         <section class="record-kanban-column" data-kanban-value=target_key.clone()
-                            on:dragover=move |event: DragEvent| event.prevent_default()
+                            on:dragover=move |event: DragEvent| {
+                                if can_move_records {
+                                    event.prevent_default();
+                                }
+                            }
                             on:drop=move |event: DragEvent| {
                                 event.prevent_default();
+                                if !can_move_records {
+                                    return;
+                                }
                                 if pending_for_drop.get_untracked() {
                                     return;
                                 }
@@ -417,7 +478,7 @@ pub fn RecordKanbanView(
                                     return;
                                 };
                                 let target_value = target_value.clone();
-                                let data = json!({ (field_for_drop.name.clone()): target_value });
+                                let data = kanban_drop_update(&field_for_drop, target_value);
                                 let object_for_request = object_for_drop.clone();
                                 pending_for_drop.set(true);
                                 error_for_drop.set(None);
@@ -455,8 +516,12 @@ pub fn RecordKanbanView(
                                             })
                                             .collect::<Vec<_>>();
                                         view! {
-                                            <A href=format!("/objects/{}/{href_id}", plural_for_cards) attr:class="record-kanban-card" attr:draggable="true"
+                                            <A href=format!("/objects/{}/{href_id}", plural_for_cards) attr:class="record-kanban-card" attr:draggable=can_move_records
                                                 on:dragstart=move |event: DragEvent| {
+                                                    if !can_move_records {
+                                                        event.prevent_default();
+                                                        return;
+                                                    }
                                                     if let Some(transfer) = event.data_transfer() {
                                                         let _ = transfer.set_data("text/plain", &record_id);
                                                     }
@@ -897,6 +962,160 @@ mod tests {
         assert_eq!(columns[2].title, "No Value");
         assert_eq!(columns[2].count, 1);
         assert_eq!(columns[2].records.len(), 1);
+    }
+
+    #[test]
+    fn empty_kanban_board_keeps_empty_columns_visible_by_default() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata::default();
+        let field = kanban_group_field(&object, &metadata, None);
+
+        let columns = kanban_columns(&[], &field, &metadata, None, &[]);
+
+        assert_eq!(columns.len(), 2);
+        assert_eq!(columns[0].title, "Qualified");
+        assert_eq!(columns[1].title, "New");
+        assert!(columns.iter().all(|column| column.count == 0));
+        assert!(columns.iter().all(|column| column.records.is_empty()));
+    }
+
+    #[test]
+    fn kanban_hides_empty_columns_when_the_view_requests_it() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "kanban".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("stage-id".to_string()),
+                should_hide_empty_groups: true,
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("kanban"));
+
+        let columns = kanban_columns(&[], &field, &metadata, Some("kanban"), &[]);
+
+        assert!(columns.is_empty());
+    }
+
+    #[test]
+    fn kanban_drop_targets_the_configured_group_by_field() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata {
+            views: vec![front_core::metadata_store::MinimalView {
+                id: "kanban".to_string(),
+                object_metadata_id: object.id.clone(),
+                main_group_by_field_metadata_id: Some("stage-id".to_string()),
+                view_type: "KANBAN".to_string(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let field = kanban_group_field(&object, &metadata, Some("kanban"));
+
+        assert_eq!(field.name, "stage");
+        assert_eq!(
+            kanban_drop_update(&field, Some("NEW".to_string())),
+            serde_json::json!({ "stage": "NEW" })
+        );
+    }
+
+    #[test]
+    fn kanban_record_drag_requires_an_editable_object_and_group_field() {
+        let mut object = custom_object();
+        object.is_ui_editable = true;
+        let mut field = object
+            .fields_list
+            .iter()
+            .find(|field| field.name == "stage")
+            .cloned()
+            .expect("stage field");
+        let permissions = serde_json::json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": object.id.clone(),
+                    "canUpdateAllRecords": true,
+                    "uneditableFields": [],
+                    "rowLevelRecordsPermissions": [],
+                }]
+            }
+        });
+
+        assert!(kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&permissions)
+        ));
+        object.is_ui_editable = false;
+        assert!(!kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&permissions)
+        ));
+        object.is_ui_editable = true;
+        field.is_ui_editable = false;
+        assert!(!kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&permissions)
+        ));
+    }
+
+    #[test]
+    fn kanban_record_drag_follows_object_and_field_update_permissions() {
+        let mut object = custom_object();
+        object.is_ui_editable = true;
+        let field = object
+            .fields_list
+            .iter()
+            .find(|field| field.name == "stage")
+            .cloned()
+            .expect("stage field");
+        let permissions = |can_update_all: bool, row_level: Value, uneditable_fields: Value| {
+            serde_json::json!({
+                "currentUserWorkspace": {
+                    "objectRecordsPermissions": [{
+                        "objectMetadataId": object.id.clone(),
+                        "canUpdateAllRecords": can_update_all,
+                        "uneditableFields": uneditable_fields,
+                        "rowLevelRecordsPermissions": row_level,
+                    }]
+                }
+            })
+        };
+
+        let no_update = permissions(false, serde_json::json!([]), serde_json::json!([]));
+        assert!(!kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&no_update)
+        ));
+
+        let row_level_update = permissions(
+            false,
+            serde_json::json!([{ "canUpdateRecords": true }]),
+            serde_json::json!([]),
+        );
+        assert!(kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&row_level_update)
+        ));
+
+        let field_denied = permissions(
+            true,
+            serde_json::json!([]),
+            serde_json::json!([field.id.clone()]),
+        );
+        assert!(!kanban_records_are_movable(
+            &object,
+            &field,
+            Some(&field_denied)
+        ));
+
+        assert!(!kanban_records_are_movable(&object, &field, None));
     }
 
     #[test]

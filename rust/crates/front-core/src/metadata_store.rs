@@ -123,6 +123,8 @@ pub struct MinimalView {
     #[serde(default)]
     pub main_group_by_field_metadata_id: Option<String>,
     #[serde(default)]
+    pub should_hide_empty_groups: bool,
+    #[serde(default)]
     pub view_groups: Vec<RecordViewGroup>,
 }
 

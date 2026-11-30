@@ -194,6 +194,25 @@ fn view_node_dto(view: &ViewNodeRow) -> Value {
     })
 }
 
+async fn view_node_dto_with_groups(
+    ctx: &OperationContext<'_>,
+    view: &ViewNodeRow,
+) -> Result<Value, GraphQlError> {
+    let groups: Vec<ViewGroupRow> = sqlx::query_as(&format!(
+        "SELECT {VIEW_GROUP_NODE_COLUMNS} FROM core.\"viewGroup\" WHERE \"workspaceId\" = $1 \
+         AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY position, id"
+    ))
+    .bind(ctx.workspace_id)
+    .bind(view.id)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let mut dto = view_node_dto(view);
+    dto["viewGroups"] = Value::Array(groups.iter().map(view_group_dto).collect());
+    Ok(dto)
+}
+
 fn invalid_view_data(message: impl Into<String>) -> GraphQlError {
     GraphQlError::user_input(message).with_sub_code("INVALID_VIEW_DATA")
 }
@@ -843,22 +862,23 @@ pub async fn create_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 
     let created = insert_view(ctx, &view).await?;
 
-    if is_kanban(&view.view_type) {
+    if view.main_group_by_field_metadata_id.is_some() {
         seed_view_groups(ctx, &created, view.main_group_by_field_metadata_id).await?;
     }
 
+    let created_dto = view_node_dto_with_groups(ctx, &created).await?;
     publish_metadata_event(
         ctx,
         "view",
         MetadataEventType::Created,
         &created.id.to_string(),
         None,
-        Some(view_node_dto(&created)),
+        Some(created_dto.clone()),
         None,
     )
     .await;
 
-    Ok(view_node_dto(&created))
+    Ok(created_dto)
 }
 
 async fn insert_view(
@@ -996,7 +1016,8 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     let next_is_private = optional_bool(&input, "isPrivate")?;
     assert_can_modify_view(ctx, Some(id), next_is_private).await?;
     let current = load_view_node(ctx, id).await?;
-    let before = view_node_dto(&current);
+    let before = view_node_dto_with_groups(ctx, &current).await?;
+    let previous_group_field = current.main_group_by_field_metadata_id;
     let mut view = ResolvedView {
         id: current.id,
         universal_identifier: current.universal_identifier,
@@ -1070,18 +1091,34 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View not found"))?;
 
+    if previous_group_field != view.main_group_by_field_metadata_id {
+        sqlx::query(
+            "DELETE FROM core.\"viewGroup\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(updated.id)
+        .bind(ctx.workspace_id)
+        .execute(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+        if view.main_group_by_field_metadata_id.is_some() {
+            seed_view_groups(ctx, &updated, view.main_group_by_field_metadata_id).await?;
+        }
+    }
+
+    let updated_dto = view_node_dto_with_groups(ctx, &updated).await?;
+
     publish_metadata_event(
         ctx,
         "view",
         MetadataEventType::Updated,
         &updated.id.to_string(),
         Some(before),
-        Some(view_node_dto(&updated)),
+        Some(updated_dto.clone()),
         None,
     )
     .await;
 
-    Ok(view_node_dto(&updated))
+    Ok(updated_dto)
 }
 
 pub async fn destroy_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
