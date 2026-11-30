@@ -2132,16 +2132,6 @@ async fn require_file_upload_permission(
     folder: Option<FileFolder>,
     allow_workspace_activation: bool,
 ) -> Result<(), GraphQlError> {
-    if folder == Some(FileFolder::AppTarball) && auth.application_id.is_some() {
-        let scoped_application = auth
-            .application_source_type
-            .as_deref()
-            .is_none_or(|source| !source.eq_ignore_ascii_case("oauth-only"));
-        if scoped_application {
-            return Err(permission_flag_denied());
-        }
-    }
-
     if allow_workspace_activation {
         let activation_status = sqlx::query_scalar::<_, String>(
             "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
@@ -2949,9 +2939,6 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
-            application_id: None,
-            application_authorization_id: None,
-            application_source_type: None,
             agent_id: None,
             auth_provider: None,
             is_impersonating: false,
@@ -2982,28 +2969,8 @@ mod tests {
         let complete_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &complete)
             .await
             .expect_err("complete upload is forbidden without UPLOAD_FILE");
-        let mut scoped_application = auth.clone();
-        scoped_application.token_type = crate::auth::jwt_service::TokenType::ApplicationAccess;
-        scoped_application.application_id = Some(application_id);
-        scoped_application.application_source_type = Some(String::from("local"));
-        let app_tarball = core_field(
-            "createFileUpload",
-            &[
-                ("filename", json!("application.tgz")),
-                ("size", json!(12.0)),
-                ("fileFolder", json!("app-tarball")),
-            ],
-        );
-        let app_tarball_error = core_operation(
-            &seeded.state,
-            seeded.workspace_id,
-            &scoped_application,
-            &app_tarball,
-        )
-        .await
-        .expect_err("scoped applications cannot upload application tarballs");
 
-        for error in [create_error, complete_error, app_tarball_error] {
+        for error in [create_error, complete_error] {
             assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
             assert_eq!(error.extensions["subCode"], "PERMISSION_DENIED");
         }

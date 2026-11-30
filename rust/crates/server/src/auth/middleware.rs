@@ -15,9 +15,6 @@ pub struct AuthContext {
     pub user_workspace_id: Option<Uuid>,
     pub workspace_member_id: Option<Uuid>,
     pub api_key_id: Option<Uuid>,
-    pub application_id: Option<Uuid>,
-    pub application_authorization_id: Option<Uuid>,
-    pub application_source_type: Option<String>,
     pub agent_id: Option<Uuid>,
     pub auth_provider: Option<String>,
     pub is_impersonating: bool,
@@ -55,9 +52,6 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 user_workspace_id: None,
                 workspace_member_id: None,
                 api_key_id: uuid_claim(payload, "jti"),
-                application_id: None,
-                application_authorization_id: None,
-                application_source_type: None,
                 agent_id: uuid_claim(payload, "agentId"),
                 auth_provider: None,
                 is_impersonating: false,
@@ -70,9 +64,6 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: None,
-            application_id: None,
-            application_authorization_id: None,
-            application_source_type: None,
             agent_id: uuid_claim(payload, "agentId"),
             auth_provider: string_claim(payload, "authProvider"),
             is_impersonating: false,
@@ -92,37 +83,12 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 user_workspace_id: uuid_claim(payload, "userWorkspaceId"),
                 workspace_member_id: uuid_claim(payload, "workspaceMemberId"),
                 api_key_id: None,
-                application_id: None,
-                application_authorization_id: None,
-                application_source_type: None,
                 agent_id: uuid_claim(payload, "agentId"),
                 auth_provider: string_claim(payload, "authProvider"),
                 is_impersonating: payload
                     .get("isImpersonating")
                     .and_then(Value::as_bool)
                     .unwrap_or(false),
-            })
-        }
-        TokenType::ApplicationAccess => {
-            let workspace_id = uuid_claim(payload, "workspaceId")
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
-            let application_id = uuid_claim(payload, "applicationId")
-                .or_else(|| uuid_claim(payload, "sub"))
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
-
-            Ok(AuthContext {
-                token_type,
-                user_id: uuid_claim(payload, "userId"),
-                workspace_id: Some(workspace_id),
-                user_workspace_id: uuid_claim(payload, "userWorkspaceId"),
-                workspace_member_id: None,
-                api_key_id: None,
-                application_id: Some(application_id),
-                application_authorization_id: uuid_claim(payload, "applicationAuthorizationId"),
-                application_source_type: None,
-                agent_id: uuid_claim(payload, "agentId"),
-                auth_provider: None,
-                is_impersonating: false,
             })
         }
         _ => Err(AuthError::invalid_jwt_token_type("Unsupported token type")),
@@ -151,7 +117,7 @@ impl FromRequestParts<AppState> for AuthContext {
 
             let payload = state.jwt.verify(token).await?;
 
-            let mut context = parse_payload(&payload)?;
+            let context = parse_payload(&payload)?;
 
             if context.token_type == TokenType::ApiKey {
                 super::api_keys::validate_api_key_for_auth(
@@ -160,85 +126,6 @@ impl FromRequestParts<AppState> for AuthContext {
                     context.api_key_id,
                 )
                 .await?;
-            }
-
-            if let (Some(application_id), Some(workspace_id)) =
-                (context.application_id, context.workspace_id)
-            {
-                let source_type = sqlx::query_scalar::<_, String>(
-                    "SELECT \"sourceType\" FROM core.application \
-                     WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
-                )
-                .bind(application_id)
-                .bind(workspace_id)
-                .fetch_optional(&state.core_pool)
-                .await
-                .map_err(|_| AuthError::unauthenticated("Application not found"))?
-                .ok_or_else(|| AuthError::unauthenticated("Application not found"))?;
-                context.application_source_type = Some(source_type);
-
-                match (context.user_id, context.user_workspace_id) {
-                    (Some(user_id), Some(user_workspace_id)) => {
-                        let user_context_exists = sqlx::query_scalar::<_, bool>(
-                            "SELECT EXISTS (SELECT 1 FROM core.\"userWorkspace\" \
-                             WHERE id = $1 AND \"userId\" = $2 AND \"workspaceId\" = $3)",
-                        )
-                        .bind(user_workspace_id)
-                        .bind(user_id)
-                        .bind(workspace_id)
-                        .fetch_one(&state.core_pool)
-                        .await
-                        .map_err(|_| {
-                            AuthError::unauthenticated(
-                                "User does not have access to this workspace",
-                            )
-                        })?;
-                        if !user_context_exists {
-                            return Err(AuthError::unauthenticated(
-                                "User does not have access to this workspace",
-                            ));
-                        }
-                    }
-                    (None, None) => {}
-                    _ => {
-                        return Err(AuthError::unauthenticated(
-                            "User or user workspace not found",
-                        ));
-                    }
-                }
-
-                if let Some(authorization_id) = context.application_authorization_id {
-                    let authorization = sqlx::query_as::<
-                        _,
-                        (
-                            Option<chrono::DateTime<chrono::Utc>>,
-                            Option<chrono::DateTime<chrono::Utc>>,
-                        ),
-                    >(
-                        "SELECT \"lastAuthorizedAt\", \"revokedAt\" \
-                         FROM core.\"applicationAuthorization\" \
-                         WHERE id = $1 AND \"applicationId\" = $2 AND \"workspaceId\" = $3",
-                    )
-                    .bind(authorization_id)
-                    .bind(application_id)
-                    .bind(workspace_id)
-                    .fetch_one(&state.core_pool)
-                    .await
-                    .map_err(|_| {
-                        AuthError::unauthenticated("Application authorization was revoked")
-                    })?;
-                    let token_issued_at = payload.get("iat").and_then(Value::as_i64);
-                    if authorization.1.is_some()
-                        || authorization.0.is_some_and(|last_authorized_at| {
-                            token_issued_at
-                                .is_none_or(|issued_at| issued_at < last_authorized_at.timestamp())
-                        })
-                    {
-                        return Err(AuthError::unauthenticated(
-                            "Application authorization was revoked",
-                        ));
-                    }
-                }
             }
 
             return Ok(context);

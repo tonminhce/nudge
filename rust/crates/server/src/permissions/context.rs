@@ -49,16 +49,6 @@ impl PermissionsContext {
             PermissionPrincipalKind::ApiKey
         } else if auth.agent_id.is_some() {
             PermissionPrincipalKind::Agent
-        } else if auth.token_type == TokenType::ApplicationAccess
-            && auth
-                .application_source_type
-                .as_deref()
-                .is_some_and(|source| source.eq_ignore_ascii_case("oauth-only"))
-            && auth.user_workspace_id.is_some()
-        {
-            PermissionPrincipalKind::WorkspaceMember
-        } else if auth.token_type == TokenType::ApplicationAccess {
-            PermissionPrincipalKind::Application
         } else {
             PermissionPrincipalKind::WorkspaceMember
         };
@@ -70,13 +60,7 @@ impl PermissionsContext {
             workspace_member_id: auth.workspace_member_id,
             api_key_id: auth.api_key_id,
             agent_id: auth.agent_id,
-            application_id: if principal_kind == PermissionPrincipalKind::Application
-                || principal_kind == PermissionPrincipalKind::Agent
-            {
-                auth.application_id
-            } else {
-                None
-            },
+            application_id: None,
             main_role_ids: Vec::new(),
             limiting_role_ids: Vec::new(),
             is_system: false,
@@ -138,13 +122,9 @@ impl PermissionsContext {
                  AND \"isSystemSideEffect\" = false",
                 context.agent_id,
             ),
-            PermissionPrincipalKind::Application => (
-                "SELECT \"roleId\" FROM core.\"roleTarget\" \
-                 WHERE \"workspaceId\" = $1 AND \"applicationId\" = $2 \
-                 AND \"isSystemSideEffect\" = false",
-                context.application_id,
-            ),
-            PermissionPrincipalKind::System => return Ok(context),
+            PermissionPrincipalKind::Application | PermissionPrincipalKind::System => {
+                return Ok(context);
+            }
         };
         let Some(principal_id) = principal_id else {
             return Err(PermissionError::new(
@@ -195,9 +175,6 @@ mod tests {
             user_workspace_id: Some(Uuid::new_v4()),
             workspace_member_id: Some(Uuid::new_v4()),
             api_key_id: Some(Uuid::new_v4()),
-            application_id: None,
-            application_authorization_id: None,
-            application_source_type: None,
             agent_id: None,
             auth_provider: None,
             is_impersonating: false,
@@ -213,18 +190,6 @@ mod tests {
         );
         let api_key = PermissionsContext::from_auth_context(&auth(TokenType::ApiKey));
         assert_eq!(api_key.principal_kind, PermissionPrincipalKind::ApiKey);
-        let mut application = auth(TokenType::ApplicationAccess);
-        application.application_id = Some(Uuid::new_v4());
-        application.application_source_type = Some(String::from("local"));
-        assert_eq!(
-            PermissionsContext::from_auth_context(&application).principal_kind,
-            PermissionPrincipalKind::Application
-        );
-        application.application_source_type = Some(String::from("oauth-only"));
-        assert_eq!(
-            PermissionsContext::from_auth_context(&application).principal_kind,
-            PermissionPrincipalKind::WorkspaceMember
-        );
         let mut agent = auth(TokenType::Access);
         agent.agent_id = Some(Uuid::new_v4());
         let agent = PermissionsContext::from_auth_context(&agent);
