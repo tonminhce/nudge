@@ -621,6 +621,7 @@ mod tests {
             views: vec![view("index", "Index", Some("INDEX"))],
             view_filters: Vec::new(),
             view_sorts: Vec::new(),
+            view_groups: Vec::new(),
             view_fields: vec![
                 view_field("vf-email", "email", "index", 3.0, true, true),
                 view_field("vf-name", "name", "index", 2.0, false, true),
@@ -668,6 +669,7 @@ mod tests {
             ],
             view_filters: Vec::new(),
             view_sorts: Vec::new(),
+            view_groups: Vec::new(),
             view_fields: vec![
                 view_field("index-email", "email", "index", 0.0, true, true),
                 view_field("custom-phone", "phone", "custom", 1.0, true, true),
@@ -702,6 +704,7 @@ mod tests {
             views: vec![view("record-page", "personRecordPageFields", None)],
             view_filters: Vec::new(),
             view_sorts: Vec::new(),
+            view_groups: Vec::new(),
             view_fields: vec![
                 view_field("vf-zeta", "zeta", "record-page", 0.0, true, true),
                 view_field("vf-title", "title-id", "record-page", 1.0, true, true),

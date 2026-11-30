@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 use front_core::metadata_store::MinimalView;
 use front_core::metadata_store::RecordViewMetadata;
@@ -62,12 +63,21 @@ use crate::record_order::turn_sorts_into_order_by;
 use crate::record_order::RecordSortField;
 use crate::record_order::ViewSortDirection;
 use crate::record_views::alternate_view;
+use crate::record_views::is_many_to_one_group_field;
+use crate::record_views::kanban_group_field;
+use crate::record_views::kanban_group_values;
 use crate::record_views::view_type_icon;
+use crate::record_views::KanbanViewOptions;
 use crate::record_views::RecordViewType;
 use crate::records::create_record;
 use crate::records::create_view_from_current;
 use crate::records::end_cursor;
-use crate::records::load_records;
+use crate::records::load_group_records_page;
+use crate::records::load_kanban_group_pages;
+use crate::records::load_record_group_counts;
+use crate::records::load_record_total_count;
+use crate::records::load_records_cancellable;
+use crate::records::load_relation_group_labels;
 use crate::records::load_relation_options;
 use crate::records::move_view;
 use crate::records::records_from_response;
@@ -76,10 +86,21 @@ use crate::records::set_view_field_visibility;
 use crate::records::set_view_filters;
 use crate::records::set_view_sort;
 use crate::records::view_filter_payloads;
+use crate::records::KanbanGroupPage;
+use crate::records::KanbanGroupQuery;
 use crate::records::RecordMetadata;
+use crate::records::RecordPageArgs;
+use crate::records::RecordScanCancellation;
 use crate::records::WorkspaceMetadata;
 use crate::view_query::view_filter;
 use crate::view_query::view_order_by;
+
+struct LoadedRecordPage {
+    records: Vec<Value>,
+    cursor: Option<String>,
+    total_count: i64,
+    group_pages: Vec<KanbanGroupPage>,
+}
 
 pub const ROW_HEIGHT: usize = 32;
 pub const ROW_SLOT_COUNT: usize = 240;
@@ -208,6 +229,40 @@ fn preferred_view<'a>(
                 view.object_metadata_id == object.id && view.key.as_deref() == Some("INDEX")
             })
         })
+}
+
+fn explicit_view<'a>(
+    metadata: &'a RecordMetadata,
+    object: &ObjectMetadata,
+    selected_view_id: Option<&str>,
+    stored_view_id: Option<&str>,
+) -> Option<&'a MinimalView> {
+    [selected_view_id, stored_view_id]
+        .into_iter()
+        .flatten()
+        .find_map(|id| {
+            metadata
+                .view_metadata
+                .views
+                .iter()
+                .find(|view| view.id == id && view.object_metadata_id == object.id)
+        })
+}
+
+fn resolved_view_type(
+    explicit_view: Option<&MinimalView>,
+    ad_hoc_view_type: RecordViewType,
+) -> RecordViewType {
+    explicit_view
+        .map(|view| RecordViewType::parse(&view.view_type))
+        .unwrap_or(ad_hoc_view_type)
+}
+
+fn field_has_many_to_one_relation(field: &FieldMetadata) -> bool {
+    field
+        .relation
+        .as_ref()
+        .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
 }
 
 pub fn virtual_range(scroll_top: usize, viewport_height: usize, total: usize) -> (usize, usize) {
@@ -370,6 +425,10 @@ pub fn RecordIndexPage() -> impl IntoView {
     let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
     let loaded_order = RwSignal::new(None::<(String, Option<Value>)>);
     let cursor = RwSignal::new(None::<String>);
+    let kanban_group_counts = RwSignal::new(Vec::<(Option<String>, usize)>::new());
+    let kanban_group_pages = RwSignal::new(Vec::<KanbanGroupPage>::new());
+    let kanban_more_group = RwSignal::new(None::<Option<String>>);
+    let kanban_relation_group_labels = RwSignal::new(HashMap::<String, String>::new());
     let total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
@@ -400,6 +459,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let show_create = RwSignal::new(false);
     let revision = RwSignal::new(0_usize);
     let load_generation = RwSignal::new(0_usize);
+    let active_scan = RwSignal::new_local(None::<RecordScanCancellation>);
     #[cfg(target_arch = "wasm32")]
     let stream_session = RwSignal::new(None::<EventStreamSession>);
     #[cfg(target_arch = "wasm32")]
@@ -408,6 +468,16 @@ pub fn RecordIndexPage() -> impl IntoView {
     let creating = RwSignal::new(false);
     let scroll_top = RwSignal::new(0_usize);
     let viewport_height = RwSignal::new(600_usize);
+    let on_kanban_drop_success = Callback::new(move |_: ()| {
+        revision.update(|revision| *revision += 1);
+    });
+
+    let active_scan_for_cleanup = active_scan;
+    on_cleanup(move || {
+        if let Some(scan) = active_scan_for_cleanup.get_untracked() {
+            scan.cancel();
+        }
+    });
 
     Effect::new(move |_| {
         if let Some(window) = web_sys::window() {
@@ -436,12 +506,18 @@ pub fn RecordIndexPage() -> impl IntoView {
         }
         load_generation.set(load_generation.get_untracked() + 1);
         let generation = load_generation.get_untracked();
+        if let Some(scan) = active_scan.get_untracked() {
+            scan.cancel();
+        }
+        active_scan.set(None);
         if let Some(stored) = read_storage(&format!("nudge.view.{plural}")) {
             view_type.set(RecordViewType::parse(&stored));
         }
         let Some(token) = auth.token.get() else {
             return;
         };
+        let cancellation = RecordScanCancellation::new();
+        active_scan.set(Some(cancellation.clone()));
         let _ = revision.get();
         let query = applied_search.get();
         let rules = applied_filters.get();
@@ -450,6 +526,10 @@ pub fn RecordIndexPage() -> impl IntoView {
         error.set(None);
         records.set(Vec::new());
         cursor.set(None);
+        kanban_group_counts.set(Vec::new());
+        kanban_group_pages.set(Vec::new());
+        kanban_more_group.set(None);
+        kanban_relation_group_labels.set(HashMap::new());
         scroll_top.set(0);
         let metadata_cache = metadata_cache.clone();
         crate::app::spawn_scoped(async move {
@@ -462,17 +542,32 @@ pub fn RecordIndexPage() -> impl IntoView {
                     .cloned()
                     .ok_or_else(|| format!("Object '{plural}' was not found"))?;
                 let stored_view_id = read_storage(&format!("nudge.viewId.{plural}"));
+                let requested_view_id = selected_view_id.get_untracked();
                 let selected_view = preferred_view(
                     &record_metadata,
                     &object,
-                    selected_view_id.get_untracked().as_deref(),
+                    requested_view_id.as_deref(),
                     stored_view_id.as_deref(),
                 )
                 .cloned();
-                let selected_view_type = selected_view
-                    .as_ref()
-                    .map(|view| RecordViewType::parse(&view.view_type));
-                let selected_view_id = selected_view.as_ref().map(|view| view.id.clone());
+                let explicit_view = explicit_view(
+                    &record_metadata,
+                    &object,
+                    requested_view_id.as_deref(),
+                    stored_view_id.as_deref(),
+                );
+                let selected_view_type =
+                    explicit_view.map(|view| RecordViewType::parse(&view.view_type));
+                let selected_view_id = explicit_view.map(|view| view.id.clone());
+                let resolved_view_type =
+                    resolved_view_type(explicit_view, view_type.get_untracked());
+                let group_field = (resolved_view_type == RecordViewType::Kanban).then(|| {
+                    kanban_group_field(
+                        &object,
+                        &record_metadata.view_metadata,
+                        selected_view_id.as_deref(),
+                    )
+                });
                 let fields = selected_view
                     .as_ref()
                     .and_then(|view| {
@@ -487,12 +582,12 @@ pub fn RecordIndexPage() -> impl IntoView {
                     .into_iter()
                     .cloned()
                     .collect::<Vec<_>>();
-                let depth = usize::from(fields.iter().any(|field| {
-                    field
-                        .relation
-                        .as_ref()
-                        .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
-                }));
+                let depth = usize::from(
+                    fields.iter().any(field_has_many_to_one_relation)
+                        || group_field
+                            .as_ref()
+                            .is_some_and(field_has_many_to_one_relation),
+                );
                 let order_by = selected_view_id
                     .as_deref()
                     .and_then(|view_id| {
@@ -506,25 +601,108 @@ pub fn RecordIndexPage() -> impl IntoView {
                     &rules,
                     selected_view_id.as_deref(),
                 );
-                let response = load_records(
-                    &token,
-                    &object,
-                    None,
-                    filter.clone(),
-                    order_by.clone(),
-                    depth,
-                    true,
-                )
-                .await?;
+                let group_values = group_field
+                    .as_ref()
+                    .map(|field| {
+                        kanban_group_values(
+                            field,
+                            &record_metadata.view_metadata,
+                            selected_view_id.as_deref(),
+                        )
+                    })
+                    .unwrap_or_default();
+                let page = if let Some(group_field) = group_field.as_ref() {
+                    let group_query = KanbanGroupQuery {
+                        object: object.clone(),
+                        field: group_field.clone(),
+                        filter: filter.clone(),
+                        order_by: order_by.clone(),
+                        depth,
+                    };
+                    let group_pages = load_kanban_group_pages(
+                        &token,
+                        &group_query,
+                        group_values.clone(),
+                        &cancellation,
+                    )
+                    .await?;
+                    LoadedRecordPage {
+                        records: group_pages
+                            .iter()
+                            .flat_map(|page| page.records.clone())
+                            .collect(),
+                        cursor: None,
+                        total_count: load_record_total_count(
+                            &token,
+                            &object,
+                            filter.clone(),
+                            &cancellation,
+                        )
+                        .await?,
+                        group_pages,
+                    }
+                } else {
+                    let response = load_records_cancellable(
+                        &token,
+                        &object,
+                        RecordPageArgs {
+                            filter: filter.clone(),
+                            order_by: order_by.clone(),
+                            depth,
+                            include_total_count: true,
+                            ..Default::default()
+                        },
+                        &cancellation,
+                    )
+                    .await?;
+                    LoadedRecordPage {
+                        records: records_from_response(&response, &object.name_plural),
+                        cursor: end_cursor(&response, &object.name_plural),
+                        total_count: response[object.name_plural.as_str()]["totalCount"]
+                            .as_i64()
+                            .unwrap_or(0),
+                        group_pages: Vec::new(),
+                    }
+                };
+                let group_counts = if let Some(group_field) = group_field.as_ref() {
+                    load_record_group_counts(
+                        &token,
+                        &object,
+                        group_field,
+                        group_values.clone(),
+                        filter.clone(),
+                        &cancellation,
+                    )
+                    .await?
+                } else {
+                    Vec::new()
+                };
+                let relation_group_labels = if let Some(relation) = group_field
+                    .as_ref()
+                    .filter(|field| is_many_to_one_group_field(field))
+                    .and_then(|field| field.relation.as_ref())
+                {
+                    load_relation_group_labels(
+                        &token,
+                        &relation.target_object_metadata,
+                        &group_values,
+                        &cancellation,
+                    )
+                    .await?
+                } else {
+                    HashMap::new()
+                };
                 Ok::<_, String>((
                     object,
                     record_metadata.view_metadata,
-                    response,
+                    page,
                     order_by,
                     fields,
                     selected_view_id,
                     selected_view_type,
                     filter,
+                    group_counts,
+                    relation_group_labels,
                 ))
             }
             .await;
@@ -535,32 +713,32 @@ pub fn RecordIndexPage() -> impl IntoView {
                 Ok((
                     object,
                     view_metadata,
-                    response,
+                    page,
                     order_by,
                     fields,
                     next_view_id,
                     next_view_type,
                     filter,
+                    group_counts,
+                    relation_group_labels,
                 )) => {
                     applied_filter.set(filter);
                     applied_order.set(order_by.clone());
                     selected_view_id.set(next_view_id);
-                    if read_storage(&format!("nudge.view.{}", object.name_plural)).is_none() {
-                        if let Some(next_view_type) = next_view_type {
-                            view_type.set(next_view_type);
-                        }
+                    if let Some(next_view_type) = next_view_type {
+                        view_type.set(next_view_type);
                     }
                     let next_order = (object.name_singular.clone(), order_by);
                     if loaded_order.get_untracked().as_ref() != Some(&next_order) {
                         loaded_order.set(Some(next_order));
                     }
-                    total_count.set(
-                        response[object.name_plural.as_str()]["totalCount"]
-                            .as_i64()
-                            .unwrap_or(0),
-                    );
-                    records.set(records_from_response(&response, &object.name_plural));
-                    cursor.set(end_cursor(&response, &object.name_plural));
+                    total_count.set(page.total_count);
+                    records.set(page.records);
+                    cursor.set(page.cursor);
+                    kanban_group_pages.set(page.group_pages);
+                    kanban_more_group.set(None);
+                    kanban_group_counts.set(group_counts);
+                    kanban_relation_group_labels.set(relation_group_labels);
                     create_fields.set(editable_fields(&object).into_iter().cloned().collect());
                     columns.set(fields);
                     metadata.set(Some(RecordMetadata {
@@ -751,6 +929,9 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some(after) = cursor.get() else {
             return;
         };
+        let Some(cancellation) = active_scan.get_untracked() else {
+            return;
+        };
         if loading.get() {
             return;
         }
@@ -763,14 +944,17 @@ pub fn RecordIndexPage() -> impl IntoView {
         let generation = load_generation.get_untracked();
         loading.set(true);
         crate::app::spawn_scoped(async move {
-            let result = load_records(
+            let result = load_records_cancellable(
                 &token,
                 &object,
-                Some(after),
-                applied_filter.get_untracked(),
-                applied_order.get_untracked(),
-                depth,
-                false,
+                RecordPageArgs {
+                    after: Some(after),
+                    filter: applied_filter.get_untracked(),
+                    order_by: applied_order.get_untracked(),
+                    depth,
+                    include_total_count: false,
+                },
+                &cancellation,
             )
             .await;
             if load_generation.get_untracked() != generation {
@@ -792,6 +976,98 @@ pub fn RecordIndexPage() -> impl IntoView {
         });
     };
     let load_more_scroll = load_more;
+
+    let load_more_group = move |value: Option<String>| {
+        let Some(token) = auth.token.get() else {
+            return;
+        };
+        let Some(record_metadata) = metadata.get() else {
+            return;
+        };
+        let Some(object) = record_metadata.objects.first().cloned() else {
+            return;
+        };
+        let Some(cancellation) = active_scan.get_untracked() else {
+            return;
+        };
+        let Some(page) = kanban_group_pages
+            .get()
+            .into_iter()
+            .find(|page| page.value == value)
+        else {
+            return;
+        };
+        let Some(after) = page.cursor.clone() else {
+            return;
+        };
+        if loading.get() || kanban_more_group.get().is_some() {
+            return;
+        }
+        let group_field = kanban_group_field(
+            &object,
+            &record_metadata.view_metadata,
+            selected_view_id.get().as_deref(),
+        );
+        let depth = usize::from(
+            columns
+                .get_untracked()
+                .iter()
+                .any(field_has_many_to_one_relation)
+                || field_has_many_to_one_relation(&group_field),
+        );
+        let group_query = KanbanGroupQuery {
+            object,
+            field: group_field,
+            filter: applied_filter.get_untracked(),
+            order_by: applied_order.get_untracked(),
+            depth,
+        };
+        let generation = load_generation.get_untracked();
+        kanban_more_group.set(Some(value.clone()));
+        leptos::task::spawn_local(async move {
+            let result = load_group_records_page(
+                &token,
+                &group_query,
+                value.as_deref(),
+                Some(after),
+                &cancellation,
+            )
+            .await;
+            if load_generation.get_untracked() != generation {
+                return;
+            }
+            match result {
+                Ok(next) => {
+                    let existing = records.get_untracked();
+                    let loaded = existing
+                        .iter()
+                        .filter_map(|record| record["id"].as_str())
+                        .collect::<HashSet<_>>();
+                    records.update(|records| {
+                        records.extend(
+                            next.records
+                                .iter()
+                                .filter(|record| {
+                                    record["id"].as_str().is_none_or(|id| !loaded.contains(id))
+                                })
+                                .cloned(),
+                        );
+                    });
+                    kanban_group_pages.update(|pages| {
+                        if let Some(page) = pages.iter_mut().find(|page| page.value == next.value) {
+                            page.cursor = next.cursor;
+                        }
+                    });
+                    kanban_more_group.set(None);
+                }
+                Err(message) => {
+                    error.set(Some(message));
+                    kanban_more_group.set(None);
+                }
+            }
+        });
+    };
+    let load_more_group = Callback::new(load_more_group);
 
     let open_create = move || {
         show_create.set(true);
@@ -931,6 +1207,15 @@ pub fn RecordIndexPage() -> impl IntoView {
                     object,
                     view_metadata,
                     selected_view_id.get().as_deref(),
+                    KanbanViewOptions {
+                        group_counts: kanban_group_counts.get(),
+                        group_pages: kanban_group_pages.get(),
+                        loading_group: kanban_more_group.get(),
+                        on_load_more: load_more_group,
+                        on_drop_success: on_kanban_drop_success,
+                        relation_group_labels: kanban_relation_group_labels.get(),
+                        token: auth.token.get(),
+                    },
                 )
             })
             .unwrap_or_else(|| view! { <span /> }.into_any())
@@ -1294,6 +1579,20 @@ pub fn RecordIndexPage() -> impl IntoView {
             return;
         };
         let kind = new_view_type.get_untracked();
+        let main_group_by_field_metadata_id = if kind == RecordViewType::Kanban {
+            let field =
+                kanban_group_field(&object, &record_metadata.view_metadata, Some(&source.id));
+            let groupable = field.field_type == "SELECT" || is_many_to_one_group_field(&field);
+            if !groupable {
+                error.set(Some(String::from(
+                    "Kanban views require a selectable or many-to-one group-by field",
+                )));
+                return;
+            }
+            Some(field.id)
+        } else {
+            None
+        };
         let is_private = new_view_private.get_untracked();
         creating_view.set(true);
         error.set(None);
@@ -1306,6 +1605,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 &name,
                 kind.as_str(),
                 is_private,
+                main_group_by_field_metadata_id.as_deref(),
                 &view_metadata,
             )
             .await;
@@ -1700,7 +2000,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             </Show>
             {move || error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
             <Show
-                when=move || !loading.get() && !records.with(|records| records.is_empty())
+                when=move || !loading.get() && (!records.with(|records| records.is_empty()) || view_type.get() == RecordViewType::Kanban)
                 fallback=move || view! {
                     <div class="record-loading">
                         <div data-empty-state=move || (!loading.get()).then_some("")>
@@ -1975,6 +2275,7 @@ mod tests {
                 view_fields: Vec::new(),
                 view_filters: Vec::new(),
                 view_sorts: Vec::new(),
+                view_groups: Vec::new(),
             },
         };
         assert_eq!(
@@ -1990,6 +2291,41 @@ mod tests {
         assert_eq!(
             preferred_view(&metadata, &object, None, None).map(|view| view.id.as_str()),
             Some("index")
+        );
+    }
+
+    #[test]
+    fn ad_hoc_kanban_keeps_kanban_type_when_index_is_only_the_metadata_fallback() {
+        let object = ObjectMetadata {
+            id: "person-id".to_string(),
+            name_singular: "person".to_string(),
+            name_plural: "people".to_string(),
+            ..Default::default()
+        };
+        let metadata = RecordMetadata {
+            objects: vec![object.clone()],
+            view_metadata: RecordViewMetadata {
+                views: vec![MinimalView {
+                    id: "index".to_string(),
+                    name: "All people".to_string(),
+                    view_type: "TABLE".to_string(),
+                    key: Some("INDEX".to_string()),
+                    object_metadata_id: "person-id".to_string(),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        };
+
+        assert_eq!(
+            preferred_view(&metadata, &object, None, None).map(|view| view.id.as_str()),
+            Some("index")
+        );
+        let explicit = explicit_view(&metadata, &object, None, None);
+        assert!(explicit.is_none());
+        assert_eq!(
+            resolved_view_type(explicit, RecordViewType::Kanban),
+            RecordViewType::Kanban
         );
     }
 

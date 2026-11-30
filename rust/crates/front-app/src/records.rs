@@ -1,4 +1,7 @@
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::collections::HashSet;
+use std::rc::Rc;
 
 use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
@@ -8,7 +11,9 @@ use front_core::projection::ObjectMetadata;
 use front_core::query_builder::find_many_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
+use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
+use futures_util::stream::{self, StreamExt, TryStreamExt};
 use leptos::prelude::GetUntracked;
 use leptos::prelude::RwSignal;
 use leptos::prelude::Set;
@@ -16,12 +21,76 @@ use leptos::prelude::Update;
 use serde_json::json;
 use serde_json::Value;
 
+use crate::record_filters::combine_filters;
+
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
-const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId } } } }"#;
+const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"#;
 const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"#;
 const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
 const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
+const GROUP_COUNT_CONCURRENCY: usize = 4;
+const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
+pub const KANBAN_RECORDS_PER_GROUP: usize = 10;
+
+#[derive(Clone)]
+pub struct RecordScanCancellation {
+    cancelled: Rc<Cell<bool>>,
+    #[cfg(target_arch = "wasm32")]
+    abort_controller: Option<web_sys::AbortController>,
+}
+
+impl Default for RecordScanCancellation {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl RecordScanCancellation {
+    pub fn new() -> Self {
+        Self {
+            cancelled: Rc::new(Cell::new(false)),
+            #[cfg(target_arch = "wasm32")]
+            abort_controller: web_sys::AbortController::new().ok(),
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.cancelled.set(true);
+        #[cfg(target_arch = "wasm32")]
+        if let Some(controller) = &self.abort_controller {
+            controller.abort();
+        }
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.get()
+    }
+
+    fn ensure_active(&self) -> Result<(), String> {
+        if self.is_cancelled() {
+            Err(String::from("Record scan cancelled"))
+        } else {
+            Ok(())
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn abort_signal(&self) -> Option<web_sys::AbortSignal> {
+        self.abort_controller
+            .as_ref()
+            .map(web_sys::AbortController::signal)
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct RecordPageArgs {
+    pub after: Option<String>,
+    pub filter: Option<Value>,
+    pub order_by: Option<Value>,
+    pub depth: usize,
+    pub include_total_count: bool,
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct RecordMetadata {
@@ -178,16 +247,66 @@ pub async fn load_command_menu_items(
 pub async fn load_records(
     token: &str,
     object: &ObjectMetadata,
-    after: Option<String>,
-    filter: Option<Value>,
-    order_by: Option<Value>,
-    depth: usize,
-    include_total_count: bool,
+    args: RecordPageArgs,
 ) -> Result<Value, String> {
+    load_records_page(token, object, args, 60, None).await
+}
+
+pub async fn load_records_cancellable(
+    token: &str,
+    object: &ObjectMetadata,
+    args: RecordPageArgs,
+    cancellation: &RecordScanCancellation,
+) -> Result<Value, String> {
+    load_records_page(token, object, args, 60, Some(cancellation.clone())).await
+}
+
+pub async fn load_record_total_count(
+    token: &str,
+    object: &ObjectMetadata,
+    filter: Option<Value>,
+    cancellation: &RecordScanCancellation,
+) -> Result<i64, String> {
+    let response = load_records_page(
+        token,
+        object,
+        RecordPageArgs {
+            filter,
+            include_total_count: true,
+            ..Default::default()
+        },
+        0,
+        Some(cancellation.clone()),
+    )
+    .await?;
+    cancellation.ensure_active()?;
+
+    Ok(response[object.name_plural.as_str()]["totalCount"]
+        .as_i64()
+        .unwrap_or(0))
+}
+
+async fn load_records_page(
+    token: &str,
+    object: &ObjectMetadata,
+    args: RecordPageArgs,
+    first: usize,
+    cancellation: Option<RecordScanCancellation>,
+) -> Result<Value, String> {
+    let RecordPageArgs {
+        after,
+        filter,
+        order_by,
+        depth,
+        include_total_count,
+    } = args;
+    if let Some(cancellation) = cancellation.as_ref() {
+        cancellation.ensure_active()?;
+    }
     let document = find_many_query(
         object,
         FindManyArgs {
-            first: Some(60),
+            first: Some(first),
             after,
             filter,
             order_by,
@@ -197,16 +316,324 @@ pub async fn load_records(
         },
     )
     .map_err(|error| error.to_string())?;
-    BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            &document.query,
-            RequestOptions::new(Endpoint::Core)
-                .variables(Value::Object(document.variables))
-                .bearer_token(token),
-        )
+    let client = BrowserGraphQLClient::new();
+    let options = RequestOptions::new(Endpoint::Core)
+        .variables(Value::Object(document.variables))
+        .bearer_token(token);
+    #[cfg(target_arch = "wasm32")]
+    if let Some(signal) = cancellation
+        .as_ref()
+        .and_then(RecordScanCancellation::abort_signal)
+    {
+        return client
+            .execute_data_with_abort_signal(
+                &crate::app::server_url(),
+                &document.query,
+                options,
+                &signal,
+            )
+            .await
+            .map_err(|error| error.to_string());
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = cancellation;
+    client
+        .execute_data(&crate::app::server_url(), &document.query, options)
         .await
         .map_err(|error| error.to_string())
+}
+
+fn record_group_filter(
+    filter: Option<Value>,
+    field: &front_core::projection::FieldMetadata,
+    field_value: Option<&str>,
+) -> Value {
+    let relation = field.field_type == "RELATION"
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE");
+    let field_name = if relation {
+        format!("{}Id", field.name)
+    } else {
+        field.name.clone()
+    };
+    let group_filter = match field_value {
+        Some(value) => serde_json::json!({ (field_name.as_str()): { "eq": value } }),
+        None if relation => serde_json::json!({ (field_name.as_str()): { "is": "NULL" } }),
+        None => serde_json::json!({
+            "or": [
+                { (field_name.as_str()): { "is": "NULL" } },
+                { (field_name.as_str()): { "eq": "" } },
+            ]
+        }),
+    };
+    combine_filters(filter.into_iter().chain([group_filter]).collect())
+        .expect("a group count filter has a group predicate")
+}
+
+pub async fn load_record_group_counts(
+    token: &str,
+    object: &ObjectMetadata,
+    field: &front_core::projection::FieldMetadata,
+    group_values: Vec<Option<String>>,
+    filter: Option<Value>,
+    cancellation: &RecordScanCancellation,
+) -> Result<Vec<(Option<String>, usize)>, String> {
+    let is_relation = field.field_type == "RELATION"
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE");
+    if field.field_type != "SELECT" && !is_relation {
+        return Ok(Vec::new());
+    }
+    cancellation.ensure_active()?;
+    let mut group_values = group_values;
+    let mut seen = HashSet::new();
+    group_values.retain(|value| seen.insert(value.clone()));
+    if group_values.is_empty() {
+        return Ok(Vec::new());
+    }
+    let token = token.to_string();
+    let object = object.clone();
+    let field = field.clone();
+    let cancellation = cancellation.clone();
+    let counts = stream::iter(group_values.iter().cloned().map(|value| {
+        let token = token.clone();
+        let object = object.clone();
+        let field = field.clone();
+        let filter = filter.clone();
+        let cancellation = cancellation.clone();
+        async move {
+            cancellation.ensure_active()?;
+            let group_filter = record_group_filter(filter, &field, value.as_deref());
+            let response = load_records_page(
+                &token,
+                &object,
+                RecordPageArgs {
+                    filter: Some(group_filter),
+                    depth: 0,
+                    include_total_count: true,
+                    ..Default::default()
+                },
+                0,
+                Some(cancellation.clone()),
+            )
+            .await?;
+            let count = response[object.name_plural.as_str()]["totalCount"]
+                .as_u64()
+                .ok_or_else(|| {
+                    format!("The {} group count was not returned", object.label_plural)
+                })? as usize;
+            Ok::<_, String>((value, count))
+        }
+    }))
+    .buffer_unordered(GROUP_COUNT_CONCURRENCY)
+    .try_collect::<Vec<_>>()
+    .await?;
+    cancellation.ensure_active()?;
+    let counts = counts.into_iter().collect::<HashMap<_, _>>();
+
+    let ordered_counts = group_values
+        .into_iter()
+        .map(|value| {
+            let count = counts.get(&value).copied().unwrap_or_default();
+            (value, count)
+        })
+        .collect();
+    Ok(ordered_counts)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KanbanGroupPage {
+    pub value: Option<String>,
+    pub records: Vec<Value>,
+    pub cursor: Option<String>,
+}
+
+impl KanbanGroupPage {
+    pub fn shows_load_more(&self, loaded: usize) -> bool {
+        self.cursor.is_some() && loaded >= KANBAN_RECORDS_PER_GROUP
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct KanbanGroupQuery {
+    pub object: ObjectMetadata,
+    pub field: front_core::projection::FieldMetadata,
+    pub filter: Option<Value>,
+    pub order_by: Option<Value>,
+    pub depth: usize,
+}
+
+pub async fn load_group_records_page(
+    token: &str,
+    query: &KanbanGroupQuery,
+    value: Option<&str>,
+    after: Option<String>,
+    cancellation: &RecordScanCancellation,
+) -> Result<KanbanGroupPage, String> {
+    cancellation.ensure_active()?;
+    let response = load_records_page(
+        token,
+        &query.object,
+        RecordPageArgs {
+            after,
+            filter: Some(record_group_filter(
+                query.filter.clone(),
+                &query.field,
+                value,
+            )),
+            order_by: query.order_by.clone(),
+            depth: query.depth,
+            include_total_count: false,
+        },
+        KANBAN_RECORDS_PER_GROUP,
+        Some(cancellation.clone()),
+    )
+    .await?;
+    cancellation.ensure_active()?;
+
+    Ok(KanbanGroupPage {
+        value: value.map(str::to_string),
+        records: records_from_response(&response, &query.object.name_plural),
+        cursor: end_cursor(&response, &query.object.name_plural),
+    })
+}
+
+pub async fn load_kanban_group_pages(
+    token: &str,
+    query: &KanbanGroupQuery,
+    group_values: Vec<Option<String>>,
+    cancellation: &RecordScanCancellation,
+) -> Result<Vec<KanbanGroupPage>, String> {
+    let group_values = unique_group_values(group_values);
+    if group_values.is_empty() {
+        return Ok(Vec::new());
+    }
+    cancellation.ensure_active()?;
+    let token = token.to_string();
+    let query = query.clone();
+    let cancellation = cancellation.clone();
+    let pages = stream::iter(group_values.iter().cloned().map(|value| {
+        let token = token.clone();
+        let query = query.clone();
+        let cancellation = cancellation.clone();
+        async move {
+            cancellation.ensure_active()?;
+            load_group_records_page(&token, &query, value.as_deref(), None, &cancellation).await
+        }
+    }))
+    .buffer_unordered(GROUP_COUNT_CONCURRENCY)
+    .try_collect::<Vec<_>>()
+    .await?;
+    cancellation.ensure_active()?;
+
+    Ok(align_group_pages(&group_values, pages))
+}
+
+fn unique_group_values(group_values: Vec<Option<String>>) -> Vec<Option<String>> {
+    let mut seen = HashSet::new();
+    let mut unique = Vec::new();
+    for value in group_values {
+        if seen.insert(value.clone()) {
+            unique.push(value);
+        }
+    }
+    unique
+}
+
+fn align_group_pages(
+    group_values: &[Option<String>],
+    pages: Vec<KanbanGroupPage>,
+) -> Vec<KanbanGroupPage> {
+    let mut pages_by_value = pages
+        .into_iter()
+        .map(|page| (page.value.clone(), page))
+        .collect::<HashMap<_, _>>();
+    group_values
+        .iter()
+        .cloned()
+        .map(|value| {
+            pages_by_value.remove(&value).unwrap_or(KanbanGroupPage {
+                value,
+                records: Vec::new(),
+                cursor: None,
+            })
+        })
+        .collect()
+}
+
+fn relation_group_label_batches(group_values: &[Option<String>]) -> Vec<Vec<String>> {
+    let mut ids = Vec::new();
+    let mut seen = HashSet::new();
+    for id in group_values.iter().flatten() {
+        if seen.insert(id.clone()) {
+            ids.push(id.clone());
+        }
+    }
+    ids.chunks(RELATION_GROUP_LABEL_BATCH_SIZE)
+        .map(|chunk| chunk.to_vec())
+        .collect()
+}
+
+fn relation_group_labels_from_records(
+    target: &ObjectMetadata,
+    records: &[Value],
+    group_values: &[Option<String>],
+) -> HashMap<String, String> {
+    let Some(label_field) = target.label_identifier_field() else {
+        return HashMap::new();
+    };
+    let mut labels = group_values
+        .iter()
+        .flatten()
+        .map(|id| (id.clone(), String::from("Deleted")))
+        .collect::<HashMap<_, _>>();
+    for record in records {
+        let Some(id) = record.get("id").and_then(Value::as_str) else {
+            continue;
+        };
+        let label = display_field_value(label_field, &record[&label_field.name]);
+        if !label.is_empty() {
+            if let Some(value) = labels.get_mut(id) {
+                *value = label;
+            }
+        }
+    }
+    labels
+}
+
+pub async fn load_relation_group_labels(
+    token: &str,
+    target: &ObjectMetadata,
+    group_values: &[Option<String>],
+    cancellation: &RecordScanCancellation,
+) -> Result<HashMap<String, String>, String> {
+    cancellation.ensure_active()?;
+    let mut records = Vec::new();
+    for ids in relation_group_label_batches(group_values) {
+        cancellation.ensure_active()?;
+        let response = load_records_cancellable(
+            token,
+            target,
+            RecordPageArgs {
+                filter: Some(json!({ "id": { "in": ids } })),
+                include_total_count: false,
+                ..Default::default()
+            },
+            cancellation,
+        )
+        .await?;
+        records.extend(records_from_response(&response, &target.name_plural));
+    }
+    cancellation.ensure_active()?;
+    Ok(relation_group_labels_from_records(
+        target,
+        &records,
+        group_values,
+    ))
 }
 
 pub async fn load_relation_options(
@@ -222,7 +649,16 @@ pub async fn load_relation_options(
             continue;
         }
         let target = relation.target_object_metadata.as_ref();
-        let response = load_records(token, target, None, None, None, 1, false).await?;
+        let response = load_records(
+            token,
+            target,
+            RecordPageArgs {
+                depth: 1,
+                include_total_count: false,
+                ..Default::default()
+            },
+        )
+        .await?;
         options.insert(
             field.name.clone(),
             records_from_response(&response, &target.name_plural),
@@ -296,8 +732,8 @@ pub fn end_cursor(response: &Value, plural: &str) -> Option<String> {
         .map(str::to_string)
 }
 
-const UPDATE_VIEW_MUTATION: &str = r#"mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position } }"#;
-const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId } }"#;
+const UPDATE_VIEW_MUTATION: &str = r#"mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#;
+const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#;
 const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
@@ -306,6 +742,8 @@ const DESTROY_VIEW_FILTER_MUTATION: &str = r#"mutation DestroyViewFilter($input:
 const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
 const DESTROY_VIEW_SORT_MUTATION: &str =
     r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
+const DESTROY_VIEW_MUTATION: &str =
+    r#"mutation DestroyView($input: DestroyViewInput!) { destroyView(input: $input) { id } }"#;
 
 pub const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
@@ -501,38 +939,224 @@ pub async fn move_view(token: &str, view_id: &str, position: f64) -> Result<(), 
     Ok(())
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ViewChildCall {
+    pub document: &'static str,
+    pub variables: Value,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ViewChildRollback {
+    DestroyCreated {
+        document: &'static str,
+        response_key: &'static str,
+    },
+    Recreate(ViewChildCall),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ViewChildStep {
+    pub call: ViewChildCall,
+    pub rollback: Option<ViewChildRollback>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ViewChildSwap {
+    steps: Vec<ViewChildStep>,
+    applied: usize,
+    rollback: Vec<ViewChildCall>,
+}
+
+impl ViewChildSwap {
+    pub fn new(steps: Vec<ViewChildStep>) -> Self {
+        Self {
+            steps,
+            ..Default::default()
+        }
+    }
+
+    pub fn next_call(&self) -> Option<&ViewChildCall> {
+        self.steps.get(self.applied).map(|step| &step.call)
+    }
+
+    pub fn record_success(&mut self, response: Value) {
+        match self
+            .steps
+            .get(self.applied)
+            .and_then(|step| step.rollback.clone())
+        {
+            Some(ViewChildRollback::Recreate(call)) => self.rollback.push(call),
+            Some(ViewChildRollback::DestroyCreated {
+                document,
+                response_key,
+            }) => {
+                if let Some(id) = response[response_key]["id"].as_str() {
+                    self.rollback.push(ViewChildCall {
+                        document,
+                        variables: json!({ "input": { "id": id } }),
+                    });
+                }
+            }
+            None => {}
+        }
+        self.applied += 1;
+    }
+
+    pub fn rollback_calls(&self) -> Vec<ViewChildCall> {
+        self.rollback.iter().rev().cloned().collect()
+    }
+}
+
+fn create_filter_step(view_id: &str, filter: &ViewFilterPayload, position: usize) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": filter.field_metadata_id,
+                "operand": filter.operand,
+                "value": filter.value.clone().unwrap_or(Value::Null),
+                "subFieldName": filter.sub_field_name.clone(),
+                "positionInViewFilterGroup": position as f64,
+            }}),
+        },
+        rollback: Some(ViewChildRollback::DestroyCreated {
+            document: DESTROY_VIEW_FILTER_MUTATION,
+            response_key: "createViewFilter",
+        }),
+    }
+}
+
+fn destroy_filter_step(filter: &front_core::metadata_store::RecordViewFilter) -> ViewChildStep {
+    let mut restore = json!({
+        "id": filter.id,
+        "viewId": filter.view_id,
+        "fieldMetadataId": filter.field_metadata_id,
+        "operand": filter.operand,
+        "value": filter.value,
+        "subFieldName": filter.sub_field_name,
+    });
+    if let Some(group_id) = &filter.view_filter_group_id {
+        restore["viewFilterGroupId"] = json!(group_id);
+    }
+    if let Some(position) = filter.position_in_view_filter_group {
+        restore["positionInViewFilterGroup"] = json!(position);
+    }
+    if let Some(target) = &filter.relation_target_field_metadata_id {
+        restore["relationTargetFieldMetadataId"] = json!(target);
+    }
+    ViewChildStep {
+        call: ViewChildCall {
+            document: DESTROY_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": { "id": filter.id } }),
+        },
+        rollback: Some(ViewChildRollback::Recreate(ViewChildCall {
+            document: CREATE_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": restore }),
+        })),
+    }
+}
+
+pub fn view_filter_swap_steps(
+    view_id: &str,
+    filters: &[ViewFilterPayload],
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewChildStep> {
+    let mut steps = filters
+        .iter()
+        .enumerate()
+        .map(|(position, filter)| create_filter_step(view_id, filter, position))
+        .collect::<Vec<_>>();
+    steps.extend(
+        view_metadata
+            .filters_for_view(view_id)
+            .into_iter()
+            .map(destroy_filter_step),
+    );
+    steps
+}
+
+fn create_sort_step(view_id: &str, field_metadata_id: &str, direction: &str) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_SORT_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": field_metadata_id,
+                "direction": direction,
+            }}),
+        },
+        rollback: Some(ViewChildRollback::DestroyCreated {
+            document: DESTROY_VIEW_SORT_MUTATION,
+            response_key: "createViewSort",
+        }),
+    }
+}
+
+fn destroy_sort_step(sort: &front_core::metadata_store::RecordViewSort) -> ViewChildStep {
+    let mut restore = json!({
+        "id": sort.id,
+        "viewId": sort.view_id,
+        "fieldMetadataId": sort.field_metadata_id,
+        "direction": sort.direction,
+        "subFieldName": sort.sub_field_name,
+    });
+    if let Some(target) = &sort.relation_target_field_metadata_id {
+        restore["relationTargetFieldMetadataId"] = json!(target);
+    }
+    ViewChildStep {
+        call: ViewChildCall {
+            document: DESTROY_VIEW_SORT_MUTATION,
+            variables: json!({ "input": { "id": sort.id } }),
+        },
+        rollback: Some(ViewChildRollback::Recreate(ViewChildCall {
+            document: CREATE_VIEW_SORT_MUTATION,
+            variables: json!({ "input": restore }),
+        })),
+    }
+}
+
+pub fn view_sort_swap_steps(
+    view_id: &str,
+    field_metadata_id: &str,
+    direction: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewChildStep> {
+    let mut steps = view_metadata
+        .sorts_for_view(view_id)
+        .into_iter()
+        .map(destroy_sort_step)
+        .collect::<Vec<_>>();
+    steps.push(create_sort_step(view_id, field_metadata_id, direction));
+    steps
+}
+
+async fn run_view_child_swap(token: &str, mut swap: ViewChildSwap) -> Result<(), String> {
+    while let Some(call) = swap.next_call().cloned() {
+        match metadata_mutation(token, call.document, call.variables).await {
+            Ok(response) => swap.record_success(response),
+            Err(error) => {
+                for undo in swap.rollback_calls() {
+                    let _ = metadata_mutation(token, undo.document, undo.variables).await;
+                }
+                return Err(error);
+            }
+        }
+    }
+    Ok(())
+}
+
 pub async fn set_view_filters(
     token: &str,
     view_id: &str,
     filters: &[ViewFilterPayload],
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<(), String> {
-    for filter in view_metadata.filters_for_view(view_id) {
-        metadata_mutation(
-            token,
-            DESTROY_VIEW_FILTER_MUTATION,
-            json!({ "input": { "id": filter.id } }),
-        )
-        .await?;
-    }
-
-    for (position, filter) in filters.iter().enumerate() {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_FILTER_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": filter.field_metadata_id,
-                "operand": filter.operand,
-                "value": filter.value.clone().unwrap_or(Value::Null),
-                "subFieldName": filter.sub_field_name,
-                "positionInViewFilterGroup": position as f64,
-            }}),
-        )
-        .await?;
-    }
-
-    Ok(())
+    run_view_child_swap(
+        token,
+        ViewChildSwap::new(view_filter_swap_steps(view_id, filters, view_metadata)),
+    )
+    .await
 }
 
 pub async fn set_view_sort(
@@ -542,65 +1166,67 @@ pub async fn set_view_sort(
     direction: &str,
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<(), String> {
-    for sort in view_metadata.sorts_for_view(view_id) {
-        metadata_mutation(
-            token,
-            DESTROY_VIEW_SORT_MUTATION,
-            json!({ "input": { "id": sort.id } }),
-        )
-        .await?;
-    }
-
-    metadata_mutation(
+    run_view_child_swap(
         token,
-        CREATE_VIEW_SORT_MUTATION,
-        json!({ "input": {
-            "viewId": view_id,
-            "fieldMetadataId": field_metadata_id,
-            "direction": direction,
-        }}),
+        ViewChildSwap::new(view_sort_swap_steps(
+            view_id,
+            field_metadata_id,
+            direction,
+            view_metadata,
+        )),
     )
-    .await?;
-
-    Ok(())
+    .await
 }
 
-pub async fn create_view_from_current(
-    token: &str,
-    source: &front_core::metadata_store::MinimalView,
-    name: &str,
-    view_type: &str,
-    is_private: bool,
-    view_metadata: &front_core::metadata_store::RecordViewMetadata,
-) -> Result<Value, String> {
-    let created = metadata_mutation(
-        token,
-        CREATE_VIEW_MUTATION,
-        json!({ "input": {
-            "objectMetadataId": source.object_metadata_id,
-            "name": name,
-            "icon": view_icon_for_type(view_type),
-            "type": view_type,
-            "isPrivate": is_private,
-        }}),
-    )
-    .await?;
-    let view = created
-        .get("createView")
-        .cloned()
-        .ok_or_else(|| "The createView mutation returned no view".to_string())?;
-    let view_id = view["id"]
-        .as_str()
-        .ok_or_else(|| "The createView mutation returned no id".to_string())?
-        .to_string();
+fn copy_view_filter_step(
+    view_id: &str,
+    filter: &front_core::metadata_store::RecordViewFilter,
+) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_FILTER_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": filter.field_metadata_id,
+                "operand": filter.operand,
+                "value": filter.value,
+                "subFieldName": filter.sub_field_name,
+            }}),
+        },
+        rollback: None,
+    }
+}
 
+fn copy_view_sort_step(
+    view_id: &str,
+    sort: &front_core::metadata_store::RecordViewSort,
+) -> ViewChildStep {
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_SORT_MUTATION,
+            variables: json!({ "input": {
+                "viewId": view_id,
+                "fieldMetadataId": sort.field_metadata_id,
+                "direction": sort.direction,
+                "subFieldName": sort.sub_field_name,
+            }}),
+        },
+        rollback: None,
+    }
+}
+
+pub fn view_copy_steps(
+    source_id: &str,
+    new_view_id: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewChildStep> {
     let fields = view_metadata
         .view_fields
         .iter()
-        .filter(|field| field.view_id == source.id && field.is_active)
+        .filter(|field| field.view_id == source_id && field.is_active)
         .map(|field| {
             let mut input = json!({
-                "viewId": view_id,
+                "viewId": new_view_id,
                 "fieldMetadataId": field.field_metadata_id,
                 "isVisible": field.is_visible,
                 "isCanonical": field.is_canonical.unwrap_or(true),
@@ -618,50 +1244,104 @@ pub async fn create_view_from_current(
         })
         .collect::<Vec<Value>>();
 
-    if !fields.is_empty() {
-        metadata_mutation(
-            token,
-            CREATE_MANY_VIEW_FIELDS_MUTATION,
-            json!({ "inputs": fields }),
-        )
-        .await?;
-    }
+    let mut steps = if fields.is_empty() {
+        Vec::new()
+    } else {
+        vec![ViewChildStep {
+            call: ViewChildCall {
+                document: CREATE_MANY_VIEW_FIELDS_MUTATION,
+                variables: json!({ "inputs": fields }),
+            },
+            rollback: None,
+        }]
+    };
+    steps.extend(
+        view_metadata
+            .filters_for_view(source_id)
+            .into_iter()
+            .map(|filter| copy_view_filter_step(new_view_id, filter)),
+    );
+    steps.extend(
+        view_metadata
+            .sorts_for_view(source_id)
+            .into_iter()
+            .map(|sort| copy_view_sort_step(new_view_id, sort)),
+    );
+    steps
+}
 
-    for filter in view_metadata.filters_for_view(&source.id) {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_FILTER_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": filter.field_metadata_id,
-                "operand": filter.operand,
-                "value": filter.value,
-                "subFieldName": filter.sub_field_name,
-            }}),
-        )
-        .await?;
+fn destroy_view_call(view_id: &str) -> ViewChildCall {
+    ViewChildCall {
+        document: DESTROY_VIEW_MUTATION,
+        variables: json!({ "input": { "id": view_id } }),
     }
+}
 
-    for sort in view_metadata.sorts_for_view(&source.id) {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_SORT_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": sort.field_metadata_id,
-                "direction": sort.direction,
-                "subFieldName": sort.sub_field_name,
-            }}),
-        )
-        .await?;
+pub async fn create_view_from_current(
+    token: &str,
+    source: &front_core::metadata_store::MinimalView,
+    name: &str,
+    view_type: &str,
+    is_private: bool,
+    main_group_by_field_metadata_id: Option<&str>,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Result<Value, String> {
+    let input = create_view_input(
+        source,
+        name,
+        view_type,
+        is_private,
+        main_group_by_field_metadata_id,
+    )?;
+    let created = metadata_mutation(token, CREATE_VIEW_MUTATION, json!({ "input": input })).await?;
+    let view = created
+        .get("createView")
+        .cloned()
+        .ok_or_else(|| "The createView mutation returned no view".to_string())?;
+    let view_id = view["id"]
+        .as_str()
+        .ok_or_else(|| "The createView mutation returned no id".to_string())?
+        .to_string();
+
+    let steps = view_copy_steps(&source.id, &view_id, view_metadata);
+    if let Err(error) = run_view_child_swap(token, ViewChildSwap::new(steps)).await {
+        let undo = destroy_view_call(&view_id);
+        let _ = metadata_mutation(token, undo.document, undo.variables).await;
+        return Err(error);
     }
 
     Ok(view)
 }
 
+fn create_view_input(
+    source: &front_core::metadata_store::MinimalView,
+    name: &str,
+    view_type: &str,
+    is_private: bool,
+    main_group_by_field_metadata_id: Option<&str>,
+) -> Result<Value, String> {
+    let mut input = json!({
+        "objectMetadataId": source.object_metadata_id,
+        "name": name,
+        "icon": view_icon_for_type(view_type),
+        "type": view_type,
+        "isPrivate": is_private,
+    });
+    if view_type == "KANBAN" {
+        let field_id = main_group_by_field_metadata_id
+            .filter(|field_id| !field_id.is_empty())
+            .ok_or_else(|| String::from("Kanban views require a group-by field"))?;
+        input["mainGroupByFieldMetadataId"] = json!(field_id);
+    }
+    Ok(input)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use front_core::projection::FieldMetadata;
+    use front_core::projection::ObjectMetadata;
+    use front_core::projection::RelationMetadata;
 
     fn view_metadata() -> front_core::metadata_store::RecordViewMetadata {
         serde_json::from_value(serde_json::json!({
@@ -709,6 +1389,209 @@ mod tests {
             change,
             ViewFieldVisibilityChange::Create { position: 10.0, .. }
         ));
+    }
+
+    #[test]
+    fn kanban_create_payload_includes_the_required_group_field_metadata_id() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            ..Default::default()
+        };
+        let input = create_view_input(&source, "By stage", "KANBAN", false, Some("stage-field"))
+            .expect("a Kanban payload has a group-by field");
+
+        assert_eq!(input["objectMetadataId"], "person-object");
+        assert_eq!(input["mainGroupByFieldMetadataId"], "stage-field");
+        assert_eq!(input["type"], "KANBAN");
+        assert_eq!(input["isPrivate"], false);
+    }
+
+    #[test]
+    fn kanban_create_payload_rejects_missing_group_field_metadata_id() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            ..Default::default()
+        };
+
+        assert_eq!(
+            create_view_input(&source, "By stage", "KANBAN", false, None)
+                .expect_err("a Kanban payload requires a group-by field"),
+            "Kanban views require a group-by field"
+        );
+    }
+
+    #[test]
+    fn group_count_filters_preserve_the_view_filter_and_target_the_group_field() {
+        let field = FieldMetadata {
+            name: "stage".to_string(),
+            field_type: "SELECT".to_string(),
+            ..Default::default()
+        };
+        let filter = record_group_filter(
+            Some(serde_json::json!({ "name": { "ilike": "%Ada%" } })),
+            &field,
+            Some("WON"),
+        );
+
+        assert_eq!(
+            filter,
+            serde_json::json!({
+                "and": [
+                    { "name": { "ilike": "%Ada%" } },
+                    { "stage": { "eq": "WON" } },
+                ]
+            })
+        );
+    }
+
+    #[test]
+    fn kanban_columns_offer_load_more_only_after_a_full_page_with_a_cursor() {
+        let page = KanbanGroupPage {
+            value: Some("WON".to_string()),
+            records: vec![serde_json::json!({ "id": "record-1" })],
+            cursor: Some("cursor-1".to_string()),
+        };
+
+        assert!(page.shows_load_more(KANBAN_RECORDS_PER_GROUP));
+        assert!(!page.shows_load_more(KANBAN_RECORDS_PER_GROUP - 1));
+        assert!(!KanbanGroupPage {
+            cursor: None,
+            ..page.clone()
+        }
+        .shows_load_more(KANBAN_RECORDS_PER_GROUP));
+    }
+
+    #[test]
+    fn kanban_group_pages_query_each_column_once_and_keep_view_order() {
+        let unique = unique_group_values(vec![
+            Some("OPEN".to_string()),
+            Some("OPEN".to_string()),
+            None,
+            None,
+            Some("WON".to_string()),
+        ]);
+
+        assert_eq!(
+            unique,
+            vec![Some("OPEN".to_string()), None, Some("WON".to_string())]
+        );
+
+        let aligned = align_group_pages(
+            &unique,
+            vec![
+                KanbanGroupPage {
+                    value: Some("WON".to_string()),
+                    records: Vec::new(),
+                    cursor: None,
+                },
+                KanbanGroupPage {
+                    value: None,
+                    records: Vec::new(),
+                    cursor: Some("null-cursor".to_string()),
+                },
+            ],
+        );
+
+        assert_eq!(
+            aligned
+                .iter()
+                .map(|page| page.value.clone())
+                .collect::<Vec<_>>(),
+            unique
+        );
+        assert_eq!(
+            aligned[0],
+            KanbanGroupPage {
+                value: Some("OPEN".to_string()),
+                records: Vec::new(),
+                cursor: None,
+            }
+        );
+        assert_eq!(aligned[1].cursor.as_deref(), Some("null-cursor"));
+    }
+
+    #[test]
+    fn relation_group_count_filters_use_the_many_to_one_join_column() {
+        let field = FieldMetadata {
+            name: "company".to_string(),
+            field_type: "RELATION".to_string(),
+            relation: Some(RelationMetadata {
+                relation_type: "MANY_TO_ONE".to_string(),
+                target_object_metadata: Box::new(ObjectMetadata::default()),
+            }),
+            ..Default::default()
+        };
+
+        assert_eq!(
+            record_group_filter(None, &field, Some("company-id")),
+            serde_json::json!({ "companyId": { "eq": "company-id" } })
+        );
+        assert_eq!(
+            record_group_filter(None, &field, None),
+            serde_json::json!({ "companyId": { "is": "NULL" } })
+        );
+    }
+
+    #[test]
+    fn relation_group_label_batches_page_more_ids_than_one_request() {
+        let mut values = (0..51)
+            .map(|index| Some(format!("company-{index}")))
+            .collect::<Vec<_>>();
+        values.extend([Some(String::from("company-0")), None]);
+
+        let batches = relation_group_label_batches(&values);
+
+        assert_eq!(batches.len(), 2);
+        assert_eq!(batches[0].len(), RELATION_GROUP_LABEL_BATCH_SIZE);
+        assert_eq!(batches[1], vec![String::from("company-50")]);
+    }
+
+    #[test]
+    fn relation_group_labels_use_target_labels_and_mark_missing_records_deleted() {
+        let target: ObjectMetadata = serde_json::from_value(serde_json::json!({
+            "id": "company-object",
+            "nameSingular": "company",
+            "namePlural": "companies",
+            "labelIdentifierFieldMetadataId": "company-name",
+            "fieldsList": [
+                {"id": "company-name", "name": "name", "label": "Name", "type": "TEXT", "isActive": true}
+            ]
+        }))
+        .expect("target metadata");
+        let records = vec![json!({ "id": "company-a", "name": "Acme" })];
+
+        let labels = relation_group_labels_from_records(
+            &target,
+            &records,
+            &[
+                Some(String::from("company-a")),
+                Some(String::from("company-deleted")),
+                None,
+            ],
+        );
+
+        assert_eq!(labels.get("company-a").map(String::as_str), Some("Acme"));
+        assert_eq!(
+            labels.get("company-deleted").map(String::as_str),
+            Some("Deleted")
+        );
+    }
+
+    #[test]
+    fn record_scan_cancellation_is_shared_with_in_flight_clones() {
+        let scan = RecordScanCancellation::new();
+        let in_flight = scan.clone();
+        assert!(in_flight.ensure_active().is_ok());
+
+        scan.cancel();
+
+        assert!(in_flight.is_cancelled());
+        assert_eq!(
+            in_flight.ensure_active().unwrap_err(),
+            "Record scan cancelled"
+        );
     }
 
     #[test]
@@ -805,5 +1688,186 @@ mod tests {
         assert!(cache.error_token.get_untracked().is_none());
         assert!(cache.error.get_untracked().is_none());
         assert!(cache.data.get_untracked().is_none());
+    }
+
+    fn child_metadata() -> front_core::metadata_store::RecordViewMetadata {
+        serde_json::from_value(serde_json::json!({
+            "viewFields": [
+                {"id": "field-1", "viewId": "view-1", "fieldMetadataId": "name", "position": 0, "isVisible": true, "isActive": true, "size": 120},
+                {"id": "field-2", "viewId": "view-1", "fieldMetadataId": "company", "position": 1, "isVisible": false, "isActive": false},
+                {"id": "field-3", "viewId": "view-2", "fieldMetadataId": "stage", "position": 2, "isVisible": true, "isActive": true, "aggregateOperation": "SUM"}
+            ],
+            "viewFilters": [
+                {"id": "filter-1", "viewId": "view-1", "fieldMetadataId": "name", "operand": "CONTAINS", "value": "old", "viewFilterGroupId": "group-1", "positionInViewFilterGroup": 0, "subFieldName": "firstName", "relationTargetFieldMetadataId": "target-1"},
+                {"id": "filter-2", "viewId": "view-1", "fieldMetadataId": "stage", "operand": "EQ", "value": "NEW"},
+                {"id": "filter-3", "viewId": "view-2", "fieldMetadataId": "name", "operand": "EQ", "value": "other view"}
+            ],
+            "viewSorts": [
+                {"id": "sort-1", "viewId": "view-1", "fieldMetadataId": "name", "direction": "ASC", "subFieldName": "firstName"},
+                {"id": "sort-2", "viewId": "view-2", "fieldMetadataId": "stage", "direction": "DESC"}
+            ]
+        }))
+        .expect("child metadata")
+    }
+
+    fn payload(field: &str, value: &str) -> ViewFilterPayload {
+        ViewFilterPayload {
+            field_metadata_id: field.to_string(),
+            operand: "EQ".to_string(),
+            value: Some(Value::String(value.to_string())),
+            sub_field_name: None,
+        }
+    }
+
+    #[test]
+    fn a_filter_replacement_adds_the_new_set_before_it_removes_the_replaced_one() {
+        let steps = view_filter_swap_steps(
+            "view-1",
+            &[payload("city", "Oslo"), payload("name", "Ada")],
+            &child_metadata(),
+        );
+
+        assert_eq!(steps.len(), 4, "two additions and two replacements");
+        assert_eq!(steps[0].call.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(steps[2].call.document, DESTROY_VIEW_FILTER_MUTATION);
+        assert_eq!(
+            steps[0].call.variables["input"]["positionInViewFilterGroup"],
+            json!(0.0)
+        );
+        assert_eq!(
+            steps[1].call.variables["input"]["positionInViewFilterGroup"],
+            json!(1.0)
+        );
+        assert_eq!(
+            steps[2].call.variables,
+            json!({ "input": { "id": "filter-1" } })
+        );
+    }
+
+    #[test]
+    fn a_replaced_filter_is_restored_with_the_row_it_removed() {
+        let steps = view_filter_swap_steps("view-1", &[payload("city", "Oslo")], &child_metadata());
+        let destroy = &steps[1];
+        let restore = match &destroy.rollback {
+            Some(ViewChildRollback::Recreate(call)) => call,
+            other => panic!("a destroyed filter must carry its own restore: {other:?}"),
+        };
+
+        assert_eq!(restore.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(
+            restore.variables["input"],
+            json!({
+                "id": "filter-1",
+                "viewId": "view-1",
+                "fieldMetadataId": "name",
+                "operand": "CONTAINS",
+                "value": "old",
+                "subFieldName": "firstName",
+                "viewFilterGroupId": "group-1",
+                "positionInViewFilterGroup": 0.0,
+                "relationTargetFieldMetadataId": "target-1"
+            })
+        );
+    }
+
+    #[test]
+    fn a_failed_addition_rolls_back_only_the_rows_the_plan_added() {
+        let mut swap = ViewChildSwap::new(view_filter_swap_steps(
+            "view-1",
+            &[payload("city", "Oslo"), payload("name", "Ada")],
+            &child_metadata(),
+        ));
+        swap.record_success(json!({ "createViewFilter": { "id": "new-1" } }));
+
+        assert_eq!(
+            swap.rollback_calls(),
+            vec![ViewChildCall {
+                document: DESTROY_VIEW_FILTER_MUTATION,
+                variables: json!({ "input": { "id": "new-1" } })
+            }],
+            "the replaced filters were never touched, so they must not be recreated"
+        );
+    }
+
+    #[test]
+    fn a_failed_replacement_restores_removed_rows_and_drops_added_ones() {
+        let mut swap = ViewChildSwap::new(view_filter_swap_steps(
+            "view-1",
+            &[payload("city", "Oslo")],
+            &child_metadata(),
+        ));
+        swap.record_success(json!({ "createViewFilter": { "id": "new-1" } }));
+        swap.record_success(json!({ "destroyViewFilter": { "id": "filter-1" } }));
+        let restored = swap.rollback_calls();
+
+        assert_eq!(restored.len(), 2);
+        assert_eq!(restored[0].document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(restored[0].variables["input"]["id"], json!("filter-1"));
+        assert_eq!(restored[1].document, DESTROY_VIEW_FILTER_MUTATION);
+        assert_eq!(
+            restored[1].variables,
+            json!({ "input": { "id": "new-1" } }),
+            "the rollback unwinds in the order the plan was applied"
+        );
+    }
+
+    #[test]
+    fn a_sort_replacement_removes_the_conflicting_row_before_adding_the_next() {
+        let steps = view_sort_swap_steps("view-1", "name", "DESC", &child_metadata());
+
+        assert_eq!(steps.len(), 2, "only the sorted view contributes a removal");
+        assert_eq!(
+            steps[0].call.variables,
+            json!({ "input": { "id": "sort-1" } })
+        );
+        assert_eq!(steps[1].call.document, CREATE_VIEW_SORT_MUTATION);
+        assert_eq!(
+            steps[1].call.variables["input"],
+            json!({ "viewId": "view-1", "fieldMetadataId": "name", "direction": "DESC" })
+        );
+        match &steps[0].rollback {
+            Some(ViewChildRollback::Recreate(restore)) => {
+                assert_eq!(restore.variables["input"]["id"], json!("sort-1"));
+                assert_eq!(restore.variables["input"]["direction"], json!("ASC"));
+                assert_eq!(
+                    restore.variables["input"]["subFieldName"],
+                    json!("firstName")
+                );
+            }
+            other => panic!("the removed sort must be restorable: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_view_copy_leaves_every_child_to_the_destroy_of_its_parent() {
+        let steps = view_copy_steps("view-1", "copy-1", &child_metadata());
+
+        assert_eq!(steps.len(), 4, "one field batch, two filters, one sort");
+        assert_eq!(steps[0].call.document, CREATE_MANY_VIEW_FIELDS_MUTATION);
+        assert_eq!(
+            steps[0].call.variables["inputs"].as_array().map(Vec::len),
+            Some(1),
+            "inactive and foreign view fields are not copied"
+        );
+        assert_eq!(
+            steps[0].call.variables["inputs"][0]["fieldMetadataId"],
+            json!("name")
+        );
+        assert_eq!(steps[1].call.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(steps[1].call.variables["input"]["viewId"], json!("copy-1"));
+        assert_eq!(steps[2].call.document, CREATE_VIEW_FILTER_MUTATION);
+        assert_eq!(steps[3].call.document, CREATE_VIEW_SORT_MUTATION);
+        assert_eq!(steps[3].call.variables["input"]["viewId"], json!("copy-1"));
+        assert!(
+            steps.iter().all(|step| step.rollback.is_none()),
+            "destroying the copied view cascades to every child, so per-child undo would fight it"
+        );
+        assert_eq!(
+            destroy_view_call("copy-1"),
+            ViewChildCall {
+                document: DESTROY_VIEW_MUTATION,
+                variables: json!({ "input": { "id": "copy-1" } })
+            }
+        );
     }
 }
