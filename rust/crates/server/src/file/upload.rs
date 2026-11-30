@@ -1485,4 +1485,72 @@ mod db_tests {
         assert_eq!(file.mime_type, "text/plain");
         assert_eq!(file.status, "UPLOADED");
     }
+
+    #[tokio::test]
+    async fn cleanup_removes_a_soft_deleted_file_row_with_both_stored_objects() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let mut seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded cleanup workspace");
+        let root = std::env::temp_dir().join(format!("nudge-file-cleanup-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, universal_identifier): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT w.\"workspaceCustomApplicationId\", a.\"universalIdentifier\" \
+             FROM core.workspace w \
+             JOIN core.application a ON a.id = w.\"workspaceCustomApplicationId\" \
+             WHERE w.id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application identifiers");
+        let file_id = Uuid::new_v4();
+        let folder_dir = root
+            .join(seeded.workspace_id.to_string())
+            .join(universal_identifier.to_string())
+            .join(FileFolder::FilesField.as_str());
+        let pending_dir = folder_dir
+            .join(crate::file::validation::PENDING_UPLOAD_PATH_PREFIX)
+            .join(file_id.to_string());
+        std::fs::create_dir_all(&pending_dir).expect("creating storage directories");
+        std::fs::write(folder_dir.join(format!("{file_id}.txt")), b"stored-bytes")
+            .expect("writing the stored object");
+        std::fs::write(pending_dir.join(format!("{file_id}.txt")), b"pending-bytes")
+            .expect("writing the pending object");
+
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
+              \"contentSha256\", \"deletedAt\") \
+             VALUES ($1, 12, $2, $3, $4, 'text/plain', 'UPLOADED', NULL, NULL, now())",
+        )
+        .bind(file_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(format!("files-field/{file_id}.txt"))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("inserting the soft deleted file row");
+
+        let deleted = cleanup_stale_files(&seeded.state)
+            .await
+            .expect("stale file cleanup");
+        let remaining =
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(file_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("counting the soft deleted file row");
+
+        assert!(deleted >= 1);
+        assert_eq!(remaining, 0);
+        assert!(!folder_dir.join(format!("{file_id}.txt")).exists());
+        assert!(!pending_dir.join(format!("{file_id}.txt")).exists());
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }
