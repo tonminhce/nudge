@@ -1182,7 +1182,7 @@ async fn create_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     let dto = index_dto(created);
     publish_metadata_event(
         ctx,
-        "indexMetadata",
+        "index",
         MetadataEventType::Created,
         &created.id.to_string(),
         None,
@@ -1233,7 +1233,7 @@ async fn delete_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     let dto = index_dto(index);
     publish_metadata_event(
         ctx,
-        "indexMetadata",
+        "index",
         MetadataEventType::Deleted,
         &index.id.to_string(),
         Some(dto.clone()),

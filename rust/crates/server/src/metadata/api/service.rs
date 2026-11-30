@@ -6013,11 +6013,14 @@ mod db_tests {
         let payload = stream
             .try_recv()
             .expect("the index create event reaches the subscriber");
-        assert_eq!(
-            payload["metadataEvents"][0]["metadataName"],
-            "indexMetadata"
-        );
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "index");
         assert_eq!(payload["metadataEvents"][0]["type"], "created");
+        assert_eq!(
+            payload["metadataEvents"][0]["updatedCollectionHash"]
+                .as_str()
+                .map(str::len),
+            Some(64)
+        );
 
         let deleted = run_operation(
             &state,
@@ -6034,11 +6037,14 @@ mod db_tests {
         let payload = stream
             .try_recv()
             .expect("the index delete event reaches the subscriber");
-        assert_eq!(
-            payload["metadataEvents"][0]["metadataName"],
-            "indexMetadata"
-        );
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "index");
         assert_eq!(payload["metadataEvents"][0]["type"], "deleted");
+        assert_eq!(
+            payload["metadataEvents"][0]["updatedCollectionHash"]
+                .as_str()
+                .map(str::len),
+            Some(64)
+        );
     }
 
     #[tokio::test]
