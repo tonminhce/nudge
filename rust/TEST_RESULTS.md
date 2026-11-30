@@ -401,3 +401,11 @@ After refreshing the cached parity session through the normal login-token exchan
 shared select builder used by `findMany`; the company-edge divergence reported after `7d553ed`
 is not present on the current HEAD. Evidence: `parity/reference/find-many-first2-verification.json`.
 No database rows were deleted or modified.
+
+### Read-only record parity sweep (2026-11-30)
+
+All 11 read-only `record-parity.py` scenarios matched Twenty 2.61.0 on commit `8375393` with
+0 gaps and 0 diffs: findMany-first2, findOne, company-filter, orderBy-pagination,
+error-bad-filter, rest-findMany, filter-operators, bad-cursor, reverse-relation,
+order-nulls-first and rest-detail. Mutation/merge scenarios were excluded because they create
+and destroy records. Evidence: `parity/reference/read-only-record-parity-2026-11-30.json`.
