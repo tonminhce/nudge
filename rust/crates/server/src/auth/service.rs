@@ -273,9 +273,12 @@ pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedU
     )
     .await?;
 
-    sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{}\"", schema_name))
-        .execute(&mut *transaction)
-        .await?;
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "CREATE SCHEMA IF NOT EXISTS \"{}\"",
+        schema_name
+    )))
+    .execute(&mut *transaction)
+    .await?;
 
     transaction.commit().await?;
 

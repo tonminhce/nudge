@@ -1502,7 +1502,8 @@ async fn upstream_view_rows<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    let mut query = sqlx::query_as::<_, R>(sql).bind(ctx.workspace_id);
+    let mut query =
+        sqlx::query_as::<_, R>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     for param in params {
         query = match param {
@@ -1528,7 +1529,8 @@ async fn upstream_view_row<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    let mut query = sqlx::query_as::<_, R>(sql).bind(ctx.workspace_id);
+    let mut query =
+        sqlx::query_as::<_, R>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     query = match param {
         ViewParam::Uuid(value) => query.bind(value),
@@ -1573,10 +1575,10 @@ async fn upstream_view_children<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    let rows: Vec<R> = sqlx::query_as(&format!(
+    let rows: Vec<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
          AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
-    ))
+    )))
     .bind(ctx.workspace_id)
     .bind(view_id)
     .fetch_all(&ctx.state.core_pool)
@@ -1596,10 +1598,10 @@ async fn upstream_view_single<R>(
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    let row: Option<R> = sqlx::query_as(&format!(
+    let row: Option<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND id = $2 \
          AND \"deletedAt\" IS NULL"
-    ))
+    )))
     .bind(ctx.workspace_id)
     .bind(id)
     .fetch_optional(&ctx.state.core_pool)
@@ -2004,7 +2006,8 @@ where
         " ORDER BY position {order}, id {order} LIMIT ${limit_index}"
     ));
 
-    let mut rows_query = sqlx::query_as::<_, R>(&sql).bind(ctx.workspace_id);
+    let mut rows_query =
+        sqlx::query_as::<_, R>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     for param in &params {
         match param {
@@ -2186,7 +2189,8 @@ async fn list_page(
 
     sql.push_str(&format!(" ORDER BY id {order} LIMIT ${limit_index}"));
 
-    let mut rows_query = sqlx::query_as::<_, (Uuid,)>(&sql).bind(ctx.workspace_id);
+    let mut rows_query =
+        sqlx::query_as::<_, (Uuid,)>(sqlx::AssertSqlSafe(sql.to_owned())).bind(ctx.workspace_id);
 
     for param in &params {
         match param {

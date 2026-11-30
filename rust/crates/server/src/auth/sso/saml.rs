@@ -210,38 +210,31 @@ pub fn extract_assertion(document: &Document, assertion: NodeId) -> AuthResult<P
 }
 
 fn extract_assertion_email(document: &Document, assertion: NodeId) -> Option<String> {
-    for attribute in
-        descendants_including(document, assertion, SAML_ASSERTION_NAMESPACE, "Attribute")
-    {
-        let name = document
-            .get_attribute(attribute, "Name")
-            .unwrap_or_default();
+    find_assertion_attribute(document, assertion, "email")
+        .or_else(|| find_assertion_attribute(document, assertion, "mail"))
+        .or_else(|| {
+            descendants_including(document, assertion, SAML_ASSERTION_NAMESPACE, "NameID")
+                .into_iter()
+                .next()
+                .and_then(|element| document.text_content(element))
+                .map(|text| text.trim().to_string())
+        })
+}
 
-        if name == "email" || name == "mail" {
-            if let Some(value) = first_child(
+fn find_assertion_attribute(document: &Document, assertion: NodeId, name: &str) -> Option<String> {
+    descendants_including(document, assertion, SAML_ASSERTION_NAMESPACE, "Attribute")
+        .into_iter()
+        .find(|attribute| document.get_attribute(*attribute, "Name") == Some(name))
+        .and_then(|attribute| {
+            first_child(
                 document,
                 attribute,
                 SAML_ASSERTION_NAMESPACE,
                 "AttributeValue",
-            ) {
-                let text = document.text_content(value).unwrap_or_default();
-                let text = text.trim();
-
-                if !text.is_empty() {
-                    return Some(text.to_string());
-                }
-            }
-        }
-    }
-
-    let name_id = descendants_including(document, assertion, SAML_ASSERTION_NAMESPACE, "NameID")
-        .into_iter()
-        .next()
-        .and_then(|element| document.text_content(element))
+            )
+        })
+        .and_then(|value| document.text_content(value))
         .map(|text| text.trim().to_string())
-        .filter(|text| !text.is_empty());
-
-    name_id
 }
 
 fn verify_assertion_with_key(
@@ -735,10 +728,24 @@ async fn consume_assertion_first_use(
     assertion_id: &str,
     valid_until: DateTime<Utc>,
 ) -> AuthResult<()> {
+    consume_assertion_in_redis(
+        &state.redis,
+        identity_provider_id,
+        assertion_id,
+        valid_until,
+    )
+    .await
+}
+
+async fn consume_assertion_in_redis(
+    client: &redis::Client,
+    identity_provider_id: &str,
+    assertion_id: &str,
+    valid_until: DateTime<Utc>,
+) -> AuthResult<()> {
     let ttl = (valid_until - Utc::now()).num_seconds().max(1);
 
-    let mut connection = state
-        .redis
+    let mut connection = client
         .get_multiplexed_async_connection()
         .await
         .map_err(|error| AuthError::internal(error.to_string()))?;
@@ -769,6 +776,9 @@ mod tests {
     use super::*;
     use oxixml_dsig::RsaPrivateKey as XmlRsaPrivateKey;
     use rsa::pkcs1::EncodeRsaPrivateKey;
+    use rsa::pkcs8::EncodePublicKey;
+    use rsa::signature::SignatureEncoding;
+    use rsa::signature::Signer;
 
     const RESPONSE_FIXTURE: &str = r#"<samlp:Response xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" ID="_resp" Version="2.0" Destination="https://server/auth/saml/callback/idp-1">
       <samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/></samlp:Status>
@@ -790,19 +800,88 @@ mod tests {
 
     const TEST_CERTIFICATE_BASE64: &str = "MIIBpDCCAQ2gAwIBAgIFASNFZ4kwDQYJKoZIhvcNAQELBQAwFjEUMBIGA1UEAwwLT3hpWE1MIFRlc3QwHhcNMjYwMTAxMDAwMDAwWhcNMzYwMTAxMDAwMDAwWjAWMRQwEgYDVQQDDAtPeGlYTUwgVGVzdDCBnzANBgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAjkcoCslxEus5u8QIPMAYjDIpNgX12fbWalSPmhbKjlNeR5ukRjB0xBJqYvncXrPl7lHzDemgFsdEbJCvTgF1imtaMkc6yfaHkJ4+RgzPR2SBU4KEaVq69fNR5Dco0vl/VUZD54drPqBBvXhiqwpAK3ZLHcPSLxzRQi1a20l+tlUCAwEAATANBgkqhkiG9w0BAQsFAAOBgQAbgJ1S/Y0svcUZpowjNkA5BxrXfJNopeDC6Rxz77AHzTfqnwkVWkjAYxY8mfbeCQkEucKK2FxB8bv1WzDE/rlW5h8jtyxmvYA3d/imKCjC7SPcibgHh55nIkmwA9oXpLL5C4rM0fcApbudoveWWwRHWAlxDiusBrr8vbzaDOByHA==";
 
-    fn test_signing_key() -> SigningKey {
-        let mut rng = rand::thread_rng();
-        let private_key = rsa::RsaPrivateKey::new(&mut rng, 1024).unwrap();
-        let encoded = private_key.to_pkcs1_der().unwrap();
-        let key = XmlRsaPrivateKey::from_der(encoded.as_bytes()).unwrap();
-        SigningKey::rsa(key)
+    fn der_element(tag: u8, content: &[u8]) -> Vec<u8> {
+        let mut encoded = vec![tag];
+        if content.len() < 128 {
+            encoded.push(u8::try_from(content.len()).unwrap());
+        } else {
+            let length = content.len().to_be_bytes();
+            let first = length
+                .iter()
+                .position(|byte| *byte != 0)
+                .unwrap_or(length.len());
+            let significant = &length[first..];
+            encoded.push(0x80 | u8::try_from(significant.len()).unwrap());
+            encoded.extend_from_slice(significant);
+        }
+        encoded.extend_from_slice(content);
+        encoded
     }
 
-    fn signed_test_response() -> (Document, SigningKey, NodeId) {
+    fn der_sequence(content: &[u8]) -> Vec<u8> {
+        der_element(0x30, content)
+    }
+
+    fn rsa_sha256_algorithm_identifier() -> Vec<u8> {
+        let mut content = der_element(
+            0x06,
+            &[0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b],
+        );
+        content.extend(der_element(0x05, &[]));
+        der_sequence(&content)
+    }
+
+    fn test_certificate_pem(private_key: &rsa::PrivateKey) -> String {
+        let name_attribute = {
+            let mut content = der_element(0x06, &[0x55, 0x04, 0x03]);
+            content.extend(der_element(0x0c, b"test-idp"));
+            der_sequence(&content)
+        };
+        let issuer = {
+            let set = der_element(0x31, &name_attribute);
+            der_sequence(&set)
+        };
+        let validity = {
+            let mut content = der_element(0x17, b"200101000000Z");
+            content.extend(der_element(0x17, b"491231235959Z"));
+            der_sequence(&content)
+        };
+        let subject_public_key_info = private_key
+            .to_public_key()
+            .to_public_key_der()
+            .unwrap()
+            .as_bytes()
+            .to_vec();
+        let algorithm = rsa_sha256_algorithm_identifier();
+        let mut tbs_content = der_element(0x02, &[0x01]);
+        tbs_content.extend_from_slice(&algorithm);
+        tbs_content.extend_from_slice(&issuer);
+        tbs_content.extend_from_slice(&validity);
+        tbs_content.extend_from_slice(&issuer);
+        tbs_content.extend_from_slice(&subject_public_key_info);
+        let tbs_certificate = der_sequence(&tbs_content);
+        let signing_key = rsa::pkcs1v15::SigningKey::<rsa::sha2::Sha256>::new(private_key.clone());
+        let signature = signing_key.sign(&tbs_certificate);
+        let mut signature_bits = vec![0];
+        signature_bits.extend_from_slice(signature.to_bytes().as_ref());
+        let mut certificate_content = tbs_certificate;
+        certificate_content.extend_from_slice(&algorithm);
+        certificate_content.extend(der_element(0x03, &signature_bits));
+        let certificate = STANDARD.encode(der_sequence(&certificate_content));
+
+        format!("-----BEGIN CERTIFICATE-----\n{certificate}\n-----END CERTIFICATE-----")
+    }
+
+    fn signed_test_response() -> (Document, SigningKey, NodeId, String) {
         let mut document = parse_xml(RESPONSE_FIXTURE).unwrap();
         let (_, assertion) = response_and_assertion(&document).unwrap();
         let assertion_id = document.get_attribute(assertion, "ID").unwrap();
-        let signing_key = test_signing_key();
+        let mut rng = rand_10::rng();
+        let private_key = rsa::PrivateKey::new(&mut rng, 1024).unwrap();
+        let encoded = private_key.to_pkcs1_der().unwrap();
+        let dsig_private_key = XmlRsaPrivateKey::from_der(encoded.as_bytes()).unwrap();
+        let signing_key = SigningKey::rsa(dsig_private_key);
+        let certificate_pem = test_certificate_pem(&private_key);
         let signature_node = SignatureBuilder::new(SignatureAlgorithm::RsaSha256)
             .canonicalization(CanonicalizationAlgorithm::Exclusive1_0)
             .prefix("ds")
@@ -816,7 +895,7 @@ mod tests {
             .build_into(&mut document, assertion)
             .unwrap();
         oxixml_dsig::sign(&mut document, signature_node, &signing_key).unwrap();
-        (document, signing_key, assertion)
+        (document, signing_key, assertion, certificate_pem)
     }
 
     #[test]
@@ -880,6 +959,48 @@ mod tests {
             "https://server/auth/saml/callback/idp-1"
         )
         .is_ok());
+    }
+
+    #[test]
+    fn xml_parser_rejects_duplicate_attributes() {
+        let error = parse_xml(r#"<Response ID="first" ID="second"/>"#).unwrap_err();
+
+        assert!(error
+            .messages
+            .join(", ")
+            .to_lowercase()
+            .contains("duplicate"));
+    }
+
+    #[test]
+    fn xml_parser_decodes_text_entities_once() {
+        let document = parse_xml(
+            "<Response><NameID>first&amp;middle&#x26;last@example.com</NameID></Response>",
+        )
+        .unwrap();
+        let root = document.document_element().unwrap();
+        let name_id = document
+            .get_elements_by_tag_name(root, "NameID")
+            .next()
+            .unwrap();
+
+        assert_eq!(
+            document.text_content(name_id).as_deref(),
+            Some("first&middle&last@example.com")
+        );
+    }
+
+    #[test]
+    fn email_attributes_follow_profile_email_then_mail_then_name_id() {
+        let fixture = RESPONSE_FIXTURE.replace(
+            "</saml:AttributeStatement>",
+            "<saml:Attribute Name=\"email\"><saml:AttributeValue>primary&#x40;example.com</saml:AttributeValue></saml:Attribute></saml:AttributeStatement>",
+        );
+        let document = parse_xml(&fixture).unwrap();
+        let (_, assertion_node) = response_and_assertion(&document).unwrap();
+        let assertion = extract_assertion(&document, assertion_node).unwrap();
+
+        assert_eq!(assertion.email.as_deref(), Some("primary@example.com"));
     }
 
     #[test]
@@ -959,7 +1080,7 @@ mod tests {
 
     #[test]
     fn signed_assertion_verifies_with_its_configured_key() {
-        let (document, signing_key, assertion) = signed_test_response();
+        let (document, signing_key, assertion, _) = signed_test_response();
 
         verify_assertion_with_key(
             &document,
@@ -970,8 +1091,15 @@ mod tests {
     }
 
     #[test]
+    fn signed_assertion_verifies_with_the_stored_certificate() {
+        let (document, _, assertion, certificate) = signed_test_response();
+
+        verify_assertion_with_certificate(&document, assertion, &certificate).unwrap();
+    }
+
+    #[test]
     fn signed_assertion_rejects_a_different_idp_certificate() {
-        let (document, _, assertion) = signed_test_response();
+        let (document, _, assertion, _) = signed_test_response();
         let certificate = format!(
             "-----BEGIN CERTIFICATE-----\n{TEST_CERTIFICATE_BASE64}\n-----END CERTIFICATE-----"
         );
@@ -987,7 +1115,7 @@ mod tests {
 
     #[test]
     fn signed_assertion_rejects_changed_claims() {
-        let (mut document, signing_key, assertion) = signed_test_response();
+        let (mut document, signing_key, assertion, _) = signed_test_response();
         let value = document
             .get_elements_by_tag_name_ns(
                 assertion,
@@ -1015,7 +1143,7 @@ mod tests {
 
     #[test]
     fn callback_rejects_an_assertion_for_another_provider() {
-        let (document, _, assertion) = signed_test_response();
+        let (document, _, assertion, _) = signed_test_response();
 
         let error = validate_assertion_audience(
             &document,
@@ -1027,6 +1155,29 @@ mod tests {
         assert_eq!(
             error.messages.join(", "),
             "Authentication error: SAML assertion audience mismatch"
+        );
+    }
+
+    #[test]
+    fn signed_assertion_rejects_a_wrapped_duplicate_id() {
+        let (document, signing_key, _, _) = signed_test_response();
+        let wrapped = document.to_xml().replace(
+            "</samlp:Response>",
+            "<attacker ID=\"_assertion1\">decoy@example.com</attacker></samlp:Response>",
+        );
+        let document = parse_xml(&wrapped).unwrap();
+        let (_, assertion) = response_and_assertion(&document).unwrap();
+
+        let error = verify_assertion_with_key(
+            &document,
+            assertion,
+            &FixedKey::new(signing_key.verification_key()),
+        )
+        .unwrap_err();
+
+        assert_eq!(
+            error.messages.join(", "),
+            "Authentication error: Invalid signature"
         );
     }
 
@@ -1047,14 +1198,36 @@ mod tests {
         assert!(decode_saml_response("").is_err());
     }
 
-    #[test]
-    fn replay_keys_use_the_upstream_namespace() {
-        let idp = "11111111-2222-3333-4444-555555555555";
-        let assertion_id = "_a1";
+    #[tokio::test]
+    async fn redis_replay_guard_consumes_an_assertion_only_once() {
+        let Ok(redis_url) = std::env::var("TEST_REDIS_URL") else {
+            return;
+        };
+        let client = redis::Client::open(redis_url).unwrap();
+        let identity_provider_id = Uuid::new_v4().to_string();
+        let assertion_id = format!("_{}", Uuid::new_v4().simple());
+        let valid_until = Utc::now() + chrono::Duration::minutes(5);
+
+        consume_assertion_in_redis(&client, &identity_provider_id, &assertion_id, valid_until)
+            .await
+            .unwrap();
+        let replay =
+            consume_assertion_in_redis(&client, &identity_provider_id, &assertion_id, valid_until)
+                .await
+                .unwrap_err();
 
         assert_eq!(
-            format!("saml-assertion:consumed:{idp}:{assertion_id}"),
-            "saml-assertion:consumed:11111111-2222-3333-4444-555555555555:_a1"
+            replay.messages.join(", "),
+            "SAML assertion has already been used"
         );
+
+        let mut connection = client.get_multiplexed_async_connection().await.unwrap();
+        let _: i64 = redis::cmd("DEL")
+            .arg(format!(
+                "saml-assertion:consumed:{identity_provider_id}:{assertion_id}"
+            ))
+            .query_async(&mut connection)
+            .await
+            .unwrap();
     }
 }

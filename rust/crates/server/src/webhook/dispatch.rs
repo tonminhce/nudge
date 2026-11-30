@@ -36,6 +36,8 @@ pub struct MetadataEventBatchInput {
 #[serde(rename_all = "camelCase")]
 pub struct PreparedRecordDelivery {
     pub workspace_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_id: Option<String>,
     pub event_name: String,
     pub object_metadata_id: String,
     pub object_metadata_name_singular: String,
@@ -51,6 +53,7 @@ impl std::fmt::Debug for PreparedRecordDelivery {
         formatter
             .debug_struct("PreparedRecordDelivery")
             .field("workspace_id", &self.workspace_id)
+            .field("event_id", &self.event_id)
             .field("event_name", &self.event_name)
             .field("object_metadata_id", &self.object_metadata_id)
             .field(
@@ -77,6 +80,7 @@ impl PreparedRecordDelivery {
     ) -> WebhookDeliveryRequest {
         let payload = record_event_payload(&RecordWebhookEventInput {
             target_url: subscription.target_url.clone(),
+            event_id: self.event_id.clone(),
             event_name: self.event_name.clone(),
             object_metadata_id: self.object_metadata_id.clone(),
             object_metadata_name_singular: self.object_metadata_name_singular.clone(),
@@ -194,6 +198,19 @@ pub fn record_delivery_id(
     hex::encode(Sha256::digest(bytes))
 }
 
+pub fn record_event_id(batch: &RecordEventBatchInput, event: &Value) -> String {
+    let material = (
+        "nudge-webhook-record-event-v1",
+        &batch.workspace_id,
+        &batch.name,
+        &batch.object_metadata_id,
+        &batch.object_metadata_name_singular,
+        canonical_json(event),
+    );
+    let bytes = serde_json::to_vec(&material).expect("webhook event ids serialize");
+    hex::encode(Sha256::digest(bytes))
+}
+
 pub fn prepare_record_event(
     batch: &RecordEventBatchInput,
     subscription: &WebhookSubscription,
@@ -203,6 +220,14 @@ pub fn prepare_record_event(
     let (record, updated_fields) = transform_event_to_webhook_record(&batch.name, event);
     let delivery = PreparedRecordDelivery {
         workspace_id: batch.workspace_id.clone(),
+        event_id: Some(
+            event
+                .get("eventId")
+                .and_then(Value::as_str)
+                .filter(|event_id| !event_id.is_empty())
+                .map(str::to_string)
+                .unwrap_or_else(|| record_event_id(batch, event)),
+        ),
         event_name: batch.name.clone(),
         object_metadata_id: batch.object_metadata_id.clone(),
         object_metadata_name_singular: batch.object_metadata_name_singular.clone(),
@@ -350,6 +375,7 @@ mod tests {
             (
                 "person.created",
                 serde_json::json!({
+                    "eventId": "11111111-1111-4111-8111-111111111111",
                     "recordId": "1",
                     "userId": "u1",
                     "workspaceMemberId": "m1",
@@ -361,6 +387,7 @@ mod tests {
             (
                 "person.updated",
                 serde_json::json!({
+                    "eventId": "22222222-2222-4222-8222-222222222222",
                     "recordId": "1",
                     "properties": {
                         "before": { "id": "1", "name": "Grace" },
@@ -374,6 +401,7 @@ mod tests {
             (
                 "person.deleted",
                 serde_json::json!({
+                    "eventId": "33333333-3333-4333-8333-333333333333",
                     "recordId": "1",
                     "properties": { "before": { "id": "1", "name": "Ada" } }
                 }),
@@ -395,6 +423,7 @@ mod tests {
             let request = prepared.request_for_subscription(&subscription);
             let mut expected = serde_json::json!({
                 "targetUrl": subscription.target_url,
+                "eventId": batch.events[0]["eventId"],
                 "eventName": name,
                 "objectMetadata": { "id": "o1", "nameSingular": "person" },
                 "workspaceId": "w1",
@@ -482,6 +511,48 @@ mod tests {
     }
 
     #[test]
+    fn fallback_event_ids_are_stable_for_canonical_producer_idless_events() {
+        let subscription = subscription();
+        let batch = RecordEventBatchInput {
+            name: "person.updated".to_string(),
+            workspace_id: "w1".to_string(),
+            object_metadata_id: "o1".to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events: Vec::new(),
+        };
+        let event = serde_json::json!({
+            "recordId": "record-1",
+            "properties": {
+                "after": { "id": "record-1", "name": "Ada" },
+                "updatedFields": ["name"]
+            }
+        });
+        let reordered_event = serde_json::json!({
+            "properties": {
+                "updatedFields": ["name"],
+                "after": { "name": "Ada", "id": "record-1" }
+            },
+            "recordId": "record-1"
+        });
+
+        assert!(event.get("eventId").is_none());
+        assert_eq!(
+            record_event_id(&batch, &event),
+            record_event_id(&batch, &reordered_event)
+        );
+
+        let first = prepare_record_event(&batch, &subscription, &event, fixed_date());
+        let replay = prepare_record_event(&batch, &subscription, &reordered_event, fixed_date());
+
+        assert_eq!(
+            first.delivery.event_id.as_deref(),
+            Some(record_event_id(&batch, &event).as_str())
+        );
+        assert_eq!(first.delivery.event_id, replay.delivery.event_id);
+        assert_eq!(first.delivery_id, replay.delivery_id);
+    }
+
+    #[test]
     fn prepared_webhook_events_never_serialize_the_record_secret() {
         let subscription = subscription();
         let batch = RecordEventBatchInput {
@@ -490,6 +561,7 @@ mod tests {
             object_metadata_id: "o1".to_string(),
             object_metadata_name_singular: "webhook".to_string(),
             events: vec![serde_json::json!({
+                "eventId": "44444444-4444-4444-8444-444444444444",
                 "recordId": "record-1",
                 "properties": {
                     "before": {
@@ -627,6 +699,58 @@ mod tests {
         assert_eq!(outcomes.len(), 25);
         assert!(outcomes.iter().all(|outcome| outcome.success));
         assert_eq!(*received.lock().unwrap(), 25);
+
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn metadata_delivery_does_not_retry_failed_http_calls() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let received = Arc::new(Mutex::new(0usize));
+        let counter = Arc::clone(&received);
+
+        let server = tokio::spawn(async move {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            let mut buffer = [0u8; 4096];
+            while let Ok(read) = socket.read(&mut buffer).await {
+                if read == 0 {
+                    break;
+                }
+
+                if buffer[..read]
+                    .windows(4)
+                    .any(|window| window == b"\r\n\r\n")
+                {
+                    *counter.lock().unwrap() += 1;
+                    let _ = socket
+                        .write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n")
+                        .await;
+                    break;
+                }
+            }
+        });
+
+        let request = WebhookDeliveryRequest {
+            target_url: format!("http://{addr}/hook"),
+            webhook_id: "webhook-1".to_string(),
+            event_name: "metadata.view.updated".to_string(),
+            secret: None,
+            payload_json: "{\"eventName\":\"metadata.view.updated\"}".to_string(),
+            delivery_id: None,
+        };
+        let outcomes = deliver_webhook_requests(
+            std::sync::Arc::new(crate::webhook::sender::default_webhook_client()),
+            vec![request],
+        )
+        .await;
+
+        assert_eq!(outcomes.len(), 1);
+        assert!(!outcomes[0].success);
+        assert_eq!(outcomes[0].status, Some(503));
+        assert_eq!(*received.lock().unwrap(), 1);
 
         server.abort();
     }

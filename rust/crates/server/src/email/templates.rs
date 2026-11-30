@@ -1948,6 +1948,38 @@ mod tests {
         }
     }
 
+    fn assert_template_rendered_by_service(key: &str) {
+        use crate::email::config::{EmailDriver, EmailSendConfig};
+
+        let (expected_html, expected_text) = golden_hashes()
+            .into_iter()
+            .find_map(|(candidate, html, text)| (candidate == key).then_some((html, text)))
+            .expect("canonical template hash");
+        let config = EmailSendConfig {
+            driver: EmailDriver::Logger,
+            from_name: "Twenty".to_string(),
+            from_address: "noreply@twenty.com".to_string(),
+            smtp: None,
+        };
+        let message = crate::email::service::build_message(
+            &config,
+            "recipient@example.test",
+            "template render",
+            &canonical(key),
+        );
+
+        assert_eq!(
+            sha256_hex(message.html.as_bytes()),
+            expected_html,
+            "{key} html"
+        );
+        assert_eq!(
+            sha256_hex(message.text.as_bytes()),
+            expected_text,
+            "{key} text"
+        );
+    }
+
     #[test]
     fn canonical_renders_match_upstream_sha256() {
         let mut failures = Vec::new();
@@ -1968,6 +2000,96 @@ mod tests {
             "canonical renders drifted from the upstream emails package: {}",
             failures.join(", ")
         );
+    }
+
+    #[test]
+    fn verification_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("verification");
+        assert_template_rendered_by_service("verificationUpdate");
+    }
+
+    #[test]
+    fn password_reset_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("passwordReset");
+        assert_template_rendered_by_service("passwordResetNoPassword");
+    }
+
+    #[test]
+    fn invite_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("invite");
+        assert_template_rendered_by_service("inviteNameOnly");
+        assert_template_rendered_by_service("inviteLogoOnly");
+        assert_template_rendered_by_service("inviteNoLogo");
+    }
+
+    #[test]
+    fn password_update_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("passwordUpdate");
+    }
+
+    #[test]
+    fn backup_code_used_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("twoFactorBackupUsed");
+    }
+
+    #[test]
+    fn backup_codes_regenerated_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("twoFactorCodesRegen");
+    }
+
+    #[test]
+    fn recovery_code_issued_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("twoFactorRecoveryIssued");
+    }
+
+    #[test]
+    fn two_factor_removed_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("twoFactorRemoved");
+    }
+
+    #[test]
+    fn two_factor_reset_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("twoFactorReset");
+    }
+
+    #[test]
+    fn server_admin_access_changed_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("serverAdmin");
+    }
+
+    #[test]
+    fn approved_access_domain_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("approvedDomain");
+        assert_template_rendered_by_service("approvedDomainFull");
+        assert_template_rendered_by_service("approvedDomainLogoOnly");
+        assert_template_rendered_by_service("approvedDomainEmpty");
+    }
+
+    #[test]
+    fn warn_suspended_workspace_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("warnSuspended");
+    }
+
+    #[test]
+    fn clean_suspended_workspace_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("cleanSuspended");
+    }
+
+    #[test]
+    fn billing_subscription_renewing_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("billingRenewing");
+        assert_template_rendered_by_service("billingRenewingHello");
+    }
+
+    #[test]
+    fn billing_trial_converting_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("billingConvertingMonth");
+        assert_template_rendered_by_service("billingConvertingYear");
+    }
+
+    #[test]
+    fn billing_trial_ending_template_is_rendered_by_email_service() {
+        assert_template_rendered_by_service("billingEnding");
     }
 
     #[test]

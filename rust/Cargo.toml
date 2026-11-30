@@ -7,11 +7,12 @@ members = ["crates/core", "crates/server", "crates/front-ui", "crates/front-core
 [workspace.package]
 edition = "2021"
 license = "AGPL-3.0"
-rust-version = "1.85"
+rust-version = "1.94"
 
 [workspace.dependencies]
 nudge-core = { path = "crates/core" }
 
+crypto-bigint = "0.7.6"
 anyhow = "1"
 aes-gcm = "0.10"
 base32 = "0.5"
@@ -22,19 +23,19 @@ oxixml-dsig = "=0.1.2"
 oxixml-dom = "=0.1.2"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 percent-encoding = "2"
-quick-xml = "0.37"
+quick-xml = "0.41"
 regex = "1"
 chrono-tz = "0.10"
 hkdf = "0.12"
 hex = "0.4"
 hmac = "0.12"
-p256 = { version = "0.13", features = ["ecdsa", "pem", "pkcs8"] }
+p256 = { version = "0.14", features = ["ecdsa", "pem", "pkcs8"] }
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = [
   "rustls-tls",
   "json",
 ] }
-rsa = { version = "0.9", features = ["sha2"] }
+rsa = { version = "0.10", features = ["pkcs1v15"] }
 sha1 = "0.10"
 sha2 = "0.10"
 axum = { version = "0.8", features = ["macros"] }
@@ -42,7 +43,7 @@ chrono = { version = "0.4", features = ["serde"] }
 redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-sqlx = { version = "0.8", default-features = false, features = [
+sqlx = { version = "0.9", default-features = false, features = [
   "runtime-tokio",
   "tls-rustls",
   "postgres",

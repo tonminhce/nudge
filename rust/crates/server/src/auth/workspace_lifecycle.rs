@@ -1100,9 +1100,12 @@ async fn activate_workspace(
 
     let schema_name = workspace_schema_name(&workspace_id);
 
-    sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{}\"", schema_name))
-        .execute(&mut *transaction)
-        .await?;
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "CREATE SCHEMA IF NOT EXISTS \"{}\"",
+        schema_name
+    )))
+    .execute(&mut *transaction)
+    .await?;
 
     let admin_role_id = Uuid::new_v4();
     let member_role_id = Uuid::new_v4();

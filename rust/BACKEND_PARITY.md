@@ -66,12 +66,15 @@ Upstream enqueues after commit, fans out through `webhook-queue`, matches
 flat JSON POST with a 5,000 ms timeout, and signs
 `${timestamp}:${JSON.stringify(payloadWithoutSecret)}` using HMAC-SHA256. Network and
 non-2xx failures are caught and returned as `success:false`; they do not trigger HTTP
-retry. The local record-event path now prepares stable delivery IDs and enqueues into
-a Redis-backed lease/retry queue with four workers, deduplication receipts, bounded
-backoff and subscription revalidation. Local HTTP/queue tests and the Redis Lua
-scripts passed against isolated Redis 7; live failover, receipt expiry and reference
-delivery parity remain open. Metadata events still use the older in-process delivery
-path.
+retry. The local record-event path now generates `eventId` once at event production,
+preserves it through dispatch, uses a canonical fallback for producer-ID-less events,
+and enqueues into a Redis-backed lease/retry queue with four workers, deduplication
+receipts, bounded backoff and subscription revalidation. Receiver HTTP failures are
+terminal; processing/subscription-reload failures retain bounded queue retries. Legacy
+queued deliveries without `eventId` still deserialize and omit the ID outbound. Local
+HTTP/queue tests and the Redis Lua scripts passed against isolated Redis 7; live failover,
+receipt expiry and reference delivery parity remain open. Metadata events still use the
+older in-process delivery path.
 
 ### Standard index views for existing workspaces
 
@@ -254,3 +257,14 @@ without a reload. Evidence: `parity/ui/metadata-event-evidence.json`.
 The index mutations publish the same way (`indexMetadata` created and deleted), and the metadata
 events reach a subscriber with the upstream names. The `rls-criteria-deny-37` and
 `channel-visibility-36` branches are ancestors of main, so their work is already merged.
+
+## Database user-input errors (IMPLEMENTED, unit verified 2026-11-30)
+
+`RunnerError::database` classifies the same PostgreSQL failures as
+`workspace-query-executor/error-handling/compute-workspace-query-executor-exception.util.ts`:
+23505 becomes `A duplicate entry was detected: unique constraint <table>.<constraint> was violated`
+with "This record already exists. Please check your data and try again."; 22P02, 23502, 23503 and
+23001 become BAD_USER_INPUT with the upstream invalid-input, missing-field, missing-related-record
+and restrict guidance. Unknown failures stay INTERNAL_SERVER_ERROR. The GraphQL adapter returns
+code BAD_USER_INPUT and the userFriendlyMessage without an extra subCode, matching the upstream
+`UserInputError` path.
