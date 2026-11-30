@@ -1866,8 +1866,6 @@ mod tests {
     use crate::metadata::flat::FlatIndexMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
-    use crate::query::entry::schema::WorkspaceSchema;
-    use crate::query::runner::test_support;
 
     fn fixture_uuid(value: u128) -> Uuid {
         Uuid::from_u128(value)
