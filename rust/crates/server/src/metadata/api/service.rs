@@ -7003,6 +7003,429 @@ mod db_tests {
         );
     }
 
+    async fn views_flag_members(
+        state: &AppState,
+        workspace_id: Uuid,
+    ) -> (
+        crate::auth::middleware::AuthContext,
+        crate::auth::middleware::AuthContext,
+    ) {
+        let mut members = Vec::new();
+
+        for label in ["flag-holder", "plain-member"] {
+            let user_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.\"user\" (id, email, \"passwordHash\", \"isEmailVerified\", \
+                 \"firstName\", \"lastName\") \
+                 VALUES ($1, $2, 'hash', true, 'View', 'Member')",
+            )
+            .bind(user_id)
+            .bind(format!("{label}-{user_id}@nudge.test"))
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the view member");
+
+            let user_workspace_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.\"userWorkspace\" \
+                 (id, \"userId\", \"workspaceId\", locale) VALUES ($1, $2, $3, 'en')",
+            )
+            .bind(user_workspace_id)
+            .bind(user_id)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the view member workspace");
+
+            members.push(user_workspace_id);
+        }
+
+        let default_role_id: (Uuid,) =
+            sqlx::query_as("SELECT \"defaultRoleId\" FROM core.\"workspace\" WHERE id = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the default role");
+        let plain_role_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" (id, \"universalIdentifier\", label, \"applicationId\", \
+             \"workspaceId\") \
+             VALUES ($1, $2, 'Plain role', \
+             (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3), $3)",
+        )
+        .bind(plain_role_id)
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the plain role");
+
+        for (user_workspace_id, role_id) in
+            [(members[0], default_role_id.0), (members[1], plain_role_id)]
+        {
+            sqlx::query(
+                "INSERT INTO core.\"roleTarget\" \
+                 (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
+                  \"applicationId\") \
+                 SELECT $1, $2, $3, $4, w.\"workspaceCustomApplicationId\" \
+                 FROM core.\"workspace\" w WHERE w.id = $1",
+            )
+            .bind(workspace_id)
+            .bind(role_id)
+            .bind(user_workspace_id)
+            .bind(Uuid::new_v4())
+            .execute(&state.core_pool)
+            .await
+            .expect("targeting the role at the member");
+        }
+
+        let permission_flag_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $2), \
+             $3, 'VIEWS', 'Views', 'SETTINGS')",
+        )
+        .bind(permission_flag_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the views permission flag");
+
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3), $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(default_role_id.0)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(permission_flag_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("granting the views flag to the default role");
+
+        (
+            view_auth_context(workspace_id, Some(members[0])),
+            view_auth_context(workspace_id, Some(members[1])),
+        )
+    }
+
+    #[tokio::test]
+    async fn view_child_mutations_require_the_view_permission() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let (granted, plain) = views_flag_members(&state, workspace_id).await;
+        let keyless = view_api_key_context(workspace_id, None);
+
+        let view = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Guarded view",
+                "icon": "IconTable",
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            view.errors.is_empty(),
+            "the flag holder can create the guarded view: {}",
+            view.to_json()
+        );
+        let view_id = node(&view, "createView")["id"]
+            .as_str()
+            .expect("guarded view id")
+            .to_string();
+        let private = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Guarded private view",
+                "icon": "IconTable",
+                "isPrivate": true,
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            private.errors.is_empty(),
+            "the flag holder can create a private view: {}",
+            private.to_json()
+        );
+        let private_view_id = node(&private, "createView")["id"]
+            .as_str()
+            .expect("private view id")
+            .to_string();
+
+        let view_field = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id, "fieldMetadataId": field_id.to_string() }),
+            Some(&granted),
+        )
+        .await;
+        let view_field_id = node(&view_field, "createViewField")["id"]
+            .as_str()
+            .expect("view field id")
+            .to_string();
+        let view_filter = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": view_id,
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "CONTAINS",
+                "value": "Ada",
+            }),
+            Some(&granted),
+        )
+        .await;
+        let view_filter_id = node(&view_filter, "createViewFilter")["id"]
+            .as_str()
+            .expect("view filter id")
+            .to_string();
+        let filter_group = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewFilterGroup",
+            json!({ "viewId": view_id, "logicalOperator": "OR" }),
+            Some(&granted),
+        )
+        .await;
+        let filter_group_id = node(&filter_group, "createViewFilterGroup")["id"]
+            .as_str()
+            .expect("filter group id")
+            .to_string();
+        let view_sort = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": view_id,
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "ASC",
+            }),
+            Some(&granted),
+        )
+        .await;
+        let view_sort_id = node(&view_sort, "createViewSort")["id"]
+            .as_str()
+            .expect("view sort id")
+            .to_string();
+        let field_group = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewFieldGroup",
+            json!({ "viewId": view_id, "name": "Details", "position": 0.0 }),
+            Some(&granted),
+        )
+        .await;
+        let field_group_id = node(&field_group, "createViewFieldGroup")["id"]
+            .as_str()
+            .expect("field group id")
+            .to_string();
+        let private_sort = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": private_view_id.clone(),
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "DESC",
+            }),
+            Some(&granted),
+        )
+        .await;
+        let private_sort_id = node(&private_sort, "createViewSort")["id"]
+            .as_str()
+            .expect("private sort id")
+            .to_string();
+
+        let refused = [
+            ("destroyViewField", json!({ "id": view_field_id.clone() })),
+            (
+                "createViewFilter",
+                json!({
+                    "viewId": view_id.clone(),
+                    "fieldMetadataId": field_id.to_string(),
+                    "operand": "IS",
+                    "value": "Bob",
+                }),
+            ),
+            ("destroyViewFilter", json!({ "id": view_filter_id.clone() })),
+            (
+                "updateViewFilterGroup",
+                json!({ "id": filter_group_id.clone(), "logicalOperator": "NOT" }),
+            ),
+            (
+                "destroyViewFilterGroup",
+                json!({ "id": filter_group_id.clone() }),
+            ),
+            (
+                "createViewSort",
+                json!({
+                    "viewId": view_id.clone(),
+                    "fieldMetadataId": Uuid::new_v4().to_string(),
+                    "direction": "DESC",
+                }),
+            ),
+            ("destroyViewSort", json!({ "id": view_sort_id.clone() })),
+            (
+                "createViewFieldGroup",
+                json!({ "viewId": view_id.clone(), "name": "Refused group" }),
+            ),
+            (
+                "destroyViewFieldGroup",
+                json!({ "id": field_group_id.clone() }),
+            ),
+        ];
+
+        for (name, input) in refused {
+            let denied =
+                run_operation_with_auth(&state, workspace_id, name, input.clone(), Some(&plain))
+                    .await;
+            assert_eq!(
+                first_error_message(&denied),
+                "You do not have permission to modify this view",
+                "{name} must require the views flag: {}",
+                denied.to_json()
+            );
+            assert_eq!(denied.errors[0].code, "FORBIDDEN");
+
+            let as_key =
+                run_operation_with_auth(&state, workspace_id, name, input, Some(&keyless)).await;
+            assert_eq!(
+                first_error_message(&as_key),
+                "You do not have permission to modify this view",
+                "{name} must resolve a principal before writing: {}",
+                as_key.to_json()
+            );
+        }
+
+        let foreign_sort = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "destroyViewSort",
+            json!({ "id": private_sort_id.clone() }),
+            Some(&plain),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&foreign_sort),
+            "You do not have permission to modify this view",
+            "a child of another member's private view is not modifiable without the flag"
+        );
+
+        let live_field: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewField\" WHERE id = $1 AND \"deletedAt\" IS NULL",
+        )
+        .bind(Uuid::parse_str(&view_field_id).expect("view field uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the guarded view field");
+        let live_filter: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewFilter\" WHERE \"viewId\" = $1 AND \"deletedAt\" IS NULL",
+        )
+        .bind(Uuid::parse_str(&view_id).expect("view uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the guarded view filters");
+        let live_group: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewFilterGroup\" WHERE id = $1 AND \"deletedAt\" IS NULL",
+        )
+        .bind(Uuid::parse_str(&filter_group_id).expect("filter group uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the guarded filter groups");
+        let live_sort: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewSort\" WHERE id = $1 AND \"deletedAt\" IS NULL",
+        )
+        .bind(Uuid::parse_str(&view_sort_id).expect("sort uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the guarded sorts");
+        let live_field_group: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewFieldGroup\" WHERE \"viewId\" = $1 AND \"deletedAt\" IS NULL",
+        )
+        .bind(Uuid::parse_str(&view_id).expect("view uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the guarded field groups");
+        let private_sort_live: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewSort\" WHERE id = $1 AND \"deletedAt\" IS NULL",
+        )
+        .bind(Uuid::parse_str(&private_sort_id).expect("private sort uuid"))
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the private view's sort");
+
+        assert_eq!(
+            (
+                live_field.0,
+                live_filter.0,
+                live_group.0,
+                live_sort.0,
+                live_field_group.0,
+                private_sort_live.0
+            ),
+            (1, 1, 1, 1, 1, 1),
+            "a refused child mutation must not change stored metadata"
+        );
+
+        let allowed = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": view_id.clone(),
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "DESC",
+            }),
+            Some(&plain),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&allowed),
+            "You do not have permission to modify this view",
+            "the plain member stays refused even for a sort the flag holder already made"
+        );
+
+        let flag_holder_sort = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "destroyViewSort",
+            json!({ "id": view_sort_id }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(
+            node(&flag_holder_sort, "destroyViewSort"),
+            json!(true),
+            "the flag holder can destroy the sort: {}",
+            flag_holder_sort.to_json()
+        );
+    }
+
     #[tokio::test]
     async fn view_mutations_publish_metadata_events_to_the_subscribers() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {

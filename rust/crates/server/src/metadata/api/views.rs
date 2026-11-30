@@ -1494,6 +1494,7 @@ async fn load_view_field(
 pub async fn destroy_view_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewField", &input).await?;
+    assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewField", id).await?, None).await?;
     let row: Option<ViewFieldRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewField\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FIELD_NODE_COLUMNS}"
@@ -1526,6 +1527,7 @@ pub async fn create_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(&input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
     let owner = view_owner(ctx, view_id).await?;
     let field_metadata_id = optional_uuid(&input, "fieldMetadataId")?
         .ok_or_else(|| GraphQlError::user_input("fieldMetadataId is required"))?;
@@ -1726,6 +1728,12 @@ async fn load_view_filter(
 pub async fn destroy_view_filter(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilter", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFilter", id).await?,
+        None,
+    )
+    .await?;
     let row: Option<ViewFilterRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewFilter\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FILTER_NODE_COLUMNS}"
@@ -1843,6 +1851,12 @@ pub async fn create_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
 pub async fn update_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilterGroup", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFilterGroup", id).await?,
+        None,
+    )
+    .await?;
     let before = sqlx::query_as::<_, ViewFilterGroupRow>(
         "SELECT id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
          \"logicalOperator\"::text AS logical_operator, \
@@ -1883,6 +1897,12 @@ pub async fn update_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
 pub async fn destroy_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilterGroup", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFilterGroup", id).await?,
+        None,
+    )
+    .await?;
     let before = sqlx::query_as::<_, ViewFilterGroupRow>(
         "SELECT id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
          \"logicalOperator\"::text AS logical_operator, \
@@ -1923,6 +1943,7 @@ pub async fn create_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(&input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
     let owner = view_owner(ctx, view_id).await?;
     let field_metadata_id = optional_uuid(&input, "fieldMetadataId")?
         .ok_or_else(|| GraphQlError::user_input("fieldMetadataId is required"))?;
@@ -2040,6 +2061,7 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
 pub async fn destroy_view_sort(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewSort", &input).await?;
+    assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewSort", id).await?, None).await?;
     let before = sqlx::query_as::<_, ViewSortRow>(sqlx::AssertSqlSafe(format!(
         "SELECT {VIEW_SORT_NODE_COLUMNS} FROM core.\"viewSort\" WHERE id = $1 \
          AND \"workspaceId\" = $2"
@@ -2308,6 +2330,7 @@ async fn create_view_field_group_entry(
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let view_id = optional_uuid(input, "viewId")?
         .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    assert_can_modify_view(ctx, Some(view_id), None).await?;
     let _ = view_owner(ctx, view_id).await?;
     let id = optional_uuid(input, "id")?.unwrap_or_else(Uuid::new_v4);
 
@@ -2421,6 +2444,12 @@ pub async fn update_view_field_group(ctx: &OperationContext<'_>) -> Result<Value
 pub async fn destroy_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFieldGroup", &input).await?;
+    assert_can_modify_view(
+        ctx,
+        child_parent_view_id(ctx, "viewFieldGroup", id).await?,
+        None,
+    )
+    .await?;
     let row: Option<ViewFieldGroupRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "DELETE FROM core.\"viewFieldGroup\" WHERE id = $1 AND \"workspaceId\" = $2 RETURNING \
          {VIEW_FIELD_GROUP_NODE_COLUMNS}"
