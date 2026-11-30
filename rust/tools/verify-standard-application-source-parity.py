@@ -10,6 +10,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from ts_value_loader import Parser
 from ts_value_loader import Repository
 
 SERVER_UTILS = (
@@ -34,11 +35,6 @@ PAGE_LAYOUT_CONFIG_DIR = (
     "packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/"
     "utils/page-layout-config"
 )
-LAYOUT_REFERENCE_RE = re.compile(
-    r"STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS\s*\.\s*([A-Za-z0-9_]+)\s*"
-    r"(?:\.\s*tabs\s*\.\s*([A-Za-z0-9_]+))?"
-    r"(?:\s*\.\s*widgets\s*\.\s*([A-Za-z0-9_]+))?"
-)
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFINITIONS_PATH = os.path.join(
     REPO_ROOT, "crates", "server", "src", "standard_application", "definitions.rs"
@@ -48,6 +44,29 @@ GENERATOR_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "generate-standard-application-content.py",
 )
+LAYOUT_TEMPLATE_PATH = (
+    "packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/"
+    "constants/standard-page-layout-tabs.template.ts"
+)
+SHARED_TYPES_PATH = "packages/twenty-shared/src/types/index.ts"
+FIELD_DISPLAY_MODE_PATH = (
+    "packages/twenty-server/src/engine/metadata-modules/page-layout-widget/"
+    "enums/field-display-mode.enum.ts"
+)
+DASHBOARD_WIDGET_SOURCE_PATH = (
+    "packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/"
+    "utils/page-layout-widget/compute-my-first-dashboard-widgets.util.ts"
+)
+WIDGET_MAPS_SOURCE_PATH = (
+    "packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/"
+    "utils/page-layout-widget/build-standard-flat-page-layout-widget-metadata-maps.util.ts"
+)
+DEFAULT_LEGACY_GRID_POSITION = {
+    "row": 0,
+    "column": 0,
+    "rowSpan": 1,
+    "columnSpan": 12,
+}
 NESTED_MARKER_RE = re.compile(
     r"@@nudge:([A-Za-z]+):([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})@@"
 )
@@ -87,7 +106,7 @@ class ParityRepository(Repository):
             and callee[2] == "stringify"
         ):
             value = self.evaluate(node[2][0], scope)
-            return json.dumps(value, separators=(",", ":"), sort_keys=True)
+            return json.dumps(value, separators=(",", ":"))
         return super().evaluate_call(node, scope)
 
 
@@ -347,56 +366,6 @@ def timeline_activity_type_rows(repository):
     return rows
 
 
-def layout_config_references(repository):
-    directory = os.path.join(repository.root, PAGE_LAYOUT_CONFIG_DIR)
-    referenced = set()
-    for path in sorted(glob.glob(os.path.join(directory, "*.ts"))):
-        if "__tests__" in path:
-            continue
-        with open(path) as handle:
-            text = handle.read()
-        for match in LAYOUT_REFERENCE_RE.finditer(text):
-            referenced.add(match.groups())
-    return referenced
-
-
-def page_layout_rows(repository):
-    identifiers = repository.load_module(PAGE_LAYOUT_IDENTIFIERS_PATH)[
-        "STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS"
-    ]
-    referenced = layout_config_references(repository)
-    layout_keys = {group[0] for group in referenced}
-    tab_keys = {group[:2] for group in referenced if group[1]}
-    widget_keys = {group for group in referenced if group[2]}
-    layouts = []
-    tabs = []
-    widgets = []
-    for layout_key, definition in identifiers.items():
-        if not isinstance(definition, dict) or "universalIdentifier" not in definition:
-            continue
-        if layout_key not in layout_keys:
-            continue
-        layouts.append({"universalIdentifier": definition["universalIdentifier"]})
-        for tab_key, tab in (definition.get("tabs") or {}).items():
-            if (layout_key, tab_key) not in tab_keys:
-                continue
-            tabs.append(
-                {
-                    "universalIdentifier": tab["universalIdentifier"],
-                    "pageLayoutUniversalIdentifier": definition["universalIdentifier"],
-                }
-            )
-            for widget_key, widget in (tab.get("widgets") or {}).items():
-                if (layout_key, tab_key, widget_key) not in widget_keys:
-                    continue
-                widgets.append(
-                    {
-                        "universalIdentifier": widget["universalIdentifier"],
-                        "pageLayoutTabUniversalIdentifier": tab["universalIdentifier"],
-                    }
-                )
-    return layouts, tabs, widgets
-
 
 def record_form_eligible(field):
     if field.get("isSystemSideEffect") or field.get("isSystem"):
@@ -443,6 +412,10 @@ def record_form_rows(object_metadata, field_rows):
                 "objectMetadataUniversalIdentifier": obj["universalIdentifier"],
                 "name": "Creation Form",
                 "type": "RECORD_FORM",
+                "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier": None,
+                "isFirstTabPinned": True,
+                "isSystemSideEffect": True,
+                "deletedAt": None,
             }
         )
         tabs.append(
@@ -450,9 +423,16 @@ def record_form_rows(object_metadata, field_rows):
                 "universalIdentifier": tab_identifier,
                 "pageLayoutUniversalIdentifier": layout_identifier,
                 "title": "Fields",
+                "position": 10,
+                "icon": "IconList",
+                "layoutMode": "VERTICAL_LIST",
+                "isActive": True,
+                "isSystemSideEffect": True,
+                "overrides": None,
+                "deletedAt": None,
             }
         )
-        for field in ordered:
+        for index, field in enumerate(ordered):
             widgets.append(
                 {
                     "universalIdentifier": deterministic_uuid(
@@ -460,8 +440,27 @@ def record_form_rows(object_metadata, field_rows):
                         "%s:%s" % (tab_identifier, field["universalIdentifier"]),
                     ),
                     "pageLayoutTabUniversalIdentifier": tab_identifier,
+                    "title": "",
                     "type": "FORM_FIELD",
+                    "position": {"layoutMode": "VERTICAL_LIST", "index": index},
+                    "gridPosition": dict(DEFAULT_LEGACY_GRID_POSITION),
+                    "conditionalDisplay": None,
+                    "conditionalAvailabilityExpression": None,
+                    "objectMetadataUniversalIdentifier": obj["universalIdentifier"],
+                    "isActive": True,
+                    "isSystemSideEffect": True,
+                    "overrides": None,
+                    "deletedAt": None,
+                    "configurationType": "FORM_FIELD",
                     "fieldMetadataUniversalIdentifier": field["universalIdentifier"],
+                    "expectedConfiguration": {
+                        "configurationType": ("value", "FORM_FIELD"),
+                        "fieldMetadataId": (
+                            "marker",
+                            "fieldMetadata",
+                            field["universalIdentifier"],
+                        ),
+                    },
                 }
             )
     return layouts, tabs, widgets
@@ -646,31 +645,6 @@ def generated_definitions(baseline_path, definitions_path, core_sql_path, docume
         }
     ]
 
-
-def coverage(name, source_rows, baseline_rows, key=None):
-    baseline_by_uid = {row["universalIdentifier"]: row for row in baseline_rows}
-    missing = []
-    mismatched = []
-    for row in source_rows:
-        baseline = baseline_by_uid.get(row["universalIdentifier"])
-        if baseline is None:
-            missing.append(row["universalIdentifier"])
-        elif key is not None and normalise(baseline.get(key)) != normalise(row.get(key)):
-            mismatched.append((row["universalIdentifier"], key))
-    source_by_uid = {row["universalIdentifier"] for row in source_rows}
-    return {
-        "table": name,
-        "sourceRows": len(source_rows),
-        "baselineRows": len(baseline_rows),
-        "matchedInBaseline": len(source_rows) - len(missing),
-        "missingFromBaseline": sorted(missing),
-        "missingFromSource": sorted(
-            row["universalIdentifier"]
-            for row in baseline_rows
-            if row["universalIdentifier"] not in source_by_uid
-        ),
-        "mismatchedColumns": mismatched,
-    }
 
 
 def object_views(repository):
@@ -892,17 +866,6 @@ def view_filter_rows(repository, objects):
     return rows
 
 
-def canonical_json(value):
-    for _ in range(3):
-        if isinstance(value, (dict, list)):
-            return json.dumps(value, separators=(",", ":"), sort_keys=True)
-        if not isinstance(value, str):
-            return value
-        try:
-            value = json.loads(value)
-        except ValueError:
-            return value
-
 
 def tool_module(name):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
@@ -1027,10 +990,359 @@ def captured_value_types(baseline, core_sql_path):
 
 
 def baseline_view_filter_rows(baseline):
-    return [
-        dict(row, value=canonical_json(row.get("value")))
-        for row in baseline["viewFilter"]
-    ]
+    return list(baseline["viewFilter"])
+
+
+def layout_scope(repository, objects):
+    scope = dict(repository.load_module(LAYOUT_TEMPLATE_PATH))
+    scope.update(repository.load_module(FIELD_DISPLAY_MODE_PATH))
+    shared = repository.load_module(SHARED_TYPES_PATH)
+    for name in ("PageLayoutType", "WidgetType", "PageLayoutTabLayoutMode"):
+        scope[name] = shared[name]
+    scope["STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS"] = repository.load_module(
+        PAGE_LAYOUT_IDENTIFIERS_PATH
+    )["STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS"]
+    scope["STANDARD_OBJECTS"] = objects
+    return scope
+
+
+def evaluate_layout_config(repository, relative, scope):
+    with open(os.path.join(repository.root, relative)) as handle:
+        text = handle.read()
+
+    local = dict(scope)
+    for match in re.finditer(
+        r"(?m)^const\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=", text
+    ):
+        name = match.group(1)
+        if name in local:
+            continue
+        parser = Parser(text[match.end() :])
+        local[name] = repository.evaluate(parser.parse_expression(), local)
+
+    exported = {}
+    for match in re.finditer(
+        r"export\s+const\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=", text
+    ):
+        parser = Parser(text[match.end() :])
+        exported[match.group(1)] = repository.evaluate(parser.parse_expression(), local)
+
+    return exported
+
+
+def layout_configs(repository, scope):
+    directory = os.path.join(repository.root, PAGE_LAYOUT_CONFIG_DIR)
+    configs = []
+    for name in sorted(os.listdir(directory)):
+        if not name.endswith(".config.ts"):
+            continue
+        relative = os.path.join(PAGE_LAYOUT_CONFIG_DIR, name)
+        exported = evaluate_layout_config(repository, relative, scope)
+        for config in exported.values():
+            if isinstance(config, dict) and "tabs" in config:
+                configs.append(config)
+    return configs
+
+
+def widget_grid_position(position):
+    if isinstance(position, dict) and position.get("layoutMode") == "GRID":
+        return {
+            "row": position.get("row"),
+            "column": position.get("column"),
+            "rowSpan": position.get("rowSpan"),
+            "columnSpan": position.get("columnSpan"),
+        }
+    return dict(DEFAULT_LEGACY_GRID_POSITION)
+
+
+def dashboard_widget_specs(repository, objects):
+    with open(os.path.join(repository.root, DASHBOARD_WIDGET_SOURCE_PATH)) as handle:
+        text = handle.read()
+
+    specs = {}
+    pattern = re.compile(
+        r"widgetName: '([A-Za-z0-9_]+)',\s*"
+        r"title: '([^']*)',\s*"
+        r"type: WidgetType\.([A-Z_]+),\s*"
+        r"position: \{\s*"
+        r"layoutMode: PageLayoutTabLayoutMode\.([A-Z_]+),\s*"
+        r"row: ([0-9]+),\s*"
+        r"column: ([0-9]+),\s*"
+        r"rowSpan: ([0-9]+),\s*"
+        r"columnSpan: ([0-9]+),\s*"
+        r"\}",
+        re.S,
+    )
+    for match in pattern.finditer(text):
+        name, title, widget_type, layout_mode, row, column, row_span, column_span = (
+            match.groups()
+        )
+        specs[name] = {
+            "title": title,
+            "type": widget_type,
+            "position": {
+                "layoutMode": layout_mode,
+                "row": int(row),
+                "column": int(column),
+                "rowSpan": int(row_span),
+                "columnSpan": int(column_span),
+            },
+        }
+
+    object_pattern = re.compile(
+        r"objectMetadataUniversalIdentifier:\s*"
+        r"(?:STANDARD_OBJECTS\.([A-Za-z0-9_]+)\.universalIdentifier|null),\s*"
+        r"context: \{\s*"
+        r"layoutName: 'myFirstDashboard',\s*"
+        r"tabTitle: 'tab1',\s*"
+        r"widgetName: '([A-Za-z0-9_]+)'",
+        re.S,
+    )
+    for match in object_pattern.finditer(text):
+        object_name, widget_name = match.groups()
+        if widget_name in specs:
+            specs[widget_name]["objectMetadataUniversalIdentifier"] = (
+                None
+                if object_name is None
+                else objects[object_name]["universalIdentifier"]
+            )
+
+    for spec in specs.values():
+        spec.setdefault("objectMetadataUniversalIdentifier", None)
+
+    return specs
+
+
+def widget_type_maps(repository):
+    with open(os.path.join(repository.root, WIDGET_MAPS_SOURCE_PATH)) as handle:
+        text = handle.read()
+
+    types = set(
+        re.findall(
+            r"RECORD_PAGE_LAYOUT_WIDGET_TYPES = \[(.*?)\];", text, re.S
+        )
+        and re.findall(r"WidgetType\.([A-Z_]+)", re.findall(r"RECORD_PAGE_LAYOUT_WIDGET_TYPES = \[(.*?)\];", text, re.S)[0])
+    )
+
+    configuration_types = {}
+    block = re.search(
+        r"WIDGET_TYPE_TO_CONFIGURATION_TYPE[^=]*=\s*\{(.*?)\n\};", text, re.S
+    )
+    if block is not None:
+        for widget_type, configuration_type in re.findall(
+            r"\[WidgetType\.([A-Z_]+)\]:\s*WidgetConfigurationType\.([A-Z_]+)",
+            block.group(1),
+        ):
+            configuration_types[widget_type] = configuration_type
+
+    fields_views = {}
+    block = re.search(
+        r"RECORD_PAGE_FIELDS_VIEW_NAME_BY_OBJECT[^=]*=\s*\{(.*?)\n\};", text, re.S
+    )
+    if block is not None:
+        for object_name, view_name in re.findall(
+            r"([A-Za-z0-9_]+):\s*'([A-Za-z0-9_]+)'", block.group(1)
+        ):
+            fields_views[object_name] = view_name
+
+    return types, configuration_types, fields_views
+
+
+def expected_widget_configuration(
+    widget_type,
+    configuration_types,
+    field_identifier,
+    field_display_mode,
+    embedded_view_identifier,
+    fields_view_identifier,
+):
+    configuration_type = configuration_types.get(widget_type)
+    if configuration_type is None:
+        return {}
+
+    expected = {"configurationType": ("value", configuration_type)}
+    if widget_type == "FIELDS":
+        expected["newFieldDefaultVisibility"] = ("value", True)
+        if fields_view_identifier is not None:
+            expected["viewId"] = ("marker", "view", fields_view_identifier)
+        return expected
+    if widget_type == "FIELD":
+        if field_identifier is not None:
+            expected["fieldMetadataId"] = (
+                "marker",
+                "fieldMetadata",
+                field_identifier,
+            )
+        expected["fieldDisplayMode"] = ("value", field_display_mode or "CARD")
+        if embedded_view_identifier is not None:
+            expected["viewId"] = ("marker", "view", embedded_view_identifier)
+        return expected
+    return expected
+
+
+def fields_view_identifier(objects, object_names, fields_views, widget_type, config):
+    if widget_type != "FIELDS":
+        return None
+    object_name = object_names.get(config["objectUniversalIdentifier"])
+    if object_name is None:
+        return None
+    view_name = fields_views.get(object_name)
+    if view_name is None:
+        return None
+    views = objects[object_name].get("views") or {}
+    view = views.get(view_name)
+    return None if view is None else view["universalIdentifier"]
+
+
+def source_layout_rows(repository, objects):
+    scope = layout_scope(repository, objects)
+    dashboard = dashboard_widget_specs(repository, objects)
+    record_page_types, configuration_types, fields_views = widget_type_maps(
+        repository
+    )
+
+    layouts = []
+    tabs = []
+    widgets = []
+    object_names = {
+        value["universalIdentifier"]: name for name, value in objects.items()
+    }
+    for config in layout_configs(repository, scope):
+        layout_identifier = config["universalIdentifier"]
+        record_page = config["type"] == "RECORD_PAGE"
+        layouts.append(
+            {
+                "universalIdentifier": layout_identifier,
+                "name": config["name"],
+                "type": config["type"],
+                "objectMetadataUniversalIdentifier": config[
+                    "objectUniversalIdentifier"
+                ],
+                "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier": config[
+                    "defaultTabUniversalIdentifier"
+                ],
+                "isFirstTabPinned": True,
+                "isSystemSideEffect": record_page,
+                "deletedAt": None,
+            }
+        )
+
+        for tab in config["tabs"].values():
+            tabs.append(
+                {
+                    "universalIdentifier": tab["universalIdentifier"],
+                    "pageLayoutUniversalIdentifier": layout_identifier,
+                    "title": tab["title"],
+                    "position": tab["position"],
+                    "icon": tab["icon"],
+                    "layoutMode": tab["layoutMode"],
+                    "isActive": True,
+                    "isSystemSideEffect": record_page,
+                    "overrides": None,
+                    "deletedAt": None,
+                }
+            )
+
+            for widget_key, widget in tab["widgets"].items():
+                spec = dashboard.get(widget_key, widget)
+                position = spec.get("position")
+                widget_type = spec.get("type")
+                if widget_type is None:
+                    continue
+                if widget_key in dashboard:
+                    object_identifier = dashboard[widget_key][
+                        "objectMetadataUniversalIdentifier"
+                    ]
+                elif widget_type in record_page_types:
+                    object_identifier = config["objectUniversalIdentifier"]
+                else:
+                    object_identifier = None
+                widgets.append(
+                    {
+                        "universalIdentifier": widget["universalIdentifier"],
+                        "pageLayoutTabUniversalIdentifier": tab[
+                            "universalIdentifier"
+                        ],
+                        "title": spec.get("title"),
+                        "type": widget_type,
+                        "position": position,
+                        "gridPosition": widget_grid_position(position),
+                        "conditionalDisplay": widget.get("conditionalDisplay"),
+                        "conditionalAvailabilityExpression": widget.get(
+                            "conditionalAvailabilityExpression"
+                        ),
+                        "objectMetadataUniversalIdentifier": object_identifier,
+                        "isActive": True,
+                        "isSystemSideEffect": record_page,
+                        "overrides": None,
+                        "deletedAt": None,
+                        "expectedConfiguration": expected_widget_configuration(
+                            widget_type,
+                            configuration_types,
+                            widget.get("fieldUniversalIdentifier"),
+                            widget.get("fieldDisplayMode"),
+                            widget.get("embeddedViewUniversalIdentifier"),
+                            fields_view_identifier(
+                                objects,
+                                object_names,
+                                fields_views,
+                                widget_type,
+                                config,
+                            ),
+                        ),
+                    }
+                )
+
+    return layouts, tabs, widgets
+
+
+def without_widget_index(row):
+    position = row.get("position")
+    if not isinstance(position, dict) or "index" not in position:
+        return row
+    trimmed = dict(position)
+    trimmed.pop("index")
+    return dict(row, position=trimmed)
+
+
+def widget_configuration_comparison(source_widgets, baseline_widgets, objects):
+    source_by_uid = {row["universalIdentifier"]: row for row in source_widgets}
+    baseline_by_uid = {row["universalIdentifier"]: row for row in baseline_widgets}
+    mismatched = []
+    uncovered = {}
+
+    for identifier in sorted(set(source_by_uid) & set(baseline_by_uid)):
+        derived = source_by_uid[identifier]
+        configuration = baseline_by_uid[identifier].get("configuration") or {}
+        expected = derived.get("expectedConfiguration") or {}
+        if not expected:
+            continue
+
+        for key, expectation in sorted(expected.items()):
+            stored = configuration.get(key)
+            if expectation[0] == "marker":
+                if nested_marker(stored, expectation[1]) != expectation[2]:
+                    mismatched.append((identifier, "configuration.%s" % key))
+                    break
+            elif stored != expectation[1]:
+                mismatched.append((identifier, "configuration.%s" % key))
+                break
+
+        for key in configuration:
+            if key not in expected:
+                uncovered[key] = uncovered.get(key, 0) + 1
+
+    return {
+        "table": "widgetConfiguration",
+        "sourceRows": len(source_by_uid),
+        "baselineRows": len(baseline_by_uid),
+        "missingFromSource": sorted(set(baseline_by_uid) - set(source_by_uid)),
+        "mismatchedColumns": sorted(mismatched),
+        "uncoveredConfigurationKeys": dict(sorted(uncovered.items())),
+    }
+
+
+DECLARED_UNCOVERED_CONFIGURATION_KEYS = {"body", "viewId"}
 
 
 def compare(name, source_rows, baseline_rows, keys):
@@ -1060,6 +1372,20 @@ def compare(name, source_rows, baseline_rows, keys):
     }
 
 
+def canonical_value(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else value
+    if isinstance(value, int):
+        return value
+    if isinstance(value, dict):
+        return {key: canonical_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [canonical_value(item) for item in value]
+    return value
+
+
 def normalise(value):
     if isinstance(value, bool):
         return ("boolean", value)
@@ -1069,7 +1395,7 @@ def normalise(value):
         return None
     if isinstance(value, str):
         return value
-    return ("json", json.dumps(value, sort_keys=True))
+    return ("json", json.dumps(canonical_value(value), sort_keys=True))
 
 
 VIEW_KEYS = [
@@ -1132,6 +1458,44 @@ VIEW_FILTER_KEYS = [
     "subFieldName",
     "positionInViewFilterGroup",
     "relationTargetFieldMetadataUniversalIdentifier",
+]
+
+
+PAGE_LAYOUT_KEYS = [
+    "name",
+    "type",
+    "objectMetadataUniversalIdentifier",
+    "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier",
+    "isFirstTabPinned",
+    "isSystemSideEffect",
+    "deletedAt",
+]
+
+PAGE_LAYOUT_TAB_KEYS = [
+    "title",
+    "position",
+    "icon",
+    "layoutMode",
+    "pageLayoutUniversalIdentifier",
+    "isActive",
+    "isSystemSideEffect",
+    "overrides",
+    "deletedAt",
+]
+
+PAGE_LAYOUT_WIDGET_KEYS = [
+    "title",
+    "type",
+    "position",
+    "gridPosition",
+    "conditionalDisplay",
+    "conditionalAvailabilityExpression",
+    "pageLayoutTabUniversalIdentifier",
+    "objectMetadataUniversalIdentifier",
+    "isActive",
+    "isSystemSideEffect",
+    "overrides",
+    "deletedAt",
 ]
 
 
@@ -1297,13 +1661,13 @@ def main():
         field_metadata = json.load(handle)
 
     source_views = view_rows(repository, objects)
-    layouts, tabs, widgets = page_layout_rows(repository)
+    layouts, tabs, widgets = source_layout_rows(repository, objects)
     form_layouts, form_tabs, form_widgets = record_form_rows(
         object_metadata, field_metadata
     )
     layouts = layouts + form_layouts
     tabs = tabs + form_tabs
-    widgets = widgets + form_widgets
+    widgets = [without_widget_index(row) for row in widgets + form_widgets]
 
     report = [
         compare(
@@ -1360,13 +1724,25 @@ def main():
             baseline["commandMenuItem"],
             COMMAND_MENU_ITEM_KEYS,
         ),
-        coverage("pageLayout", layouts, baseline["pageLayout"]),
-        coverage("pageLayoutTab", tabs, baseline["pageLayoutTab"], "pageLayoutUniversalIdentifier"),
-        coverage(
+        compare(
+            "pageLayout",
+            layouts,
+            baseline["pageLayout"],
+            PAGE_LAYOUT_KEYS,
+        ),
+        compare(
+            "pageLayoutTab",
+            tabs,
+            baseline["pageLayoutTab"],
+            PAGE_LAYOUT_TAB_KEYS,
+        ),
+        compare(
             "pageLayoutWidget",
             widgets,
-            baseline["pageLayoutWidget"],
-            "pageLayoutTabUniversalIdentifier",
+            [
+                without_widget_index(row) for row in baseline["pageLayoutWidget"]
+            ],
+            PAGE_LAYOUT_WIDGET_KEYS,
         ),
     ]
 
@@ -1391,6 +1767,13 @@ def main():
         for row in field_metadata
     }
     report.append(
+        widget_configuration_comparison(
+            widgets,
+            baseline["pageLayoutWidget"],
+            objects,
+        )
+    )
+    report.append(
         configuration_comparison(
             [
                 row
@@ -1409,6 +1792,21 @@ def main():
     if uncovered:
         print(
             "the gate derives no source rows for %s" % ", ".join(uncovered),
+            file=sys.stderr,
+        )
+        return 1
+    undeclared_configuration_keys = sorted(
+        {
+            key
+            for entry in report
+            for key in (entry.get("uncoveredConfigurationKeys") or {})
+            if key not in DECLARED_UNCOVERED_CONFIGURATION_KEYS
+        }
+    )
+    if undeclared_configuration_keys:
+        print(
+            "the captured widget configuration holds keys the source does not derive: %s"
+            % ", ".join(undeclared_configuration_keys),
             file=sys.stderr,
         )
         return 1
