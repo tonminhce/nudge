@@ -7009,6 +7009,7 @@ mod db_tests {
     ) -> (
         crate::auth::middleware::AuthContext,
         crate::auth::middleware::AuthContext,
+        Uuid,
     ) {
         let mut members = Vec::new();
 
@@ -7116,7 +7117,33 @@ mod db_tests {
         (
             view_auth_context(workspace_id, Some(members[0])),
             view_auth_context(workspace_id, Some(members[1])),
+            plain_role_id,
         )
+    }
+
+    async fn grant_views_flag_to_role(state: &AppState, workspace_id: Uuid, role_id: Uuid) {
+        let permission_flag_id: (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"permissionFlag\" WHERE \"workspaceId\" = $1 AND key = 'VIEWS'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the views permission flag");
+
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3), $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(permission_flag_id.0)
+        .execute(&state.core_pool)
+        .await
+        .expect("granting the views flag to the role");
     }
 
     #[tokio::test]
@@ -7128,7 +7155,7 @@ mod db_tests {
         let state = test_state(&url).await;
         let (workspace_id, _) = create_workspace(&state).await;
         let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
-        let (granted, plain) = views_flag_members(&state, workspace_id).await;
+        let (granted, plain, _) = views_flag_members(&state, workspace_id).await;
         let keyless = view_api_key_context(workspace_id, None);
 
         let view = run_operation_with_auth(
@@ -7423,6 +7450,139 @@ mod db_tests {
             json!(true),
             "the flag holder can destroy the sort: {}",
             flag_holder_sort.to_json()
+        );
+    }
+
+    #[tokio::test]
+    async fn workspace_view_privatization_moves_ownership_to_the_publisher() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+        let (creator, publisher, publisher_role) = views_flag_members(&state, workspace_id).await;
+        grant_views_flag_to_role(&state, workspace_id, publisher_role).await;
+        let creator_id = creator.user_workspace_id.expect("creator workspace");
+        let publisher_id = publisher.user_workspace_id.expect("publisher workspace");
+
+        let view = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Shared board",
+                "icon": "IconKanban",
+            }),
+            Some(&creator),
+        )
+        .await;
+        assert!(
+            view.errors.is_empty(),
+            "the creator can publish a workspace view: {}",
+            view.to_json()
+        );
+        let view_id = node(&view, "createView")["id"]
+            .as_str()
+            .expect("view id")
+            .to_string();
+        assert_eq!(
+            node(&view, "createView")["createdByUserWorkspaceId"],
+            creator_id.to_string()
+        );
+
+        let privatised = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id.clone(), "visibility": "UNLISTED" }),
+            Some(&publisher),
+        )
+        .await;
+        assert!(
+            privatised.errors.is_empty(),
+            "a view holder can hide a workspace view: {}",
+            privatised.to_json()
+        );
+        assert_eq!(
+            node(&privatised, "updateView")["visibility"],
+            "UNLISTED",
+            "the view became unlisted"
+        );
+        assert_eq!(
+            node(&privatised, "updateView")["createdByUserWorkspaceId"],
+            publisher_id.to_string(),
+            "the publisher owns the view they hid"
+        );
+
+        let views_query =
+            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#;
+        let creator_ids = edge_ids(&node(
+            &run_query_with_auth(
+                &state,
+                workspace_id,
+                views_query,
+                json!({}),
+                Some(&creator),
+            )
+            .await,
+            "views",
+        ));
+        let publisher_ids = edge_ids(&node(
+            &run_query_with_auth(
+                &state,
+                workspace_id,
+                views_query,
+                json!({}),
+                Some(&publisher),
+            )
+            .await,
+            "views",
+        ));
+        assert!(
+            !creator_ids.contains(&view_id),
+            "the original creator loses the view another member hid"
+        );
+        assert!(
+            publisher_ids.contains(&view_id),
+            "the publisher keeps the view they hid"
+        );
+
+        let republished = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id.clone(), "visibility": "WORKSPACE" }),
+            Some(&publisher),
+        )
+        .await;
+        assert!(
+            republished.errors.is_empty(),
+            "the publisher can share the view again: {}",
+            republished.to_json()
+        );
+        assert_eq!(
+            node(&republished, "updateView")["createdByUserWorkspaceId"],
+            publisher_id.to_string(),
+            "sharing a view back does not move ownership"
+        );
+
+        let creator_ids_after = edge_ids(&node(
+            &run_query_with_auth(
+                &state,
+                workspace_id,
+                views_query,
+                json!({}),
+                Some(&creator),
+            )
+            .await,
+            "views",
+        ));
+        assert!(
+            creator_ids_after.contains(&view_id),
+            "the workspace view is visible to the creator again"
         );
     }
 

@@ -1084,6 +1084,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     let current = load_view_node(ctx, id).await?;
     let before = view_node_dto_with_groups(ctx, &current).await?;
     let previous_group_field = current.main_group_by_field_metadata_id;
+    let previous_visibility = current.visibility.clone();
     let mut view = ResolvedView {
         id: current.id,
         universal_identifier: current.universal_identifier,
@@ -1115,6 +1116,13 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     };
 
     apply_view_input(&mut view, &input)?;
+
+    if previous_visibility == "WORKSPACE" && view.visibility == "UNLISTED" {
+        if let Some(caller) = ctx.auth.and_then(|auth| auth.user_workspace_id) {
+            view.created_by_user_workspace_id = Some(caller);
+        }
+    }
+
     validate_view(ctx, &view).await?;
 
     let mut transaction = ctx
@@ -1133,7 +1141,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
          \"mainGroupByFieldMetadataId\" = $15, \"shouldHideEmptyGroups\" = $16, \
          \"shouldDisplayGroupsAsTabs\" = $17, \"kanbanColumnWidth\" = $18, \
          \"groupLoadLimit\" = $19, visibility = $20::core.view_visibility_enum, \
-         \"isActive\" = $21, \"updatedAt\" = now() \
+         \"isActive\" = $21, \"createdByUserWorkspaceId\" = $22, \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          RETURNING {VIEW_NODE_COLUMNS}"
     )))
@@ -1158,6 +1166,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     .bind(view.group_load_limit as i32)
     .bind(&view.visibility)
     .bind(view.is_active)
+    .bind(view.created_by_user_workspace_id)
     .fetch_optional(&mut *transaction)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?
