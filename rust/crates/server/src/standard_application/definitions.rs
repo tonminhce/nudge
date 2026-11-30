@@ -5192,6 +5192,347 @@ const STANDARD_APPLICATION_VIEWFIELDGROUP_ROWS: &[StandardApplicationRow] = &[
 
 const STANDARD_APPLICATION_VIEWFIELDGROUP_DEFERRED: &[StandardApplicationDeferredReference] = &[];
 
+const STANDARD_APPLICATION_VIEWGROUP_ROWS: &[StandardApplicationRow] = &[
+    StandardApplicationRow {
+        universal_identifier: "20202020-af14-4a04-8a04-0aa0b2ca2bf1",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("NEW"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(0.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a004-4a04-8a04-0aa0b1ca1ba0",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af14-4a04-8a04-0aa0b2ca2bf2",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("SCREENING"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(1.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a004-4a04-8a04-0aa0b1ca1ba0",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af14-4a04-8a04-0aa0b2ca2bf3",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("MEETING"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(2.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a004-4a04-8a04-0aa0b1ca1ba0",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af14-4a04-8a04-0aa0b2ca2bf4",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("PROPOSAL"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(3.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a004-4a04-8a04-0aa0b1ca1ba0",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af14-4a04-8a04-0aa0b2ca2bf5",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("CUSTOMER"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(4.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a004-4a04-8a04-0aa0b1ca1ba0",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af17-4a07-8a07-ba5ca551abf2",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("TODO"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(0.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a007-4a07-8a07-ba5ca551aaed",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af17-4a07-8a07-ba5ca551abf3",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("IN_PROGRESS"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(1.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a007-4a07-8a07-ba5ca551aaed",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af17-4a07-8a07-ba5ca551abf4",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("DONE"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(2.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a007-4a07-8a07-ba5ca551aaed",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af17-4a07-8a07-ba5ca551abf5",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text(""),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(3.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a007-4a07-8a07-ba5ca551aaed",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af18-4a08-8a08-ba5cba5bbf01",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("TODO"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(0.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a008-4a08-8a08-ba5cba51aba5",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af18-4a08-8a08-ba5cba5bbf02",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("IN_PROGRESS"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(1.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a008-4a08-8a08-ba5cba51aba5",
+                }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af18-4a08-8a08-ba5cba5bbf03",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldValue",
+                cast: "",
+                value: StandardApplicationValue::Text("DONE"),
+            },
+            StandardApplicationColumn {
+                name: "isVisible",
+                cast: "",
+                value: StandardApplicationValue::Boolean(true),
+            },
+            StandardApplicationColumn {
+                name: "position",
+                cast: "",
+                value: StandardApplicationValue::Float(2.0),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference {
+                    metadata_name: "view",
+                    universal_identifier: "20202020-a008-4a08-8a08-ba5cba51aba5",
+                }),
+            },
+        ],
+    },
+];
+
+const STANDARD_APPLICATION_VIEWGROUP_DEFERRED: &[StandardApplicationDeferredReference] = &[];
+
 const STANDARD_APPLICATION_VIEWFIELD_ROWS: &[StandardApplicationRow] = &[
     StandardApplicationRow {
         universal_identifier: "d5a4f58e-abf1-52ce-a315-ea7b18e4a946",
@@ -23170,6 +23511,66 @@ const STANDARD_APPLICATION_VIEWFIELD_ROWS: &[StandardApplicationRow] = &[
 
 const STANDARD_APPLICATION_VIEWFIELD_DEFERRED: &[StandardApplicationDeferredReference] = &[];
 
+const STANDARD_APPLICATION_VIEWFILTER_ROWS: &[StandardApplicationRow] = &[
+    StandardApplicationRow {
+        universal_identifier: "256dceea-a9b5-42b7-8461-a6ce62e7fa6c",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldMetadataId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference { metadata_name: "fieldMetadata", universal_identifier: "8b8d1be0-4c94-4413-a2c9-c7ede205a81d" }),
+            },
+            StandardApplicationColumn {
+                name: "operand",
+                cast: "::core.\"viewFilter_operand_enum\"",
+                value: StandardApplicationValue::Text("IS"),
+            },
+            StandardApplicationColumn {
+                name: "relationTargetFieldMetadataId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference { metadata_name: "fieldMetadata", universal_identifier: "d5402005-e8f9-4fbe-8696-b6723cd85018" }),
+            },
+            StandardApplicationColumn {
+                name: "value",
+                cast: "::jsonb",
+                value: StandardApplicationValue::Json("\"{\\\"selectedRecordIds\\\":[],\\\"isCurrentRecordSelected\\\":true}\""),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference { metadata_name: "view", universal_identifier: "bef79e8e-9ef3-4458-81ed-78a299e2566f" }),
+            },
+        ],
+    },
+    StandardApplicationRow {
+        universal_identifier: "20202020-af17-4a07-8a07-ba5ca551abf1",
+        columns: &[
+            StandardApplicationColumn {
+                name: "fieldMetadataId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference { metadata_name: "fieldMetadata", universal_identifier: "20202020-065a-4f42-a906-e20422c1753f" }),
+            },
+            StandardApplicationColumn {
+                name: "operand",
+                cast: "::core.\"viewFilter_operand_enum\"",
+                value: StandardApplicationValue::Text("IS"),
+            },
+            StandardApplicationColumn {
+                name: "value",
+                cast: "::jsonb",
+                value: StandardApplicationValue::Json("\"{\\\"isCurrentWorkspaceMemberSelected\\\":true,\\\"selectedRecordIds\\\":[]}\""),
+            },
+            StandardApplicationColumn {
+                name: "viewId",
+                cast: "",
+                value: StandardApplicationValue::Reference(StandardApplicationReference { metadata_name: "view", universal_identifier: "20202020-a007-4a07-8a07-ba5ca551aaed" }),
+            },
+        ],
+    },
+];
+
+const STANDARD_APPLICATION_VIEWFILTER_DEFERRED: &[StandardApplicationDeferredReference] = &[];
+
 const STANDARD_APPLICATION_PAGELAYOUT_ROWS: &[StandardApplicationRow] = &[
     StandardApplicationRow {
         universal_identifier: "20202020-d001-4d01-8d01-da5ab0a00001",
@@ -29356,7 +29757,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"c538293f-cc58-4bf7-a808-d35e96602ddf\",\"aggregateOperation\":\"COUNT\",\"color\":\"orange\",\"configurationType\":\"PIE_CHART\",\"displayDataLabel\":false,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"groupByFieldMetadataId\":\"24aab4b5-ce5a-4721-ba95-34835a3728b2\",\"groupBySubFieldName\":\"name\",\"orderBy\":\"FIELD_ASC\",\"showCenterMetric\":true,\"timezone\":\"UTC\"}"),
+                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@\",\"aggregateOperation\":\"COUNT\",\"color\":\"orange\",\"configurationType\":\"PIE_CHART\",\"displayDataLabel\":false,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"groupByFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@\",\"groupBySubFieldName\":\"name\",\"orderBy\":\"FIELD_ASC\",\"showCenterMetric\":true,\"timezone\":\"UTC\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29406,7 +29807,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"c538293f-cc58-4bf7-a808-d35e96602ddf\",\"aggregateOperation\":\"COUNT\",\"axisNameDisplay\":\"NONE\",\"color\":\"blue\",\"configurationType\":\"BAR_CHART\",\"displayDataLabel\":false,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"isCumulative\":false,\"layout\":\"HORIZONTAL\",\"primaryAxisDateGranularity\":\"DAY\",\"primaryAxisGroupByFieldMetadataId\":\"166515c5-d997-43e1-abec-aebb03b40078\",\"primaryAxisOrderBy\":\"FIELD_ASC\",\"secondaryAxisGroupByDateGranularity\":\"DAY\",\"secondaryAxisGroupByFieldMetadataId\":\"166515c5-d997-43e1-abec-aebb03b40078\",\"secondaryAxisOrderBy\":\"FIELD_ASC\",\"timezone\":\"UTC\"}"),
+                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@\",\"aggregateOperation\":\"COUNT\",\"axisNameDisplay\":\"NONE\",\"color\":\"blue\",\"configurationType\":\"BAR_CHART\",\"displayDataLabel\":false,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"isCumulative\":false,\"layout\":\"HORIZONTAL\",\"primaryAxisDateGranularity\":\"DAY\",\"primaryAxisGroupByFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@\",\"primaryAxisOrderBy\":\"FIELD_ASC\",\"secondaryAxisGroupByDateGranularity\":\"DAY\",\"secondaryAxisGroupByFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@\",\"secondaryAxisOrderBy\":\"FIELD_ASC\",\"timezone\":\"UTC\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29501,7 +29902,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"c538293f-cc58-4bf7-a808-d35e96602ddf\",\"aggregateOperation\":\"COUNT\",\"configurationType\":\"AGGREGATE_CHART\",\"displayDataLabel\":false,\"filter\":{\"recordFilterGroups\":[{\"id\":\"3f80b2b5-cc1d-48e5-aad6-baa41c5e017e\",\"logicalOperator\":\"AND\"}],\"recordFilters\":[{\"fieldMetadataId\":\"89377d28-3755-4e08-8b0a-e35c00ca1ae8\",\"id\":\"550deaa6-7fb4-46b6-b560-cba6c72eff76\",\"operand\":\"IS_RELATIVE\",\"recordFilterGroupId\":\"3f80b2b5-cc1d-48e5-aad6-baa41c5e017e\",\"value\":\"THIS_1_MONTH;;UTC;;SUNDAY;;\"}]},\"firstDayOfTheWeek\":0,\"prefix\":\"\",\"timezone\":\"UTC\"}"),
+                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@\",\"aggregateOperation\":\"COUNT\",\"configurationType\":\"AGGREGATE_CHART\",\"displayDataLabel\":false,\"filter\":{\"recordFilterGroups\":[{\"id\":\"3f80b2b5-cc1d-48e5-aad6-baa41c5e017e\",\"logicalOperator\":\"AND\"}],\"recordFilters\":[{\"fieldMetadataId\":\"@@nudge:fieldMetadata:457eece4-2a35-5a54-99fe-87d8579fa733@@\",\"id\":\"550deaa6-7fb4-46b6-b560-cba6c72eff76\",\"operand\":\"IS_RELATIVE\",\"recordFilterGroupId\":\"3f80b2b5-cc1d-48e5-aad6-baa41c5e017e\",\"value\":\"THIS_1_MONTH;;UTC;;SUNDAY;;\"}]},\"firstDayOfTheWeek\":0,\"prefix\":\"\",\"timezone\":\"UTC\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29551,7 +29952,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"6eedc6ba-e62d-4e62-96f4-bb660baf3e09\",\"aggregateOperation\":\"SUM\",\"configurationType\":\"AGGREGATE_CHART\",\"displayDataLabel\":false,\"filter\":{\"recordFilterGroups\":[{\"id\":\"5a71b0df-84d5-4ffe-ae4f-659a1dd2b452\",\"logicalOperator\":\"AND\"}],\"recordFilters\":[{\"fieldMetadataId\":\"89377d28-3755-4e08-8b0a-e35c00ca1ae8\",\"id\":\"8a645cfd-c408-4566-8078-4fd743aadbee\",\"operand\":\"IS_RELATIVE\",\"recordFilterGroupId\":\"5a71b0df-84d5-4ffe-ae4f-659a1dd2b452\",\"value\":\"THIS_1_MONTH;;UTC;;SUNDAY;;\"}]},\"firstDayOfTheWeek\":0,\"prefix\":\"$\",\"timezone\":\"UTC\"}"),
+                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@\",\"aggregateOperation\":\"SUM\",\"configurationType\":\"AGGREGATE_CHART\",\"displayDataLabel\":false,\"filter\":{\"recordFilterGroups\":[{\"id\":\"5a71b0df-84d5-4ffe-ae4f-659a1dd2b452\",\"logicalOperator\":\"AND\"}],\"recordFilters\":[{\"fieldMetadataId\":\"@@nudge:fieldMetadata:457eece4-2a35-5a54-99fe-87d8579fa733@@\",\"id\":\"8a645cfd-c408-4566-8078-4fd743aadbee\",\"operand\":\"IS_RELATIVE\",\"recordFilterGroupId\":\"5a71b0df-84d5-4ffe-ae4f-659a1dd2b452\",\"value\":\"THIS_1_MONTH;;UTC;;SUNDAY;;\"}]},\"firstDayOfTheWeek\":0,\"prefix\":\"$\",\"timezone\":\"UTC\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29601,7 +30002,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"6eedc6ba-e62d-4e62-96f4-bb660baf3e09\",\"aggregateOperation\":\"SUM\",\"axisNameDisplay\":\"NONE\",\"color\":\"green\",\"configurationType\":\"BAR_CHART\",\"displayDataLabel\":true,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"layout\":\"VERTICAL\",\"primaryAxisDateGranularity\":\"DAY\",\"primaryAxisGroupByFieldMetadataId\":\"9d14b141-2ccd-497a-8742-54913fe58848\",\"primaryAxisOrderBy\":\"FIELD_POSITION_ASC\",\"secondaryAxisGroupByDateGranularity\":\"DAY\",\"secondaryAxisGroupByFieldMetadataId\":\"24aab4b5-ce5a-4721-ba95-34835a3728b2\",\"secondaryAxisGroupBySubFieldName\":\"name\",\"secondaryAxisOrderBy\":\"FIELD_ASC\",\"timezone\":\"UTC\"}"),
+                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@\",\"aggregateOperation\":\"SUM\",\"axisNameDisplay\":\"NONE\",\"color\":\"green\",\"configurationType\":\"BAR_CHART\",\"displayDataLabel\":true,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"layout\":\"VERTICAL\",\"primaryAxisDateGranularity\":\"DAY\",\"primaryAxisGroupByFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-6f76-477d-8551-28cd65b2b4b9@@\",\"primaryAxisOrderBy\":\"FIELD_POSITION_ASC\",\"secondaryAxisGroupByDateGranularity\":\"DAY\",\"secondaryAxisGroupByFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@\",\"secondaryAxisGroupBySubFieldName\":\"name\",\"secondaryAxisOrderBy\":\"FIELD_ASC\",\"timezone\":\"UTC\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29651,7 +30052,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"6eedc6ba-e62d-4e62-96f4-bb660baf3e09\",\"aggregateOperation\":\"SUM\",\"axisNameDisplay\":\"NONE\",\"color\":\"crimson\",\"configurationType\":\"LINE_CHART\",\"displayDataLabel\":false,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"isCumulative\":false,\"primaryAxisDateGranularity\":\"DAY\",\"primaryAxisGroupByFieldMetadataId\":\"128e43c7-0558-431c-930d-64b9ee7eda84\",\"primaryAxisOrderBy\":\"FIELD_ASC\",\"timezone\":\"UTC\"}"),
+                value: StandardApplicationValue::Json("{\"aggregateFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@\",\"aggregateOperation\":\"SUM\",\"axisNameDisplay\":\"NONE\",\"color\":\"crimson\",\"configurationType\":\"LINE_CHART\",\"displayDataLabel\":false,\"displayLegend\":true,\"firstDayOfTheWeek\":0,\"isCumulative\":false,\"primaryAxisDateGranularity\":\"DAY\",\"primaryAxisGroupByFieldMetadataId\":\"@@nudge:fieldMetadata:20202020-527e-44d6-b1ac-c4158d307b97@@\",\"primaryAxisOrderBy\":\"FIELD_ASC\",\"timezone\":\"UTC\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29751,7 +30152,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"5a51a06a-3e2d-4617-8fcf-f608505c2b4a\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:c002db33-a973-5565-bf4c-092881c25fa6@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29801,7 +30202,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"df57da1c-75ab-4c68-adf1-8d09313c0cdc\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:721ddb1f-468d-535a-9809-cb3429a52e06@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29851,7 +30252,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"6c343b3a-0c17-473b-97ac-b6e86c10e24c\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-15db-460e-8166-c7b5d87ad4be@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -29901,7 +30302,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"f3a6abce-2de6-4e19-b483-ea946110860e\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:0bc1b728-8d75-5510-a1d2-4cf2e08ba726@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30001,7 +30402,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"c55acf80-1929-4f4f-a8a2-aadb3079cde5\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:c5ba2278-7ad7-5ceb-80a2-575303b8aeca@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30101,7 +30502,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"b0b7f65e-70a8-40ca-a00e-e654b6cbf0a9\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:e911d23f-5b84-5af0-9d22-747992894d6e@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30151,7 +30552,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"4b8ff642-7846-466c-a17a-389671384cca\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-e07e-4ccb-88f5-6f3d00458eec@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30201,7 +30602,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"dff04bad-87ae-4512-8c9d-866cd862cf0a\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:48d6d151-18e2-4111-b405-d85fb9d860d8@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30401,7 +30802,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"962fe039-85ad-4728-ba2e-64b20ee5173b\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:1553a9bb-be54-5afa-9760-ba6f513c3c26@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30501,7 +30902,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"fb37b790-245b-4fa0-8773-daf8844f9acd\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:512247d5-bf43-5e2e-85ac-2b0355a12568@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30701,7 +31102,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"c09c706e-e7d2-4aae-9f4c-00729ce32fa0\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-4d99-4e2e-a84c-4a27837b1ece@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30751,7 +31152,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"e7579e60-6647-48c4-8f42-ae236b179cd8\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-0c28-43d8-8ba5-3659924d3489@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30801,7 +31202,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"af5b07ee-25ba-454e-bc66-32da83fbfb17\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-c5ce-4adc-b7b6-9c0979fc55e7@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30851,7 +31252,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"b8883c22-29ca-48ae-99ba-79b4f679fd40\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-ebeb-4beb-b9ad-6848036fb451@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30901,7 +31302,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"77127f7e-def7-4e6e-ac69-7a3f561cbea0\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:60f533b7-2166-4071-a767-ceb0286822fd@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -30951,7 +31352,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"e662db70-9384-43fd-8f8c-a89e09b88112\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-95b8-4e10-9881-edb5d4765f9d@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31156,7 +31557,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"8a08ed7a-3c85-4444-ad7f-a936143164bb\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:eb92fc36-9465-5a96-84c0-d9406526ae6d@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31206,7 +31607,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"edfab700-23f7-448c-b3d6-d25121217081\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-3213-4ddf-9494-6422bcff8d7c@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31256,7 +31657,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"2de8e1a0-3475-42eb-870b-26dac5bf5285\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-add3-4658-8e23-d70dccb6d0ec@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31506,7 +31907,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"5c27b968-0e2a-4b91-a890-de071a7678fd\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-20ee-4091-95dc-44b57eda3a89@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31556,7 +31957,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"8fe05347-05d7-46c8-b3d2-66669e9afe3f\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:3dcb94ca-040a-5ea3-b77a-ae0d161ae997@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31606,7 +32007,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"fee8073b-d759-40e6-9c01-76b0ea018301\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:dc8bca0e-37c4-4b78-814d-2e91124274e3@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31711,7 +32112,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"861f5465-5589-458f-9d59-0fe9e26c3f2d\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:4a122254-a75a-5873-98d7-0a257447c4cb@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31766,7 +32167,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"68d1334c-fb2d-48f1-b4c1-ec75a3c877af\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:05a3271c-5b91-493c-8f30-2d27b31d019e@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31816,7 +32217,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"f719140d-4f22-4fa0-bd36-c4715040d2a4\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:ff16e878-5ab4-5a02-a779-476781fb981c@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -31916,7 +32317,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"6b91b023-fde6-467f-8d42-5cacda8b686c\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:4e51381e-3ee8-5e90-aa43-ec1d19f6fdc5@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32016,7 +32417,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"c0229a11-4429-4813-98da-c45a9f6b1a22\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:69b9ed8b-7b26-4108-894f-05700ef7e8ee@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32066,7 +32467,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"6e38aac3-21d0-414a-8c49-6a25d47eba57\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:2484463a-12e0-411e-9586-81892bd7721c@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32176,7 +32577,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"TABLE\",\"fieldMetadataId\":\"a74d6722-ace6-4164-ba35-1ff3d094d577\",\"viewId\":\"ec95874f-99c1-4f64-850a-364971af83a8\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"TABLE\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:92df3493-91cf-4665-8587-1b08917d299b@@\",\"viewId\":\"@@nudge:view:bef79e8e-9ef3-4458-81ed-78a299e2566f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32236,7 +32637,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"TABLE\",\"fieldMetadataId\":\"a74d6722-ace6-4164-ba35-1ff3d094d577\",\"viewId\":\"ec95874f-99c1-4f64-850a-364971af83a8\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"TABLE\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:92df3493-91cf-4665-8587-1b08917d299b@@\",\"viewId\":\"@@nudge:view:bef79e8e-9ef3-4458-81ed-78a299e2566f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32286,7 +32687,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"41c1a33c-a7c6-41e6-af2c-992f813febb6\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:d5402005-e8f9-4fbe-8696-b6723cd85018@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32336,7 +32737,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"c90e3651-63ab-4d49-b1c9-73437aed694c\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:34288425-8805-42fb-8b98-ee13d09be3d3@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32386,7 +32787,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"21089699-7294-4459-bb6f-939d318f338e\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:bf40d332-701d-565b-84e4-29dd5f05d781@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32531,7 +32932,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"869dadbf-66a6-4ac0-b693-87b1b0a870ff\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-faeb-4c76-8ba6-ccbb0b4a965f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32581,7 +32982,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"230afb7a-def4-449a-b3d3-d62f246a27db\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-a7bb-4d94-be51-8f25181502c8@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32631,7 +33032,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"05cfccf8-7b9c-4176-9ba4-81f800169095\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:497f7600-fcdb-5025-8e4c-d53d706e1fa8@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32801,7 +33202,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"3b3f0a2a-8ece-4548-8d9d-7e191e9a5d94\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-8609-4f65-a2d9-44009eb422b5@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32851,7 +33252,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"6eedc6ba-e62d-4e62-96f4-bb660baf3e09\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32901,7 +33302,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"128e43c7-0558-431c-930d-64b9ee7eda84\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-527e-44d6-b1ac-c4158d307b97@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -32951,7 +33352,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"9d14b141-2ccd-497a-8742-54913fe58848\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-6f76-477d-8551-28cd65b2b4b9@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33001,7 +33402,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"7e60c3bf-7e0a-46b4-b012-f32f31010f98\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-8dfb-42fc-92b6-01afb759ed16@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33051,7 +33452,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"24aab4b5-ce5a-4721-ba95-34835a3728b2\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33101,7 +33502,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"166515c5-d997-43e1-abec-aebb03b40078\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33306,7 +33707,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"459d6b65-2683-4325-ae96-a76686a80765\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:fce925c5-5d4e-51df-a589-69f6bb7ecc90@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33356,7 +33757,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"7e60c3bf-7e0a-46b4-b012-f32f31010f98\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-8dfb-42fc-92b6-01afb759ed16@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33406,7 +33807,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"24aab4b5-ce5a-4721-ba95-34835a3728b2\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33456,7 +33857,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"166515c5-d997-43e1-abec-aebb03b40078\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33706,7 +34107,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"70539232-0189-406e-9591-fe27e34deb5e\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-3875-44d5-8c33-a6239011cab8@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33756,7 +34157,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"aedf2198-8123-4e64-8854-358d7112d02e\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-3c51-43fa-8b6e-af39e29368ab@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33806,7 +34207,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-f1af-48f7-893b-2007a73dd508@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33856,7 +34257,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"eb4ea6d9-adcf-4962-be9f-f778772e4d99\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-b0d0-415a-bef9-640a26dacd9b@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33906,7 +34307,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-0638-448e-8825-439134618022@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -33956,7 +34357,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"a0eecb1b-611d-4f1c-8dac-79309dcfc296\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-e2f3-448e-b34c-2d625f0025fd@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34161,7 +34562,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"4182ce23-e7a6-4cb8-80ab-6ea4d6d2563d\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:7f34ab76-9b33-595a-bd22-d8d434147c8e@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34211,7 +34612,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"a0eecb1b-611d-4f1c-8dac-79309dcfc296\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-e2f3-448e-b34c-2d625f0025fd@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34261,7 +34662,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"8119f6af-d0be-4e50-8d44-fb9b5edbe374\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-911b-4a7d-b67b-918aa9a5b33a@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34311,7 +34712,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"37f4be6a-3460-41ac-b3ad-158b3fb1a539\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELD\",\"fieldDisplayMode\":\"CARD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:8b8d1be0-4c94-4413-a2c9-c7ede205a81d@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34561,7 +34962,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"174cc490-65ca-4520-8899-4edf084b74f3\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-b386-4cb7-aa5a-08d4a4d92680@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34611,7 +35012,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"50366edd-3e18-4fe2-a7d1-51b77bbbe6cd\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-4aa0-4ae8-898d-7df0afd47ab1@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34661,7 +35062,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"1d4cc9bf-0907-497a-ba63-43b522938dac\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-fd99-40da-951b-4cb9a352fce3@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34711,7 +35112,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"7d7c3b68-aec4-44ab-bf4b-f1f393a6d5f5\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-70bc-48f9-89c5-6aa730b151e0@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34761,7 +35162,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"f93fb9b8-8d32-430f-91dd-b06244b442c7\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FORM_FIELD\",\"fieldMetadataId\":\"@@nudge:fieldMetadata:20202020-065a-4f42-a906-e20422c1753f@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -34811,7 +35212,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"a372f004-b597-4f42-996b-855dd935fcf1\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:1258ef22-3391-5f63-8e3b-6cdfbe892f07@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -35031,7 +35432,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"609e8997-3026-4f1e-8602-318fdffc4828\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:ee70a5da-029a-583e-a318-7d0c6cf02745@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -35081,7 +35482,7 @@ const STANDARD_APPLICATION_PAGELAYOUTWIDGET_ROWS: &[StandardApplicationRow] = &[
             StandardApplicationColumn {
                 name: "configuration",
                 cast: "::jsonb",
-                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"9bae85ec-2fa2-47d2-bf61-3a07b006f42f\"}"),
+                value: StandardApplicationValue::Json("{\"configurationType\":\"FIELDS\",\"newFieldDefaultVisibility\":true,\"viewId\":\"@@nudge:view:2279f421-1f27-5d05-8fbe-5a32e1c76644@@\"}"),
             },
             StandardApplicationColumn {
                 name: "gridPosition",
@@ -42975,9 +43376,19 @@ pub const STANDARD_APPLICATION_TABLES: &[StandardApplicationTable] = &[
         deferred: STANDARD_APPLICATION_VIEWFIELDGROUP_DEFERRED,
     },
     StandardApplicationTable {
+        metadata_name: "viewGroup",
+        rows: STANDARD_APPLICATION_VIEWGROUP_ROWS,
+        deferred: STANDARD_APPLICATION_VIEWGROUP_DEFERRED,
+    },
+    StandardApplicationTable {
         metadata_name: "viewField",
         rows: STANDARD_APPLICATION_VIEWFIELD_ROWS,
         deferred: STANDARD_APPLICATION_VIEWFIELD_DEFERRED,
+    },
+    StandardApplicationTable {
+        metadata_name: "viewFilter",
+        rows: STANDARD_APPLICATION_VIEWFILTER_ROWS,
+        deferred: STANDARD_APPLICATION_VIEWFILTER_DEFERRED,
     },
     StandardApplicationTable {
         metadata_name: "pageLayout",
@@ -43010,3 +43421,5 @@ pub const STANDARD_APPLICATION_TABLES: &[StandardApplicationTable] = &[
         deferred: STANDARD_APPLICATION_TIMELINEACTIVITYTYPE_DEFERRED,
     },
 ];
+
+pub const NESTED_REFERENCE_TABLES: &[&str] = &["fieldMetadata", "view"];

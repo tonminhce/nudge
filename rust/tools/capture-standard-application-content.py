@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 from urllib.parse import unquote
 from urllib.parse import urlsplit
@@ -9,6 +10,9 @@ from urllib.parse import urlunsplit
 REFERENCE_CONTAINER = os.environ.get("NUDGE_REFERENCE_CONTAINER", "infra-db-1")
 STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER = (
     "20202020-64aa-4b6f-b003-9c74b97cee20"
+)
+UUID_PATTERN = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 )
 
 SKIPPED_COLUMNS = {"workspaceId", "applicationId", "createdAt", "updatedAt", "id"}
@@ -27,6 +31,13 @@ RELATIONS = {
         "viewFieldGroupId": "viewFieldGroup",
     },
     "viewFieldGroup": {"viewId": "view"},
+    "viewGroup": {"viewId": "view"},
+    "viewFilter": {
+        "viewId": "view",
+        "fieldMetadataId": "fieldMetadata",
+        "viewFilterGroupId": "viewFilterGroup",
+        "relationTargetFieldMetadataId": "fieldMetadata",
+    },
     "pageLayout": {
         "objectMetadataId": "objectMetadata",
         "defaultTabToFocusOnMobileAndSidePanelId": "pageLayoutTab",
@@ -56,6 +67,18 @@ ORDERING = {
         "position",
         "universalIdentifier",
     ],
+    "viewGroup": [
+        "viewObjectName",
+        "viewName",
+        "position",
+        "universalIdentifier",
+    ],
+    "viewFilter": [
+        "viewObjectName",
+        "viewName",
+        "fieldMetadataUniversalIdentifier",
+        "universalIdentifier",
+    ],
     "pageLayout": ["objectName", "type", "universalIdentifier"],
     "pageLayoutTab": ["pageLayoutObjectName", "pageLayoutType", "position", "title"],
     "pageLayoutWidget": [
@@ -76,6 +99,8 @@ TABLES = [
     "view",
     "viewField",
     "viewFieldGroup",
+    "viewGroup",
+    "viewFilter",
     "pageLayout",
     "pageLayoutTab",
     "pageLayoutWidget",
@@ -110,6 +135,12 @@ def redact(text, database_url):
         if secret:
             text = text.replace(secret, "***")
     return text
+
+
+def require_uuid(value, label):
+    if not UUID_PATTERN.fullmatch(value.strip().lower()):
+        raise SystemExit("%s must be a uuid" % label)
+    return value.strip().lower()
 
 
 def run_query(database_url, sql):
@@ -158,7 +189,7 @@ def standard_application_id(database_url, workspace_id):
     )
     if not rows:
         raise SystemExit("standard application row not found for workspace")
-    return rows[0]
+    return require_uuid(rows[0], "standard application id")
 
 
 def column_names(database_url, table):
@@ -180,6 +211,81 @@ def identifier_to_universal(database_url, table):
             'core."%s"' % table,
         )
     }
+
+
+def core_tables(database_url):
+    return run_query(
+        database_url,
+        "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace "
+        "where n.nspname = 'core' and c.relkind = 'r' "
+        "and exists (select 1 from pg_attribute a where a.attrelid = c.oid "
+        "and a.attname = 'id' and a.attnum > 0) "
+        "and exists (select 1 from pg_attribute a where a.attrelid = c.oid "
+        "and a.attname = 'universalIdentifier' and a.attnum > 0) order by 1",
+    )
+
+
+def nested_identifier_maps(database_url, workspace_id):
+    maps = {}
+    for table in core_tables(database_url):
+        scoped = bool(
+            run_query(
+                database_url,
+                "select 1 from pg_attribute a join pg_class c on c.oid = a.attrelid "
+                "join pg_namespace n on n.oid = c.relnamespace "
+                "where n.nspname = 'core' and c.relname = '%s' "
+                "and a.attname = 'workspaceId' limit 1" % table,
+            )
+        )
+        source = (
+            '(select id, "universalIdentifier" from core."%s" where "workspaceId" = \'%s\') "%s"'
+            % (table, workspace_id, table)
+            if scoped
+            else 'core."%s"' % table
+        )
+        for row in run_records(
+            database_url,
+            "'id', id::text, 'uid', \"universalIdentifier\"::text",
+            source,
+        ):
+            claimed = maps.get(row["id"])
+            if claimed is not None and claimed[0] != table:
+                raise SystemExit(
+                    "reference identifier %s belongs to both %s and %s"
+                    % (row["id"], claimed[0], table)
+                )
+            maps[row["id"]] = (table, row["uid"])
+    return maps
+
+
+def remap_nested(value, maps, tally, path):
+    if isinstance(value, dict):
+        return {
+            key: remap_nested(item, maps, tally, "%s.%s" % (path, key))
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [
+            remap_nested(item, maps, tally, "%s[%d]" % (path, index))
+            for index, item in enumerate(value)
+        ]
+    if not isinstance(value, str):
+        return value
+
+    def replace(match):
+        reference = maps.get(match.group(0))
+        if reference is None:
+            return match.group(0)
+        table, universal_identifier = reference
+        marker = "@@nudge:%s:%s@@" % (table, universal_identifier)
+        tally["counts"]["%s.%s" % (path, table)] = (
+            tally["counts"].get("%s.%s" % (path, table), 0) + 1
+        )
+        tally["markers"].add(marker)
+        tally["replaced"].add(match.group(0))
+        return marker
+
+    return UUID_PATTERN.sub(replace, value)
 
 
 def context_maps(database_url):
@@ -223,7 +329,7 @@ def context_maps(database_url):
     return objects, views, layouts, tabs
 
 
-def translate(row, table, maps):
+def translate(row, table, maps, nested, tally):
     relations = RELATIONS.get(table, {})
     translated = {}
     for column, value in row.items():
@@ -241,7 +347,9 @@ def translate(row, table, maps):
             continue
         if column.endswith("Id") and value is not None:
             raise SystemExit("untranslated identifier column %s.%s" % (table, column))
-        translated[column] = value
+        translated[column] = remap_nested(
+            value, nested, tally, "%s.%s" % (table, column)
+        )
     return translated
 
 
@@ -286,14 +394,17 @@ def sort_key(table, row, objects, views, layouts, tabs):
     ]
 
 
-def capture(database_url, application_id):
+def capture(database_url, workspace_id, application_id):
     maps = {
         table: identifier_to_universal(database_url, table)
         for table in REFERENCE_TABLES
     }
+    nested = nested_identifier_maps(database_url, workspace_id)
+    tally = {"counts": {}, "markers": set(), "replaced": set()}
     objects, views, layouts, tabs = context_maps(database_url)
     payload = {
         "standardApplicationUniversalIdentifier": STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+        "nestedIdentifiers": {},
         "tables": {},
     }
     for table in TABLES:
@@ -310,11 +421,18 @@ def capture(database_url, application_id):
             "select json_build_object(%s) from core.\"%s\" "
             "where \"applicationId\" = '%s'" % (projection, table, application_id),
         )
-        captured = [translate(json.loads(row), table, maps) for row in rows]
+        captured = [
+            translate(json.loads(row), table, maps, nested, tally) for row in rows
+        ]
         captured.sort(
             key=lambda row: sort_key(table, row, objects, views, layouts, tabs)
         )
         payload["tables"][table] = captured
+    payload["nestedIdentifiers"] = {
+        "counts": dict(sorted(tally["counts"].items())),
+        "markers": sorted(tally["markers"]),
+        "referenceIdentifiers": sorted(tally["replaced"]),
+    }
     return payload
 
 
@@ -331,9 +449,12 @@ def main():
             "NUDGE_REFERENCE_DATABASE must hold the read-only reference database url"
         )
 
-    application_id = standard_application_id(database_url, args.workspace_id)
-    payload = capture(database_url, application_id)
-    payload["workspaceId"] = args.workspace_id
+    workspace_id = require_uuid(args.workspace_id, "--workspace-id")
+    require_uuid(STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER, "standard application uid")
+
+    application_id = standard_application_id(database_url, workspace_id)
+    payload = capture(database_url, workspace_id, application_id)
+    payload["workspaceId"] = workspace_id
 
     with open(args.output, "w") as handle:
         json.dump(payload, handle, indent=1, sort_keys=True)

@@ -282,30 +282,30 @@ pub async fn sign_up(state: &AppState, input: SignUpInput) -> AuthResult<SignedU
 
     transaction.commit().await?;
 
-    match crate::standard_objects::seed_standard_objects(state, workspace_id).await {
-        Ok(_) => {
-            if let Err(error) = crate::auth::workspace_membership::ensure_workspace_member(
-                state,
-                user_id.0,
-                &email,
-                workspace_id,
-            )
-            .await
-            {
-                tracing::error!(
-                    workspace_id = %workspace_id,
-                    error = %error,
-                    "workspace member seeding failed during sign-up; workspace needs activation retry"
-                );
-            }
-        }
-        Err(error) => {
+    crate::standard_objects::seed_standard_objects(state, workspace_id)
+        .await
+        .map_err(|error| {
             tracing::error!(
                 workspace_id = %workspace_id,
                 error = %error.message,
                 "standard object seeding failed during sign-up; workspace needs activation retry"
             );
-        }
+            AuthError::internal(error.message)
+        })?;
+
+    if let Err(error) = crate::auth::workspace_membership::ensure_workspace_member(
+        state,
+        user_id.0,
+        &email,
+        workspace_id,
+    )
+    .await
+    {
+        tracing::error!(
+            workspace_id = %workspace_id,
+            error = %error,
+            "workspace member seeding failed during sign-up; workspace needs activation retry"
+        );
     }
 
     crate::metadata::cache::invalidate_workspace_maps(state, workspace_id).await;

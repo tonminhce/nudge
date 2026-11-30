@@ -1,9 +1,12 @@
 import argparse
 import glob
+import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,7 +30,74 @@ PAGE_LAYOUT_IDENTIFIERS_PATH = (
     "packages/twenty-shared/src/metadata/constants/"
     "standard-page-layout-universal-identifiers.constant.ts"
 )
-PARTIAL_TABLES = ("pageLayout", "pageLayoutTab", "pageLayoutWidget")
+PAGE_LAYOUT_CONFIG_DIR = (
+    "packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/"
+    "utils/page-layout-config"
+)
+LAYOUT_REFERENCE_RE = re.compile(
+    r"STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS\s*\.\s*([A-Za-z0-9_]+)\s*"
+    r"(?:\.\s*tabs\s*\.\s*([A-Za-z0-9_]+))?"
+    r"(?:\s*\.\s*widgets\s*\.\s*([A-Za-z0-9_]+))?"
+)
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFINITIONS_PATH = os.path.join(
+    REPO_ROOT, "crates", "server", "src", "standard_application", "definitions.rs"
+)
+CORE_SQL_PATH = os.path.join(REPO_ROOT, "baseline", "core-2.61.0.sql")
+GENERATOR_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "generate-standard-application-content.py",
+)
+NESTED_MARKER_RE = re.compile(
+    r"@@nudge:([A-Za-z]+):([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})@@"
+)
+NESTED_REFERENCE_TABLES_RE = re.compile(
+    r"NESTED_REFERENCE_TABLES: &\[\&str\] = &\[(.*?)\];", re.S
+)
+RECORD_FORM_ELIGIBLE_FIELD_TYPES = (
+    "ADDRESS",
+    "ARRAY",
+    "BOOLEAN",
+    "CURRENCY",
+    "DATE",
+    "DATE_TIME",
+    "EMAILS",
+    "FILES",
+    "FULL_NAME",
+    "LINKS",
+    "MORPH_RELATION",
+    "MULTI_SELECT",
+    "NUMBER",
+    "PHONES",
+    "RAW_JSON",
+    "RELATION",
+    "RICH_TEXT",
+    "SELECT",
+    "TEXT",
+    "UUID",
+)
+
+
+class ParityRepository(Repository):
+    def evaluate_call(self, node, scope):
+        callee = node[1]
+        if (
+            callee[0] == "member"
+            and callee[1] == ("ident", "JSON")
+            and callee[2] == "stringify"
+        ):
+            value = self.evaluate(node[2][0], scope)
+            return json.dumps(value, separators=(",", ":"), sort_keys=True)
+        return super().evaluate_call(node, scope)
+
+
+def nested_marker(value, metadata_name):
+    if not isinstance(value, str):
+        return None
+    match = NESTED_MARKER_RE.fullmatch(value.strip())
+    if match is None or match.group(1) != metadata_name:
+        return None
+    return match.group(2)
 
 
 def deterministic_uuid(entity_namespace, value, application=STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER):
@@ -277,25 +347,48 @@ def timeline_activity_type_rows(repository):
     return rows
 
 
+def layout_config_references(repository):
+    directory = os.path.join(repository.root, PAGE_LAYOUT_CONFIG_DIR)
+    referenced = set()
+    for path in sorted(glob.glob(os.path.join(directory, "*.ts"))):
+        if "__tests__" in path:
+            continue
+        with open(path) as handle:
+            text = handle.read()
+        for match in LAYOUT_REFERENCE_RE.finditer(text):
+            referenced.add(match.groups())
+    return referenced
+
+
 def page_layout_rows(repository):
     identifiers = repository.load_module(PAGE_LAYOUT_IDENTIFIERS_PATH)[
         "STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS"
     ]
+    referenced = layout_config_references(repository)
+    layout_keys = {group[0] for group in referenced}
+    tab_keys = {group[:2] for group in referenced if group[1]}
+    widget_keys = {group for group in referenced if group[2]}
     layouts = []
     tabs = []
     widgets = []
-    for definition in identifiers.values():
+    for layout_key, definition in identifiers.items():
         if not isinstance(definition, dict) or "universalIdentifier" not in definition:
+            continue
+        if layout_key not in layout_keys:
             continue
         layouts.append({"universalIdentifier": definition["universalIdentifier"]})
         for tab_key, tab in (definition.get("tabs") or {}).items():
+            if (layout_key, tab_key) not in tab_keys:
+                continue
             tabs.append(
                 {
                     "universalIdentifier": tab["universalIdentifier"],
                     "pageLayoutUniversalIdentifier": definition["universalIdentifier"],
                 }
             )
-            for widget in (tab.get("widgets") or {}).values():
+            for widget_key, widget in (tab.get("widgets") or {}).items():
+                if (layout_key, tab_key, widget_key) not in widget_keys:
+                    continue
                 widgets.append(
                     {
                         "universalIdentifier": widget["universalIdentifier"],
@@ -303,6 +396,255 @@ def page_layout_rows(repository):
                     }
                 )
     return layouts, tabs, widgets
+
+
+def record_form_eligible(field):
+    if field.get("isSystemSideEffect") or field.get("isSystem"):
+        return False
+    if not field.get("isActive") or not field.get("isUIEditable"):
+        return False
+    if field.get("name") == "id":
+        return False
+    if field.get("type") not in RECORD_FORM_ELIGIBLE_FIELD_TYPES:
+        return False
+    if field.get("type") in ("RELATION", "MORPH_RELATION"):
+        settings = field.get("settings") or {}
+        return settings.get("relationType") == "MANY_TO_ONE"
+    return True
+
+
+def record_form_rows(object_metadata, field_rows):
+    fields_by_object = {}
+    for field in field_rows:
+        fields_by_object.setdefault(field.get("objectMetadataId"), []).append(field)
+
+    layouts = []
+    tabs = []
+    widgets = []
+    for obj in object_metadata:
+        layout_identifier = deterministic_uuid(
+            "pageLayout", "%s:RECORD_FORM" % obj["universalIdentifier"]
+        )
+        tab_identifier = deterministic_uuid(
+            "pageLayoutTab", "%s:Fields" % layout_identifier
+        )
+        label_identifier = obj.get("labelIdentifierFieldMetadataId")
+        eligible = [
+            field
+            for field in fields_by_object.get(obj["id"], [])
+            if record_form_eligible(field)
+        ]
+        ordered = [field for field in eligible if field["id"] == label_identifier] + [
+            field for field in eligible if field["id"] != label_identifier
+        ]
+        layouts.append(
+            {
+                "universalIdentifier": layout_identifier,
+                "objectMetadataUniversalIdentifier": obj["universalIdentifier"],
+                "name": "Creation Form",
+                "type": "RECORD_FORM",
+            }
+        )
+        tabs.append(
+            {
+                "universalIdentifier": tab_identifier,
+                "pageLayoutUniversalIdentifier": layout_identifier,
+                "title": "Fields",
+            }
+        )
+        for field in ordered:
+            widgets.append(
+                {
+                    "universalIdentifier": deterministic_uuid(
+                        "pageLayoutWidget",
+                        "%s:%s" % (tab_identifier, field["universalIdentifier"]),
+                    ),
+                    "pageLayoutTabUniversalIdentifier": tab_identifier,
+                    "type": "FORM_FIELD",
+                    "fieldMetadataUniversalIdentifier": field["universalIdentifier"],
+                }
+            )
+    return layouts, tabs, widgets
+
+
+def configuration_comparison(baseline_rows, derived_rows, field_by_identifier):
+    derived_by_uid = {row["universalIdentifier"]: row for row in derived_rows}
+    baseline_by_uid = {row["universalIdentifier"]: row for row in baseline_rows}
+    mismatched = []
+    for identifier in sorted(set(derived_by_uid) & set(baseline_by_uid)):
+        derived = derived_by_uid[identifier]
+        row = baseline_by_uid[identifier]
+        configuration = row.get("configuration") or {}
+        position = row.get("position") or {}
+        field = field_by_identifier.get(
+            nested_marker(configuration.get("fieldMetadataId"), "fieldMetadata")
+        )
+        if nested_marker(configuration.get("fieldMetadataId"), "fieldMetadata") != (
+            derived["fieldMetadataUniversalIdentifier"]
+        ):
+            mismatched.append((identifier, "configuration.fieldMetadataId"))
+        elif configuration.get("configurationType") != "FORM_FIELD":
+            mismatched.append((identifier, "configurationType"))
+        elif set(configuration) != {"configurationType", "fieldMetadataId"}:
+            mismatched.append((identifier, sorted(configuration)))
+        elif row.get("type") != "FORM_FIELD" or row.get("title") != "":
+            mismatched.append((identifier, "type/title"))
+        elif position.get("layoutMode") != "VERTICAL_LIST":
+            mismatched.append((identifier, "position.layoutMode"))
+        elif row["pageLayoutTabUniversalIdentifier"] != (
+            derived["pageLayoutTabUniversalIdentifier"]
+        ):
+            mismatched.append((identifier, "pageLayoutTabUniversalIdentifier"))
+        elif field is None or row.get("objectMetadataUniversalIdentifier") != (
+            field_by_identifier[derived["fieldMetadataUniversalIdentifier"]][
+                "objectUniversalIdentifier"
+            ]
+        ):
+            mismatched.append((identifier, "objectMetadataUniversalIdentifier"))
+    return {
+        "table": "formFieldWidgetConfiguration",
+        "sourceRows": len(derived_by_uid),
+        "baselineRows": len(baseline_by_uid),
+        "matchedInBaseline": len(set(derived_by_uid) & set(baseline_by_uid)),
+        "missingFromBaseline": sorted(set(derived_by_uid) - set(baseline_by_uid)),
+        "missingFromSource": sorted(set(baseline_by_uid) - set(derived_by_uid)),
+        "danglingNestedIdentifiers": sorted(
+            identifier
+            for identifier in baseline_by_uid
+            if nested_marker(
+                (baseline_by_uid[identifier].get("configuration") or {}).get(
+                    "fieldMetadataId"
+                ),
+                "fieldMetadata",
+            )
+            not in field_by_identifier
+        ),
+        "mismatchedColumns": sorted(mismatched),
+    }
+
+
+def rust_tokens(text):
+    tokens = []
+    index = 0
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char.isspace():
+            index += 1
+            continue
+        if char == '"':
+            index += 1
+            buffer = []
+            escaped = False
+            while index < length:
+                current = text[index]
+                if escaped:
+                    buffer.append(current)
+                    escaped = False
+                elif current == "\\":
+                    buffer.append(current)
+                    escaped = True
+                elif current == '"':
+                    index += 1
+                    break
+                else:
+                    buffer.append(current)
+                index += 1
+            tokens.append("STR:" + "".join(buffer))
+            continue
+        if char in ",;":
+            index += 1
+            continue
+        match = re.match(r"[A-Za-z0-9_]+", text[index:])
+        if match is not None:
+            tokens.append(match.group(0))
+            index += match.end()
+            continue
+        tokens.append(char)
+        index += 1
+    return tokens
+
+
+def tail_token(tokens):
+    return tokens[-1] if tokens else "nothing"
+
+
+def declared_nested_tables(text):
+    tables = set()
+    for block in NESTED_REFERENCE_TABLES_RE.findall(text):
+        tables.update(re.findall(r'"([A-Za-z]+)"', block))
+    return tables
+
+
+def generated_definitions(baseline_path, definitions_path, core_sql_path, document):
+    with tempfile.TemporaryDirectory() as workspace:
+        generated_path = os.path.join(workspace, "definitions.rs")
+        result = subprocess.run(
+            [
+                sys.executable,
+                GENERATOR_PATH,
+                "--content",
+                baseline_path,
+                "--core-sql",
+                core_sql_path,
+                "--output",
+                generated_path,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            raise SystemExit(
+                "the generator refused the baseline: %s" % result.stdout.strip()
+            )
+        with open(generated_path) as handle:
+            generated = handle.read()
+    with open(definitions_path) as handle:
+        committed = handle.read()
+
+    generated_tokens = rust_tokens(generated)
+    committed_tokens = rust_tokens(committed)
+    divergence = []
+    for index, (left, right) in enumerate(zip(generated_tokens, committed_tokens)):
+        if left != right:
+            divergence = [index, left, right]
+            break
+    if not divergence and len(generated_tokens) != len(committed_tokens):
+        divergence = [
+            min(len(generated_tokens), len(committed_tokens)),
+            "generated ends with %s" % tail_token(generated_tokens),
+            "committed ends with %s" % tail_token(committed_tokens),
+        ]
+
+    nested = document.get("nestedIdentifiers", {})
+    reference_identifiers = nested.get("referenceIdentifiers", [])
+    declared = set(nested.get("markers", []))
+    residual = sorted(
+        identifier
+        for identifier in reference_identifiers
+        if identifier in committed or identifier.upper() in committed
+    )
+    found = set(
+        "@@nudge:%s:%s@@" % (table, identifier)
+        for table, identifier in NESTED_MARKER_RE.findall(committed)
+    )
+    declared_tables = declared_nested_tables(committed)
+    marker_tables = {table for table, _ in NESTED_MARKER_RE.findall(committed)}
+
+    return [
+        {
+            "table": "generatedDefinitions",
+            "baselineRows": sum(len(rows) for rows in document["tables"].values()),
+            "sourceRows": sum(len(rows) for rows in document["tables"].values()),
+            "formattingDifferences": divergence,
+            "residualIdentifiers": residual,
+            "undeclaredMarkers": sorted(found - declared),
+            "missingFromBaseline": sorted(declared - found),
+            "missingFromSource": sorted(marker_tables - declared_tables),
+            "extraInSource": sorted(declared_tables - marker_tables),
+            "mismatchedColumns": [],
+        }
+    ]
 
 
 def coverage(name, source_rows, baseline_rows, key=None):
@@ -315,12 +657,18 @@ def coverage(name, source_rows, baseline_rows, key=None):
             missing.append(row["universalIdentifier"])
         elif key is not None and normalise(baseline.get(key)) != normalise(row.get(key)):
             mismatched.append((row["universalIdentifier"], key))
+    source_by_uid = {row["universalIdentifier"] for row in source_rows}
     return {
         "table": name,
         "sourceRows": len(source_rows),
         "baselineRows": len(baseline_rows),
         "matchedInBaseline": len(source_rows) - len(missing),
         "missingFromBaseline": sorted(missing),
+        "missingFromSource": sorted(
+            row["universalIdentifier"]
+            for row in baseline_rows
+            if row["universalIdentifier"] not in source_by_uid
+        ),
         "mismatchedColumns": mismatched,
     }
 
@@ -473,6 +821,218 @@ def view_field_group_rows(repository, objects):
     return rows
 
 
+def view_group_rows(repository, objects):
+    rows = []
+    for path in sorted(
+        glob.glob(
+            os.path.join(
+                repository.root, SERVER_UTILS, "view-group/compute-standard-*-view-groups.util.ts"
+            )
+        )
+    ):
+        relative = os.path.relpath(path, repository.root)
+        for object_name, context in build_args(
+            repository.extract_builder_calls(relative, "createStandardViewGroupFlatMetadata")
+        ):
+            view = objects[object_name]["views"][context["viewName"]]
+            rows.append(
+                {
+                    "universalIdentifier": view["viewGroups"][context["viewGroupName"]][
+                        "universalIdentifier"
+                    ],
+                    "viewUniversalIdentifier": view["universalIdentifier"],
+                    "isVisible": context["isVisible"],
+                    "fieldValue": context["fieldValue"],
+                    "position": float(context["position"]),
+                }
+            )
+    return rows
+
+
+def view_filter_rows(repository, objects):
+    rows = []
+    for path in sorted(
+        glob.glob(
+            os.path.join(
+                repository.root,
+                SERVER_UTILS,
+                "view-filter/compute-standard-*-view-filters.util.ts",
+            )
+        )
+    ):
+        relative = os.path.relpath(path, repository.root)
+        for object_name, context in build_args(
+            repository.extract_builder_calls(relative, "createStandardViewFilterFlatMetadata")
+        ):
+            view = objects[object_name]["views"][context["viewName"]]
+            target = context.get("relationTargetField")
+            rows.append(
+                {
+                    "universalIdentifier": view["viewFilters"][
+                        context["viewFilterName"]
+                    ]["universalIdentifier"],
+                    "viewUniversalIdentifier": view["universalIdentifier"],
+                    "fieldMetadataUniversalIdentifier": objects[object_name]["fields"][
+                        context["fieldName"]
+                    ]["universalIdentifier"],
+                    "viewFilterGroupUniversalIdentifier": None,
+                    "operand": context["operand"],
+                    "value": context["value"],
+                    "subFieldName": context.get("subFieldName"),
+                    "positionInViewFilterGroup": context.get("positionInViewFilterGroup"),
+                    "relationTargetFieldMetadataUniversalIdentifier": (
+                        None
+                        if target is None
+                        else objects[target["objectName"]]["fields"][target["fieldName"]][
+                            "universalIdentifier"
+                        ]
+                    ),
+                }
+            )
+    return rows
+
+
+def canonical_json(value):
+    for _ in range(3):
+        if isinstance(value, (dict, list)):
+            return json.dumps(value, separators=(",", ":"), sort_keys=True)
+        if not isinstance(value, str):
+            return value
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return value
+
+
+def tool_module(name):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def captured_tables():
+    return list(tool_module("capture-standard-application-content.py").TABLES)
+
+
+def require_captured_tables(baseline):
+    absent = [table for table in captured_tables() if table not in baseline]
+    if absent:
+        raise SystemExit(
+            "captured baseline has no %s table: re-capture the catalogue from the "
+            "reference database before generating content" % ", ".join(absent)
+        )
+
+
+def gate_scope_gaps(report):
+    covered = {entry["table"] for entry in report}
+    return sorted(set(captured_tables()) - covered)
+
+
+DECLARED_TYPE_KINDS = (
+    (("boolean",), "boolean"),
+    (("integer", "smallint", "bigint", "serial"), "integer"),
+    (("double", "real", "numeric", "decimal"), "number"),
+    (
+        ("text", "character", "varchar", "uuid", "date", "timestamp"),
+        "string",
+    ),
+    (("jsonb", "json"), "json"),
+)
+
+
+def declared_type_kind(declared):
+    if declared.startswith("core."):
+        return "string"
+    if declared.endswith("[]"):
+        return "array"
+    for prefixes, kind in DECLARED_TYPE_KINDS:
+        for prefix in prefixes:
+            if declared == prefix or declared.startswith(prefix + " "):
+                return kind
+    return None
+
+
+def declared_type_matches(declared, value):
+    kind = declared_type_kind(declared)
+    if kind == "boolean":
+        return isinstance(value, bool)
+    if kind == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if kind == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if kind == "string":
+        return isinstance(value, str) and not isinstance(value, bool)
+    if kind == "array":
+        return isinstance(value, list)
+    if kind == "json":
+        return isinstance(value, (dict, list, str))
+    return None
+
+
+def captured_value_types(baseline, core_sql_path):
+    column_types = tool_module(
+        "generate-standard-application-content.py"
+    ).parse_column_types(core_sql_path)
+    mismatches = []
+    checked = 0
+    for table, rows in sorted(baseline.items()):
+        declared = column_types.get(table)
+        if declared is None:
+            mismatches.append((table, "*", "absent from the captured schema"))
+            continue
+        for row in rows:
+            for column, value in sorted(row.items()):
+                if value is None:
+                    continue
+                checked += 1
+                type_name = declared.get(column)
+                if type_name is None:
+                    if column.endswith("UniversalIdentifier"):
+                        type_name = "uuid"
+                    else:
+                        mismatches.append(
+                            (table, column, "absent from core.%s" % table)
+                        )
+                        continue
+                if declared_type_kind(type_name) is None:
+                    mismatches.append(
+                        (
+                            table,
+                            column,
+                            "no value rule for core.%s.%s %s" % (table, column, type_name),
+                        )
+                    )
+                elif declared_type_matches(type_name, value) is False:
+                    mismatches.append(
+                        (
+                            table,
+                            column,
+                            "core.%s.%s is %s, captured %s"
+                            % (table, column, type_name, type(value).__name__),
+                        )
+                    )
+    return {
+        "table": "capturedValueTypes",
+        "sourceRows": checked,
+        "baselineRows": checked,
+        "mismatchedColumns": mismatches,
+        "missingFromSource": [],
+        "extraInSource": [],
+        "unexplainedRows": [],
+        "missingFromBaseline": [],
+        "danglingNestedIdentifiers": [],
+    }
+
+
+def baseline_view_filter_rows(baseline):
+    return [
+        dict(row, value=canonical_json(row.get("value")))
+        for row in baseline["viewFilter"]
+    ]
+
+
 def compare(name, source_rows, baseline_rows, keys):
     source_by_uid = {row["universalIdentifier"]: row for row in source_rows}
     baseline_by_uid = {
@@ -501,15 +1061,15 @@ def compare(name, source_rows, baseline_rows, keys):
 
 
 def normalise(value):
-    if isinstance(value, float) or isinstance(value, int):
-        return float(value)
     if isinstance(value, bool):
-        return value
+        return ("boolean", value)
+    if isinstance(value, float) or isinstance(value, int):
+        return ("number", float(value))
     if value is None:
         return None
     if isinstance(value, str):
         return value
-    return json.dumps(value, sort_keys=True)
+    return ("json", json.dumps(value, sort_keys=True))
 
 
 VIEW_KEYS = [
@@ -553,6 +1113,25 @@ VIEW_FIELD_GROUP_KEYS = [
     "isVisible",
     "isActive",
     "isSystemSideEffect",
+]
+
+
+VIEW_GROUP_KEYS = [
+    "viewUniversalIdentifier",
+    "isVisible",
+    "fieldValue",
+    "position",
+]
+
+VIEW_FILTER_KEYS = [
+    "viewUniversalIdentifier",
+    "fieldMetadataUniversalIdentifier",
+    "viewFilterGroupUniversalIdentifier",
+    "operand",
+    "value",
+    "subFieldName",
+    "positionInViewFilterGroup",
+    "relationTargetFieldMetadataUniversalIdentifier",
 ]
 
 
@@ -631,6 +1210,7 @@ def derivation(name, baseline_rows, explainers):
     return {
         "table": name,
         "baselineRows": len(baseline_rows),
+        "sourceRows": len(baseline_rows) - len(unexplained),
         "sourceDerivedRows": len(baseline_rows) - len(unexplained),
         "unexplainedRows": sorted(unexplained),
     }
@@ -679,7 +1259,8 @@ def page_layout_derivation(
         suffix = row["title"]
         if not suffix:
             configuration = row.get("configuration") or {}
-            suffix = field_identifiers.get(configuration.get("fieldMetadataId"))
+            raw = configuration.get("fieldMetadataId")
+            suffix = nested_marker(raw, "fieldMetadata") or field_identifiers.get(raw)
             if suffix is None:
                 return False
         return row["universalIdentifier"] == deterministic_uuid(
@@ -699,12 +1280,17 @@ def main():
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--object-baseline", required=True)
     parser.add_argument("--field-baseline", required=True)
+    parser.add_argument("--definitions", default=DEFINITIONS_PATH)
+    parser.add_argument("--core-sql", default=CORE_SQL_PATH)
+    parser.add_argument("--skip-generated", action="store_true")
     args = parser.parse_args()
 
-    repository = Repository(args.upstream)
+    repository = ParityRepository(args.upstream)
     objects = object_views(repository)
     with open(args.baseline) as handle:
-        baseline = json.load(handle)["tables"]
+        baseline_document = json.load(handle)
+    baseline = baseline_document["tables"]
+    require_captured_tables(baseline)
     with open(args.object_baseline) as handle:
         object_metadata = json.load(handle)
     with open(args.field_baseline) as handle:
@@ -712,6 +1298,12 @@ def main():
 
     source_views = view_rows(repository, objects)
     layouts, tabs, widgets = page_layout_rows(repository)
+    form_layouts, form_tabs, form_widgets = record_form_rows(
+        object_metadata, field_metadata
+    )
+    layouts = layouts + form_layouts
+    tabs = tabs + form_tabs
+    widgets = widgets + form_widgets
 
     report = [
         compare(
@@ -731,6 +1323,18 @@ def main():
             view_field_group_rows(repository, objects),
             baseline["viewFieldGroup"],
             VIEW_FIELD_GROUP_KEYS,
+        ),
+        compare(
+            "viewGroup",
+            view_group_rows(repository, objects),
+            baseline["viewGroup"],
+            VIEW_GROUP_KEYS,
+        ),
+        compare(
+            "viewFilter",
+            view_filter_rows(repository, objects),
+            baseline_view_filter_rows(baseline),
+            VIEW_FILTER_KEYS,
         ),
         compare(
             "role",
@@ -771,20 +1375,54 @@ def main():
             baseline, object_metadata, field_metadata, layouts, tabs, widgets
         )
     )
+    if not args.skip_generated:
+        report.extend(
+            generated_definitions(
+                args.baseline, args.definitions, args.core_sql, baseline_document
+            )
+        )
+    object_uid_by_id = {row["id"]: row["universalIdentifier"] for row in object_metadata}
+    field_by_identifier = {
+        row["universalIdentifier"]: {
+            "objectUniversalIdentifier": object_uid_by_id.get(
+                row.get("objectMetadataId")
+            )
+        }
+        for row in field_metadata
+    }
+    report.append(
+        configuration_comparison(
+            [
+                row
+                for row in baseline["pageLayoutWidget"]
+                if row.get("type") == "FORM_FIELD"
+            ],
+            form_widgets,
+            field_by_identifier,
+        )
+    )
+
+    report.append(captured_value_types(baseline, args.core_sql))
 
     print(json.dumps(report, indent=1, sort_keys=True))
+    uncovered = gate_scope_gaps(report)
+    if uncovered:
+        print(
+            "the gate derives no source rows for %s" % ", ".join(uncovered),
+            file=sys.stderr,
+        )
+        return 1
     if any(
         entry.get("missingFromSource")
         or entry.get("extraInSource")
         or entry.get("mismatchedColumns")
         or entry.get("unexplainedRows")
-        or (
-            entry["table"] not in PARTIAL_TABLES
-            and (
-                entry.get("missingFromBaseline")
-                or entry["sourceRows"] != entry["baselineRows"]
-            )
-        )
+        or entry.get("missingFromBaseline")
+        or entry.get("danglingNestedIdentifiers")
+        or entry.get("formattingDifferences")
+        or entry.get("residualIdentifiers")
+        or entry.get("undeclaredMarkers")
+        or entry["sourceRows"] != entry["baselineRows"]
         for entry in report
     ):
         return 1

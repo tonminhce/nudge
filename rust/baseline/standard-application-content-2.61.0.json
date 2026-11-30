@@ -1,4 +1,145 @@
 {
+ "nestedIdentifiers": {
+  "counts": {
+   "pageLayoutWidget.configuration.aggregateFieldMetadataId.fieldMetadata": 6,
+   "pageLayoutWidget.configuration.fieldMetadataId.fieldMetadata": 47,
+   "pageLayoutWidget.configuration.filter.recordFilters[0].fieldMetadataId.fieldMetadata": 2,
+   "pageLayoutWidget.configuration.groupByFieldMetadataId.fieldMetadata": 1,
+   "pageLayoutWidget.configuration.primaryAxisGroupByFieldMetadataId.fieldMetadata": 3,
+   "pageLayoutWidget.configuration.secondaryAxisGroupByFieldMetadataId.fieldMetadata": 2,
+   "pageLayoutWidget.configuration.viewId.view": 20
+  },
+  "markers": [
+   "@@nudge:fieldMetadata:05a3271c-5b91-493c-8f30-2d27b31d019e@@",
+   "@@nudge:fieldMetadata:20202020-0638-448e-8825-439134618022@@",
+   "@@nudge:fieldMetadata:20202020-065a-4f42-a906-e20422c1753f@@",
+   "@@nudge:fieldMetadata:20202020-0c28-43d8-8ba5-3659924d3489@@",
+   "@@nudge:fieldMetadata:20202020-15db-460e-8166-c7b5d87ad4be@@",
+   "@@nudge:fieldMetadata:20202020-20ee-4091-95dc-44b57eda3a89@@",
+   "@@nudge:fieldMetadata:20202020-3213-4ddf-9494-6422bcff8d7c@@",
+   "@@nudge:fieldMetadata:20202020-3875-44d5-8c33-a6239011cab8@@",
+   "@@nudge:fieldMetadata:20202020-3c51-43fa-8b6e-af39e29368ab@@",
+   "@@nudge:fieldMetadata:20202020-4aa0-4ae8-898d-7df0afd47ab1@@",
+   "@@nudge:fieldMetadata:20202020-4d99-4e2e-a84c-4a27837b1ece@@",
+   "@@nudge:fieldMetadata:20202020-527e-44d6-b1ac-c4158d307b97@@",
+   "@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@",
+   "@@nudge:fieldMetadata:20202020-6f76-477d-8551-28cd65b2b4b9@@",
+   "@@nudge:fieldMetadata:20202020-70bc-48f9-89c5-6aa730b151e0@@",
+   "@@nudge:fieldMetadata:20202020-8609-4f65-a2d9-44009eb422b5@@",
+   "@@nudge:fieldMetadata:20202020-8dfb-42fc-92b6-01afb759ed16@@",
+   "@@nudge:fieldMetadata:20202020-911b-4a7d-b67b-918aa9a5b33a@@",
+   "@@nudge:fieldMetadata:20202020-95b8-4e10-9881-edb5d4765f9d@@",
+   "@@nudge:fieldMetadata:20202020-a7bb-4d94-be51-8f25181502c8@@",
+   "@@nudge:fieldMetadata:20202020-add3-4658-8e23-d70dccb6d0ec@@",
+   "@@nudge:fieldMetadata:20202020-b0d0-415a-bef9-640a26dacd9b@@",
+   "@@nudge:fieldMetadata:20202020-b386-4cb7-aa5a-08d4a4d92680@@",
+   "@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@",
+   "@@nudge:fieldMetadata:20202020-c5ce-4adc-b7b6-9c0979fc55e7@@",
+   "@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@",
+   "@@nudge:fieldMetadata:20202020-e07e-4ccb-88f5-6f3d00458eec@@",
+   "@@nudge:fieldMetadata:20202020-e2f3-448e-b34c-2d625f0025fd@@",
+   "@@nudge:fieldMetadata:20202020-ebeb-4beb-b9ad-6848036fb451@@",
+   "@@nudge:fieldMetadata:20202020-f1af-48f7-893b-2007a73dd508@@",
+   "@@nudge:fieldMetadata:20202020-faeb-4c76-8ba6-ccbb0b4a965f@@",
+   "@@nudge:fieldMetadata:20202020-fd99-40da-951b-4cb9a352fce3@@",
+   "@@nudge:fieldMetadata:2484463a-12e0-411e-9586-81892bd7721c@@",
+   "@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@",
+   "@@nudge:fieldMetadata:34288425-8805-42fb-8b98-ee13d09be3d3@@",
+   "@@nudge:fieldMetadata:457eece4-2a35-5a54-99fe-87d8579fa733@@",
+   "@@nudge:fieldMetadata:48d6d151-18e2-4111-b405-d85fb9d860d8@@",
+   "@@nudge:fieldMetadata:60f533b7-2166-4071-a767-ceb0286822fd@@",
+   "@@nudge:fieldMetadata:69b9ed8b-7b26-4108-894f-05700ef7e8ee@@",
+   "@@nudge:fieldMetadata:721ddb1f-468d-535a-9809-cb3429a52e06@@",
+   "@@nudge:fieldMetadata:8b8d1be0-4c94-4413-a2c9-c7ede205a81d@@",
+   "@@nudge:fieldMetadata:92df3493-91cf-4665-8587-1b08917d299b@@",
+   "@@nudge:fieldMetadata:d5402005-e8f9-4fbe-8696-b6723cd85018@@",
+   "@@nudge:fieldMetadata:dc8bca0e-37c4-4b78-814d-2e91124274e3@@",
+   "@@nudge:view:0bc1b728-8d75-5510-a1d2-4cf2e08ba726@@",
+   "@@nudge:view:1258ef22-3391-5f63-8e3b-6cdfbe892f07@@",
+   "@@nudge:view:1553a9bb-be54-5afa-9760-ba6f513c3c26@@",
+   "@@nudge:view:2279f421-1f27-5d05-8fbe-5a32e1c76644@@",
+   "@@nudge:view:3dcb94ca-040a-5ea3-b77a-ae0d161ae997@@",
+   "@@nudge:view:497f7600-fcdb-5025-8e4c-d53d706e1fa8@@",
+   "@@nudge:view:4a122254-a75a-5873-98d7-0a257447c4cb@@",
+   "@@nudge:view:4e51381e-3ee8-5e90-aa43-ec1d19f6fdc5@@",
+   "@@nudge:view:512247d5-bf43-5e2e-85ac-2b0355a12568@@",
+   "@@nudge:view:7f34ab76-9b33-595a-bd22-d8d434147c8e@@",
+   "@@nudge:view:bef79e8e-9ef3-4458-81ed-78a299e2566f@@",
+   "@@nudge:view:bf40d332-701d-565b-84e4-29dd5f05d781@@",
+   "@@nudge:view:c002db33-a973-5565-bf4c-092881c25fa6@@",
+   "@@nudge:view:c5ba2278-7ad7-5ceb-80a2-575303b8aeca@@",
+   "@@nudge:view:e911d23f-5b84-5af0-9d22-747992894d6e@@",
+   "@@nudge:view:eb92fc36-9465-5a96-84c0-d9406526ae6d@@",
+   "@@nudge:view:ee70a5da-029a-583e-a318-7d0c6cf02745@@",
+   "@@nudge:view:fce925c5-5d4e-51df-a589-69f6bb7ecc90@@",
+   "@@nudge:view:ff16e878-5ab4-5a02-a779-476781fb981c@@"
+  ],
+  "referenceIdentifiers": [
+   "05cfccf8-7b9c-4176-9ba4-81f800169095",
+   "128e43c7-0558-431c-930d-64b9ee7eda84",
+   "166515c5-d997-43e1-abec-aebb03b40078",
+   "174cc490-65ca-4520-8899-4edf084b74f3",
+   "1d4cc9bf-0907-497a-ba63-43b522938dac",
+   "21089699-7294-4459-bb6f-939d318f338e",
+   "230afb7a-def4-449a-b3d3-d62f246a27db",
+   "24aab4b5-ce5a-4721-ba95-34835a3728b2",
+   "2de8e1a0-3475-42eb-870b-26dac5bf5285",
+   "37f4be6a-3460-41ac-b3ad-158b3fb1a539",
+   "3b3f0a2a-8ece-4548-8d9d-7e191e9a5d94",
+   "4182ce23-e7a6-4cb8-80ab-6ea4d6d2563d",
+   "41c1a33c-a7c6-41e6-af2c-992f813febb6",
+   "459d6b65-2683-4325-ae96-a76686a80765",
+   "4b8ff642-7846-466c-a17a-389671384cca",
+   "50366edd-3e18-4fe2-a7d1-51b77bbbe6cd",
+   "5a51a06a-3e2d-4617-8fcf-f608505c2b4a",
+   "5c27b968-0e2a-4b91-a890-de071a7678fd",
+   "609e8997-3026-4f1e-8602-318fdffc4828",
+   "68d1334c-fb2d-48f1-b4c1-ec75a3c877af",
+   "6b91b023-fde6-467f-8d42-5cacda8b686c",
+   "6c343b3a-0c17-473b-97ac-b6e86c10e24c",
+   "6e38aac3-21d0-414a-8c49-6a25d47eba57",
+   "6eedc6ba-e62d-4e62-96f4-bb660baf3e09",
+   "70539232-0189-406e-9591-fe27e34deb5e",
+   "77127f7e-def7-4e6e-ac69-7a3f561cbea0",
+   "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f",
+   "7d7c3b68-aec4-44ab-bf4b-f1f393a6d5f5",
+   "7e60c3bf-7e0a-46b4-b012-f32f31010f98",
+   "8119f6af-d0be-4e50-8d44-fb9b5edbe374",
+   "861f5465-5589-458f-9d59-0fe9e26c3f2d",
+   "869dadbf-66a6-4ac0-b693-87b1b0a870ff",
+   "89377d28-3755-4e08-8b0a-e35c00ca1ae8",
+   "8a08ed7a-3c85-4444-ad7f-a936143164bb",
+   "8fe05347-05d7-46c8-b3d2-66669e9afe3f",
+   "962fe039-85ad-4728-ba2e-64b20ee5173b",
+   "9bae85ec-2fa2-47d2-bf61-3a07b006f42f",
+   "9d14b141-2ccd-497a-8742-54913fe58848",
+   "a0eecb1b-611d-4f1c-8dac-79309dcfc296",
+   "a372f004-b597-4f42-996b-855dd935fcf1",
+   "a74d6722-ace6-4164-ba35-1ff3d094d577",
+   "aedf2198-8123-4e64-8854-358d7112d02e",
+   "af5b07ee-25ba-454e-bc66-32da83fbfb17",
+   "b0b7f65e-70a8-40ca-a00e-e654b6cbf0a9",
+   "b8883c22-29ca-48ae-99ba-79b4f679fd40",
+   "c0229a11-4429-4813-98da-c45a9f6b1a22",
+   "c09c706e-e7d2-4aae-9f4c-00729ce32fa0",
+   "c538293f-cc58-4bf7-a808-d35e96602ddf",
+   "c55acf80-1929-4f4f-a8a2-aadb3079cde5",
+   "c90e3651-63ab-4d49-b1c9-73437aed694c",
+   "df57da1c-75ab-4c68-adf1-8d09313c0cdc",
+   "dff04bad-87ae-4512-8c9d-866cd862cf0a",
+   "e662db70-9384-43fd-8f8c-a89e09b88112",
+   "e7579e60-6647-48c4-8f42-ae236b179cd8",
+   "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d",
+   "eb4ea6d9-adcf-4962-be9f-f778772e4d99",
+   "ec95874f-99c1-4f64-850a-364971af83a8",
+   "edfab700-23f7-448c-b3d6-d25121217081",
+   "f3a6abce-2de6-4e19-b483-ea946110860e",
+   "f719140d-4f22-4fa0-bd36-c4715040d2a4",
+   "f93fb9b8-8d32-430f-91dd-b06244b442c7",
+   "fb37b790-245b-4fa0-8773-daf8844f9acd",
+   "fee8073b-d759-40e6-9c01-76b0ea018301"
+  ]
+ },
  "standardApplicationUniversalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
  "tables": {
   "commandMenuItem": [
@@ -4866,14 +5007,14 @@
     "conditionalAvailabilityExpression": null,
     "conditionalDisplay": null,
     "configuration": {
-     "aggregateFieldMetadataId": "c538293f-cc58-4bf7-a808-d35e96602ddf",
+     "aggregateFieldMetadataId": "@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@",
      "aggregateOperation": "COUNT",
      "color": "orange",
      "configurationType": "PIE_CHART",
      "displayDataLabel": false,
      "displayLegend": true,
      "firstDayOfTheWeek": 0,
-     "groupByFieldMetadataId": "24aab4b5-ce5a-4721-ba95-34835a3728b2",
+     "groupByFieldMetadataId": "@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@",
      "groupBySubFieldName": "name",
      "orderBy": "FIELD_ASC",
      "showCenterMetric": true,
@@ -4906,7 +5047,7 @@
     "conditionalAvailabilityExpression": null,
     "conditionalDisplay": null,
     "configuration": {
-     "aggregateFieldMetadataId": "c538293f-cc58-4bf7-a808-d35e96602ddf",
+     "aggregateFieldMetadataId": "@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@",
      "aggregateOperation": "COUNT",
      "axisNameDisplay": "NONE",
      "color": "blue",
@@ -4917,10 +5058,10 @@
      "isCumulative": false,
      "layout": "HORIZONTAL",
      "primaryAxisDateGranularity": "DAY",
-     "primaryAxisGroupByFieldMetadataId": "166515c5-d997-43e1-abec-aebb03b40078",
+     "primaryAxisGroupByFieldMetadataId": "@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@",
      "primaryAxisOrderBy": "FIELD_ASC",
      "secondaryAxisGroupByDateGranularity": "DAY",
-     "secondaryAxisGroupByFieldMetadataId": "166515c5-d997-43e1-abec-aebb03b40078",
+     "secondaryAxisGroupByFieldMetadataId": "@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@",
      "secondaryAxisOrderBy": "FIELD_ASC",
      "timezone": "UTC"
     },
@@ -4981,7 +5122,7 @@
     "conditionalAvailabilityExpression": null,
     "conditionalDisplay": null,
     "configuration": {
-     "aggregateFieldMetadataId": "c538293f-cc58-4bf7-a808-d35e96602ddf",
+     "aggregateFieldMetadataId": "@@nudge:fieldMetadata:2fa92d57-b39d-5ee8-ac9e-b39bc65b9ee9@@",
      "aggregateOperation": "COUNT",
      "configurationType": "AGGREGATE_CHART",
      "displayDataLabel": false,
@@ -4994,7 +5135,7 @@
       ],
       "recordFilters": [
        {
-        "fieldMetadataId": "89377d28-3755-4e08-8b0a-e35c00ca1ae8",
+        "fieldMetadataId": "@@nudge:fieldMetadata:457eece4-2a35-5a54-99fe-87d8579fa733@@",
         "id": "550deaa6-7fb4-46b6-b560-cba6c72eff76",
         "operand": "IS_RELATIVE",
         "recordFilterGroupId": "3f80b2b5-cc1d-48e5-aad6-baa41c5e017e",
@@ -5033,7 +5174,7 @@
     "conditionalAvailabilityExpression": null,
     "conditionalDisplay": null,
     "configuration": {
-     "aggregateFieldMetadataId": "6eedc6ba-e62d-4e62-96f4-bb660baf3e09",
+     "aggregateFieldMetadataId": "@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@",
      "aggregateOperation": "SUM",
      "configurationType": "AGGREGATE_CHART",
      "displayDataLabel": false,
@@ -5046,7 +5187,7 @@
       ],
       "recordFilters": [
        {
-        "fieldMetadataId": "89377d28-3755-4e08-8b0a-e35c00ca1ae8",
+        "fieldMetadataId": "@@nudge:fieldMetadata:457eece4-2a35-5a54-99fe-87d8579fa733@@",
         "id": "8a645cfd-c408-4566-8078-4fd743aadbee",
         "operand": "IS_RELATIVE",
         "recordFilterGroupId": "5a71b0df-84d5-4ffe-ae4f-659a1dd2b452",
@@ -5085,7 +5226,7 @@
     "conditionalAvailabilityExpression": null,
     "conditionalDisplay": null,
     "configuration": {
-     "aggregateFieldMetadataId": "6eedc6ba-e62d-4e62-96f4-bb660baf3e09",
+     "aggregateFieldMetadataId": "@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@",
      "aggregateOperation": "SUM",
      "axisNameDisplay": "NONE",
      "color": "green",
@@ -5095,10 +5236,10 @@
      "firstDayOfTheWeek": 0,
      "layout": "VERTICAL",
      "primaryAxisDateGranularity": "DAY",
-     "primaryAxisGroupByFieldMetadataId": "9d14b141-2ccd-497a-8742-54913fe58848",
+     "primaryAxisGroupByFieldMetadataId": "@@nudge:fieldMetadata:20202020-6f76-477d-8551-28cd65b2b4b9@@",
      "primaryAxisOrderBy": "FIELD_POSITION_ASC",
      "secondaryAxisGroupByDateGranularity": "DAY",
-     "secondaryAxisGroupByFieldMetadataId": "24aab4b5-ce5a-4721-ba95-34835a3728b2",
+     "secondaryAxisGroupByFieldMetadataId": "@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@",
      "secondaryAxisGroupBySubFieldName": "name",
      "secondaryAxisOrderBy": "FIELD_ASC",
      "timezone": "UTC"
@@ -5130,7 +5271,7 @@
     "conditionalAvailabilityExpression": null,
     "conditionalDisplay": null,
     "configuration": {
-     "aggregateFieldMetadataId": "6eedc6ba-e62d-4e62-96f4-bb660baf3e09",
+     "aggregateFieldMetadataId": "@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@",
      "aggregateOperation": "SUM",
      "axisNameDisplay": "NONE",
      "color": "crimson",
@@ -5140,7 +5281,7 @@
      "firstDayOfTheWeek": 0,
      "isCumulative": false,
      "primaryAxisDateGranularity": "DAY",
-     "primaryAxisGroupByFieldMetadataId": "128e43c7-0558-431c-930d-64b9ee7eda84",
+     "primaryAxisGroupByFieldMetadataId": "@@nudge:fieldMetadata:20202020-527e-44d6-b1ac-c4158d307b97@@",
      "primaryAxisOrderBy": "FIELD_ASC",
      "timezone": "UTC"
     },
@@ -5199,7 +5340,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "5a51a06a-3e2d-4617-8fcf-f608505c2b4a"
+     "viewId": "@@nudge:view:c002db33-a973-5565-bf4c-092881c25fa6@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5227,7 +5368,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "df57da1c-75ab-4c68-adf1-8d09313c0cdc"
+     "fieldMetadataId": "@@nudge:fieldMetadata:721ddb1f-468d-535a-9809-cb3429a52e06@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5255,7 +5396,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "6c343b3a-0c17-473b-97ac-b6e86c10e24c"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-15db-460e-8166-c7b5d87ad4be@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5283,7 +5424,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "f3a6abce-2de6-4e19-b483-ea946110860e"
+     "viewId": "@@nudge:view:0bc1b728-8d75-5510-a1d2-4cf2e08ba726@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5337,7 +5478,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "c55acf80-1929-4f4f-a8a2-aadb3079cde5"
+     "viewId": "@@nudge:view:c5ba2278-7ad7-5ceb-80a2-575303b8aeca@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5391,7 +5532,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "b0b7f65e-70a8-40ca-a00e-e654b6cbf0a9"
+     "viewId": "@@nudge:view:e911d23f-5b84-5af0-9d22-747992894d6e@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5419,7 +5560,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "4b8ff642-7846-466c-a17a-389671384cca"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-e07e-4ccb-88f5-6f3d00458eec@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5447,7 +5588,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "dff04bad-87ae-4512-8c9d-866cd862cf0a"
+     "fieldMetadataId": "@@nudge:fieldMetadata:48d6d151-18e2-4111-b405-d85fb9d860d8@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5553,7 +5694,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "962fe039-85ad-4728-ba2e-64b20ee5173b"
+     "viewId": "@@nudge:view:1553a9bb-be54-5afa-9760-ba6f513c3c26@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5607,7 +5748,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "fb37b790-245b-4fa0-8773-daf8844f9acd"
+     "viewId": "@@nudge:view:512247d5-bf43-5e2e-85ac-2b0355a12568@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5712,7 +5853,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "c09c706e-e7d2-4aae-9f4c-00729ce32fa0"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-4d99-4e2e-a84c-4a27837b1ece@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5739,7 +5880,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "e7579e60-6647-48c4-8f42-ae236b179cd8"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-0c28-43d8-8ba5-3659924d3489@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5766,7 +5907,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "af5b07ee-25ba-454e-bc66-32da83fbfb17"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-c5ce-4adc-b7b6-9c0979fc55e7@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5793,7 +5934,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "b8883c22-29ca-48ae-99ba-79b4f679fd40"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-ebeb-4beb-b9ad-6848036fb451@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5820,7 +5961,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "77127f7e-def7-4e6e-ac69-7a3f561cbea0"
+     "fieldMetadataId": "@@nudge:fieldMetadata:60f533b7-2166-4071-a767-ceb0286822fd@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5847,7 +5988,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "e662db70-9384-43fd-8f8c-a89e09b88112"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-95b8-4e10-9881-edb5d4765f9d@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5953,7 +6094,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "8a08ed7a-3c85-4444-ad7f-a936143164bb"
+     "viewId": "@@nudge:view:eb92fc36-9465-5a96-84c0-d9406526ae6d@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -5981,7 +6122,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "edfab700-23f7-448c-b3d6-d25121217081"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-3213-4ddf-9494-6422bcff8d7c@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6009,7 +6150,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "2de8e1a0-3475-42eb-870b-26dac5bf5285"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-add3-4658-8e23-d70dccb6d0ec@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6140,7 +6281,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "5c27b968-0e2a-4b91-a890-de071a7678fd"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-20ee-4091-95dc-44b57eda3a89@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6168,7 +6309,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "8fe05347-05d7-46c8-b3d2-66669e9afe3f"
+     "viewId": "@@nudge:view:3dcb94ca-040a-5ea3-b77a-ae0d161ae997@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6195,7 +6336,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "fee8073b-d759-40e6-9c01-76b0ea018301"
+     "fieldMetadataId": "@@nudge:fieldMetadata:dc8bca0e-37c4-4b78-814d-2e91124274e3@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6249,7 +6390,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "861f5465-5589-458f-9d59-0fe9e26c3f2d"
+     "viewId": "@@nudge:view:4a122254-a75a-5873-98d7-0a257447c4cb@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6277,7 +6418,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "68d1334c-fb2d-48f1-b4c1-ec75a3c877af"
+     "fieldMetadataId": "@@nudge:fieldMetadata:05a3271c-5b91-493c-8f30-2d27b31d019e@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6305,7 +6446,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "f719140d-4f22-4fa0-bd36-c4715040d2a4"
+     "viewId": "@@nudge:view:ff16e878-5ab4-5a02-a779-476781fb981c@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6359,7 +6500,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "6b91b023-fde6-467f-8d42-5cacda8b686c"
+     "viewId": "@@nudge:view:4e51381e-3ee8-5e90-aa43-ec1d19f6fdc5@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6412,7 +6553,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "c0229a11-4429-4813-98da-c45a9f6b1a22"
+     "fieldMetadataId": "@@nudge:fieldMetadata:69b9ed8b-7b26-4108-894f-05700ef7e8ee@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6439,7 +6580,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "6e38aac3-21d0-414a-8c49-6a25d47eba57"
+     "fieldMetadataId": "@@nudge:fieldMetadata:2484463a-12e0-411e-9586-81892bd7721c@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6506,8 +6647,8 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "TABLE",
-     "fieldMetadataId": "a74d6722-ace6-4164-ba35-1ff3d094d577",
-     "viewId": "ec95874f-99c1-4f64-850a-364971af83a8"
+     "fieldMetadataId": "@@nudge:fieldMetadata:92df3493-91cf-4665-8587-1b08917d299b@@",
+     "viewId": "@@nudge:view:bef79e8e-9ef3-4458-81ed-78a299e2566f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6546,8 +6687,8 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "TABLE",
-     "fieldMetadataId": "a74d6722-ace6-4164-ba35-1ff3d094d577",
-     "viewId": "ec95874f-99c1-4f64-850a-364971af83a8"
+     "fieldMetadataId": "@@nudge:fieldMetadata:92df3493-91cf-4665-8587-1b08917d299b@@",
+     "viewId": "@@nudge:view:bef79e8e-9ef3-4458-81ed-78a299e2566f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6574,7 +6715,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "41c1a33c-a7c6-41e6-af2c-992f813febb6"
+     "fieldMetadataId": "@@nudge:fieldMetadata:d5402005-e8f9-4fbe-8696-b6723cd85018@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6601,7 +6742,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "c90e3651-63ab-4d49-b1c9-73437aed694c"
+     "fieldMetadataId": "@@nudge:fieldMetadata:34288425-8805-42fb-8b98-ee13d09be3d3@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6629,7 +6770,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "21089699-7294-4459-bb6f-939d318f338e"
+     "viewId": "@@nudge:view:bf40d332-701d-565b-84e4-29dd5f05d781@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6708,7 +6849,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "869dadbf-66a6-4ac0-b693-87b1b0a870ff"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-faeb-4c76-8ba6-ccbb0b4a965f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6735,7 +6876,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "230afb7a-def4-449a-b3d3-d62f246a27db"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-a7bb-4d94-be51-8f25181502c8@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6763,7 +6904,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "05cfccf8-7b9c-4176-9ba4-81f800169095"
+     "viewId": "@@nudge:view:497f7600-fcdb-5025-8e4c-d53d706e1fa8@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6864,7 +7005,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "3b3f0a2a-8ece-4548-8d9d-7e191e9a5d94"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-8609-4f65-a2d9-44009eb422b5@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6891,7 +7032,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "6eedc6ba-e62d-4e62-96f4-bb660baf3e09"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-583e-4642-8533-db761d5fa82f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6918,7 +7059,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "128e43c7-0558-431c-930d-64b9ee7eda84"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-527e-44d6-b1ac-c4158d307b97@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6945,7 +7086,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "9d14b141-2ccd-497a-8742-54913fe58848"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-6f76-477d-8551-28cd65b2b4b9@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6972,7 +7113,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "7e60c3bf-7e0a-46b4-b012-f32f31010f98"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-8dfb-42fc-92b6-01afb759ed16@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -6999,7 +7140,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "24aab4b5-ce5a-4721-ba95-34835a3728b2"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7026,7 +7167,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "166515c5-d997-43e1-abec-aebb03b40078"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7132,7 +7273,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "459d6b65-2683-4325-ae96-a76686a80765"
+     "viewId": "@@nudge:view:fce925c5-5d4e-51df-a589-69f6bb7ecc90@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7160,7 +7301,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "7e60c3bf-7e0a-46b4-b012-f32f31010f98"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-8dfb-42fc-92b6-01afb759ed16@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7188,7 +7329,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "24aab4b5-ce5a-4721-ba95-34835a3728b2"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-cbac-457e-b565-adece5fc815f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7216,7 +7357,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "166515c5-d997-43e1-abec-aebb03b40078"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-be7e-4d1e-8e19-3d5c7c4b9f2a@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7347,7 +7488,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "70539232-0189-406e-9591-fe27e34deb5e"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-3875-44d5-8c33-a6239011cab8@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7374,7 +7515,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "aedf2198-8123-4e64-8854-358d7112d02e"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-3c51-43fa-8b6e-af39e29368ab@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7401,7 +7542,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "7abb6304-5b1d-47cc-8f01-0bcd7ab8d14f"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-f1af-48f7-893b-2007a73dd508@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7428,7 +7569,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "eb4ea6d9-adcf-4962-be9f-f778772e4d99"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-b0d0-415a-bef9-640a26dacd9b@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7455,7 +7596,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "ea1ff5e6-d503-42bf-9204-3ecdcaed5c8d"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-0638-448e-8825-439134618022@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7482,7 +7623,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "a0eecb1b-611d-4f1c-8dac-79309dcfc296"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-e2f3-448e-b34c-2d625f0025fd@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7588,7 +7729,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "4182ce23-e7a6-4cb8-80ab-6ea4d6d2563d"
+     "viewId": "@@nudge:view:7f34ab76-9b33-595a-bd22-d8d434147c8e@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7616,7 +7757,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "a0eecb1b-611d-4f1c-8dac-79309dcfc296"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-e2f3-448e-b34c-2d625f0025fd@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7644,7 +7785,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "8119f6af-d0be-4e50-8d44-fb9b5edbe374"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-911b-4a7d-b67b-918aa9a5b33a@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7672,7 +7813,7 @@
     "configuration": {
      "configurationType": "FIELD",
      "fieldDisplayMode": "CARD",
-     "fieldMetadataId": "37f4be6a-3460-41ac-b3ad-158b3fb1a539"
+     "fieldMetadataId": "@@nudge:fieldMetadata:8b8d1be0-4c94-4413-a2c9-c7ede205a81d@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7803,7 +7944,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "174cc490-65ca-4520-8899-4edf084b74f3"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-b386-4cb7-aa5a-08d4a4d92680@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7830,7 +7971,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "50366edd-3e18-4fe2-a7d1-51b77bbbe6cd"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-4aa0-4ae8-898d-7df0afd47ab1@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7857,7 +7998,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "1d4cc9bf-0907-497a-ba63-43b522938dac"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-fd99-40da-951b-4cb9a352fce3@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7884,7 +8025,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "7d7c3b68-aec4-44ab-bf4b-f1f393a6d5f5"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-70bc-48f9-89c5-6aa730b151e0@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7911,7 +8052,7 @@
     "conditionalDisplay": null,
     "configuration": {
      "configurationType": "FORM_FIELD",
-     "fieldMetadataId": "f93fb9b8-8d32-430f-91dd-b06244b442c7"
+     "fieldMetadataId": "@@nudge:fieldMetadata:20202020-065a-4f42-a906-e20422c1753f@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -7939,7 +8080,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "a372f004-b597-4f42-996b-855dd935fcf1"
+     "viewId": "@@nudge:view:1258ef22-3391-5f63-8e3b-6cdfbe892f07@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -8067,7 +8208,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "609e8997-3026-4f1e-8602-318fdffc4828"
+     "viewId": "@@nudge:view:ee70a5da-029a-583e-a318-7d0c6cf02745@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -8095,7 +8236,7 @@
     "configuration": {
      "configurationType": "FIELDS",
      "newFieldDefaultVisibility": true,
-     "viewId": "9bae85ec-2fa2-47d2-bf61-3a07b006f42f"
+     "viewId": "@@nudge:view:2279f421-1f27-5d05-8fbe-5a32e1c76644@@"
     },
     "deletedAt": null,
     "gridPosition": {
@@ -15378,6 +15519,130 @@
     "position": 2,
     "universalIdentifier": "d498fcae-c66e-51d6-9f50-f0666b6a3fcb",
     "viewUniversalIdentifier": "2279f421-1f27-5d05-8fbe-5a32e1c76644"
+   }
+  ],
+  "viewFilter": [
+   {
+    "deletedAt": null,
+    "fieldMetadataUniversalIdentifier": "8b8d1be0-4c94-4413-a2c9-c7ede205a81d",
+    "operand": "IS",
+    "positionInViewFilterGroup": null,
+    "relationTargetFieldMetadataUniversalIdentifier": "d5402005-e8f9-4fbe-8696-b6723cd85018",
+    "subFieldName": null,
+    "universalIdentifier": "256dceea-a9b5-42b7-8461-a6ce62e7fa6c",
+    "value": "{\"selectedRecordIds\":[],\"isCurrentRecordSelected\":true}",
+    "viewFilterGroupUniversalIdentifier": null,
+    "viewUniversalIdentifier": "bef79e8e-9ef3-4458-81ed-78a299e2566f"
+   },
+   {
+    "deletedAt": null,
+    "fieldMetadataUniversalIdentifier": "20202020-065a-4f42-a906-e20422c1753f",
+    "operand": "IS",
+    "positionInViewFilterGroup": null,
+    "relationTargetFieldMetadataUniversalIdentifier": null,
+    "subFieldName": null,
+    "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf1",
+    "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+    "viewFilterGroupUniversalIdentifier": null,
+    "viewUniversalIdentifier": "20202020-a007-4a07-8a07-ba5ca551aaed"
+   }
+  ],
+  "viewGroup": [
+   {
+    "deletedAt": null,
+    "fieldValue": "NEW",
+    "isVisible": true,
+    "position": 0,
+    "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf1",
+    "viewUniversalIdentifier": "20202020-a004-4a04-8a04-0aa0b1ca1ba0"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "SCREENING",
+    "isVisible": true,
+    "position": 1,
+    "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf2",
+    "viewUniversalIdentifier": "20202020-a004-4a04-8a04-0aa0b1ca1ba0"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "MEETING",
+    "isVisible": true,
+    "position": 2,
+    "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf3",
+    "viewUniversalIdentifier": "20202020-a004-4a04-8a04-0aa0b1ca1ba0"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "PROPOSAL",
+    "isVisible": true,
+    "position": 3,
+    "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf4",
+    "viewUniversalIdentifier": "20202020-a004-4a04-8a04-0aa0b1ca1ba0"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "CUSTOMER",
+    "isVisible": true,
+    "position": 4,
+    "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf5",
+    "viewUniversalIdentifier": "20202020-a004-4a04-8a04-0aa0b1ca1ba0"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "TODO",
+    "isVisible": true,
+    "position": 0,
+    "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf2",
+    "viewUniversalIdentifier": "20202020-a007-4a07-8a07-ba5ca551aaed"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "IN_PROGRESS",
+    "isVisible": true,
+    "position": 1,
+    "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf3",
+    "viewUniversalIdentifier": "20202020-a007-4a07-8a07-ba5ca551aaed"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "DONE",
+    "isVisible": true,
+    "position": 2,
+    "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf4",
+    "viewUniversalIdentifier": "20202020-a007-4a07-8a07-ba5ca551aaed"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "",
+    "isVisible": true,
+    "position": 3,
+    "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf5",
+    "viewUniversalIdentifier": "20202020-a007-4a07-8a07-ba5ca551aaed"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "TODO",
+    "isVisible": true,
+    "position": 0,
+    "universalIdentifier": "20202020-af18-4a08-8a08-ba5cba5bbf01",
+    "viewUniversalIdentifier": "20202020-a008-4a08-8a08-ba5cba51aba5"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "IN_PROGRESS",
+    "isVisible": true,
+    "position": 1,
+    "universalIdentifier": "20202020-af18-4a08-8a08-ba5cba5bbf02",
+    "viewUniversalIdentifier": "20202020-a008-4a08-8a08-ba5cba51aba5"
+   },
+   {
+    "deletedAt": null,
+    "fieldValue": "DONE",
+    "isVisible": true,
+    "position": 2,
+    "universalIdentifier": "20202020-af18-4a08-8a08-ba5cba5bbf03",
+    "viewUniversalIdentifier": "20202020-a008-4a08-8a08-ba5cba51aba5"
    }
   ]
  },

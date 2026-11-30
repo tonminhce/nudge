@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import re
@@ -15,7 +16,9 @@ TABLE_ORDER = [
     "role",
     "view",
     "viewFieldGroup",
+    "viewGroup",
     "viewField",
+    "viewFilter",
     "pageLayout",
     "pageLayoutTab",
     "pageLayoutWidget",
@@ -23,6 +26,11 @@ TABLE_ORDER = [
     "navigationMenuItem",
     "timelineActivityType",
 ]
+
+MARKER_PREFIX = "@@nudge:"
+MARKER_PATTERN = re.compile(
+    r"@@nudge:[A-Za-z]+:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}@@"
+)
 
 REFERENCE_TARGETS = {
     "objectMetadata": "objectMetadata",
@@ -157,6 +165,8 @@ def value_expression(kind, declared_type, value):
     if isinstance(value, str):
         if declared_type == "uuid":
             return "StandardApplicationValue::Uuid(%s)" % rust_string(value)
+        if declared_type in ("jsonb", "json"):
+            return "StandardApplicationValue::Json(%s)" % rust_string(json.dumps(value))
         return "StandardApplicationValue::Text(%s)" % rust_string(value)
     if isinstance(value, list):
         items = ", ".join(rust_string(item) for item in value)
@@ -287,6 +297,16 @@ def order_rows(rows, used, table_name):
 
 
 def main():
+    global CONTENT_PATH, CORE_SQL_PATH
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default=OUTPUT)
+    parser.add_argument("--content", default=CONTENT_PATH)
+    parser.add_argument("--core-sql", default=CORE_SQL_PATH)
+    args = parser.parse_args()
+    output = os.path.abspath(args.output)
+    CONTENT_PATH = os.path.abspath(args.content)
+    CORE_SQL_PATH = os.path.abspath(args.core_sql)
+
     with open(CONTENT_PATH) as handle:
         content = json.load(handle)
     column_types = parse_column_types(CORE_SQL_PATH)
@@ -418,11 +438,61 @@ def main():
     lines.append("];")
     lines.append("")
 
-    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
-    with open(OUTPUT, "w") as handle:
-        handle.write("\n".join(lines))
+    rendered = "\n".join(lines)
+    occurrences = MARKER_PATTERN.findall(rendered)
+    if len(occurrences) != rendered.count(MARKER_PREFIX):
+        raise SystemExit("a malformed nested identifier marker reached the definitions")
+    markers = set(occurrences)
+    nested = content.get("nestedIdentifiers", {})
+    declared = set(nested.get("markers", []))
+    reference_identifiers = nested.get("referenceIdentifiers", [])
+    if not declared or not reference_identifiers:
+        raise SystemExit("the capture declares no nested identifiers to guard")
+    missing = sorted(declared - markers)
+    if missing:
+        raise SystemExit(
+            "nested identifiers captured but absent from the definitions: %s"
+            % ", ".join(missing)
+        )
+    undeclared = sorted(markers - declared)
+    if undeclared:
+        raise SystemExit(
+            "nested identifiers absent from the capture: %s" % ", ".join(undeclared)
+        )
+    captured_occurrences = sum(nested.get("counts", {}).values())
+    if captured_occurrences != len(occurrences):
+        raise SystemExit(
+            "%d nested identifiers were captured but %d reached the definitions"
+            % (captured_occurrences, len(occurrences))
+        )
+    if len(reference_identifiers) != len(declared):
+        raise SystemExit(
+            "%d reference identifiers map to %d markers"
+            % (len(reference_identifiers), len(declared))
+        )
+    residual = sorted(
+        identifier
+        for identifier in reference_identifiers
+        if identifier in rendered or identifier.upper() in rendered
+    )
+    if residual:
+        raise SystemExit(
+            "reference workspace identifiers survived in the definitions: %s"
+            % ", ".join(residual)
+        )
+    tables = sorted({marker.split(":")[1] for marker in markers})
+    lines.append("pub const NESTED_REFERENCE_TABLES: &[&str] = &[")
+    for table in tables:
+        lines.append("    %s," % rust_string(table))
+    lines.append("];")
+    lines.append("")
+    rendered = "\n".join(lines)
 
-    print("wrote %s: %d lines" % (OUTPUT, len(lines)))
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    with open(output, "w") as handle:
+        handle.write(rendered)
+
+    print("wrote %s: %d lines" % (output, len(lines)))
     print(
         "rows=%s references=%d deferred=%s"
         % (
