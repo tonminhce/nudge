@@ -511,6 +511,48 @@ mod tests {
     }
 
     #[test]
+    fn fallback_event_ids_are_stable_for_canonical_producer_idless_events() {
+        let subscription = subscription();
+        let batch = RecordEventBatchInput {
+            name: "person.updated".to_string(),
+            workspace_id: "w1".to_string(),
+            object_metadata_id: "o1".to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events: Vec::new(),
+        };
+        let event = serde_json::json!({
+            "recordId": "record-1",
+            "properties": {
+                "after": { "id": "record-1", "name": "Ada" },
+                "updatedFields": ["name"]
+            }
+        });
+        let reordered_event = serde_json::json!({
+            "properties": {
+                "updatedFields": ["name"],
+                "after": { "name": "Ada", "id": "record-1" }
+            },
+            "recordId": "record-1"
+        });
+
+        assert!(event.get("eventId").is_none());
+        assert_eq!(
+            record_event_id(&batch, &event),
+            record_event_id(&batch, &reordered_event)
+        );
+
+        let first = prepare_record_event(&batch, &subscription, &event, fixed_date());
+        let replay = prepare_record_event(&batch, &subscription, &reordered_event, fixed_date());
+
+        assert_eq!(
+            first.delivery.event_id.as_deref(),
+            Some(record_event_id(&batch, &event).as_str())
+        );
+        assert_eq!(first.delivery.event_id, replay.delivery.event_id);
+        assert_eq!(first.delivery_id, replay.delivery_id);
+    }
+
+    #[test]
     fn prepared_webhook_events_never_serialize_the_record_secret() {
         let subscription = subscription();
         let batch = RecordEventBatchInput {
