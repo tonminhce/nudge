@@ -1024,7 +1024,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         };
         let generation = load_generation.get_untracked();
         kanban_more_group.set(Some(value.clone()));
-        crate::app::spawn_scoped(async move {
+        leptos::task::spawn_local(async move {
             let result = load_group_records_page(
                 &token,
                 &group_query,

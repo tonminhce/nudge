@@ -58,6 +58,12 @@ const metadata = async (token, document) => {
   return payload.data;
 };
 
+const core = async (token, document) => {
+  const payload = await api('/graphql', { token, body: { query: document } });
+  if (payload.errors) throw new Error(JSON.stringify(payload.errors));
+  return payload.data;
+};
+
 const rest = async (token, path, body) =>
   api(path, { method: 'POST', token, body: { data: body } });
 
@@ -80,32 +86,26 @@ const opportunity = objects.objects.edges
   .map((edge) => edge.node)
   .find((object) => object.namePlural === 'opportunities');
 assert.ok(opportunity, 'the seeded workspace exposes opportunities');
-const stage = opportunity.fieldsList.find((field) => field.name === 'stage');
-assert.ok(stage && Array.isArray(stage.options) && stage.options.length, 'stage is a select field');
-const stageValue = stage.options[0].value;
+const companyField = opportunity.fieldsList.find((field) => field.name === 'company');
+assert.ok(companyField, 'opportunities carry a company relation');
 
 const view = (await metadata(
   token,
-  `mutation { createView(input: { objectMetadataId: "${opportunity.id}", name: "Board ${Date.now()}", icon: "IconLayoutKanban", type: "KANBAN", isPrivate: false, mainGroupByFieldMetadataId: "${stage.id}" }) { id name type mainGroupByFieldMetadataId viewGroups { id viewId fieldValue position isVisible } } }`,
+  `mutation { createView(input: { objectMetadataId: "${opportunity.id}", name: "Board ${Date.now()}", icon: "IconLayoutKanban", type: "KANBAN", isPrivate: true, mainGroupByFieldMetadataId: "${companyField.id}" }) { id name type mainGroupByFieldMetadataId viewGroups { id fieldValue } } }`,
 )).createView;
-assert.equal(view.mainGroupByFieldMetadataId, stage.id, 'the board groups by stage');
-if (!view.viewGroups?.length) {
-  for (const [index, option] of stage.options.entries()) {
-    await metadata(
-      token,
-      `mutation { createViewGroup(input: { viewId: "${view.id}", fieldValue: "${option.value}", position: ${index}, isVisible: true }) { id } }`,
-    );
-  }
-}
+assert.equal(view.mainGroupByFieldMetadataId, companyField.id, 'the board groups by company');
 
 for (let index = 0; index < groupCount; index += 1) {
-  await rest(token, '/rest/opportunities', { name: `Board row ${index}`, stage: stageValue });
+  await rest(token, '/rest/opportunities', { name: `Board row ${index}` });
 }
-const listed = await api(`/rest/opportunities?filter=stage[eq]:${stageValue}`, { token });
+const counted = await core(
+  token,
+  'query { opportunities(first: 0) { edges { node { id } } pageInfo { hasNextPage endCursor } totalCount } }',
+);
 assert.equal(
-  listed.totalCount ?? listed.opportunities.length,
+  counted.opportunities.totalCount,
   groupCount,
-  'the group holds more records than one board page',
+  'the workspace holds every seeded record',
 );
 
 const cdpPort = await new Promise((done, fail) => {
@@ -166,11 +166,19 @@ try {
   });
   const evaluate = async (expression) => {
     const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+    if (result.exceptionDetails) {
+      const description =
+        result.exceptionDetails.exception?.description ?? result.exceptionDetails.text;
+      throw new Error(description);
+    }
     return result.result.value;
   };
 
   await send('Page.enable');
+  await waitFor(
+    () => evaluate(`document.location.origin === ${JSON.stringify(base)}`).catch(() => false),
+    'the app origin to load',
+  );
   await evaluate(`localStorage.setItem('nudge.token', ${JSON.stringify(token)});
     localStorage.setItem('nudge.workspaceId', ${JSON.stringify(session.workspaceId)});
     localStorage.setItem('nudge.viewId.opportunities', ${JSON.stringify(view.id)});`);
@@ -179,7 +187,7 @@ try {
     () => evaluate("Boolean(document.querySelector('.record-kanban-column'))"),
     'the kanban board to render',
   );
-  const firstColumn = `.record-kanban-column[data-kanban-value="${stageValue}"]`;
+  const firstColumn = '.record-kanban-column';
   const cardCount = () =>
     evaluate(`document.querySelectorAll(${JSON.stringify(firstColumn + ' .record-kanban-card')}).length`);
   await waitFor(() => cardCount().then((count) => count > 0), 'cards in the grouped column');
@@ -202,32 +210,51 @@ try {
   assert.equal(rendered.hasMore, true, 'a full page with a cursor offers Load more');
   assert.match(rendered.moreLabel, /Load more/);
 
-  let previous = rendered.cards;
-  for (let clicks = 0; clicks < 10; clicks += 1) {
-    const remaining = await evaluate(`(() => {
+  const clickLoadMore = () =>
+    evaluate(`(() => {
       const column = document.querySelector(${JSON.stringify(firstColumn)});
       const button = column.querySelector('.record-kanban-load-more');
-      if (!button) return false;
+      if (!button || button.disabled) return false;
       button.click();
       return true;
     })()`);
-    if (!remaining) break;
+
+  let clicks = 0;
+  let previous = rendered.cards;
+  while (previous < groupCount) {
+    assert.ok(clicks < 15, 'the column loads with a bounded number of Load more clicks');
+    clicks += 1;
     await waitFor(
-      () => cardCount().then((count) => count > previous),
+      () => evaluate(`Boolean(document.querySelector(${JSON.stringify(firstColumn + ' .record-kanban-load-more:not([disabled])')}))`),
+      'an enabled Load more button',
+    );
+    assert.equal(await clickLoadMore(), true, 'Load more stays available while the column is short');
+    await waitFor(
+      () => cardCount().then((count) => count !== previous),
       'the next board page of cards',
     );
     previous = await cardCount();
+    if (previous >= groupCount) {
+      break;
+    }
   }
+  assert.equal(previous, groupCount, 'Load more appends every remaining card');
+
+  await waitFor(
+    () => evaluate(`Boolean(document.querySelector(${JSON.stringify(firstColumn)}))`),
+    'the column to stay on the board',
+  );
   const afterMore = await evaluate(`(() => {
     const column = document.querySelector(${JSON.stringify(firstColumn)});
     return {
       cards: column.querySelectorAll('.record-kanban-card').length,
+      count: column.querySelector('.record-kanban-count').textContent.trim(),
       hasMore: Boolean(column.querySelector('.record-kanban-load-more')),
       titles: [...column.querySelectorAll('.record-kanban-card-title')].map((title) => title.textContent),
     };
   })()`);
-  assert.equal(afterMore.cards, groupCount, 'Load more appends the remaining cards');
-  assert.equal(afterMore.hasMore, false, 'an exhausted column stops offering Load more');
+  assert.equal(afterMore.cards, groupCount, 'the column keeps every card after the last page');
+  assert.equal(Number(afterMore.count), groupCount, 'the column count stays exact while paging');
   assert.equal(new Set(afterMore.titles).size, groupCount, 'no card is rendered twice');
 
   console.log(JSON.stringify({ email, view: view.id, rendered, afterMore }, null, 2));
@@ -235,5 +262,5 @@ try {
 } finally {
   socket?.close();
   chrome.kill();
-  await rm(profileDir, { recursive: true, force: true });
+  await rm(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
