@@ -421,3 +421,11 @@ All 11 read-only `record-parity.py` scenarios matched Twenty 2.61.0 on commit `8
 error-bad-filter, rest-findMany, filter-operators, bad-cursor, reverse-relation,
 order-nulls-first and rest-detail. Mutation/merge scenarios were excluded because they create
 and destroy records. Evidence: `parity/reference/read-only-record-parity-2026-11-30.json`.
+
+### Dual-token REST parity harness (2026-11-30)
+
+`feature/parity-harness-token-fix` was merged at `ed4bd77`. The harness now routes `NODE_TOKEN`
+only to the Twenty reference and `RUST_TOKEN` only to Nudge, with an offline token-routing
+selftest. The selftest passed and all 18 live REST error/shape cases matched with 0 differences.
+The existing parity-pair loader remains the only credential fallback and keeps its `/tmp` mode
+0600 handle; no credentials were printed or committed.
