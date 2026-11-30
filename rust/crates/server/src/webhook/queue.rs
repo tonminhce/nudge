@@ -457,6 +457,7 @@ mod tests {
             event_name: "person.updated".to_string(),
             delivery: crate::webhook::dispatch::PreparedRecordDelivery {
                 workspace_id: workspace_id.to_string(),
+                event_id: "event-1".to_string(),
                 event_name: "person.updated".to_string(),
                 object_metadata_id: "object-1".to_string(),
                 object_metadata_name_singular: "person".to_string(),
