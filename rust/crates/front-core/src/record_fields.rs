@@ -908,7 +908,11 @@ mod tests {
         let absolute = active_field("createdAt", "createdAt", "DATE_TIME");
         assert_eq!(
             display_field_value_at(&absolute, &json!("2026-11-30T15:58:46.641Z"), now),
-            "Nov 30, 2026 15:58"
+            "15:58"
+        );
+        assert_eq!(
+            display_field_value_at(&absolute, &json!("2026-11-28T15:58:46.641Z"), now),
+            "Nov 28, 2026 · 15:58"
         );
 
         let mut date = active_field("closeDate", "closeDate", "DATE");

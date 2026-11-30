@@ -296,8 +296,74 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   `Creation date` column reads `30 minutes ago` where it read
   `2026-11-30T15:58:46.641Z` before, the `Emails` column still reads
   `123@gmail.com`, the grid still reads `People 2` and `Showing 2 of 2`.
-  The relative distance is computed in UTC; upstream formats it in the
-  timezone of the user, which the port does not carry yet.
+- The `Creation date` cell text, read from the rendered DOM of both grids for
+  the same record (`createdAt` = `2026-11-28T16:44:12.635072Z`), captured on
+  2026-12-01 within the same local day so the day count is comparable
+  (`parity/ui/objects-reference.json` and `parity/ui/objects-nudge.json`):
+  ```
+  REFERENCE  record-table-cell-people-<viewId>-5-<recordId>  "3 days ago"
+  NUDGE      .record-table-row [role=cell]:nth-of-type(7)     "3 days ago"
+  ```
+  Before the timezone fix Nudge rendered `2 days ago` for that same row; the
+  port was truncating to the UTC start of day while the reference truncates to
+  the start of day of the browser timezone (`16:44Z` is `23:44` at `UTC+7`, and
+  the capture instant `17:20Z` is already the next local day). The two strings
+  are now equal character by character for this record; that single column is
+  all this measurement covers, and the grid as a whole still differs by the row
+  count, the `Add New` row and the toolbar, listed in the open tasks below.
+  The reference cell nodes carry the class `record-table-cell-content` and are
+  addressed by the id `record-table-cell-people-<viewId>-<column>-<recordId>`,
+  so the reference selectors of the `objects` scenario in
+  `rust/tools/ui-parity-scenarios.mjs:224` (`.table-cell-0-5
+  .record-table-cell-display`) do not match this reference build and report
+  `found: false`; the text above comes from a direct DOM read of those ids.
+  The relative distance is now computed in the timezone of the browser
+  (`local_offset_minutes` in `crates/front-core/src/date_format.rs`, read from
+  `js_sys::Date::get_timezone_offset`), because the upstream chain resolves the
+  instant through the user timezone before it truncates:
+  `DateTimeFieldDisplay` renders `DateTimeDisplay`, which calls
+  `formatDateTimeString` and passes `dateFieldSettings`
+  (`packages/twenty-front/src/modules/object-record/record-field/ui/meta-types/display/components/DateTimeFieldDisplay.tsx`,
+  `packages/twenty-front/src/modules/ui/field/display/components/DateTimeDisplay.tsx`),
+  and `formatDateTimeString` sends `displayFormat: RELATIVE` to
+  `formatDateISOStringToRelativeDate`, which takes `Temporal.Now.zonedDateTimeISO(timeZone)`,
+  compares `target.until(now, { largestUnit: 'day' }).days`, and for a gap of a
+  day or more calls `formatDistance(target.startOfDay(), now.startOfDay(), { addSuffix: true })`
+  without `includeSeconds`
+  (`packages/twenty-front/src/modules/object-record/record-field/ui/utils/formatDateTimeString.ts:31`,
+  `packages/twenty-front/src/modules/localization/utils/formatDateISOStringToRelativeDate.ts:47`).
+  That start-of-day truncation in the user timezone is what turns the earlier
+  `2 days ago` of the port into the `3 days ago` of the reference for the same
+  `createdAt` of `2026-11-28T16:44:12.635072Z`. The reference member row carries
+  `timeZone = 'system'`, `dateFormat = 'SYSTEM'`, `timeFormat = 'SYSTEM'` and
+  `locale = 'en'`, so the browser timezone is the one in play
+  (`resolveDateFormat` and `resolveTimeFormat` detect the concrete pattern from
+  the locale, `packages/twenty-front/src/modules/localization/utils/resolveDateFormat.ts:4`).
+  Open differences inside the same cell:
+  - `DateTimeDisplay` renders a `TimeZoneAbbreviation` span next to the value;
+    the port renders the text alone.
+  - The non-relative branch upstream is
+    `formatInTimeZone(date, timeZone, `${dateFormat} ${timeFormat}`)`, i.e.
+    `MMM d, yyyy` plus `HH:mm` with a single space
+    (`packages/twenty-front/src/modules/localization/utils/formatDateISOStringToDateTime.ts:26`,
+    `packages/twenty-front/src/modules/localization/constants/DateFormat.ts`,
+    `TimeFormat.ts`). The port borrows the `beautifyExactDateTime` pattern
+    `MMM d, yyyy · HH:mm`, and the today shortening to `HH:mm`, from
+    `packages/twenty-front/src/utils/date-utils.ts:75`, which is not the grid
+    path: `beautifyExactDateTime`, `beautifyExactDate` and
+    `beautifyPastDateRelativeToNow` have no production caller in Twenty 2.61.0,
+    only their own tests. The port keeps them because the reference grid cannot
+    show the exact form while `createdAt` is `RELATIVE`, and settling the exact
+    form needs the user preferences of open task 7.
+  - `FieldDateDisplayFormat.CUSTOM` (`customUnicodeDateFormat`) and the
+    `isDayMaximumPrecision` Today/Yesterday/Tomorrow behaviour for timestamps
+    are not implemented in the port.
+  - An unparsable value upstream yields an empty string
+    (`formatDateISOStringToDateTime.ts:19`); the port passes the raw text
+    through, which keeps the record visible.
+  - The port shifts by a fixed minute offset, so a named zone with a daylight
+    saving change is not reproduced; `js_sys` exposes only the offset of the
+    instant the cell renders.
 - Record transport, measured on both sides with a full network trace of the
   route: the reference front loads the people rows with `POST /graphql` and
   the operation `FindManyPeople`, the same transport and the same operation
