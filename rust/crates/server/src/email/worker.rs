@@ -350,7 +350,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_worker_delivers_a_queued_email_and_records_the_receipt() {
-        let Ok(url) = std::env::var("TEST_REDIS_URL") else {
+        let Some(url) = crate::test_support::test_redis_url() else {
             return;
         };
         let client = Client::open(url).unwrap();

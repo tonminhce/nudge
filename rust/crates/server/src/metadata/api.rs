@@ -21,6 +21,7 @@ use axum::http::HeaderMap;
 use axum::http::Method;
 use axum::http::StatusCode;
 use axum::response::sse::Event;
+use axum::response::sse::KeepAlive;
 use axum::response::sse::Sse;
 use axum::response::IntoResponse;
 use axum::response::Response;
@@ -29,6 +30,7 @@ use axum::Json;
 use axum::Router;
 use serde_json::json;
 use serde_json::Value;
+use std::time::Duration;
 use tokio::time::MissedTickBehavior;
 
 use crate::auth::error::AuthError;
@@ -220,6 +222,15 @@ async fn execute_metadata_request(
         );
     };
     if selected.kind == OperationKind::Subscription {
+        if selected.field.name == "exportRecords" {
+            return record_export_subscription_response(
+                &state,
+                &auth,
+                &selected.field,
+                &parts.headers,
+            )
+            .await;
+        }
         if selected.field.name != "onEventSubscription" {
             return graphql_json_response(
                 StatusCode::OK,
@@ -248,6 +259,112 @@ async fn execute_metadata_request(
     };
     let payload = dispatch(&ctx).await;
     graphql_json_response(StatusCode::OK, &parts.headers, payload.to_json())
+}
+
+async fn record_export_subscription_response(
+    state: &AppState,
+    auth: &AuthContext,
+    field: &FieldSelection,
+    headers: &HeaderMap,
+) -> Response {
+    let root_key = field.response_key().to_string();
+    let selection = field.selection.clone();
+    if selection.is_empty() {
+        return graphql_json_response(
+            StatusCode::OK,
+            headers,
+            error_payload(&[GraphQlError::validation(
+                "Field \"exportRecords\" must have a selection of subfields.",
+            )]),
+        );
+    }
+    if selection.iter().any(|selected| {
+        !matches!(
+            selected.name.as_str(),
+            "id" | "filename" | "progress" | "errorMessage" | "downloadPath"
+        )
+    }) {
+        return graphql_json_response(
+            StatusCode::OK,
+            headers,
+            error_payload(&[GraphQlError::validation(
+                "Cannot query field on type RecordExport.",
+            )]),
+        );
+    }
+    let input = field.argument("input");
+    let subscription =
+        match crate::query::record_export::begin_record_export(state, auth, headers, input).await {
+            Ok(subscription) => subscription.start(),
+            Err(error) => {
+                return graphql_json_response(StatusCode::OK, headers, error_payload(&[error]));
+            }
+        };
+    let stream = async_stream::stream! {
+        let mut subscription = subscription;
+        let initial = crate::query::record_export::RecordExportUpdate {
+            id: subscription.id,
+            filename: subscription.filename.clone(),
+            progress: 0,
+            error_message: None,
+            download_path: None,
+        };
+        let initial_payload = record_export_payload(&root_key, &selection, &initial);
+        yield Ok::<_, std::convert::Infallible>(
+            axum::response::sse::Event::default()
+                .event("next")
+                .data(initial_payload.to_string()),
+        );
+        while let Some(update) = subscription.updates.recv().await {
+            let done = update.download_path.is_some() || update.error_message.is_some();
+            if update.download_path.is_some() {
+                subscription.mark_download_ready();
+            }
+            let payload = record_export_payload(&root_key, &selection, &update);
+            yield Ok::<_, std::convert::Infallible>(
+                axum::response::sse::Event::default()
+                    .event("next")
+                    .data(payload.to_string()),
+            );
+            if done {
+                break;
+            }
+        }
+        yield Ok::<_, std::convert::Infallible>(
+            axum::response::sse::Event::default().event("complete").data(""),
+        );
+    };
+    Sse::new(stream)
+        .keep_alive(KeepAlive::new().interval(Duration::from_secs(1)).text(""))
+        .into_response()
+}
+
+fn record_export_payload(
+    root_key: &str,
+    selection: &[FieldSelection],
+    update: &crate::query::record_export::RecordExportUpdate,
+) -> Value {
+    let mut record = serde_json::Map::new();
+    for selected in selection {
+        let value = match selected.name.as_str() {
+            "id" => json!(update.id),
+            "filename" => json!(update.filename),
+            "progress" => json!(update.progress),
+            "errorMessage" => update
+                .error_message
+                .as_ref()
+                .map(|value| Value::String(value.clone()))
+                .unwrap_or(Value::Null),
+            "downloadPath" => update
+                .download_path
+                .as_ref()
+                .map(|value| Value::String(value.clone()))
+                .unwrap_or(Value::Null),
+            _ => Value::Null,
+        };
+        record.insert(selected.response_key().to_string(), value);
+    }
+    json!({ "data": { root_key: Value::Object(record) } })
 }
 
 fn is_metadata_root_field(name: &str) -> bool {
@@ -502,5 +619,37 @@ mod tests {
         assert!(!is_metadata_root_field("viewField"));
         assert!(!is_metadata_root_field("recordViews"));
         assert!(!is_metadata_root_field("unknownMetadataRoot"));
+    }
+
+    #[test]
+    fn record_export_subscription_keeps_the_upstream_input_and_payload_shape() {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(
+                "subscription ExportRecords($input: JSON!) { exported: exportRecords(input: $input) { id filename progress errorMessage downloadPath } }".to_string(),
+            ),
+            operation_name: Some("ExportRecords".to_string()),
+            variables: Some(json!({"input":{"objectMetadataId":"object-id","fieldMetadataIds":["field-id"]}})),
+            extensions: None,
+        })
+        .expect("record export subscription request");
+        let selected = select_operation(&request).expect("record export subscription root");
+        assert_eq!(selected.kind, OperationKind::Subscription);
+        assert_eq!(selected.field.name, "exportRecords");
+        assert_eq!(selected.field.response_key(), "exported");
+        assert_eq!(
+            selected.field.argument("input"),
+            Some(&json!({"objectMetadataId":"object-id","fieldMetadataIds":["field-id"]}))
+        );
+        let update = crate::query::record_export::RecordExportUpdate {
+            id: uuid::Uuid::nil(),
+            filename: "company.csv".to_string(),
+            progress: 100,
+            error_message: None,
+            download_path: Some("/file/record-export/id?token=token".to_string()),
+        };
+        assert_eq!(
+            record_export_payload("exported", &selected.field.selection, &update),
+            json!({"data":{"exported":{"id":uuid::Uuid::nil(),"filename":"company.csv","progress":100,"errorMessage":null,"downloadPath":"/file/record-export/id?token=token"}}})
+        );
     }
 }

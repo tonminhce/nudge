@@ -51,6 +51,7 @@ pub struct FindManyArgs {
     pub with_deleted: bool,
     pub selected_field_names: Vec<String>,
     pub skip_channel_visibility: bool,
+    pub should_bypass_query_max_records: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -423,12 +424,17 @@ pub fn validate_pagination_args(args: &FindManyArgs) -> Result<(), RunnerError> 
 }
 
 pub fn page_size(args: &FindManyArgs) -> Result<usize, RunnerError> {
+    let limit = if args.should_bypass_query_max_records {
+        1000
+    } else {
+        QUERY_MAX_RECORDS
+    };
     if let Some(first) = args.first {
         if first == usize::MAX {
             return Err(RunnerError::invalid_page_argument());
         }
 
-        return Ok(first.min(QUERY_MAX_RECORDS));
+        return Ok(first.min(limit));
     }
 
     if let Some(last) = args.last {
@@ -436,7 +442,7 @@ pub fn page_size(args: &FindManyArgs) -> Result<usize, RunnerError> {
             return Err(RunnerError::invalid_page_argument());
         }
 
-        return Ok(last.min(QUERY_MAX_RECORDS));
+        return Ok(last.min(limit));
     }
 
     Ok(DEFAULT_PAGE_SIZE)
