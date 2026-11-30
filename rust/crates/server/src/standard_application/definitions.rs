@@ -13,7 +13,6 @@ pub enum StandardApplicationValue {
     TextList(&'static [&'static str]),
     UuidList(&'static [&'static str]),
     Reference(StandardApplicationReference),
-    Null,
 }
 
 pub struct StandardApplicationColumn {
@@ -30,7 +29,6 @@ pub struct StandardApplicationRow {
 pub struct StandardApplicationDeferredReference {
     pub row_universal_identifier: &'static str,
     pub name: &'static str,
-    pub cast: &'static str,
     pub target_metadata_name: &'static str,
     pub target_universal_identifier: &'static str,
 }
@@ -25124,14 +25122,12 @@ const STANDARD_APPLICATION_PAGELAYOUT_DEFERRED: &[StandardApplicationDeferredRef
     StandardApplicationDeferredReference {
         row_universal_identifier: "f07179d4-3215-5c5d-afe6-eb844a9f0c94",
         name: "defaultTabToFocusOnMobileAndSidePanelId",
-        cast: "",
         target_metadata_name: "pageLayoutTab",
         target_universal_identifier: "ffa954ab-a3c4-5cfa-8d94-5d56d9c5578a",
     },
     StandardApplicationDeferredReference {
         row_universal_identifier: "67910a5d-93e8-5d39-b1f5-bd4e42a10605",
         name: "defaultTabToFocusOnMobileAndSidePanelId",
-        cast: "",
         target_metadata_name: "pageLayoutTab",
         target_universal_identifier: "1ac75f43-72d8-543c-bf65-bc11662a7de4",
     },

@@ -147,7 +147,7 @@ def value_expression(kind, declared_type, value):
             % (rust_string(target), rust_string(universal_identifier))
         )
     if value is None:
-        return "StandardApplicationValue::Null"
+        raise SystemExit("null value reached the generator")
     if isinstance(value, bool):
         return "StandardApplicationValue::Boolean(%s)" % ("true" if value else "false")
     if isinstance(value, (int, float)):
@@ -198,7 +198,6 @@ HEADER = [
     "    TextList(&'static [&'static str]),",
     "    UuidList(&'static [&'static str]),",
     "    Reference(StandardApplicationReference),",
-    "    Null,",
     "}",
     "",
     "pub struct StandardApplicationColumn {",
@@ -215,7 +214,6 @@ HEADER = [
     "pub struct StandardApplicationDeferredReference {",
     "    pub row_universal_identifier: &'static str,",
     "    pub name: &'static str,",
-    "    pub cast: &'static str,",
     "    pub target_metadata_name: &'static str,",
     "    pub target_universal_identifier: &'static str,",
     "}",
@@ -395,9 +393,6 @@ def main():
                     % rust_string(row["universalIdentifier"])
                 )
                 lines.append("        name: %s," % rust_string(sql_name))
-                lines.append(
-                    "        cast: %s," % rust_string(cast_for(columns[sql_name]))
-                )
                 lines.append(
                     "        target_metadata_name: %s," % rust_string(target)
                 )

@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 pub mod definitions;
 
 use std::collections::HashMap;
@@ -10,10 +8,19 @@ use crate::standard_objects::seeded_metadata_id;
 use crate::standard_objects::SeedError;
 use crate::state::AppState;
 use definitions::StandardApplicationRow;
+use definitions::StandardApplicationTable;
 use definitions::StandardApplicationValue;
 use definitions::STANDARD_APPLICATION_TABLES;
 
 pub const STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER: &str = "20202020-02c2-43f2-b94d-cab1f2b532eb";
+
+pub const CATALOGUE_TABLES_OWNED_BY_WORKSPACE_ACTIVATION: &[&str] = &["role"];
+
+fn seeded_tables() -> impl DoubleEndedIterator<Item = &'static StandardApplicationTable> {
+    STANDARD_APPLICATION_TABLES.iter().filter(|table| {
+        !CATALOGUE_TABLES_OWNED_BY_WORKSPACE_ACTIVATION.contains(&table.metadata_name)
+    })
+}
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StandardApplicationSeedOutcome {
@@ -83,9 +90,8 @@ async fn row_binds(
         String::from("\"id\", \"universalIdentifier\", \"workspaceId\", \"applicationId\"");
     let mut placeholders = String::from("$1, $2, $3, $4");
     let mut binds: Vec<Bind> = Vec::with_capacity(row.columns.len());
-    let mut next = 5_usize;
 
-    for column in row.columns {
+    for (next, column) in (5_usize..).zip(row.columns.iter()) {
         let value = match &column.value {
             StandardApplicationValue::Reference(target) => {
                 let Some(resolved) = resolve_row_id(
@@ -120,12 +126,10 @@ async fn row_binds(
                 }
                 Bind::UuidList(parsed)
             }
-            StandardApplicationValue::Null => continue,
         };
 
         columns.push_str(&format!(", \"{}\"", column.name));
         placeholders.push_str(&format!(", ${}{}", next, column.cast));
-        next += 1;
         binds.push(value);
     }
 
@@ -193,7 +197,7 @@ pub async fn seed_standard_application_content(
 
     let mut cache: HashMap<(&'static str, &'static str), Option<Uuid>> = HashMap::new();
 
-    for table in STANDARD_APPLICATION_TABLES {
+    for table in seeded_tables() {
         for row in table.rows {
             let universal_identifier =
                 parse_identifier("universalIdentifier", row.universal_identifier)?;
@@ -333,6 +337,8 @@ pub async fn seed_standard_application_content(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::*;
     use crate::query::runner::test_support::drop_workspace;
     use crate::query::runner::test_support::seeded_workspace;
@@ -391,10 +397,7 @@ mod tests {
     }
 
     async fn catalogue_total() -> usize {
-        STANDARD_APPLICATION_TABLES
-            .iter()
-            .map(|table| table.rows.len())
-            .sum()
+        seeded_tables().map(|table| table.rows.len()).sum()
     }
 
     #[tokio::test]
@@ -409,7 +412,7 @@ mod tests {
         let application_id = standard_application_id(&seeded.state, seeded.workspace_id).await;
 
         let mut total = 0_usize;
-        for table in STANDARD_APPLICATION_TABLES {
+        for table in seeded_tables() {
             let rows = table_rows(&seeded.state, seeded.workspace_id, application_id, table).await;
             assert_eq!(
                 rows.len(),
@@ -465,6 +468,45 @@ mod tests {
             "forward page layout tab links are applied"
         );
 
+        let admin_role_identifier = Uuid::parse_str(STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+            .expect("standard admin role identifier");
+        let (activation_roles,): (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"role\" WHERE \"workspaceId\" = $1 \
+             AND \"universalIdentifier\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind(admin_role_identifier)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("counting admin role rows");
+        assert_eq!(
+            activation_roles, 0,
+            "content seeding leaves the admin role to workspace activation"
+        );
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" (id, \"universalIdentifier\", label, \"applicationId\", \
+             \"workspaceId\", \"canUpdateAllSettings\", \"canReadAllObjectRecords\", \
+             \"canCreateAllObjectRecords\", \"canUpdateAllObjectRecords\", \
+             \"canSoftDeleteAllObjectRecords\", \"canDestroyAllObjectRecords\") \
+             VALUES ($1, $2, 'Admin', $3, $4, true, true, true, true, true, true)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(admin_role_identifier)
+        .bind(application_id)
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("creating the admin role as workspace activation does");
+
+        let linked_run = seed_standard_application_content(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("linking the admin role");
+        assert!(
+            linked_run.role_linked,
+            "the standard application takes the activation admin role"
+        );
+
         let role_link: (Uuid, Uuid) = sqlx::query_as(
             "SELECT a.\"defaultRoleId\", r.id FROM core.\"application\" a \
              JOIN core.\"role\" r ON r.id = a.\"defaultRoleId\" \
@@ -474,10 +516,7 @@ mod tests {
         )
         .bind(application_id)
         .bind(seeded.workspace_id)
-        .bind(
-            Uuid::parse_str(STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
-                .expect("standard admin role identifier"),
-        )
+        .bind(admin_role_identifier)
         .fetch_one(&seeded.state.core_pool)
         .await
         .expect("the standard application admin role link");
@@ -515,7 +554,7 @@ mod tests {
             .expect("seeded identifier workspace");
         let application_id = standard_application_id(&seeded.state, seeded.workspace_id).await;
 
-        for table in STANDARD_APPLICATION_TABLES {
+        for table in seeded_tables() {
             let stored =
                 table_rows(&seeded.state, seeded.workspace_id, application_id, table).await;
 
@@ -618,7 +657,7 @@ mod tests {
         assert_eq!(preserved, (1, 1), "custom rows survive catalogue seeding");
 
         let mut sweep = pool.begin().await.expect("content sweep");
-        for table in STANDARD_APPLICATION_TABLES.iter().rev() {
+        for table in seeded_tables().rev() {
             let catalogue = catalogue_identifiers(table);
             let sql = format!(
                 "DELETE FROM core.\"{}\" WHERE \"workspaceId\" = $1 AND \"applicationId\" = $2 \
@@ -650,7 +689,7 @@ mod tests {
         );
 
         let mut restored = 0_usize;
-        for table in STANDARD_APPLICATION_TABLES {
+        for table in seeded_tables() {
             let rows = table_rows(&seeded.state, seeded.workspace_id, application_id, table).await;
             assert_eq!(
                 rows.len(),
@@ -676,6 +715,484 @@ mod tests {
         .await
         .expect("rechecking the custom rows");
         assert_eq!(preserved, (1, 1), "the retry keeps custom rows");
+
+        drop_workspace(&seeded).await;
+    }
+
+    const BASELINE_MANAGED_COLUMNS: &[&str] = &[
+        "universalIdentifier",
+        "workspaceId",
+        "applicationId",
+        "createdAt",
+        "updatedAt",
+    ];
+
+    fn baseline_catalogue() -> serde_json::Map<String, serde_json::Value> {
+        let path = format!(
+            "{}/../../baseline/standard-application-content-2.61.0.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let text = std::fs::read_to_string(path).expect("the committed catalogue baseline");
+        let document: serde_json::Value =
+            serde_json::from_str(&text).expect("the catalogue baseline is json");
+
+        document["tables"]
+            .as_object()
+            .expect("the baseline tables map")
+            .clone()
+    }
+
+    fn baseline_rows<'a>(
+        tables: &'a serde_json::Map<String, serde_json::Value>,
+        metadata_name: &str,
+    ) -> &'a Vec<serde_json::Value> {
+        tables
+            .get(metadata_name)
+            .and_then(serde_json::Value::as_array)
+            .unwrap_or_else(|| panic!("the baseline has no core.{metadata_name} rows"))
+    }
+
+    fn baseline_row(
+        tables: &serde_json::Map<String, serde_json::Value>,
+        metadata_name: &str,
+        universal_identifier: &str,
+    ) -> serde_json::Map<String, serde_json::Value> {
+        baseline_rows(tables, metadata_name)
+            .iter()
+            .filter_map(serde_json::Value::as_object)
+            .find(|row| row["universalIdentifier"].as_str() == Some(universal_identifier))
+            .unwrap_or_else(|| {
+                panic!("the baseline has no core.{metadata_name} row {universal_identifier}")
+            })
+            .clone()
+    }
+
+    fn baseline_key(column_name: &str, is_reference: bool) -> String {
+        if is_reference {
+            let prefix = column_name
+                .strip_suffix("Id")
+                .unwrap_or_else(|| panic!("{} is not a reference column", column_name));
+
+            return format!("{prefix}UniversalIdentifier");
+        }
+
+        column_name.to_string()
+    }
+
+    fn string_list(value: &serde_json::Value) -> Option<Vec<String>> {
+        value.as_array().map(|items| {
+            items
+                .iter()
+                .filter_map(serde_json::Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
+    }
+
+    fn baseline_holds(stored: &serde_json::Value, value: &StandardApplicationValue) -> bool {
+        match value {
+            StandardApplicationValue::Text(expected) | StandardApplicationValue::Uuid(expected) => {
+                stored.as_str() == Some(expected)
+            }
+            StandardApplicationValue::Boolean(expected) => stored.as_bool() == Some(*expected),
+            StandardApplicationValue::Float(expected) => stored.as_f64() == Some(*expected),
+            StandardApplicationValue::Integer(expected) => {
+                stored.as_i64() == Some(i64::from(*expected))
+            }
+            StandardApplicationValue::Json(expected) => {
+                serde_json::from_str::<serde_json::Value>(expected)
+                    .map(|parsed| parsed == *stored)
+                    .unwrap_or(false)
+            }
+            StandardApplicationValue::TextList(items)
+            | StandardApplicationValue::UuidList(items) => {
+                string_list(stored) == Some(items.iter().map(|item| item.to_string()).collect())
+            }
+            StandardApplicationValue::Reference(_) => false,
+        }
+    }
+
+    fn array_literal(items: &[serde_json::Value]) -> String {
+        let rendered = items
+            .iter()
+            .map(|item| {
+                let value = item
+                    .as_str()
+                    .unwrap_or_else(|| panic!("{} is not a text array item", item));
+
+                format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+
+        format!("{{{rendered}}}")
+    }
+
+    type ColumnGroups<'a> = BTreeMap<&'a str, (Compare, Vec<(Uuid, String)>)>;
+
+    fn want_text(stored: &serde_json::Value) -> String {
+        match stored {
+            serde_json::Value::Array(items) => array_literal(items),
+            serde_json::Value::String(value) => value.clone(),
+            other => other.to_string(),
+        }
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Compare {
+        Scalar,
+        Number,
+        Boolean,
+        Json,
+        Array(&'static str),
+        Reference(&'static str),
+    }
+
+    fn value_kind(value: &StandardApplicationValue) -> &'static str {
+        match value {
+            StandardApplicationValue::Text(_) => "text",
+            StandardApplicationValue::Uuid(_) => "uuid",
+            StandardApplicationValue::Boolean(_) => "boolean",
+            StandardApplicationValue::Float(_) => "float",
+            StandardApplicationValue::Integer(_) => "integer",
+            StandardApplicationValue::Json(_) => "json",
+            StandardApplicationValue::TextList(_) => "text list",
+            StandardApplicationValue::UuidList(_) => "uuid list",
+            StandardApplicationValue::Reference(_) => "reference",
+        }
+    }
+
+    fn compare_for(
+        cast: &'static str,
+        stored: &serde_json::Value,
+        value: &StandardApplicationValue,
+    ) -> Compare {
+        if let StandardApplicationValue::Reference(target) = value {
+            return Compare::Reference(target.metadata_name);
+        }
+        if cast.ends_with("[]") {
+            return Compare::Array(cast);
+        }
+        if cast == "::jsonb" {
+            return Compare::Json;
+        }
+        if stored.is_number() {
+            return Compare::Number;
+        }
+        if stored.is_boolean() {
+            return Compare::Boolean;
+        }
+
+        Compare::Scalar
+    }
+
+    fn predicate(compare: &Compare, column: &str) -> String {
+        match compare {
+            Compare::Scalar => format!("v.\"{column}\"::text IS DISTINCT FROM e.want"),
+            Compare::Number => format!("v.\"{column}\"::float8 IS DISTINCT FROM e.want::float8"),
+            Compare::Boolean => format!("v.\"{column}\" IS DISTINCT FROM e.want::boolean"),
+            Compare::Json => format!("v.\"{column}\"::text IS DISTINCT FROM e.want::jsonb::text"),
+            Compare::Array(cast) => {
+                format!("v.\"{column}\"::text IS DISTINCT FROM e.want{cast}::text")
+            }
+            Compare::Reference(target) => format!(
+                "v.\"{column}\" IS DISTINCT FROM (SELECT t.id FROM core.\"{target}\" t \
+                 WHERE t.\"workspaceId\" = $1 AND t.\"universalIdentifier\" = e.want::uuid)"
+            ),
+        }
+    }
+
+    fn is_catalogue_table(metadata_name: &str) -> bool {
+        STANDARD_APPLICATION_TABLES
+            .iter()
+            .any(|table| table.metadata_name == metadata_name)
+    }
+
+    fn definition_column_total() -> usize {
+        STANDARD_APPLICATION_TABLES
+            .iter()
+            .map(|table| {
+                table
+                    .rows
+                    .iter()
+                    .map(|row| row.columns.len())
+                    .sum::<usize>()
+                    + table.deferred.len()
+            })
+            .sum()
+    }
+
+    fn seeded_column_total() -> usize {
+        seeded_tables()
+            .map(|table| {
+                table
+                    .rows
+                    .iter()
+                    .map(|row| row.columns.len())
+                    .sum::<usize>()
+                    + table.deferred.len()
+            })
+            .sum()
+    }
+
+    fn baseline_column_total(tables: &serde_json::Map<String, serde_json::Value>) -> usize {
+        tables
+            .values()
+            .filter_map(serde_json::Value::as_array)
+            .flat_map(|rows| rows.iter())
+            .filter_map(serde_json::Value::as_object)
+            .map(|row| {
+                row.iter()
+                    .filter(|(key, value)| {
+                        !BASELINE_MANAGED_COLUMNS.contains(&key.as_str()) && !value.is_null()
+                    })
+                    .count()
+            })
+            .sum()
+    }
+
+    #[test]
+    fn the_generated_definitions_match_the_baseline_catalogue() {
+        let tables = baseline_catalogue();
+        let mut emitted_total = 0_usize;
+
+        for table in STANDARD_APPLICATION_TABLES {
+            assert_eq!(
+                baseline_rows(&tables, table.metadata_name).len(),
+                table.rows.len(),
+                "core.{} holds a different number of rows than the baseline",
+                table.metadata_name
+            );
+
+            let mut deferred_keys: HashMap<&str, Vec<String>> = HashMap::new();
+            for deferred in table.deferred {
+                deferred_keys
+                    .entry(deferred.row_universal_identifier)
+                    .or_default()
+                    .push(baseline_key(deferred.name, true));
+            }
+
+            for row in table.rows {
+                let baseline = baseline_row(&tables, table.metadata_name, row.universal_identifier);
+                let mut emitted: Vec<String> = Vec::with_capacity(row.columns.len());
+
+                for column in row.columns {
+                    let is_reference =
+                        matches!(column.value, StandardApplicationValue::Reference(_));
+                    let key = baseline_key(column.name, is_reference);
+                    assert!(
+                        !emitted.contains(&key),
+                        "core.{}.{} is emitted twice for {}",
+                        table.metadata_name,
+                        column.name,
+                        row.universal_identifier
+                    );
+                    emitted.push(key.clone());
+
+                    let stored = baseline.get(&key).unwrap_or_else(|| {
+                        panic!(
+                            "core.{}.{} is not part of the baseline row {}",
+                            table.metadata_name, column.name, row.universal_identifier
+                        )
+                    });
+                    match &column.value {
+                        StandardApplicationValue::Reference(reference) => {
+                            assert_eq!(
+                                stored.as_str(),
+                                Some(reference.universal_identifier),
+                                "core.{}.{} should point at the baseline target",
+                                table.metadata_name,
+                                column.name
+                            );
+                            assert!(
+                                !is_catalogue_table(reference.metadata_name)
+                                    || baseline_rows(&tables, reference.metadata_name)
+                                        .iter()
+                                        .filter_map(serde_json::Value::as_object)
+                                        .any(|target| target["universalIdentifier"].as_str()
+                                            == Some(reference.universal_identifier)),
+                                "core.{} references an unknown {} row {}",
+                                table.metadata_name,
+                                reference.metadata_name,
+                                reference.universal_identifier
+                            );
+                        }
+                        other => assert!(
+                            baseline_holds(stored, other),
+                            "core.{}.{} of {} is a {} in the definitions and {stored} in the baseline",
+                            table.metadata_name,
+                            column.name,
+                            row.universal_identifier,
+                            value_kind(other)
+                        ),
+                    }
+                }
+
+                let deferred = deferred_keys
+                    .get(row.universal_identifier)
+                    .cloned()
+                    .unwrap_or_default();
+
+                for (key, stored) in &baseline {
+                    if BASELINE_MANAGED_COLUMNS.contains(&key.as_str()) || stored.is_null() {
+                        continue;
+                    }
+                    assert!(
+                        emitted.contains(key) || deferred.contains(key),
+                        "core.{} row {} drops the baseline column {key}",
+                        table.metadata_name,
+                        row.universal_identifier
+                    );
+                }
+
+                emitted_total += row.columns.len();
+            }
+
+            for deferred in table.deferred {
+                let key = baseline_key(deferred.name, true);
+                let baseline = baseline_row(
+                    &tables,
+                    table.metadata_name,
+                    deferred.row_universal_identifier,
+                );
+                assert_eq!(
+                    baseline[&key].as_str(),
+                    Some(deferred.target_universal_identifier),
+                    "the deferred core.{}.{} of {} should match the baseline",
+                    table.metadata_name,
+                    deferred.name,
+                    deferred.row_universal_identifier
+                );
+                emitted_total += 1;
+            }
+        }
+
+        assert_eq!(
+            emitted_total,
+            baseline_column_total(&tables),
+            "the definitions emit every baseline column"
+        );
+        assert_eq!(
+            emitted_total,
+            definition_column_total(),
+            "the baseline columns are the emitted columns"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_seeded_catalogue_columns_match_the_baseline_fixture() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded catalogue workspace");
+        let tables = baseline_catalogue();
+        let mut compared = 0_usize;
+        let mut drift: Vec<String> = Vec::new();
+
+        for table in seeded_tables() {
+            let mut groups: ColumnGroups = BTreeMap::new();
+
+            for row in table.rows {
+                let identifier =
+                    parse_identifier("universalIdentifier", row.universal_identifier).expect("uid");
+                let baseline = baseline_row(&tables, table.metadata_name, row.universal_identifier);
+
+                for column in row.columns {
+                    let is_reference =
+                        matches!(column.value, StandardApplicationValue::Reference(_));
+                    let key = baseline_key(column.name, is_reference);
+                    let stored = &baseline[&key];
+                    let compare = compare_for(column.cast, stored, &column.value);
+                    let want = want_text(stored);
+
+                    groups
+                        .entry(column.name)
+                        .or_insert_with(|| (compare, Vec::new()))
+                        .1
+                        .push((identifier, want));
+                }
+            }
+
+            for deferred in table.deferred {
+                let identifier =
+                    parse_identifier("universalIdentifier", deferred.row_universal_identifier)
+                        .expect("deferred row identifier");
+                let baseline = baseline_row(
+                    &tables,
+                    table.metadata_name,
+                    deferred.row_universal_identifier,
+                );
+                let stored = &baseline[&baseline_key(deferred.name, true)];
+
+                groups
+                    .entry(deferred.name)
+                    .or_insert_with(|| {
+                        (
+                            Compare::Reference(deferred.target_metadata_name),
+                            Vec::new(),
+                        )
+                    })
+                    .1
+                    .push((identifier, want_text(stored)));
+            }
+
+            for (column, (compare, pairs)) in &groups {
+                let identifiers = pairs.iter().map(|(uid, _)| *uid).collect::<Vec<_>>();
+                let wants = pairs
+                    .iter()
+                    .map(|(_, want)| want.clone())
+                    .collect::<Vec<_>>();
+                let sql = format!(
+                    "SELECT e.uid FROM (SELECT unnest($2::uuid[]) AS uid, unnest($3::text[]) AS want) e \
+                     JOIN core.\"{table}\" v ON v.\"universalIdentifier\" = e.uid AND v.\"workspaceId\" = $1 \
+                     WHERE {predicate}",
+                    table = table.metadata_name,
+                    predicate = predicate(compare, column)
+                );
+
+                let mismatched: Vec<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+                    .bind(seeded.workspace_id)
+                    .bind(identifiers)
+                    .bind(wants)
+                    .fetch_all(&seeded.state.core_pool)
+                    .await
+                    .unwrap_or_else(|error| {
+                        panic!(
+                            "comparing core.{}.{column} with the baseline: {error}",
+                            table.metadata_name
+                        )
+                    });
+
+                for (uid,) in mismatched {
+                    let want = pairs
+                        .iter()
+                        .find(|(row, _)| *row == uid)
+                        .map(|(_, want)| want.clone())
+                        .unwrap_or_default();
+                    drift.push(format!(
+                        "core.{}.{column} for {uid} should hold {want:?}",
+                        table.metadata_name
+                    ));
+                }
+                compared += pairs.len();
+            }
+        }
+
+        drift.sort();
+        assert!(
+            drift.is_empty(),
+            "the seeded catalogue drifts from the baseline fixture:\n{}",
+            drift.join("\n")
+        );
+
+        assert_eq!(
+            compared,
+            seeded_column_total(),
+            "every seeded column is compared against the baseline"
+        );
 
         drop_workspace(&seeded).await;
     }

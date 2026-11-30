@@ -1268,25 +1268,53 @@ pub async fn backfill_missing_index_views(state: &AppState) -> usize {
     let mut backfilled = 0_usize;
 
     for (workspace_id,) in rows {
-        match seed_standard_index_views(state, workspace_id).await {
-            Ok(outcome) => {
-                if outcome.views > 0 {
-                    backfilled += 1;
-                    tracing::info!(
-                        workspace_id = %workspace_id,
-                        views = outcome.views,
-                        view_fields = outcome.view_fields,
-                        "standard index views backfilled"
-                    );
-                }
+        let content = match crate::standard_application::seed_standard_application_content(
+            state,
+            workspace_id,
+        )
+        .await
+        {
+            Ok(content) => Some(content),
+            Err(error) => {
+                tracing::warn!(
+                    workspace_id = %workspace_id,
+                    code = error.code,
+                    message = %error.message,
+                    "the standard application content backfill failed"
+                );
+                None
             }
-            Err(error) => tracing::warn!(
-                workspace_id = %workspace_id,
-                code = error.code,
-                message = %error.message,
-                "the standard index view backfill failed"
-            ),
+        };
+
+        let outcome = match seed_standard_index_views(state, workspace_id).await {
+            Ok(outcome) => outcome,
+            Err(error) => {
+                tracing::warn!(
+                    workspace_id = %workspace_id,
+                    code = error.code,
+                    message = %error.message,
+                    "the standard index view backfill failed"
+                );
+                continue;
+            }
+        };
+
+        let content_rows = content.as_ref().map_or(0, |content| content.rows);
+        let content_deferred = content.as_ref().map_or(0, |content| content.deferred);
+
+        if outcome.views == 0 && content_rows == 0 && content_deferred == 0 {
+            continue;
         }
+
+        backfilled += 1;
+        tracing::info!(
+            workspace_id = %workspace_id,
+            views = outcome.views,
+            view_fields = outcome.view_fields,
+            rows = content_rows,
+            deferred = content_deferred,
+            "standard index views backfilled"
+        );
     }
 
     backfilled
@@ -1297,10 +1325,10 @@ pub async fn seed_standard_objects(
     workspace_id: Uuid,
 ) -> Result<SeedOutcome, SeedError> {
     if is_seeded(state, workspace_id).await? {
-        let outcome = seed_standard_index_views(state, workspace_id).await?;
         let content =
             crate::standard_application::seed_standard_application_content(state, workspace_id)
                 .await?;
+        let outcome = seed_standard_index_views(state, workspace_id).await?;
 
         return Ok(SeedOutcome {
             views: outcome.views,
@@ -1356,9 +1384,9 @@ pub async fn seed_standard_objects(
     .await
     .map_err(SeedError::runner)?;
 
-    let outcome = seed_standard_index_views(state, workspace_id).await?;
     let content =
         crate::standard_application::seed_standard_application_content(state, workspace_id).await?;
+    let outcome = seed_standard_index_views(state, workspace_id).await?;
 
     Ok(SeedOutcome {
         seeded: true,
