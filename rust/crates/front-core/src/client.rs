@@ -89,6 +89,14 @@ pub enum ClientError {
     InvalidBaseUrl,
 }
 
+pub fn map_cancellation_error(aborted: bool, error: ClientError) -> ClientError {
+    if aborted {
+        ClientError::Cancelled
+    } else {
+        error
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct RequestOptions {
     pub endpoint: Endpoint,
@@ -341,18 +349,28 @@ impl GraphQLClient for BrowserGraphQLClient {
             .credentials(credentials)
             .json(&body)
             .map_err(|error| ClientError::Transport(error.to_string()))?;
-        let response = request
-            .send()
-            .await
-            .map_err(|error| ClientError::Transport(error.to_string()))?;
+        let response = request.send().await.map_err(|error| {
+            map_cancellation_error(
+                options
+                    .abort_signal
+                    .as_ref()
+                    .is_some_and(|signal| signal.aborted()),
+                ClientError::Transport(error.to_string()),
+            )
+        })?;
         let status = response.status();
         if !(200..300).contains(&status) {
             return Err(ClientError::Transport(format!("HTTP {status}")));
         }
-        let text = response
-            .text()
-            .await
-            .map_err(|error| ClientError::Transport(error.to_string()))?;
+        let text = response.text().await.map_err(|error| {
+            map_cancellation_error(
+                options
+                    .abort_signal
+                    .as_ref()
+                    .is_some_and(|signal| signal.aborted()),
+                ClientError::Transport(error.to_string()),
+            )
+        })?;
         GraphQlResponse::from_bytes(text.as_bytes())
     }
 }
@@ -426,5 +444,17 @@ mod tests {
     fn json_response_accepts_success_payloads() {
         let response = decode_json_response(200, br#"{"exists":false}"#).unwrap();
         assert_eq!(response["exists"], false);
+    }
+
+    #[test]
+    fn cancelled_browser_requests_keep_the_cancellation_error() {
+        assert!(matches!(
+            map_cancellation_error(true, ClientError::Transport(String::from("aborted"))),
+            ClientError::Cancelled
+        ));
+        assert!(matches!(
+            map_cancellation_error(false, ClientError::Transport(String::from("network"))),
+            ClientError::Transport(message) if message == "network"
+        ));
     }
 }

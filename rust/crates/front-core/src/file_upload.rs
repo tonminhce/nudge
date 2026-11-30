@@ -12,6 +12,8 @@ pub const DEFAULT_FILES_FIELD_MAX_VALUES: usize = 10;
 
 const CREATE_FILE_UPLOAD_MUTATION: &str = r#"mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: String!, $fieldMetadataId: String!) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }"#;
 const COMPLETE_FILE_UPLOAD_MUTATION: &str = r#"mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }"#;
+const ABORT_FILE_UPLOAD_MUTATION: &str =
+    r#"mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }"#;
 
 #[derive(Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -207,6 +209,13 @@ pub fn complete_upload_request_options(file_id: &str, bearer_token: &str) -> Req
         .bearer_token(bearer_token.to_string())
 }
 
+pub fn abort_upload_request_options(file_id: &str, bearer_token: &str) -> RequestOptions {
+    RequestOptions::new(Endpoint::Core)
+        .operation_name("AbortFileUpload")
+        .variables(json!({"fileId": file_id}))
+        .bearer_token(bearer_token.to_string())
+}
+
 pub async fn create_file_upload<C: GraphQLClient + ?Sized>(
     client: &C,
     base_url: &str,
@@ -241,6 +250,24 @@ pub async fn complete_file_upload<C: GraphQLClient + ?Sized>(
     serde_json::from_value(response["completeFileUpload"].clone()).map_err(ClientError::Json)
 }
 
+pub async fn abort_file_upload<C: GraphQLClient + ?Sized>(
+    client: &C,
+    base_url: &str,
+    file_id: &str,
+    bearer_token: &str,
+) -> Result<bool, ClientError> {
+    let response = client
+        .execute_data(
+            base_url,
+            ABORT_FILE_UPLOAD_MUTATION,
+            abort_upload_request_options(file_id, bearer_token),
+        )
+        .await?;
+    response["abortFileUpload"]
+        .as_bool()
+        .ok_or_else(|| ClientError::Transport(String::from("Invalid upload cleanup response")))
+}
+
 #[cfg(target_arch = "wasm32")]
 async fn create_file_upload_with_signal<C: GraphQLClient + ?Sized>(
     client: &C,
@@ -258,10 +285,8 @@ async fn create_file_upload_with_signal<C: GraphQLClient + ?Sized>(
         .abort_signal(signal.clone());
     let response = client
         .execute_data(base_url, CREATE_FILE_UPLOAD_MUTATION, options)
-        .await?;
-    if signal.aborted() {
-        return Err(ClientError::Cancelled);
-    }
+        .await
+        .map_err(|error| crate::client::map_cancellation_error(signal.aborted(), error))?;
     serde_json::from_value(response["createFileUpload"].clone()).map_err(ClientError::Json)
 }
 
@@ -280,7 +305,8 @@ async fn complete_file_upload_with_signal<C: GraphQLClient + ?Sized>(
         complete_upload_request_options(file_id, bearer_token).abort_signal(signal.clone());
     let response = client
         .execute_data(base_url, COMPLETE_FILE_UPLOAD_MUTATION, options)
-        .await?;
+        .await
+        .map_err(|error| crate::client::map_cancellation_error(signal.aborted(), error))?;
     if signal.aborted() {
         return Err(ClientError::Cancelled);
     }
@@ -288,17 +314,19 @@ async fn complete_file_upload_with_signal<C: GraphQLClient + ?Sized>(
 }
 
 #[cfg(target_arch = "wasm32")]
-pub async fn upload_file_with_progress<C, F>(
+pub async fn upload_file_with_progress<C, F, G>(
     client: &C,
     base_url: &str,
     file: &web_sys::File,
     field_metadata_id: &str,
     bearer_token: &str,
     signal: &web_sys::AbortSignal,
+    mut on_file_id: G,
     on_progress: F,
 ) -> Result<CompletedFileUpload, ClientError>
 where
     C: GraphQLClient + ?Sized,
+    G: FnMut(String) + 'static,
     F: FnMut(u64, u64) + 'static,
 {
     validate_files_field_file(file.size() as u64)
@@ -316,6 +344,7 @@ where
         signal,
     )
     .await?;
+    on_file_id(target.file_id.clone());
     put_file(&target, file, signal, on_progress).await?;
     complete_file_upload_with_signal(client, base_url, &target.file_id, bearer_token, signal).await
 }
@@ -565,6 +594,15 @@ mod tests {
             Some("CompleteFileUpload")
         );
         assert_eq!(options.variables.unwrap(), json!({"fileId": "file-id"}));
+    }
+
+    #[test]
+    fn abort_uses_an_authenticated_core_mutation_for_temporary_upload_cleanup() {
+        let options = abort_upload_request_options("file-id", "token");
+        assert_eq!(options.endpoint, Endpoint::Core);
+        assert_eq!(options.operation_name.as_deref(), Some("AbortFileUpload"));
+        assert_eq!(options.variables.unwrap(), json!({"fileId": "file-id"}));
+        assert_eq!(options.bearer_token.as_deref(), Some("token"));
     }
 
     #[test]

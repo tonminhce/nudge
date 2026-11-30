@@ -5,9 +5,12 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::metadata::flat::{FieldMetadataType, FlatFieldMetadata};
+use crate::query::repository::quote_identifier;
 use crate::query::repository::table_shape::ColumnShape;
 
 use super::base::ObjectModel;
+use super::base::RunnerSchema;
+use super::snapshots::read_stored_records;
 use super::RunnerError;
 
 #[derive(Clone)]
@@ -56,6 +59,108 @@ pub(crate) fn file_field_snapshot_columns(model: &ObjectModel) -> Vec<ColumnShap
         })
         .cloned()
         .collect()
+}
+
+pub(crate) async fn record_files_for_deletion(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    record_id: Uuid,
+) -> Result<Vec<(String, Vec<Uuid>)>, RunnerError> {
+    let model = schema.object(object_name_singular)?;
+    let columns = file_field_snapshot_columns(model);
+    let records = read_stored_records(pool, model, &columns, &[record_id]).await?;
+    Ok(files_for_record(model, &records, record_id))
+}
+
+pub(crate) async fn record_files_for_deletion_in_transaction(
+    transaction: &mut PgConnection,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    record_id: Uuid,
+) -> Result<Vec<(String, Vec<Uuid>)>, RunnerError> {
+    let model = schema.object(object_name_singular)?;
+    let table = format!(
+        "{}.{}",
+        quote_identifier(&model.shape.schema_name).map_err(RunnerError::from_repository)?,
+        quote_identifier(&model.shape.table_name).map_err(RunnerError::from_repository)?
+    );
+    let id_column = quote_identifier("id").map_err(RunnerError::from_repository)?;
+    let lock_sql = format!("SELECT {id_column} FROM {table} WHERE {id_column} = $1 FOR UPDATE");
+    let locked_id = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(lock_sql))
+        .bind(record_id)
+        .fetch_optional(&mut *transaction)
+        .await
+        .map_err(RunnerError::database)?;
+    if locked_id.is_none() {
+        return Ok(Vec::new());
+    }
+    let columns = file_field_snapshot_columns(model);
+    let records = read_stored_records(&mut *transaction, model, &columns, &[record_id]).await?;
+    Ok(files_for_record(model, &records, record_id))
+}
+
+fn files_for_record(
+    model: &ObjectModel,
+    records: &HashMap<Uuid, Value>,
+    record_id: Uuid,
+) -> Vec<(String, Vec<Uuid>)> {
+    let Some(record) = records.get(&record_id) else {
+        return Vec::new();
+    };
+    file_fields(model)
+        .into_iter()
+        .filter_map(|field| {
+            let file_ids = record
+                .get(&field.name)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|item| {
+                    item.get("fileId")
+                        .and_then(Value::as_str)
+                        .and_then(|id| Uuid::parse_str(id).ok())
+                })
+                .collect::<Vec<_>>();
+            (!file_ids.is_empty()).then_some((field.universal_identifier, file_ids))
+        })
+        .collect()
+}
+
+pub(crate) async fn soft_delete_record_files(
+    pool: &sqlx::PgPool,
+    workspace_id: Uuid,
+    files: &[(String, Vec<Uuid>)],
+) -> Result<(), RunnerError> {
+    let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
+    soft_delete_record_files_in_transaction(&mut transaction, workspace_id, files).await?;
+    transaction.commit().await.map_err(RunnerError::database)
+}
+
+pub(crate) async fn soft_delete_record_files_in_transaction(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    workspace_id: Uuid,
+    files: &[(String, Vec<Uuid>)],
+) -> Result<(), RunnerError> {
+    for (field_universal_identifier, file_ids) in files {
+        if file_ids.is_empty() {
+            continue;
+        }
+        let path_prefix = format!("files-field/{field_universal_identifier}/%");
+        sqlx::query(
+            "UPDATE core.file SET \"deletedAt\" = COALESCE(\"deletedAt\", now()), \
+             \"updatedAt\" = now() WHERE id = ANY($1::uuid[]) AND \"workspaceId\" = $2 \
+             AND \"deletedAt\" IS NULL AND status = 'UPLOADED'::core.file_status_enum \
+             AND path LIKE $3 AND settings @> '{\"isTemporaryFile\": false}'::jsonb",
+        )
+        .bind(file_ids)
+        .bind(workspace_id)
+        .bind(path_prefix)
+        .execute(&mut **transaction)
+        .await
+        .map_err(RunnerError::database)?;
+    }
+    Ok(())
 }
 
 pub(crate) async fn sync_file_fields_on_create(
@@ -349,7 +454,9 @@ async fn claim_file(
 ) -> Result<(), RunnerError> {
     let path_prefix = format!("files-field/{}/%", field.universal_identifier);
     let updated = sqlx::query(
-        "UPDATE core.file SET settings = '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb \
+        "UPDATE core.file SET settings = \
+         (jsonb_set(jsonb_set(COALESCE(settings, '{}'::jsonb), '{isTemporaryFile}', 'false'::jsonb), \
+             '{toDelete}', 'false'::jsonb) - 'expiresAt'), \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"applicationId\" = $3 \
          AND status <> 'PENDING'::core.file_status_enum AND \"deletedAt\" IS NULL \
          AND path LIKE $4 AND settings @> '{\"isTemporaryFile\": true}'::jsonb",
@@ -379,7 +486,9 @@ async fn detach_file(
 ) -> Result<(), RunnerError> {
     let path_prefix = format!("files-field/{}/%", field.universal_identifier);
     sqlx::query(
-        "UPDATE core.file SET \"deletedAt\" = now() \
+        "UPDATE core.file SET \"deletedAt\" = now(), \"updatedAt\" = now(), \
+         settings = CASE WHEN settings ? 'expiresAt' THEN \
+             jsonb_set(settings, '{expiresAt}', to_jsonb(now()::text), true) ELSE settings END \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"applicationId\" = $3 \
          AND \"deletedAt\" IS NULL AND path LIKE $4",
     )
@@ -971,5 +1080,118 @@ mod db_tests {
         assert_eq!(person_count(&seeded).await, before);
 
         test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn hard_deleted_records_queue_and_remove_their_files_field_objects() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let mut seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded hard delete workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let root = std::env::temp_dir().join(format!("nudge-file-delete-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/avatar.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true, "toDelete": false}),
+        )
+        .await;
+        let app_universal_identifier: Uuid = sqlx::query_scalar(
+            "SELECT \"universalIdentifier\" FROM core.application WHERE id = $1",
+        )
+        .bind(field.application_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file application identifier");
+        let object = root
+            .join(seeded.workspace_id.to_string())
+            .join(app_universal_identifier.to_string())
+            .join("files-field")
+            .join(&field.universal_identifier)
+            .join("avatar.png");
+        std::fs::create_dir_all(object.parent().expect("file object parent"))
+            .expect("create file object directory");
+        std::fs::write(&object, b"image bytes").expect("write actual file object");
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let created = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada", "lastName": "Lovelace"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "avatar.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create a person with a file field");
+        let person_id =
+            Uuid::parse_str(created["id"].as_str().expect("person id")).expect("person identifier");
+        let mut transaction = seeded
+            .state
+            .core_pool
+            .begin()
+            .await
+            .expect("begin hard delete transaction");
+        let file_ids = record_files_for_deletion_in_transaction(
+            &mut transaction,
+            &schema,
+            "person",
+            person_id,
+        )
+        .await
+        .expect("read and lock files from the pre-delete record");
+        assert_eq!(file_ids, vec![(field.universal_identifier, vec![file_id])]);
+
+        crate::query::runner::mutation::run_mutation_in_transaction(
+            &seeded.state.core_pool,
+            &mut transaction,
+            &schema,
+            "person",
+            FilteredMutationKind::Destroy,
+            Some(json!({"id": {"eq": person_id.to_string()}})),
+            None,
+            Some(&actor),
+            true,
+            vec![String::from("id")],
+            false,
+        )
+        .await
+        .expect("hard delete the person");
+        soft_delete_record_files_in_transaction(&mut transaction, seeded.workspace_id, &file_ids)
+            .await
+            .expect("queue the attached file for deletion in the hard delete transaction");
+        transaction
+            .commit()
+            .await
+            .expect("commit record and file deletion");
+        assert!(file_state(&seeded.state, file_id).await.2);
+
+        crate::file::upload::cleanup_stale_files(&seeded.state)
+            .await
+            .expect("remove queued file rows and objects");
+        let row_count =
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(file_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("count deleted file row");
+        assert_eq!(row_count, 0);
+        assert!(!object.exists());
+
+        test_support::drop_workspace(&seeded).await;
+        let _ = std::fs::remove_dir_all(root);
     }
 }

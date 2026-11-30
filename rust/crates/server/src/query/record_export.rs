@@ -2183,6 +2183,9 @@ mod tests {
             user_workspace_id: token_uuid(&claims, "userWorkspaceId"),
             workspace_member_id: token_uuid(&claims, "workspaceMemberId"),
             api_key_id: token_uuid(&claims, "jti"),
+            application_id: None,
+            application_authorization_id: None,
+            application_source_type: None,
             agent_id: token_uuid(&claims, "agentId"),
             auth_provider: claims
                 .get("authProvider")

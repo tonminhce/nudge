@@ -49,6 +49,8 @@ struct UploadRow {
     state: FileUploadState,
 }
 
+type FileUploadCleanupContext = (RwSignal<Vec<String>>, RwSignal<Option<String>>);
+
 #[cfg(target_arch = "wasm32")]
 #[component]
 pub fn FileFieldEditor(
@@ -59,6 +61,7 @@ pub fn FileFieldEditor(
     let auth = expect_context::<AuthState>();
     let access = expect_context::<WorkspaceAccess>();
     let upload_rows = RwSignal::new(Vec::<UploadRow>::new());
+    let temporary_upload_ids = RwSignal::new(Vec::<String>::new());
     let next_upload_id = RwSignal::new(0_u64);
     let is_uploading = RwSignal::new(false);
     let active_upload = RwSignal::new(None::<AbortController>);
@@ -73,12 +76,19 @@ pub fn FileFieldEditor(
     let cleanup_active_upload = active_upload;
     let cleanup_pending_uploads = pending_uploads;
     let cleanup_is_uploading = is_uploading;
+    let cleanup_temporary_upload_ids = temporary_upload_ids;
+    let cleanup_auth = auth.clone();
     on_cleanup(move || {
         if let Some(controller) = cleanup_active_upload.get_untracked() {
             controller.abort();
             cleanup_active_upload.set(None);
             cleanup_is_uploading.set(false);
             cleanup_pending_uploads.update(|count| *count = count.saturating_sub(1));
+        }
+        if let Some(token) = cleanup_auth.token.get_untracked() {
+            for file_id in cleanup_temporary_upload_ids.get_untracked() {
+                spawn_file_upload_cleanup(file_id, token.clone());
+            }
         }
     });
     let upload_selected = {
@@ -190,6 +200,7 @@ pub fn FileFieldEditor(
             let field_name = upload_field_name.clone();
             let field_metadata_id = field_metadata_id.clone();
             let upload_rows = upload_rows;
+            let temporary_upload_ids = temporary_upload_ids;
             crate::app::spawn_scoped(async move {
                 let client = front_core::client::BrowserGraphQLClient::new();
                 for (id, file) in queued_files {
@@ -206,6 +217,9 @@ pub fn FileFieldEditor(
                         }
                     });
                     let progress_rows = upload_rows;
+                    let upload_id = RwSignal::new(None::<String>);
+                    let target_file_id = upload_id;
+                    let target_upload_ids = temporary_upload_ids;
                     let result = upload_file_with_progress(
                         &client,
                         &crate::app::server_url(),
@@ -213,6 +227,14 @@ pub fn FileFieldEditor(
                         &field_metadata_id,
                         &token,
                         &signal,
+                        move |file_id| {
+                            target_file_id.set(Some(file_id.clone()));
+                            target_upload_ids.update(|ids| {
+                                if !ids.contains(&file_id) {
+                                    ids.push(file_id);
+                                }
+                            });
+                        },
                         move |loaded, total| {
                             progress_rows.update(|rows| {
                                 if let Some(row) = rows.iter_mut().find(|row| row.id == id) {
@@ -243,12 +265,32 @@ pub fn FileFieldEditor(
                             });
                         }
                         Err(front_core::client::ClientError::Cancelled) => {
+                            if let Some(file_id) = upload_id.get_untracked() {
+                                let _ = front_core::file_upload::abort_file_upload(
+                                    &client,
+                                    &crate::app::server_url(),
+                                    &file_id,
+                                    &token,
+                                )
+                                .await;
+                                temporary_upload_ids.update(|ids| ids.retain(|id| id != &file_id));
+                            }
                             upload_rows.update(|rows| {
                                 cancel_active_states(rows.iter_mut().map(|row| &mut row.state));
                             });
                             break;
                         }
                         Err(upload_error) => {
+                            if let Some(file_id) = upload_id.get_untracked() {
+                                let _ = front_core::file_upload::abort_file_upload(
+                                    &client,
+                                    &crate::app::server_url(),
+                                    &file_id,
+                                    &token,
+                                )
+                                .await;
+                                temporary_upload_ids.update(|ids| ids.retain(|id| id != &file_id));
+                            }
                             upload_rows.update(|rows| {
                                 if let Some(row) = rows.iter_mut().find(|row| row.id == id) {
                                     row.state.fail(upload_error.to_string());
@@ -326,7 +368,7 @@ pub fn FileFieldEditor(
             </div>
             <div class="files-field-items">
                 <For each=files key=|(index, file)| file_key(*index, file) let((index, file))>
-                    <FileAttachmentItem file=file index=index field_name=field_name.clone() remove=Some(draft) can_remove=can_remove access=access.clone() />
+                    <FileAttachmentItem file=file index=index field_name=field_name.clone() remove=Some(draft) cleanup_temporary=Some((temporary_upload_ids, auth.token)) can_remove=can_remove access=access.clone() />
                 </For>
             </div>
             <Show when=move || is_uploading.get() fallback=|| view! { <span /> }>
@@ -357,7 +399,7 @@ pub fn FileFieldDisplay(value: Value) -> impl IntoView {
     view! {
         <div class="files-field-display">
             <For each=move || files.clone() key=|(index, file)| file_key(*index, file) let((index, file))>
-                <FileAttachmentItem file=file index=index field_name=String::new() remove=None can_remove=false access=access.clone() />
+                <FileAttachmentItem file=file index=index field_name=String::new() remove=None cleanup_temporary=None can_remove=false access=access.clone() />
             </For>
             {if is_empty { view! { <span class="files-field-empty">"No files attached"</span> }.into_any() } else { view! { <span /> }.into_any() }}
         </div>
@@ -370,6 +412,7 @@ fn FileAttachmentItem(
     index: usize,
     field_name: String,
     remove: Option<RwSignal<Map<String, Value>>>,
+    cleanup_temporary: Option<FileUploadCleanupContext>,
     can_remove: bool,
     access: WorkspaceAccess,
 ) -> impl IntoView {
@@ -384,29 +427,19 @@ fn FileAttachmentItem(
         .to_ascii_lowercase();
     let show_image_preview = is_image_extension(&extension);
     let show_browser_preview = is_browser_preview_extension(&extension);
+    let preview_config = access.config;
     let file_id = file["fileId"].as_str().unwrap_or_default().to_string();
     let url = safe_file_url(file["url"].as_str());
     let preview_open = RwSignal::new(false);
-    let preview = match (url.clone(), is_image_extension(&extension)) {
-        (Some(url), true) => view! {
-            <button type="button" class="files-field-preview" aria-label=format!("Preview {label}") on:click=move |_| preview_open.set(true)>
-                <img src=url alt=label.clone() loading="lazy" />
-            </button>
-        }.into_any(),
-        (Some(_), false) => view! {
-            <button type="button" class="files-field-preview-icon" aria-label=format!("Preview {label}") on:click=move |_| preview_open.set(true)>
-                <span>{file_extension_label(&extension)}</span>
-            </button>
-        }.into_any(),
-        (None, _) => view! {
-            <span class="files-field-preview-icon files-field-preview-disabled" aria-hidden="true">
-                <span>{file_extension_label(&extension)}</span>
-            </span>
-        }.into_any(),
-    };
+    let thumbnail_url = url.clone();
+    let thumbnail_label = label.clone();
+    let thumbnail_extension = extension.clone();
+    let thumbnail_is_image = show_image_preview;
     let preview_action = if url.is_some() {
         view! {
-            <button type="button" class="files-field-action" on:click=move |_| preview_open.set(true)>"Preview"</button>
+            <Show when=move || is_attachment_preview_enabled(&preview_config.get()) fallback=|| view! { <span /> }>
+                <button type="button" class="files-field-action" on:click=move |_| preview_open.set(true)>"Preview"</button>
+            </Show>
         }.into_any()
     } else {
         view! { <span /> }.into_any()
@@ -424,18 +457,34 @@ fn FileAttachmentItem(
         view! { <span /> }.into_any()
     };
     let actions = match remove {
-        Some(draft) => view! {
-            {preview_action}
-            {download_action}
-            <button type="button" class="files-field-action files-field-remove" disabled=move || !can_remove
-                on:click=move |_| remove_file_value(&draft, &field_name, index, &file_id)>
-                "Remove"
-            </button>
-        }.into_any(),
+        Some(draft) => {
+            view! {
+                {preview_action}
+                {download_action}
+                <button type="button" class="files-field-action files-field-remove" disabled=move || !can_remove
+                    on:click=move |_| {
+                        remove_file_value(&draft, &field_name, index, &file_id);
+                        if let Some((upload_ids, token_signal)) = cleanup_temporary {
+                            let mut ids = upload_ids.get_untracked();
+                            let was_temporary = ids.iter().any(|existing| existing == &file_id);
+                            ids.retain(|existing| existing != &file_id);
+                            upload_ids.set(ids);
+                            if was_temporary {
+                                if let Some(token) = token_signal.get_untracked() {
+                                    spawn_file_upload_cleanup(file_id.clone(), token);
+                                }
+                            }
+                        }
+                    }>
+                    "Remove"
+                </button>
+            }.into_any()
+        }
         None => view! {
             {preview_action}
             {download_action}
-        }.into_any(),
+        }
+        .into_any(),
     };
     let preview_panel = if let Some(url) = url {
         let title = StoredValue::new(label.clone());
@@ -449,7 +498,7 @@ fn FileAttachmentItem(
         let dialog_download_url = StoredValue::new(preview_url.get_value());
         let dialog_download_label = StoredValue::new(label.clone());
         view! {
-            <Show when=move || preview_open.get() fallback=|| view! { <span /> }>
+            <Show when=move || preview_open.get() && is_attachment_preview_enabled(&preview_access.get_value().config.get()) fallback=|| view! { <span /> }>
                 <div class="files-field-preview-backdrop" role="presentation" on:click=move |_| preview_open.set(false)>
                     <dialog open class="files-field-preview-dialog" aria-label=move || format!("Preview {}", dialog_label.get_value()) on:click=move |event| event.stop_propagation()>
                         <header class="files-field-preview-header">
@@ -483,7 +532,31 @@ fn FileAttachmentItem(
 
     view! {
         <div class="files-field-item">
-            {preview}
+            {move || if is_attachment_preview_enabled(&preview_config.get()) {
+                match (thumbnail_url.clone(), thumbnail_is_image) {
+                    (Some(url), true) => view! {
+                        <button type="button" class="files-field-preview" aria-label=format!("Preview {thumbnail_label}") on:click=move |_| preview_open.set(true)>
+                            <img src=url alt=thumbnail_label.clone() loading="lazy" />
+                        </button>
+                    }.into_any(),
+                    (Some(_), false) => view! {
+                        <button type="button" class="files-field-preview-icon" aria-label=format!("Preview {thumbnail_label}") on:click=move |_| preview_open.set(true)>
+                            <span>{file_extension_label(&thumbnail_extension)}</span>
+                        </button>
+                    }.into_any(),
+                    (None, _) => view! {
+                        <span class="files-field-preview-icon files-field-preview-disabled" aria-hidden="true">
+                            <span>{file_extension_label(&thumbnail_extension)}</span>
+                        </span>
+                    }.into_any(),
+                }
+            } else {
+                view! {
+                    <span class="files-field-preview-icon files-field-preview-disabled" aria-hidden="true">
+                        <span>{file_extension_label(&thumbnail_extension)}</span>
+                    </span>
+                }.into_any()
+            }}
             <div class="files-field-item-info">
                 <span class="files-field-item-label">{label}</span>
                 {if stored_extension.is_empty() { view! { <span /> }.into_any() } else { view! { <span class="files-field-item-extension">{stored_extension}</span> }.into_any() }}
@@ -542,6 +615,19 @@ pub fn files_from_event(event: &Event) -> Vec<File> {
         .unwrap_or_default()
 }
 
+fn spawn_file_upload_cleanup(file_id: String, token: String) {
+    leptos::task::spawn_local(async move {
+        let client = front_core::client::BrowserGraphQLClient::new();
+        let _ = front_core::file_upload::abort_file_upload(
+            &client,
+            &crate::app::server_url(),
+            &file_id,
+            &token,
+        )
+        .await;
+    });
+}
+
 #[cfg(target_arch = "wasm32")]
 fn file_list_values(files: FileList) -> Vec<File> {
     (0..files.length())
@@ -580,6 +666,10 @@ fn is_browser_preview_extension(extension: &str) -> bool {
     )
 }
 
+fn is_attachment_preview_enabled(config: &front_core::client_config::ClientConfig) -> bool {
+    config.is_attachment_preview_enabled
+}
+
 fn safe_file_url(value: Option<&str>) -> Option<String> {
     value
         .filter(|url| {
@@ -616,6 +706,7 @@ fn remove_file_value(
 #[cfg(test)]
 mod tests {
     use super::file_extension_label;
+    use super::is_attachment_preview_enabled;
     use super::is_browser_preview_extension;
     use super::is_image_extension;
     use super::safe_file_url;
@@ -633,5 +724,16 @@ mod tests {
             safe_file_url(Some("/file/files-field/id")),
             Some(String::from("/file/files-field/id"))
         );
+    }
+
+    #[test]
+    fn attachment_previews_follow_the_server_feature_flag() {
+        let disabled = front_core::client_config::ClientConfig::default();
+        assert!(!is_attachment_preview_enabled(&disabled));
+        let enabled = front_core::client_config::ClientConfig {
+            is_attachment_preview_enabled: true,
+            ..Default::default()
+        };
+        assert!(is_attachment_preview_enabled(&enabled));
     }
 }

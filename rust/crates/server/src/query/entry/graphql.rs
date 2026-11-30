@@ -48,7 +48,6 @@ use crate::query::runner::find_many;
 use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::merge_many;
-use crate::query::runner::run_mutation_one;
 use crate::query::runner::run_mutation_one_with_snapshot;
 use crate::query::runner::search;
 use crate::query::runner::ActorContext;
@@ -883,9 +882,24 @@ async fn execute_workspace(
                 true,
             )
             .await?;
+            let mut transaction = state
+                .core_pool
+                .begin()
+                .await
+                .map_err(|error| GraphQlError::internal(error.to_string()))?;
+            let files_to_delete =
+                crate::query::runner::files_field_sync::record_files_for_deletion_in_transaction(
+                    &mut transaction,
+                    &runner_schema,
+                    &resolver.object_name_singular,
+                    id,
+                )
+                .await
+                .map_err(runner_graphql_error)?;
 
-            run_mutation_one(
+            crate::query::runner::mutation::run_mutation_in_transaction(
                 &state.core_pool,
+                &mut transaction,
                 &runner_schema,
                 &resolver.object_name_singular,
                 FilteredMutationKind::Destroy,
@@ -894,9 +908,21 @@ async fn execute_workspace(
                 actor.as_ref(),
                 true,
                 vec![String::from("id")],
+                false,
             )
             .await
             .map_err(runner_graphql_error)?;
+            crate::query::runner::files_field_sync::soft_delete_record_files_in_transaction(
+                &mut transaction,
+                workspace_id,
+                &files_to_delete,
+            )
+            .await
+            .map_err(runner_graphql_error)?;
+            transaction
+                .commit()
+                .await
+                .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
             Ok(before)
         }
@@ -1392,6 +1418,15 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                         .is_some_and(|items| items.iter().any(|item| !item.is_object()))
                 {
                     child
+                } else if is_files_field_value_selection(&child, &selection.selection) {
+                    Value::Array(
+                        child
+                            .as_array()
+                            .expect("array checked")
+                            .iter()
+                            .map(|item| project_record(item, &selection.selection, "FileFieldValue"))
+                            .collect(),
+                    )
                 } else if selection.selection.iter().any(|s| {
                     s.name == "edges"
                         || s.name == "totalCount"
@@ -1454,6 +1489,31 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
     }
 
     Value::Object(output)
+}
+
+fn is_files_field_value_selection(value: &Value, selection: &[FieldSelection]) -> bool {
+    let Some(files) = value.as_array() else {
+        return false;
+    };
+    if files.is_empty() {
+        return selection.iter().all(|field| {
+            matches!(
+                field.name.as_str(),
+                "fileId" | "label" | "extension" | "url"
+            )
+        });
+    }
+    files.iter().all(|item| {
+        let Some(item) = item.as_object() else {
+            return false;
+        };
+        item.contains_key("fileId") && item.contains_key("label")
+    }) && selection.iter().all(|field| {
+        matches!(
+            field.name.as_str(),
+            "fileId" | "label" | "extension" | "url"
+        )
+    })
 }
 
 async fn find_duplicates_root(
@@ -2109,6 +2169,28 @@ async fn core_operation(
             require_file_upload_permission(state, workspace_id, auth, None, false).await?;
             crate::file::upload::graphql_complete_file_upload(state, workspace_id, field).await
         }
+        "abortFileUpload" => {
+            require_file_upload_permission(
+                state,
+                workspace_id,
+                auth,
+                Some(FileFolder::FilesField),
+                false,
+            )
+            .await?;
+            let file_id = field
+                .argument("fileId")
+                .and_then(Value::as_str)
+                .and_then(|value| Uuid::parse_str(value).ok())
+                .ok_or_else(|| {
+                    GraphQlError::user_input("Argument \"fileId\" is required")
+                        .with_sub_code("BAD_USER_INPUT")
+                })?;
+            crate::file::upload::abort_files_field_upload(state, workspace_id, file_id)
+                .await
+                .map(Value::Bool)
+                .map_err(|error| error.graphql())
+        }
         "__typename" => Ok(Value::String(String::from("Query"))),
         _ => Err(GraphQlError::user_input(format!(
             "Core field \"{}\" is not implemented by this endpoint",
@@ -2132,6 +2214,17 @@ async fn require_file_upload_permission(
     folder: Option<FileFolder>,
     allow_workspace_activation: bool,
 ) -> Result<(), GraphQlError> {
+    if folder == Some(FileFolder::AppTarball)
+        && auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess
+        && auth.application_id.is_some()
+        && auth
+            .application_source_type
+            .as_deref()
+            .is_none_or(|source| !source.eq_ignore_ascii_case("OAUTH_ONLY"))
+    {
+        return Err(permission_flag_denied());
+    }
+
     if allow_workspace_activation {
         let activation_status = sqlx::query_scalar::<_, String>(
             "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
@@ -2311,6 +2404,16 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             "name": name,
         }));
     }
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileFieldValue",
+        "fields": [
+            field_entry("fileId", non_null(scalar_type("ID"))),
+            field_entry("label", non_null(scalar_type("String"))),
+            field_entry("extension", scalar_type("String")),
+            field_entry("url", scalar_type("String")),
+        ],
+    }));
 
     let uuid_filter_fields = vec![
         input_value_entry("eq", scalar_type("UUID")),
@@ -2437,6 +2540,26 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         search_field,
     ];
     let mut mutation_fields = Vec::new();
+    let mut create_file_upload = field_entry("createFileUpload", non_null(named_type("JSON")));
+    create_file_upload["args"] = Value::Array(vec![
+        input_value_entry("filename", non_null(scalar_type("String"))),
+        input_value_entry("size", non_null(scalar_type("Float"))),
+        input_value_entry("fileFolder", non_null(scalar_type("String"))),
+        input_value_entry("fieldMetadataId", scalar_type("ID")),
+    ]);
+    mutation_fields.push(create_file_upload);
+    let mut complete_file_upload = field_entry("completeFileUpload", non_null(named_type("JSON")));
+    complete_file_upload["args"] = Value::Array(vec![input_value_entry(
+        "fileId",
+        non_null(scalar_type("ID")),
+    )]);
+    mutation_fields.push(complete_file_upload);
+    let mut abort_file_upload = field_entry("abortFileUpload", non_null(scalar_type("Boolean")));
+    abort_file_upload["args"] = Value::Array(vec![input_value_entry(
+        "fileId",
+        non_null(scalar_type("ID")),
+    )]);
+    mutation_fields.push(abort_file_upload);
 
     for object in schema.objects() {
         let singular = camel_case(&object.name_singular);
@@ -2584,6 +2707,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
                     list(non_null(scalar_type("String")))
                 }
+                FieldMetadataType::Files => list(non_null(named_type("FileFieldValue"))),
                 _ => scalar_type(graphql_scalar_name(field.field_type)),
             };
 
@@ -2646,7 +2770,8 @@ fn graphql_scalar_name(field_type: FieldMetadataType) -> &'static str {
         | FieldMetadataType::Position => "Float",
         FieldMetadataType::Date => "Date",
         FieldMetadataType::DateTime => "DateTime",
-        FieldMetadataType::RawJson | FieldMetadataType::Files => "RawJson",
+        FieldMetadataType::RawJson => "RawJson",
+        FieldMetadataType::Files => "FileFieldValue",
         _ => "String",
     }
 }
@@ -2939,6 +3064,9 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            application_id: None,
+            application_authorization_id: None,
+            application_source_type: None,
             agent_id: None,
             auth_provider: None,
             is_impersonating: false,
@@ -2969,8 +3097,35 @@ mod tests {
         let complete_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &complete)
             .await
             .expect_err("complete upload is forbidden without UPLOAD_FILE");
+        let abort = core_field(
+            "abortFileUpload",
+            &[("fileId", json!(Uuid::new_v4().to_string()))],
+        );
+        let abort_error = core_operation(&seeded.state, seeded.workspace_id, &auth, &abort)
+            .await
+            .expect_err("upload cleanup is forbidden without UPLOAD_FILE");
+        let mut scoped_application = auth.clone();
+        scoped_application.token_type = crate::auth::jwt_service::TokenType::ApplicationAccess;
+        scoped_application.application_id = Some(application_id);
+        scoped_application.application_source_type = Some(String::from("LOCAL"));
+        let app_tarball = core_field(
+            "createFileUpload",
+            &[
+                ("filename", json!("application.tgz")),
+                ("size", json!(12.0)),
+                ("fileFolder", json!("app-tarball")),
+            ],
+        );
+        let app_tarball_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &scoped_application,
+            &app_tarball,
+        )
+        .await
+        .expect_err("scoped applications cannot upload application tarballs");
 
-        for error in [create_error, complete_error] {
+        for error in [create_error, complete_error, abort_error, app_tarball_error] {
             assert_eq!(error.code, crate::metadata::api::errors::FORBIDDEN);
             assert_eq!(error.extensions["subCode"], "PERMISSION_DENIED");
         }
@@ -3226,6 +3381,37 @@ mod tests {
                 "subject": null,
                 "text": null
             })
+        );
+    }
+
+    #[test]
+    fn exact_files_field_query_projects_file_values_as_an_array() {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(String::from(
+                "query FilesFieldValue { record { filesField { fileId label extension url } } }",
+            )),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        })
+        .expect("files field query");
+        let selected = crate::metadata::api::graphql::select_operation(&request)
+            .expect("files field operation");
+        let record = json!({"filesField": [{
+            "fileId": "11111111-1111-1111-1111-111111111111",
+            "label": "contract.pdf",
+            "extension": ".pdf",
+            "url": "/file/files-field/11111111-1111-1111-1111-111111111111"
+        }]});
+
+        assert_eq!(
+            project_record(&record, &selected.field.selection, "Record"),
+            json!({"filesField": [{
+                "fileId": "11111111-1111-1111-1111-111111111111",
+                "label": "contract.pdf",
+                "extension": ".pdf",
+                "url": "/file/files-field/11111111-1111-1111-1111-111111111111"
+            }]})
         );
     }
 

@@ -39,6 +39,8 @@ pub const COMPLETE_FILE_UPLOAD_DEADLINE_SECS: u64 = 60;
 pub const PENDING_FILE_MAX_AGE_SECS: i64 = 24 * 60 * 60;
 pub const RECORD_EXPORT_FILE_MAX_AGE_SECS: i64 = 60 * 60;
 pub const PENDING_FILE_CLEANUP_BATCH_SIZE: i64 = 200;
+pub const FILES_FIELD_TEMPORARY_MAX_AGE_SECS: i64 = 24 * 60 * 60;
+pub const PENDING_UPLOAD_PREFIX_REPLAY_GRACE_SECS: i64 = 60;
 pub const DIRECT_UPLOAD_CONTENT_TYPE: &str = "application/octet-stream";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -316,7 +318,7 @@ pub async fn create_file_upload(
     )
     .await?;
 
-    build_upload_target(
+    let target = build_upload_target(
         state,
         location.location(workspace_id),
         stored_id,
@@ -324,7 +326,41 @@ pub async fn create_file_upload(
         DIRECT_UPLOAD_CONTENT_TYPE.to_string(),
         size as u64,
     )
+    .await?;
+    let pending_upload_expires_at = target
+        .expires_at
+        .checked_add_signed(chrono::Duration::seconds(
+            PENDING_UPLOAD_PREFIX_REPLAY_GRACE_SECS,
+        ))
+        .ok_or_else(|| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                "The configured upload URL lifetime is invalid",
+                "The upload target could not be created.",
+            )
+        })?;
+    sqlx::query(
+        "UPDATE core.file SET settings = COALESCE(settings, '{}'::jsonb) || \
+         jsonb_build_object('expiresAt', $2::text, 'pendingUploadExpiresAt', $3::text), \
+         \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $4 \
+         AND path LIKE 'files-field/%' AND status = 'PENDING'::core.file_status_enum \
+         AND settings @> '{\"isTemporaryFile\": true}'::jsonb",
+    )
+    .bind(stored_id)
+    .bind(target.expires_at.to_rfc3339())
+    .bind(pending_upload_expires_at.to_rfc3339())
+    .bind(workspace_id)
+    .execute(&state.core_pool)
     .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "The upload target could not be created.",
+        )
+    })?;
+
+    Ok(target)
 }
 
 fn assert_valid_direct_upload_size(folder: FileFolder, size: i64) -> Result<(), UploadError> {
@@ -464,6 +500,35 @@ async fn application_by_id(
             UploadErrorCode::FileNotFound,
             format!("Application with id \"{application_id}\" not found"),
             "Application was not found.",
+        )
+    })?
+    .ok_or_else(|| {
+        UploadError::new(
+            UploadErrorCode::FileNotFound,
+            format!("Application with id \"{application_id}\" not found"),
+            "Application was not found.",
+        )
+    })
+}
+
+async fn application_storage_identifier(
+    state: &AppState,
+    workspace_id: Uuid,
+    application_id: Uuid,
+) -> Result<Uuid, UploadError> {
+    sqlx::query_scalar::<_, Uuid>(
+        "SELECT \"universalIdentifier\" FROM core.application \
+         WHERE id = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(application_id)
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "Application storage could not be read.",
         )
     })?
     .ok_or_else(|| {
@@ -910,6 +975,8 @@ async fn complete_file_upload_inner(
             ));
         }
 
+        ensure_files_field_temporary_expiry(state, workspace_id, file_id).await?;
+
         return signed_completion(state, &file, folder, workspace_id, file.size).await;
     }
 
@@ -1016,14 +1083,31 @@ async fn complete_file_upload_inner(
         )
         .await?;
 
+    let temporary_expires_at = Utc::now()
+        .checked_add_signed(chrono::Duration::seconds(
+            FILES_FIELD_TEMPORARY_MAX_AGE_SECS,
+        ))
+        .ok_or_else(|| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                "Temporary file expiry could not be calculated",
+                "The file could not be confirmed.",
+            )
+        })?
+        .to_rfc3339();
     let affected = sqlx::query(
-        "UPDATE core.file SET status = 'UPLOADED'::core.file_status_enum, \"mimeType\" = $3, size = $4 \
-         WHERE id = $1 AND status = 'PENDING'::core.file_status_enum",
+        "UPDATE core.file SET status = 'UPLOADED'::core.file_status_enum, \"mimeType\" = $3, size = $4, \
+         settings = CASE WHEN path LIKE 'files-field/%' THEN \
+             jsonb_set(COALESCE(settings, '{}'::jsonb), '{expiresAt}', to_jsonb($5::text), true) \
+             ELSE settings END, \"updatedAt\" = now() \
+         WHERE id = $1 AND \"workspaceId\" = $2 AND status = 'PENDING'::core.file_status_enum \
+         AND \"deletedAt\" IS NULL",
     )
     .bind(file_id)
     .bind(workspace_id)
     .bind(&info.mime_type)
     .bind(size)
+    .bind(temporary_expires_at)
     .execute(&state.core_pool)
     .await
     .map_err(|error| UploadError::new(
@@ -1042,6 +1126,45 @@ async fn complete_file_upload_inner(
     }
 
     signed_completion(state, &file, folder, workspace_id, size).await
+}
+
+async fn ensure_files_field_temporary_expiry(
+    state: &AppState,
+    workspace_id: Uuid,
+    file_id: Uuid,
+) -> Result<(), UploadError> {
+    let expires_at = Utc::now()
+        .checked_add_signed(chrono::Duration::seconds(
+            FILES_FIELD_TEMPORARY_MAX_AGE_SECS,
+        ))
+        .ok_or_else(|| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                "Temporary file expiry could not be calculated",
+                "The file could not be confirmed.",
+            )
+        })?
+        .to_rfc3339();
+    sqlx::query(
+        "UPDATE core.file SET settings = CASE WHEN settings ? 'expiresAt' THEN settings \
+             ELSE jsonb_set(COALESCE(settings, '{}'::jsonb), '{expiresAt}', to_jsonb($3::text), true) \
+             END, \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 \
+             AND path LIKE 'files-field/%' AND status = 'UPLOADED'::core.file_status_enum \
+             AND \"deletedAt\" IS NULL AND settings @> '{\"isTemporaryFile\": true}'::jsonb",
+    )
+    .bind(file_id)
+    .bind(workspace_id)
+    .bind(expires_at)
+    .execute(&state.core_pool)
+    .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "The file expiry could not be confirmed.",
+        )
+    })?;
+    Ok(())
 }
 
 async fn sanitize_pending_svg(
@@ -1222,6 +1345,107 @@ pub async fn graphql_complete_file_upload(
     Ok(project_completed(&upload, &field.selection))
 }
 
+pub async fn abort_files_field_upload(
+    state: &AppState,
+    workspace_id: Uuid,
+    file_id: Uuid,
+) -> Result<bool, UploadError> {
+    let mut transaction = state.core_pool.begin().await.map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "The upload could not be cancelled.",
+        )
+    })?;
+    let file = sqlx::query_as::<_, StoredFileRow>(
+        "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
+         \"applicationId\", settings, \"createdAt\", \"deletedAt\" \
+         FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
+         AND path LIKE 'files-field/%' FOR UPDATE",
+    )
+    .bind(file_id)
+    .bind(workspace_id)
+    .fetch_optional(&mut *transaction)
+    .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "The upload could not be cancelled.",
+        )
+    })?;
+    let Some(file) = file else {
+        transaction.commit().await.map_err(|error| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                error.to_string(),
+                "The upload could not be cancelled.",
+            )
+        })?;
+        return Ok(false);
+    };
+    if !temporary_file(&file.settings) || !matches!(file.status.as_str(), "PENDING" | "UPLOADED") {
+        transaction.commit().await.map_err(|error| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                error.to_string(),
+                "The upload could not be cancelled.",
+            )
+        })?;
+        return Ok(false);
+    }
+
+    sqlx::query(
+        "UPDATE core.file SET \"deletedAt\" = COALESCE(\"deletedAt\", now()), \
+         \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 \
+         AND path LIKE 'files-field/%' AND settings @> '{\"isTemporaryFile\": true}'::jsonb",
+    )
+    .bind(file_id)
+    .bind(workspace_id)
+    .execute(&mut *transaction)
+    .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "The upload could not be cancelled.",
+        )
+    })?;
+    transaction.commit().await.map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "The upload could not be cancelled.",
+        )
+    })?;
+
+    let application_universal_identifier =
+        application_storage_identifier(state, workspace_id, file.application_id).await?;
+    let resource_path =
+        remove_file_folder_from_file_entity_path(&file.path).map_err(|message| {
+            UploadError::new(
+                UploadErrorCode::BadRequest,
+                message,
+                "This file type is not supported.",
+            )
+        })?;
+    let location = FileLocation {
+        workspace_id,
+        application_universal_identifier,
+        folder: FileFolder::FilesField,
+    };
+    let storage = file_storage(state).map_err(UploadError::from)?;
+    let pending_resource_path = build_pending_upload_resource_path(file_id, &resource_path);
+    for resource_path in [&pending_resource_path, &resource_path] {
+        match storage.delete_file(&location, resource_path).await {
+            Ok(()) | Err(StorageError::FileNotFound) => {}
+            Err(error) => return Err(UploadError::from(error)),
+        }
+    }
+
+    Ok(true)
+}
+
 fn argument_string(field: &FieldSelection, name: &str) -> Result<String, GraphQlError> {
     field
         .argument(name)
@@ -1285,6 +1509,7 @@ fn argument_folder(field: &FieldSelection) -> Result<FileFolder, GraphQlError> {
 
 pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
     let storage = file_storage(state)?;
+    reap_expired_files_field_pending_prefixes(state, &storage).await?;
     let stale = sqlx::query_as::<_, StoredFileRow>(
         "SELECT id, \"workspaceId\", path, size, \"mimeType\", status::text AS status, \
          \"applicationId\", settings, \"createdAt\", \"deletedAt\" \
@@ -1292,16 +1517,27 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
          WHERE (status = 'PENDING'::core.file_status_enum \
                 AND \"createdAt\" < now() - make_interval(secs => $1) \
                 AND \"workspaceId\" IS NOT NULL \
+                AND (path NOT LIKE 'files-field/%' \
+                    OR \"settings\"->>'pendingUploadExpiresAt' IS NULL \
+                    OR (\"settings\"->>'pendingUploadExpiresAt')::timestamptz <= now()) \
+                AND (\"deletedAt\" IS NULL OR path LIKE 'files-field/%') \
                 AND path NOT LIKE 'workspace-data-export/%') \
+            OR (status = 'PENDING'::core.file_status_enum \
+                AND \"workspaceId\" IS NOT NULL AND path LIKE 'files-field/%' \
+                AND (\"settings\"->>'pendingUploadExpiresAt')::timestamptz <= now()) \
             OR (path LIKE 'record-export/%' \
                 AND \"createdAt\" < now() - make_interval(secs => $2) \
                 AND \"workspaceId\" IS NOT NULL) \
             OR (status = 'UPLOADED'::core.file_status_enum \
                 AND \"workspaceId\" IS NOT NULL \
+                AND path LIKE 'files-field/%' \
                 AND settings @> '{\"isTemporaryFile\": true}' \
-                AND \"settings\"->>'expiresAt' <= to_char(now(), 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') \
+                AND (\"settings\"->>'expiresAt')::timestamptz <= now() \
                 AND \"deletedAt\" IS NULL) \
-            OR (\"deletedAt\" IS NOT NULL AND \"workspaceId\" IS NOT NULL) \
+            OR (\"deletedAt\" IS NOT NULL AND \"workspaceId\" IS NOT NULL \
+                AND path LIKE 'files-field/%' \
+                AND (\"settings\"->>'pendingUploadExpiresAt' IS NULL \
+                    OR (\"settings\"->>'pendingUploadExpiresAt')::timestamptz <= now())) \
          LIMIT $3",
     )
     .bind(PENDING_FILE_MAX_AGE_SECS)
@@ -1309,11 +1545,13 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
     .bind(PENDING_FILE_CLEANUP_BATCH_SIZE)
     .fetch_all(&state.core_pool)
     .await
-    .map_err(|error| UploadError::new(
-        UploadErrorCode::StorageInconsistent,
-        error.to_string(),
-        "Stale files could not be listed.",
-    ))?;
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "Stale files could not be listed.",
+        )
+    })?;
     let mut deleted = 0_i64;
 
     for file in stale {
@@ -1328,7 +1566,8 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
             || folder == FileFolder::RecordExport
             || (file.status == "UPLOADED" && temporary_file(&file.settings))
         {
-            let application = application_by_id(state, workspace_id, file.application_id).await;
+            let application =
+                application_storage_identifier(state, workspace_id, file.application_id).await;
             let Ok(application_universal_identifier) = application else {
                 continue;
             };
@@ -1342,19 +1581,15 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
                 continue;
             };
 
-            if file.deleted_at.is_some()
-                && storage
-                    .delete_file(
-                        &location,
-                        &build_pending_upload_resource_path(file.id, &resource_path),
-                    )
+            let pending_path = build_pending_upload_resource_path(file.id, &resource_path);
+            if (file.deleted_at.is_some() || file.status == "PENDING")
+                && delete_file_if_present(&storage, &location, &pending_path)
                     .await
                     .is_err()
             {
                 continue;
             }
-            if storage
-                .delete_file(&location, &resource_path)
+            if delete_file_if_present(&storage, &location, &resource_path)
                 .await
                 .is_err()
             {
@@ -1379,25 +1614,8 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
             continue;
         }
 
-        let affected = sqlx::query(
-            "DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
-             AND status = 'PENDING'::core.file_status_enum",
-        )
-        .bind(file.id)
-        .bind(workspace_id)
-        .execute(&state.core_pool)
-        .await
-        .map(|result| result.rows_affected())
-        .unwrap_or_default();
-
-        if affected == 0 {
-            continue;
-        }
-
-        deleted += affected as i64;
-
         let Ok(application_universal_identifier) =
-            application_by_id(state, workspace_id, file.application_id).await
+            application_storage_identifier(state, workspace_id, file.application_id).await
         else {
             continue;
         };
@@ -1410,16 +1628,109 @@ pub async fn cleanup_stale_files(state: &AppState) -> Result<i64, UploadError> {
             continue;
         };
 
-        let _ = storage
-            .delete_file(
-                &location,
-                &build_pending_upload_resource_path(file.id, &resource_path),
-            )
-            .await;
-        let _ = storage.delete_file(&location, &resource_path).await;
+        let pending_path = build_pending_upload_resource_path(file.id, &resource_path);
+        if delete_file_if_present(&storage, &location, &pending_path)
+            .await
+            .is_err()
+            || delete_file_if_present(&storage, &location, &resource_path)
+                .await
+                .is_err()
+        {
+            continue;
+        }
+
+        let affected = sqlx::query(
+            "DELETE FROM core.file WHERE id = $1 AND \"workspaceId\" = $2 \
+             AND status = 'PENDING'::core.file_status_enum",
+        )
+        .bind(file.id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .map(|result| result.rows_affected())
+        .unwrap_or_default();
+
+        deleted += affected as i64;
     }
 
     Ok(deleted)
+}
+
+async fn reap_expired_files_field_pending_prefixes(
+    state: &AppState,
+    storage: &FileStorage,
+) -> Result<(), UploadError> {
+    let expired = sqlx::query_as::<_, (Uuid, Uuid, Uuid, String)>(
+        "SELECT id, \"workspaceId\", \"applicationId\", path FROM core.file \
+         WHERE \"workspaceId\" IS NOT NULL AND path LIKE 'files-field/%' \
+         AND \"settings\"->>'pendingUploadExpiresAt' IS NOT NULL \
+         AND (\"settings\"->>'pendingUploadExpiresAt')::timestamptz <= now() \
+         ORDER BY (\"settings\"->>'pendingUploadExpiresAt')::timestamptz LIMIT $1",
+    )
+    .bind(PENDING_FILE_CLEANUP_BATCH_SIZE)
+    .fetch_all(&state.core_pool)
+    .await
+    .map_err(|error| {
+        UploadError::new(
+            UploadErrorCode::StorageInconsistent,
+            error.to_string(),
+            "Expired upload prefixes could not be listed.",
+        )
+    })?;
+
+    for (file_id, workspace_id, application_id, path) in expired {
+        let Some(resource_path) = path.strip_prefix("files-field/") else {
+            continue;
+        };
+        let Ok(application_universal_identifier) =
+            application_storage_identifier(state, workspace_id, application_id).await
+        else {
+            continue;
+        };
+        let location = FileLocation {
+            workspace_id,
+            application_universal_identifier,
+            folder: FileFolder::FilesField,
+        };
+        let pending_path = build_pending_upload_resource_path(file_id, resource_path);
+        if delete_file_if_present(storage, &location, &pending_path)
+            .await
+            .is_err()
+        {
+            continue;
+        }
+        sqlx::query(
+            "UPDATE core.file SET settings = CASE WHEN status = 'PENDING'::core.file_status_enum \
+                 THEN settings ELSE settings - 'pendingUploadExpiresAt' END, \
+             \"updatedAt\" = now() WHERE id = $1 AND \"workspaceId\" = $2 \
+             AND path LIKE 'files-field/%' \
+             AND (\"settings\"->>'pendingUploadExpiresAt')::timestamptz <= now()",
+        )
+        .bind(file_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .map_err(|error| {
+            UploadError::new(
+                UploadErrorCode::StorageInconsistent,
+                error.to_string(),
+                "Expired upload metadata could not be cleared.",
+            )
+        })?;
+    }
+
+    Ok(())
+}
+
+async fn delete_file_if_present(
+    storage: &FileStorage,
+    location: &FileLocation,
+    resource_path: &str,
+) -> Result<(), StorageError> {
+    match storage.delete_file(location, resource_path).await {
+        Ok(()) | Err(StorageError::FileNotFound) => Ok(()),
+        Err(error) => Err(error),
+    }
 }
 
 pub async fn cleanup_loop(state: AppState) {
@@ -1552,5 +1863,288 @@ mod db_tests {
         assert!(!folder_dir.join(format!("{file_id}.txt")).exists());
         assert!(!pending_dir.join(format!("{file_id}.txt")).exists());
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[tokio::test]
+    async fn cleanup_expires_unattached_completed_files_and_pending_prefixes() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let mut seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded temporary cleanup workspace");
+        let root = std::env::temp_dir().join(format!("nudge-temp-file-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, application_universal_identifier): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT w.\"workspaceCustomApplicationId\", a.\"universalIdentifier\" \
+             FROM core.workspace w JOIN core.application a \
+             ON a.id = w.\"workspaceCustomApplicationId\" WHERE w.id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application identifiers");
+        let file_id = Uuid::new_v4();
+        let filename = format!("{file_id}.txt");
+        let folder = root
+            .join(seeded.workspace_id.to_string())
+            .join(application_universal_identifier.to_string())
+            .join(FileFolder::FilesField.as_str());
+        let pending = folder
+            .join(crate::file::validation::PENDING_UPLOAD_PATH_PREFIX)
+            .join(file_id.to_string());
+        std::fs::create_dir_all(&pending).expect("create temporary file directories");
+        let final_object = folder.join(&filename);
+        let pending_object = pending.join(&filename);
+        std::fs::write(&final_object, b"completed file bytes")
+            .expect("write completed file object");
+        std::fs::write(&pending_object, b"replayed pending bytes")
+            .expect("write pending upload object");
+
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings) \
+             VALUES ($1, 20, $2, $3, $4, 'text/plain', 'UPLOADED', $5)",
+        )
+        .bind(file_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(format!("files-field/{filename}"))
+        .bind(json!({
+            "isTemporaryFile": true,
+            "toDelete": false,
+            "expiresAt": "2000-01-01T00:00:00Z",
+            "pendingUploadExpiresAt": "2000-01-01T00:00:00Z"
+        }))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert expired temporary file row");
+        let unrelated_file_ids = [Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4()];
+        for (file_id, path) in unrelated_file_ids.into_iter().zip([
+            format!("core-picture/{}.png", Uuid::new_v4()),
+            format!("email-attachment/{}.pdf", Uuid::new_v4()),
+            format!("app-tarball/{}.tgz", Uuid::new_v4()),
+        ]) {
+            sqlx::query(
+                "INSERT INTO core.file \
+                 (id, size, \"workspaceId\", \"applicationId\", path, status, \"deletedAt\") \
+                 VALUES ($1, 12, $2, $3, $4, 'UPLOADED', now())",
+            )
+            .bind(file_id)
+            .bind(seeded.workspace_id)
+            .bind(application_id)
+            .bind(path)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("insert unrelated soft-deleted file row");
+        }
+
+        cleanup_stale_files(&seeded.state)
+            .await
+            .expect("clean completed temporary upload");
+        let remaining =
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(file_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("count expired temporary file row");
+        assert_eq!(remaining, 0);
+        assert!(!final_object.exists());
+        assert!(!pending_object.exists());
+        let unrelated_rows = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE id = ANY($1::uuid[])",
+        )
+        .bind(unrelated_file_ids.to_vec())
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("count unrelated soft-deleted rows");
+        assert_eq!(unrelated_rows, 3);
+
+        let cancelled_file_id = Uuid::new_v4();
+        let cancelled_filename = format!("{cancelled_file_id}.txt");
+        let cancelled_pending = folder
+            .join(crate::file::validation::PENDING_UPLOAD_PATH_PREFIX)
+            .join(cancelled_file_id.to_string());
+        std::fs::create_dir_all(&cancelled_pending).expect("create cancelled upload directory");
+        let cancelled_final_object = folder.join(&cancelled_filename);
+        let cancelled_pending_object = cancelled_pending.join(&cancelled_filename);
+        std::fs::write(&cancelled_final_object, b"final bytes")
+            .expect("write cancelled final object");
+        std::fs::write(&cancelled_pending_object, b"pending bytes")
+            .expect("write cancelled pending object");
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings) \
+             VALUES ($1, 12, $2, $3, $4, 'application/octet-stream', 'PENDING', $5)",
+        )
+        .bind(cancelled_file_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(format!("files-field/{cancelled_filename}"))
+        .bind(json!({
+            "isTemporaryFile": true,
+            "toDelete": false,
+            "expiresAt": "2000-01-01T00:00:00Z",
+            "pendingUploadExpiresAt": "2000-01-01T00:00:00Z"
+        }))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("insert cancelled temporary file row");
+        assert!(
+            abort_files_field_upload(&seeded.state, seeded.workspace_id, cancelled_file_id)
+                .await
+                .expect("cancel the upload")
+        );
+        assert!(!cancelled_final_object.exists());
+        assert!(!cancelled_pending_object.exists());
+        cleanup_stale_files(&seeded.state)
+            .await
+            .expect("remove cancelled upload tombstone");
+        let cancelled_rows =
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(cancelled_file_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("count cancelled file row");
+        assert_eq!(cancelled_rows, 0);
+        sqlx::query("DELETE FROM core.file WHERE id = ANY($1::uuid[])")
+            .bind(unrelated_file_ids.to_vec())
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("remove unrelated cleanup fixtures");
+
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn s3_replayed_presigned_put_is_removed_after_the_target_expires() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        if !s3_replay_test_is_configured() || presigned_url_expires_in() > 5 {
+            return;
+        }
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded replay test workspace");
+        let schema = crate::query::runner::test_support::runner_schema(&seeded).await;
+        let field = schema
+            .object("person")
+            .expect("person object")
+            .fields_by_name
+            .get("avatarFile")
+            .expect("avatar files field")
+            .clone();
+        let target = create_file_upload(
+            &seeded.state,
+            seeded.workspace_id,
+            "replay.png",
+            8,
+            FileFolder::FilesField,
+            Some(field.id),
+            None,
+        )
+        .await
+        .expect("presigned upload target");
+        let bytes = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a];
+        let http = reqwest::Client::new();
+        let first_put = http
+            .put(&target.upload_url)
+            .header(reqwest::header::CONTENT_TYPE, &target.content_type)
+            .body(bytes.clone())
+            .send()
+            .await
+            .expect("first presigned upload");
+        assert!(first_put.status().is_success());
+        complete_file_upload(&seeded.state, seeded.workspace_id, target.file_id, None)
+            .await
+            .expect("complete the file upload");
+        let replay = http
+            .put(&target.upload_url)
+            .header(reqwest::header::CONTENT_TYPE, &target.content_type)
+            .body(bytes)
+            .send()
+            .await
+            .expect("replay presigned upload");
+        assert!(replay.status().is_success());
+
+        let application_universal_identifier: Uuid = sqlx::query_scalar(
+            "SELECT a.\"universalIdentifier\" FROM core.file f \
+             JOIN core.application a ON a.id = f.\"applicationId\" WHERE f.id = $1",
+        )
+        .bind(target.file_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("upload application identifier");
+        let file = find_file(&seeded.state, seeded.workspace_id, target.file_id)
+            .await
+            .expect("uploaded file row");
+        let location = FileLocation {
+            workspace_id: seeded.workspace_id,
+            application_universal_identifier,
+            folder: FileFolder::FilesField,
+        };
+        let resource_path = remove_file_folder_from_file_entity_path(&file.path)
+            .expect("files field resource path");
+        let pending_path = build_pending_upload_resource_path(target.file_id, &resource_path);
+        let storage = file_storage(&seeded.state).expect("S3 file storage");
+        assert!(storage
+            .metadata(&location, &pending_path)
+            .await
+            .expect("replayed object metadata")
+            .is_some());
+
+        let delay = (target.expires_at - Utc::now())
+            .to_std()
+            .unwrap_or_default()
+            .saturating_add(std::time::Duration::from_secs(
+                PENDING_UPLOAD_PREFIX_REPLAY_GRACE_SECS as u64,
+            ));
+        tokio::time::sleep(delay).await;
+        cleanup_stale_files(&seeded.state)
+            .await
+            .expect("reap expired replay object");
+        assert!(storage
+            .metadata(&location, &pending_path)
+            .await
+            .expect("metadata after reaping")
+            .is_none());
+        let settings: Value = sqlx::query_scalar("SELECT settings FROM core.file WHERE id = $1")
+            .bind(target.file_id)
+            .fetch_one(&seeded.state.core_pool)
+            .await
+            .expect("settings after reaping");
+        assert!(settings.get("pendingUploadExpiresAt").is_none());
+        assert!(
+            abort_files_field_upload(&seeded.state, seeded.workspace_id, target.file_id)
+                .await
+                .expect("remove the completed test upload")
+        );
+        cleanup_stale_files(&seeded.state)
+            .await
+            .expect("remove the cancelled S3 file row");
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    fn s3_replay_test_is_configured() -> bool {
+        [
+            "STORAGE_TYPE",
+            "STORAGE_S3_NAME",
+            "STORAGE_S3_REGION",
+            "STORAGE_S3_ENDPOINT",
+            "STORAGE_S3_ACCESS_KEY_ID",
+            "STORAGE_S3_SECRET_ACCESS_KEY",
+            "STORAGE_S3_PRESIGNED_URL_ENABLED",
+        ]
+        .iter()
+        .all(|key| std::env::var(key).is_ok())
+            && std::env::var("STORAGE_TYPE").is_ok_and(|value| value.eq_ignore_ascii_case("s3"))
+            && std::env::var("STORAGE_S3_PRESIGNED_URL_ENABLED")
+                .is_ok_and(|value| !matches!(value.trim(), "false" | "0"))
     }
 }
