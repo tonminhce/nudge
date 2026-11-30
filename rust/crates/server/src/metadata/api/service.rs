@@ -4844,8 +4844,10 @@ mod db_tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: Some("password".to_string()),
+            application: None,
             is_impersonating: false,
         }
     }
@@ -8402,8 +8404,10 @@ mod db_tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: Some(api_key.id),
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: None,
             is_impersonating: false,
         };
         let api_key_list = run_query_with_variables_and_auth(
