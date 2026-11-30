@@ -253,15 +253,24 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
 - The People route renders the shell: workspace sidebar, the `People` title with
   its count, `Add person`, the `All` filter chip, the `Columns` menu and the
   record surface.
-- The record surface stays empty. The captured request list contains only
-  `PublicWorkspaceData` and `AddQueryToEventStream`; no `currentUser` and no
-  `/rest` record request is issued, so the grid reports `No records found`.
-- Cause: the welcome form cannot complete the sign-in, because the frontend
-  calls the GraphQL mutations `signIn` and `getAuthTokensFromLoginToken`
+- After the sign-in fix the record plane loads. The captured wire log of the
+  real form login holds 30 requests: `signIn`, `getAuthTokensFromLoginToken`,
+  `currentUser`, the metadata queries and the record query
+  `POST /graphql` with `query FindManyPeople($orderBy: [PersonOrderByInput],
+  $first: Int) { people(orderBy: $orderBy, first: $first) { ... } }`. The grid
+  renders the `People` count 2, the column headers `Name`, `Emails`,
+  `Created by`, `Company`, `Phones`, `Creation date`, `Job Title`, `Linkedin`,
+  two rows and `Showing 2 of 2`.
+- The record request goes to `/graphql`, not to `/metadata` and not to
+  `/rest/`. A capture that only records `/metadata` and `/rest/` misses it
+  entirely and makes a working plane look empty; the harness now records
+  `/graphql` too.
+- Cause of the earlier empty grid, measured: the welcome form could not
+  complete the sign-in, because the frontend calls the GraphQL mutations
+  `signIn` and `getAuthTokensFromLoginToken`
   (`crates/front-app/src/auth.rs:348` and `crates/front-app/src/auth.rs:368`)
   and the metadata API answered `Cannot query field "signIn" on type "Query"`.
-  Until those two operations exist on the metadata endpoint, the objects plane
-  of the reference and of Nudge cannot be compared on the same action.
+  Both operations exist now and are measured below.
 - Injecting a session token into `localStorage` (`nudge.token`,
   `nudge.workspaceId`) does not reach the record plane: the application only
   requests `currentUser` after the sign-in flow, so no permission context and
@@ -313,9 +322,10 @@ signed-in probe account of the `nudge_ui_parity` scratch database.
   `getAuthTokensFromLoginToken`, then `currentUser`, all visible in the
   captured wire log of the real form flow.
 
-Still open: after those calls the record plane issues no record request at
-all, so the grid renders `No records found`. The metadata queries the
-application issues (`objects`, `views`, `viewFields`, `viewFilters`,
-`viewSorts`, `commandMenuItems`) all answer `200`, and the workspace does own
-the `All People` index view and the `person` object, so the missing record
-request is a frontend decision, not missing data.
+Still open: the side-by-side comparison of this plane against the reference on
+the same action. The reference capture of `/objects/people` lives in
+`parity/reference/reference-view-wire-2026-11-30.json` (43 requests, 20
+distinct operations); the Nudge capture of the same route is
+`parity/ui/nudge-people-wire-2026-11-30.json` (30 requests). The two are not
+yet diffed operation by operation, and the reference DOM and pixels for the
+populated grid are not captured yet.
