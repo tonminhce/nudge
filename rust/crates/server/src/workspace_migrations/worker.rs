@@ -76,7 +76,7 @@ async fn deferred_worker_loop_with_interval(
 
         ticks += 1;
 
-        if ticks % STALE_RECOVERY_EVERY_TICKS == 0 {
+        if ticks.is_multiple_of(STALE_RECOVERY_EVERY_TICKS) {
             if let Err(error) = deferred::reset_stale_in_progress(&state).await {
                 tracing::warn!(%error, "deferred stale recovery pass failed");
             }

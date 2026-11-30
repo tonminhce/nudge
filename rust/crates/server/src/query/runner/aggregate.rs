@@ -331,7 +331,8 @@ mod db_tests {
         column_names: &[String],
     ) -> Vec<Uuid> {
         let compiled = compile_named_parameters(sql, parameters).expect("compiled insert");
-        let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+        let mut query =
+            sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
 
         for (index, value) in compiled.values.iter().enumerate() {
             let column_name = &column_names[index % column_names.len()];

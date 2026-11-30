@@ -45,7 +45,9 @@ pub async fn create_table(
 ) -> Result<(), DdlError> {
     let sql = create_table_sql(schema_name, table_name, column_definitions)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -71,7 +73,9 @@ pub async fn drop_table(
 ) -> Result<(), DdlError> {
     let sql = drop_table_sql(schema_name, table_name, cascade)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -96,7 +100,9 @@ pub async fn rename_table(
 ) -> Result<(), DdlError> {
     let sql = rename_table_sql(schema_name, old_table_name, new_table_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }

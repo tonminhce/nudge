@@ -424,19 +424,19 @@ mod db_tests {
             None,
         )?;
 
-        sqlx::query(&format!("CREATE SCHEMA {schema_sql}"))
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE SCHEMA {schema_sql}")))
             .execute(&pool)
             .await
             .map_err(RunnerError::database)?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {company_table} (id uuid PRIMARY KEY, name text NOT NULL, status text NOT NULL)"
-        ))
+        )))
         .execute(&pool)
         .await
         .map_err(RunnerError::database)?;
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TABLE {person_table} (id uuid PRIMARY KEY, name text NOT NULL, status text NOT NULL, \"companyId\" uuid)"
-        ))
+        )))
         .execute(&pool)
         .await
         .map_err(RunnerError::database)?;
@@ -447,9 +447,9 @@ mod db_tests {
             (visible_company, "Visible Company", "ACTIVE"),
             (hidden_company, "Hidden Company", "INACTIVE"),
         ] {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO {company_table} (id, name, status) VALUES ($1, $2, $3)"
-            ))
+            )))
             .bind(id)
             .bind(name)
             .bind(status)
@@ -474,9 +474,9 @@ mod db_tests {
                 hidden_company,
             ),
         ] {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO {person_table} (id, name, status, \"companyId\") VALUES ($1, $2, $3, $4)"
-            ))
+            )))
             .bind(id)
             .bind(name)
             .bind(status)
@@ -518,10 +518,12 @@ mod db_tests {
             &to_many_selection,
         )
         .await;
-        sqlx::query(&format!("DROP SCHEMA {schema_sql} CASCADE"))
-            .execute(&pool)
-            .await
-            .map_err(RunnerError::database)?;
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA {schema_sql} CASCADE"
+        )))
+        .execute(&pool)
+        .await
+        .map_err(RunnerError::database)?;
         to_one?;
         to_many?;
 
