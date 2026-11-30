@@ -405,7 +405,8 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .stub-page, .not-found, .app-loading { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 12px; padding: 32px; }
 .stub-page p, .not-found a { color: var(--t-font-color-secondary); }
 
-.skeleton { position: relative; overflow: hidden; }
+.skeleton { --skeleton-base-color: var(--t-background-tertiary); --skeleton-highlight-color: var(--t-background-transparent-lighter); background-color: var(--skeleton-base-color); border-radius: var(--t-border-radius-sm-round); corner-shape: round; display: block; height: 1em; max-inline-size: 100%; overflow: hidden; position: relative; user-select: none; width: 100%; }
+.skeleton[data-layout="inline"] { display: inline-flex; height: auto; line-height: 1; }
 .skeleton[data-animated]::after {
   content: " ";
   position: absolute;
@@ -501,7 +502,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .command-menu-backdrop { position: fixed; z-index: 20; inset: 0; }
 .command-menu-backdrop[data-state="closed"] { pointer-events: none; }
 .command-menu-panel { position: fixed; z-index: 21; top: 0; right: 0; display: flex; width: var(--t-side-panel-width); max-width: 100vw; height: 100vh; flex-direction: column; border-left: 1px solid var(--t-color-gray5); background: var(--t-background-primary); box-shadow: var(--t-box-shadow-strong); transform: translateX(0); transition: transform calc(var(--t-animation-duration-normal) * 1s) cubic-bezier(0.42, 0, 0.58, 1); }
-.command-menu-panel[data-starting-style], .command-menu-panel[data-state="closed"] { transform: translateX(100%); }
+.command-menu-panel[data-starting-style], .command-menu-panel[data-state="closed"] { transform: translateX(100%); pointer-events: none; }
 .command-menu-search { display: flex; height: 48px; flex-shrink: 0; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--t-color-gray5); background: var(--t-background-secondary); color: var(--t-font-color-tertiary); font-size: var(--t-font-size-lg); }
 .command-menu-input { min-width: 0; height: 32px; flex: 1; border: 0; outline: none; color: var(--t-font-color-primary); background: transparent; }
 .command-menu-input::placeholder { color: var(--t-font-color-tertiary); }

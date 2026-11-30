@@ -6,6 +6,8 @@ Inventory: [animation-inventory-2.61.0.md](animation-inventory-2.61.0.md), 40 bl
 
 This checklist records the browser evidence needed to compare computed styles and animation timelines. Collect the samples in the browser devtools console with reduced motion both disabled and enabled. Compare the CSS property tuple and frame elapsed times, not screenshots alone.
 
+Run `node rust/tools/test-animation-browser.mjs` to start the Rust gallery in Trunk, open a fresh headless Chrome profile, and execute the live lifecycle assertions against the portal DOM and computed styles. Set `CHROME_BIN` if Chrome is not at the standard macOS path.
+
 ## Computed style and frame capture
 
 For each opened element, record these values before interaction, on the first animation frame, at half duration, and at completion:
@@ -52,6 +54,17 @@ Collected from actual click, mouse-enter/leave, and focus-capable DOM interactio
 | Dialog close, after about 325 ms | node removed |
 | Toast on gallery, pointer hover | countdown has `data-paused`; animation name `_toastCountdown_1vuo8_1`, duration `5s`, timing `linear`, fill `forwards` |
 | Toast after pointer leave | `data-paused` removed and countdown resumes |
+| Select open, portal target | `position: fixed`, parent chain reaches `document.body`, `closest('.gallery')` is null, z-index 2147483647 |
+| Select close, about 75 ms | `data-state="closed"`, `data-ending-style` present, opacity 0, pointer-events none, `inert` true, node removed after the 150 ms exit |
+| Tooltip open, portal target | `position: fixed`, attached to `document.body`, outside `.gallery`, transition durations `0.15s, 0.15s` |
+| Popover open, portal target | `position: fixed`, attached to `document.body`, outside `.gallery`, transition `opacity 0.15s` |
+| Toast dismiss click | item `inert` true, `aria-hidden="true"`, pointer-events none, transition durations `0.5s, 0.5s, 0.5s`, `document.activeElement` is the `.t-toast-viewport` region, node removed after 500 ms |
+| Dialog open, first frame | `data-starting-style` present at insertion, opacity below 1, transition `opacity 0.3s ease-out` |
+| Dialog open, settled | opacity 1, `data-starting-style` removed, pointer-events auto |
+| Dialog close, about 150 ms, measured again | opacity 0.442300, `data-ending-style` present, pointer-events none, node removed after the 300 ms exit |
+| Skeleton shimmer, animated | animation name `_skeletonShimmer_17v1i_1`, duration `1.5s`, timing `ease-in-out`, iteration `infinite`, first-frame transform `matrix(1, 0, 0, 1, -120, 0)` |
+
+The portal rows and the dialog enter/exit pair come from `node rust/tools/test-animation-browser.mjs`, which drives the gallery through Chrome DevTools Protocol, asserts the lifecycle with a `MutationObserver` on `data-starting-style` / `data-ending-style`, and prints the collected JSON. The dialog step must wait for the enter fade to settle before the outside click: closing during the enter transition interrupts it at a near-zero opacity, so the exit then measures as an instant jump to 0 instead of a 300 ms ramp.
 
 With reduced motion emulated in Chrome, the button and switch-thumb computed transition properties are `none` with `0s` duration; the collapsible keeps `height, opacity` properties with `0s` duration; the toast item computes `transition: none`; the toast countdown computes `display: none`; and the tooltip computes `transition: none`. These values match the component-specific upstream reduced-motion rules cited above.
 
@@ -69,7 +82,7 @@ With reduced motion emulated in Chrome, the button and switch-thumb computed tra
 | Expand/collapse Details | `.t-collapsible-content` | height and opacity transition 300 ms `ease-in-out`; starting/ending height 0 and opacity 0; `prefers-reduced-motion` sets transition duration to 0 s | `Collapsible.module.scss:1-63` |
 | Toggle switch | `.t-switch-control`, `.t-switch-thumb` | control background-color and thumb inset-inline-start each transition 300 ms `ease`; reduced motion disables the thumb transition | `Switch.module.scss:14-18,47-65` |
 | Hover/focus a menu row | `.t-menu-item`, `.t-list-item-action` | background transition 75 ms `ease`; disabled row transition is `none` | `ListItem.module.scss:1-65` |
-| Dismiss or timeout a toast | `.t-toast-item`, `.t-toast-countdown` | grid-template-rows, opacity, transform each transition 500 ms `ease-in-out`; start/end translate is +40 px at desktop and -40 px on mobile; pointer-events become none at exit; countdown is linear, forwards, 6000 ms by default, and pauses while hovered or focused | `Toaster.module.scss:1-53`; `ToastProgress.module.scss:1-24`; `DefaultToastDuration.ts:1` |
+| Dismiss or timeout a toast | `.t-toast-item`, `.t-toast-countdown` | grid-template-rows, opacity, transform each transition 500 ms `ease-in-out`; start/end translate is +40 px at desktop and -40 px on mobile; pointer events become none and the item becomes inert at exit; focus moves to the notifications viewport before inert is applied; countdown is linear, forwards, 6000 ms by default, and pauses on hover/focus using a monotonic clock | `Toaster.module.scss:1-53`; `ToastProgress.module.scss:1-24`; `DefaultToastDuration.ts:1` |
 | Change a record list background | `.record-table-row`, `.t-table-row` | background-color transition 300 ms with CSS default easing (`ease`) | `ui/layout/table/TableRow.tsx:38-40` |
 | Hover a drawer tab and expand the drawer | `.drawer-item`, `.t-navigationDrawer` | background and color 150 ms `ease`; gap and drawer width 300 ms `ease` | `MainNavigationDrawerTab.tsx:44-47`; `ui/navigation/navigation-drawer/NavigationDrawer.tsx:32-52` |
 | Toggle drawer width | `.t-navigationDrawer`, `.t-sidePanel-wrapper` | width transition 300 ms with CSS default easing; resizing sets transition to `none` | `ui/navigation/navigation-drawer/NavigationDrawer.tsx:32-52`; `side-panel/SidePanelForDesktop.tsx:29-51` |

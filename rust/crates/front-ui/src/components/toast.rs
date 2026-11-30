@@ -83,9 +83,33 @@ pub const TOAST_DISMISS_CONTENT_CLASS: &str = "t-toast-dismiss-content";
 pub const TOAST_DISMISS_ICON_CLASS: &str = "t-toast-dismiss-icon";
 
 #[cfg(target_arch = "wasm32")]
-fn begin_toast_exit(exiting: RwSignal<bool>, on_dismiss: Option<Callback<()>>) {
+fn begin_toast_exit(
+    exiting: RwSignal<bool>,
+    on_dismiss: Option<Callback<()>>,
+    item_ref: NodeRef<leptos::html::Div>,
+) {
     if exiting.get_untracked() {
         return;
+    }
+    if let (Some(item), Some(active)) = (
+        item_ref.get_untracked(),
+        web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.active_element())
+            .and_then(|element| element.dyn_into::<web_sys::Element>().ok()),
+    ) {
+        if item.contains(Some(&active)) {
+            let viewport = item
+                .closest(".t-toast-viewport")
+                .ok()
+                .flatten()
+                .and_then(|element| element.dyn_into::<leptos::web_sys::HtmlElement>().ok());
+            if let Some(viewport) = viewport {
+                let _ = viewport.focus();
+            } else if let Ok(active) = active.dyn_into::<leptos::web_sys::HtmlElement>() {
+                let _ = active.blur();
+            }
+        }
     }
     exiting.set(true);
     if let Some(on_dismiss) = on_dismiss {
@@ -99,7 +123,11 @@ fn begin_toast_exit(exiting: RwSignal<bool>, on_dismiss: Option<Callback<()>>) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn begin_toast_exit(exiting: RwSignal<bool>, on_dismiss: Option<Callback<()>>) {
+fn begin_toast_exit(
+    exiting: RwSignal<bool>,
+    on_dismiss: Option<Callback<()>>,
+    _item_ref: NodeRef<leptos::html::Div>,
+) {
     exiting.set(true);
     if let Some(on_dismiss) = on_dismiss {
         on_dismiss.run(());
@@ -114,6 +142,7 @@ pub fn ToastViewport(children: Children) -> impl IntoView {
             role="region"
             dir="ltr"
             aria-label="Notifications"
+            tabindex="-1"
             data-globally-prevent-click-outside="true"
         >
             {children()}
@@ -167,6 +196,9 @@ pub fn Toast(
         let exiting = exiting;
         let is_paused = is_paused;
         let duration = countdown_duration;
+        let performance = web_sys::window()
+            .and_then(|window| window.performance())
+            .expect("toast countdown performance clock");
         crate::spawn_scoped(async move {
             let mut remaining_ms = f64::from(duration);
             while remaining_ms > 0.0 {
@@ -175,13 +207,13 @@ pub fn Toast(
                     continue;
                 }
                 let interval_ms = remaining_ms.min(16.0);
-                let interval_start = js_sys::Date::now();
+                let interval_start = performance.now();
                 gloo_timers::future::TimeoutFuture::new(interval_ms.ceil() as u32).await;
                 if !is_paused.get_untracked() {
-                    remaining_ms -= (js_sys::Date::now() - interval_start).max(0.0);
+                    remaining_ms -= (performance.now() - interval_start).max(0.0);
                 }
             }
-            begin_toast_exit(exiting, Some(on_dismiss));
+            begin_toast_exit(exiting, Some(on_dismiss), item_ref);
         });
     }
     view! {
@@ -189,6 +221,8 @@ pub fn Toast(
             node_ref=item_ref
             class=item_class
             data-exiting=move || exiting.get().then_some("")
+            inert=move || exiting.get().then_some("")
+            aria-hidden=move || exiting.get().then_some("true")
             on:mouseenter=move |_| is_paused.set(true)
             on:mouseleave=move |_| is_paused.set(false)
             on:focusin=move |_| is_paused.set(true)
@@ -237,7 +271,7 @@ pub fn Toast(
                                 class=TOAST_DISMISS_CLASS
                                 title="Close"
                                 aria-label="Close"
-                                on:click=move |_| begin_toast_exit(exiting, on_dismiss)
+                                on:click=move |_| begin_toast_exit(exiting, on_dismiss, item_ref)
                             >
                                 <span class=TOAST_DISMISS_CONTENT_CLASS>
                                     <span class=TOAST_DISMISS_ICON_CLASS aria-hidden="true">
