@@ -2469,7 +2469,6 @@ mod db_tests {
                 workspace_id: Some(self.seeded.workspace_id),
                 user_workspace_id: Some(self.user_workspace_id),
                 workspace_member_id: Some(self.member_id),
-                application_id: None,
                 api_key_id: None,
                 api_key_name: None,
                 agent_id: None,

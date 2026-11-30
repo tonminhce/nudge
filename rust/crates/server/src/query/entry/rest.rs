@@ -258,9 +258,13 @@ async fn rest_endpoint(
         ) {
             Ok(built) => built
                 .with_user_workspace_id(auth.user_workspace_id)
-                .with_application_id(auth.application_id)
+                .with_application_id(
+                    auth.application
+                        .as_ref()
+                        .map(|application| application.application_id),
+                )
                 .with_application_auth(
-                    auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+                    auth.token_type == crate::auth::jwt_service::TokenType::Application,
                 ),
             Err(error) => return RestError::internal(error.message().to_string()).response(),
         },
@@ -272,9 +276,13 @@ async fn rest_endpoint(
         ) {
             Ok(built) => built
                 .with_user_workspace_id(auth.user_workspace_id)
-                .with_application_id(auth.application_id)
+                .with_application_id(
+                    auth.application
+                        .as_ref()
+                        .map(|application| application.application_id),
+                )
                 .with_application_auth(
-                    auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+                    auth.token_type == crate::auth::jwt_service::TokenType::Application,
                 ),
             Err(error) => return RestError::internal(error.message().to_string()).response(),
         },

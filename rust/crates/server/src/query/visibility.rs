@@ -2128,43 +2128,44 @@ mod db_tests {
             .execute(&seeded.state.core_pool)
             .await
             .expect("assign application read role");
-        let application_auth = crate::auth::middleware::AuthContext {
-            token_type: crate::auth::jwt_service::TokenType::ApplicationAccess,
-            user_id: Some(Uuid::new_v4()),
+        let mut application_auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Application,
+            user_id: None,
             workspace_id: Some(seeded.workspace_id),
-            user_workspace_id: Some(owner_user_workspace_id),
+            user_workspace_id: None,
             workspace_member_id: None,
-            application_id: Some(application_id),
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
+            application: Some(crate::auth::middleware::ApplicationIdentity {
+                application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
             is_impersonating: false,
         };
-        crate::auth::middleware::validate_application_access_token(
-            &seeded.state.core_pool,
-            &json!({
-                "type": "APPLICATION_ACCESS",
-                "sub": application_id.to_string(),
-                "workspaceId": seeded.workspace_id.to_string()
-            }),
-            &application_auth,
+        crate::auth::middleware::resolve_application_identity(
+            &seeded.state,
+            &mut application_auth,
+            Some(chrono::Utc::now().timestamp()),
         )
         .await
         .expect("active application access token");
-        let revoked_application_access =
-            crate::auth::middleware::validate_application_access_token(
-                &seeded.state.core_pool,
-                &json!({
-                    "type": "APPLICATION_ACCESS",
-                    "sub": application_id.to_string(),
-                    "workspaceId": seeded.workspace_id.to_string(),
-                    "applicationAuthorizationId": Uuid::new_v4().to_string(),
-                    "iat": chrono::Utc::now().timestamp()
-                }),
-                &application_auth,
-            )
-            .await
-            .expect_err("missing application authorization is rejected");
+        let mut revoked_application_auth = application_auth.clone();
+        revoked_application_auth
+            .application
+            .as_mut()
+            .expect("application identity")
+            .application_authorization_id = Some(Uuid::new_v4());
+        let revoked_application_access = crate::auth::middleware::resolve_application_identity(
+            &seeded.state,
+            &mut revoked_application_auth,
+            Some(chrono::Utc::now().timestamp()),
+        )
+        .await
+        .expect_err("missing application authorization is rejected");
         assert_eq!(revoked_application_access.code, "UNAUTHENTICATED");
         let application_permissions = crate::permissions::PermissionsContext::load(
             &seeded.state.core_pool,

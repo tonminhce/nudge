@@ -433,7 +433,6 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: principal.user_workspace_id,
             workspace_member_id: None,
-            application_id: None,
             api_key_id: principal.api_key_id,
             api_key_name: None,
             agent_id: principal.application_id,
