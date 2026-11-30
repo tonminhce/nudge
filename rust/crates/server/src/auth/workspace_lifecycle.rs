@@ -1029,6 +1029,13 @@ async fn activate_workspace(
     .ok_or_else(|| AuthError::workspace_not_found("Workspace not found"))?;
 
     let (id, display_name, subdomain, activation_status, application_id) = workspace;
+    let user_email: (String,) = sqlx::query_as(
+        "SELECT email::text FROM core.\"user\" WHERE id = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(user_id)
+    .fetch_optional(&state.core_pool)
+    .await?
+    .ok_or_else(|| AuthError::user_not_found("User not found"))?;
 
     if activation_status == "CREATED" || activation_status == "ACTIVE" {
         if let Err(error) =
@@ -1036,6 +1043,14 @@ async fn activate_workspace(
         {
             return Err(AuthError::internal(error.message));
         }
+
+        crate::auth::workspace_membership::ensure_workspace_member(
+            &state,
+            user_id,
+            &user_email.0,
+            workspace_id,
+        )
+        .await?;
 
         return Ok(Json(json!({
             "workspace": {
@@ -1189,6 +1204,14 @@ async fn activate_workspace(
 
         return Err(AuthError::internal(error.message));
     }
+
+    crate::auth::workspace_membership::ensure_workspace_member(
+        &state,
+        user_id,
+        &user_email.0,
+        workspace_id,
+    )
+    .await?;
 
     crate::metadata::cache::invalidate_workspace_maps(&state, workspace_id).await;
     crate::metadata::cache::rebuild_access_groups_after_invalidation(&state, workspace_id).await;
