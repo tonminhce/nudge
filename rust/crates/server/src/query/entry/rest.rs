@@ -2317,7 +2317,7 @@ mod db_tests {
                 ),
                 (
                     "order_by",
-                    r#"[{"name":{"orderBy":"DescNullsLast"}},{"aggregate":{"totalCount":"DescNullsLast"}}]"#,
+                    r#"[{"name":{"firstName":"DescNullsLast"}},{"aggregate":{"totalCount":"DescNullsLast"}}]"#,
                 ),
                 ("order_by_for_records", r#"[{"createdAt":"AscNullsLast"}]"#),
                 ("include_records_sample", "true"),
@@ -2366,6 +2366,24 @@ mod db_tests {
             .aggregates
             .iter()
             .any(|aggregate| aggregate.field_name.is_none()));
+
+        let composite_dimension_order = rest_group_by_request(
+            &schema,
+            &runner_schema,
+            "person",
+            &parameters(&[
+                ("group_by", r#"[{"name":{"firstName":true}}]"#),
+                ("order_by", r#"[{"name":{"orderBy":"DescNullsLast"}}]"#),
+            ]),
+        )
+        .expect_err(
+            "the upstream REST surface rejects a composite dimension order without its sub field",
+        );
+        assert_eq!(composite_dimension_order.status, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            composite_dimension_order.code,
+            "INVALID_ORDER_BY_QUERY_PARAM"
+        );
 
         let defaults = rest_group_by_request(
             &schema,
