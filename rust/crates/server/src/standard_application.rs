@@ -1,6 +1,7 @@
 pub mod definitions;
 
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 use uuid::Uuid;
 
@@ -26,9 +27,20 @@ fn seeded_tables() -> impl DoubleEndedIterator<Item = &'static StandardApplicati
 pub struct StandardApplicationSeedOutcome {
     pub rows: usize,
     pub existing: usize,
-    pub unresolved: usize,
     pub deferred: usize,
     pub role_linked: bool,
+}
+
+enum RowPlan {
+    Insert {
+        sql: String,
+        binds: Vec<Bind>,
+    },
+    MissingTarget {
+        metadata_name: &'static str,
+        universal_identifier: &'static str,
+        column: &'static str,
+    },
 }
 
 enum Bind {
@@ -85,7 +97,7 @@ async fn row_binds(
     metadata_name: &'static str,
     row: &StandardApplicationRow,
     cache: &mut HashMap<(&'static str, &'static str), Option<Uuid>>,
-) -> Result<Option<(String, Vec<Bind>)>, SeedError> {
+) -> Result<RowPlan, SeedError> {
     let mut columns =
         String::from("\"id\", \"universalIdentifier\", \"workspaceId\", \"applicationId\"");
     let mut placeholders = String::from("$1, $2, $3, $4");
@@ -104,7 +116,11 @@ async fn row_binds(
                 )
                 .await?
                 else {
-                    return Ok(None);
+                    return Ok(RowPlan::MissingTarget {
+                        metadata_name: target.metadata_name,
+                        universal_identifier: target.universal_identifier,
+                        column: column.name,
+                    });
                 };
                 Bind::Uuid(resolved)
             }
@@ -138,7 +154,42 @@ async fn row_binds(
          ON CONFLICT DO NOTHING"
     );
 
-    Ok(Some((sql, binds)))
+    Ok(RowPlan::Insert { sql, binds })
+}
+
+async fn stored_row_id(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    workspace_id: Uuid,
+    metadata_name: &'static str,
+    universal_identifier: Uuid,
+    generated_id: Uuid,
+) -> Result<Uuid, SeedError> {
+    let existing: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT id FROM core.\"{metadata_name}\" WHERE \"workspaceId\" = $1 \
+         AND \"universalIdentifier\" = $2"
+    )))
+    .bind(workspace_id)
+    .bind(universal_identifier)
+    .fetch_optional(&mut **transaction)
+    .await?;
+
+    if let Some((id,)) = existing {
+        return Ok(id);
+    }
+
+    let taken: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT id FROM core.\"{metadata_name}\" WHERE id = $1"
+    )))
+    .bind(generated_id)
+    .fetch_optional(&mut **transaction)
+    .await?;
+
+    taken.map(|(id,)| id).ok_or_else(|| {
+        failed(format!(
+            "core.{metadata_name} rejected the row {universal_identifier} \
+             without an existing row to reuse"
+        ))
+    })
 }
 
 fn bind_values<'a>(
@@ -196,6 +247,8 @@ pub async fn seed_standard_application_content(
     .await?;
 
     let mut cache: HashMap<(&'static str, &'static str), Option<Uuid>> = HashMap::new();
+    let mut skipped: HashSet<(&'static str, &'static str)> = HashSet::new();
+    let mut missing: Vec<String> = Vec::new();
 
     for table in seeded_tables() {
         for row in table.rows {
@@ -204,7 +257,7 @@ pub async fn seed_standard_application_content(
             let row_id =
                 seeded_metadata_id(workspace_id, table.metadata_name, universal_identifier);
 
-            let Some((sql, binds)) = row_binds(
+            let stored_id = match row_binds(
                 &mut transaction,
                 workspace_id,
                 application_id,
@@ -213,36 +266,59 @@ pub async fn seed_standard_application_content(
                 &mut cache,
             )
             .await?
-            else {
-                outcome.unresolved += 1;
-                continue;
+            {
+                RowPlan::MissingTarget {
+                    metadata_name,
+                    universal_identifier: target_identifier,
+                    column,
+                } => {
+                    if !skipped.contains(&(metadata_name, target_identifier)) {
+                        missing.push(format!(
+                            "core.{} row {} needs a core.{} row {target_identifier} for {column}",
+                            table.metadata_name, row.universal_identifier, metadata_name,
+                        ));
+                    }
+                    skipped.insert((table.metadata_name, row.universal_identifier));
+                    cache.insert((table.metadata_name, row.universal_identifier), None);
+                    continue;
+                }
+                RowPlan::Insert { sql, binds } => {
+                    let result = bind_values(
+                        sqlx::query(sqlx::AssertSqlSafe(sql))
+                            .bind(row_id)
+                            .bind(universal_identifier)
+                            .bind(workspace_id)
+                            .bind(application_id),
+                        binds,
+                    )
+                    .execute(&mut *transaction)
+                    .await?;
+
+                    if result.rows_affected() > 0 {
+                        outcome.rows += 1;
+                        row_id
+                    } else {
+                        outcome.existing += 1;
+                        stored_row_id(
+                            &mut transaction,
+                            workspace_id,
+                            table.metadata_name,
+                            universal_identifier,
+                            row_id,
+                        )
+                        .await?
+                    }
+                }
             };
-
-            let result = bind_values(
-                sqlx::query(sqlx::AssertSqlSafe(sql))
-                    .bind(row_id)
-                    .bind(universal_identifier)
-                    .bind(workspace_id)
-                    .bind(application_id),
-                binds,
-            )
-            .execute(&mut *transaction)
-            .await?;
-
-            if result.rows_affected() > 0 {
-                outcome.rows += 1;
-            } else {
-                outcome.existing += 1;
-            }
 
             cache.insert(
                 (table.metadata_name, row.universal_identifier),
-                Some(row_id),
+                Some(stored_id),
             );
         }
     }
 
-    for table in STANDARD_APPLICATION_TABLES {
+    for table in seeded_tables() {
         for deferred in table.deferred {
             let Some(target_id) = resolve_row_id(
                 &mut transaction,
@@ -254,7 +330,14 @@ pub async fn seed_standard_application_content(
             )
             .await?
             else {
-                outcome.unresolved += 1;
+                missing.push(format!(
+                    "core.{} row {} needs a core.{} row {} for {}",
+                    table.metadata_name,
+                    deferred.row_universal_identifier,
+                    deferred.target_metadata_name,
+                    deferred.target_universal_identifier,
+                    deferred.name,
+                ));
                 continue;
             };
 
@@ -277,6 +360,26 @@ pub async fn seed_standard_application_content(
                 outcome.deferred += 1;
             }
         }
+    }
+
+    if !missing.is_empty() {
+        let shown = missing
+            .iter()
+            .take(10)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("; ");
+        let hidden = missing.len().saturating_sub(10);
+
+        return Err(failed(format!(
+            "the standard application catalogue cannot resolve {} rows: {shown}{}",
+            missing.len(),
+            if hidden > 0 {
+                format!("; {hidden} more")
+            } else {
+                String::new()
+            }
+        )));
     }
 
     let admin_role: Option<(Uuid,)> = sqlx::query_as(
@@ -326,7 +429,6 @@ pub async fn seed_standard_application_content(
         workspace_id = %workspace_id,
         inserted = outcome.rows,
         existing = outcome.existing,
-        unresolved = outcome.unresolved,
         deferred = outcome.deferred,
         role_linked = outcome.role_linked,
         "standard application content seeded"
@@ -398,6 +500,32 @@ mod tests {
 
     async fn catalogue_total() -> usize {
         seeded_tables().map(|table| table.rows.len()).sum()
+    }
+
+    fn definitions_for(metadata_name: &str) -> &'static StandardApplicationTable {
+        STANDARD_APPLICATION_TABLES
+            .iter()
+            .find(|table| table.metadata_name == metadata_name)
+            .unwrap_or_else(|| panic!("core.{metadata_name} is not a catalogue table"))
+    }
+
+    fn row_references(row: &StandardApplicationRow, column: &str, target: &str) -> bool {
+        row.columns.iter().any(|candidate| {
+            matches!((candidate.name == column, &candidate.value),
+                (true, StandardApplicationValue::Reference(reference))
+                    if reference.universal_identifier == target)
+        })
+    }
+
+    fn referenced_identifier(row: &StandardApplicationRow, column: &str) -> Option<&'static str> {
+        row.columns.iter().find_map(|candidate| {
+            match (candidate.name == column, &candidate.value) {
+                (true, StandardApplicationValue::Reference(reference)) => {
+                    Some(reference.universal_identifier)
+                }
+                _ => None,
+            }
+        })
     }
 
     #[tokio::test]
@@ -528,7 +656,6 @@ mod tests {
         let outcome = seed_standard_application_content(&seeded.state, seeded.workspace_id)
             .await
             .expect("re-seeding the catalogue");
-        assert_eq!(outcome.unresolved, 0, "every reference resolves");
         assert_eq!(outcome.rows, 0, "a seeded catalogue inserts nothing new");
         assert_eq!(
             outcome.existing,
@@ -641,7 +768,6 @@ mod tests {
             let outcome = seed_standard_application_content(&seeded.state, seeded.workspace_id)
                 .await
                 .expect("re-running catalogue seeding");
-            assert_eq!(outcome.unresolved, 0, "references stay resolvable");
             assert_eq!(outcome.rows, 0, "seeding is idempotent");
         }
 
@@ -683,10 +809,6 @@ mod tests {
             outcome.content.rows > 0,
             "the retry re-creates catalogue rows"
         );
-        assert_eq!(
-            outcome.content.unresolved, 0,
-            "the retry resolves every reference"
-        );
 
         let mut restored = 0_usize;
         for table in seeded_tables() {
@@ -715,6 +837,208 @@ mod tests {
         .await
         .expect("rechecking the custom rows");
         assert_eq!(preserved, (1, 1), "the retry keeps custom rows");
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_catalogue_row_stored_under_another_identifier_keeps_that_identifier() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded re-keyed workspace");
+        let pool = seeded.state.core_pool.clone();
+        let views = definitions_for("view");
+        let fields = definitions_for("viewField");
+        let view = views
+            .rows
+            .iter()
+            .find(|candidate| {
+                fields
+                    .rows
+                    .iter()
+                    .any(|field| row_references(field, "viewId", candidate.universal_identifier))
+            })
+            .expect("a catalogue view that owns fields");
+        let expected_fields: Vec<Uuid> = fields
+            .rows
+            .iter()
+            .filter(|field| row_references(field, "viewId", view.universal_identifier))
+            .map(|field| {
+                parse_identifier("universalIdentifier", field.universal_identifier).expect("uid")
+            })
+            .collect();
+        let derived = seeded_metadata_id(
+            seeded.workspace_id,
+            "view",
+            parse_identifier("universalIdentifier", view.universal_identifier).expect("uid"),
+        );
+        let stored = Uuid::new_v4();
+
+        let mut fixture = pool.begin().await.expect("re-keying fixture");
+        let cascaded = sqlx::query(
+            "WITH removed AS (DELETE FROM core.view WHERE \"workspaceId\" = $1 AND id = $2 \
+             RETURNING *) INSERT INTO core.view SELECT * FROM removed",
+        )
+        .bind(seeded.workspace_id)
+        .bind(derived)
+        .execute(&mut *fixture)
+        .await
+        .expect("moving the catalogue view out and back so its fields cascade away");
+        assert_eq!(
+            cascaded.rows_affected(),
+            1,
+            "the catalogue view is replaced"
+        );
+        let rekeyed =
+            sqlx::query("UPDATE core.view SET id = $3 WHERE \"workspaceId\" = $1 AND id = $2")
+                .bind(seeded.workspace_id)
+                .bind(derived)
+                .bind(stored)
+                .execute(&mut *fixture)
+                .await
+                .expect("re-keying the catalogue view");
+        assert_eq!(
+            rekeyed.rows_affected(),
+            1,
+            "the catalogue view takes a new key"
+        );
+        fixture.commit().await.expect("committing the re-key");
+
+        let outcome = seed_standard_application_content(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("seeding against a re-keyed catalogue row");
+        assert!(
+            outcome.rows > 0 && outcome.existing > 0,
+            "the re-keyed row is reused while its cascade is rebuilt: {outcome:?}"
+        );
+
+        let links: (Option<Uuid>, i64, i64) = sqlx::query_as(
+            "SELECT (SELECT id FROM core.view WHERE \"workspaceId\" = $1 AND \"universalIdentifier\" = $2), \
+                   (SELECT count(*) FROM core.\"viewField\" \
+                    WHERE \"workspaceId\" = $1 AND \"viewId\" = $3 \
+                    AND \"universalIdentifier\" = ANY($5::uuid[])), \
+                   (SELECT count(*) FROM core.\"viewField\" \
+                    WHERE \"workspaceId\" = $1 AND \"viewId\" = $4)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(parse_identifier("universalIdentifier", view.universal_identifier).expect("uid"))
+        .bind(stored)
+        .bind(derived)
+        .bind(expected_fields.clone())
+        .fetch_one(&pool)
+        .await
+        .expect("checking the re-keyed links");
+
+        assert_eq!(
+            links.0,
+            Some(stored),
+            "the stored identifier is never overwritten"
+        );
+        assert_eq!(
+            links.1,
+            expected_fields.len() as i64,
+            "the catalogue fields are linked to the stored row"
+        );
+        assert_eq!(
+            links.2, 0,
+            "no row is linked to the derived identifier that was never stored"
+        );
+
+        let again = seed_standard_application_content(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("seeding a second time after the re-key");
+        assert_eq!(again.rows, 0, "the re-keyed catalogue is complete");
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn catalogue_seeding_aborts_when_a_reference_cannot_be_resolved() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded abort workspace");
+        let pool = seeded.state.core_pool.clone();
+        let views = definitions_for("view");
+        let menus = definitions_for("navigationMenuItem");
+        let view = views.rows.first().expect("a catalogue view");
+        let object_uid =
+            referenced_identifier(view, "objectMetadataId").expect("a catalogue object reference");
+        let object_identifier =
+            parse_identifier("objectMetadataUniversalIdentifier", object_uid).expect("uid");
+        let unrelated = Uuid::new_v4();
+
+        let mut fixture = pool.begin().await.expect("reference removal fixture");
+        let renamed = sqlx::query(
+            "UPDATE core.\"objectMetadata\" SET \"universalIdentifier\" = $3 \
+             WHERE \"workspaceId\" = $1 AND \"universalIdentifier\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind(object_identifier)
+        .bind(unrelated)
+        .execute(&mut *fixture)
+        .await
+        .expect("hiding the referenced object row");
+        assert_eq!(renamed.rows_affected(), 1, "the object row leaves the uid");
+        let wiped =
+            sqlx::query("DELETE FROM core.\"navigationMenuItem\" WHERE \"workspaceId\" = $1")
+                .bind(seeded.workspace_id)
+                .execute(&mut *fixture)
+                .await
+                .expect("clearing the menu catalogue");
+        assert_eq!(
+            wiped.rows_affected(),
+            menus.rows.len() as u64,
+            "the menu catalogue is cleared so a committed partial seed would be visible"
+        );
+        fixture.commit().await.expect("committing the removal");
+
+        let error = seed_standard_application_content(&seeded.state, seeded.workspace_id)
+            .await
+            .expect_err("an unresolved reference must fail the seed");
+
+        assert_eq!(
+            error.code, "STANDARD_APPLICATION_CONTENT_SEED_FAILED",
+            "{}",
+            error.message
+        );
+        assert!(
+            error.message.contains("core.objectMetadata"),
+            "the error names the missing table: {}",
+            error.message
+        );
+        assert!(
+            error.message.contains(object_uid),
+            "the error names the missing row: {}",
+            error.message
+        );
+        assert!(
+            error.message.contains(&format!(
+                "core.view row {} needs a core.objectMetadata row",
+                view.universal_identifier
+            )),
+            "the error names the blocked row: {}",
+            error.message
+        );
+
+        let (leftover_menus,): (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"navigationMenuItem\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("checking the aborted seed");
+        assert_eq!(
+            leftover_menus, 0,
+            "the aborted seed commits no rows for the tables it reached after the blocked one"
+        );
 
         drop_workspace(&seeded).await;
     }
