@@ -53,7 +53,7 @@ if ! docker exec "$redis_container" redis-cli ping 2>/dev/null | grep -q PONG; t
   exit 1
 fi
 
-printf 'Running workspace tests against isolated database %s, isolated redis %s and metadata redis %s\n' \
+printf 'Running workspace tests against isolated database %s (retained after the run), isolated redis %s and metadata redis %s\n' \
   "$database_name" "$redis_port" "$metadata_redis_url"
 TEST_METADATA_REDIS_URL="$metadata_redis_url" \
   TEST_REDIS_URL="redis://127.0.0.1:${redis_port}" \

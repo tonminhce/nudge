@@ -27,7 +27,7 @@ jobs:
           workspaces: rust
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test -p nudge-server -p nudge-core -- --test-threads=1
+      - run: cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip query::record_export::tests::fixture_
         env:
           TEST_METADATA_REDIS_URL: redis://127.0.0.1:6379/15
           TEST_REDIS_URL: redis://127.0.0.1:6379
@@ -70,11 +70,18 @@ jobs:
       - run: cargo test -p nudge-server standard_objects
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+      - run: cargo test -p nudge-server -- --test-threads=1 query::record_export::tests::fixture_
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+          TEST_REDIS_URL: redis://127.0.0.1:6379
       - run: cargo test -p nudge-server bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379
           NUDGE_REQUIRE_REDIS_TESTS: "1"
+      - run: cargo test -p nudge-server -- --test-threads=1 query::entry::graphql::tests::record_event_streams_mask_the_fields_each_subscriber_cannot_read query::entry::graphql::tests::create_one_upsert_publishes_updated_only_for_existing_records
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
 
   e2e:
     name: auth end to end
