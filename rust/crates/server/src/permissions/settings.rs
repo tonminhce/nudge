@@ -14,6 +14,7 @@ use super::error::PermissionError;
 use super::error::PermissionErrorCode;
 use super::kernel::compute_context_records_permissions;
 use super::loader::load_workspace_permission_set;
+use super::model::PermissionPrincipalKind;
 use super::model::RoleDefinition;
 use super::model::RoleRecordsPermissions;
 use super::model::WorkspacePermissionSet;
@@ -126,6 +127,58 @@ pub async fn webhook_record_read_access(
             })
             .collect(),
     ))
+}
+
+pub async fn records_permissions_for_workflow_trigger(
+    state: &AppState,
+    workspace_id: Uuid,
+    role_id: Uuid,
+    application_id: Uuid,
+) -> Result<RoleRecordsPermissions, PermissionError> {
+    let maps = load_flat_maps(state, workspace_id).await.map_err(|error| {
+        PermissionError::new(
+            PermissionErrorCode::RecordPermissionQueryFailed,
+            error.message,
+        )
+    })?;
+    let objects = maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let fields = maps
+        .field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let workspace = load_workspace_permission_set(
+        &state.core_pool,
+        workspace_id,
+        &objects,
+        &fields,
+        &state.permission_cache,
+    )
+    .await?;
+    let context = PermissionsContext {
+        workspace_id: Some(workspace_id),
+        principal_kind: PermissionPrincipalKind::Application,
+        user_id: None,
+        user_workspace_id: None,
+        workspace_member_id: None,
+        api_key_id: None,
+        agent_id: None,
+        application_id: Some(application_id),
+        main_role_ids: vec![role_id],
+        limiting_role_ids: Vec::new(),
+        is_system: false,
+    };
+    let mut permissions = super::kernel::records_permissions_for_application_role(
+        &workspace, &context, &objects, &fields,
+    );
+    super::access_group::prepare_company_read(state, &maps, &mut permissions).await?;
+    Ok(permissions)
 }
 
 pub async fn current_user_workspace_permissions_for_auth(

@@ -17,6 +17,7 @@ mod test_support;
 mod throttler;
 mod validation;
 mod webhook;
+mod workflow;
 mod workspace_migrations;
 
 use anyhow::Context;
@@ -50,6 +51,10 @@ async fn main() -> anyhow::Result<()> {
         state.permission_cache.clone(),
     ) {
         tracing::info!("webhook dispatcher installed");
+    }
+
+    if crate::workflow::install_workflow_trigger_dispatcher(state.clone()) {
+        tracing::info!("workflow trigger dispatcher installed");
     }
 
     if crate::standard_objects::backfill_is_enabled() {

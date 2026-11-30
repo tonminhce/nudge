@@ -1131,8 +1131,13 @@ async fn activate_workspace(
     sqlx::query(
         "INSERT INTO core.\"role\" \
          (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
-          \"canUpdateAllSettings\") \
-         VALUES ($1, $2, $3, $4, $5, true)",
+          \"description\", \"icon\", \"isEditable\", \"canUpdateAllSettings\", \"canAccessAllTools\", \
+          \"canAccessAllAgentChatChannels\", \"canReadAllObjectRecords\", \"canCreateAllObjectRecords\", \
+          \"canUpdateAllObjectRecords\", \"canSoftDeleteAllObjectRecords\", \
+          \"canDestroyAllObjectRecords\") \
+         VALUES ($1, $2, $3, $4, $5, \
+                 'Default role of the workspace custom application', 'IconApps', false, \
+                 true, true, true, true, true, true, true, true)",
     )
     .bind(custom_application_role_id)
     .bind(uuid_from_universal_identifier(

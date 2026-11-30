@@ -414,15 +414,16 @@ pub(crate) async fn load_permission_set_with_executor(
 
     let mut permission_flags = HashMap::new();
     let mut records_permissions = HashMap::new();
-    for (role_id, role) in roles {
-        permission_flags.insert(role_id, effective_permission_flags(&role));
+    for (role_id, role) in &roles {
+        permission_flags.insert(*role_id, effective_permission_flags(role));
         records_permissions.insert(
-            role_id,
-            compute_role_records_permissions(&role, objects, fields, false, None),
+            *role_id,
+            compute_role_records_permissions(role, objects, fields, false, None),
         );
     }
     Ok(WorkspacePermissionSet {
         roles: records_permissions,
+        role_definitions: roles,
         permission_flags,
         object_ids: objects.iter().map(|object| object.id).collect(),
         object_order: object_order_rows.into_iter().map(|row| row.id).collect(),

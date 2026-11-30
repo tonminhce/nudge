@@ -387,6 +387,19 @@ impl EventStreamRegistry {
                 webhook_events,
             );
         }
+        if crate::workflow::dispatcher::is_installed() {
+            let workflow_events = events
+                .iter()
+                .map(|event| webhook_record_event(&event.record_id, &event.properties, actor))
+                .collect();
+            crate::workflow::dispatcher::spawn_record_event_batch(
+                workspace_id,
+                object_metadata_id,
+                object_name_singular,
+                action,
+                workflow_events,
+            );
+        }
         let streams = self.locked();
         let (user_id, workspace_member_id) = actor_ids(actor);
         for ((stream_workspace_id, event_stream_id), stream) in streams.iter() {

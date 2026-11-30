@@ -483,6 +483,34 @@ pub fn compute_context_records_permissions(
     attach_company_access(permissions, workspace, context)
 }
 
+pub fn records_permissions_for_application_role(
+    workspace: &WorkspacePermissionSet,
+    context: &PermissionsContext,
+    objects: &[FlatObjectMetadata],
+    fields: &[FlatFieldMetadata],
+) -> RoleRecordsPermissions {
+    let Some(application_id) = context.application_id else {
+        return RoleRecordsPermissions::empty();
+    };
+    let Some(role_definitions) = context
+        .main_role_ids
+        .iter()
+        .map(|role_id| workspace.role_definition(*role_id))
+        .collect::<Option<Vec<&RoleDefinition>>>()
+    else {
+        return RoleRecordsPermissions::empty();
+    };
+    let computed = role_definitions
+        .iter()
+        .map(|role| {
+            compute_role_records_permissions(role, objects, fields, false, Some(application_id))
+        })
+        .collect::<Vec<_>>();
+    let mut permissions = compute_permission_union(&computed.iter().collect::<Vec<_>>());
+    permissions.relation_hop_enabled = workspace.relation_hop_enabled();
+    attach_company_access(permissions, workspace, context)
+}
+
 fn cached_role_permissions<'a>(
     workspace: &'a WorkspacePermissionSet,
     role_ids: &[Uuid],
