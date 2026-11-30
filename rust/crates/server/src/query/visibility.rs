@@ -2054,9 +2054,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn channel_visibility_masks_database_queries_and_injects_find_one_relation_columns() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("channel visibility tests require the isolated workspace test database");
 
         let _guard = test_support::DB_TEST_LOCK.lock().await;
         let seeded = test_support::seeded_workspace(&url)
@@ -2821,9 +2820,8 @@ mod db_tests {
 
     #[tokio::test]
     async fn group_by_relation_dimension_masks_channel_restricted_target_field() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("channel visibility tests require the isolated workspace test database");
 
         let _guard = test_support::DB_TEST_LOCK.lock().await;
         let seeded = test_support::seeded_workspace(&url)

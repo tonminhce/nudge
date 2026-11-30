@@ -27,7 +27,7 @@ jobs:
           workspaces: rust
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip query::record_export::tests::fixture_
+      - run: cargo test -p nudge-server -p nudge-core -- --test-threads=1 --skip query::record_export::tests::fixture_ --skip query::visibility::db_tests
         env:
           TEST_METADATA_REDIS_URL: redis://127.0.0.1:6379/15
           TEST_REDIS_URL: redis://127.0.0.1:6379
@@ -71,6 +71,10 @@ jobs:
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
       - run: cargo test -p nudge-server -- --test-threads=1 query::record_export::tests::fixture_
+        env:
+          NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+      - run: cargo test -p nudge-server -- --test-threads=1 query::visibility::db_tests
         env:
           NUDGE_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/nudge_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379

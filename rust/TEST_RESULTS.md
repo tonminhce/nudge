@@ -541,3 +541,69 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   the run), isolated redis 57719 and metadata redis redis://127.0.0.1:6380/15`. After the run
   `nudge_workspace_test_81197` still exists on the instance and the
   `nudge_test_redis_81197` container is gone; `twenty_ref` is untouched at 67 workspaces.
+
+### GraphQL GroupBy argument surface and visibility masking (2026-11-30)
+
+- Reference tree verified at the pinned commit before reading it:
+  `git -C /Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0 log --oneline -1` returns
+  `4bac2940dcd Emit permissions metrics for adoption, access group sync, propagation and the read
+  path (#31148)`.
+- The GroupBy root published `includeRecords: Boolean`, but the 2.61.0 schema builder declares only
+  `groupBy`, `filter`, `orderBy`, `orderByForRecords`, `viewId`, `limit`, `offsetForRecords`
+  (`workspace-schema-builder/utils/get-resolver-args.util.ts:183-212`). `includeRecords` appears in
+  the direct-execution allowlist instead
+  (`direct-execution/utils/assert-group-by-args.util.ts:27-36`). Removed from the SDL
+  (`query/entry/schema.rs:328`) and introspection (`query/entry/graphql.rs:3034-3035`); the
+  validator keeps it (`query/entry/graphql.rs:1148-1157`), mirroring the same asymmetry upstream
+  has. `schema.rs` now asserts the full argument string and that `includeRecords` is absent.
+- Two aggregate lists disagreed: introspection omitted Currency, the resolver candidate list
+  omitted RawJson, TsVector, Files, Position and composites, so the resolver accepted aggregates the
+  schema never published. One shared predicate `is_group_by_aggregatable_field`
+  (`query/entry/schema.rs:366`) now drives both (`query/entry/graphql.rs:1495-1498`).
+- `maxSubject` was asserted on a Text column, which upstream cannot aggregate: min/max are gated on
+  `isFieldMetadataDateKind` (DATE | DATE_TIME only,
+  `twenty-shared/src/utils/fieldMetadata/isFieldMetadataDateKind.ts:3-9`, applied at
+  `get-available-aggregations-from-object-fields.util.ts:77`). The product code was correct and the
+  assertion was not. Replaced with `countUniqueValuesSubject` plus `maxCreatedAt`, which keeps
+  date-kind coverage, and the unit test now asserts `minSubject` is rejected rather than merely
+  dropping the case. Same reasoning for the group counts: a fourth message seeded earlier in that
+  test joins the `isDraft = false` group, so 2 became 3; the masking assertion was added, not
+  removed.
+- `group_by_with_records` had no caller left, so it and its re-export are gone.
+- New coverage: `group_by_relation_dimension_masks_channel_restricted_target_field`
+  (`query/visibility.rs:2822`) groups `messageChannelMessageAssociations` by
+  `{"message": {"subject": true}}` over a real MANY_TO_ONE relation and shows the channel outsider
+  never receives the restricted subject; three unit tests in `query/entry/graphql.rs:3801+` cover
+  groupable field types, the declared-aggregate gate, and the order/aggregate coupling.
+  `attachment.targetMessage` turned out to be MORPH_RELATION, so it cannot exercise the join path.
+- The channel-visibility DB tests could not have run in CI: both early-returned when
+  `NUDGE_TEST_DATABASE_URL` was absent, and no job provided it. They now use the loud `.expect`
+  idiom (`query/visibility.rs:2057`, `2824`) and run in `db-tests`, excluded from `gate` by module
+  path the way `query::record_export::tests::fixture_` already is. Confirmed the failure mode is
+  real, not cosmetic: with no database URL the pair reports
+  `0 passed; 2 failed` instead of skipping.
+- Local reproduction of both CI commands: gate-equivalent (no database URL, `TEST_REDIS_URL`,
+  `TEST_METADATA_REDIS_URL`, `NUDGE_REQUIRE_REDIS_TESTS=1`) → nudge-core 5 passed, server
+  `1076 passed; 0 failed; 5 filtered out` in 14.11s. db-tests-equivalent
+  (`query::visibility::db_tests`) → `2 passed; 0 failed; 1079 filtered out` in 3.04s.
+  Logs: `/tmp/ci_gate.log`, `/tmp/ci_dbtests.log`.
+- Gates on the merged tree (`7023c71`, origin/main `19bcb0f` merged in):
+  `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets -- -D warnings` exit 0
+  (`/tmp/clippy_m.log`); `cargo check -p nudge-front-app -p nudge-front-ui -p nudge-front-core
+  --target wasm32-unknown-unknown` exit 0 (`/tmp/wasm_m.log`); `bash tools/test-workspace.sh` exit 0
+  → 1,425 passed, 1 ignored, 0 failed (server 1,081 in 59.62s), log `/tmp/ws_m.log`, header
+  `Running workspace tests against isolated database nudge_workspace_test_5817 (retained after the
+  run), isolated redis 63825 and metadata redis redis://127.0.0.1:6380/15`. Both
+  `query::visibility::db_tests` cases appear as `... ok` in that log, so they executed rather than
+  skipped. `twenty_ref` untouched at 67 workspaces before and after.
+- Merge fallout, not a GroupBy defect: `application_id` reached `AuthContext` through the branch
+  commit `5866b7f`, so the two fixtures on origin/main that build an `AuthContext` needed the field
+  (`query/record_export.rs:2185`, `metadata/api/service.rs:2220`). Three `sqlx::query(&String)`
+  calls in the visibility tests needed `sqlx::AssertSqlSafe`; they predate the merge and mean the
+  branch's DB tests had never compiled under `--all-targets`.
+- Open: the REST group-by endpoint keeps its own `group_by` runner call
+  (`query/entry/rest.rs:439`) with no records or `orderByForRecords`, matching upstream's separate
+  `include_records_sample` REST utility rather than the GraphQL root. The SDL still types GroupBy
+  `filter` as `JSON` while upstream emits the object filter input type; that difference is common to
+  every resolver in this entry layer and is untouched here.
+
