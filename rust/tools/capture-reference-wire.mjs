@@ -146,6 +146,15 @@ try {
   await send('Runtime.enable');
   await send('Page.navigate', { url: origin + '/welcome' });
   await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'welcome load');
+  if (creds.serverUrl) {
+    await evaluate(`(() => { localStorage.setItem('nudge.serverUrl', ${JSON.stringify(creds.serverUrl)}); return true; })()`);
+  }
+  if (creds.token) {
+    await evaluate(`(() => { localStorage.setItem('nudge.token', ${JSON.stringify(creds.token)}); localStorage.setItem('nudge.workspaceId', ${JSON.stringify(creds.workspaceId ?? '')}); return true; })()`);
+    await send('Page.navigate', { url: origin + '/welcome' });
+    await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'welcome reload');
+    await delay(1500);
+  } else {
   await waitFor(async () => await evaluate('Boolean(document.querySelector("input"))'), 'login form');
 
   const emailExpression = `([...document.querySelectorAll('input')].find((input) => /email/i.test(input.placeholder ?? '')) || document.querySelector('input'))`;
@@ -160,7 +169,11 @@ try {
     await clickElement(submitExpression);
   } else {
     await clickElement(submitExpression);
+    try {
     await waitFor(async () => await evaluate('Boolean(document.querySelector("input[type=password]"))'), 'password field');
+  } catch {
+    throw new Error('password field never appeared: ' + JSON.stringify(await diagnose()));
+  }
     await typeInto(passwordExpression, creds.password);
     await delay(400);
     await clickElement(submitExpression);
@@ -170,6 +183,7 @@ try {
     await waitFor(async () => !(await evaluate('location.pathname')).startsWith('/welcome'), 'authenticated app', 60000);
   } catch {
     throw new Error('login did not leave /welcome: ' + JSON.stringify(await diagnose()));
+  }
   }
   await delay(4000);
 
