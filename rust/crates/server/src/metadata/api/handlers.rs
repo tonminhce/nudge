@@ -54,6 +54,8 @@ use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
 use super::views::view_group_dto;
+use crate::auth::error::AuthError;
+use crate::auth::error::AuthResult;
 use crate::auth::middleware::AuthContext;
 use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
 use crate::events::record::RecordEventMask;
@@ -1283,9 +1285,14 @@ async fn delete_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
 }
 
 pub const PUBLIC_WORKSPACE_DATA_FIELD: &str = "getPublicWorkspaceDataByDomain";
+pub const SIGN_IN_FIELD: &str = "signIn";
+pub const GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD: &str = "getAuthTokensFromLoginToken";
 
 pub fn is_public_metadata_root_field(name: &str) -> bool {
-    name == PUBLIC_WORKSPACE_DATA_FIELD
+    matches!(
+        name,
+        PUBLIC_WORKSPACE_DATA_FIELD | SIGN_IN_FIELD | GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD
+    )
 }
 
 pub async fn dispatch_public(
@@ -1293,13 +1300,19 @@ pub async fn dispatch_public(
     selection: &FieldSelection,
     variables: &Value,
 ) -> ResponsePayload {
-    if selection.name != PUBLIC_WORKSPACE_DATA_FIELD {
-        return ResponsePayload::errors(vec![GraphQlError::validation(format!(
+    let result = match selection.name.as_str() {
+        PUBLIC_WORKSPACE_DATA_FIELD => public_workspace_data(state, selection, variables).await,
+        SIGN_IN_FIELD => sign_in(state, selection, variables).await,
+        GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD => {
+            get_auth_tokens_from_login_token(state, selection, variables).await
+        }
+        _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{}\" on type.",
             selection.name
-        ))]);
-    }
-    match public_workspace_data(state, selection, variables).await {
+        ))),
+    };
+
+    match result {
         Ok(node) => ResponsePayload::data(json!({
             selection.response_key(): project(&node, &selection.selection)
         })),
@@ -1396,6 +1409,259 @@ async fn public_workspace_data(
         "displayName": display_name,
         "logo": logo,
     }))
+}
+
+fn public_argument_text(
+    selection: &FieldSelection,
+    variables: &Value,
+    name: &str,
+) -> Option<String> {
+    variables
+        .get(name)
+        .and_then(Value::as_str)
+        .or_else(|| selection.argument(name).and_then(Value::as_str))
+        .map(str::to_string)
+}
+
+fn auth_graphql_error(error: &AuthError) -> GraphQlError {
+    if error.code == "EMAIL_NOT_VERIFIED" {
+        return GraphQlError::forbidden(error.messages.first().cloned().unwrap_or_default())
+            .with_sub_code("EMAIL_NOT_VERIFIED");
+    }
+
+    GraphQlError::from_auth_error(error)
+}
+
+fn auth_token_node(token: String, expires_in_secs: u64) -> Value {
+    json!({
+        "token": token,
+        "expiresAt": format_timestamp(Utc::now() + chrono::Duration::seconds(expires_in_secs as i64)),
+    })
+}
+
+fn token_pair_node(
+    access_token: String,
+    refresh_token: String,
+    access_expires_in_secs: u64,
+    refresh_expires_in_secs: u64,
+) -> Value {
+    json!({
+        "accessOrWorkspaceAgnosticToken": auth_token_node(access_token, access_expires_in_secs),
+        "refreshToken": auth_token_node(refresh_token, refresh_expires_in_secs),
+    })
+}
+
+async fn sign_in(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = public_argument_text(selection, variables, "email")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("email is required"))?;
+    let password = public_argument_text(selection, variables, "password")
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| GraphQlError::user_input("password is required"))?;
+    let email = crate::auth::service::normalize_email(&email)
+        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+
+    let user: Option<(Uuid, Option<String>, bool)> = sqlx::query_as(
+        "SELECT id, \"passwordHash\", \"isEmailVerified\" FROM core.\"user\" \
+         WHERE email = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(&email)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let (user_id, password_hash, is_email_verified) = user.ok_or_else(|| {
+        GraphQlError::from_auth_error(&AuthError::user_not_found("User not found"))
+    })?;
+
+    let workspaces: Vec<(Uuid, Option<String>, bool)> = sqlx::query_as(
+        "SELECT w.id, w.\"displayName\", w.\"isPasswordAuthEnabled\" \
+         FROM core.\"userWorkspace\" uw \
+         JOIN core.\"user\" u ON u.id = uw.\"userId\" AND u.\"deletedAt\" IS NULL \
+         JOIN core.\"workspace\" w ON w.id = uw.\"workspaceId\" AND w.\"deletedAt\" IS NULL \
+         WHERE uw.\"deletedAt\" IS NULL AND u.email = $1 \
+         ORDER BY w.\"createdAt\", w.id",
+    )
+    .bind(&email)
+    .fetch_all(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if workspaces.is_empty() {
+        validate_password_without_workspace(&password, password_hash, is_email_verified)?;
+    }
+
+    let mut available_workspaces = Vec::new();
+
+    for (workspace_id, display_name, is_password_auth_enabled) in workspaces {
+        let login_token = if is_password_auth_enabled {
+            match crate::auth::service::get_login_token_from_credentials(
+                state,
+                crate::auth::service::CredentialsInput {
+                    email: email.clone(),
+                    password: password.clone(),
+                    workspace_id,
+                },
+            )
+            .await
+            {
+                Ok(token) => Some(token),
+                Err(error) if error.code == "FORBIDDEN_EXCEPTION" => None,
+                Err(error) => return Err(auth_graphql_error(&error)),
+            }
+        } else {
+            None
+        };
+
+        available_workspaces.push(json!({
+            "id": workspace_id,
+            "displayName": display_name,
+            "loginToken": login_token,
+        }));
+    }
+
+    let access_token = crate::auth::tokens::issue_workspace_agnostic_token(
+        state,
+        user_id,
+        crate::auth::tokens::AuthProvider::Password,
+    )
+    .await
+    .map_err(|error| GraphQlError::from_auth_error(&error))?;
+
+    let refresh_token = crate::auth::tokens::issue_refresh_token(
+        state,
+        user_id,
+        None,
+        crate::auth::tokens::AuthProvider::Password,
+        crate::auth::jwt_service::TokenType::WorkspaceAgnostic,
+    )
+    .await
+    .map_err(|error| GraphQlError::from_auth_error(&error))?;
+
+    Ok(json!({
+        "tokens": token_pair_node(
+            access_token,
+            refresh_token,
+            state.config.workspace_agnostic_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        ),
+        "availableWorkspaces": {
+            "availableWorkspacesForSignIn": available_workspaces,
+            "availableWorkspacesForSignUp": [],
+        },
+    }))
+}
+
+fn validate_password_without_workspace(
+    password: &str,
+    password_hash: Option<String>,
+    is_email_verified: bool,
+) -> Result<(), GraphQlError> {
+    let hash = password_hash
+        .filter(|hash| !hash.is_empty())
+        .ok_or_else(|| GraphQlError::unauthenticated("Incorrect login method"))?;
+
+    let matches = crate::auth::crypto::verify_password(password, &hash)
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if !matches {
+        return Err(GraphQlError::unauthenticated("Wrong password."));
+    }
+
+    if crate::auth::account_tokens::is_email_verification_required() && !is_email_verified {
+        return Err(
+            GraphQlError::forbidden("Email is not verified").with_sub_code("EMAIL_NOT_VERIFIED")
+        );
+    }
+
+    Ok(())
+}
+
+async fn get_auth_tokens_from_login_token(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let login_token = public_argument_text(selection, variables, "loginToken")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("loginToken is required"))?;
+    let origin = public_argument_text(selection, variables, "origin").unwrap_or_default();
+    let workspace_id = workspace_id_from_login_token(state, &login_token)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+    assert_origin_serves_workspace(state, &origin, workspace_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    let (issued, _, _) = crate::auth::service::get_auth_tokens_from_login_token(
+        state,
+        crate::auth::service::LoginTokenInput {
+            login_token,
+            workspace_id,
+        },
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "tokens": token_pair_node(
+            issued.access_token,
+            issued.refresh_token,
+            state.config.access_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        ),
+    }))
+}
+
+async fn workspace_id_from_login_token(state: &AppState, login_token: &str) -> AuthResult<Uuid> {
+    let payload = state
+        .jwt
+        .verify_typed(login_token, crate::auth::jwt_service::TokenType::Login)
+        .await?;
+
+    payload
+        .get("workspaceId")
+        .and_then(Value::as_str)
+        .and_then(|raw| Uuid::parse_str(raw).ok())
+        .ok_or_else(|| AuthError::unauthenticated("Token invalid."))
+}
+
+async fn assert_origin_serves_workspace(
+    state: &AppState,
+    origin: &str,
+    workspace_id: Uuid,
+) -> AuthResult<()> {
+    let (subdomain, custom_domain) = workspace_labels_from_origin(origin);
+    if subdomain.is_none() && custom_domain.is_none() {
+        return Ok(());
+    }
+
+    let row: Option<(Option<String>, Option<String>)> = sqlx::query_as(
+        "SELECT subdomain, \"customDomain\" FROM core.\"workspace\" \
+         WHERE id = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await?;
+
+    let Some((workspace_subdomain, workspace_custom_domain)) = row else {
+        return Err(AuthError::workspace_not_found("Workspace not found"));
+    };
+
+    let subdomain_matches =
+        subdomain.is_some() && subdomain.as_deref() == workspace_subdomain.as_deref();
+    let custom_domain_matches =
+        custom_domain.is_some() && custom_domain.as_deref() == workspace_custom_domain.as_deref();
+
+    if subdomain_matches || custom_domain_matches {
+        return Ok(());
+    }
+
+    Err(AuthError::workspace_not_found("Workspace not found"))
 }
 
 async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -3981,10 +4247,12 @@ mod tests {
     }
 
     #[test]
-    fn the_public_workspace_field_is_the_only_unauthenticated_root() {
+    fn the_public_workspace_and_sign_in_roots_are_the_unauthenticated_ones() {
         assert!(is_public_metadata_root_field(
             "getPublicWorkspaceDataByDomain"
         ));
+        assert!(is_public_metadata_root_field("signIn"));
+        assert!(is_public_metadata_root_field("getAuthTokensFromLoginToken"));
         assert!(!is_public_metadata_root_field("currentUser"));
         assert!(!is_public_metadata_root_field("objects"));
     }
@@ -4699,5 +4967,325 @@ mod tests {
             .execute(&pool)
             .await
             .expect("cleaning up the page layout fixture workspace");
+    }
+
+    use super::dispatch_public;
+    use crate::auth::error::AuthResult;
+    use crate::auth::jwt_service::TokenType;
+    use crate::metadata::api::graphql::parse_request;
+    use crate::metadata::api::graphql::select_operation;
+    use crate::metadata::api::graphql::GraphqlRequestBody;
+    use crate::metadata::api::graphql::SelectedOperation;
+
+    fn auth_config() -> nudge_core::Config {
+        nudge_core::Config {
+            node_env: nudge_core::NodeEnv::Development,
+            node_port: 3040,
+            server_url: "http://127.0.0.1:3040".to_string(),
+            pg_database_url: "postgres://localhost/default".to_string(),
+            pg_pool_max_connections: 4,
+            redis_url: std::env::var("NUDGE_TEST_REDIS_URL")
+                .unwrap_or_else(|_| "redis://127.0.0.1:6380".to_string()),
+            redis_cache_prefix: String::new(),
+            app_secret: "sign-in-graph-ql-test-secret".to_string(),
+            encryption_key: None,
+            fallback_encryption_key: None,
+            access_token_expires_in_secs: 1800,
+            refresh_token_expires_in_secs: 60 * 24 * 60 * 60,
+            login_token_expires_in_secs: 900,
+            workspace_agnostic_token_expires_in_secs: 1800,
+            refresh_token_reuse_grace_period_secs: 60,
+            frontend_url: "http://127.0.0.1:3023".to_string(),
+            auth_cookie_same_site: "lax".to_string(),
+            auth_cookie_allowed_origins: String::new(),
+            session_absolute_lifetime_secs: 180 * 24 * 60 * 60,
+            session_idle_timeout_secs: 30 * 24 * 60 * 60,
+            is_cloudflare_geolocation_enabled: false,
+            workspace_schema_ddl_locked: false,
+            search_ilike_fallback_timeout_ms: 2000,
+            allow_requests_to_twenty_icons: true,
+            file_token_expires_in_secs: 86400,
+            storage_local_path: ".local-storage".into(),
+            api_rate_limiting_short_ttl_in_ms: 1000,
+            api_rate_limiting_short_limit: 100,
+            api_rate_limiting_long_ttl_in_ms: 60000,
+            api_rate_limiting_long_limit: 100,
+            application_api_rate_limiting_ttl_in_ms: 60_000,
+            application_api_rate_limiting_limit: 500,
+        }
+    }
+
+    fn selected_root(query: &str) -> SelectedOperation {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the auth operation");
+
+        select_operation(&request).expect("selecting the auth operation root")
+    }
+
+    async fn seed_sign_in_workspace(pool: &sqlx::PgPool) -> (String, String, Uuid, String, Uuid) {
+        let workspace_id = Uuid::new_v4();
+        let subdomain = format!("ws-signin-{}", Uuid::new_v4().simple());
+        let application_id = Uuid::new_v4();
+        let email = format!("sign-in-{}@example.com", Uuid::new_v4().simple());
+        let password = "correct-horse-battery-9".to_string();
+        let password_hash =
+            crate::auth::crypto::hash_password(&password).expect("hashing the fixture password");
+
+        let mut transaction = pool
+            .begin()
+            .await
+            .expect("beginning the sign-in fixture transaction");
+
+        sqlx::query("SET CONSTRAINTS ALL DEFERRED")
+            .execute(&mut *transaction)
+            .await
+            .expect("deferring the sign-in fixture foreign keys");
+
+        sqlx::query(
+            "INSERT INTO core.\"application\" \
+             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
+              \"workspaceId\") \
+             VALUES ($1, $2, $3, 'LOCAL', 'INSTALLED', '', $4)",
+        )
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .bind("Sign In Test")
+        .bind(workspace_id)
+        .execute(&mut *transaction)
+        .await
+        .expect("inserting the sign-in fixture application");
+
+        sqlx::query(
+            "INSERT INTO core.\"workspace\" \
+             (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
+              \"workspaceCustomApplicationId\", \"isPasswordAuthEnabled\", \"databaseSchema\") \
+             VALUES ($1, $2, $3, 'PENDING_CREATION', $4, $5, true, $6)",
+        )
+        .bind(workspace_id)
+        .bind("Sign In Test")
+        .bind(Uuid::new_v4())
+        .bind(&subdomain)
+        .bind(application_id)
+        .bind(nudge_core::ids::workspace_schema_name(&workspace_id))
+        .execute(&mut *transaction)
+        .await
+        .expect("inserting the sign-in fixture workspace");
+
+        transaction
+            .commit()
+            .await
+            .expect("committing the sign-in fixture workspace");
+
+        let (user_id,): (Uuid,) = sqlx::query_as(
+            "INSERT INTO core.\"user\" \
+             (email, \"isEmailVerified\", \"passwordHash\", locale) \
+             VALUES ($1, true, $2, 'en') RETURNING id",
+        )
+        .bind(&email)
+        .bind(&password_hash)
+        .fetch_one(pool)
+        .await
+        .expect("inserting the sign-in fixture user");
+
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\", locale) \
+             VALUES ($1, $2, 'en')",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .execute(pool)
+        .await
+        .expect("inserting the sign-in fixture membership");
+
+        (email, password, workspace_id, subdomain, user_id)
+    }
+
+    async fn cleanup_sign_in_fixture(pool: &sqlx::PgPool, email: &str, workspace_id: Uuid) {
+        sqlx::query(
+            "DELETE FROM core.\"appToken\" WHERE \"userId\" IN \
+             (SELECT id FROM core.\"user\" WHERE email = $1)",
+        )
+        .bind(email)
+        .execute(pool)
+        .await
+        .expect("cleaning up the sign-in fixture app tokens");
+        sqlx::query("DELETE FROM core.\"userWorkspace\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("cleaning up the sign-in fixture membership");
+        sqlx::query("DELETE FROM core.\"user\" WHERE email = $1")
+            .bind(email)
+            .execute(pool)
+            .await
+            .expect("cleaning up the sign-in fixture user");
+        sqlx::query("DELETE FROM core.\"workspace\" WHERE id = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("cleaning up the sign-in fixture workspace");
+        sqlx::query("DELETE FROM core.\"application\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("cleaning up the sign-in fixture application");
+    }
+
+    #[tokio::test]
+    async fn sign_in_and_login_token_exchange_round_trip_through_the_public_dispatch() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the sign-in test state");
+
+        let (email, password, workspace_id, subdomain, _) =
+            seed_sign_in_workspace(&state.core_pool).await;
+
+        let sign_in_query = format!(
+            r#"mutation signIn {{ signIn(email: "{email}", password: "{password}") {{ availableWorkspaces {{ availableWorkspacesForSignIn {{ id loginToken }} }} }} }}"#
+        );
+        let selected = selected_root(&sign_in_query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "signIn must not error for valid credentials: {:?}",
+            payload.errors
+        );
+        let sign_in_data = payload.data.expect("signIn returns data")["signIn"].clone();
+        let workspace = &sign_in_data["availableWorkspaces"]["availableWorkspacesForSignIn"][0];
+        assert_eq!(workspace["id"], json!(workspace_id.to_string()));
+        let login_token = workspace["loginToken"]
+            .as_str()
+            .expect("signIn issues a login token for the password-enabled workspace");
+        assert!(!login_token.is_empty());
+
+        let foreign_origin_query = format!(
+            r#"mutation ex {{ getAuthTokensFromLoginToken(loginToken: "{login_token}", origin: "http://ws-foreign.nudge.example:3040") {{ tokens {{ accessOrWorkspaceAgnosticToken {{ token }} }} }} }}"#
+        );
+        let selected = selected_root(&foreign_origin_query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.data.is_none(),
+            "a foreign subdomain origin must not exchange the token"
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a foreign subdomain origin returns an error");
+        assert_eq!(error.code, "UNAUTHENTICATED");
+
+        let bare_host_query = format!(
+            r#"mutation ex {{ getAuthTokensFromLoginToken(loginToken: "{login_token}", origin: "http://127.0.0.1:3040") {{ tokens {{ accessOrWorkspaceAgnosticToken {{ token }} }} }} }}"#
+        );
+        let selected = selected_root(&bare_host_query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "a bare host origin serves the token workspace: {:?}",
+            payload.errors
+        );
+        let exchange_data =
+            payload.data.expect("the exchange returns data")["getAuthTokensFromLoginToken"].clone();
+        let access_token = exchange_data["tokens"]["accessOrWorkspaceAgnosticToken"]["token"]
+            .as_str()
+            .expect("the exchange returns an access token");
+        let claims = state
+            .jwt
+            .verify_typed(access_token, TokenType::Access)
+            .await
+            .expect("the exchanged token is a valid access token");
+        assert_eq!(claims["workspaceId"], json!(workspace_id.to_string()));
+
+        let matching_login_token = crate::auth::tokens::issue_login_token(
+            &state,
+            &email,
+            workspace_id,
+            crate::auth::tokens::AuthProvider::Password,
+        )
+        .await
+        .expect("minting the second fixture login token");
+        let matching_origin_query = format!(
+            r#"mutation ex {{ getAuthTokensFromLoginToken(loginToken: "{matching_login_token}", origin: "http://{subdomain}.nudge.example:3040") {{ tokens {{ accessOrWorkspaceAgnosticToken {{ token }} }} }} }}"#
+        );
+        let selected = selected_root(&matching_origin_query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "the matching workspace subdomain origin serves the token: {:?}",
+            payload.errors
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn sign_in_rejects_a_wrong_password_with_unauthenticated_semantics() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the sign-in test state");
+
+        let (email, _password, workspace_id, _subdomain, _) =
+            seed_sign_in_workspace(&state.core_pool).await;
+
+        let wrong_password_query = format!(
+            r#"mutation signIn {{ signIn(email: "{email}", password: "not-the-password") {{ availableWorkspaces {{ availableWorkspacesForSignIn {{ id loginToken }} }} }} }}"#
+        );
+        let selected = selected_root(&wrong_password_query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(payload.data.is_none(), "a wrong password returns no data");
+        let error = payload
+            .errors
+            .first()
+            .expect("a wrong password returns an error");
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.message, "Wrong password.");
+
+        let missing_user_query = format!(
+            r#"mutation signIn {{ signIn(email: "missing-{}@example.com", password: "whatever-password") {{ availableWorkspaces {{ availableWorkspacesForSignIn {{ id }} }} }} }}"#,
+            Uuid::new_v4().simple()
+        );
+        let selected = selected_root(&missing_user_query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(payload.data.is_none(), "a missing user returns no data");
+        let error = payload
+            .errors
+            .first()
+            .expect("a missing user returns an error");
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("USER_NOT_FOUND"),
+            "the user-not-found mapping carries the auth sub code"
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 }
