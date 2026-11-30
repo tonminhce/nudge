@@ -1242,67 +1242,8 @@ fn merge_preview_table(object: &ObjectMetadata, preview: &Value, records: &[Valu
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quick_xml::events::BytesStart;
-    use quick_xml::events::Event;
-    use quick_xml::Reader;
+    use crate::rendered_dom::rendered_nodes;
     use serde_json::json;
-
-    #[derive(Debug)]
-    struct RenderedNode {
-        tag: String,
-        role: Option<String>,
-        parent_role: Option<String>,
-        attributes: HashMap<String, String>,
-    }
-
-    fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
-        let normalized_html = html.replace("<!>", "");
-        let mut reader = Reader::from_str(&normalized_html);
-        reader.config_mut().trim_text(true);
-        let mut stack = Vec::<(String, Option<String>)>::new();
-        let mut nodes = Vec::new();
-        loop {
-            match reader.read_event() {
-                Ok(Event::Start(start)) => {
-                    let node =
-                        rendered_node(&start, stack.last().and_then(|(_, role)| role.clone()));
-                    stack.push((node.tag.clone(), node.role.clone()));
-                    nodes.push(node);
-                }
-                Ok(Event::Empty(start)) => {
-                    nodes.push(rendered_node(
-                        &start,
-                        stack.last().and_then(|(_, role)| role.clone()),
-                    ));
-                }
-                Ok(Event::End(_)) => {
-                    stack.pop();
-                }
-                Ok(Event::Eof) => break,
-                Ok(_) => {}
-                Err(error) => panic!("rendered merge preview must be valid HTML XML: {error}"),
-            }
-        }
-        nodes
-    }
-
-    fn rendered_node(element: &BytesStart<'_>, parent_role: Option<String>) -> RenderedNode {
-        let attributes = element
-            .attributes()
-            .filter_map(Result::ok)
-            .filter_map(|attribute| {
-                let key = String::from_utf8(attribute.key.as_ref().to_vec()).ok()?;
-                let value = String::from_utf8(attribute.value.to_vec()).ok()?;
-                Some((key, value))
-            })
-            .collect::<HashMap<_, _>>();
-        RenderedNode {
-            tag: String::from_utf8(element.name().as_ref().to_vec()).unwrap(),
-            role: attributes.get("role").cloned(),
-            parent_role,
-            attributes,
-        }
-    }
 
     fn people_object() -> ObjectMetadata {
         serde_json::from_value(json!({
@@ -1551,18 +1492,9 @@ mod tests {
         let fields = merge_fields(&object);
 
         assert_eq!(table.tag, "div");
-        assert_eq!(
-            table.attributes.get("aria-label").map(String::as_str),
-            Some("Merge preview")
-        );
-        assert_eq!(
-            table.attributes.get("aria-colcount").map(String::as_str),
-            Some("4")
-        );
-        assert_eq!(
-            table.attributes.get("aria-rowcount").map(String::as_str),
-            Some("3")
-        );
+        assert_eq!(table.attribute("aria-label"), Some("Merge preview"));
+        assert_eq!(table.attribute("aria-colcount"), Some("4"));
+        assert_eq!(table.attribute("aria-rowcount"), Some("3"));
         assert_eq!(
             nodes
                 .iter()

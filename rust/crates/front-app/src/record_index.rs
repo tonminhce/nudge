@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 use front_core::metadata_store::MinimalView;
 use front_core::metadata_store::RecordViewMetadata;
@@ -97,6 +98,10 @@ pub const CREATED_AT_FIELD_NAME: &str = "createdAt";
 
 fn is_row_activation_key(key: &str) -> bool {
     matches!(key, "Enter" | " ")
+}
+
+fn row_keydown_activates(key: &str, target_is_control: bool) -> bool {
+    is_row_activation_key(key) && !target_is_control
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -366,6 +371,117 @@ fn FilterRuleRow(
             </button>
         </div>
     }
+}
+
+#[derive(Clone, Copy)]
+struct RecordTableState {
+    columns: RwSignal<Vec<FieldMetadata>>,
+    can_merge: Memo<bool>,
+    selected_records: RwSignal<Vec<Value>>,
+}
+
+fn record_table_head(
+    state: RecordTableState,
+    all_visible_selected: Memo<bool>,
+    on_select_all: UnsyncCallback<bool>,
+) -> AnyView {
+    view! {
+        <div class="record-table-head" role="row">
+            <span class="cell-checkbox" role="columnheader">
+                <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
+                    <input
+                        type="checkbox"
+                        aria-label="Select visible records"
+                        checked=move || all_visible_selected.get()
+                        on:change=move |event| {
+                            let checked = event
+                                .target()
+                                .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+                                .is_some_and(|input| input.checked());
+                            on_select_all.run(checked);
+                        }
+                    />
+                </Show>
+            </span>
+            <For
+                each=move || state.columns.get()
+                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
+                let(field)
+            >
+                <span role="columnheader">{field_label(&field).to_string()}</span>
+            </For>
+            <span role="columnheader"></span>
+        </div>
+    }
+    .into_any()
+}
+
+fn record_table_row(
+    index: usize,
+    record: Value,
+    plural: String,
+    state: RecordTableState,
+    on_activate: UnsyncCallback<String>,
+    on_toggle: UnsyncCallback<(Value, bool)>,
+) -> AnyView {
+    let record_id = record["id"].as_str().unwrap_or_default().to_string();
+    let click_plural = plural.clone();
+    let row_route_id = record_id.clone();
+    let keyboard_plural = plural;
+    let row_keyboard_id = record_id.clone();
+    let checkbox_id = StoredValue::new_local(record_id.clone());
+    let selection_record = StoredValue::new_local(record.clone());
+    view! {
+        <div
+            class="record-table-row record-row-link"
+            role="row"
+            tabindex="0"
+            style=format!("top: {}px", index * ROW_HEIGHT)
+            on:click=move |_| {
+                let path = format!("/objects/{click_plural}/{row_route_id}");
+                on_activate.run(path);
+            }
+            on:keydown=move |event| {
+                let target_is_control = event
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                    .is_some_and(|target| target.closest("input,button,a").ok().flatten().is_some());
+                if row_keydown_activates(event.key().as_str(), target_is_control) {
+                    event.prevent_default();
+                    let path = format!("/objects/{keyboard_plural}/{row_keyboard_id}");
+                    on_activate.run(path);
+                }
+            }
+        >
+            <span class="cell-checkbox" role="cell">
+                <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
+                    <input
+                        type="checkbox"
+                        aria-label=format!("Select record {record_id}")
+                        checked=move || checkbox_id.with_value(|id| state.selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id.as_str()))))
+                        disabled=move || !checkbox_id.with_value(|id| state.selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id.as_str())))) && state.selected_records.with(|selected| selected.len() >= MAX_MERGE_RECORDS)
+                        on:click=move |event| event.stop_propagation()
+                        on:change=move |event| {
+                            let checked = event
+                                .target()
+                                .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+                                .is_some_and(|input| input.checked());
+                            on_toggle.run((selection_record.with_value(Clone::clone), checked));
+                        }
+                    />
+                </Show>
+            </span>
+            <For
+                each=move || state.columns.get()
+                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
+                let(field)
+            >
+                <span role="cell">{display_field_value(&field, &record[field.name.as_str()])}</span>
+            </For>
+            <span role="cell">"→"</span>
+        </div>
+    }
+    .into_any()
 }
 
 #[component]
@@ -898,6 +1014,11 @@ pub fn RecordIndexPage() -> impl IntoView {
             object_allows_merge(&can_merge_object_access.permissions.get(), &object)
         })
     });
+    let table_state = RecordTableState {
+        columns,
+        can_merge,
+        selected_records,
+    };
     let can_merge_selected_access = access.clone();
     let can_merge_selected = Memo::new(move |_| {
         let Some(object) = merge_object.get() else {
@@ -925,6 +1046,19 @@ pub fn RecordIndexPage() -> impl IntoView {
                 &selected,
             )
     });
+    let all_visible_selected = Memo::new(move |_| {
+        records.with(|visible| {
+            !visible.is_empty()
+                && visible.iter().all(|record| {
+                    let Some(id) = record["id"].as_str() else {
+                        return false;
+                    };
+                    selected_records.with(|selected| {
+                        selected.iter().any(|item| item["id"].as_str() == Some(id))
+                    })
+                })
+        })
+    });
     let refresh_selection = StoredValue::new_local({
         let refresh_auth = auth.clone();
         let routed_object = merge_object;
@@ -946,6 +1080,55 @@ pub fn RecordIndexPage() -> impl IntoView {
                 records,
             );
         }
+    });
+    let on_select_all = UnsyncCallback::new(move |checked: bool| {
+        let visible = records.get_untracked();
+        let visible_ids = visible
+            .iter()
+            .filter_map(|record| record["id"].as_str())
+            .map(str::to_string)
+            .collect::<HashSet<_>>();
+        let mut selected = selected_records.get_untracked();
+        if checked {
+            for record in &visible {
+                let Some(id) = record["id"].as_str() else {
+                    continue;
+                };
+                if selected.iter().any(|item| item["id"].as_str() == Some(id)) {
+                    continue;
+                }
+                if selected.len() == MAX_MERGE_RECORDS {
+                    break;
+                }
+                selected.push(record.clone());
+            }
+        } else {
+            selected.retain(|record| {
+                record["id"]
+                    .as_str()
+                    .is_none_or(|id| !visible_ids.contains(id))
+            });
+        }
+        refresh_selection.with_value(|refresh| refresh(selected));
+    });
+    let on_row_toggle = UnsyncCallback::new(move |(record, checked): (Value, bool)| {
+        let id = record["id"].as_str().unwrap_or_default().to_string();
+        let mut selected = selected_records.get_untracked();
+        if checked {
+            if selected.len() < MAX_MERGE_RECORDS
+                && !selected
+                    .iter()
+                    .any(|item| item["id"].as_str() == Some(id.as_str()))
+            {
+                selected.push(record);
+            }
+        } else {
+            selected.retain(|item| item["id"].as_str() != Some(id.as_str()));
+        }
+        refresh_selection.with_value(|refresh| refresh(selected));
+    });
+    let on_row_activate = UnsyncCallback::new(move |path: String| {
+        navigate.with_value(|navigate| navigate(&path, Default::default()));
     });
     let on_merge_success = Callback::new(move |_: String| {
         selected_records.set(Vec::new());
@@ -1849,62 +2032,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
                 <div class="record-table" role="table" aria-label="Records" style=table_style>
-                    <div class="record-table-head" role="row">
-                        <span class="cell-checkbox">
-                            <Show when=move || can_merge.get() fallback=|| view! { <span /> }>
-                                <input
-                                    type="checkbox"
-                                    aria-label="Select visible records"
-                                    checked=move || records.with(|visible| {
-                                        !visible.is_empty() && visible.iter().all(|record| {
-                                            let Some(id) = record["id"].as_str() else {
-                                                return false;
-                                            };
-                                            selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id)))
-                                        })
-                                    })
-                                    on:change=move |event| {
-                                        let checked = event
-                                            .target()
-                                            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
-                                            .is_some_and(|input| input.checked());
-                                        let visible = records.get_untracked();
-                                        let visible_ids = visible
-                                            .iter()
-                                            .filter_map(|record| record["id"].as_str())
-                                            .map(str::to_string)
-                                            .collect::<std::collections::HashSet<_>>();
-                                        let mut selected = selected_records.get_untracked();
-                                        if checked {
-                                            for record in &visible {
-                                                let Some(id) = record["id"].as_str() else {
-                                                    continue;
-                                                };
-                                                if selected.iter().any(|item| item["id"].as_str() == Some(id)) {
-                                                    continue;
-                                                }
-                                                if selected.len() == MAX_MERGE_RECORDS {
-                                                    break;
-                                                }
-                                                selected.push(record.clone());
-                                            }
-                                        } else {
-                                            selected.retain(|record| {
-                                                record["id"]
-                                                    .as_str()
-                                                    .is_none_or(|id| !visible_ids.contains(id))
-                                            });
-                                        }
-                                        refresh_selection.with_value(|refresh| refresh(selected));
-                                    }
-                                />
-                            </Show>
-                        </span>
-                        <For each=move || columns.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
-                            <span>{field_label(&field).to_string()}</span>
-                        </For>
-                        <span></span>
-                    </div>
+                    {move || record_table_head(table_state, all_visible_selected, on_select_all)}
                     <div class="record-table-body" role="rowgroup"
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
                         on:scroll=move |event| {
@@ -1919,73 +2047,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                         }>
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
-                                let record_id = record["id"].as_str().unwrap_or_default().to_string();
-                                let row_route_id = record_id.clone();
-                                let row_keyboard_id = record_id.clone();
-                                let checkbox_id = StoredValue::new_local(record_id.clone());
-                                let checkbox_label_id = record_id.clone();
-                                let selection_record = StoredValue::new_local(record.clone());
-                                let selection_record_id = StoredValue::new_local(record_id.clone());
-                                let click_navigate = navigate;
-                                let keyboard_navigate = navigate;
-                                let click_plural = plural();
-                                let keyboard_plural = plural();
-                                view! {
-                                    <div
-                                        class="record-table-row record-row-link"
-                                        role="row"
-                                        tabindex="0"
-                                        style=format!("top: {}px", index * ROW_HEIGHT)
-                                        on:click=move |_| {
-                                            let path = format!("/objects/{click_plural}/{row_route_id}");
-                                            click_navigate.with_value(|navigate| navigate(&path, Default::default()));
-                                        }
-                                        on:keydown=move |event| {
-                                            let is_action_key = is_row_activation_key(event.key().as_str());
-                                            let target_is_control = event
-                                                .target()
-                                                .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
-                                                .is_some_and(|target| target.closest("input,button,a").ok().flatten().is_some());
-                                            if is_action_key && !target_is_control {
-                                                event.prevent_default();
-                                                let path = format!("/objects/{keyboard_plural}/{row_keyboard_id}");
-                                                keyboard_navigate.with_value(|navigate| navigate(&path, Default::default()));
-                                            }
-                                        }
-                                    >
-                                        <span class="cell-checkbox">
-                                            <Show when=move || can_merge.get() fallback=|| view! { <span /> }>
-                                                <input
-                                                    type="checkbox"
-                                                    aria-label=format!("Select record {checkbox_label_id}")
-                                                    checked=move || checkbox_id.with_value(|id| selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id.as_str()))))
-                                                    disabled=move || !checkbox_id.with_value(|id| selected_records.with(|selected| selected.iter().any(|item| item["id"].as_str() == Some(id.as_str())))) && selected_records.with(|selected| selected.len() >= MAX_MERGE_RECORDS)
-                                                    on:click=move |event| event.stop_propagation()
-                                                    on:change=move |event| {
-                                                        let checked = event
-                                                            .target()
-                                                            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
-                                                            .is_some_and(|input| input.checked());
-                                                        let id = selection_record_id.with_value(Clone::clone);
-                                                        let mut selected = selected_records.get_untracked();
-                                                        if checked {
-                                                            if selected.len() < MAX_MERGE_RECORDS && !selected.iter().any(|item| item["id"].as_str() == Some(id.as_str())) {
-                                                                selected.push(selection_record.with_value(Clone::clone));
-                                                            }
-                                                        } else {
-                                                            selected.retain(|item| item["id"].as_str() != Some(id.as_str()));
-                                                        }
-                                                        refresh_selection.with_value(|refresh| refresh(selected));
-                                                    }
-                                                />
-                                            </Show>
-                                        </span>
-                                        <For each=move || columns.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
-                                            <span>{display_field_value(&field, &record[field.name.as_str()])}</span>
-                                        </For>
-                                        <span>"→"</span>
-                                    </div>
-                                }
+                                let row_plural = plural();
+                                record_table_row(index, record, row_plural, table_state, on_row_activate, on_row_toggle)
                             }
                         </For>
                     </div>
@@ -2155,6 +2218,7 @@ fn order_by(object: &ObjectMetadata, sort: RecordSort) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::rendered_dom::rendered_nodes;
     use front_core::projection::FieldMetadata;
     use front_core::projection::RelationMetadata;
 
@@ -2318,6 +2382,137 @@ mod tests {
         assert!(is_row_activation_key(" "));
         assert!(!is_row_activation_key("Tab"));
         assert!(!is_row_activation_key("Escape"));
+    }
+
+    #[test]
+    fn row_keyboard_activation_is_skipped_for_inner_controls() {
+        assert!(row_keydown_activates("Enter", false));
+        assert!(row_keydown_activates(" ", false));
+        assert!(!row_keydown_activates("Tab", false));
+        assert!(!row_keydown_activates("Escape", false));
+        assert!(!row_keydown_activates("Enter", true));
+        assert!(!row_keydown_activates(" ", true));
+    }
+
+    fn rendered_record_table() -> String {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = RwSignal::new(vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("company", "RELATION"),
+            ]);
+            let can_merge = Memo::new(|_| true);
+            let all_visible_selected = Memo::new(|_| false);
+            let on_select_all = UnsyncCallback::new(|_: bool| {});
+            let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
+            let selected_records = RwSignal::new(Vec::<Value>::new());
+            let state = RecordTableState {
+                columns,
+                can_merge,
+                selected_records,
+            };
+            Memo::new(move |_| {
+                let head = record_table_head(state, all_visible_selected, on_select_all);
+                let row = record_table_row(
+                    0,
+                    serde_json::json!({
+                        "id": "person-1",
+                        "name": {"firstName": "Ada", "lastName": "Lovelace"}
+                    }),
+                    String::from("people"),
+                    state,
+                    on_activate,
+                    on_toggle,
+                );
+                view! {
+                    <div class="record-table" role="table" aria-label="Records">
+                        {head}
+                        <div class="record-table-body" role="rowgroup">{row}</div>
+                    </div>
+                }
+                .into_view()
+                .to_html()
+            })
+            .get_untracked()
+        })
+    }
+
+    #[test]
+    fn rendered_record_table_has_a_complete_accessible_table_tree() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+        let table = nodes
+            .iter()
+            .find(|node| node.role.as_deref() == Some("table"))
+            .expect("rendered record table");
+        let head = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-head"))
+            .expect("rendered table head");
+        let body = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-body"))
+            .expect("rendered table body");
+        let row = nodes
+            .iter()
+            .find(|node| node.has_class("record-row-link"))
+            .expect("rendered table row");
+
+        assert_eq!(table.tag, "div");
+        assert_eq!(table.attribute("aria-label"), Some("Records"));
+        assert_eq!(head.role.as_deref(), Some("row"));
+        assert_eq!(head.parent_role.as_deref(), Some("table"));
+        assert_eq!(body.role.as_deref(), Some("rowgroup"));
+        assert_eq!(body.parent_role.as_deref(), Some("table"));
+        assert_eq!(row.role.as_deref(), Some("row"));
+        assert_eq!(row.parent_role.as_deref(), Some("rowgroup"));
+        assert_eq!(row.attribute("tabindex"), Some("0"));
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("columnheader"))
+                .count(),
+            4
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("cell"))
+                .count(),
+            4
+        );
+        assert!(nodes.iter().all(|node| {
+            node.role.as_deref() != Some("columnheader")
+                || node.parent_role.as_deref() == Some("row")
+        }));
+        assert!(nodes.iter().all(|node| {
+            node.role.as_deref() != Some("cell") || node.parent_role.as_deref() == Some("row")
+        }));
+    }
+
+    #[test]
+    fn rendered_record_row_keeps_a_focusable_checkbox_cell() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+        let checkboxes = nodes
+            .iter()
+            .filter(|node| node.attribute("type") == Some("checkbox"))
+            .collect::<Vec<_>>();
+        let header_checkbox = checkboxes
+            .iter()
+            .find(|checkbox| checkbox.attribute("aria-label") == Some("Select visible records"))
+            .expect("rendered header checkbox");
+        let row_checkbox = checkboxes
+            .iter()
+            .find(|checkbox| checkbox.attribute("aria-label") == Some("Select record person-1"))
+            .expect("rendered row checkbox");
+
+        assert_eq!(checkboxes.len(), 2);
+        assert_eq!(header_checkbox.tag, "input");
+        assert_eq!(header_checkbox.parent_role.as_deref(), Some("columnheader"));
+        assert_eq!(row_checkbox.tag, "input");
+        assert_eq!(row_checkbox.parent_role.as_deref(), Some("cell"));
     }
 
     #[test]
