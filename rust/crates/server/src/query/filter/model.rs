@@ -743,6 +743,11 @@ fn compile_scalar_filter(
                 | FieldMetadataType::Relation
                 | FieldMetadataType::MorphRelation
         ),
+        column_text_cast: match field_type {
+            FieldMetadataType::Select | FieldMetadataType::Rating => Some("::text"),
+            FieldMetadataType::MultiSelect => Some("::text[]"),
+            _ => None,
+        },
     })?;
 
     let clause = WhereClause::sql(JoinOp::And, parts.sql.clone());
@@ -916,6 +921,7 @@ fn compile_composite_filter(
                 second_param_suffix: &suffixes.take(),
                 use_direct_table_reference,
                 cast_uuid_parameters: uuid_sub_field,
+                column_text_cast: None,
             })?;
 
         let sql = parts.sql.clone();

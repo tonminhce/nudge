@@ -15,6 +15,7 @@ use super::option::FlatFieldMetadataOption;
 use super::option::UniversalFlatFieldMetadataOption;
 use super::search_field::FlatSearchFieldMetadata;
 use super::search_field::UniversalFlatSearchFieldMetadata;
+use super::validation_rule::FlatValidationRule;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UniversalFlatEntityMaps<T> {
@@ -129,6 +130,8 @@ pub struct FlatWorkspaceMaps {
     pub index_metadata_maps: FlatEntityMaps<FlatIndexMetadata>,
     pub field_metadata_option_maps: FlatEntityMaps<FlatFieldMetadataOption>,
     pub search_field_metadata_maps: FlatEntityMaps<FlatSearchFieldMetadata>,
+    pub validation_rules: Vec<FlatValidationRule>,
+    pub workspace_custom_application_universal_identifier: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]

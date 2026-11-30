@@ -50,6 +50,7 @@ use crate::query::runner::GroupByDefinition;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
+use crate::query::runner::RunnerValidationMetadata;
 use crate::state::AppState;
 
 use super::rest_parser::coerce_filter_values;
@@ -80,6 +81,7 @@ pub struct RestError {
     pub messages: Vec<String>,
     pub code: &'static str,
     include_code: bool,
+    validation_rule_violations: Option<Box<Value>>,
 }
 
 impl RestError {
@@ -95,6 +97,7 @@ impl RestError {
             messages: vec![message.into()],
             code,
             include_code: false,
+            validation_rule_violations: None,
         }
     }
 
@@ -171,6 +174,12 @@ impl RestError {
         self
     }
 
+    pub fn with_validation_rule_violations(mut self, violations: Value) -> Self {
+        self.validation_rule_violations = Some(Box::new(violations));
+        self.include_code = true;
+        self
+    }
+
     pub fn response(&self) -> Response {
         let mut payload = json!({
             "statusCode": self.status.as_u16(),
@@ -179,6 +188,9 @@ impl RestError {
         });
         if self.include_code {
             payload["code"] = json!(self.code);
+        }
+        if let Some(violations) = &self.validation_rule_violations {
+            payload["validationRuleViolations"] = (**violations).clone();
         }
         (self.status, Json(payload)).into_response()
     }
@@ -248,22 +260,38 @@ async fn rest_endpoint(
         Err(error) => return rest_permission_error(error).response(),
     };
     let runner_schema = Arc::new(match permissions {
-        Some(permissions) => match RunnerSchema::build_for_rest_with_permissions(
+        Some(permissions) => {
+            match RunnerSchema::build_for_rest_with_permissions_and_validation_rules(
+                &workspace_id,
+                schema.objects(),
+                &maps.field_metadata_maps,
+                &maps.index_metadata_maps,
+                permissions,
+                auth.workspace_member_id,
+                RunnerValidationMetadata {
+                    validation_rules: &maps.validation_rules,
+                    field_options: &maps.field_metadata_option_maps,
+                    workspace_custom_application_universal_identifier: maps
+                        .workspace_custom_application_universal_identifier
+                        .as_deref(),
+                },
+            ) {
+                Ok(built) => built.with_user_workspace_id(auth.user_workspace_id),
+                Err(error) => return RestError::internal(error.message().to_string()).response(),
+            }
+        }
+        None => match RunnerSchema::build_with_validation_rules(
             &workspace_id,
             schema.objects(),
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
-            permissions,
-            auth.workspace_member_id,
-        ) {
-            Ok(built) => built.with_user_workspace_id(auth.user_workspace_id),
-            Err(error) => return RestError::internal(error.message().to_string()).response(),
-        },
-        None => match RunnerSchema::build(
-            &workspace_id,
-            schema.objects(),
-            &maps.field_metadata_maps,
-            &maps.index_metadata_maps,
+            RunnerValidationMetadata {
+                validation_rules: &maps.validation_rules,
+                field_options: &maps.field_metadata_option_maps,
+                workspace_custom_application_universal_identifier: maps
+                    .workspace_custom_application_universal_identifier
+                    .as_deref(),
+            },
         ) {
             Ok(built) => built.with_user_workspace_id(auth.user_workspace_id),
             Err(error) => return RestError::internal(error.message().to_string()).response(),
@@ -1488,6 +1516,33 @@ fn rest_permission_error(error: PermissionError) -> RestError {
 }
 
 fn rest_runner_error(error: crate::query::runner::RunnerError) -> RestError {
+    if matches!(
+        error.code(),
+        "VALIDATION_RULE_VIOLATION" | "VALIDATION_RULE_EVALUATION_FAILED"
+    ) {
+        let violations = error
+            .extensions()
+            .and_then(|extensions| extensions.get("validationRuleViolations"))
+            .cloned()
+            .unwrap_or_else(|| Value::Array(Vec::new()));
+        let evaluation_failed = error.code() == "VALIDATION_RULE_EVALUATION_FAILED";
+        return RestError::new(
+            if evaluation_failed {
+                StatusCode::INTERNAL_SERVER_ERROR
+            } else {
+                StatusCode::BAD_REQUEST
+            },
+            if evaluation_failed {
+                "InternalServerErrorException"
+            } else {
+                "BadRequestException"
+            },
+            error.code(),
+            error.message(),
+        )
+        .with_validation_rule_violations(violations);
+    }
+
     match error.code() {
         "RECORD_NOT_FOUND" => RestError::record_not_found(),
         "PERMISSION_DENIED" | "RECORD_NOT_EDITABLE" => RestError::new(

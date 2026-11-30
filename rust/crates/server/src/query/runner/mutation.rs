@@ -31,6 +31,7 @@ use super::permissions::field_id;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_write;
 use super::relation_nested::resolve_relation_nested_queries;
+use super::relation_nested::resolve_relation_nested_queries_in_transaction;
 use super::rls::assert_locked_fields_were_unlocked;
 use super::rls::row_locked_field_filter;
 use super::rls::row_write_access_filter;
@@ -106,6 +107,7 @@ pub async fn run_mutation(
         returning_columns,
         false,
         None,
+        None,
     )
     .await?
     .records)
@@ -135,6 +137,7 @@ pub async fn run_mutation_with_snapshots(
         returning_columns,
         true,
         None,
+        None,
     )
     .await?
     .snapshots)
@@ -153,6 +156,7 @@ pub async fn run_mutation_in_transaction(
     with_deleted: bool,
     returning_columns: Vec<String>,
     capture_snapshots: bool,
+    input_index: Option<usize>,
 ) -> Result<MutationExecution, RunnerError> {
     run_mutation_inner(
         pool,
@@ -165,6 +169,7 @@ pub async fn run_mutation_in_transaction(
         with_deleted,
         returning_columns,
         capture_snapshots,
+        input_index,
         Some(transaction),
     )
     .await
@@ -182,9 +187,48 @@ async fn run_mutation_inner(
     with_deleted: bool,
     returning_columns: Vec<String>,
     capture_snapshots: bool,
-    caller_transaction: Option<&mut PgConnection>,
+    input_index: Option<usize>,
+    mut caller_transaction: Option<&mut PgConnection>,
 ) -> Result<MutationExecution, RunnerError> {
     let model = schema.object(object_name_singular)?;
+    if kind == FilteredMutationKind::Update {
+        if let Some(data) = data.as_ref().and_then(Value::as_object) {
+            crate::validation::record::validate_record_data(model, data)
+                .map_err(RunnerError::from)?;
+        }
+    }
+    let validate_rules = kind == FilteredMutationKind::Update
+        && !schema
+            .validation_rules_for_object(model.object.id)
+            .is_empty();
+    let recompute_access_groups = caller_transaction.is_none()
+        && schema.requires_access_group_recompute(object_name_singular);
+    let has_nested_relation_create = kind == FilteredMutationKind::Update
+        && data
+            .as_ref()
+            .and_then(Value::as_object)
+            .is_some_and(|record| {
+                record.iter().any(|(key, value)| {
+                    model.shape.relation(key).is_some()
+                        && value.get("create").is_some_and(|create| !create.is_null())
+                })
+            });
+    let mut owned_transaction = if caller_transaction.is_none()
+        && (validate_rules || recompute_access_groups || has_nested_relation_create)
+    {
+        Some(pool.begin().await.map_err(RunnerError::database)?)
+    } else {
+        None
+    };
+    if recompute_access_groups {
+        if let Some(transaction) = owned_transaction.as_mut() {
+            crate::permissions::access_group::lock_company_access_groups(transaction, schema)
+                .await
+                .map_err(|error| {
+                    RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
+                })?;
+        }
+    }
     let alias = object_name_singular;
     validate_filter_read(schema, model, filter.as_ref())?;
     let mut suffixes = Suffixes::new();
@@ -217,18 +261,41 @@ async fn run_mutation_inner(
     }
 
     if kind == FilteredMutationKind::Update {
+        crate::validation::record::normalize_record_data(model, &mut set_columns)?;
         normalize_record_links(model, &mut set_columns);
 
         if !set_columns.is_empty() {
             let mut relation_records = vec![set_columns];
-            resolve_relation_nested_queries(
-                pool,
-                schema,
-                object_name_singular,
-                &mut relation_records,
-                actor,
-            )
-            .await?;
+            if let Some(transaction) = caller_transaction.as_deref_mut() {
+                resolve_relation_nested_queries_in_transaction(
+                    pool,
+                    transaction,
+                    schema,
+                    object_name_singular,
+                    &mut relation_records,
+                    actor,
+                )
+                .await?;
+            } else if let Some(transaction) = owned_transaction.as_mut() {
+                resolve_relation_nested_queries_in_transaction(
+                    pool,
+                    transaction,
+                    schema,
+                    object_name_singular,
+                    &mut relation_records,
+                    actor,
+                )
+                .await?;
+            } else {
+                resolve_relation_nested_queries(
+                    pool,
+                    schema,
+                    object_name_singular,
+                    &mut relation_records,
+                    actor,
+                )
+                .await?;
+            }
             set_columns = relation_records.swap_remove(0);
         }
 
@@ -302,16 +369,16 @@ async fn run_mutation_inner(
         parameter_map.extend(access.params);
     }
     let validate_update = update_access.is_some();
-    let recompute_access_groups = caller_transaction.is_none()
-        && schema.requires_access_group_recompute(object_name_singular);
     let mut returning_columns = returning_columns;
-    if (validate_update || recompute_access_groups) && !return_id {
+    if (validate_update || recompute_access_groups || validate_rules) && !return_id {
         returning_columns.push(String::from("id"));
     }
-    let mut owned_transaction = if caller_transaction.is_none()
+    if owned_transaction.is_none()
+        && caller_transaction.is_none()
         && (validate_update
             || capture_snapshots
             || recompute_access_groups
+            || validate_rules
             || file_sync_required
             || destroy_release_required)
     {
@@ -323,10 +390,8 @@ async fn run_mutation_inner(
                     RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
                 })?;
         }
-        Some(transaction)
-    } else {
-        None
-    };
+        owned_transaction = Some(transaction);
+    }
     let mut connection: Option<&mut PgConnection> =
         match (&mut owned_transaction, caller_transaction) {
             (Some(transaction), _) => Some(&mut **transaction),
@@ -336,6 +401,7 @@ async fn run_mutation_inner(
     let mut where_clauses = where_clauses;
     let mut parameter_map = parameter_map;
     let mut snapshots = Vec::new();
+    let mut validation_before_records = std::collections::HashMap::new();
     if let Some(transaction) = connection.as_mut() {
         let access_condition = row_access_conditions.first().cloned().unwrap_or_default();
         let ids = lock_update_candidates(
@@ -391,7 +457,11 @@ async fn run_mutation_inner(
                 })
                 .collect();
         }
-        if validate_update || capture_snapshots {
+        if validate_rules {
+            validation_before_records =
+                read_stored_records(&mut **transaction, model, &model.shape.columns, &ids).await?;
+        }
+        if validate_update || capture_snapshots || validate_rules {
             let mut id_parameters = Map::new();
             id_parameters.insert(
                 String::from("rlsIds"),
@@ -433,10 +503,19 @@ async fn run_mutation_inner(
                 column.field_metadata_type,
                 crate::metadata::flat::FieldMetadataType::Select
                     | crate::metadata::flat::FieldMetadataType::TsVector
+                    | crate::metadata::flat::FieldMetadataType::MultiSelect
+                    | crate::metadata::flat::FieldMetadataType::Numeric
             )
         }) {
+            let suffix = if column.field_metadata_type
+                == crate::metadata::flat::FieldMetadataType::MultiSelect
+            {
+                "::text[]"
+            } else {
+                "::text"
+            };
             let expression = format!(
-                "{}::text",
+                "{}{suffix}",
                 quote_identifier(alias)? + "." + &quote_identifier(&column.column_name)?
             );
             let returned = format!(
@@ -483,6 +562,24 @@ async fn run_mutation_inner(
             .map(|row| row.try_get::<Uuid, _>(id_alias.as_str()))
             .collect::<Result<Vec<_>, _>>()
             .map_err(RunnerError::database)?;
+        if validate_rules {
+            let input_index_by_record_id = input_index
+                .map(|input_index| {
+                    ids.iter()
+                        .map(|id| (*id, input_index))
+                        .collect::<std::collections::HashMap<_, _>>()
+                })
+                .unwrap_or_default();
+            crate::validation::rules::validate_written_records(
+                transaction,
+                schema,
+                model,
+                &ids,
+                &validation_before_records,
+                &input_index_by_record_id,
+            )
+            .await?;
+        }
         if let Some(update_access) = update_access.as_ref() {
             validate_updated_rows(
                 &mut **transaction,

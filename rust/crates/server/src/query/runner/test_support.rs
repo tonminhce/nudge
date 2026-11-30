@@ -176,11 +176,18 @@ pub(crate) async fn runner_schema(seeded: &SeededWorkspace) -> crate::query::run
         .cloned()
         .collect::<Vec<_>>();
 
-    crate::query::runner::RunnerSchema::build(
+    crate::query::runner::RunnerSchema::build_with_validation_rules(
         &seeded.workspace_id,
         &objects,
         &maps.field_metadata_maps,
         &maps.index_metadata_maps,
+        crate::query::runner::RunnerValidationMetadata {
+            validation_rules: &maps.validation_rules,
+            field_options: &maps.field_metadata_option_maps,
+            workspace_custom_application_universal_identifier: maps
+                .workspace_custom_application_universal_identifier
+                .as_deref(),
+        },
     )
     .expect("build aggregate schema")
 }

@@ -37,7 +37,7 @@ impl ValidationError {
     }
 
     pub fn into_runner_error(self) -> RunnerError {
-        RunnerError::new(self.code, self.message)
+        RunnerError::new_with_user_friendly(self.code, self.message, self.user_friendly_message)
     }
 }
 
@@ -60,5 +60,9 @@ mod tests {
 
         assert_eq!(runner_error.code(), "INVALID_ARGS_DATA");
         assert_eq!(runner_error.message(), "boom");
+        assert_eq!(
+            runner_error.user_friendly_message(),
+            Some("An error occurred.")
+        );
     }
 }

@@ -221,6 +221,7 @@ async fn execute_merge(
         false,
         vec![String::from("id")],
         false,
+        None,
     )
     .await?;
     if deleted.records.len() != ids_to_delete.len() {
@@ -240,6 +241,7 @@ async fn execute_merge(
         false,
         Vec::new(),
         true,
+        None,
     )
     .await?;
     let mut records = updated
@@ -396,6 +398,7 @@ async fn repoint_child_records(
             false,
             vec![String::from("id")],
             false,
+            None,
         )
         .await?;
         if removed.records.len() != chunk.len() {
@@ -422,6 +425,7 @@ async fn repoint_child_records(
             false,
             vec![String::from("id")],
             false,
+            None,
         )
         .await?;
         if migrated.records.len() != chunk.len() {

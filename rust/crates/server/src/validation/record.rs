@@ -1,10 +1,12 @@
 use serde_json::Map;
+use serde_json::Number;
 use serde_json::Value;
 
 use crate::metadata::flat::enums::FieldMetadataType;
 use crate::metadata::flat::FlatFieldMetadata;
 use crate::metadata::names::compute_relation_join_column_name;
 use crate::query::runner::base::ObjectModel;
+use crate::query::runner::RunnerError;
 use crate::validation::error::ValidationError;
 use crate::validation::validate_actor_field;
 use crate::validation::validate_address_field;
@@ -28,6 +30,7 @@ use crate::validation::validate_rich_text_field;
 use crate::validation::validate_text_field;
 use crate::validation::validate_uuid_field;
 use crate::validation::values::is_null;
+use crate::validation::values::js_to_number;
 use crate::validation::ValidationResult;
 
 const RELATION_NESTED_OPERATIONS: [&str; 3] = ["connect", "create", "disconnect"];
@@ -221,6 +224,160 @@ pub fn validate_records_data(
 ) -> ValidationResult<()> {
     for record in records {
         validate_record_data(model, record)?;
+    }
+
+    Ok(())
+}
+
+pub fn normalize_record_data(
+    model: &ObjectModel,
+    record: &mut Map<String, Value>,
+) -> Result<(), RunnerError> {
+    let keys = record.keys().cloned().collect::<Vec<_>>();
+
+    for key in keys {
+        let Some(field) = field_for_key(model, &key) else {
+            continue;
+        };
+        let Some(value) = record.get_mut(&key) else {
+            continue;
+        };
+
+        match field.field_type {
+            FieldMetadataType::Numeric => normalize_numeric_value(value),
+            FieldMetadataType::Text => normalize_text_value(value),
+            FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
+                normalize_array_value(value)
+            }
+            FieldMetadataType::RawJson => normalize_raw_json_value(value)?,
+            FieldMetadataType::Files => normalize_json_string_value(value)?,
+            field_type if field_type.is_composite() => {
+                normalize_composite_value(field_type, value)?
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
+}
+
+fn normalize_numeric_value(value: &mut Value) {
+    if value.as_str().is_some_and(str::is_empty) || value.is_null() {
+        *value = Value::Null;
+        return;
+    }
+
+    let number = js_to_number(value);
+    if let Some(number) = Number::from_f64(number) {
+        *value = Value::Number(number);
+    }
+}
+
+fn normalize_text_value(value: &mut Value) {
+    if value.as_str() == Some("") {
+        *value = Value::Null;
+    }
+}
+
+fn normalize_array_value(value: &mut Value) {
+    match value {
+        Value::String(text) => *value = Value::Array(vec![Value::String(text.clone())]),
+        Value::Array(values) if values.is_empty() => *value = Value::Null,
+        _ => {}
+    }
+}
+
+fn normalize_raw_json_value(value: &mut Value) -> Result<(), RunnerError> {
+    if let Value::String(text) = value {
+        *value = serde_json::from_str(text).map_err(|error| {
+            RunnerError::new(
+                "INVALID_ARGS_DATA",
+                format!("Invalid JSON value after validation: {error}"),
+            )
+        })?;
+    } else if value.as_object().is_some_and(Map::is_empty) {
+        *value = Value::Null;
+    }
+
+    Ok(())
+}
+
+fn normalize_json_string_value(value: &mut Value) -> Result<(), RunnerError> {
+    if let Value::String(text) = value {
+        *value = serde_json::from_str(text).map_err(|error| {
+            RunnerError::new(
+                "INVALID_ARGS_DATA",
+                format!("Invalid JSON value after validation: {error}"),
+            )
+        })?;
+    }
+
+    Ok(())
+}
+
+fn normalize_composite_value(
+    field_type: FieldMetadataType,
+    value: &mut Value,
+) -> Result<(), RunnerError> {
+    let Some(object) = value.as_object_mut() else {
+        return Ok(());
+    };
+
+    let keys = object.keys().cloned().collect::<Vec<_>>();
+    for key in keys {
+        let Some(value) = object.get_mut(&key) else {
+            continue;
+        };
+        match (field_type, key.as_str()) {
+            (FieldMetadataType::Currency, "amountMicros")
+            | (FieldMetadataType::Address, "addressLat" | "addressLng") => {
+                normalize_numeric_value(value)
+            }
+            (FieldMetadataType::Currency, "currencyCode")
+            | (FieldMetadataType::FullName, "firstName" | "lastName")
+            | (
+                FieldMetadataType::Address,
+                "addressStreet1" | "addressStreet2" | "addressCity" | "addressState"
+                | "addressPostcode" | "addressCountry",
+            )
+            | (FieldMetadataType::Actor, "name")
+            | (
+                FieldMetadataType::Phones,
+                "primaryPhoneNumber" | "primaryPhoneCountryCode" | "primaryPhoneCallingCode",
+            )
+            | (FieldMetadataType::Emails, "primaryEmail")
+            | (FieldMetadataType::Links, "primaryLinkUrl" | "primaryLinkLabel")
+            | (FieldMetadataType::RichText, "markdown") => {
+                normalize_text_value(value);
+                if field_type == FieldMetadataType::Emails {
+                    if let Some(text) = value.as_str() {
+                        *value = Value::String(text.to_lowercase());
+                    }
+                }
+            }
+            (FieldMetadataType::Actor, "context")
+            | (FieldMetadataType::Emails, "additionalEmails")
+            | (FieldMetadataType::Phones, "additionalPhones")
+            | (FieldMetadataType::Links, "secondaryLinks")
+            | (FieldMetadataType::RichText, "blocknote" | "tiptap") => {
+                normalize_json_string_value(value)?;
+                if value.as_object().is_some_and(Map::is_empty)
+                    || value.as_array().is_some_and(Vec::is_empty)
+                {
+                    *value = Value::Null;
+                }
+                if field_type == FieldMetadataType::Emails {
+                    if let Some(entries) = value.as_array_mut() {
+                        for entry in entries {
+                            if let Some(email) = entry.as_str() {
+                                *entry = Value::String(email.to_lowercase());
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
     }
 
     Ok(())
@@ -509,6 +666,189 @@ mod tests {
                 )])
             )),
             "Invalid string value 'not-an-email' for email field \"emailAddresses.primaryEmail\""
+        );
+    }
+
+    #[test]
+    fn dispatcher_rejects_invalid_values_for_each_field_type() {
+        let mut rating = field(0, "sampleField", FieldMetadataType::Rating, None);
+        rating.options = Some(json!([{ "value": "ONE" }]));
+        let mut select = field(1, "sampleField", FieldMetadataType::Select, None);
+        select.options = Some(json!([{ "value": "OPEN" }]));
+        let mut multi_select = field(2, "sampleField", FieldMetadataType::MultiSelect, None);
+        multi_select.options = Some(json!([{ "value": "OPEN" }]));
+
+        let cases = vec![
+            (
+                field(3, "sampleField", FieldMetadataType::Position, None),
+                json!("bad"),
+            ),
+            (
+                field(4, "sampleField", FieldMetadataType::Numeric, None),
+                json!("bad"),
+            ),
+            (
+                field(5, "sampleField", FieldMetadataType::Number, None),
+                json!("12"),
+            ),
+            (
+                field(6, "sampleField", FieldMetadataType::Text, None),
+                json!(7),
+            ),
+            (
+                field(7, "sampleField", FieldMetadataType::DateTime, None),
+                json!("bad"),
+            ),
+            (
+                field(8, "sampleField", FieldMetadataType::Date, None),
+                json!("bad"),
+            ),
+            (
+                field(9, "sampleField", FieldMetadataType::Boolean, None),
+                json!("true"),
+            ),
+            (rating, json!("TWO")),
+            (select, json!("CLOSED")),
+            (multi_select, json!(["CLOSED"])),
+            (
+                field(10, "sampleField", FieldMetadataType::Uuid, None),
+                json!("bad"),
+            ),
+            (
+                field(11, "sampleField", FieldMetadataType::Array, None),
+                json!({ "item": 1 }),
+            ),
+            (
+                field(12, "sampleField", FieldMetadataType::RawJson, None),
+                json!(1),
+            ),
+            (
+                field(13, "sampleField", FieldMetadataType::Relation, None),
+                json!("bad"),
+            ),
+            (
+                field(14, "sampleField", FieldMetadataType::MorphRelation, None),
+                json!("bad"),
+            ),
+            (
+                field(15, "sampleField", FieldMetadataType::Phones, None),
+                json!({ "primaryPhoneNumber": 7 }),
+            ),
+            (
+                field(16, "sampleField", FieldMetadataType::Emails, None),
+                json!({ "primaryEmail": "bad" }),
+            ),
+            (
+                field(17, "sampleField", FieldMetadataType::Files, None),
+                json!(1),
+            ),
+            (
+                field(18, "sampleField", FieldMetadataType::FullName, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(19, "sampleField", FieldMetadataType::Address, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(20, "sampleField", FieldMetadataType::Currency, None),
+                json!({ "currencyCode": "ZZZ" }),
+            ),
+            (
+                field(21, "sampleField", FieldMetadataType::Actor, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(22, "sampleField", FieldMetadataType::RichText, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(23, "sampleField", FieldMetadataType::Links, None),
+                json!({ "unknown": 1 }),
+            ),
+            (
+                field(24, "sampleField", FieldMetadataType::TsVector, None),
+                json!("sample"),
+            ),
+        ];
+
+        for (field, value) in cases {
+            let model = model_with(vec![field]);
+            let error = validate_record_data(&model, &record(vec![("sampleField", value)]))
+                .expect_err("invalid field value must be rejected");
+
+            assert_eq!(error.code, crate::validation::error::INVALID_ARGS_DATA);
+            assert!(error.message.contains("sampleField"), "{}", error.message);
+            assert!(!error.user_friendly_message.is_empty());
+        }
+    }
+
+    #[test]
+    fn dispatcher_accepts_upstream_text_date_and_numeric_inputs() {
+        let model = model_with(vec![
+            field(0, "name", FieldMetadataType::Text, None),
+            field(1, "amount", FieldMetadataType::Numeric, None),
+            field(2, "date", FieldMetadataType::Date, None),
+            field(3, "dateTime", FieldMetadataType::DateTime, None),
+            field(4, "rating", FieldMetadataType::Rating, None),
+            field(5, "tags", FieldMetadataType::MultiSelect, None),
+            field(6, "number", FieldMetadataType::Number, None),
+        ]);
+        let mut rating = model.fields_by_name.get("rating").unwrap().clone();
+        rating.options = Some(json!([{ "value": "ONE" }, { "value": "TWO" }]));
+        let mut tags = model.fields_by_name.get("tags").unwrap().clone();
+        tags.options = Some(json!([{ "value": "ONE" }, { "value": "TWO" }]));
+        let mut fields = model.fields_by_name.clone();
+        fields.insert(String::from("rating"), rating);
+        fields.insert(String::from("tags"), tags);
+        let model = ObjectModel {
+            fields_by_name: fields,
+            ..model
+        };
+        let long_text = "x".repeat(65_536);
+
+        assert!(validate_record_data(
+            &model,
+            &record(vec![
+                ("name", json!(long_text)),
+                ("amount", json!("")),
+                ("date", json!("2026/11/30")),
+                ("dateTime", json!("2026-11-30T12:34:56Z")),
+                ("rating", json!("TWO")),
+                ("tags", json!("ONE")),
+                ("number", json!(1.7976931348623157e308)),
+            ])
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn files_setting_enforces_the_metadata_value_limit() {
+        let model = model_with(vec![field(
+            0,
+            "attachments",
+            FieldMetadataType::Files,
+            Some(json!({ "maxNumberOfValues": 0 })),
+        )]);
+        let error = validate_record_data(
+            &model,
+            &record(vec![(
+                "attachments",
+                json!([{
+                    "fileId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+                    "label": "File"
+                }]),
+            )]),
+        )
+        .unwrap_err();
+
+        assert_eq!(
+            error.message,
+            "Max number of files is 0 for field \"attachments\""
+        );
+        assert_eq!(
+            error.user_friendly_message,
+            "Max number of files is 0 for field \"attachments\""
         );
     }
 

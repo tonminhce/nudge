@@ -467,6 +467,10 @@ pub fn set_column_cast(shape: &TableShape, column_name: &str) -> Result<String, 
         .column(column_name)
         .ok_or_else(|| RepositoryError::unknown_column(column_name, &shape.name_singular))?;
 
+    if column.is_enum_column || ACTOR_SOURCE_ENUM_COLUMNS.contains(&column_name) {
+        return enum_column_cast(shape, column);
+    }
+
     Ok(match column.field_metadata_type {
         FieldMetadataType::Uuid
         | FieldMetadataType::Relation
@@ -474,17 +478,22 @@ pub fn set_column_cast(shape: &TableShape, column_name: &str) -> Result<String, 
         FieldMetadataType::RawJson | FieldMetadataType::Files => String::from("::jsonb"),
         FieldMetadataType::DateTime => String::from("::timestamptz"),
         FieldMetadataType::Date => String::from("::date"),
-        FieldMetadataType::Select if ACTOR_SOURCE_ENUM_COLUMNS.contains(&column_name) => {
-            let enum_name =
-                crate::metadata::names::compute_postgres_enum_name(&shape.table_name, column_name);
-
-            format!(
-                "::text::{}.{}",
-                quote_identifier(&shape.schema_name)?,
-                quote_identifier(&enum_name)?
-            )
-        }
         _ => String::new(),
+    })
+}
+
+fn enum_column_cast(shape: &TableShape, column: &ColumnShape) -> Result<String, RepositoryError> {
+    let enum_name =
+        crate::metadata::names::compute_postgres_enum_name(&shape.table_name, &column.column_name);
+    let qualified_enum = format!(
+        "{}.{}",
+        quote_identifier(&shape.schema_name)?,
+        quote_identifier(&enum_name)?
+    );
+
+    Ok(match column.field_metadata_type {
+        FieldMetadataType::MultiSelect => format!("::text[]::{qualified_enum}[]"),
+        _ => format!("::text::{qualified_enum}"),
     })
 }
 
