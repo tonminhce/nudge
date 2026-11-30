@@ -596,7 +596,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                 let document = find_many_query(
                     &object,
                     FindManyArgs {
-                        first: Some(1),
+                        limit: Some(1),
                         filter: Some(serde_json::json!({"id": {"eq": id}})),
                         depth: 1,
                         ..Default::default()

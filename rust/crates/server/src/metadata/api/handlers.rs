@@ -50,6 +50,10 @@ use super::service::OptionOperation;
 use super::service::PageLayoutRow;
 use super::service::PageLayoutTabRow;
 use super::service::PageLayoutWidgetRow;
+use super::service::ViewFieldRow;
+use super::service::ViewFilterGroupRow;
+use super::service::ViewFilterRow;
+use super::service::ViewSortRow;
 use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
@@ -1664,6 +1668,22 @@ async fn assert_origin_serves_workspace(
     Err(AuthError::workspace_not_found("Workspace not found"))
 }
 
+#[derive(sqlx::FromRow)]
+struct CurrentUserRow {
+    id: Uuid,
+    email: String,
+    first_name: String,
+    last_name: Option<String>,
+    is_email_verified: bool,
+    locale: String,
+    time_zone: String,
+    date_format: String,
+    time_format: String,
+    number_format: String,
+    color_scheme: String,
+    ui_scale: String,
+}
+
 async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let auth = ctx
         .auth
@@ -1671,9 +1691,12 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     let user_id = auth
         .user_id
         .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
-    let row = sqlx::query_as::<_, (Uuid, String, String, Option<String>, bool)>(
-        "SELECT id, email, \"firstName\", \"lastName\", \"isEmailVerified\" \
-         FROM core.\"user\" WHERE id = $1",
+    let row = sqlx::query_as::<_, CurrentUserRow>(
+        "SELECT id, email, \"firstName\" AS first_name, \"lastName\" AS last_name, \
+         \"isEmailVerified\" AS is_email_verified, locale, \"timeZone\" AS time_zone, \
+         \"dateFormat\" AS date_format, \"timeFormat\" AS time_format, \
+         \"numberFormat\" AS number_format, \"colorScheme\" AS color_scheme, \
+         \"uiScale\" AS ui_scale FROM core.\"user\" WHERE id = $1",
     )
     .bind(user_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1688,12 +1711,19 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
             .await
             .map_err(|error| GraphQlError::from_auth_error(&error))?;
     let mut record = json!({
-        "id": row.0,
-        "email": row.1,
-        "firstName": row.2,
-        "lastName": row.3,
-        "isEmailVerified": row.4,
+        "id": row.id,
+        "email": row.email,
+        "firstName": row.first_name,
+        "lastName": row.last_name,
+        "isEmailVerified": row.is_email_verified,
         "onboardingStatus": onboarding_status,
+        "locale": row.locale,
+        "timeZone": row.time_zone,
+        "dateFormat": row.date_format,
+        "timeFormat": row.time_format,
+        "numberFormat": row.number_format,
+        "colorScheme": row.color_scheme,
+        "uiScale": row.ui_scale,
     });
     if let Some(workspace) = workspace {
         record["currentUserWorkspace"] = workspace;
@@ -1735,18 +1765,6 @@ async fn list_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> 
     )
     .await
 }
-
-const VIEW_COLUMNS: &str = concat!(
-    "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, ",
-    "type::text AS view_type, icon, visibility::text AS visibility, ",
-    "\"createdByUserWorkspaceId\" AS created_by_user_workspace_id, ",
-    "\"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, ",
-    "\"shouldHideEmptyGroups\" AS should_hide_empty_groups, ",
-    "(SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o ",
-    "WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, ",
-    "(SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o ",
-    "WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_plural"
-);
 
 const VIEW_FILTER_FIELDS: &[(&str, &str, &str)] = &[
     ("id", "id", "uuid"),
@@ -1791,6 +1809,12 @@ const VIEW_GROUP_COLUMNS: &str = concat!(
 const VIEW_FIELD_GROUP_COLUMNS: &str = concat!(
     "id, name, position, \"isVisible\" AS is_visible, \"viewId\" AS view_id, ",
     "\"isActive\" AS is_active"
+);
+
+const VIEW_FILTER_GROUP_COLUMNS: &str = concat!(
+    "id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, ",
+    "\"logicalOperator\"::text AS logical_operator, ",
+    "\"positionInViewFilterGroup\" AS position, \"viewId\" AS view_id"
 );
 
 enum ViewParam {
@@ -1953,8 +1977,9 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
         })
         .unwrap_or_default();
     let mut sql = format!(
-        "SELECT {VIEW_COLUMNS} FROM core.view WHERE \"workspaceId\" = $1 \
-         AND \"deletedAt\" IS NULL"
+        "SELECT {} FROM core.view WHERE \"workspaceId\" = $1 \
+         AND \"deletedAt\" IS NULL",
+        views::VIEW_NODE_COLUMNS
     );
     let mut params: Vec<ViewParam> = Vec::new();
     let mut index = 2;
@@ -1991,18 +2016,25 @@ async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
 
     sql.push_str(" ORDER BY position, id");
 
-    let views = upstream_view_rows(ctx, &sql, &params, view_dto).await?;
-    include_view_groups(ctx, views).await
+    let views = upstream_view_rows(ctx, &sql, &params, views::view_node_dto).await?;
+    include_view_children(ctx, views).await
 }
 
 async fn get_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let id = upstream_view_id(ctx, "view").await?;
 
-    let view = upstream_view_single(ctx, "view", VIEW_COLUMNS, id, view_dto).await?;
+    let view = upstream_view_single(
+        ctx,
+        "view",
+        views::VIEW_NODE_COLUMNS,
+        id,
+        views::view_node_dto,
+    )
+    .await?;
     if !view_is_visible_to_user(ctx, &view) {
         return Ok(Value::Null);
     }
-    include_view_groups(ctx, view).await
+    include_view_children(ctx, view).await
 }
 
 fn view_is_visible_to_user(ctx: &OperationContext<'_>, view: &Value) -> bool {
@@ -2121,6 +2153,285 @@ async fn include_view_groups(
     Ok(payload)
 }
 
+const VIEW_CHILD_SELECTIONS: &[&str] = &[
+    "viewFields",
+    "viewFieldGroups",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups",
+];
+
+type ViewChildren = HashMap<Uuid, HashMap<&'static str, Vec<Value>>>;
+
+fn requested_view_children(ctx: &OperationContext<'_>) -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = VIEW_CHILD_SELECTIONS
+        .iter()
+        .copied()
+        .filter(|name| {
+            ctx.selection
+                .selection
+                .iter()
+                .any(|field| field.name == *name)
+        })
+        .collect();
+
+    let groups_ask_for_fields = ctx
+        .selection
+        .selection
+        .iter()
+        .find(|field| field.name == "viewFieldGroups")
+        .map(|field| {
+            field
+                .selection
+                .iter()
+                .any(|child| child.name == "viewFields")
+        })
+        .unwrap_or(false);
+
+    if groups_ask_for_fields && !names.contains(&"viewFields") {
+        names.push("viewFields");
+    }
+
+    names
+}
+
+async fn view_child_rows<R>(
+    ctx: &OperationContext<'_>,
+    table: &str,
+    columns: &str,
+    order: &str,
+    view_ids: &[Uuid],
+) -> Result<Vec<R>, GraphQlError>
+where
+    R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
+{
+    sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
+         AND \"viewId\" = ANY($2) AND \"deletedAt\" IS NULL ORDER BY {order}, id"
+    )))
+    .bind(ctx.workspace_id)
+    .bind(view_ids)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))
+}
+
+fn push_view_children<R>(
+    children: &mut ViewChildren,
+    name: &'static str,
+    rows: &[R],
+    mut entry_for: impl FnMut(&R) -> (Uuid, Value),
+) {
+    for row in rows {
+        let (view_id, dto) = entry_for(row);
+
+        children
+            .entry(view_id)
+            .or_default()
+            .entry(name)
+            .or_default()
+            .push(dto);
+    }
+}
+
+async fn load_view_children(
+    ctx: &OperationContext<'_>,
+    view_ids: &[Uuid],
+    names: &[&'static str],
+) -> Result<ViewChildren, GraphQlError> {
+    let mut children: ViewChildren = HashMap::new();
+
+    for name in names {
+        match *name {
+            "viewFields" => {
+                let rows = view_child_rows::<ViewFieldRow>(
+                    ctx,
+                    "viewField",
+                    VIEW_FIELD_COLUMNS,
+                    "position",
+                    view_ids,
+                )
+                .await?;
+                push_view_children(&mut children, "viewFields", &rows, |row| {
+                    (row.view_id, view_field_dto(row))
+                });
+            }
+            "viewFieldGroups" => {
+                let rows = view_child_rows::<views::ViewFieldGroupRow>(
+                    ctx,
+                    "viewFieldGroup",
+                    VIEW_FIELD_GROUP_COLUMNS,
+                    "position",
+                    view_ids,
+                )
+                .await?;
+                push_view_children(&mut children, "viewFieldGroups", &rows, |row| {
+                    (row.view_id, view_field_group_dto(row))
+                });
+            }
+            "viewFilters" => {
+                let rows = view_child_rows::<ViewFilterRow>(
+                    ctx,
+                    "viewFilter",
+                    VIEW_FILTER_COLUMNS,
+                    "\"positionInViewFilterGroup\"",
+                    view_ids,
+                )
+                .await?;
+                push_view_children(&mut children, "viewFilters", &rows, |row| {
+                    (row.view_id, view_filter_dto(row))
+                });
+            }
+            "viewFilterGroups" => {
+                let rows = view_child_rows::<ViewFilterGroupRow>(
+                    ctx,
+                    "viewFilterGroup",
+                    VIEW_FILTER_GROUP_COLUMNS,
+                    "\"positionInViewFilterGroup\"",
+                    view_ids,
+                )
+                .await?;
+                push_view_children(&mut children, "viewFilterGroups", &rows, |row| {
+                    (row.view_id, view_filter_group_dto(row))
+                });
+            }
+            "viewSorts" => {
+                let rows = view_child_rows::<ViewSortRow>(
+                    ctx,
+                    "viewSort",
+                    VIEW_SORT_COLUMNS,
+                    "id",
+                    view_ids,
+                )
+                .await?;
+                push_view_children(&mut children, "viewSorts", &rows, |row| {
+                    (row.view_id, view_sort_dto(row))
+                });
+            }
+            "viewGroups" => {
+                let rows = view_child_rows::<views::ViewGroupRow>(
+                    ctx,
+                    "viewGroup",
+                    VIEW_GROUP_COLUMNS,
+                    "position",
+                    view_ids,
+                )
+                .await?;
+                push_view_children(&mut children, "viewGroups", &rows, |row| {
+                    (row.view_id, view_group_dto(row))
+                });
+            }
+            _ => {}
+        }
+    }
+
+    Ok(children)
+}
+
+fn attach_group_fields(children: &mut ViewChildren) {
+    let mut fields_by_group: HashMap<String, Vec<Value>> = HashMap::new();
+
+    for entries in children.values() {
+        let Some(fields) = entries.get("viewFields") else {
+            continue;
+        };
+
+        for field in fields {
+            let Some(group_id) = field.get("viewFieldGroupId").and_then(Value::as_str) else {
+                continue;
+            };
+
+            fields_by_group
+                .entry(group_id.to_string())
+                .or_default()
+                .push(field.clone());
+        }
+    }
+
+    for entries in children.values_mut() {
+        let Some(groups) = entries.get_mut("viewFieldGroups") else {
+            continue;
+        };
+
+        for group in groups.iter_mut() {
+            let group_id = group
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let fields = fields_by_group.get(&group_id).cloned().unwrap_or_default();
+
+            if let Some(object) = group.as_object_mut() {
+                object.insert("viewFields".to_string(), Value::Array(fields));
+            }
+        }
+    }
+}
+
+fn attach_view_children(value: &mut Value, children: &mut ViewChildren, names: &[&'static str]) {
+    if let Some(items) = value.as_array_mut() {
+        for item in items {
+            attach_view_children(item, children, names);
+        }
+        return;
+    }
+
+    if let Some(edges) = value.get_mut("edges").and_then(Value::as_array_mut) {
+        for edge in edges {
+            if let Some(node) = edge.get_mut("node") {
+                attach_view_children(node, children, names);
+            }
+        }
+        return;
+    }
+
+    if let Some(node) = value.get_mut("node") {
+        attach_view_children(node, children, names);
+        return;
+    }
+
+    let Some(id) = value
+        .get("id")
+        .and_then(Value::as_str)
+        .and_then(|id| Uuid::parse_str(id).ok())
+    else {
+        return;
+    };
+
+    let entries = children.entry(id).or_default();
+
+    if let Some(object) = value.as_object_mut() {
+        for name in names {
+            let values = entries.remove(*name).unwrap_or_default();
+            object.insert(name.to_string(), Value::Array(values));
+        }
+    }
+}
+
+async fn include_view_children(
+    ctx: &OperationContext<'_>,
+    mut payload: Value,
+) -> Result<Value, GraphQlError> {
+    let names = requested_view_children(ctx);
+    if names.is_empty() {
+        return Ok(payload);
+    }
+
+    let mut view_ids = Vec::new();
+    collect_view_ids(&payload, &mut view_ids);
+    view_ids.sort_unstable();
+    view_ids.dedup();
+    if view_ids.is_empty() {
+        return Ok(payload);
+    }
+
+    let mut children = load_view_children(ctx, &view_ids, &names).await?;
+    attach_group_fields(&mut children);
+    attach_view_children(&mut payload, &mut children, &names);
+    Ok(payload)
+}
+
 async fn get_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let view_id = upstream_view_children_id(ctx, "view field").await?;
 
@@ -2167,9 +2478,7 @@ async fn get_view_filter_groups(ctx: &OperationContext<'_>) -> Result<Value, Gra
     upstream_view_children(
         ctx,
         "viewFilterGroup",
-        "id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
-         \"logicalOperator\"::text AS logical_operator, \
-         \"positionInViewFilterGroup\" AS position, \"viewId\" AS view_id",
+        VIEW_FILTER_GROUP_COLUMNS,
         "\"positionInViewFilterGroup\"",
         view_id,
         view_filter_group_dto,
@@ -2183,9 +2492,7 @@ async fn get_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, Grap
     upstream_view_single(
         ctx,
         "viewFilterGroup",
-        "id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
-         \"logicalOperator\"::text AS logical_operator, \
-         \"positionInViewFilterGroup\" AS position, \"viewId\" AS view_id",
+        VIEW_FILTER_GROUP_COLUMNS,
         id,
         view_filter_group_dto,
     )

@@ -62,7 +62,7 @@ async fn front_core_round_trips_the_live_reference_metadata_and_people_query() {
     let document = find_many_query(
         person,
         FindManyArgs {
-            first: Some(2),
+            limit: Some(2),
             ..Default::default()
         },
     )

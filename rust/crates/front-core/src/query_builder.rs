@@ -9,12 +9,17 @@ use serde_json::Value;
 #[serde(rename_all = "camelCase")]
 pub struct GraphQLDocument {
     pub query: String,
+    pub operation_name: String,
     pub variables: Map<String, Value>,
 }
 
 impl GraphQLDocument {
-    fn new(query: String, variables: Map<String, Value>) -> Self {
-        Self { query, variables }
+    fn new(query: String, operation_name: impl Into<String>, variables: Map<String, Value>) -> Self {
+        Self {
+            query,
+            operation_name: operation_name.into(),
+            variables,
+        }
     }
 }
 
@@ -24,17 +29,18 @@ pub enum QueryBuildError {
     InvalidObjectName(String),
 }
 
+pub const DEFAULT_PAGE_SIZE: usize = 60;
+
+pub const WORKSPACE_MEMBER_PROJECTION: &str = "id name { firstName lastName } avatarUrl";
+
 #[derive(Debug, Clone, Default)]
 pub struct FindManyArgs {
     pub filter: Option<Value>,
     pub order_by: Option<Value>,
-    pub first: Option<usize>,
-    pub last: Option<usize>,
+    pub limit: Option<usize>,
     pub after: Option<String>,
-    pub before: Option<String>,
     pub offset: Option<i64>,
     pub depth: usize,
-    pub include_total_count: Option<bool>,
 }
 
 pub fn find_many_query(
@@ -55,60 +61,68 @@ pub fn find_many_query(
         },
     );
     let mut variables = Map::new();
-    let mut arguments = Vec::new();
+    variables.insert(
+        String::from("filter"),
+        args.filter.unwrap_or_else(|| Value::Object(Map::new())),
+    );
+    variables.insert(
+        String::from("orderBy"),
+        args.order_by.unwrap_or_else(|| Value::Array(Vec::new())),
+    );
+    variables.insert(
+        String::from("lastCursor"),
+        args.after.map_or(Value::Null, Value::String),
+    );
+    variables.insert(
+        String::from("limit"),
+        Value::from(args.limit.unwrap_or(DEFAULT_PAGE_SIZE)),
+    );
+    variables.insert(
+        String::from("offset"),
+        args.offset.map_or(Value::Null, Value::from),
+    );
 
-    if let Some(filter) = args.filter {
-        arguments.push(String::from("filter: $filter"));
-        variables.insert(String::from("filter"), filter);
-    }
-
-    if let Some(order_by) = args.order_by {
-        arguments.push(String::from("orderBy: $orderBy"));
-        variables.insert(String::from("orderBy"), order_by);
-    }
-
-    if let Some(first) = args.first.or_else(|| args.last.is_none().then_some(60)) {
-        arguments.push(String::from("first: $first"));
-        variables.insert(String::from("first"), Value::from(first));
-    }
-
-    if let Some(last) = args.last {
-        arguments.push(String::from("last: $last"));
-        variables.insert(String::from("last"), Value::from(last));
-    }
-
-    if let Some(after) = args.after {
-        arguments.push(String::from("after: $after"));
-        variables.insert(String::from("after"), Value::String(after));
-    }
-
-    if let Some(before) = args.before {
-        arguments.push(String::from("before: $before"));
-        variables.insert(String::from("before"), Value::String(before));
-    }
-
-    if let Some(offset) = args.offset {
-        arguments.push(String::from("offset: $offset"));
-        variables.insert(String::from("offset"), Value::from(offset));
-    }
-
-    let variable_definitions = variables
-        .iter()
-        .map(|(name, value)| format!("${name}: {}", variable_type(name, value, &type_name)))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let arguments = arguments.join(", ");
-    let total_count = if args.include_total_count.unwrap_or(true) {
-        " totalCount"
-    } else {
-        ""
-    };
+    let variable_definitions = format!(
+        "$filter: {type_name}FilterInput, $orderBy: [{type_name}OrderByInput], \
+         $lastCursor: String, $limit: Int, $offset: Int"
+    );
     let query = format!(
-        "query {operation}({variable_definitions}) {{ {}({arguments}) {{ edges {{ node {{ {projection} }} cursor }} pageInfo {{ hasNextPage hasPreviousPage startCursor endCursor }}{total_count} }} }}",
+        "query {operation}({variable_definitions}) {{ {}(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) {{ edges {{ node {{ {projection} }} cursor }} pageInfo {{ hasNextPage hasPreviousPage startCursor endCursor }} totalCount }} }}",
         object.name_plural
     );
 
-    Ok(GraphQLDocument::new(query, variables))
+    Ok(GraphQLDocument::new(query, operation, variables))
+}
+
+pub fn aggregate_query(
+    object: &ObjectMetadata,
+    filter: Option<Value>,
+) -> Result<GraphQLDocument, QueryBuildError> {
+    validate_object_name(&object.name_singular)?;
+    validate_object_name(&object.name_plural)?;
+
+    let type_name = pascal_case(&object.name_singular);
+    let operation = format!("Aggregate{}", pascal_case(&object.name_plural));
+    let mut variables = Map::new();
+    variables.insert(
+        String::from("filter"),
+        filter.unwrap_or_else(|| Value::Object(Map::new())),
+    );
+    let query = format!(
+        "query {operation}($filter: {type_name}FilterInput) {{ {}(filter: $filter) {{ totalCount }} }}",
+        object.name_plural
+    );
+
+    Ok(GraphQLDocument::new(query, operation, variables))
+}
+
+pub fn find_one_workspace_member_query(id: String) -> GraphQLDocument {
+    let mut variables = Map::new();
+    variables.insert(String::from("objectRecordId"), Value::String(id));
+    let query = format!(
+        "query FindOneWorkspaceMember($objectRecordId: UUID!) {{ workspaceMember(filter: {{ id: {{ eq: $objectRecordId }} }}) {{ {WORKSPACE_MEMBER_PROJECTION} }} }}"
+    );
+    GraphQLDocument::new(query, "FindOneWorkspaceMember", variables)
 }
 
 pub fn create_one_mutation(
@@ -124,7 +138,11 @@ pub fn create_one_mutation(
     let query = format!(
         "mutation CreateOne{singular}($data: {type_name}!) {{ create{singular}(data: $data) {{ {projection} }} }}"
     );
-    Ok(GraphQLDocument::new(query, variables))
+    Ok(GraphQLDocument::new(
+        query,
+        format!("CreateOne{singular}"),
+        variables,
+    ))
 }
 
 pub fn update_one_mutation(
@@ -142,7 +160,11 @@ pub fn update_one_mutation(
     let query = format!(
         "mutation UpdateOne{singular}($id: UUID!, $data: {type_name}!) {{ update{singular}(id: $id, data: $data) {{ {projection} }} }}"
     );
-    Ok(GraphQLDocument::new(query, variables))
+    Ok(GraphQLDocument::new(
+        query,
+        format!("UpdateOne{singular}"),
+        variables,
+    ))
 }
 
 pub fn merge_many_mutation(
@@ -176,7 +198,11 @@ pub fn merge_many_mutation(
     let query = format!(
         "mutation Merge{plural}($ids: [UUID!]!, $conflictPriorityIndex: Int!, $dryRun: Boolean) {{ {mutation_field}(ids: $ids, conflictPriorityIndex: $conflictPriorityIndex, dryRun: $dryRun) {{ {projection} }} }}"
     );
-    Ok(GraphQLDocument::new(query, variables))
+    Ok(GraphQLDocument::new(
+        query,
+        format!("Merge{plural}"),
+        variables,
+    ))
 }
 
 pub fn record_action_mutation(
@@ -198,7 +224,11 @@ pub fn record_action_mutation(
         "mutation {resolver_title}{singular}($id: UUID!) {{ {resolver}{singular}(id: $id) {{ {projection} }} }}",
         resolver_title = resolver
     );
-    Ok(GraphQLDocument::new(query, variables))
+    let operation = format!(
+        "{resolver_title}{singular}",
+        resolver_title = pascal_case(resolver)
+    );
+    Ok(GraphQLDocument::new(query, operation, variables))
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -206,20 +236,6 @@ pub enum RecordAction {
     Delete,
     Destroy,
     Restore,
-}
-
-fn variable_type(name: &str, value: &Value, type_name: &str) -> String {
-    match name {
-        "filter" => format!("{type_name}FilterInput"),
-        "orderBy" => format!("[{type_name}OrderByInput]"),
-        "after" | "before" => String::from("String"),
-        "offset" => String::from("Int"),
-        "first" | "last" => String::from("Int"),
-        _ if value.is_boolean() => String::from("Boolean"),
-        _ if value.is_i64() || value.is_u64() => String::from("Int"),
-        _ if value.is_f64() => String::from("Float"),
-        _ => String::from("String"),
-    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -287,7 +303,7 @@ pub fn search_query(args: SearchQueryArgs) -> GraphQLDocument {
             .collect::<Vec<_>>()
             .join(", ")
     );
-    GraphQLDocument::new(query, variables)
+    GraphQLDocument::new(query, "Search", variables)
 }
 
 pub fn find_duplicates_query(
@@ -313,7 +329,11 @@ pub fn find_duplicates_query(
         "query FindDuplicate{singular}($ids: [UUID!]!) {{ {}Duplicates(ids: $ids) {{ edges {{ node {{ {projection} }} cursor }} pageInfo {{ hasNextPage startCursor endCursor }} }} }}",
         object.name_singular
     );
-    Ok(GraphQLDocument::new(query, variables))
+    Ok(GraphQLDocument::new(
+        query,
+        format!("FindDuplicate{singular}"),
+        variables,
+    ))
 }
 
 pub fn pascal_case(name: &str) -> String {
@@ -362,41 +382,77 @@ mod tests {
     }
 
     #[test]
-    fn find_many_query_matches_the_upstream_connection_shape() {
+    fn find_many_query_declares_the_upstream_variables_and_arguments() {
         let document = find_many_query(
             &person(),
             FindManyArgs {
-                first: Some(2),
+                limit: Some(2),
                 filter: Some(json!({"name": {"lastName": {"eq": "Zhao"}}})),
+                order_by: Some(json!([{"position": "AscNullsFirst"}])),
                 ..Default::default()
             },
         )
         .unwrap();
-        assert!(document.query.starts_with("query FindManyPeople("));
-        assert!(document.query.contains("$first: Int"));
-        assert!(document.query.contains("first: $first"));
-        assert!(document
-            .query
-            .contains("edges { node { id name { firstName lastName } } cursor }"));
-        assert!(document
-            .query
-            .contains("pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount"));
-        assert_eq!(document.variables["first"], 2);
+        assert_eq!(
+            document.query,
+            "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { id name { firstName lastName } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+        );
+        assert_eq!(document.variables["limit"], 2);
+        assert_eq!(
+            document.variables["filter"],
+            json!({"name": {"lastName": {"eq": "Zhao"}}})
+        );
+        assert_eq!(
+            document.variables["orderBy"],
+            json!([{"position": "AscNullsFirst"}])
+        );
+        assert!(document.variables["lastCursor"].is_null());
+        assert!(document.variables["offset"].is_null());
     }
 
     #[test]
-    fn find_many_query_can_skip_the_total_count_scan() {
+    fn find_many_query_always_sends_the_filter_argument() {
+        let document = find_many_query(&person(), FindManyArgs::default()).unwrap();
+        assert!(document.query.contains("filter: $filter"));
+        assert_eq!(document.variables["filter"], json!({}));
+        assert_eq!(document.variables["limit"], 60);
+        assert_eq!(document.variables["orderBy"], json!([]));
+    }
+
+    #[test]
+    fn find_many_query_sends_the_cursor_and_offset_it_was_given() {
         let document = find_many_query(
             &person(),
             FindManyArgs {
+                limit: Some(20),
                 after: Some(String::from("cursor")),
-                include_total_count: Some(false),
+                offset: Some(40),
                 ..Default::default()
             },
         )
         .unwrap();
-        assert!(!document.query.contains("totalCount"));
-        assert!(document.query.contains("after: $after"));
+        assert_eq!(document.variables["lastCursor"], "cursor");
+        assert_eq!(document.variables["offset"], 40);
+    }
+
+    #[test]
+    fn aggregate_query_sends_the_total_count_in_its_own_operation() {
+        let document = aggregate_query(&person(), None).unwrap();
+        assert_eq!(
+            document.query,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+        );
+        assert_eq!(document.variables["filter"], json!({}));
+    }
+
+    #[test]
+    fn find_one_workspace_member_query_filters_on_the_object_record_id() {
+        let document = find_one_workspace_member_query(String::from("member-1"));
+        assert_eq!(
+            document.query,
+            "query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: { id: { eq: $objectRecordId } }) { id name { firstName lastName } avatarUrl } }"
+        );
+        assert_eq!(document.variables["objectRecordId"], "member-1");
     }
 
     #[test]

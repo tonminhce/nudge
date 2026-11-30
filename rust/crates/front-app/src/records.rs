@@ -8,9 +8,12 @@ use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::projection::ObjectMetadata;
+use front_core::query_builder::aggregate_query;
 use front_core::query_builder::find_many_query;
+use front_core::query_builder::find_one_workspace_member_query;
 use front_core::query_builder::pascal_case;
 use front_core::query_builder::FindManyArgs;
+use front_core::query_builder::GraphQLDocument;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use futures_util::stream::{self, StreamExt, TryStreamExt};
@@ -24,10 +27,39 @@ use serde_json::Value;
 use crate::record_filters::combine_filters;
 
 const OBJECTS_QUERY: &str = r#"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"#;
-const VIEWS_QUERY: &str = r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"#;
-const VIEW_FIELDS_QUERY: &str = r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"#;
-const VIEW_FILTERS_QUERY: &str = r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"#;
-const VIEW_SORTS_QUERY: &str = r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"#;
+const VIEWS_OPERATION_NAMES: &[&str] = &[
+    "FindAllViews",
+    "FindFieldsWidgetViews",
+    "FindTableWidgetViews",
+];
+const VIEW_TYPE_BATCHES: &[&[&str]] = &[
+    &["TABLE", "KANBAN", "CALENDAR", "LIST"],
+    &["FIELDS_WIDGET"],
+    &[
+        "TABLE_WIDGET",
+        "KANBAN_WIDGET",
+        "LIST_WIDGET",
+        "CALENDAR_WIDGET",
+    ],
+];
+const VIEWS_SELECTION: &str = "id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible }";
+
+fn views_query(operation_name: &str) -> String {
+    format!("query {operation_name}($viewTypes: [ViewType!]) {{ getViews(viewTypes: $viewTypes) {{ {VIEWS_SELECTION} }} }}")
+}
+
+fn view_types_for(operation_name: &str) -> Value {
+    let index = VIEWS_OPERATION_NAMES
+        .iter()
+        .position(|name| *name == operation_name)
+        .unwrap_or(0);
+    let types: Vec<Value> = VIEW_TYPE_BATCHES[index]
+        .iter()
+        .map(|view_type| Value::String((*view_type).to_string()))
+        .collect();
+
+    Value::Array(types)
+}
 const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
 const GROUP_COUNT_CONCURRENCY: usize = 4;
 const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
@@ -89,7 +121,7 @@ pub struct RecordPageArgs {
     pub filter: Option<Value>,
     pub order_by: Option<Value>,
     pub depth: usize,
-    pub include_total_count: bool,
+    pub limit: Option<usize>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -189,41 +221,25 @@ async fn fetch_record_metadata(token: &str) -> Result<RecordMetadata, String> {
         .execute_data(&crate::app::server_url(), OBJECTS_QUERY, options.clone())
         .await
         .map_err(|error| error.to_string())?;
-    let views_response = BrowserGraphQLClient::new()
-        .execute_data(&crate::app::server_url(), VIEWS_QUERY, options.clone())
-        .await
-        .map_err(|error| error.to_string())?;
-    let view_fields_response = BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            VIEW_FIELDS_QUERY,
-            options.clone(),
-        )
-        .await
-        .map_err(|error| error.to_string())?;
-    let view_filters_response = BrowserGraphQLClient::new()
-        .execute_data(
-            &crate::app::server_url(),
-            VIEW_FILTERS_QUERY,
-            options.clone(),
-        )
-        .await
-        .map_err(|error| error.to_string())?;
-    let view_sorts_response = BrowserGraphQLClient::new()
-        .execute_data(&crate::app::server_url(), VIEW_SORTS_QUERY, options)
-        .await
-        .map_err(|error| error.to_string())?;
-    let mut view_metadata =
-        front_core::metadata_store::RecordViewMetadata::from_response(&views_response);
-    view_metadata.view_fields =
-        front_core::metadata_store::RecordViewMetadata::from_response(&view_fields_response)
-            .view_fields;
-    view_metadata.view_filters =
-        front_core::metadata_store::RecordViewMetadata::from_response(&view_filters_response)
-            .view_filters;
-    view_metadata.view_sorts =
-        front_core::metadata_store::RecordViewMetadata::from_response(&view_sorts_response)
-            .view_sorts;
+    let mut view_metadata = front_core::metadata_store::RecordViewMetadata::default();
+
+    for operation_name in VIEWS_OPERATION_NAMES {
+        let response = BrowserGraphQLClient::new()
+            .execute_data(
+                &crate::app::server_url(),
+                &views_query(operation_name),
+                options
+                    .clone()
+                    .operation_name(*operation_name)
+                    .variables(json!({ "viewTypes": view_types_for(operation_name) })),
+            )
+            .await
+            .map_err(|error| error.to_string())?;
+
+        view_metadata
+            .merge(front_core::metadata_store::RecordViewMetadata::from_response(&response));
+    }
+
     Ok(RecordMetadata {
         objects: ObjectMetadata::from_metadata_response(&objects_response),
         view_metadata,
@@ -249,7 +265,7 @@ pub async fn load_records(
     object: &ObjectMetadata,
     args: RecordPageArgs,
 ) -> Result<Value, String> {
-    load_records_page(token, object, args, 60, None).await
+    load_records_page(token, object, args, None).await
 }
 
 pub async fn load_records_cancellable(
@@ -258,7 +274,7 @@ pub async fn load_records_cancellable(
     args: RecordPageArgs,
     cancellation: &RecordScanCancellation,
 ) -> Result<Value, String> {
-    load_records_page(token, object, args, 60, Some(cancellation.clone())).await
+    load_records_page(token, object, args, Some(cancellation.clone())).await
 }
 
 pub async fn load_record_total_count(
@@ -267,18 +283,9 @@ pub async fn load_record_total_count(
     filter: Option<Value>,
     cancellation: &RecordScanCancellation,
 ) -> Result<i64, String> {
-    let response = load_records_page(
-        token,
-        object,
-        RecordPageArgs {
-            filter,
-            include_total_count: true,
-            ..Default::default()
-        },
-        0,
-        Some(cancellation.clone()),
-    )
-    .await?;
+    cancellation.ensure_active()?;
+    let document = aggregate_query(object, filter).map_err(|error| error.to_string())?;
+    let response = execute_core_document(token, &document, Some(cancellation)).await?;
     cancellation.ensure_active()?;
 
     Ok(response[object.name_plural.as_str()]["totalCount"]
@@ -286,45 +293,48 @@ pub async fn load_record_total_count(
         .unwrap_or(0))
 }
 
-async fn load_records_page(
+pub async fn load_workspace_members(
     token: &str,
-    object: &ObjectMetadata,
-    args: RecordPageArgs,
-    first: usize,
-    cancellation: Option<RecordScanCancellation>,
-) -> Result<Value, String> {
-    let RecordPageArgs {
-        after,
-        filter,
-        order_by,
-        depth,
-        include_total_count,
-    } = args;
-    if let Some(cancellation) = cancellation.as_ref() {
-        cancellation.ensure_active()?;
+    objects: &[ObjectMetadata],
+    ids: &[String],
+    cancellation: &RecordScanCancellation,
+) -> Result<HashMap<String, Value>, String> {
+    let mut members = HashMap::new();
+    if !objects
+        .iter()
+        .any(|object| object.name_singular == "workspaceMember")
+    {
+        return Ok(members);
     }
-    let document = find_many_query(
-        object,
-        FindManyArgs {
-            first: Some(first),
-            after,
-            filter,
-            order_by,
-            depth,
-            include_total_count: Some(include_total_count),
-            ..Default::default()
-        },
-    )
-    .map_err(|error| error.to_string())?;
+    for id in ids {
+        if members.contains_key(id) {
+            continue;
+        }
+        cancellation.ensure_active()?;
+        let document = find_one_workspace_member_query(id.clone());
+        let response = execute_core_document(token, &document, Some(cancellation)).await?;
+        if let Some(member) = response
+            .get("workspaceMember")
+            .filter(|member| !member.is_null())
+        {
+            members.insert(id.clone(), member.clone());
+        }
+    }
+    Ok(members)
+}
+
+async fn execute_core_document(
+    token: &str,
+    document: &GraphQLDocument,
+    cancellation: Option<&RecordScanCancellation>,
+) -> Result<Value, String> {
     let client = BrowserGraphQLClient::new();
     let options = RequestOptions::new(Endpoint::Core)
-        .variables(Value::Object(document.variables))
+        .operation_name(document.operation_name.clone())
+        .variables(Value::Object(document.variables.clone()))
         .bearer_token(token);
     #[cfg(target_arch = "wasm32")]
-    if let Some(signal) = cancellation
-        .as_ref()
-        .and_then(RecordScanCancellation::abort_signal)
-    {
+    if let Some(signal) = cancellation.and_then(RecordScanCancellation::abort_signal) {
         return client
             .execute_data_with_abort_signal(
                 &crate::app::server_url(),
@@ -341,6 +351,37 @@ async fn load_records_page(
         .execute_data(&crate::app::server_url(), &document.query, options)
         .await
         .map_err(|error| error.to_string())
+}
+
+async fn load_records_page(
+    token: &str,
+    object: &ObjectMetadata,
+    args: RecordPageArgs,
+    cancellation: Option<RecordScanCancellation>,
+) -> Result<Value, String> {
+    let RecordPageArgs {
+        after,
+        filter,
+        order_by,
+        depth,
+        limit,
+    } = args;
+    if let Some(cancellation) = cancellation.as_ref() {
+        cancellation.ensure_active()?;
+    }
+    let document = find_many_query(
+        object,
+        FindManyArgs {
+            limit,
+            after,
+            filter,
+            order_by,
+            depth,
+            ..Default::default()
+        },
+    )
+    .map_err(|error| error.to_string())?;
+    execute_core_document(token, &document, cancellation.as_ref()).await
 }
 
 fn record_group_filter(
@@ -414,10 +455,8 @@ pub async fn load_record_group_counts(
                 RecordPageArgs {
                     filter: Some(group_filter),
                     depth: 0,
-                    include_total_count: true,
                     ..Default::default()
                 },
-                0,
                 Some(cancellation.clone()),
             )
             .await?;
@@ -487,9 +526,8 @@ pub async fn load_group_records_page(
             )),
             order_by: query.order_by.clone(),
             depth: query.depth,
-            include_total_count: false,
+            limit: Some(KANBAN_RECORDS_PER_GROUP),
         },
-        KANBAN_RECORDS_PER_GROUP,
         Some(cancellation.clone()),
     )
     .await?;
@@ -620,7 +658,6 @@ pub async fn load_relation_group_labels(
             target,
             RecordPageArgs {
                 filter: Some(json!({ "id": { "in": ids } })),
-                include_total_count: false,
                 ..Default::default()
             },
             cancellation,
@@ -654,7 +691,6 @@ pub async fn load_relation_options(
             target,
             RecordPageArgs {
                 depth: 1,
-                include_total_count: false,
                 ..Default::default()
             },
         )
@@ -1352,6 +1388,68 @@ mod tests {
             ]
         }))
         .expect("view metadata")
+    }
+
+    #[test]
+    fn the_views_document_matches_the_upstream_operation_and_nested_selection() {
+        assert_eq!(
+            VIEWS_OPERATION_NAMES,
+            &[
+                "FindAllViews",
+                "FindFieldsWidgetViews",
+                "FindTableWidgetViews"
+            ]
+        );
+        assert_eq!(VIEWS_OPERATION_NAMES.len(), VIEW_TYPE_BATCHES.len());
+        assert_eq!(
+            view_types_for("FindAllViews"),
+            json!(["TABLE", "KANBAN", "CALENDAR", "LIST"])
+        );
+        assert_eq!(
+            view_types_for("FindFieldsWidgetViews"),
+            json!(["FIELDS_WIDGET"])
+        );
+        assert_eq!(
+            view_types_for("FindTableWidgetViews"),
+            json!([
+                "TABLE_WIDGET",
+                "KANBAN_WIDGET",
+                "LIST_WIDGET",
+                "CALENDAR_WIDGET"
+            ])
+        );
+
+        for operation_name in VIEWS_OPERATION_NAMES {
+            let document = views_query(operation_name);
+            assert!(
+                document.starts_with(&format!(
+                    "query {operation_name}($viewTypes: [ViewType!]) {{ \
+                     getViews(viewTypes: $viewTypes) {{ "
+                )),
+                "{operation_name} must send the upstream root and argument"
+            );
+
+            for collection in [
+                "viewFields",
+                "viewFieldGroups",
+                "viewFilters",
+                "viewFilterGroups",
+                "viewSorts",
+                "viewGroups",
+            ] {
+                assert!(
+                    document.contains(&format!("{collection} {{ ")),
+                    "the view selection must nest {collection}"
+                );
+            }
+
+            for legacy_root in ["views(paging", "viewFields(paging", "viewSorts(paging"] {
+                assert!(
+                    !document.contains(legacy_root),
+                    "the client no longer sends {legacy_root}"
+                );
+            }
+        }
     }
 
     #[test]

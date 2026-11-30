@@ -428,6 +428,14 @@ differences are listed as open tasks below; the column headers now carry the
 field icon and the 13px/400 label the reference measures, the rest is still
 open.
 
+Difference profile of `rust/parity/ui/objects-diff.json` (601 differences at tolerance 0,
+captured before the layout fixes): geometry dominates — height 54, width 54, bottom 51, right 49,
+x 46, y 46 — followed by structure: tag 39, text 38, display 9, role 8, then box styles:
+min-width 7, align-items 7, border 7, padding 7, white-space 7, text-align 7, background 6,
+background-color 6, gap 6, max-* 12, overflow 18, z-index 6, inset 6, position 6. Colors are
+almost absent from the diff, which matches the icon-color audit: the port threads the right
+tokens and the remaining work is layout, structure and the missing rows.
+
 Open tasks, in the order of the plane:
 
 1. The record query does not carry the variable contract the reference sends.
