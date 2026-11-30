@@ -491,7 +491,13 @@ mod db_tests {
         .expect("person group by");
         let keys = groups
             .iter()
-            .map(|row| row.group_key.as_str().unwrap_or_default())
+            .map(|row| {
+                row.group_key
+                    .as_array()
+                    .and_then(|values| values.first())
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+            })
             .collect::<Vec<_>>();
 
         assert_eq!(keys, vec!["Admiral", "Engineer", "Mathematician"]);

@@ -180,17 +180,35 @@ pub async fn group_by(
 
     for definition in definitions {
         let expression = group_expression(model, alias, definition, timezone)?;
+        let expression = crate::query::visibility::mask_channel_restricted_sql_expression(
+            schema,
+            object_name_singular,
+            alias,
+            &definition.field_name,
+            &expression,
+            &mut parameter_map,
+        )?;
         expressions.push(expression);
     }
 
     let mut select_parts = Vec::new();
+    let group_key_aliases = expressions
+        .iter()
+        .enumerate()
+        .map(|(index, _)| {
+            let name = if index == 0 {
+                String::from("groupKey")
+            } else {
+                format!("groupKey{index}")
+            };
+            super::base::column_result_alias(alias, &name)
+        })
+        .collect::<Vec<_>>();
 
-    for expression in &expressions {
+    for (expression, result_alias) in expressions.iter().zip(&group_key_aliases) {
         select_parts.push(format!(
             "{expression} AS {}",
-            crate::query::repository::quote_identifier(&super::base::column_result_alias(
-                alias, "groupKey"
-            ))?
+            crate::query::repository::quote_identifier(result_alias)?
         ));
     }
 
@@ -216,7 +234,10 @@ pub async fn group_by(
         format!(" GROUP BY {}", expressions.join(", "))
     };
     let limit = limit.unwrap_or(DEFAULT_NUMBER_OF_GROUPS_LIMIT).max(1);
-    let order_by_alias = super::base::column_result_alias(alias, "groupKey");
+    let order_by_alias = group_key_aliases
+        .first()
+        .cloned()
+        .unwrap_or_else(|| total_count_alias.clone());
     let sql = format!(
         "SELECT {} FROM {from_sql}{where_sql}{group_by_sql} ORDER BY {} ASC NULLS LAST LIMIT {limit}",
         select_parts.join(", "),
@@ -225,8 +246,6 @@ pub async fn group_by(
     let compiled_sql = crate::query::compile::compile_named_parameters(&sql, &parameter_map)
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
     let rows = execute_json_rows(pool, &compiled_sql.text, &compiled_sql.values).await?;
-    let group_key_alias = super::base::column_result_alias(alias, "groupKey");
-
     Ok(rows
         .into_iter()
         .map(|row| {
@@ -244,7 +263,12 @@ pub async fn group_by(
             ));
 
             GroupByRow {
-                group_key: row.get(&group_key_alias).cloned().unwrap_or(Value::Null),
+                group_key: Value::Array(
+                    group_key_aliases
+                        .iter()
+                        .map(|alias| row.get(alias).cloned().unwrap_or(Value::Null))
+                        .collect(),
+                ),
                 values,
             }
         })

@@ -79,10 +79,24 @@ pub async fn find_one(
     } else {
         format!(" WHERE {}", predicates.join(" AND "))
     };
-    let columns = schema.select_read_columns(
-        model,
-        &Selection::from_fields(args.selected_field_names.clone()),
-    )?;
+    let mut selected_field_names = Vec::new();
+    let mut injected_join_columns = Vec::new();
+    for field_name in &args.selected_field_names {
+        if let Some(relation) = model.shape.relation(field_name) {
+            if let Some(join_column) = relation.join_column_name.as_ref() {
+                if !args.selected_field_names.contains(join_column)
+                    && !injected_join_columns.contains(join_column)
+                {
+                    selected_field_names.push(join_column.clone());
+                    injected_join_columns.push(join_column.clone());
+                }
+            }
+        } else {
+            selected_field_names.push(field_name.clone());
+        }
+    }
+    let columns =
+        schema.select_read_columns(model, &Selection::from_fields(selected_field_names))?;
     validate_read(schema, model, &columns)?;
     let mapped_columns = columns
         .into_iter()
@@ -128,6 +142,14 @@ pub async fn find_one(
         &mut records,
     )
     .await?;
+
+    for record in &mut records {
+        if let Some(entries) = record.as_object_mut() {
+            for join_column in &injected_join_columns {
+                entries.remove(join_column);
+            }
+        }
+    }
 
     Ok(records.into_iter().next())
 }
