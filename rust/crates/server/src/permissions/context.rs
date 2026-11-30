@@ -412,7 +412,7 @@ mod tests {
             member_with_agent.principal_kind,
             PermissionPrincipalKind::WorkspaceMember
         );
-        assert_eq!(member_with_agent.agent_id.is_some(), true);
+        assert!(member_with_agent.agent_id.is_some());
 
         let own_name = PermissionsContext::from_auth_context(&own_name_application());
         assert_eq!(
