@@ -2729,7 +2729,7 @@ mod db_tests {
             Some(outsider_user_workspace_id),
         )
         .expect("relation filter permissions schema");
-        let relation_filter_error = group_by(
+        let restricted_target_groups = group_by(
             &seeded.state.core_pool,
             &relation_filter_schema,
             "person",
@@ -2744,9 +2744,12 @@ mod db_tests {
             None,
         )
         .await
-        .expect_err("relation filters fail closed for RLS-restricted targets");
-        assert_eq!(relation_filter_error.code(), "PERMISSION_DENIED");
-        let relation_id_filter_error = group_by(
+        .expect("relation filters fold the RLS-restricted target into the filter");
+        assert!(
+            restricted_target_groups.is_empty(),
+            "a restricted target must not answer the relation filter"
+        );
+        let restricted_relation_id_groups = group_by(
             &seeded.state.core_pool,
             &relation_filter_schema,
             "person",
@@ -2761,9 +2764,12 @@ mod db_tests {
             None,
         )
         .await
-        .expect_err("relation id filters fail closed for RLS-restricted targets");
-        assert_eq!(relation_id_filter_error.code(), "PERMISSION_DENIED");
-        let relation_find_many_error = crate::query::runner::find_many(
+        .expect("relation id filters fold the RLS-restricted target into the filter");
+        assert!(
+            restricted_relation_id_groups.is_empty(),
+            "a restricted target must not answer the relation id filter"
+        );
+        let restricted_target_records = crate::query::runner::find_many(
             &seeded.state.core_pool,
             &relation_filter_schema,
             "person",
@@ -2777,8 +2783,11 @@ mod db_tests {
             &[],
         )
         .await
-        .expect_err("findMany relation filters fail closed for RLS-restricted targets");
-        assert_eq!(relation_find_many_error.code(), "PERMISSION_DENIED");
+        .expect("findMany relation filters fold the RLS-restricted target into the filter");
+        assert!(
+            restricted_target_records.records.is_empty(),
+            "a restricted target must not answer the findMany relation filter"
+        );
         let company_name_field = maps
             .field_metadata_maps
             .by_universal_identifier

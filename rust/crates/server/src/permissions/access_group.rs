@@ -3455,4 +3455,112 @@ mod db_tests {
 
         crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
     }
+
+    #[tokio::test]
+    async fn relation_filters_follow_the_related_objects_permission_matrix() {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .expect("access group database tests require the isolated workspace test database");
+        let _guard = DB_TEST_LOCK.lock().await;
+        let fixture = fixture(&url).await.expect("permission matrix fixture");
+        fixture
+            .set_rule_with_operand(json!("Visible"), "IS", None, None, None)
+            .await;
+        fixture
+            .insert_rule(
+                fixture.person_object_id(),
+                fixture.person_field_id("jobTitle"),
+                json!("ok"),
+                "IS",
+                None,
+                None,
+            )
+            .await;
+        let visible = fixture.insert_company("Visible").await;
+        let hidden = fixture.insert_company("Hidden").await;
+        fixture.insert_person(visible).await;
+        fixture.insert_person(hidden).await;
+        let pool = &fixture.seeded.state.core_pool;
+        let runner = fixture.runner().await;
+        let partial_visible = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs {
+                filter: Some(json!({ "company": { "name": { "eq": "Visible" } } })),
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("relation filter over a partially readable object");
+        assert_eq!(
+            partial_visible.records.len(),
+            1,
+            "only people whose company satisfies the related object's row rule match"
+        );
+        let partial_hidden = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs {
+                filter: Some(json!({ "company": { "name": { "eq": "Hidden" } } })),
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("relation filter over a row-hidden company");
+        assert!(
+            partial_hidden.records.is_empty(),
+            "a company the row rule hides must not answer the relation filter"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.\"rowLevelPermissionRule\" \
+             WHERE \"roleId\" = $1 AND \"objectMetadataId\" = $2",
+        )
+        .bind(fixture.role_id)
+        .bind(fixture.company_id)
+        .execute(pool)
+        .await
+        .expect("revoking every related object grant");
+        fixture
+            .seeded
+            .state
+            .permission_cache
+            .invalidate_workspace(fixture.seeded.workspace_id);
+        let runner = fixture.runner().await;
+        let denied_root = crate::query::runner::find_many(
+            pool,
+            &runner,
+            COMPANY_OBJECT_NAME,
+            &FindManyArgs::default(),
+            false,
+            &[],
+        )
+        .await
+        .expect_err("company reads are denied without any grant");
+        assert_eq!(denied_root.code(), "PERMISSION_DENIED");
+        let denied_filter = crate::query::runner::find_many(
+            pool,
+            &runner,
+            "person",
+            &FindManyArgs {
+                filter: Some(json!({ "company": { "name": { "eq": "Visible" } } })),
+                ..Default::default()
+            },
+            false,
+            &[],
+        )
+        .await
+        .expect("relation filter over a fully denied object");
+        assert!(
+            denied_filter.records.is_empty(),
+            "a fully denied related object must match nothing instead of erroring"
+        );
+
+        crate::query::runner::test_support::drop_workspace(&fixture.seeded).await;
+    }
 }
