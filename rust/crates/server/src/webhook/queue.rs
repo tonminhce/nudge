@@ -140,7 +140,7 @@ impl QueuedWebhookJob {
             webhook_id: event.webhook_id.clone(),
             event_name: event.event_name.clone(),
             delivery: PreparedWebhookDelivery::Record(event.delivery.clone()),
-            rate_limit_admitted: false,
+            rate_limit_admitted: event.rate_limit_admitted,
             attempts: 0,
             state: QueuedWebhookState::Pending,
             lease_token: None,
@@ -526,6 +526,7 @@ mod tests {
                 record: json!({"id": "record-1", "name": "Ada"}),
                 updated_fields: Some(vec!["name".to_string()]),
             },
+            rate_limit_admitted: false,
         }
     }
 

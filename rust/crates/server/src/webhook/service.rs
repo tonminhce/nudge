@@ -12,7 +12,7 @@ use crate::permissions::PermissionCache;
 use crate::webhook::dispatch::{
     prepare_metadata_events, prepare_record_events_for_webhooks,
     transform_event_batch_to_webhook_requests, transform_metadata_event_batch_to_webhook_requests,
-    MetadataEventBatchInput, PreparedMetadataEvent, RecordEventBatchInput,
+    MetadataEventBatchInput, RecordEventBatchInput,
 };
 use crate::webhook::matching::{
     find_webhooks_matching_event_name, find_webhooks_matching_metadata_event_name,
@@ -271,9 +271,13 @@ impl WebhookDispatcher {
             })
             .collect::<std::collections::HashMap<_, _>>();
         let prepared = prepare_record_events_for_webhooks(batch, &matched, &masks, &schema);
+        let mut admitted = self.admit_events(&batch.workspace_id, prepared).await;
+        for event in admitted.iter_mut() {
+            event.rate_limit_admitted = true;
+        }
 
         self.queue
-            .enqueue_many(&prepared)
+            .enqueue_many(&admitted)
             .await
             .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
     }
@@ -467,9 +471,7 @@ impl WebhookDispatcher {
             .cloned()
             .collect::<Vec<_>>();
         let prepared = prepare_metadata_events(batch, &matched);
-        let admitted = self
-            .admit_metadata_events(&batch.workspace_id, prepared)
-            .await;
+        let admitted = self.admit_events(&batch.workspace_id, prepared).await;
 
         self.queue
             .enqueue_metadata_many(&admitted)
@@ -477,11 +479,7 @@ impl WebhookDispatcher {
             .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
     }
 
-    async fn admit_metadata_events(
-        &self,
-        workspace_id: &str,
-        events: Vec<PreparedMetadataEvent>,
-    ) -> Vec<PreparedMetadataEvent> {
+    async fn admit_events<T>(&self, workspace_id: &str, events: Vec<T>) -> Vec<T> {
         if events.is_empty() {
             return events;
         }
@@ -660,11 +658,6 @@ mod tests {
         }
     }
 
-    fn test_redis() -> Option<Client> {
-        let url = crate::test_support::test_redis_url()?;
-        Some(Client::open(url).expect("opening the isolated test Redis client"))
-    }
-
     fn isolated_queue_client(database: u8) -> Option<Client> {
         let url = crate::test_support::test_redis_url()?;
         let scheme_end = url.find("://")? + 3;
@@ -702,6 +695,44 @@ mod tests {
         .await
         .expect("spending the fixture workspace budget");
         assert_eq!(spent.admitted_count, WEBHOOK_CALL_RATE_LIMITING_LIMIT);
+    }
+
+    fn webhook_budget_key(workspace_id: &Uuid) -> String {
+        crate::webhook::rate_limit::throttled_cache_key(
+            &crate::webhook::rate_limit::webhook_speed_bucket_key(&workspace_id.to_string()),
+        )
+    }
+
+    async fn freeze_webhook_budget(
+        connection: &mut MultiplexedConnection,
+        bucket_key: &str,
+        tokens: u64,
+    ) {
+        redis::cmd("HSET")
+            .arg(bucket_key)
+            .arg("t")
+            .arg(tokens)
+            .arg("ts")
+            .arg(unix_millis() + WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS)
+            .query_async::<i64>(&mut *connection)
+            .await
+            .expect("freezing the webhook speed bucket");
+    }
+
+    async fn webhook_budget_tokens(
+        connection: &mut MultiplexedConnection,
+        bucket_key: &str,
+    ) -> u64 {
+        let tokens: Option<String> = redis::cmd("HGET")
+            .arg(bucket_key)
+            .arg("t")
+            .query_async(&mut *connection)
+            .await
+            .expect("reading the webhook speed bucket tokens");
+        tokens
+            .and_then(|value| value.parse::<f64>().ok())
+            .map(|value| value as u64)
+            .unwrap_or_default()
     }
 
     async fn insert_webhook_fixture(pool: &PgPool, target_url: &str) -> (Uuid, Uuid) {
@@ -802,7 +833,7 @@ mod tests {
 
     #[tokio::test]
     async fn process_claimed_finishes_receiver_http_failure_without_retry() {
-        let Some(redis) = test_redis() else {
+        let Some(redis) = isolated_queue_client(11) else {
             return;
         };
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
@@ -895,7 +926,7 @@ mod tests {
 
     #[tokio::test]
     async fn process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit() {
-        let Some(redis) = test_redis() else {
+        let Some(redis) = isolated_queue_client(12) else {
             return;
         };
         let pool = PgPoolOptions::new()
@@ -1363,33 +1394,35 @@ mod tests {
             "the fully hidden event must not be queued"
         );
 
-        let queue = RedisWebhookQueue::new(client);
-        let mut connection = queue.connection().await.expect("redis connection");
-        let counts = queue
-            .enqueue_many_with_connection(&mut connection, &prepared, unix_millis())
+        let pool = PgPoolOptions::new()
+            .connect_lazy("postgres://postgres@127.0.0.1:1/nudge_unused")
+            .expect("the lazy pool of the admission only dispatcher");
+        let dispatcher = WebhookDispatcher::new(pool, client);
+        let mut connection = dispatcher
+            .queue
+            .connection()
             .await
-            .expect("enqueueing the filtered webhook events");
+            .expect("redis connection");
+        let admitted = dispatcher
+            .admit_events(&workspace_id.to_string(), prepared)
+            .await;
 
-        assert_eq!(counts.enqueued, 2);
+        assert_eq!(
+            admitted.len(),
+            2,
+            "only the readable events spend the rate limit budget"
+        );
 
-        for job in &prepared {
-            let outcome = admit_webhook_event(&mut connection, &job.workspace_id, 1)
-                .await
-                .expect("admitting a queued delivery");
-            assert_eq!(outcome.admitted_count, 1);
-        }
-
-        let spent = prepared.len() as u64;
         let leftover = admit_webhook_event(
             &mut connection,
             &workspace_id.to_string(),
-            WEBHOOK_CALL_RATE_LIMITING_LIMIT - spent,
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT - 2,
         )
         .await
         .expect("admitting the remaining budget");
         assert_eq!(
             leftover.admitted_count,
-            WEBHOOK_CALL_RATE_LIMITING_LIMIT - spent
+            WEBHOOK_CALL_RATE_LIMITING_LIMIT - 2
         );
 
         let exhausted = admit_webhook_event(&mut connection, &workspace_id.to_string(), 1)
@@ -1489,7 +1522,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn process_claimed_defers_a_record_job_once_the_workspace_budget_is_spent() {
+    async fn process_claimed_defers_a_delivery_queued_without_admission() {
         let Some(redis) = isolated_queue_client(8) else {
             return;
         };
@@ -1544,11 +1577,7 @@ mod tests {
         let event = prepared_record_event(workspace_id, webhook_id);
         dispatcher
             .queue
-            .enqueue_many_with_connection(
-                &mut connection,
-                std::slice::from_ref(&event),
-                unix_millis(),
-            )
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 0)
             .await
             .unwrap();
         let claimed = dispatcher
@@ -1578,6 +1607,232 @@ mod tests {
             .await
             .expect("the throttled job stays queued");
         assert!(due > unix_millis() as f64);
+        receiver.abort();
+    }
+
+    #[tokio::test]
+    async fn dispatch_record_events_admits_the_filtered_batch_before_the_queue() {
+        let Some(redis) = isolated_queue_client(10) else {
+            return;
+        };
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let Some(seeded) =
+            crate::query::runner::test_support::seeded_workspace(&database_url).await
+        else {
+            return;
+        };
+        let workspace_id = seeded.workspace_id;
+        let pool = seeded.state.core_pool.clone();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let received = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let request_count = Arc::clone(&received);
+        let receiver = tokio::spawn(async move {
+            let incoming = listener;
+            while let Ok((mut socket, _)) = incoming.accept().await {
+                let counter = Arc::clone(&request_count);
+                tokio::spawn(async move {
+                    let mut buffer = [0_u8; 4096];
+                    while let Ok(read) = socket.read(&mut buffer).await {
+                        if read == 0 {
+                            break;
+                        }
+                        if buffer[..read]
+                            .windows(4)
+                            .any(|window| window == b"\r\n\r\n")
+                        {
+                            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                            socket
+                                .write_all(b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n")
+                                .await
+                                .unwrap();
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("loading the seeded workspace application");
+        let webhook_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.webhook \
+             (id, \"targetUrl\", operations, secret, \"workspaceId\", \"applicationId\", \"universalIdentifier\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(webhook_id)
+        .bind(format!("http://{address}/hook"))
+        .bind(vec!["person.updated".to_string()])
+        .bind("pre-admission-secret")
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(webhook_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the webhook subscription");
+        let role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.role \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \"canReadAllObjectRecords\") \
+             VALUES ($1, $2, 'Webhook Admission Role', $3, $4, true)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&pool)
+        .await
+        .expect("inserting the webhook role");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"webhookId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(webhook_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&pool)
+        .await
+        .expect("binding the webhook role");
+        let object_metadata_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'person'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&pool)
+        .await
+        .expect("loading the seeded person object");
+        let batch = RecordEventBatchInput {
+            name: "person.updated".to_string(),
+            workspace_id: workspace_id.to_string(),
+            object_metadata_id: object_metadata_id.to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events: vec![
+                json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "recordId": "person-1",
+                    "properties": { "after": { "id": "person-1", "name": "Ada" } }
+                }),
+                json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "recordId": "person-2",
+                    "properties": { "after": { "id": "person-2", "name": "Grace" } }
+                }),
+                json!({
+                    "eventId": Uuid::new_v4().to_string(),
+                    "recordId": "person-3",
+                    "properties": { "after": { "id": "person-3", "name": "Alan" } }
+                }),
+            ],
+        };
+        let dispatcher = WebhookDispatcher::new(pool, redis);
+        let mut connection = dispatcher
+            .queue
+            .connection()
+            .await
+            .expect("redis connection");
+        let bucket_key = webhook_budget_key(&workspace_id);
+
+        freeze_webhook_budget(&mut connection, &bucket_key, 0).await;
+        let exhausted = dispatcher
+            .dispatch_record_events(&batch)
+            .await
+            .expect("dispatching the record batch");
+        assert_eq!(
+            exhausted.enqueued, 0,
+            "an exhausted budget drops the batch before the queue"
+        );
+        assert!(
+            dispatcher
+                .queue
+                .claim_with_connection(
+                    &mut connection,
+                    unix_millis(),
+                    WEBHOOK_QUEUE_LEASE_MS,
+                    "exhausted".to_string(),
+                )
+                .await
+                .expect("claiming the queue after the exhausted dispatch")
+                .is_none(),
+            "the dropped batch never reaches the queue"
+        );
+        assert_eq!(received.load(std::sync::atomic::Ordering::SeqCst), 0);
+
+        freeze_webhook_budget(&mut connection, &bucket_key, 2).await;
+        let admitted = dispatcher
+            .dispatch_record_events(&batch)
+            .await
+            .expect("dispatching the record batch with two tokens left");
+        assert_eq!(admitted.enqueued, 2, "only the admitted events are queued");
+        assert_eq!(
+            webhook_budget_tokens(&mut connection, &bucket_key).await,
+            0,
+            "the dispatcher spends the budget of the admitted events"
+        );
+        freeze_webhook_budget(&mut connection, &bucket_key, 0).await;
+
+        for attempt in 1..=2 {
+            let claimed = dispatcher
+                .queue
+                .claim_with_connection(
+                    &mut connection,
+                    unix_millis(),
+                    WEBHOOK_QUEUE_LEASE_MS,
+                    format!("admitted-{attempt}"),
+                )
+                .await
+                .expect("claiming the admitted delivery")
+                .expect("an admitted delivery is queued");
+            assert!(
+                claimed.job.rate_limit_admitted,
+                "the queued delivery already paid for its token"
+            );
+            dispatcher
+                .process_claimed(&mut connection, &claimed)
+                .await
+                .expect("delivering the admitted webhook");
+            assert_eq!(
+                finish_receipt(&mut connection, &claimed.job.id).await,
+                Some("delivered".to_string())
+            );
+        }
+
+        assert_eq!(
+            received.load(std::sync::atomic::Ordering::SeqCst),
+            2,
+            "the worker delivers every admitted event once"
+        );
+        assert_eq!(
+            webhook_budget_tokens(&mut connection, &bucket_key).await,
+            0,
+            "the worker spends no second token on an admitted job"
+        );
+        assert!(
+            dispatcher
+                .queue
+                .claim_with_connection(
+                    &mut connection,
+                    unix_millis(),
+                    WEBHOOK_QUEUE_LEASE_MS,
+                    "drained".to_string(),
+                )
+                .await
+                .expect("claiming the drained queue")
+                .is_none(),
+            "the queue holds no further delivery"
+        );
         receiver.abort();
     }
 

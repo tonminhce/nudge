@@ -201,6 +201,7 @@ pub struct PreparedRecordEvent {
     pub webhook_id: String,
     pub event_name: String,
     pub delivery: PreparedRecordDelivery,
+    pub rate_limit_admitted: bool,
 }
 
 impl PreparedRecordEvent {
@@ -407,6 +408,7 @@ pub fn prepare_record_event(
         webhook_id: subscription.id.clone(),
         event_name: batch.name.clone(),
         delivery,
+        rate_limit_admitted: false,
     }
 }
 
