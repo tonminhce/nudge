@@ -17,10 +17,9 @@ use crate::webhook::matching::{
     WebhookSubscription,
 };
 use crate::webhook::queue::{
-    unix_millis, webhook_attempt_has_retry, webhook_outcome_is_retryable, webhook_retry_delay_ms,
-    ClaimedWebhookJob, QueuedWebhookJob, RedisWebhookQueue, WebhookEnqueueCounts,
-    WebhookQueueError, WEBHOOK_MAX_ATTEMPTS, WEBHOOK_QUEUE_LEASE_MS,
-    WEBHOOK_QUEUE_POLL_INTERVAL_MS,
+    unix_millis, webhook_attempt_has_retry, webhook_retry_delay_ms, ClaimedWebhookJob,
+    QueuedWebhookJob, RedisWebhookQueue, WebhookEnqueueCounts, WebhookQueueError,
+    WEBHOOK_MAX_ATTEMPTS, WEBHOOK_QUEUE_LEASE_MS, WEBHOOK_QUEUE_POLL_INTERVAL_MS,
 };
 use crate::webhook::rate_limit::{
     admit_webhook_event, admit_webhook_event_count, build_webhook_response_event_properties,
@@ -349,10 +348,6 @@ impl WebhookDispatcher {
                 .await
                 .map(|_| ());
         }
-        if webhook_outcome_is_retryable(&outcome) {
-            return self.retry_claimed(connection, claimed).await;
-        }
-
         self.queue
             .finish_with_connection(connection, claimed, "rejected")
             .await
@@ -520,28 +515,13 @@ pub fn spawn_record_event_batch(
     })
 }
 
-pub fn spawn_record_event_delivery(mut batch: RecordEventBatchInput) -> bool {
+pub fn spawn_record_event_delivery(batch: RecordEventBatchInput) -> bool {
     let Some(dispatcher) = dispatcher() else {
         return false;
     };
 
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
-    }
-
-    for event in &mut batch.events {
-        if event
-            .get("eventId")
-            .and_then(serde_json::Value::as_str)
-            .is_none_or(str::is_empty)
-        {
-            if let serde_json::Value::Object(properties) = event {
-                properties.insert(
-                    "eventId".to_string(),
-                    serde_json::Value::String(Uuid::new_v4().to_string()),
-                );
-            }
-        }
     }
 
     tokio::spawn(async move {

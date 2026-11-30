@@ -3,7 +3,7 @@ use serde_json::{Map, Value};
 
 pub struct RecordWebhookEventInput {
     pub target_url: String,
-    pub event_id: String,
+    pub event_id: Option<String>,
     pub event_name: String,
     pub object_metadata_id: String,
     pub object_metadata_name_singular: String,
@@ -53,7 +53,7 @@ pub fn record_event_payload(input: &RecordWebhookEventInput) -> Value {
         "targetUrl".to_string(),
         Value::String(input.target_url.clone()),
     );
-    payload.insert("eventId".to_string(), Value::String(input.event_id.clone()));
+    insert_optional(&mut payload, "eventId", input.event_id.clone());
     payload.insert(
         "eventName".to_string(),
         Value::String(input.event_name.clone()),
@@ -172,7 +172,7 @@ mod tests {
 
         RecordWebhookEventInput {
             target_url: "https://example.com/hooks/twenty".to_string(),
-            event_id: "7e5a2a10-1111-4a2b-9c3d-4e5f6a7b8c9d".to_string(),
+            event_id: Some("7e5a2a10-1111-4a2b-9c3d-4e5f6a7b8c9d".to_string()),
             event_name: "person.created".to_string(),
             object_metadata_id: "b0e2f2a6-3f1c-4d5e-8f7a-1c2b3d4e5f60".to_string(),
             object_metadata_name_singular: "person".to_string(),

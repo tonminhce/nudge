@@ -1036,40 +1036,6 @@ Developers https://docs.twenty.com/
 Twenty.com, Public Benefit Corporation
 San Francisco / Paris"##;
 
-pub const TEST_EMAIL_HTML: &str = concat!(
-    r##"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="{{locale}}"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><title>Twenty email</title><style>
-    @font-face {
-      font-family: 'Trebuchet MS';
-      font-style: normal;
-      font-weight: 400;
-      mso-font-alt: 'sans-serif';
-"##,
-    "      \n",
-    r##"    }
-
-    * {
-      font-family: 'Trebuchet MS', sans-serif;
-    }
-  </style></head><!--$--><!--html--><!--head--><table align="center" width="290" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:37.5em"><tbody><tr style="width:100%"><td><img alt="Twenty logo" height="40" src="https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png" style="display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px" width="40"/><h1 style="font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333">Test email</h1><br/><br/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:37.5em;margin-top:12px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td data-id="__react-email-column"><p style="font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0"><a href="https://twenty.com/" style="color:#b3b3b3;text-decoration-line:none;text-decoration:underline" target="_blank">Website</a></p></td><td data-id="__react-email-column"><p style="font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0"><a href="https://github.com/twentyhq/twenty" style="color:#b3b3b3;text-decoration-line:none;text-decoration:underline" target="_blank">Github</a></p></td><td data-id="__react-email-column"><p style="font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0"><a href="https://docs.twenty.com/getting-started/introduction" style="color:#b3b3b3;text-decoration-line:none;text-decoration:underline" target="_blank">User guide</a></p></td><td data-id="__react-email-column"><p style="font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0"><a href="https://docs.twenty.com/" style="color:#b3b3b3;text-decoration-line:none;text-decoration:underline" target="_blank">Developers</a></p></td></tr></tbody></table><p style="font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"##,
-);
-pub const TEST_EMAIL_TEXT: &str = r##"Twenty email
-
-
-TEST EMAIL
-
-
-
-Website https://twenty.com/
-
-Github https://github.com/twentyhq/twenty
-
-User guide https://docs.twenty.com/getting-started/introduction
-
-Developers https://docs.twenty.com/
-
-Twenty.com, Public Benefit Corporation
-San Francisco / Paris"##;
-
 pub fn send_email_verification_link_email(
     link: &str,
     locale: &str,
@@ -1086,13 +1052,6 @@ pub fn send_email_verification_link_email(
     RenderedEmail {
         html: fill(html_skeleton, &extend(locale_pair(locale), &html_slots)),
         text: fill(text_skeleton, &text_slots),
-    }
-}
-
-pub fn test_email(locale: &str) -> RenderedEmail {
-    RenderedEmail {
-        html: fill(TEST_EMAIL_HTML, &locale_pair(locale)),
-        text: TEST_EMAIL_TEXT.to_string(),
     }
 }
 
@@ -2131,25 +2090,6 @@ mod tests {
     #[test]
     fn billing_trial_ending_template_is_rendered_by_email_service() {
         assert_template_rendered_by_service("billingEnding");
-    }
-
-    #[test]
-    fn test_email_template_is_rendered_by_email_service() {
-        let config = crate::email::config::EmailSendConfig {
-            driver: crate::email::config::EmailDriver::Logger,
-            from_name: "Twenty".to_string(),
-            from_address: "noreply@twenty.com".to_string(),
-            smtp: None,
-        };
-        let message = crate::email::service::build_message(
-            &config,
-            "recipient@example.test",
-            "Test email",
-            &test_email("en"),
-        );
-
-        assert!(message.html.contains(">Test email</h1>"));
-        assert_eq!(message.text, TEST_EMAIL_TEXT);
     }
 
     #[test]

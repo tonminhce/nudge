@@ -5,15 +5,11 @@ use serde_json::Value;
 use sha2::Digest;
 use sha2::Sha256;
 use tokio::task::JoinSet;
-use tokio::time::{sleep, Duration};
 
 use crate::webhook::matching::WebhookSubscription;
 use crate::webhook::payload::{
     metadata_event_payload, record_event_payload, remove_secret_from_webhook_record,
     serialize_payload, MetadataWebhookEventInput, RecordWebhookEventInput,
-};
-use crate::webhook::queue::{
-    webhook_attempt_has_retry, webhook_outcome_is_retryable, webhook_retry_delay_ms,
 };
 use crate::webhook::sender::{call_webhook, WebhookDeliveryOutcome, WebhookDeliveryRequest};
 
@@ -40,7 +36,8 @@ pub struct MetadataEventBatchInput {
 #[serde(rename_all = "camelCase")]
 pub struct PreparedRecordDelivery {
     pub workspace_id: String,
-    pub event_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_id: Option<String>,
     pub event_name: String,
     pub object_metadata_id: String,
     pub object_metadata_name_singular: String,
@@ -223,12 +220,14 @@ pub fn prepare_record_event(
     let (record, updated_fields) = transform_event_to_webhook_record(&batch.name, event);
     let delivery = PreparedRecordDelivery {
         workspace_id: batch.workspace_id.clone(),
-        event_id: event
-            .get("eventId")
-            .and_then(Value::as_str)
-            .filter(|event_id| !event_id.is_empty())
-            .map(str::to_string)
-            .unwrap_or_else(|| record_event_id(batch, event)),
+        event_id: Some(
+            event
+                .get("eventId")
+                .and_then(Value::as_str)
+                .filter(|event_id| !event_id.is_empty())
+                .map(str::to_string)
+                .unwrap_or_else(|| record_event_id(batch, event)),
+        ),
         event_name: batch.name.clone(),
         object_metadata_id: batch.object_metadata_id.clone(),
         object_metadata_name_singular: batch.object_metadata_name_singular.clone(),
@@ -333,25 +332,7 @@ pub async fn deliver_webhook_requests(
             let client = std::sync::Arc::clone(&client);
             let request = request.clone();
 
-            tasks.spawn(async move {
-                let mut attempts_before_delivery = 0;
-
-                loop {
-                    let outcome = call_webhook(&client, &request).await;
-                    if !webhook_outcome_is_retryable(&outcome)
-                        || !webhook_attempt_has_retry(attempts_before_delivery)
-                    {
-                        return outcome;
-                    }
-
-                    let failed_attempts = attempts_before_delivery.saturating_add(1);
-                    sleep(Duration::from_millis(webhook_retry_delay_ms(
-                        failed_attempts,
-                    )))
-                    .await;
-                    attempts_before_delivery = failed_attempts;
-                }
-            });
+            tasks.spawn(async move { call_webhook(&client, &request).await });
         }
 
         while let Some(outcome) = tasks.join_next().await {
@@ -681,37 +662,31 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn metadata_delivery_retries_transient_http_failures() {
+    async fn metadata_delivery_does_not_retry_failed_http_calls() {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         let received = Arc::new(Mutex::new(0usize));
         let counter = Arc::clone(&received);
 
         let server = tokio::spawn(async move {
-            for attempt in 0..2 {
-                let Ok((mut socket, _)) = listener.accept().await else {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            let mut buffer = [0u8; 4096];
+            while let Ok(read) = socket.read(&mut buffer).await {
+                if read == 0 {
                     break;
-                };
-                let mut buffer = [0u8; 4096];
-                while let Ok(read) = socket.read(&mut buffer).await {
-                    if read == 0 {
-                        break;
-                    }
+                }
 
-                    if buffer[..read]
-                        .windows(4)
-                        .any(|window| window == b"\r\n\r\n")
-                    {
-                        *counter.lock().unwrap() += 1;
-                        let response = if attempt == 0 {
-                            b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n"
-                                .as_slice()
-                        } else {
-                            b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n".as_slice()
-                        };
-                        let _ = socket.write_all(response).await;
-                        break;
-                    }
+                if buffer[..read]
+                    .windows(4)
+                    .any(|window| window == b"\r\n\r\n")
+                {
+                    *counter.lock().unwrap() += 1;
+                    let _ = socket
+                        .write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n")
+                        .await;
+                    break;
                 }
             }
         });
@@ -731,9 +706,9 @@ mod tests {
         .await;
 
         assert_eq!(outcomes.len(), 1);
-        assert!(outcomes[0].success);
-        assert_eq!(outcomes[0].status, Some(200));
-        assert_eq!(*received.lock().unwrap(), 2);
+        assert!(!outcomes[0].success);
+        assert_eq!(outcomes[0].status, Some(503));
+        assert_eq!(*received.lock().unwrap(), 1);
 
         server.abort();
     }
