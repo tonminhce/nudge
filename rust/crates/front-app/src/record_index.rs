@@ -1138,15 +1138,13 @@ pub fn RecordIndexPage() -> impl IntoView {
     });
     let merge_open_signal = merge_open;
     let merge_navigate = navigate;
-    let merge_route_plural = params;
+    let merge_object_for_route = merge_object;
     let on_open_merged = Callback::new(move |record_id: String| {
         merge_open_signal.set(false);
-        let plural = merge_route_plural
-            .get_untracked()
-            .get("plural")
-            .unwrap_or_default();
-        let path = crate::record_merge::merged_record_path(&plural, &record_id);
-        merge_navigate.with_value(|navigate| navigate(&path, Default::default()));
+        if let Some(object) = merge_object_for_route.get_untracked() {
+            let path = crate::record_merge::merged_record_path(&object.name_singular, &record_id);
+            merge_navigate.with_value(|navigate| navigate(&path, Default::default()));
+        }
     });
     let title = move || {
         metadata
@@ -1670,7 +1668,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </div>
                     {move || selection_permissions_loading.get().then(|| view! { <span role="status">"Checking record permissions..."</span> })}
                     {move || selection_permissions_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                    {move || selection_access_denied.get().then(|| view! { <div class="record-error" role="alert">"Every selected record must allow both update and delete to merge."</div> })}
+                    {move || selection_access_denied.get().then(|| view! { <div class="record-error" role="alert">"Every selected record must allow both update and permanent delete to merge."</div> })}
                 </div>
             </Show>
             <Show when=move || rename_view_open.get() fallback=|| view! { <span /> }>

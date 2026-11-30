@@ -51,6 +51,7 @@ pub fn find_many_query(
         ProjectionOptions {
             depth: args.depth,
             include_system_fields: true,
+            include_to_many_relations: false,
         },
     );
     let mut variables = Map::new();
@@ -159,6 +160,7 @@ pub fn merge_many_mutation(
         ProjectionOptions {
             depth: 1,
             include_system_fields: true,
+            include_to_many_relations: dry_run,
         },
     );
     let mut variables = Map::new();
@@ -299,6 +301,7 @@ pub fn find_duplicates_query(
         ProjectionOptions {
             depth: 1,
             include_system_fields: true,
+            include_to_many_relations: false,
         },
     );
     let mut variables = Map::new();

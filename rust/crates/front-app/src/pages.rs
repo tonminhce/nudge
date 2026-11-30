@@ -400,7 +400,7 @@ pub fn RecordShowPage() -> impl IntoView {
         merge_reload_signal
             .update(|generation| *generation = next_merge_refresh_revision(*generation));
         if let Some(object) = merge_object_for_success.get_untracked() {
-            let path = merged_record_path(&object.name_plural, &record_id);
+            let path = merged_record_path(&object.name_singular, &record_id);
             success_navigate.with_value(|navigate| navigate(&path, Default::default()));
         }
     });
@@ -409,7 +409,7 @@ pub fn RecordShowPage() -> impl IntoView {
     let on_open_merged = Callback::new(move |record_id: String| {
         merge_open_signal.set(false);
         if let Some(object) = merged_object.get_untracked() {
-            let path = merged_record_path(&object.name_plural, &record_id);
+            let path = merged_record_path(&object.name_singular, &record_id);
             merged_navigate.with_value(|navigate| navigate(&path, Default::default()));
         }
     });

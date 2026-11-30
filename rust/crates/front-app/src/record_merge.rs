@@ -32,8 +32,8 @@ pub fn next_merge_refresh_revision(revision: usize) -> usize {
     revision.wrapping_add(1)
 }
 
-pub fn merged_record_path(object_name_plural: &str, record_id: &str) -> String {
-    format!("/objects/{object_name_plural}/{record_id}")
+pub fn merged_record_path(object_name_singular: &str, record_id: &str) -> String {
+    format!("/object/{object_name_singular}/{record_id}")
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -351,17 +351,95 @@ fn record_label(record: &Value, object: &ObjectMetadata) -> String {
         .unwrap_or_else(|| record["id"].as_str().unwrap_or_default().to_string())
 }
 
+fn is_to_many_relation(field: &FieldMetadata) -> bool {
+    matches!(field.field_type.as_str(), "RELATION" | "MORPH_RELATION")
+        && field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "ONE_TO_MANY")
+}
+
 fn merge_fields(object: &ObjectMetadata) -> Vec<FieldMetadata> {
     object
         .fields_list
         .iter()
         .filter(|field| {
-            is_field_supported(field)
+            !is_to_many_relation(field)
+                && is_field_supported(field)
                 && !field.is_system
                 && !matches!(field.name.as_str(), "id" | "searchVector" | "position")
         })
         .cloned()
         .collect()
+}
+
+fn child_effect_labels(preview: &Value, field: &FieldMetadata) -> Option<Vec<String>> {
+    let edges = preview.get(&field.name)?.get("edges")?.as_array()?;
+    let target = &field.relation.as_ref()?.target_object_metadata;
+    Some(
+        edges
+            .iter()
+            .filter_map(|edge| edge.get("node"))
+            .map(|child| record_label(child, target))
+            .collect(),
+    )
+}
+
+fn summarize_child_labels(labels: &[String]) -> String {
+    let shown = labels
+        .iter()
+        .take(3)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ");
+    match labels.len().checked_sub(3) {
+        Some(hidden) if hidden > 0 => format!("{shown}, +{hidden} more"),
+        _ => shown,
+    }
+}
+
+fn merge_child_effects(object: &ObjectMetadata, preview: &Value) -> Option<AnyView> {
+    let rows = object
+        .fields_list
+        .iter()
+        .filter(|field| is_to_many_relation(field))
+        .filter_map(|field| child_effect_labels(preview, field).map(|labels| (field, labels)))
+        .map(|(field, labels)| {
+            let count = labels.len();
+            let title = if count == 1 {
+                field.label.clone()
+            } else {
+                format!("{} ({count})", field.label.clone())
+            };
+            let detail = if count == 0 {
+                "None".to_string()
+            } else {
+                summarize_child_labels(&labels)
+            };
+            view! {
+                <li class="merge-preview-child-row">
+                    <span class="merge-preview-child-title">{title}</span>
+                    <span class="merge-preview-child-detail">{detail}</span>
+                </li>
+            }
+            .into_any()
+        })
+        .collect_view();
+    if rows.is_empty() {
+        return None;
+    }
+    Some(
+        view! {
+            <section class="merge-preview-children">
+                <h4>"Related records"</h4>
+                <p>
+                    "These records move to the merged record. Ones that repeat a unique value already on the merged record are deleted instead."
+                </p>
+                <ul role="list">{rows}</ul>
+            </section>
+        }
+        .into_any(),
+    )
 }
 
 fn change_record_selection(selected: &mut Vec<Value>, record: &Value, should_select: bool) {
@@ -654,7 +732,7 @@ pub fn RecordMergeDialog(
             let _ = apply_event(
                 stage,
                 MergeEvent::PreviewFailed(
-                    "Every selected record must allow both update and delete".to_string(),
+                    "Every selected record must allow both update and permanent delete".to_string(),
                 ),
             );
             return;
@@ -731,7 +809,7 @@ pub fn RecordMergeDialog(
             let _ = apply_event(
                 stage,
                 MergeEvent::MergeFailed(
-                    "Every selected record must allow both update and delete".to_string(),
+                    "Every selected record must allow both update and permanent delete".to_string(),
                 ),
             );
             return;
@@ -930,7 +1008,7 @@ pub fn RecordMergeDialog(
                         <h3>"Set conflict priority"</h3>
                         <p>"Choose which record supplies field values when selected records disagree."</p>
                         <Show when=move || selection_permission_error.get().is_some() || (!initial_permissions_loading.get() && selected_records.with(|records| records.len() >= 2) && !can_merge_current.get()) fallback=|| view! { <span /> }>
-                            <div class="record-error" role="alert">{move || selection_permission_error.get().unwrap_or_else(|| "Every selected record must allow both update and delete to merge.".to_string())}</div>
+                            <div class="record-error" role="alert">{move || selection_permission_error.get().unwrap_or_else(|| "Every selected record must allow both update and permanent delete to merge.".to_string())}</div>
                         </Show>
                         <div class="merge-selected-list">
                             <For
@@ -1021,7 +1099,15 @@ pub fn RecordMergeDialog(
                             let Some(preview) = preview_record.get() else {
                                 return view! { <div class="record-error" role="alert">"The server returned no merge preview"</div> }.into_any();
                             };
-                            merge_preview_table(&object, &preview, &selected_records.get())
+                            let children = merge_child_effects(&object, &preview)
+                                .unwrap_or_else(|| view! { <span /> }.into_any());
+                            view! {
+                                <>
+                                    {merge_preview_table(&object, &preview, &selected_records.get())}
+                                    {children}
+                                </>
+                            }
+                            .into_any()
                         }}
                     </section>
                 </Show>
@@ -1040,7 +1126,7 @@ pub fn RecordMergeDialog(
                                             .and_then(|record| object.get().map(|object| record_label(record, &object)))
                                             .unwrap_or_default()
                                     });
-                                    format!("Merge {count} records and keep {priority}? The other records will be removed, and this cannot be undone.")
+                                    format!("Merge {count} records and keep {priority}? The other records will be permanently deleted, and this cannot be undone.")
                                 }}
                             </p>
                         </section>
@@ -1243,6 +1329,7 @@ fn merge_preview_table(object: &ObjectMetadata, preview: &Value, records: &[Valu
 mod tests {
     use super::*;
     use crate::rendered_dom::rendered_nodes;
+    use front_core::access_context::CommandMenuPageType;
     use serde_json::json;
 
     fn people_object() -> ObjectMetadata {
@@ -1390,6 +1477,57 @@ mod tests {
     }
 
     #[test]
+    fn merge_gate_follows_destroy_permission_and_never_soft_delete() {
+        for can_update in [Some(true), Some(false), None] {
+            for can_delete in [Some(true), Some(false), None] {
+                for can_soft_delete in [Some(true), Some(false), None] {
+                    let mut payload = serde_json::Map::new();
+                    if let Some(value) = can_update {
+                        payload.insert(String::from("canUpdate"), json!(value));
+                    }
+                    if let Some(value) = can_delete {
+                        payload.insert(String::from("canDelete"), json!(value));
+                    }
+                    if let Some(value) = can_soft_delete {
+                        payload.insert(String::from("canSoftDelete"), json!(value));
+                    }
+                    let record =
+                        json!({"id": "person-1", "recordPermissions": Value::Object(payload)});
+                    assert_eq!(
+                        record_allows_merge_permissions(merge_record_permissions(&record)),
+                        matches!(
+                            (can_update, can_delete),
+                            (Some(true), Some(true))
+                        ),
+                        "update {can_update:?} delete {can_delete:?} soft delete {can_soft_delete:?}"
+                    );
+                }
+            }
+        }
+
+        let soft_delete_only = PermissionContext::from_current_user(&json!({
+            "currentUserWorkspace": {
+                "objectRecordsPermissions": [{
+                    "objectMetadataId": "person-object",
+                    "canUpdateAllRecords": true,
+                    "canSoftDeleteAllRecords": true,
+                    "canDestroyAllRecords": false,
+                    "rowLevelRecordsPermissions": [{"canSoftDeleteRecords": true}]
+                }]
+            }
+        }));
+        assert!(!object_allows_merge(&soft_delete_only, &people_object()));
+        assert!(!selection_allows_merge(
+            &soft_delete_only,
+            &people_object(),
+            &[
+                json!({"id": "person-1", "recordPermissions": {"canUpdate": true, "canDelete": false, "canSoftDelete": true}}),
+                json!({"id": "person-2", "recordPermissions": {"canUpdate": true, "canDelete": false, "canSoftDelete": true}})
+            ]
+        ));
+    }
+
+    #[test]
     fn index_merge_object_is_resolved_by_the_active_route_plural() {
         let companies = ObjectMetadata {
             name_plural: String::from("companies"),
@@ -1466,9 +1604,113 @@ mod tests {
     fn merge_success_advances_the_record_query_and_survivor_route() {
         assert_eq!(next_merge_refresh_revision(7), 8);
         assert_eq!(
-            merged_record_path("people", "person-1"),
-            "/objects/people/person-1"
+            merged_record_path("person", "person-1"),
+            "/object/person/person-1"
         );
+    }
+
+    fn people_object_with_children() -> ObjectMetadata {
+        serde_json::from_value(json!({
+            "id": "person-object",
+            "nameSingular": "person",
+            "namePlural": "people",
+            "labelSingular": "Person",
+            "labelPlural": "People",
+            "isActive": true,
+            "fieldsList": [
+                {"name": "name", "label": "Name", "type": "FULL_NAME", "isActive": true},
+                {"name": "opportunities", "label": "Opportunities", "type": "RELATION", "relation": {
+                    "type": "ONE_TO_MANY",
+                    "targetObjectMetadata": {
+                        "id": "opportunity-object",
+                        "nameSingular": "opportunity",
+                        "namePlural": "opportunities",
+                        "fieldsList": [
+                            {"name": "id", "label": "ID", "type": "UUID"},
+                            {"name": "name", "label": "Name", "type": "TEXT"}
+                        ]
+                    }
+                }}
+            ]
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn the_preview_selection_asks_for_child_records_and_the_commit_one_does_not() {
+        let object = people_object_with_children();
+        let records = vec![json!({"id": "person-a"}), json!({"id": "person-b"})];
+
+        let preview = build_merge_document(&object, &records, "person-a", true).unwrap();
+        assert!(preview
+            .query
+            .contains("opportunities { edges { node { id name } } }"));
+
+        let commit = build_merge_document(&object, &records, "person-a", false).unwrap();
+        assert!(!commit.query.contains("opportunities {"));
+    }
+
+    #[test]
+    fn the_preview_lists_child_records_outside_the_field_grid() {
+        let object = people_object_with_children();
+        let preview = json!({
+            "id": "person-a",
+            "name": {"firstName": "Ada", "lastName": "Lovelace"},
+            "opportunities": {
+                "edges": [
+                    {"node": {"id": "opp-1", "name": "Renewal"}},
+                    {"node": {"id": "opp-2", "name": "Expansion"}},
+                    {"node": {"id": "opp-3", "name": "Greenfield"}}
+                ]
+            }
+        });
+
+        let html = merge_child_effects(&object, &preview)
+            .expect("child effects")
+            .to_html();
+        let nodes = rendered_nodes(&html);
+        assert!(nodes
+            .iter()
+            .any(|node| node.tag == "ul" && node.role.as_deref() == Some("list")));
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.tag == "li" && node.parent_role.as_deref() == Some("list"))
+                .count(),
+            1
+        );
+        assert!(html.contains("Opportunities (3)"));
+        assert!(html.contains("Renewal, Expansion, Greenfield"));
+        let empty_children = merge_child_effects(
+            &object,
+            &json!({ "id": "person-a", "opportunities": { "edges": [] } }),
+        )
+        .expect("child section without edges")
+        .to_html();
+        assert!(empty_children.contains("None"));
+        assert!(merge_child_effects(&people_object(), &json!({"id": "person-a"})).is_none());
+
+        let grid = merge_preview_table(&object, &preview, &[json!({"id": "person-a"})]).to_html();
+        assert!(!grid.contains("Renewal"));
+        assert!(!grid.contains("[object"));
+    }
+
+    #[test]
+    fn survivor_route_renders_the_record_show_page_not_the_index() {
+        let objects = vec![people_object()];
+        let survivor = crate::command_menu::context_for_path(
+            &merged_record_path("person", "person-1"),
+            &objects,
+        );
+        assert_eq!(survivor.page_type, CommandMenuPageType::Record);
+        assert_eq!(survivor.core_object_name.as_deref(), Some("person"));
+        assert_eq!(survivor.selected_record_ids, vec!["person-1".to_string()]);
+        assert!(!survivor.is_in_side_panel);
+
+        let index_route =
+            crate::command_menu::context_for_path("/objects/people/person-1", &objects);
+        assert_eq!(index_route.page_type, CommandMenuPageType::Index);
+        assert!(index_route.selected_record_ids.is_empty());
     }
 
     #[test]

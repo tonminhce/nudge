@@ -342,6 +342,12 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .merge-preview-row > *:last-child { border-right: 0; }
 .merge-preview-header { position: sticky; top: 0; z-index: 1; color: var(--t-font-color-secondary); background: var(--t-background-secondary); font-weight: 600; }
 .merge-preview-result { background: var(--t-background-secondary); font-weight: 500; }
+.merge-preview-children { display: grid; gap: 6px; margin-top: 12px; }
+.merge-preview-children > p { margin: 0; color: var(--t-font-color-tertiary); font-size: var(--t-font-size-xs); }
+.merge-preview-children ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.merge-preview-child-row { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr); gap: 12px; padding: 8px 12px; border: 1px solid var(--t-color-gray5); border-radius: var(--t-border-radius-sm); }
+.merge-preview-child-title { font-weight: 500; }
+.merge-preview-child-detail { min-width: 0; overflow: hidden; color: var(--t-font-color-secondary); text-overflow: ellipsis; white-space: nowrap; }
 .merge-confirmation, .merge-success { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--t-color-gray5); border-radius: var(--t-border-radius-sm); }
 .merge-progress { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--t-font-color-secondary); }
 .merge-progress-spinner { width: 16px; height: 16px; border: 2px solid var(--t-color-gray5); border-top-color: var(--t-accent-accent9); border-radius: 50%; animation: merge-spin .8s linear infinite; }

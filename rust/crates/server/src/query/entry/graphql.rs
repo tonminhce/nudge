@@ -1501,7 +1501,7 @@ async fn merge_many_root(
         &MergeManyArgs {
             ids,
             conflict_priority_index,
-            dry_run: optional_bool_arg(field, "dryRun"),
+            dry_run: checked_bool_arg(field, "dryRun")?,
         },
         actor,
         root_record_fields_schemaless(field),
@@ -1833,6 +1833,16 @@ fn optional_bool_arg(field: &FieldSelection, name: &str) -> bool {
         .argument(name)
         .and_then(Value::as_bool)
         .unwrap_or(false)
+}
+
+fn checked_bool_arg(field: &FieldSelection, name: &str) -> Result<bool, GraphQlError> {
+    match field.argument(name) {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(GraphQlError::user_input(format!(
+            "{name} must be a boolean"
+        ))),
+    }
 }
 
 fn optional_string_arg(field: &FieldSelection, name: &str) -> Option<String> {
@@ -3148,5 +3158,77 @@ mod tests {
             json!("This record already exists. Please check your data and try again.")
         );
         assert!(error["extensions"].get("subCode").is_none());
+    }
+
+    fn merge_field_selection(query: &str, variables: Value) -> FieldSelection {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parses the merge document");
+        request
+            .document
+            .expect("document")
+            .operations
+            .first()
+            .expect("operation")
+            .fields
+            .first()
+            .expect("merge field")
+            .clone()
+    }
+
+    #[test]
+    fn dry_run_reads_booleans_from_variables_and_literals() {
+        let query = "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }";
+        let ids = json!(["11111111-1111-4111-8111-111111111111"]);
+        let preview = merge_field_selection(query, json!({"ids": ids, "dryRun": true}));
+        assert!(checked_bool_arg(&preview, "dryRun").expect("boolean dry run"));
+        let commit = merge_field_selection(query, json!({"ids": ids, "dryRun": false}));
+        assert!(!checked_bool_arg(&commit, "dryRun").expect("boolean dry run"));
+
+        let literal = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: true) { id } }",
+            json!({}),
+        );
+        assert!(checked_bool_arg(&literal, "dryRun").expect("boolean dry run"));
+
+        let omitted = merge_field_selection(
+            "mutation { mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"]) { id } }",
+            json!({}),
+        );
+        assert!(!checked_bool_arg(&omitted, "dryRun").expect("boolean dry run"));
+        assert!(!optional_bool_arg(&omitted, "dryRun"));
+    }
+
+    #[test]
+    fn a_non_boolean_dry_run_is_rejected_before_the_merge_runs() {
+        let typed = merge_field_selection(
+            "mutation MergePeople($ids: [UUID!]!, $dryRun: Boolean) { mergePeople(ids: $ids, dryRun: $dryRun) { id } }",
+            json!({"ids": ["11111111-1111-4111-8111-111111111111"], "dryRun": "true"}),
+        );
+        assert_eq!(
+            checked_bool_arg(&typed, "dryRun")
+                .expect_err("a string cannot be a dry run flag")
+                .message,
+            "dryRun must be a boolean"
+        );
+
+        for literal in ["\"true\"", "1", "[true]", "{value: true}"] {
+            let field = merge_field_selection(
+                &format!(
+                    "mutation {{ mergePeople(ids: [\"11111111-1111-4111-8111-111111111111\"], dryRun: {literal}) {{ id }} }}"
+                ),
+                json!({}),
+            );
+            assert_eq!(
+                checked_bool_arg(&field, "dryRun")
+                    .expect_err("a non-boolean cannot be a dry run flag")
+                    .message,
+                "dryRun must be a boolean"
+            );
+        }
     }
 }
