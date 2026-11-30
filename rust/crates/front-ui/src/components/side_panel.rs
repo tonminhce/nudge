@@ -38,11 +38,14 @@ pub fn AppHeader(#[prop(optional)] children: Option<Children>) -> impl IntoView 
 
 #[component]
 pub fn SidePanel(
-    #[prop(optional)] open: bool,
+    #[prop(optional, into)] open: Option<Signal<bool>>,
+    #[prop(optional)] default_open: bool,
     #[prop(optional)] width: Option<u32>,
     #[prop(optional)] children: Option<Children>,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {
+    let (internal_open, _) = signal(default_open);
+    let open = open.unwrap_or(internal_open.into());
     let width = width.unwrap_or(SIDE_PANEL_DEFAULT_WIDTH);
     assert!(
         (SIDE_PANEL_MIN_WIDTH..=SIDE_PANEL_MAX_WIDTH).contains(&width),
@@ -52,15 +55,15 @@ pub fn SidePanel(
         Some(SIDE_PANEL_CLASS),
         if class.is_empty() { None } else { Some(class) },
     ]);
-    let wrapper_style = if open {
-        side_panel_width_style(width)
-    } else {
-        "width: 0px;".to_string()
-    };
     let slot = children.map(|c| c().into_any());
     view! {
-        <div class=SIDE_PANEL_WRAPPER_CLASS style=wrapper_style data-open=open.then_some("")>
-            <aside class=root_class data-open=open.then_some("") style=side_panel_width_style(width)>
+        <div
+            class=SIDE_PANEL_WRAPPER_CLASS
+            style=move || if open.get() { side_panel_width_style(width) } else { "width: 0px;".to_string() }
+            data-open=move || open.get().then_some("")
+            inert=move || (!open.get()).then_some("")
+        >
+            <aside class=root_class data-open=move || open.get().then_some("") style=side_panel_width_style(width)>
                 <div
                     class=SIDE_PANEL_HEADER_CLASS
                     style=format!("block-size: {APP_HEADER_HEIGHT}px;")
@@ -73,20 +76,25 @@ pub fn SidePanel(
 
 #[component]
 pub fn NavigationDrawer(
-    #[prop(optional)] collapsed: bool,
+    #[prop(optional, into)] collapsed: Option<Signal<bool>>,
+    #[prop(optional)] default_collapsed: bool,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
-    let width = if collapsed {
-        NAVIGATION_DRAWER_COLLAPSED_WIDTH
-    } else {
-        NAVIGATION_DRAWER_DEFAULT_WIDTH
+    let (internal_collapsed, _) = signal(default_collapsed);
+    let collapsed = collapsed.unwrap_or(internal_collapsed.into());
+    let width = move || {
+        if collapsed.get() {
+            NAVIGATION_DRAWER_COLLAPSED_WIDTH
+        } else {
+            NAVIGATION_DRAWER_DEFAULT_WIDTH
+        }
     };
     let slot = children.map(|c| c().into_any());
     view! {
         <nav
             class=NAVIGATION_DRAWER_CLASS
-            style=side_panel_width_style(width)
-            data-collapsed=collapsed.then_some("")
+            style=move || side_panel_width_style(width())
+            data-collapsed=move || collapsed.get().then_some("")
             aria-label="Navigation"
         >{slot}</nav>
     }

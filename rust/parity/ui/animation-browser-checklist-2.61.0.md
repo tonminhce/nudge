@@ -1,0 +1,94 @@
+# Animation parity browser checklist
+
+Upstream: Twenty CRM 2.61.0 at `4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0`.
+Local target: Nudge `/gallery` served from the `feature/animation-parity` worktree.
+Inventory: [animation-inventory-2.61.0.md](animation-inventory-2.61.0.md), 40 blocks across 39 unique names and 804 motion declaration lines.
+
+This checklist records the browser evidence needed to compare computed styles and animation timelines. Collect the samples in the browser devtools console with reduced motion both disabled and enabled. Compare the CSS property tuple and frame elapsed times, not screenshots alone.
+
+## Computed style and frame capture
+
+For each opened element, record these values before interaction, on the first animation frame, at half duration, and at completion:
+
+```js
+const readMotion = (element) => {
+  const style = getComputedStyle(element);
+  return {
+    time: performance.now(),
+    animationName: style.animationName,
+    animationDuration: style.animationDuration,
+    animationDelay: style.animationDelay,
+    animationTimingFunction: style.animationTimingFunction,
+    animationFillMode: style.animationFillMode,
+    transitionProperty: style.transitionProperty,
+    transitionDuration: style.transitionDuration,
+    transitionDelay: style.transitionDelay,
+    transitionTimingFunction: style.transitionTimingFunction,
+    transform: style.transform,
+    transformOrigin: style.transformOrigin,
+    opacity: style.opacity,
+    pointerEvents: style.pointerEvents,
+    zIndex: style.zIndex,
+  };
+};
+```
+
+To record the transition frames, call `readMotion` for the actual element once per `requestAnimationFrame` from the opening/closing click through the expected duration plus 50 ms. Save the returned rows with the browser version, viewport size, color scheme, and `matchMedia('(prefers-reduced-motion: reduce)').matches`.
+
+## Observed local browser evidence
+
+Collected from actual click, mouse-enter/leave, and focus-capable DOM interactions in headless Chrome 158.0.8127.88 at 1280×900. The normal-motion run reported `prefers-reduced-motion: false`.
+
+| Interaction/frame | Observed computed style |
+|---|---|
+| Popover open, first sampled frame | opacity 0; transition `opacity 0.15s ease-out`; pointer-events none; z-index 2147483647 |
+| Popover open, about 75 ms | opacity 0.488723; same 150 ms `ease-out` transition; pointer-events auto |
+| Popover open, about 175 ms | opacity 1 |
+| Popover close, about 75 ms | opacity 0.843550; transition `opacity 0.15s ease-in`; pointer-events none |
+| Popover close, after about 175 ms | node removed |
+| Collapsible close, about 150 ms | opacity 0.5; transition properties `height, opacity`; durations `0.3s, 0.3s`; timing `ease-in-out, ease-in-out` |
+| Collapsible close, after about 325 ms | hidden |
+| Dialog close, about 150 ms | opacity 0.376993; transition `opacity 0.3s ease-out`; pointer-events none |
+| Dialog close, after about 325 ms | node removed |
+| Toast on gallery, pointer hover | countdown has `data-paused`; animation name `_toastCountdown_1vuo8_1`, duration `5s`, timing `linear`, fill `forwards` |
+| Toast after pointer leave | `data-paused` removed and countdown resumes |
+
+With reduced motion emulated in Chrome, the button and switch-thumb computed transition properties are `none` with `0s` duration; the collapsible keeps `height, opacity` properties with `0s` duration; the toast item computes `transition: none`; the toast countdown computes `display: none`; and the tooltip computes `transition: none`. These values match the component-specific upstream reduced-motion rules cited above.
+
+## Interactions with Rust counterparts
+
+| Interaction | Rust selector/state | Expected computed values and timing | Twenty 2.61.0 evidence |
+|---|---|---|---|
+| Open/close the view or column menu | `.t-menu-root`; `data-starting-style` / `data-ending-style` | opacity 0→1 on open and 1→0 on close; 150 ms, open `ease-out`, close `ease-in`; closed element becomes inert immediately and is removed after 150 ms | `twenty-ui` Popover transition contract in `Popover.module.scss:21-30`; release token values in `theme-light.css:31-34` |
+| Open/close Actions popover | `.t-popover-content` | opacity 0→1/1→0; 150 ms `ease-out`/`ease-in`; pointer events stop immediately on close; unmount after 150 ms | `Popover.module.scss:21-30` |
+| Open/close select list | `.t-select-popup` | opacity transition 150 ms; `ease-out` entering and `ease-in` exiting; inert and pointer-inactive during exit; unmount after 150 ms | `Select.module.scss:48-77` |
+| Open/close dialog | `.t-dialog-popup`, `.t-dialog-backdrop` | opacity transition 300 ms `ease-out` in both directions; close state is inert and pointer-inactive immediately; unmount after 300 ms; popup z-index 40, backdrop 39 | `internal/Dialog.module.scss:1-24,43-69` |
+| Open/close command menu | `.command-menu-panel` | transform from `translateX(100%)` to 0; 300 ms with the motion runtime's default `easeInOut` curve, `cubic-bezier(0.42, 0, 0.58, 1)`; z-index 21 under dialog 39/40 | `CommandMenuOpenContainer.tsx:90-104`; `SidePanelAnimationVariants.ts:3-24`; `RootStackingContextZIndices.ts:2-13` |
+| Open/close tooltip without exit | `.t-tooltip-popup` | opacity transition 150 ms `ease-out` on open; exit duration 0 ms; positioner z-index is `--t-last-layer-z-index` | `Tooltip.module.scss:1-39` |
+| Open/close tooltip with exit | `.t-tooltip-popup[data-with-exit-animation]` | opacity and transform transition 150 ms; transform easing `cubic-bezier(0.2, 0, 0, 1)`; first/last frame offset is `--t-spacing-1` on the opening side; exit remains mounted 150 ms | `Tooltip.module.scss:41-67` |
+| Expand/collapse Details | `.t-collapsible-content` | height and opacity transition 300 ms `ease-in-out`; starting/ending height 0 and opacity 0; `prefers-reduced-motion` sets transition duration to 0 s | `Collapsible.module.scss:1-63` |
+| Toggle switch | `.t-switch-control`, `.t-switch-thumb` | control background-color and thumb inset-inline-start each transition 300 ms `ease`; reduced motion disables the thumb transition | `Switch.module.scss:14-18,47-65` |
+| Hover/focus a menu row | `.t-menu-item`, `.t-list-item-action` | background transition 75 ms `ease`; disabled row transition is `none` | `ListItem.module.scss:1-65` |
+| Dismiss or timeout a toast | `.t-toast-item`, `.t-toast-countdown` | grid-template-rows, opacity, transform each transition 500 ms `ease-in-out`; start/end translate is +40 px at desktop and -40 px on mobile; pointer-events become none at exit; countdown is linear, forwards, 6000 ms by default, and pauses while hovered or focused | `Toaster.module.scss:1-53`; `ToastProgress.module.scss:1-24`; `DefaultToastDuration.ts:1` |
+| Change a record list background | `.record-table-row`, `.t-table-row` | background-color transition 300 ms with CSS default easing (`ease`) | `ui/layout/table/TableRow.tsx:38-40` |
+| Hover a drawer tab and expand the drawer | `.drawer-item`, `.t-navigationDrawer` | background and color 150 ms `ease`; gap and drawer width 300 ms `ease` | `MainNavigationDrawerTab.tsx:44-47`; `ui/navigation/navigation-drawer/NavigationDrawer.tsx:32-52` |
+| Toggle drawer width | `.t-navigationDrawer`, `.t-sidePanel-wrapper` | width transition 300 ms with CSS default easing; resizing sets transition to `none` | `ui/navigation/navigation-drawer/NavigationDrawer.tsx:32-52`; `side-panel/SidePanelForDesktop.tsx:29-51` |
+| Show the empty records state | `.record-loading [data-empty-state]` | `emptyStateFadeIn` 150 ms `ease`, opacity 0→1; the loading text remains static | `ui/feedback/empty-state/EmptyState.tsx:6-20` |
+| Pulse avatar | `.t-avatar-root[data-pulsing]` | `avatarPulsing` 800 ms `ease-in-out`, infinite, alternate; reduced motion sets animation none and opacity 1 | `primitives/data-display/Avatar/Avatar.module.scss:86-104` |
+| Shimmer skeleton | `.skeleton[data-animated]::after` | `skeletonShimmer` 1500 ms `ease-in-out`, infinite; transform translateX(-100%)→translateX(100%); reduced motion hides the pseudo-element | `primitives/feedback/Skeleton/Skeleton.module.scss:22-52` |
+| Indeterminate progress | `.t-progress-ring[data-indeterminate]`, `.t-progress-bar[data-indeterminate]` | ring 1500 ms linear infinite, from the base -90° rotation to 270°; bar 1500 ms `ease-in-out` infinite from -100% to 400%; reduced motion disables the animation | `primitives/feedback/ProgressRing/ProgressRing.module.scss:11-50`; `ProgressBar/ProgressBar.module.scss:29-71` |
+
+## Reduced-motion pass
+
+1. Enable `prefers-reduced-motion: reduce` in browser devtools and reload `/gallery`.
+2. Confirm button, switch thumb, collapsible, toast movement, tooltip transitions, skeleton shimmer, avatar pulse, and indeterminate progress match their component-specific reduced-motion rules.
+3. Confirm dialogs, menus, selects, popovers, command panel, and regular side-panel width keep the upstream behavior: their 2.61.0 component sources do not declare a reduced-motion override.
+4. Save the computed-style rows and confirm cancelled/removed animations do not retain pointer events or focusable descendants.
+
+## Rust interactions without an upstream comparison target
+
+The current Rust record list and board render links and cards but do not create sortable drag sources, drop targets, or drag overlays. The side-panel record details also do not render upstream `displayOnHover` row actions. Do not treat static CSS or forced attributes as interaction evidence; verify these only when the corresponding live interaction is implemented.
+
+The current Rust router also has no onboarding outlet or route-level presence transition. Auth logo and title entrance motion, empty/loading status, and the side-panel route open/close are the available page-entry interactions to sample.
+
+Upstream references for those behaviors remain in the complete inventory: `DragDropItemSortableCell.tsx:23-57`, `DragDropItemDropTarget.tsx:19-83`, `RecordCard.tsx:41-63`, `RecordTableCellDragAndDrop.tsx:28-33`, and `RecordDetailRecordsListItemContainer.tsx:19-37`.

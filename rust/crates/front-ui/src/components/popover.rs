@@ -481,6 +481,8 @@ pub fn Popover(
                             "closed"
                         }
                     }
+                    data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                    data-ending-style=move || (!open.get() && mounted.get()).then_some("")
                     data-placement=placement.as_str()
                     inert=move || (!open.get()).then_some("")
                 >

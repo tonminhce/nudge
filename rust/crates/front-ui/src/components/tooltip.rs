@@ -37,10 +37,50 @@ pub fn Tooltip(
     #[prop(optional)] description: &'static str,
     #[prop(optional)] icon: Option<AnyView>,
     #[prop(optional)] side: Option<TooltipSide>,
-    #[prop(optional)] open: bool,
+    #[prop(optional, into)] open: Option<Signal<bool>>,
+    #[prop(optional)] with_exit_animation: bool,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {
     let side = side.unwrap_or_default();
+    let (internal_open, _) = signal(false);
+    let open = open.unwrap_or(internal_open.into());
+    let mounted = RwSignal::new(open.get_untracked());
+    let entered = RwSignal::new(if cfg!(target_arch = "wasm32") {
+        false
+    } else {
+        open.get_untracked()
+    });
+    #[cfg(target_arch = "wasm32")]
+    let was_open = RwSignal::new(false);
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        let is_open = open.get();
+        if is_open {
+            mounted.set(true);
+            if !was_open.get_untracked() {
+                entered.set(false);
+                request_animation_frame(move || {
+                    if open.get_untracked() {
+                        entered.set(true);
+                    }
+                });
+            }
+        } else if was_open.get_untracked() {
+            entered.set(false);
+            if with_exit_animation && !crate::components::overlay_support::prefers_reduced_motion()
+            {
+                crate::spawn_scoped(async move {
+                    gloo_timers::future::TimeoutFuture::new(150).await;
+                    if !open.get_untracked() {
+                        mounted.set(false);
+                    }
+                });
+            } else {
+                mounted.set(false);
+            }
+        }
+        was_open.set(is_open);
+    });
     let root_class = join_classes(&[
         Some(TOOLTIP_POPUP_CLASS),
         if class.is_empty() { None } else { Some(class) },
@@ -53,7 +93,13 @@ pub fn Tooltip(
             <div
                 class=root_class
                 role="tooltip"
-                data-open=open.then_some("")
+                data-open=move || open.get().then_some("")
+                data-state=move || if open.get() { "open" } else { "closed" }
+                data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                data-ending-style=move || (!open.get() && mounted.get()).then_some("")
+                data-with-exit-animation=with_exit_animation.then_some("")
+                data-side=side.as_str()
+                hidden=move || !mounted.get()
                 style="background: var(--t-tooltip-background); color: var(--t-tooltip-color);"
             >
                 <div class=TOOLTIP_CONTENT_CLASS>

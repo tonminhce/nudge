@@ -259,6 +259,8 @@ pub fn Modal(
                     <div
                         class=DIALOG_BACKDROP_CLASS
                         role="presentation"
+                        data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                        data-ending-style=move || (!open.get() && mounted.get()).then_some("")
                         on:click=move |_| request_close()
                     ></div>
                     <div
@@ -267,6 +269,8 @@ pub fn Modal(
                         style=style.clone()
                         data-size=size.as_str()
                         role="dialog"
+                        data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                        data-ending-style=move || (!open.get() && mounted.get()).then_some("")
                         aria-labelledby=title_id.clone()
                         aria-describedby=has_description.then_some(description_id.clone())
                         tabindex="-1"
