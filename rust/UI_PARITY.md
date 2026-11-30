@@ -160,43 +160,64 @@ File: `crates/front-app/src/settings.rs`.
 - `parity/people-index/` and `parity/record-show/` contain only Nudge PNGs.
 - Existing UI JSON omits candidate commit/build, fixture and authenticated state.
 
-## Live reference measurement: objects/people view plane (2026-11-30)
+## Live welcome-plane measurement (2026-11-30)
 
-Reference: `twentycrm/twenty:v2.61.0` container `twenty-ref`, origin
-`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`. Tool: `rust/tools/capture-reference-wire.mjs`
-(Chrome for Testing, real mouse/keyboard input, `Network.requestWillBeSent` capture).
-The reference database was read only; the only writes were additive measurement-account
-rows, and the reference's own rows were never modified or deleted.
+Measured with the live reference (`twenty-ref` on http://127.0.0.1:3001) against the
+Nudge front dev server on http://127.0.0.1:3023, using
+`rust/tools/ui-parity-scenarios.mjs --scenario welcome` with Chrome for Testing.
+Artifacts: `parity/ui/welcome-reference.json`, `parity/ui/welcome-nudge.json`,
+`parity/ui/welcome-reference.png`, `parity/ui/welcome-nudge.png`, `parity/ui/welcome-diff.json`.
 
-- Wire: `parity/reference/reference-view-wire-2026-11-30.json` holds every request the
-  reference front sent while opening `/objects/people`, with operation name, variables
-  and the GraphQL selection set (38 requests,
-  20 distinct operations).
-- Rows: `parity/reference/reference-view-rows-2026-11-30.json` holds the reference
-  `core.view` row for `Reference Probe View` plus its 8
-  `viewField` rows and the empty filter/sort/group sets.
-- Pixels and DOM: `parity/reference/reference-people-2026-11-30.png` and the `dom` and
-  `table` blocks of the wire capture, at viewport 756x356
-  dpr 1. Rendered columns:
-  not captured. Visible actions:
-  Filter, Sort, Options.
-
-### Measured API gap
-
-- Operations with no counterpart in Nudge at all: GetPublicWorkspaceDataByDomain, FindAllRecordFormPageLayouts.
-- The remaining 14 measured operations are served by Nudge under
-  different names; that equivalence is code-level only and stays unverified at the API
-  level until the same requests are replayed against Nudge.
-- The Nudge side of this comparison is not captured yet: no Nudge server was running
-  with the same workspace, so there is no Nudge rows, DOM or pixel capture to place
-  beside the reference artifacts.
-
-
-- 0 of the 16 measured operations has no counterpart in Nudge:
-  none.
-- 3 operations match by name in Nudge, the rest are served under different
-  names; that equivalence is code-level only and is still unverified at the API level
-  until the same requests are replayed against Nudge.
-- The Nudge side of this comparison is not captured yet: no Nudge server was running
-  with the same workspace, so there is no Nudge rows, DOM or pixel capture to place
-  beside the reference artifacts.
+- Differences: 137 in total; 4 of them are attributable to branding
+  (workspace name and the Nudge/Twenty letter), the rest are real divergences.
+- Open tasks, with the exact measured values:
+- `selectors.badge.children[0].rect.bottom`: reference=561.515625, nudge=561.5
+- `selectors.badge.children[0].rect.right`: reference=692.0625, nudge=693.078125
+- `selectors.badge.children[0].rect.width`: reference=11.875, nudge=9.84375
+- `selectors.badge.children[0].rect.x`: reference=736.0625, nudge=737.078125
+- `selectors.badge.children[0].rect.y`: reference=322.484375, nudge=322.5
+- `selectors.badge.children[0].text`: reference='M', nudge='N'
+- `selectors.badge.rect.bottom`: reference=557.515625, nudge=557.5
+- `selectors.badge.rect.y`: reference=318.484375, nudge=318.5
+- `selectors.badge.style.background`: reference='color(display-p3 0.277 0.087 0.182) none repeat scroll 0% 0% / auto padding-box border-box', nudge='color(display-p3 0.896 0.94 0.76) none repeat scroll 0% 0% / auto padding-box border-box'
+- `selectors.badge.style.backgroundColor`: reference='color(display-p3 0.277 0.087 0.182)', nudge='color(display-p3 0.896 0.94 0.76)'
+- `selectors.badge.style.border`: reference='0px none color(display-p3 0.966 0.834 0.906)', nudge='0px none color(display-p3 0.222 0.25 0.128)'
+- `selectors.badge.style.color`: reference='color(display-p3 0.966 0.834 0.906)', nudge='color(display-p3 0.222 0.25 0.128)'
+- `selectors.badge.style.outline`: reference='color(display-p3 0.966 0.834 0.906) none 3px', nudge='color(display-p3 0.222 0.25 0.128) none 3px'
+- `selectors.badge.text`: reference='M', nudge='N'
+- `selectors.badgeFallback.attributes.aria-hidden`: reference='true', nudge=None
+- `selectors.badgeFallback.rect.bottom`: reference=561.515625, nudge=561.5
+- `selectors.badgeFallback.rect.right`: reference=692.0625, nudge=693.078125
+- `selectors.badgeFallback.rect.width`: reference=11.875, nudge=9.84375
+- `selectors.badgeFallback.rect.x`: reference=736.0625, nudge=737.078125
+- `selectors.badgeFallback.rect.y`: reference=322.484375, nudge=322.5
+- `selectors.badgeFallback.style.border`: reference='0px none color(display-p3 0.966 0.834 0.906)', nudge='0px none color(display-p3 0.222 0.25 0.128)'
+- `selectors.badgeFallback.style.color`: reference='color(display-p3 0.966 0.834 0.906)', nudge='color(display-p3 0.222 0.25 0.128)'
+- `selectors.badgeFallback.style.outline`: reference='color(display-p3 0.966 0.834 0.906) none 3px', nudge='color(display-p3 0.222 0.25 0.128) none 3px'
+- `selectors.badgeFallback.style.width`: reference='11.875px', nudge='9.84375px'
+- `selectors.badgeWrap.children[0].rect.bottom`: reference=557.515625, nudge=557.5
+- `selectors.badgeWrap.children[0].rect.y`: reference=318.484375, nudge=318.5
+- `selectors.badgeWrap.children[0].text`: reference='M', nudge='N'
+- `selectors.badgeWrap.rect.bottom`: reference=555.515625, nudge=555.5
+- `selectors.badgeWrap.rect.y`: reference=316.484375, nudge=316.5
+- `selectors.badgeWrap.style.textAlign`: reference='start', nudge='center'
+- `selectors.badgeWrap.tag`: reference='DIV', nudge='SPAN'
+- `selectors.badgeWrap.text`: reference='M', nudge='N'
+- `selectors.brand.attributes.data-duration`: reference='normal', nudge=None
+- `selectors.brand.children[0].rect.bottom`: reference=567.515625, nudge=567.5
+- `selectors.brand.children[0].rect.y`: reference=284.484375, nudge=284.5
+- `selectors.brand.children[0].tag`: reference='DIV', nudge='A'
+- `selectors.brand.children[0].text`: reference='M', nudge=''
+- `selectors.brand.children[1].rect.bottom`: reference=None, nudge=555.5
+- `selectors.brand.children[1].rect.height`: reference=None, nudge=28
+- `selectors.brand.children[1].rect.right`: reference=None, nudge=684
+- Reference structure behind those values: `Logo.tsx` renders the logo container
+  (element carrying the `AnimatedEaseIn` fade-in class and `data-duration`) with the
+  logo link plus a div wrapping `Avatar` (`size="lg"`, `shape="square"`,
+  `colorSeed=getWorkspaceAvatarColorSeed(placeholder)`, which is `getAvatarInitial`).
+  Nudge's welcome screen still hand-writes that badge markup in
+  `crates/front-app/src/auth.rs` instead of using the ported `Avatar` component in
+  `crates/front-ui/src/components/avatar.rs`.
+- The Nudge side of this measurement ran against the isolated `nudge_ui_parity`
+  database on 127.0.0.1:5444 with the API on :3000 and the front dev server on :3023;
+  the reference database was only read.
