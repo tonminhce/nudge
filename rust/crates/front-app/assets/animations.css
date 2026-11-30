@@ -501,12 +501,6 @@ to {
 [data-animation="swipe-down"] { animation: swipe-out-down .2s ease-out both; }
 [data-animation="editor-cursor"] { animation: ProseMirror-cursor-blink 1.2s step-end infinite; }
 
-.t-button { transition: background-color calc(var(--t-animation-duration-instant) * 1s) ease, border-color calc(var(--t-animation-duration-instant) * 1s) ease, color calc(var(--t-animation-duration-instant) * 1s) ease; }
-.t-input { transition: background-color calc(var(--t-animation-duration-normal) * 1s) ease, border-color calc(var(--t-animation-duration-normal) * 1s) ease, color calc(var(--t-animation-duration-normal) * 1s) ease; }
-.app-icon-button, .view-tab, .drawer-item { transition: background-color calc(var(--t-animation-duration-fast) * 1s) ease, color calc(var(--t-animation-duration-fast) * 1s) ease, transform calc(var(--t-animation-duration-fast) * 1s) ease; }
-.record-table-row { transition: background-color calc(var(--t-animation-duration-instant) * 1s) ease; }
-.modal-backdrop { animation: fadein calc(var(--t-animation-duration-normal) * 1s) ease-out both; }
-.create-dialog { animation: fadein-modal-b002945c calc(var(--t-animation-duration-normal) * 1s) ease-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
 .s159xoc4{animation:none}
@@ -559,7 +553,7 @@ to {
 ._preview_u3myi_6{transition:none}
 ._layer_1hm4x_9{transition:none}
 ._thumb_1aldp_44{transition:none}
-._root_1bbob_1[data-pulsing]{animation:none}
+._root_1bbob_1[data-pulsing]{animation:none;opacity:1}
 ._panel_i9x0u_1{transition-duration:0s!important}
 .scalar-app *,.scalar-app :before,.scalar-app :after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 .explore-scalar-modal .explore-scalar-hero .explore-scalar-sticker,.explore-scalar-modal .explore-scalar-marc{transition:none}
@@ -569,12 +563,4 @@ to {
 .s1y763pr{transition:none}
 .s3n5pb6{transition:none}
 .s1rxw3qn{transition:none}
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
-  }
 }

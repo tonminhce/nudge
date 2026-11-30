@@ -87,12 +87,108 @@ mod tests {
     fn upstream_motion_layer_is_bundled_with_reduced_motion() {
         let css = include_str!("../assets/animations.css");
         assert_eq!(css.matches("@keyframes").count(), 89);
-        assert!(css.contains("@keyframes codicon-spin"));
-        assert!(css.contains("@keyframes pulse"));
-        assert!(css.contains("@keyframes _skeletonShimmer_17v1i_1"));
-        assert!(css.contains("@keyframes sonner-fade-in"));
-        assert!(css.contains("@keyframes ProseMirror-cursor-blink"));
+        let upstream_blocks = [
+            "emptyStateFadeIn-s15il85r",
+            "gettingStartedStepPreviewFloatingCardIn-s159xoc4",
+            "getting-started-step-card-draw-check-s5mpbjz",
+            "animated-circle-loading-animatedCircleLoadingSpin-cetqbid",
+            "onboardingConstructionSiteIn-s6posnc",
+            "onboardingImportPreviewEventCardIn-sluobv2",
+            "onboardingImportPreviewArrowIn-serq6ci",
+            "onboardingPulsingLogo-s1dgxfx1",
+            "settings-section-anchor-highlight-s1ys8sgj",
+            "email-recipient-chip-flash-s9ont4e",
+            "shimmer-wave-s1mdoo3h",
+            "blink-s1wm3at",
+            "calendarDayEnded-s12ixsm0",
+            "animated-ease-in-animatedEaseInFadeIn-f5jqen4",
+            "caret-blink-s1cz26c7",
+            "caret-blink-s17varpd",
+            "onboardingFreeCreditsProgressBarGrow-s1fyx7in",
+            "onboardingFreeCreditsProgressBarGlint-s1m2o2uf",
+            "developer-mode-caret-blink-s1b83kyq",
+            "logConsoleLiveEntryEntrance-s1j3pqjx",
+            "logConsoleLiveEntryHighlight-s1j3pqjx",
+            "logConsoleSpacerEntrance-s1gaj4l1",
+            "logConsolePanelEntrance-s1ceup05",
+            "sidePanelShrinkFromFullWidth-sobflnn",
+            "_progressRingIndeterminate_14fj6_1",
+            "_defaultIdle_15z29_1",
+            "_happyIdle_15z29_1",
+            "_winkEye_15z29_1",
+            "_winkExpression_15z29_1",
+            "_surprisedIdle_15z29_1",
+            "_sleepyIdle_15z29_1",
+            "_loveIdle_15z29_1",
+            "_loaderDot_1i6sz_1",
+            "_progressBarIndeterminate_16agp_1",
+            "_toastCountdown_1vuo8_1",
+            "_skeletonShimmer_17v1i_1",
+            "_avatarPulsing_1bbob_1",
+            "animated-container-animatedContainerFadeIn-c1xchbee",
+            "base-chip-flash-sk73a0w",
+            "animated-checkmark-draw-checkmark-adh6qgv",
+        ];
+        assert_eq!(upstream_blocks.len(), 40);
+        for name in upstream_blocks {
+            assert!(css.contains(&format!("@keyframes {name}")), "{name}");
+        }
         assert!(css.contains("prefers-reduced-motion"));
         assert!(css.contains("[data-animation=\"modal\"]"));
+        assert!(!css.contains("*::before, *::after"));
+        let inventory = include_str!("../../../parity/ui/animation-inventory-2.61.0.md");
+        assert!(inventory.contains("40 CSS `@keyframes` blocks"));
+        assert!(inventory.contains("960 source lines"));
+    }
+
+    #[test]
+    fn animation_rules_use_twenty_duration_tokens_and_component_values() {
+        let light_tokens = include_str!("../assets/tokens-light.css");
+        let dark_tokens = include_str!("../assets/tokens-dark.css");
+        for tokens in [light_tokens, dark_tokens] {
+            assert!(tokens.contains("--t-animation-duration-instant: 0.075;"));
+            assert!(tokens.contains("--t-animation-duration-fast: 0.15;"));
+            assert!(tokens.contains("--t-animation-duration-normal: 0.3;"));
+            assert!(tokens.contains("--t-animation-duration-slow: 1.5;"));
+        }
+        let shared = include_str!("../assets/style.css");
+        let primitives = include_str!("../assets/primitives.css");
+        assert!(shared.contains("transition: background 0.1s ease;"));
+        assert!(shared
+            .contains("500ms ease-in-out, opacity 500ms ease-in-out, transform 500ms ease-in-out"));
+        assert!(shared.contains("_skeletonShimmer_17v1i_1 1.5s ease-in-out infinite"));
+        assert!(shared.contains("_progressRingIndeterminate_14fj6_1 calc(var(--t-animation-duration-normal) * 5s) linear infinite"));
+        assert!(shared.contains("transition: background calc(var(--t-animation-duration-fast) * 1s) ease, color calc(var(--t-animation-duration-fast) * 1s) ease, gap calc(var(--t-animation-duration-normal) * 1s) ease"));
+        assert!(shared.contains("transition: width calc(var(--t-animation-duration-normal) * 1s)"));
+        assert!(shared.contains("transition: transform calc(var(--t-animation-duration-normal) * 1s) cubic-bezier(0.42, 0, 0.58, 1)"));
+        assert!(shared.contains(".t-table-row { transition: background-color calc(var(--t-animation-duration-normal) * 1s); }"));
+        assert!(
+            shared.contains(".t-toast-countdown[data-paused] { animation-play-state: paused; }")
+        );
+        assert!(shared.contains("--toaster-offset: -40px"));
+        assert!(shared.contains(".record-loading [data-empty-state] { animation: emptyStateFadeIn-s15il85r calc(var(--t-animation-duration-fast) * 1s) ease; }"));
+        assert!(shared.contains(".record-side-panel-shell[data-resizing] { transition: none; }"));
+        assert!(shared.contains(".side-panel-backdrop { position: fixed; z-index: 20;"));
+        assert!(shared.contains(".record-side-panel-shell { position: fixed; z-index: 21;"));
+        assert!(primitives
+            .contains("transition: opacity calc(var(--t-animation-duration-fast) * 1s) ease-out;"));
+        assert!(primitives.contains("transition-timing-function: ease-in;"));
+        assert!(primitives.contains("cubic-bezier(0.2, 0, 0, 1)"));
+        assert!(primitives.contains("z-index: var(--t-last-layer-z-index);"));
+        let inventory = include_str!("../../../parity/ui/animation-inventory-2.61.0.md");
+        assert!(inventory.contains("transform-origin: center;"));
+    }
+
+    #[test]
+    fn reduced_motion_rules_remove_the_matching_component_transitions() {
+        let shared = include_str!("../assets/style.css");
+        let primitives = include_str!("../assets/primitives.css");
+        assert!(shared
+            .contains(".t-button,\n  .t-switch-thumb,\n  .t-toast-item {\n    transition: none;"));
+        assert!(shared
+            .contains(".skeleton[data-animated]::after,\n  .t-toast-countdown { display: none; }"));
+        assert!(shared.contains(".t-avatar-root[data-pulsing] { opacity: 1; }"));
+        assert!(primitives.contains(".t-tooltip-popup,\n  .t-tooltip-popup[data-with-exit-animation] {\n    transition: none;"));
+        assert!(shared.contains(".t-collapsible-content { transition-duration: 0s !important; }"));
     }
 }
