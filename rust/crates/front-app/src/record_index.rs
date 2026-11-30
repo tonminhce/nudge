@@ -917,13 +917,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                         &cancellation,
                     )
                     .await?;
-                    let total_count = load_record_total_count(
-                        &token,
-                        &object,
-                        filter.clone(),
-                        &cancellation,
-                    )
-                    .await?;
+                    let total_count =
+                        load_record_total_count(&token, &object, filter.clone(), &cancellation)
+                            .await?;
                     LoadedRecordPage {
                         records: records_from_response(&response, &object.name_plural),
                         cursor: end_cursor(&response, &object.name_plural),

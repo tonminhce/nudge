@@ -2966,7 +2966,7 @@ fn root_record_fields(
     let mut names = Vec::new();
 
     for selection in node_selection(field) {
-        if selection.name == "__typename" {
+        if selection.name == "__typename" || selection.name == "totalCount" {
             continue;
         }
         let Some(metadata) = metadata_fields
@@ -4383,6 +4383,7 @@ mod tests {
     use crate::metadata::flat::FlatFieldMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::flat::FlatWorkspaceMaps;
+    use crate::query::runner::test_support;
     use crate::query::runner::test_support::runner_schema;
     use crate::query::runner::test_support::seeded_workspace;
     use axum::http::Method;
@@ -7355,5 +7356,200 @@ mod tests {
                 "dryRun must be a boolean"
             );
         }
+    }
+
+    async fn seeded_people(
+        seeded: &crate::query::runner::test_support::SeededWorkspace,
+        count: usize,
+    ) {
+        let schema = runner_schema(seeded).await;
+        let shape = schema.object("person").expect("person").shape.clone();
+        let names = ["Ada", "Grace", "Alan", "Edsger", "Barbara", "Donald"];
+        let rows = crate::query::repository::build_insert_rows(
+            &shape,
+            &(0..count)
+                .map(|index| {
+                    test_support::record(
+                        &serde_json::to_string(&json!({
+                            "name": {
+                                "firstName": names[index % names.len()],
+                                "lastName": "Lovelace"
+                            }
+                        }))
+                        .expect("person record json"),
+                    )
+                })
+                .collect::<Vec<_>>(),
+        )
+        .expect("person rows");
+        let sql = crate::query::repository::build_insert_statement(
+            &shape,
+            &rows.column_names,
+            &rows.rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("person insert");
+        let inserted = test_support::insert_rows(
+            &seeded.state,
+            &shape,
+            &sql,
+            &rows.parameters,
+            &rows.column_names,
+        )
+        .await;
+        assert_eq!(inserted.len(), count);
+    }
+
+    async fn seeded_connection_auth(
+        seeded: &crate::query::runner::test_support::SeededWorkspace,
+    ) -> AuthContext {
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("loading the seeded workspace application");
+        let reader_role = seed_event_role(
+            &seeded.state,
+            seeded.workspace_id,
+            application_id,
+            "Total Count Reader",
+            true,
+        )
+        .await;
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("total-count-{}@example.test", user_id.simple()))
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("inserting the total count reader user");
+        let user_workspace_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("inserting the total count reader membership");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
+              \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(reader_role)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("targeting the reader role");
+
+        AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
+    async fn run_root_connection_query(
+        seeded: &crate::query::runner::test_support::SeededWorkspace,
+        auth: &AuthContext,
+        document: &str,
+        operation_name: &str,
+    ) -> Value {
+        let maps = crate::metadata::flat::load_workspace_flat_maps(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+        )
+        .await
+        .expect("workspace flat maps");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(document.to_string()),
+            operation_name: Some(operation_name.to_string()),
+            variables: Some(json!({
+                "filter": {},
+                "orderBy": [{"position": "AscNullsFirst"}],
+                "lastCursor": Value::Null,
+                "limit": 60,
+                "offset": Value::Null
+            })),
+            extensions: None,
+        })
+        .expect("parsing the root connection query");
+        let selected = select_operation(&request).expect("selecting the root connection query");
+
+        execute_workspace(
+            &seeded.state,
+            seeded.workspace_id,
+            &workspace_schema,
+            &maps,
+            auth,
+            &selected.field,
+            &request,
+            &HeaderMap::new(),
+            true,
+        )
+        .await
+        .expect("executing the root connection query")
+    }
+
+    #[tokio::test]
+    async fn a_root_connection_selection_of_total_count_counts_the_seeded_rows() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded total count workspace");
+        seeded_people(&seeded, 3).await;
+        let auth = seeded_connection_auth(&seeded).await;
+
+        let aggregate = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
+            "AggregatePeople",
+        )
+        .await;
+        assert_eq!(aggregate["totalCount"], json!(3));
+        assert!(aggregate.get("edges").is_none());
+
+        let connection = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { id name { firstName lastName } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }",
+            "FindManyPeople",
+        )
+        .await;
+        assert_eq!(connection["totalCount"], json!(3));
+        assert_eq!(
+            connection["edges"]
+                .as_array()
+                .expect("connection edges")
+                .len(),
+            3
+        );
+        assert_eq!(connection["pageInfo"]["hasNextPage"], json!(false));
+
+        test_support::drop_workspace(&seeded).await;
     }
 }
