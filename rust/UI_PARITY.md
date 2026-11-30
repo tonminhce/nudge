@@ -274,3 +274,21 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   key id`. Deactivating that stale row lets the server mint a fresh signing
   key with its own key and the password endpoints answer `200` again. The
   reference database was not touched.
+
+### Upstream placement of the sign-in operations
+
+Measured against the live reference on 2026-11-30: `POST /metadata` on the
+workspace origin `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` with
+`mutation signIn { signIn(email: ..., password: ...) { availableWorkspaces {
+availableWorkspacesForSignIn { id loginToken } } } }` answers HTTP 200 with the
+GraphQL error `Cannot query field "signIn" on type "Query".` Introspection is
+refused the same way.
+
+In the upstream source the two operations exist
+(`packages/twenty-server/src/engine/core-modules/auth/auth.resolver.ts`
+defines `signIn` and `getAuthTokensFromLoginToken` with the upstream argument
+names and response shapes), but they are served by the core-module schema and
+not by the workspace-domain metadata endpoint. Nudge has a single metadata
+surface, so the two operations are exposed there as public operations, reusing
+the existing auth service. The operation names, arguments and response shapes
+follow upstream; the hosting surface is the recorded divergence.
