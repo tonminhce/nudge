@@ -303,9 +303,9 @@ on the subdomain origin and activates). Do not re-run it against the already-see
   schema-parity gate; tracked for the permissions wave (grant-role plumbing) and a
   standard-application-content follow-on unit. There is no `core.applicationGrantRole` table;
   grants live in `roleTarget`/`rolePermissionFlag`.
-- SAML signature verification: callback returns 403 `SSO_AUTH_FAILED` unless
-  `AUTH_SAML_ACCEPT_UNVERIFIED_ASSERTIONS=true` (ADR-013). No sound pure-Rust path; revisit
-  samael+xmlsec1 or contribute exclusive c14n upstream.
+- SAML assertions are verified with the configured IdP certificate using RSA-SHA256 and
+  exclusive canonicalization (ADR-013); invite joins persist role targets, workspace member
+  profiles and onboarding steps.
 - OIDC verifies RS256 only; other advertised algorithms fail closed (ADR-012).
 - SSO billing entitlement gate awaits the billing module (wave 7).
 - Email delivery is LOGGER-only (`tracing::info`), SMTP lands in wave 6.
