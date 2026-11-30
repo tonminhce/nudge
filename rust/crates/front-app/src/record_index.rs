@@ -62,11 +62,14 @@ use crate::record_order::turn_sorts_into_order_by;
 use crate::record_order::RecordSortField;
 use crate::record_order::ViewSortDirection;
 use crate::record_views::alternate_view;
+use crate::record_views::kanban_group_field;
 use crate::record_views::view_type_icon;
+use crate::record_views::KanbanViewOptions;
 use crate::record_views::RecordViewType;
 use crate::records::create_record;
 use crate::records::create_view_from_current;
 use crate::records::end_cursor;
+use crate::records::load_record_group_counts;
 use crate::records::load_records;
 use crate::records::load_relation_options;
 use crate::records::move_view;
@@ -370,6 +373,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let relation_options = RwSignal::new(HashMap::<String, Vec<Value>>::new());
     let loaded_order = RwSignal::new(None::<(String, Option<Value>)>);
     let cursor = RwSignal::new(None::<String>);
+    let kanban_group_counts = RwSignal::new(Vec::<(Option<String>, usize)>::new());
     let total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
@@ -408,6 +412,9 @@ pub fn RecordIndexPage() -> impl IntoView {
     let creating = RwSignal::new(false);
     let scroll_top = RwSignal::new(0_usize);
     let viewport_height = RwSignal::new(600_usize);
+    let on_kanban_drop_success = Callback::new(move |_: ()| {
+        revision.update(|revision| *revision += 1);
+    });
 
     Effect::new(move |_| {
         if let Some(window) = web_sys::window() {
@@ -450,6 +457,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         error.set(None);
         records.set(Vec::new());
         cursor.set(None);
+        kanban_group_counts.set(Vec::new());
         scroll_top.set(0);
         let metadata_cache = metadata_cache.clone();
         crate::app::spawn_scoped(async move {
@@ -516,6 +524,23 @@ pub fn RecordIndexPage() -> impl IntoView {
                     true,
                 )
                 .await?;
+                let resolved_view_type =
+                    selected_view_type.unwrap_or_else(|| view_type.get_untracked());
+                let group_counts = if resolved_view_type == RecordViewType::Kanban {
+                    let group_field = kanban_group_field(
+                        &object,
+                        &record_metadata.view_metadata,
+                        selected_view_id.as_deref(),
+                    );
+                    if group_field.field_type == "SELECT" {
+                        load_record_group_counts(&token, &object, &group_field, filter.clone())
+                            .await?
+                    } else {
+                        Vec::new()
+                    }
+                } else {
+                    Vec::new()
+                };
                 Ok::<_, String>((
                     object,
                     record_metadata.view_metadata,
@@ -525,6 +550,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     selected_view_id,
                     selected_view_type,
                     filter,
+                    group_counts,
                 ))
             }
             .await;
@@ -541,6 +567,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     next_view_id,
                     next_view_type,
                     filter,
+                    group_counts,
                 )) => {
                     applied_filter.set(filter);
                     applied_order.set(order_by.clone());
@@ -561,6 +588,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     );
                     records.set(records_from_response(&response, &object.name_plural));
                     cursor.set(end_cursor(&response, &object.name_plural));
+                    kanban_group_counts.set(group_counts);
                     create_fields.set(editable_fields(&object).into_iter().cloned().collect());
                     columns.set(fields);
                     metadata.set(Some(RecordMetadata {
@@ -931,6 +959,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                     object,
                     view_metadata,
                     selected_view_id.get().as_deref(),
+                    KanbanViewOptions {
+                        group_counts: kanban_group_counts.get(),
+                        on_drop_success: on_kanban_drop_success,
+                        token: auth.token.get(),
+                    },
                 )
             })
             .unwrap_or_else(|| view! { <span /> }.into_any())
@@ -1973,6 +2006,7 @@ mod tests {
                 view_fields: Vec::new(),
                 view_filters: Vec::new(),
                 view_sorts: Vec::new(),
+                view_groups: Vec::new(),
             },
         };
         assert_eq!(
