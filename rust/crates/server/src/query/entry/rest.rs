@@ -2153,6 +2153,41 @@ mod tests {
         assert!(body.get("code").is_none());
     }
 
+    #[test]
+    fn merge_body_only_accepts_a_boolean_dry_run() {
+        let id = Uuid::new_v4().to_string();
+        let omitted = json!({"ids": [id.clone()], "conflictPriorityIndex": 0});
+        assert!(
+            !parse_merge_args(&omitted)
+                .expect("merges by default")
+                .dry_run
+        );
+
+        let preview = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": true});
+        assert!(parse_merge_args(&preview).expect("boolean dry run").dry_run);
+
+        let null = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": Value::Null});
+        assert!(!parse_merge_args(&null).expect("null dry run").dry_run);
+
+        for rejected in ["\"true\"", "1", "[true]", "{\"value\":true}"] {
+            let body: Value = serde_json::from_str(&format!(
+                "{{\"ids\":[\"{id}\"],\"conflictPriorityIndex\":0,\"dryRun\":{rejected}}}"
+            ))
+            .expect("json body");
+            let error = parse_merge_args(&body).expect_err("non-boolean dryRun is rejected");
+            assert_eq!(
+                error.messages,
+                vec![String::from("dryRun must be a boolean")]
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::query::repository::build_insert_rows;
+
     #[tokio::test]
     async fn rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql() {
         let url = std::env::var("NUDGE_TEST_DATABASE_URL")
@@ -2232,41 +2267,6 @@ mod tests {
             assert_eq!(error.code, "PERMISSION_DENIED");
         }
     }
-
-    #[test]
-    fn merge_body_only_accepts_a_boolean_dry_run() {
-        let id = Uuid::new_v4().to_string();
-        let omitted = json!({"ids": [id.clone()], "conflictPriorityIndex": 0});
-        assert!(
-            !parse_merge_args(&omitted)
-                .expect("merges by default")
-                .dry_run
-        );
-
-        let preview = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": true});
-        assert!(parse_merge_args(&preview).expect("boolean dry run").dry_run);
-
-        let null = json!({"ids": [id.clone()], "conflictPriorityIndex": 0, "dryRun": Value::Null});
-        assert!(!parse_merge_args(&null).expect("null dry run").dry_run);
-
-        for rejected in ["\"true\"", "1", "[true]", "{\"value\":true}"] {
-            let body: Value = serde_json::from_str(&format!(
-                "{{\"ids\":[\"{id}\"],\"conflictPriorityIndex\":0,\"dryRun\":{rejected}}}"
-            ))
-            .expect("json body");
-            let error = parse_merge_args(&body).expect_err("non-boolean dryRun is rejected");
-            assert_eq!(
-                error.messages,
-                vec![String::from("dryRun must be a boolean")]
-            );
-        }
-    }
-}
-
-#[cfg(test)]
-mod db_tests {
-    use super::*;
-    use crate::query::repository::build_insert_rows;
     use crate::query::repository::build_insert_statement;
     use crate::query::repository::quote_identifier;
     use crate::query::runner::test_support;
