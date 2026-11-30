@@ -2226,6 +2226,7 @@ mod db_tests {
             api_key_id: None,
             agent_id: None,
             auth_provider: Some("sso".to_string()),
+            application: None,
             is_impersonating: false,
         };
         let ctx = OperationContext {

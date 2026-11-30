@@ -2188,6 +2188,7 @@ mod tests {
                 .get("authProvider")
                 .and_then(Value::as_str)
                 .map(str::to_string),
+            application: None,
             is_impersonating: claims
                 .get("isImpersonating")
                 .and_then(Value::as_bool)
