@@ -349,8 +349,11 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .create-form { display: grid; gap: 16px; padding: 12px 24px 24px; }
 .create-form label { display: grid; gap: 6px; font-weight: 500; }
 .create-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-.record-table-head { color: var(--t-font-color-tertiary); font-size: var(--t-font-size-sm); font-weight: 500; }
+.record-table-head { color: var(--t-font-color-tertiary); font-size: inherit; font-weight: 400; }
 .record-table-head span, .record-table-row span { overflow: hidden; padding: 0 8px; text-overflow: ellipsis; white-space: nowrap; }
+.record-table-head [role=columnheader] { display: flex; align-items: center; gap: 4px; }
+.record-table-head [role=columnheader] > span { min-width: 0; padding: 0; }
+.record-table-head .record-column-icon { display: inline-flex; flex: none; align-items: center; }
 .cell-checkbox { display: flex; justify-content: center; }
 .cell-checkbox input, .record-table-head .cell-checkbox input { width: 14px; height: 14px; margin: 0; accent-color: var(--t-accent-accent9); }
 .record-selection-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 24px; border-bottom: 1px solid var(--t-color-gray5); background: var(--t-background-secondary); }

@@ -28,11 +28,11 @@
       "method": "POST",
       "url": "http://127.0.0.1:3000/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"query\":\"mutation signIn { signIn(email: \\\"probe@local.test\\\", password: \\\"Probe12345!\\\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }\",\"variables\":{},\"operationName\":\"signIn\"}",
+      "postData": "{\"query\":\"mutation signIn { signIn(email: \\\"probe@local.test\\\", password: \\\"<redacted>\\\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }\",\"variables\":{},\"operationName\":\"signIn\"}",
       "operationName": "signIn",
       "operation": "signIn",
       "variables": {},
-      "selectionSet": "mutation signIn { signIn(email: \"probe@local.test\", password: \"Probe12345!\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"
+      "selectionSet": "mutation signIn { signIn(email: \"probe@local.test\", password: \"<redacted>\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"
     },
     {
       "at": 1796054697471,
@@ -492,7 +492,7 @@
     "title": "People",
     "icons": [],
     "panels": [],
-    "bodyText": "P\nPeople\n2\nAdd person\nAll\n· 2\nColumns\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\n2026-11-30T15:58:46.641Z\n→\n123@gmail.com\n2026-11-30T15:58:45.160Z\nhttp://127.0.0.1:3000\n→\nShowing 2 of 2\nLoad more"
+    "bodyText": "P\nPeople\n2\nAdd person\nAll\n\u00b7 2\nColumns\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\n2026-11-30T15:58:46.641Z\n\u2192\n123@gmail.com\n2026-11-30T15:58:45.160Z\nhttp://127.0.0.1:3000\n\u2192\nShowing 2 of 2\nLoad more"
   },
   "table": {
     "headers": [
@@ -800,7 +800,7 @@
         "tag": "div",
         "role": "row",
         "className": "record-table-row record-row-link",
-        "text": "2026-11-30T15:58:46.641Z→",
+        "text": "2026-11-30T15:58:46.641Z\u2192",
         "rect": {
           "x": 48,
           "y": 224,
@@ -1070,7 +1070,7 @@
             "tag": "span",
             "role": "cell",
             "className": "",
-            "text": "→",
+            "text": "\u2192",
             "rect": {
               "x": 1360,
               "y": 231.5,
@@ -1099,7 +1099,7 @@
         "tag": "div",
         "role": "row",
         "className": "record-table-row record-row-link",
-        "text": "123@gmail.com2026-11-30T15:58:45.160Zhttp://127.0.0.1:3000→",
+        "text": "123@gmail.com2026-11-30T15:58:45.160Zhttp://127.0.0.1:3000\u2192",
         "rect": {
           "x": 48,
           "y": 256,
@@ -1369,7 +1369,7 @@
             "tag": "span",
             "role": "cell",
             "className": "",
-            "text": "→",
+            "text": "\u2192",
             "rect": {
               "x": 1360,
               "y": 263.5,
@@ -1397,13 +1397,13 @@
     ],
     "buttons": [
       "NNudge workspace",
-      "Search⌘ K",
+      "Search\u2318 K",
       "P",
       "Create new",
       "Search",
       "Filter",
       "Add person",
-      "All· 2",
+      "All\u00b7 2",
       "All People",
       "Person Record Page Fields",
       "List Members Table",

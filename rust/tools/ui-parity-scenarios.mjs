@@ -1,14 +1,46 @@
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { openSession } from './ui-parity-cdp.mjs';
 import { captureSurface, diffSurfaces, formatDiff, saveCapture, saveDiff } from './ui-parity-harness.mjs';
 
-const REFERENCE = 'http://127.0.0.1:3001';
-const NUDGE = `http://127.0.0.1:${process.env.NUDGE_PARITY_PORT ?? 3023}`;
+const REFERENCE = process.env.REFERENCE_PARITY_ORIGIN ?? 'http://127.0.0.1:3001';
+const NUDGE = process.env.NUDGE_PARITY_ORIGIN
+  ?? `http://127.0.0.1:${process.env.NUDGE_PARITY_PORT ?? 3023}`;
 
 const BRAND_PATTERN = /nudge|twenty|my workspace/i;
 
 const ATTR_IGNORES = ['attributes.class', 'attributes.id', 'attributes.style', 'attributes.for'];
+
+const EMAIL_INPUT = 'input[autocomplete="email"], input[type="email"], input';
+
+const clickSubmit = (session) => session.evaluate(`(() => {
+  const button = document.querySelector('button[type="submit"]')
+    ?? [...document.querySelectorAll('button')].find((node) => /sign in|continue|next/i.test(node.textContent ?? ''));
+  if (!button) throw new Error('MISSING_SUBMIT');
+  button.click();
+  return true;
+})();`);
+
+async function signIn(session, credsPath, base) {
+  const creds = JSON.parse(readFileSync(credsPath, 'utf8'));
+  await session.goto(base + '/welcome');
+  await session.wait('Boolean(document.querySelector("input"))', 30000);
+  await session.fill(EMAIL_INPUT, creds.email);
+  await session.settle(400);
+  if (await session.evaluate('Boolean(document.querySelector("input[type=password]"))')) {
+    await session.fill('input[type="password"]', creds.password);
+    await session.settle(400);
+    await clickSubmit(session);
+  } else {
+    await clickSubmit(session);
+    await session.wait('Boolean(document.querySelector("input[type=password]"))', 20000);
+    await session.fill('input[type="password"]', creds.password);
+    await session.settle(400);
+    await clickSubmit(session);
+  }
+  await session.wait('!location.pathname.startsWith("/welcome")', 30000);
+}
 
 const scenarios = {
   welcome: {
@@ -166,6 +198,38 @@ const scenarios = {
       terms: 'a[href*="terms"]',
     },
   },
+  objects: {
+    route: '/objects/people',
+    signedIn: true,
+    signIn: {
+      reference: process.env.REFERENCE_PARITY_CREDS ?? '/tmp/nudge-ref-creds.json',
+      nudge: process.env.NUDGE_PARITY_CREDS ?? '/tmp/nudge-parity-creds.json',
+    },
+    ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML'],
+    textSelectors: [],
+    reference: {
+      container: '[class*="record-index-container"]',
+      headerName: '.header-cell.record-table-column-field-0',
+      headerEmails: '.header-cell.record-table-column-field-1',
+      headerCreated: '.header-cell.record-table-column-field-5',
+      headerAddColumn: '.header-cell.record-table-column-add-column-button',
+      rowFirst: '[id^="record-table-cell-people"][id*="-0-"]',
+      rowName: '.table-cell-0-0 .record-table-cell-display',
+      rowEmails: '.table-cell-0-1 .record-table-cell-display',
+      rowCreated: '.table-cell-0-5 .record-table-cell-display',
+    },
+    nudge: {
+      container: '.record-index',
+      headerName: '.record-table-head [role=columnheader]:nth-of-type(2)',
+      headerEmails: '.record-table-head [role=columnheader]:nth-of-type(3)',
+      headerCreated: '.record-table-head [role=columnheader]:nth-of-type(7)',
+      headerAddColumn: '.record-table-head [role=columnheader]:last-of-type',
+      rowFirst: '.record-table-row',
+      rowName: '.record-table-row [role=cell]:nth-of-type(2)',
+      rowEmails: '.record-table-row [role=cell]:nth-of-type(3)',
+      rowCreated: '.record-table-row [role=cell]:nth-of-type(7)',
+    },
+  },
 };
 
 const outlineScript = `(() => {
@@ -202,8 +266,13 @@ async function runScenario(name, scenario, options) {
     for (const [surface, base, selectors] of [['reference', REFERENCE, scenario.reference], ['nudge', NUDGE, scenario.nudge]]) {
       const session = await openSession({ port: options.port + (surface === 'reference' ? 0 : 1) });
       sessions.push(session);
-      await session.goto(base + scenario.route);
-      await session.wait('Boolean(document.querySelector("form"))', 30000);
+      if (scenario.signedIn) {
+        await signIn(session, scenario.signIn[surface], base);
+        await session.goto(base + scenario.route);
+      } else {
+        await session.goto(base + scenario.route);
+        await session.wait('Boolean(document.querySelector("form"))', 30000);
+      }
       if (surface === 'nudge') {
         await session.storage({ 'nudge.serverUrl': NUDGE });
       }

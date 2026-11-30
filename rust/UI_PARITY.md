@@ -272,10 +272,8 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   hasNextPage hasPreviousPage startCursor endCursor } totalCount } }` and the
   variables `{"orderBy": [{"name": {"firstName": "AscNullsLast"}}, {"name":
   {"lastName": "AscNullsLast"}}, {"position": "AscNullsFirst"}], "first": 60}`.
-  The same operation and the same URL as upstream, which sends the record
-  query to `${REACT_APP_SERVER_BASE_URL}/graphql`
-  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
-  Twenty 2.61.0).
+  The reference sends the same operation on the same path, with the variable
+  contract of the next section.
 - The date columns of the grid ignored the display format the metadata API
   already serves. The measured `objects` response of the person object carries
   `settings: {"displayFormat": "RELATIVE"}` on `createdAt` (`Creation date`)
@@ -300,14 +298,17 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   `123@gmail.com`, the grid still reads `People 2` and `Showing 2 of 2`.
   The relative distance is computed in UTC; upstream formats it in the
   timezone of the user, which the port does not carry yet.
-- Record transport: the upstream front sends the record query to
-  `${REACT_APP_SERVER_BASE_URL}/graphql`
-  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
-  Twenty 2.61.0), which matches the Nudge side. The reference capture also
-  holds `GET` requests whose URL contains `/people`
-  (`parity/reference/reference-view-wire-2026-11-30.json`); what those requests
-  are has not been established, so the earlier reading that the reference loads
-  the people rows over REST stays open.
+- Record transport, measured on both sides with a full network trace of the
+  route: the reference front loads the people rows with `POST /graphql` and
+  the operation `FindManyPeople`, the same transport and the same operation
+  name Nudge uses, and it sends no `GET /people` entry. The capture that the
+  `GET /people` note cites
+  (`parity/reference/reference-view-wire-2026-11-30.json`) holds four `GET`
+  entries and all four are the `/assets/*.js` chunks; the trace of
+  `/objects/people` lists the document request, `manifest.json`, the launcher
+  icons, `POST /metadata` and `POST /graphql`. What differs is the request
+  shape: the variable contract, the total count and the creator of the row,
+  listed as open tasks below.
 - Cause of the earlier empty grid, measured: the welcome form could not
   complete the sign-in, because the frontend calls the GraphQL mutations
   `signIn` and `getAuthTokensFromLoginToken`
@@ -326,6 +327,170 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   key id`. Deactivating that stale row lets the server mint a fresh signing
   key with its own key and the password endpoints answer `200` again. The
   reference database was not touched.
+
+### Side-by-side objects-plane comparison (2026-11-30)
+
+Artifacts, all measured on the route `/objects/people` with a real form login on
+both sides:
+
+- `parity/reference/reference-people-wire-2026-11-30.json` and
+  `parity/reference/reference-people-2026-11-30.png`: the live reference on
+  `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, captured with
+  `tools/capture-reference-wire.mjs` and the harness filter that records
+  `/graphql` as well. 49 requests, 24 distinct operations.
+- `parity/ui/nudge-people-wire-2026-11-30.json`: Nudge on `http://127.0.0.1:3000`,
+  30 requests.
+- `parity/ui/objects-plane-wire-diff-2026-11-30.json`: the operation-by-operation
+  comparison, produced by `tools/compare-objects-plane-wire.py`.
+- `parity/ui/objects-reference.json`, `parity/ui/objects-nudge.json`,
+  `parity/ui/objects-diff.json` and the two PNGs: the DOM structure, the computed
+  styles and the pixels, produced by
+  `tools/ui-parity-scenarios.mjs --scenario objects` (the scenario signs in on
+  both sides before it captures).
+
+The wire comparison groups the operations by role. Ten roles are sent by both
+sides, twelve by the reference only, none by Nudge only.
+
+Shared roles, with the measured difference:
+
+| role | reference | Nudge |
+|---|---|---|
+| records | `FindManyPeople($filter, $orderBy, $lastCursor, $limit, $offset)`, `people(filter:, orderBy:, first: $limit, after: $lastCursor, offset: $offset)` | `FindManyPeople($orderBy, $first)`, `people(orderBy:, first: $first)` |
+| records, order | `{"filter": {}, "limit": 60, "orderBy": [{"position": "AscNullsFirst"}]}` | `{"first": 60, "orderBy": [{"name": {"firstName": "AscNullsLast"}}, {"name": {"lastName": "AscNullsLast"}}, {"position": "AscNullsFirst"}]}` |
+| views | `getViews(viewTypes: $viewTypes)`, three calls with `TABLE, KANBAN, CALENDAR, LIST`, `FIELDS_WIDGET` and `TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET` | `views(paging: { first: 200 }, filter: {})` plus `viewFields`, `viewFilters`, `viewSorts` |
+| object metadata | `FindMinimalMetadata` and `ObjectMetadataItems` | one `objects(paging: { first: 100 }, filter: {})` |
+| command menu items | `FindManyCommandMenuItems` | `commandMenuItems(paging: { first: 500 }, filter: {})` |
+| current user | `GetCurrentUser`, with `timeZone`, `dateFormat`, `timeFormat`, `numberFormat`, `locale`, `colorScheme`, `uiScale` | `currentUser` with `id`, `email`, `firstName`, `lastName`, `isEmailVerified`, `currentUserWorkspace` |
+| workspace by domain | `GetPublicWorkspaceDataByDomain`, with `subdomainUrl` and `customUrl` | `getPublicWorkspaceDataByDomain`, with `id` and `logo` |
+| login token | `GetLoginTokenFromCredentials($email, $password, $captchaToken, $origin)` | `signIn(email:, password:)`, no captcha and no origin |
+| token exchange | `getAuthTokensFromLoginToken($loginToken, $origin)` | the same operation, arguments inlined in the query text |
+| event stream | `addQueryToEventStream` with `eventStreamId`, `queryId`, `operationSignature` | the same input shape |
+
+Reference-only operations on this route, with the query text of the side that
+sends them (`parity/ui/objects-plane-wire-diff-2026-11-30.json`,
+`oneSidedOperations`, holds the full text of every one):
+
+- `CheckUserExists` on `/metadata`:
+  `query CheckUserExists($email: String!, $captchaToken: String) { checkUserExists(email: $email, captchaToken: $captchaToken) { exists availableWorkspacesCount isEmailVerified __typename } }`
+- `GetLoginTokenFromCredentials` on `/metadata` is the reference sign-in
+  operation; the reference surface answers `Cannot query field "signIn" on
+  type "Query"`, so `signIn` is not part of the reference capture, upstream
+  serves it from the core-module schema and Nudge hosts it on its single
+  metadata surface.
+- `FindManyApplications` on `/metadata`:
+  `query FindManyApplications { findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration { id latestAvailableVersion sourceType __typename } requestedRoleId grantRoleId __typename } }`
+- `ObjectMetadataItems` on `/metadata`: the fragment
+  `ObjectMetadataFields on Object { id universalIdentifier nameSingular namePlural labelSingular labelPlural … fieldsList { … } }`
+- `FindAllViews`, `FindFieldsWidgetViews` and `FindTableWidgetViews` on
+  `/metadata`, all of them `getViews(viewTypes: $viewTypes)`:
+  `query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } }`
+- `FindAllRecordPageLayouts` and `FindAllRecordFormPageLayouts` on `/metadata`:
+  `query FindAllRecordPageLayouts { getPageLayouts(pageLayoutType: RECORD_PAGE) { ...PageLayoutFragment __typename } }`
+- `FindManyLogicFunctions` on `/metadata`:
+  `query FindManyLogicFunctions { findManyLogicFunctions { ...LogicFunctionFields __typename } }`
+- `FindManyNavigationMenuItems` on `/metadata`:
+  `query FindManyNavigationMenuItems { navigationMenuItems { ...NavigationMenuItemQueryFields __typename } }`
+- `FindManyFrontComponents` on `/metadata`:
+  `query FindManyFrontComponents { frontComponents { id name applicationId builtComponentChecksum … __typename } }`
+- `MyConnectedAccounts` on `/metadata`:
+  `query MyConnectedAccounts { myConnectedAccounts { id handle provider authFailedAt … __typename } }`
+- `TrackAnalytics` on `/metadata`:
+  `mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) { success __typename } }`
+- `AggregatePeople` on `/graphql`:
+  `query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }`
+- `FindOneWorkspaceMember` on `/graphql`:
+  `query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { … __typename } }`
+
+The record transport, measured with a full network trace of the route on the
+live reference: the rows arrive with `POST /graphql` and the operation
+`FindManyPeople`, the same transport and the same operation name Nudge uses.
+The only request whose URL carries `/people` is the document request of the
+route itself, `GET /objects/people`, which is the page and not a records
+call; the trace of the route lists that document request, `manifest.json`, the
+launcher icons, `POST /metadata` and `POST /graphql`. The capture
+`parity/reference/reference-view-wire-2026-11-30.json` holds four `GET`
+entries and all four are the `/assets/*.js` chunks, and it holds no
+`FindManyPeople` operation because the harness filter of that run did not
+record `/graphql`.
+
+The DOM and pixel comparison reports 601 differences
+(`parity/ui/objects-diff.json`), the reference measuring 1440x900 at a device
+pixel ratio of 2 and the Nudge surface the same viewport. The Nudge side of
+that comparison is the bundle of this branch, served by a second server
+instance on `http://127.0.0.1:3041` against a copy of the scratch database, so
+the app and the API share one origin the way they do on `:3000`. The measured
+differences are listed as open tasks below; the column headers now carry the
+field icon and the 13px/400 label the reference measures, the rest is still
+open.
+
+Open tasks, in the order of the plane:
+
+1. The record query does not carry the variable contract the reference sends.
+   `crates/front-core/src/query_builder.rs:40` declares `$first`; the reference
+   sends `query FindManyPeople($filter: PersonFilterInput, $orderBy:
+   [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {
+   people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor
+   offset: $offset) { edges { node { … } cursor } pageInfo { hasNextPage
+   hasPreviousPage startCursor endCursor } totalCount } }`
+   (`parity/reference/reference-people-wire-2026-11-30.json`).
+2. The record query never sends a filter, so the `filter: $filter` argument
+   the reference sends is absent (`crates/front-core/src/query_builder.rs:72`).
+3. The total count travels inside the list query; the reference sends a
+   separate `AggregatePeople` on `/graphql`.
+4. The `Created by` column is filled from the `createdBy` node embedded in the
+   record selection; the reference resolves the member with a separate
+   `FindOneWorkspaceMember` query on `/graphql`.
+5. The views operation is `views(paging, filter)`
+   (`crates/server/src/metadata/api/handlers.rs:138`); the reference sends
+   `getViews(viewTypes: $viewTypes)`.
+6. The view fields, filters and sorts travel as three separate operations;
+   the reference nests `viewFields`, `viewFieldGroups`, `viewFilters`,
+   `viewFilterGroups`, `viewSorts` and `viewGroups` into the view selection.
+7. The current-user DTO does not carry the user preferences `timeZone`,
+   `dateFormat`, `timeFormat`, `numberFormat`, `locale`, `colorScheme` and
+   `uiScale` (`crates/server/src/metadata/api/handlers.rs:1667`). `core."user"`
+   holds `locale` only, so the date and time preferences need a core migration
+   before the frontend can format in the timezone of the user.
+8. The row order falls back to the label identifier field when the view
+   declares no sort (`crates/front-app/src/record_index.rs:754` and
+   `crates/front-app/src/record_index.rs:2554`); the reference sends
+   `{"orderBy": [{"position": "AscNullsFirst"}]}` for the same view, and the
+   upstream rule that produces it orders by the sorts of the view and appends
+   `position: 'AscNullsFirst'`
+   (`packages/twenty-front/src/modules/object-record/object-sort-dropdown/utils/turnSortsIntoOrderBy.ts:96`).
+9. The column widths are `minmax(160px, 1fr)`
+   (`crates/front-app/src/record_index.rs:1506` and
+   `crates/front-app/assets/style.css:326`); the reference measures 210px for
+   the `Name` column and 150px for the others.
+10. The column header has no resize separator and no add-column button
+    (`crates/front-app/src/record_index.rs:451`); the reference renders both.
+11. The table has no `+ Add New` row; the reference renders it under the last
+    row (`crates/front-app/src/record_index.rs:2391`).
+12. The table has no aggregates row; the reference renders `Calculate`,
+    `Unique of Emails`, `Empty of Phones` and `Earliest Creation date`.
+13. The `Name` cell renders the plain name; the reference renders the avatar
+    chip with the initial next to it
+    (`crates/front-core/src/record_fields.rs`).
+14. The `Created by` cell renders nothing; the reference renders a chip with
+    the fallback glyph.
+15. The header cell box is the label box, 16px; the reference measures a 32px
+    cell.
+16. The header cell has no tooltip; the reference carries `Contact's name` and
+    `Contact's Emails`.
+17. The table toolbar differs: the reference renders the view name
+    (`All People`), `Filter`, `Sort` and `Options`; Nudge renders the view chip
+    (`All`), `Columns` and a page header with `Search`, `Filter` and
+    `Add person` (`crates/front-app/src/record_index.rs:2180` and
+    `crates/front-app/src/record_index.rs:2258`).
+18. The record plane sends `FindManyPeople` four times per page load, because
+    the event-stream registration bumps the revision that re-runs the load
+    effect (`crates/front-app/src/record_index.rs:1048`).
+19. The sign-in credentials travel in the query text of the mutation
+    (`crates/front-app/src/auth.rs:348` and `crates/front-app/src/auth.rs:368`);
+    the reference sends them as variables.
+20. The reference-only operations of this route are not sent by Nudge at all;
+    the page layout operations in particular have no counterpart on the objects
+    plane.
 
 ### Upstream placement of the sign-in operations
 Measured against the live reference on 2026-11-30: `POST /metadata` on the

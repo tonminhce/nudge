@@ -28,12 +28,15 @@ use front_core::sse::RecordOperationVariables;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::SseEvent;
 use front_ui::components::{Menu, MenuItemDef, Modal};
+use front_ui::icons::icon_def;
+use front_ui::icons::render_icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconColumns3;
 use front_ui::icons::IconFilter;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
+use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
 use leptos::children::ToChildren;
@@ -286,6 +289,12 @@ fn field_has_many_to_one_relation(field: &FieldMetadata) -> bool {
         .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
 }
 
+fn field_icon(field: &FieldMetadata) -> Option<String> {
+    let name = field.icon.as_deref()?;
+    let definition = icon_def(name)?;
+    Some(render_icon(definition, 16, IconStroke::Md, "currentColor"))
+}
+
 pub fn virtual_range(scroll_top: usize, viewport_height: usize, total: usize) -> (usize, usize) {
     let first = scroll_top / ROW_HEIGHT;
     let start = first.saturating_sub(OVERSCAN_ROWS).min(total);
@@ -467,7 +476,10 @@ fn record_table_head(
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
                 let(field)
             >
-                <span role="columnheader">{field_label(&field).to_string()}</span>
+                <span role="columnheader">
+                    {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
+                    {field_label(&field).to_string()}
+                </span>
             </For>
             <span role="columnheader"></span>
         </div>
@@ -2804,6 +2816,46 @@ mod tests {
             })
             .get_untracked()
         })
+    }
+
+    #[test]
+    fn the_column_header_carries_the_field_icon_before_the_label() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let mut emails = metadata_field("emails", "EMAILS");
+            emails.icon = Some(String::from("IconMail"));
+            let columns = RwSignal::new(vec![emails]);
+            let can_merge = Memo::new(|_| true);
+            let all_visible_selected = Memo::new(|_| false);
+            let on_select_all = UnsyncCallback::new(|_: bool| {});
+            let state = RecordTableState {
+                columns,
+                can_merge,
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+            };
+            Memo::new(move |_| {
+                let head = record_table_head(state, all_visible_selected, on_select_all);
+                view! {
+                    <div class="record-table" role="table" aria-label="Records">
+                        {head}
+                    </div>
+                }
+                .into_view()
+                .to_html()
+            })
+            .get_untracked()
+        });
+        let nodes = rendered_nodes(&html);
+        let icon = nodes
+            .iter()
+            .find(|node| node.has_class("tabler-icon-mail"))
+            .expect("rendered field icon");
+        assert_eq!(icon.tag, "svg");
+        assert!(nodes.iter().any(|node| node.has_class("record-column-icon")
+            && node.parent_role.as_deref() == Some("columnheader")));
+        let icon_at = html.find("tabler-icon-mail").expect("icon markup");
+        let label_at = html.find("emails").expect("column label");
+        assert!(icon_at < label_at, "the icon must precede the column label");
     }
 
     #[test]
