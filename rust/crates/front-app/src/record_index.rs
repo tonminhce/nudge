@@ -470,7 +470,15 @@ fn table_grid_style(columns: &[TableField]) -> String {
 }
 
 fn column_resize_handle(position: &'static str) -> AnyView {
-    view! { <span class="record-column-resize" data-position=position></span> }.into_any()
+    view! {
+        <span
+            class="record-column-resize"
+            data-position=position
+            role="separator"
+            aria-orientation="vertical"
+        ></span>
+    }
+    .into_any()
 }
 
 fn record_table_head(
@@ -523,7 +531,7 @@ fn record_table_head(
                     .collect::<Vec<_>>()
             }}
             <span class="record-table-add-column" role="columnheader">
-                <span class="record-column-resize" data-position="start"></span>
+                {column_resize_handle("start")}
                 <button
                     type="button"
                     class="record-add-column-button"
@@ -3081,7 +3089,9 @@ mod tests {
             .collect::<Vec<_>>();
         assert!(separators
             .iter()
-            .all(|node| node.parent_role.as_deref() == Some("columnheader")));
+            .all(|node| node.parent_role.as_deref() == Some("columnheader")
+                && node.attribute("role") == Some("separator")
+                && node.attribute("aria-orientation") == Some("vertical")));
         let positions = separators
             .iter()
             .map(|node| node.attribute("data-position"))
