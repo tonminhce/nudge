@@ -108,6 +108,22 @@ pub(crate) async fn seeded_workspace(url: &str) -> Option<SeededWorkspace> {
     .expect("insert aggregate role");
 
     sqlx::query(
+        "INSERT INTO core.\"role\" \
+         (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+         VALUES ($1, $2, 'Admin', $3, $4)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(
+        Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+            .expect("standard admin role identifier"),
+    )
+    .bind(application_id)
+    .bind(workspace_id)
+    .execute(&mut *fixture)
+    .await
+    .expect("insert aggregate admin role");
+
+    sqlx::query(
         "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \
             \"defaultRoleId\" = $2 WHERE id = $1",
     )

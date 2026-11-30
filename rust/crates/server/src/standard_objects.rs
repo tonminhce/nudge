@@ -318,7 +318,7 @@ pub struct SeedError {
 }
 
 impl SeedError {
-    fn new(code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
             code,
             message: message.into(),
@@ -354,6 +354,7 @@ pub struct SeedOutcome {
     pub indexes: usize,
     pub views: usize,
     pub view_fields: usize,
+    pub content: crate::standard_application::StandardApplicationSeedOutcome,
     pub runner: Option<RunnerOutcome>,
 }
 
@@ -748,7 +749,11 @@ fn standard_index_view_field_universal_identifier(
     )
 }
 
-fn seeded_metadata_id(workspace_id: Uuid, metadata_name: &str, universal_identifier: Uuid) -> Uuid {
+pub(crate) fn seeded_metadata_id(
+    workspace_id: Uuid,
+    metadata_name: &str,
+    universal_identifier: Uuid,
+) -> Uuid {
     deterministic_uuid(
         workspace_id,
         &format!("{metadata_name}:{universal_identifier}"),
@@ -1263,25 +1268,53 @@ pub async fn backfill_missing_index_views(state: &AppState) -> usize {
     let mut backfilled = 0_usize;
 
     for (workspace_id,) in rows {
-        match seed_standard_index_views(state, workspace_id).await {
-            Ok(outcome) => {
-                if outcome.views > 0 {
-                    backfilled += 1;
-                    tracing::info!(
-                        workspace_id = %workspace_id,
-                        views = outcome.views,
-                        view_fields = outcome.view_fields,
-                        "standard index views backfilled"
-                    );
-                }
+        let content = match crate::standard_application::seed_standard_application_content(
+            state,
+            workspace_id,
+        )
+        .await
+        {
+            Ok(content) => Some(content),
+            Err(error) => {
+                tracing::warn!(
+                    workspace_id = %workspace_id,
+                    code = error.code,
+                    message = %error.message,
+                    "the standard application content backfill failed"
+                );
+                None
             }
-            Err(error) => tracing::warn!(
-                workspace_id = %workspace_id,
-                code = error.code,
-                message = %error.message,
-                "the standard index view backfill failed"
-            ),
+        };
+
+        let outcome = match seed_standard_index_views(state, workspace_id).await {
+            Ok(outcome) => outcome,
+            Err(error) => {
+                tracing::warn!(
+                    workspace_id = %workspace_id,
+                    code = error.code,
+                    message = %error.message,
+                    "the standard index view backfill failed"
+                );
+                continue;
+            }
+        };
+
+        let content_rows = content.as_ref().map_or(0, |content| content.rows);
+        let content_deferred = content.as_ref().map_or(0, |content| content.deferred);
+
+        if outcome.views == 0 && content_rows == 0 && content_deferred == 0 {
+            continue;
         }
+
+        backfilled += 1;
+        tracing::info!(
+            workspace_id = %workspace_id,
+            views = outcome.views,
+            view_fields = outcome.view_fields,
+            rows = content_rows,
+            deferred = content_deferred,
+            "standard index views backfilled"
+        );
     }
 
     backfilled
@@ -1292,11 +1325,15 @@ pub async fn seed_standard_objects(
     workspace_id: Uuid,
 ) -> Result<SeedOutcome, SeedError> {
     if is_seeded(state, workspace_id).await? {
+        let content =
+            crate::standard_application::seed_standard_application_content(state, workspace_id)
+                .await?;
         let outcome = seed_standard_index_views(state, workspace_id).await?;
 
         return Ok(SeedOutcome {
             views: outcome.views,
             view_fields: outcome.view_fields,
+            content,
             ..SeedOutcome::default()
         });
     }
@@ -1347,6 +1384,8 @@ pub async fn seed_standard_objects(
     .await
     .map_err(SeedError::runner)?;
 
+    let content =
+        crate::standard_application::seed_standard_application_content(state, workspace_id).await?;
     let outcome = seed_standard_index_views(state, workspace_id).await?;
 
     Ok(SeedOutcome {
@@ -1359,6 +1398,7 @@ pub async fn seed_standard_objects(
         indexes: definitions::STANDARD_INDEXES.len(),
         views: outcome.views,
         view_fields: outcome.view_fields,
+        content,
         runner: Some(runner),
     })
 }
@@ -1462,7 +1502,7 @@ mod tests {
         sqlx::query(
             "INSERT INTO core.\"role\" \
              (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
-             VALUES ($1, $2, 'Admin', $3, $4)",
+             VALUES ($1, $2, 'Member', $3, $4)",
         )
         .bind(role_id)
         .bind(Uuid::new_v4())
@@ -1471,6 +1511,22 @@ mod tests {
         .execute(&mut *fixture)
         .await
         .expect("inserting the default role");
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Admin', $3, $4)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(
+            Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+                .expect("standard admin role identifier"),
+        )
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the standard admin role");
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE SCHEMA IF NOT EXISTS \"{schema_name}\""
         )))
@@ -2516,6 +2572,22 @@ mod tests {
         .execute(&mut *fixture)
         .await
         .expect("inserting the default role");
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\") \
+             VALUES ($1, $2, 'Admin', $3, $4)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(
+            Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+                .expect("standard admin role identifier"),
+        )
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&mut *fixture)
+        .await
+        .expect("inserting the standard admin role");
 
         sqlx::query(
             "UPDATE core.\"workspace\" SET \"activationStatus\" = 'CREATED', \

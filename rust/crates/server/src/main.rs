@@ -9,6 +9,7 @@ mod permissions;
 pub mod query;
 mod routes;
 mod secure_http;
+mod standard_application;
 mod standard_objects;
 mod state;
 #[cfg(test)]
