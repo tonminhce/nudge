@@ -89,6 +89,6 @@ With reduced motion emulated in Chrome, the button and switch-thumb computed tra
 
 The current Rust record list and board render links and cards but do not create sortable drag sources, drop targets, or drag overlays. The side-panel record details also do not render upstream `displayOnHover` row actions. Do not treat static CSS or forced attributes as interaction evidence; verify these only when the corresponding live interaction is implemented.
 
-The current Rust router also has no onboarding outlet or route-level presence transition. Auth logo and title entrance motion, empty/loading status, and the side-panel route open/close are the available page-entry interactions to sample.
+The current Rust router also has no onboarding outlet or route-level presence transition. In-panel record navigation swaps loaded data for a loading state immediately, while upstream `SidePanelRouter` keeps route content through a 100 ms delay and 75 ms opacity transition (`SidePanelRouter.tsx:89-94`). Auth logo and title entrance motion, the empty-record state, and side-panel shell open/close are the available page-entry interactions to sample.
 
 Upstream references for those behaviors remain in the complete inventory: `DragDropItemSortableCell.tsx:23-57`, `DragDropItemDropTarget.tsx:19-83`, `RecordCard.tsx:41-63`, `RecordTableCellDragAndDrop.tsx:28-33`, and `RecordDetailRecordsListItemContainer.tsx:19-37`.

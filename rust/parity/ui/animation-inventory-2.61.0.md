@@ -595,7 +595,7 @@ packages/twenty-front/src/modules/navigation/constants/NavigationDrawerModeTrans
 packages/twenty-front/src/modules/navigation/constants/NavigationDrawerModeTransition.ts:4: offsetInPx: 8,
 packages/twenty-front/src/modules/navigation/constants/NavigationDrawerModeTransition.ts:5: } as const;
 packages/twenty-front/src/modules/side-panel/constants/SidePanelAnimationVariants.ts:1: import { themeCssVariables } from 'twenty-ui/theme';
-packages/twenty-front/src/modules/side-panel/constants/SidePanelAnimationVariants.ts:2: 
+packages/twenty-front/src/modules/side-panel/constants/SidePanelAnimationVariants.ts:2:
 packages/twenty-front/src/modules/side-panel/constants/SidePanelAnimationVariants.ts:3: export const SIDE_PANEL_ANIMATION_VARIANTS = {
 packages/twenty-front/src/modules/side-panel/constants/SidePanelAnimationVariants.ts:4: fullScreen: {
 packages/twenty-front/src/modules/side-panel/constants/SidePanelAnimationVariants.ts:5: x: '0%',
@@ -626,25 +626,25 @@ packages/twenty-front/src/modules/getting-started/components/GettingStartedRolli
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:2: import { styled } from '@linaria/react';
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:3: import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:4: import { useTheme } from 'twenty-ui/theme';
-packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:5: 
+packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:5:
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:6: const ROLL_OFFSET_PERCENT = 60;
-packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:7: 
+packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:7:
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:8: const StyledContainer = styled.span`
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:9: display: inline-flex;
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:10: position: relative;
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:11: `;
-packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:12: 
+packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:12:
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:13: type GettingStartedRollingTextProps = {
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:14: text: string;
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:15: };
-packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:16: 
+packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:16:
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:17: export const GettingStartedRollingText = ({
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:18: text,
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:19: }: GettingStartedRollingTextProps) => {
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:20: const theme = useTheme();
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:21: const shouldReduceMotion = useReducedMotion();
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:22: const rollOffsetPercent = shouldReduceMotion ? 0 : ROLL_OFFSET_PERCENT;
-packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:23: 
+packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:23:
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:24: return (
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:25: <StyledContainer>
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:26: <AnimatePresence initial={false} mode="popLayout">
@@ -659,19 +659,19 @@ packages/twenty-front/src/modules/getting-started/components/GettingStartedRolli
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:35: }}
 packages/twenty-front/src/modules/getting-started/components/GettingStartedRollingText.tsx:36: >
 packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:1: import { GETTING_STARTED_CONTENT_MAX_WIDTH } from '@/getting-started/constants/GettingStartedContentMaxWidth';
-packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:2: 
+packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:2:
 packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:3: export const GETTING_STARTED_STACKED_STEP_DIMENSIONS = {
 packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:4: height: 44,
 packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:5: overlap: 6,
 packages/twenty-front/src/modules/getting-started/constants/GettingStartedStackedStepDimensions.ts:6: depthShrinkRatio: 32 / GETTING_STARTED_CONTENT_MAX_WIDTH,
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:1: import { isDefined } from 'twenty-shared/utils';
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:2: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:2:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:3: import { ONBOARDING_CONSTRUCTION_SITE_FINAL_STAGE_INDEX } from '@/onboarding/components/OnboardingConstructionSite/buildOnboardingConstructionSiteScene';
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:4: import { type OnboardingConstructionSiteConstruction } from '@/onboarding/components/OnboardingConstructionSite/OnboardingConstructionSiteConstruction';
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:5: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:5:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:6: const INITIAL_STAGE_INDEX = -1;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:7: const TRANSITION_SECONDS_PER_STEP = 1.6;
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:8: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:8:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:9: type Transition = {
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:10: lowerStageIndex: number;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:11: segments: { upperStageIndex: number; startPosition: number }[];
@@ -679,12 +679,12 @@ packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSi
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:13: direction: 1 | -1;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:14: durationSeconds: number;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:15: };
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:16: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:16:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:17: const clampToUnitRange = (value: number) => Math.max(0, Math.min(1, value));
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:18: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:18:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:19: const easeInOutCubic = (ratio: number) =>
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:20: ratio < 0.5 ? 4 * ratio * ratio * ratio : 1 - Math.pow(-2 * ratio + 2, 3) / 2;
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:21: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:21:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:22: export type OnboardingConstructionSiteTimeline = {
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:23: setTargetStageIndex: (stageIndex: number) => void;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:24: jumpToStageIndex: (stageIndex: number) => void;
@@ -694,7 +694,7 @@ packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSi
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:28: getMotion: () => number;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:29: getFinaleBump: () => number;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:30: };
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:31: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:31:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:32: export const createOnboardingConstructionSiteTimeline = ({
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:33: transitionSecondsPerStep = TRANSITION_SECONDS_PER_STEP,
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:34: easing = easeInOutCubic,
@@ -707,11 +707,11 @@ packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSi
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:41: let settledStageIndex = INITIAL_STAGE_INDEX;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:42: let transition: Transition | null = null;
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:43: let pendingStageIndex: number | null = null;
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:44: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:44:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:45: const getUpperStageIndex = (activeTransition: Transition) =>
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:46: activeTransition.segments[activeTransition.segments.length - 1]
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:47: .upperStageIndex;
-packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:48: 
+packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:48:
 packages/twenty-front/src/modules/onboarding/components/OnboardingConstructionSite/createOnboardingConstructionSiteTimeline.ts:49: const getTargetStageIndex = (activeTransition: Transition) =>
 packages/twenty-front/src/modules/page-layout/widgets/graph/constants/ChartMotionConfig.ts:1: export const CHART_MOTION_CONFIG = {
 packages/twenty-front/src/modules/page-layout/widgets/graph/constants/ChartMotionConfig.ts:2: mass: 0.01,
