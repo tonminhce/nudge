@@ -2028,6 +2028,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "flate2",
+ "futures-util",
  "hex",
  "hkdf",
  "hmac",
