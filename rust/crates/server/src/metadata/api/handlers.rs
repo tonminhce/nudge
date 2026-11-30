@@ -4970,7 +4970,6 @@ mod tests {
     }
 
     use super::dispatch_public;
-    use crate::auth::error::AuthResult;
     use crate::auth::jwt_service::TokenType;
     use crate::metadata::api::graphql::parse_request;
     use crate::metadata::api::graphql::select_operation;
