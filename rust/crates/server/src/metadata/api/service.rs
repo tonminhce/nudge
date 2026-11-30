@@ -7520,14 +7520,8 @@ mod db_tests {
         let views_query =
             r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#;
         let creator_ids = edge_ids(&node(
-            &run_query_with_auth(
-                &state,
-                workspace_id,
-                views_query,
-                json!({}),
-                Some(&creator),
-            )
-            .await,
+            &run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&creator))
+                .await,
             "views",
         ));
         let publisher_ids = edge_ids(&node(
@@ -7570,14 +7564,8 @@ mod db_tests {
         );
 
         let creator_ids_after = edge_ids(&node(
-            &run_query_with_auth(
-                &state,
-                workspace_id,
-                views_query,
-                json!({}),
-                Some(&creator),
-            )
-            .await,
+            &run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&creator))
+                .await,
             "views",
         ));
         assert!(

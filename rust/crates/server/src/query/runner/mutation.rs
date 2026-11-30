@@ -26,7 +26,9 @@ use super::permissions::field_id;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_write;
 use super::relation_nested::resolve_relation_nested_queries;
-use super::rls::row_write_access_filter_for_fields;
+use super::rls::assert_locked_fields_were_unlocked;
+use super::rls::row_locked_field_filter;
+use super::rls::row_write_access_filter;
 use super::rls::validate_updated_rows;
 use super::snapshots::read_stored_records;
 use super::snapshots::readable_stored_columns;
@@ -259,17 +261,28 @@ async fn run_mutation_inner(
     } else {
         BTreeSet::new()
     };
-    let access = row_write_access_filter_for_fields(
+    let access = row_write_access_filter(
         pool,
         schema,
         object_name_singular,
         kind.permission_operation(),
         &mut suffixes,
-        &updated_field_ids,
     )
     .await?;
     let update_access = if kind == FilteredMutationKind::Update {
         access.clone()
+    } else {
+        None
+    };
+    let field_lock = if kind == FilteredMutationKind::Update {
+        row_locked_field_filter(
+            pool,
+            schema,
+            object_name_singular,
+            &updated_field_ids,
+            &mut suffixes,
+        )
+        .await?
     } else {
         None
     };
@@ -324,6 +337,16 @@ async fn run_mutation_inner(
             with_deleted,
         )
         .await?;
+        if let Some(field_lock) = field_lock.as_ref() {
+            assert_locked_fields_were_unlocked(
+                &mut **transaction,
+                schema,
+                object_name_singular,
+                &ids,
+                field_lock,
+            )
+            .await?;
+        }
         if capture_snapshots {
             let columns = snapshot_columns.as_ref().expect("snapshot columns");
             let before = read_stored_records(&mut **transaction, model, columns, &ids).await?;
@@ -826,7 +849,7 @@ mod db_tests {
     }
 
     #[tokio::test]
-    async fn update_locks_only_the_rows_whose_rule_marks_the_written_field_uneditable(
+    async fn update_denies_locked_rows_before_writing_and_keeps_valid_moves(
     ) -> Result<(), RunnerError> {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return Ok(());
@@ -954,10 +977,12 @@ mod db_tests {
         .map_err(RunnerError::database)?;
         let locked_row = Uuid::new_v4();
         let movable_row = Uuid::new_v4();
+        let closing_row = Uuid::new_v4();
         let overlap_row = Uuid::new_v4();
         for (id, stage, title) in [
             (locked_row, "CLOSED", "before"),
             (movable_row, "OPEN", "before"),
+            (closing_row, "OPEN", "before"),
             (overlap_row, "CLOSED", "shared"),
         ] {
             sqlx::query(sqlx::AssertSqlSafe(format!(
@@ -971,7 +996,21 @@ mod db_tests {
             .map_err(RunnerError::database)?;
         }
 
-        let denied = run_mutation_one(
+        async fn stored_stage_and_title(
+            pool: &sqlx::PgPool,
+            table_sql: &str,
+            id: Uuid,
+        ) -> Result<(String, String), RunnerError> {
+            sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
+                "SELECT stage, title FROM {table_sql} WHERE id = $1"
+            )))
+            .bind(id)
+            .fetch_one(pool)
+            .await
+            .map_err(RunnerError::database)
+        }
+
+        let locked_move = run_mutation_one(
             &pool,
             &schema,
             "task",
@@ -983,6 +1022,22 @@ mod db_tests {
             vec![String::from("stage")],
         )
         .await;
+        let bulk_move = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "in": [movable_row.to_string(), locked_row.to_string()] } })),
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let stored_locked_after_denials =
+            stored_stage_and_title(&pool, &table_sql, locked_row).await?;
+        let stored_movable_after_denials =
+            stored_stage_and_title(&pool, &table_sql, movable_row).await?;
         let other_field = run_mutation_one(
             &pool,
             &schema,
@@ -1007,6 +1062,18 @@ mod db_tests {
             vec![String::from("stage")],
         )
         .await;
+        let closing = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": closing_row.to_string() } })),
+            Some(json!({ "stage": "CLOSED" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
         let overlapped = run_mutation_one(
             &pool,
             &schema,
@@ -1019,27 +1086,9 @@ mod db_tests {
             vec![String::from("stage")],
         )
         .await;
-        let stored_locked = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
-            "SELECT stage, title FROM {table_sql} WHERE id = $1"
-        )))
-        .bind(locked_row)
-        .fetch_one(&pool)
-        .await
-        .map_err(RunnerError::database)?;
-        let stored_movable = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
-            "SELECT stage, title FROM {table_sql} WHERE id = $1"
-        )))
-        .bind(movable_row)
-        .fetch_one(&pool)
-        .await
-        .map_err(RunnerError::database)?;
-        let stored_overlap = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(format!(
-            "SELECT stage, title FROM {table_sql} WHERE id = $1"
-        )))
-        .bind(overlap_row)
-        .fetch_one(&pool)
-        .await
-        .map_err(RunnerError::database)?;
+        let stored_movable = stored_stage_and_title(&pool, &table_sql, movable_row).await?;
+        let stored_closing = stored_stage_and_title(&pool, &table_sql, closing_row).await?;
+        let stored_overlap = stored_stage_and_title(&pool, &table_sql, overlap_row).await?;
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "DROP SCHEMA {schema_sql} CASCADE"
         )))
@@ -1047,8 +1096,24 @@ mod db_tests {
         .await
         .map_err(RunnerError::database)?;
 
-        let denied = denied.expect_err("a locked stage move must not apply");
-        assert_eq!(denied.code(), "RECORD_NOT_FOUND");
+        let locked_move = locked_move.expect_err("a locked stage move must not apply");
+        assert_eq!(
+            locked_move.code(),
+            "PERMISSION_DENIED",
+            "a locked row must be reported as a permission failure"
+        );
+        let bulk_move = bulk_move.expect_err("a bulk update must not skip the locked row");
+        assert_eq!(bulk_move.code(), "PERMISSION_DENIED");
+        assert_eq!(
+            stored_locked_after_denials,
+            (String::from("CLOSED"), String::from("before")),
+            "the denied row keeps both columns"
+        );
+        assert_eq!(
+            stored_movable_after_denials,
+            (String::from("OPEN"), String::from("before")),
+            "a bulk update containing a locked row must not partially apply"
+        );
         assert_eq!(
             other_field?,
             json!({ "task_title": "after" }),
@@ -1060,14 +1125,19 @@ mod db_tests {
             "rows matched by rules without the field stay movable"
         );
         assert_eq!(
-            stored_locked,
-            (String::from("CLOSED"), String::from("after")),
-            "the row matched by the locking rule keeps its stage"
+            closing?,
+            json!({ "task_stage": "CLOSED" }),
+            "the before image decides field authorization"
         );
         assert_eq!(
             stored_movable,
             (String::from("IN_PROGRESS"), String::from("before")),
             "the row matched by a rule without the field moves"
+        );
+        assert_eq!(
+            stored_closing,
+            (String::from("CLOSED"), String::from("before")),
+            "a valid move into a locked stage is persisted"
         );
         assert_eq!(
             overlapped?,
