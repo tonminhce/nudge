@@ -40,6 +40,7 @@ fn webhook_record_event(
 ) -> Value {
     let (user_id, workspace_member_id) = actor_ids(actor);
     json!({
+        "eventId": Uuid::new_v4().to_string(),
         "recordId": record_id,
         "userId": user_id,
         "workspaceMemberId": workspace_member_id,
@@ -484,7 +485,7 @@ mod tests {
     }
 
     #[test]
-    fn webhook_record_events_include_identity_properties_and_safe_actor_ids() {
+    fn record_events_without_producer_ids_get_ids_and_safe_actor_ids() {
         let properties = json!({
             "after": { "id": "record-1", "name": "Ada" },
             "updatedFields": ["name"]
@@ -497,16 +498,50 @@ mod tests {
             context: Value::Null,
         };
         let event = webhook_record_event("record-1", &properties, Some(&actor));
+        let event_id = event["eventId"].as_str().unwrap();
+
+        assert!(Uuid::parse_str(event_id).is_ok());
 
         assert_eq!(
             event,
             json!({
+                "eventId": event_id,
                 "recordId": "record-1",
                 "userId": "user-1",
                 "workspaceMemberId": "member-1",
                 "properties": properties
             })
         );
+
+        let subscription = crate::webhook::matching::WebhookSubscription {
+            id: "webhook-1".to_string(),
+            target_url: "https://receiver.test/hook".to_string(),
+            operations: vec!["person.updated".to_string()],
+            secret: "secret".to_string(),
+        };
+        let batch = crate::webhook::dispatch::RecordEventBatchInput {
+            name: "person.updated".to_string(),
+            workspace_id: "workspace-1".to_string(),
+            object_metadata_id: "object-1".to_string(),
+            object_metadata_name_singular: "person".to_string(),
+            events: vec![event.clone()],
+        };
+        let event_date = chrono::Utc::now();
+        let first = crate::webhook::dispatch::prepare_record_event(
+            &batch,
+            &subscription,
+            &event,
+            event_date,
+        );
+        let replay = crate::webhook::dispatch::prepare_record_event(
+            &batch,
+            &subscription,
+            &event,
+            event_date,
+        );
+
+        assert_eq!(first.delivery.event_id.as_deref(), Some(event_id));
+        assert_eq!(first.delivery_id, replay.delivery_id);
 
         let api_key_actor = ActorContext {
             source: crate::query::runner::actors::ActorSource::ApiKey,

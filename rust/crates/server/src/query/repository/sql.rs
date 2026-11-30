@@ -1724,10 +1724,12 @@ mod db_tests {
 
         fixture.commit().await.expect("committing the fixture");
 
-        sqlx::query(&format!("CREATE SCHEMA \"{schema_name}\""))
-            .execute(&state.core_pool)
-            .await
-            .expect("creating the repository schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE SCHEMA \"{schema_name}\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("creating the repository schema");
 
         let outcome = crate::standard_objects::seed_standard_objects(&state, workspace_id)
             .await
@@ -1785,7 +1787,8 @@ mod db_tests {
         let compiled = compile_named_parameters(sql, parameters).expect("compiled insert");
         assert_eq!(compiled.values.len(), text_columns.len());
 
-        let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+        let mut query =
+            sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
         for value in &compiled.values {
             query = query.bind(value.as_str().expect("text insert value").to_string());
         }
@@ -1803,7 +1806,10 @@ mod db_tests {
     ) -> Vec<(Uuid, Option<String>)> {
         let compiled = statement.compile().expect("compiled statement");
 
-        let query = sqlx::query_as::<_, (Uuid, Option<String>)>(&compiled.text).bind(id);
+        let query = sqlx::query_as::<_, (Uuid, Option<String>)>(sqlx::AssertSqlSafe(
+            compiled.text.to_owned(),
+        ))
+        .bind(id);
 
         query
             .fetch_all(&state.core_pool)
@@ -1820,9 +1826,11 @@ mod db_tests {
         let compiled = statement.compile().expect("compiled statement");
         assert_eq!(compiled.values.len(), 2);
 
-        let query = sqlx::query_as::<_, (Uuid, Option<String>)>(&compiled.text)
-            .bind(text.to_string())
-            .bind(id);
+        let query = sqlx::query_as::<_, (Uuid, Option<String>)>(sqlx::AssertSqlSafe(
+            compiled.text.to_owned(),
+        ))
+        .bind(text.to_string())
+        .bind(id);
 
         query
             .fetch_all(&state.core_pool)
@@ -1996,7 +2004,8 @@ mod db_tests {
             let compiled = compile_named_parameters(&person_sql, &person_insert.parameters)
                 .expect("compiled person insert");
             assert_eq!(compiled.values.len(), 6);
-            let mut query = sqlx::query_scalar::<_, Uuid>(&compiled.text);
+            let mut query =
+                sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
             for value in &compiled.values {
                 query = query.bind(value.as_str().expect("text value").to_string());
             }
@@ -2008,10 +2017,10 @@ mod db_tests {
         assert_eq!(person_rows.len(), 2);
         let person_id = person_rows[0];
 
-        let stored: (String, Option<String>) = sqlx::query_as(&format!(
+        let stored: (String, Option<String>) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT \"nameFirstName\", \"jobTitle\" FROM \"{}\".\"person\" WHERE id = $1",
             seeded.schema_name
-        ))
+        )))
         .bind(person_id)
         .fetch_one(&state.core_pool)
         .await
@@ -2097,10 +2106,10 @@ mod db_tests {
         assert_eq!(updated_rows.len(), 1);
         assert_eq!(updated_rows[0].1.as_deref(), Some("Chief Engineer"));
 
-        let bumped_updated_at: (bool,) = sqlx::query_as(&format!(
+        let bumped_updated_at: (bool,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT \"updatedAt\" > \"createdAt\" FROM \"{}\".\"person\" WHERE id = $1",
             seeded.schema_name
-        ))
+        )))
         .bind(person_id)
         .fetch_one(&state.core_pool)
         .await
@@ -2120,10 +2129,10 @@ mod db_tests {
             1
         );
 
-        let remaining: (i64,) = sqlx::query_as(&format!(
+        let remaining: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM \"{}\".\"person\" WHERE id = $1",
             seeded.schema_name
-        ))
+        )))
         .bind(person_id)
         .fetch_one(&state.core_pool)
         .await
@@ -2162,19 +2171,22 @@ mod db_tests {
         let error = check_update_many_limit(QUERY_MAX_RECORDS + 1).expect_err("over the cap");
         assert_eq!(error.code(), "TOO_MANY_RECORDS_TO_UPDATE");
 
-        let company_count: (i64,) = sqlx::query_as(&format!(
+        let company_count: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM \"{}\".\"company\" WHERE id = $1",
             seeded.schema_name
-        ))
+        )))
         .bind(company_id)
         .fetch_one(&state.core_pool)
         .await
         .expect("counting the inserted company");
         assert_eq!(company_count.0, 1);
 
-        sqlx::query(&format!("DROP SCHEMA \"{}\" CASCADE", seeded.schema_name))
-            .execute(&state.core_pool)
-            .await
-            .expect("dropping the repository schema");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP SCHEMA \"{}\" CASCADE",
+            seeded.schema_name
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the repository schema");
     }
 }

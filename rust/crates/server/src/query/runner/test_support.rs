@@ -113,10 +113,12 @@ pub(crate) async fn seeded_workspace(url: &str) -> Option<SeededWorkspace> {
 
     fixture.commit().await.expect("commit aggregate fixture");
 
-    sqlx::query(&format!("CREATE SCHEMA \"{schema_name}\""))
-        .execute(&state.core_pool)
-        .await
-        .expect("create aggregate schema");
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "CREATE SCHEMA \"{schema_name}\""
+    )))
+    .execute(&state.core_pool)
+    .await
+    .expect("create aggregate schema");
 
     let outcome = crate::standard_objects::seed_standard_objects(&state, workspace_id)
         .await
@@ -162,8 +164,11 @@ pub(crate) async fn runner_schema(seeded: &SeededWorkspace) -> crate::query::run
 }
 
 pub(crate) async fn drop_workspace(seeded: &SeededWorkspace) {
-    sqlx::query(&format!("DROP SCHEMA \"{}\" CASCADE", seeded.schema_name))
-        .execute(&seeded.state.core_pool)
-        .await
-        .expect("drop aggregate schema");
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "DROP SCHEMA \"{}\" CASCADE",
+        seeded.schema_name
+    )))
+    .execute(&seeded.state.core_pool)
+    .await
+    .expect("drop aggregate schema");
 }

@@ -65,7 +65,9 @@ pub async fn add_columns(
         should_skip_existing_columns,
     )?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -111,7 +113,9 @@ pub async fn drop_columns(
 
     let sql = drop_columns_sql(schema_name, table_name, column_names, cascade)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -139,7 +143,9 @@ pub async fn rename_column(
 ) -> Result<(), DdlError> {
     let sql = rename_column_sql(schema_name, table_name, old_column_name, new_column_name)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -175,7 +181,9 @@ pub async fn alter_column_default(
 ) -> Result<(), DdlError> {
     let sql = alter_column_default_sql(schema_name, table_name, column_name, default)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -225,13 +233,17 @@ pub async fn alter_column_nullable(
     if let Some(backfill_value) = backfill_value {
         if !is_nullable && backfill_value != "NULL" {
             let sql = backfill_update_sql(schema_name, table_name, column_name, backfill_value)?;
-            sqlx::query(&sql).execute(&mut *connection).await?;
+            sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+                .execute(&mut *connection)
+                .await?;
         }
     }
 
     let sql = set_column_nullable_sql(schema_name, table_name, column_name, is_nullable)?;
 
-    sqlx::query(&sql).execute(connection).await?;
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .execute(connection)
+        .await?;
 
     Ok(())
 }
@@ -384,9 +396,9 @@ mod tests {
         .await
         .expect("create table");
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{schema_name}\".\"person\"(\"name\") VALUES (NULL), ('filled')"
-        ))
+        )))
         .execute(&mut connection)
         .await
         .expect("seed rows");
@@ -402,9 +414,9 @@ mod tests {
         .await
         .expect("set not null with backfill");
 
-        let nulls: (i64,) = sqlx::query_as(&format!(
+        let nulls: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM \"{schema_name}\".\"person\" WHERE \"name\" IS NULL"
-        ))
+        )))
         .fetch_one(&mut connection)
         .await
         .expect("count nulls");
@@ -421,16 +433,16 @@ mod tests {
         .await
         .expect("set default");
 
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{schema_name}\".\"person\" DEFAULT VALUES"
-        ))
+        )))
         .execute(&mut connection)
         .await
         .expect("insert default row");
 
-        let defaults: (i64,) = sqlx::query_as(&format!(
+        let defaults: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT count(*) FROM \"{schema_name}\".\"person\" WHERE \"name\" = 'new'"
-        ))
+        )))
         .fetch_one(&mut connection)
         .await
         .expect("count defaults");
