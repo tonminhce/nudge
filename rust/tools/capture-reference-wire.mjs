@@ -74,7 +74,7 @@ try {
     if (payload.method === 'Network.requestWillBeSent') {
       const request = payload.params.request;
       const url = request.url ?? '';
-      if (!url.includes('/metadata') && !url.includes('/rest/')) return;
+      if (!url.includes('/metadata') && !url.includes('/rest/') && !url.includes('/graphql')) return;
       captured.push({
         at: Date.now(),
         method: request.method,
