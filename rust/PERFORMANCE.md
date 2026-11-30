@@ -102,6 +102,11 @@ Release bundle from `tools/build-frontend.sh` on commit `dc96d4c`:
   0 frames above 50 ms and 0 long tasks.
 - View picker open/close: 120 frames in each state, p50 13.3 ms, p95 14.7/14.9 ms,
   p99/worst 15.2 ms, 0 frames above 50 ms; Escape closed the menu.
+- Repeated overlays: 20 view-picker cycles kept DOM nodes at 421 and JS heap moved from
+  2.81 MB to 2.76 MB; 393 sampled frames had p99 14.3 ms and 0 long tasks. Twenty command-menu
+  cycles kept DOM nodes at 421; the two 10-cycle heap samples moved 3.04→3.19 MB then
+  3.34→2.89 MB, with p99 15.3 ms and 0 long tasks, showing no monotonic growth. Ten view-picker
+  cycles produced layout-shift score 0.0101 total and 0.0099 maximum.
 - The load issued 20 authenticated fetch/XHR requests. All 26 observed network entries
   returned 2xx, with 0 console errors. The only console warning is the existing Chromium
   `integrity` preload warning. The build still reports the known missing `target_features`
