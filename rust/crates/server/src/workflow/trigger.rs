@@ -71,9 +71,7 @@ pub fn parse_event_name(event_name: &str) -> Result<ParsedEventName, String> {
     })
 }
 
-pub fn compute_trigger_event_names_matching_event(
-    event_name: &str,
-) -> Result<Vec<String>, String> {
+pub fn compute_trigger_event_names_matching_event(event_name: &str) -> Result<Vec<String>, String> {
     let parsed = parse_event_name(event_name)?;
     let object = parsed.object_singular_name;
     let action = parsed.action.as_str();
@@ -84,16 +82,6 @@ pub fn compute_trigger_event_names_matching_event(
         format!("{object}.*"),
         String::from("*.*"),
     ])
-}
-
-pub fn is_database_event_trigger_listening_to_event(
-    trigger_event_name: &str,
-    event_name: &str,
-) -> bool {
-    match compute_trigger_event_names_matching_event(event_name) {
-        Ok(names) => names.iter().any(|name| name == trigger_event_name),
-        Err(_) => false,
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -143,15 +131,6 @@ impl WorkflowTriggerType {
             _ => return None,
         })
     }
-
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::DatabaseEvent => "DATABASE_EVENT",
-            Self::Cron => "CRON",
-            Self::Manual => "MANUAL",
-            Self::Webhook => "WEBHOOK",
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -159,6 +138,8 @@ pub struct WorkflowTriggerDefinition {
     pub name: String,
     pub trigger_type: WorkflowTriggerType,
     pub settings: Value,
+    pub next_step_ids: Vec<String>,
+    pub raw: Value,
 }
 
 impl WorkflowTriggerDefinition {
@@ -197,8 +178,7 @@ mod tests {
     #[test]
     fn the_matching_names_cover_the_exact_object_and_the_wildcards() {
         assert_eq!(
-            compute_trigger_event_names_matching_event("person.created")
-                .expect("the name parses"),
+            compute_trigger_event_names_matching_event("person.created").expect("the name parses"),
             vec![
                 String::from("person.created"),
                 String::from("*.created"),
@@ -210,38 +190,31 @@ mod tests {
 
     #[test]
     fn a_trigger_listens_to_its_object_and_to_the_wildcards() {
-        assert!(is_database_event_trigger_listening_to_event(
-            "person.created",
-            "person.created"
-        ));
-        assert!(is_database_event_trigger_listening_to_event(
-            "*.created",
-            "person.created"
-        ));
-        assert!(is_database_event_trigger_listening_to_event(
-            "person.*",
-            "person.created"
-        ));
-        assert!(is_database_event_trigger_listening_to_event(
-            "*.*",
-            "person.created"
-        ));
-        assert!(!is_database_event_trigger_listening_to_event(
-            "company.created",
-            "person.created"
-        ));
-        assert!(!is_database_event_trigger_listening_to_event(
-            "person.deleted",
-            "person.created"
-        ));
+        let names =
+            compute_trigger_event_names_matching_event("person.created").expect("the name parses");
+
+        for listened in ["person.created", "*.created", "person.*", "*.*"] {
+            assert!(
+                names.iter().any(|name| name == listened),
+                "{listened} should listen to person.created"
+            );
+        }
+
+        for ignored in ["company.created", "person.deleted"] {
+            assert!(
+                !names.iter().any(|name| name == ignored),
+                "{ignored} should not listen to person.created"
+            );
+        }
     }
 
     #[test]
     fn an_invalid_event_name_matches_no_trigger() {
-        assert!(!is_database_event_trigger_listening_to_event(
-            "*.*",
-            "person.exploded"
-        ));
+        assert_eq!(
+            compute_trigger_event_names_matching_event("person.exploded")
+                .expect_err("the action is unknown"),
+            String::from("Invalid event name")
+        );
     }
 
     #[test]

@@ -7,11 +7,11 @@ use serde_json::Value;
 use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::flat::RelationType;
 
-use super::expression::fields::ValidationRuleBindings;
-use super::expression::fields::ValidationRuleFieldDescriptor;
 use super::expression::evaluator::compile_validation_rule_expression;
 use super::expression::evaluator::EvaluationResult;
 use super::expression::evaluator::ValidationRuleEvaluator;
+use super::expression::fields::ValidationRuleBindings;
+use super::expression::fields::ValidationRuleFieldDescriptor;
 use super::trigger::parse_event_name;
 use super::trigger::DatabaseEventAction;
 
@@ -158,7 +158,10 @@ pub fn get_validation_rule_records_from_database_event(
     let after = properties.get("after").cloned();
 
     if action.reads_the_record_before_the_write() {
-        return (before.unwrap_or_else(|| Value::Object(Default::default())), None);
+        return (
+            before.unwrap_or_else(|| Value::Object(Default::default())),
+            None,
+        );
     }
 
     let previous_record = if action.carries_a_previous_record() {
@@ -228,10 +231,7 @@ fn collect_field_names(
     names: &mut BTreeMap<String, String>,
 ) {
     for field in fields {
-        names.insert(
-            field.universal_identifier.clone(),
-            field.name.clone(),
-        );
+        names.insert(field.universal_identifier.clone(), field.name.clone());
 
         if let Some(targets) = field.relation_target_fields.as_ref() {
             collect_field_names(targets, names);
@@ -378,7 +378,10 @@ pub fn to_api_shaped_database_event_record(
         };
 
         let shaped = match loaded_related_records {
-            Some(loaded) => loaded.get(&related_record_id).cloned().unwrap_or(Value::Null),
+            Some(loaded) => loaded
+                .get(&related_record_id)
+                .cloned()
+                .unwrap_or(Value::Null),
             None => {
                 let mut id_only = serde_json::Map::new();
                 id_only.insert(String::from("id"), Value::String(related_record_id));
@@ -424,10 +427,7 @@ pub async fn filter_events_matching_database_event_trigger(
 
     let compiled = match compilation {
         super::expression::evaluator::CompilationResult::Valid(compiled) => compiled,
-        super::expression::evaluator::CompilationResult::Invalid {
-            error_message,
-            ..
-        } => {
+        super::expression::evaluator::CompilationResult::Invalid { error_message, .. } => {
             return DatabaseEventTriggerMatch {
                 events: Vec::new(),
                 condition_error_message: Some(error_message),
@@ -462,25 +462,24 @@ pub async fn filter_events_matching_database_event_trigger(
         readable_events.push((event.clone(), record, previous_record));
     }
 
-    let related_records_by_relation =
-        match load_database_event_condition_related_records(
-            &condition_reads.relations,
-            &readable_events
-                .iter()
-                .map(|(_, record, _)| record.clone())
-                .collect::<Vec<_>>(),
-            find_related_records,
-        )
-        .await
-        {
-            Ok(related_records) => related_records,
-            Err(error_message) => {
-                return DatabaseEventTriggerMatch {
-                    events: Vec::new(),
-                    condition_error_message: Some(error_message),
-                }
+    let related_records_by_relation = match load_database_event_condition_related_records(
+        &condition_reads.relations,
+        &readable_events
+            .iter()
+            .map(|(_, record, _)| record.clone())
+            .collect::<Vec<_>>(),
+        find_related_records,
+    )
+    .await
+    {
+        Ok(related_records) => related_records,
+        Err(error_message) => {
+            return DatabaseEventTriggerMatch {
+                events: Vec::new(),
+                condition_error_message: Some(error_message),
             }
-        };
+        }
+    };
 
     let evaluator = match ValidationRuleEvaluator::new(condition.as_str(), fields) {
         Ok(evaluator) => evaluator,
@@ -523,7 +522,10 @@ mod tests {
 
     use super::*;
 
-    fn relation_field(name: &str, targets: Vec<ValidationRuleFieldDescriptor>) -> ValidationRuleFieldDescriptor {
+    fn relation_field(
+        name: &str,
+        targets: Vec<ValidationRuleFieldDescriptor>,
+    ) -> ValidationRuleFieldDescriptor {
         ValidationRuleFieldDescriptor {
             name: name.to_string(),
             field_type: FieldMetadataType::Relation,
@@ -569,7 +571,7 @@ mod tests {
 
     #[tokio::test]
     async fn an_update_trigger_only_sees_the_events_that_changed_a_watched_field() {
-        let events = vec![
+        let events = [
             event(json!({"stage": "NEW"}), Some(json!({"stage": "OLD"}))),
             event(json!({"stage": "NEW"}), Some(json!({"stage": "NEW"}))),
         ];
@@ -613,15 +615,14 @@ mod tests {
                     .iter()
                     .map(|id| json!({"id": id, "employees": 500}))
                     .collect::<Vec<_>>();
-                Box::pin(async move { FindDatabaseEventRelatedRecordsResult::RelatedRecords(records) })
+                Box::pin(
+                    async move { FindDatabaseEventRelatedRecordsResult::RelatedRecords(records) },
+                )
             }
         }
 
         let events = vec![
-            event(
-                json!({"stage": "NEW", "companyId": "company-1"}),
-                None,
-            ),
+            event(json!({"stage": "NEW", "companyId": "company-1"}), None),
             event(json!({"stage": "NEW"}), None),
         ];
 
@@ -650,7 +651,9 @@ mod tests {
                 _record_ids: &'a [String],
                 _field_names: &'a [String],
             ) -> RelatedRecordsFuture<'a> {
-                Box::pin(async { FindDatabaseEventRelatedRecordsResult::RelatedRecords(Vec::new()) })
+                Box::pin(async {
+                    FindDatabaseEventRelatedRecordsResult::RelatedRecords(Vec::new())
+                })
             }
         }
 

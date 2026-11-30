@@ -1,8 +1,13 @@
 pub mod condition;
+pub mod condition_service;
+pub mod dispatcher;
 pub mod expression;
+pub mod filter;
+pub mod queue;
+pub mod repository;
 pub mod trigger;
 
-pub use trigger::compute_trigger_event_names_matching_event;
-pub use trigger::is_database_event_trigger_listening_to_event;
-pub use trigger::parse_event_name;
-pub use trigger::DatabaseEventAction;
+#[cfg(test)]
+pub(crate) mod test_support;
+
+pub use dispatcher::install as install_workflow_trigger_dispatcher;

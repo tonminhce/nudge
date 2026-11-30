@@ -70,9 +70,8 @@ fn read_number(expression: &str, start: usize) -> usize {
     index
 }
 
-const MULTI_CHARACTER_SYMBOLS: &[&str] = &[
-    ">>>", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>", "**",
-];
+const MULTI_CHARACTER_SYMBOLS: &[&str] =
+    &[">>>", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>", "**"];
 
 fn read_symbol(expression: &str, start: usize) -> usize {
     for symbol in MULTI_CHARACTER_SYMBOLS {
@@ -212,7 +211,10 @@ mod tests {
         assert_eq!(tokens[0].token_type, TokenType::String);
         assert_eq!(tokens[0].text, "'Paris'");
         assert_eq!(tokens[1].token_type, TokenType::String);
-        assert_eq!(parse_string_literal(tokens[1].text.as_str()).as_deref(), Some("a\"b"));
+        assert_eq!(
+            parse_string_literal(tokens[1].text.as_str()).as_deref(),
+            Some("a\"b")
+        );
     }
 
     #[test]
@@ -230,9 +232,6 @@ mod tests {
             .filter(|token| token.token_type == TokenType::Symbol)
             .map(|token| token.text.as_str())
             .collect::<Vec<_>>();
-        assert_eq!(
-            symbols,
-            vec!["==", "&&", "!=", "<=", ">="]
-        );
+        assert_eq!(symbols, vec!["==", "&&", "!=", "<=", ">="]);
     }
 }

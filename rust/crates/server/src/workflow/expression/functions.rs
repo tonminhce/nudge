@@ -10,12 +10,18 @@ use crate::metadata::flat::FieldMetadataType;
 use super::fields::composite_type_emptiness_subfields;
 use super::value::RuleValue;
 
-pub const EXPRESSION_DATE_UNITS: &[&str] = &[
-    "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "QUARTER", "YEAR",
-];
+pub const EXPRESSION_DATE_UNITS: &[&str] =
+    &["MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "QUARTER", "YEAR"];
 
 pub const EXPRESSION_DATE_PARTS: &[&str] = &[
-    "YEAR", "QUARTER", "MONTH", "WEEK", "DAY", "DAY_OF_WEEK", "HOUR", "MINUTE",
+    "YEAR",
+    "QUARTER",
+    "MONTH",
+    "WEEK",
+    "DAY",
+    "DAY_OF_WEEK",
+    "HOUR",
+    "MINUTE",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -126,11 +132,7 @@ fn add_months(date_time: DateTime<Utc>, amount: i64) -> Option<DateTime<Utc>> {
     candidate += Duration::days(day.min(last_day) as i64 - 1);
 
     candidate
-        .and_hms_opt(
-            date_time.hour(),
-            date_time.minute(),
-            date_time.second(),
-        )
+        .and_hms_opt(date_time.hour(), date_time.minute(), date_time.second())
         .map(|value| value.and_utc())
 }
 
@@ -142,7 +144,8 @@ fn days_in_month(year: i32, month: u32) -> u32 {
     };
 
     let first = NaiveDate::from_ymd_opt(year, month, 1).expect("a month start is a valid date");
-    let next = NaiveDate::from_ymd_opt(next_year, next_month, 1).expect("a month start is a valid date");
+    let next =
+        NaiveDate::from_ymd_opt(next_year, next_month, 1).expect("a month start is a valid date");
 
     (next - first).num_days() as u32
 }
@@ -176,7 +179,8 @@ fn next_period_start(date_time: DateTime<Utc>, unit: &str) -> Option<DateTime<Ut
 }
 
 fn count_calendar_months(from: NaiveDate, to: NaiveDate) -> i64 {
-    let months = (to.year() as i64 - from.year() as i64) * 12 + (to.month() as i64 - from.month() as i64);
+    let months =
+        (to.year() as i64 - from.year() as i64) * 12 + (to.month() as i64 - from.month() as i64);
 
     if months > 0 && to.day() < from.day() {
         return months - 1;
@@ -240,19 +244,12 @@ pub fn is_validation_rule_value_empty(value: &RuleValue) -> bool {
             {
                 Some(names) => names
                     .iter()
-                    .map(|name| {
-                        fields
-                            .get(*name)
-                            .cloned()
-                            .unwrap_or(RuleValue::Undefined)
-                    })
+                    .map(|name| fields.get(*name).cloned().unwrap_or(RuleValue::Undefined))
                     .collect::<Vec<_>>(),
                 None => fields.values().cloned().collect::<Vec<_>>(),
             };
 
-            return subfield_values
-                .iter()
-                .all(is_validation_rule_value_empty);
+            return subfield_values.iter().all(is_validation_rule_value_empty);
         }
         _ => {}
     }
@@ -289,9 +286,9 @@ pub fn compute_expression_date_difference(
             let days = (end.date_naive() - start.date_naive()).num_days();
             truncate_toward_zero(days as f64 / 7.0)
         }
-        "MONTH" => truncate_toward_zero(
-            count_calendar_months(start.date_naive(), end.date_naive()) as f64,
-        ),
+        "MONTH" => {
+            truncate_toward_zero(count_calendar_months(start.date_naive(), end.date_naive()) as f64)
+        }
         "QUARTER" => truncate_toward_zero(
             count_calendar_months(start.date_naive(), end.date_naive()) as f64 / 3.0,
         ),
@@ -449,7 +446,8 @@ pub fn is_validation_rule_date_in_relative_range(
             let Some(start) = next_period_start(now, unit_text) else {
                 return false;
             };
-            let Some(end) = add_unit(start, unit_text, amount.as_f64().unwrap_or(0.0) as i64) else {
+            let Some(end) = add_unit(start, unit_text, amount.as_f64().unwrap_or(0.0) as i64)
+            else {
                 return false;
             };
             (start, end)
@@ -484,7 +482,10 @@ mod tests {
     #[test]
     fn a_date_only_string_parses_as_a_plain_date() {
         let parsed = parse_expression_date(&string("2026-01-15")).expect("the date parses");
-        assert_eq!(parsed, ExpressionDate::DateOnly(NaiveDate::from_ymd_opt(2026, 1, 15).unwrap()));
+        assert_eq!(
+            parsed,
+            ExpressionDate::DateOnly(NaiveDate::from_ymd_opt(2026, 1, 15).unwrap())
+        );
         assert_eq!(format_expression_date(&parsed), "2026-01-15");
     }
 
@@ -492,10 +493,7 @@ mod tests {
     fn an_instant_parses_and_formats_with_three_fraction_digits() {
         let parsed =
             parse_expression_date(&string("2026-01-15T10:20:30.123Z")).expect("the date parses");
-        assert_eq!(
-            format_expression_date(&parsed),
-            "2026-01-15T10:20:30.123Z"
-        );
+        assert_eq!(format_expression_date(&parsed), "2026-01-15T10:20:30.123Z");
     }
 
     #[test]
@@ -522,9 +520,13 @@ mod tests {
 
     #[test]
     fn truncating_a_quarter_starts_at_its_first_month() {
-        let value = truncate_expression_date(&string("2026-05-15T10:20:30.000Z"), &string("QUARTER"))
-            .expect("the unit is valid");
-        assert_eq!(value, RuleValue::String(String::from("2026-04-01T00:00:00.000Z")));
+        let value =
+            truncate_expression_date(&string("2026-05-15T10:20:30.000Z"), &string("QUARTER"))
+                .expect("the unit is valid");
+        assert_eq!(
+            value,
+            RuleValue::String(String::from("2026-04-01T00:00:00.000Z"))
+        );
     }
 
     #[test]

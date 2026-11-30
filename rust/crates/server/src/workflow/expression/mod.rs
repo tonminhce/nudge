@@ -6,11 +6,11 @@ pub mod parser;
 pub mod tokenizer;
 pub mod value;
 
+pub use evaluator::compile_validation_rule_expression;
 pub use evaluator::CompilationResult;
 pub use evaluator::EvaluationResult;
 pub use evaluator::ExpressionError;
 pub use evaluator::ValidationRuleEvaluator;
-pub use evaluator::compile_validation_rule_expression;
 pub use fields::ValidationRuleBindings;
 pub use fields::ValidationRuleFieldDescriptor;
 pub use fields::VALIDATION_RULE_NOW_VARIABLE_NAME;

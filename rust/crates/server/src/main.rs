@@ -45,6 +45,10 @@ async fn main() -> anyhow::Result<()> {
         tracing::info!("webhook dispatcher installed");
     }
 
+    if crate::workflow::install_workflow_trigger_dispatcher(state.clone()) {
+        tracing::info!("workflow trigger dispatcher installed");
+    }
+
     if crate::standard_objects::backfill_is_enabled() {
         let backfill_state = state.clone();
         tokio::spawn(async move {

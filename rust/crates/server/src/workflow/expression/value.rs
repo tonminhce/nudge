@@ -26,9 +26,7 @@ impl RuleValue {
             Value::Bool(value) => Self::Boolean(*value),
             Value::Number(value) => Self::Number(value.as_f64().unwrap_or(f64::NAN)),
             Value::String(value) => Self::String(value.clone()),
-            Value::Array(values) => {
-                Self::Array(values.iter().map(Self::from_json).collect())
-            }
+            Value::Array(values) => Self::Array(values.iter().map(Self::from_json).collect()),
             Value::Object(fields) => Self::Object {
                 fields: fields
                     .iter()
@@ -85,13 +83,6 @@ impl RuleValue {
 
     pub fn get(&self, key: &str) -> Option<&RuleValue> {
         self.as_object().and_then(|fields| fields.get(key))
-    }
-
-    pub fn composite_type(&self) -> Option<&FieldMetadataType> {
-        match self {
-            Self::Object { composite_type, .. } => composite_type.as_ref(),
-            _ => None,
-        }
     }
 
     pub fn is_truthy(&self) -> bool {

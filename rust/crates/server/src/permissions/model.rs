@@ -321,6 +321,7 @@ impl RoleRecordsPermissions {
 #[derive(Debug, Clone, Default)]
 pub struct WorkspacePermissionSet {
     pub roles: HashMap<Uuid, RoleRecordsPermissions>,
+    pub role_definitions: HashMap<Uuid, RoleDefinition>,
     pub permission_flags: HashMap<Uuid, HashSet<String>>,
     pub object_ids: BTreeSet<Uuid>,
     pub object_order: Vec<Uuid>,
@@ -331,6 +332,10 @@ pub struct WorkspacePermissionSet {
 impl WorkspacePermissionSet {
     pub fn role(&self, role_id: Uuid) -> Option<&RoleRecordsPermissions> {
         self.roles.get(&role_id)
+    }
+
+    pub fn role_definition(&self, role_id: Uuid) -> Option<&RoleDefinition> {
+        self.role_definitions.get(&role_id)
     }
 
     pub fn flags(&self, role_id: Uuid) -> Option<&HashSet<String>> {

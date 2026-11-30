@@ -64,10 +64,6 @@ impl CompiledExpression {
     pub fn bindings(&self) -> &ValidationRuleBindings {
         &self.bindings
     }
-
-    pub fn identifier_paths(&self) -> &[String] {
-        &self.identifier_paths
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -199,9 +195,11 @@ pub fn compile_validation_rule_expression(
             .collect(),
     };
 
-    if let EvaluationResult::Errored { error_message, .. } =
-        evaluator.evaluate(&Value::Object(serde_json::Map::new()), None, "1970-01-01T00:00:00.000Z")
-    {
+    if let EvaluationResult::Errored { error_message, .. } = evaluator.evaluate(
+        &Value::Object(serde_json::Map::new()),
+        None,
+        "1970-01-01T00:00:00.000Z",
+    ) {
         return CompilationResult::Invalid {
             error_message,
             error_code: String::from("INVALID_SYNTAX"),
@@ -340,13 +338,7 @@ impl ValidationRuleEvaluator {
                 context.insert((*root_segment).to_string(), root_value);
             }
 
-            materialize_path(
-                &mut context,
-                &segments,
-                0,
-                root_field,
-                &self.field_by_name,
-            );
+            materialize_path(&mut context, &segments, 0, root_field, &self.field_by_name);
         }
 
         context
@@ -402,10 +394,7 @@ fn normalize_leaf_value(
     }
 }
 
-fn register_composite_type(
-    value: &mut RuleValue,
-    field: Option<&ValidationRuleFieldDescriptor>,
-) {
+fn register_composite_type(value: &mut RuleValue, field: Option<&ValidationRuleFieldDescriptor>) {
     let Some(field) = field else {
         return;
     };
@@ -424,8 +413,7 @@ fn register_composite_type(
 }
 
 fn composite_field_type(field_type: &FieldMetadataType) -> Option<FieldMetadataType> {
-    super::fields::composite_type_properties(field_type)
-        .map(|_| field_type.clone())
+    super::fields::composite_type_properties(field_type).map(|_| *field_type)
 }
 
 fn materialize_path(
@@ -442,14 +430,14 @@ fn materialize_path(
     if index + 1 == segments.len() {
         let current = container.get(*segment).cloned();
         let field = field_for_segment(root_field, field_by_name, segments, index);
-        container.insert(
-            (*segment).to_string(),
-            normalize_rule_value(current, field),
-        );
+        container.insert((*segment).to_string(), normalize_rule_value(current, field));
         return;
     }
 
-    let value = container.get(*segment).cloned().unwrap_or(RuleValue::Undefined);
+    let value = container
+        .get(*segment)
+        .cloned()
+        .unwrap_or(RuleValue::Undefined);
 
     let (mut child, composite_type, is_placeholder) = match value {
         RuleValue::Undefined | RuleValue::Null => (BTreeMap::new(), None, true),
@@ -501,11 +489,7 @@ fn field_for_segment<'a>(
 
     root_field
         .and_then(|field| field.relation_target_fields.as_ref())
-        .and_then(|targets| {
-            targets
-                .iter()
-                .find(|target| target.name == segments[index])
-        })
+        .and_then(|targets| targets.iter().find(|target| target.name == segments[index]))
         .or_else(|| field_by_name.get(segments[index]))
 }
 
@@ -769,9 +753,7 @@ fn apply_binary(
                 RuleValue::Number(to_number(&left) + to_number(&right))
             }
         }
-        BinaryOperator::Subtract => {
-            RuleValue::Number(to_number(&left) - to_number(&right))
-        }
+        BinaryOperator::Subtract => RuleValue::Number(to_number(&left) - to_number(&right)),
         BinaryOperator::Multiply => RuleValue::Number(to_number(&left) * to_number(&right)),
         BinaryOperator::Divide => RuleValue::Number(to_number(&left) / to_number(&right)),
         BinaryOperator::Remainder => RuleValue::Number(to_number(&left) % to_number(&right)),
@@ -807,16 +789,19 @@ fn call_function(
     arguments: &[RuleValue],
     now: &str,
 ) -> Result<RuleValue, ExpressionError> {
-    let argument = |index: usize| arguments.get(index).cloned().unwrap_or(RuleValue::Undefined);
+    let argument = |index: usize| {
+        arguments
+            .get(index)
+            .cloned()
+            .unwrap_or(RuleValue::Undefined)
+    };
 
     Ok(match name {
         "isDefined" => RuleValue::Boolean(argument(0).is_defined()),
         "isEmpty" => RuleValue::Boolean(is_validation_rule_value_empty(&argument(0))),
-        "isNonEmptyString" => RuleValue::Boolean(
-            argument(0)
-                .as_str()
-                .is_some_and(|value| !value.is_empty()),
-        ),
+        "isNonEmptyString" => {
+            RuleValue::Boolean(argument(0).as_str().is_some_and(|value| !value.is_empty()))
+        }
         "includes" => {
             let container = argument(0);
             let value = argument(1);
@@ -838,9 +823,7 @@ fn call_function(
                 .map(|values| values.len())
                 .unwrap_or(0) as f64,
         ),
-        "dateDiff" => {
-            compute_expression_date_difference(&argument(0), &argument(1), &argument(2))?
-        }
+        "dateDiff" => compute_expression_date_difference(&argument(0), &argument(1), &argument(2))?,
         "dateAdd" => add_to_expression_date(&argument(0), &argument(1), &argument(2))?,
         "dateTrunc" => truncate_expression_date(&argument(0), &argument(1))?,
         "datePart" => get_expression_date_part(&argument(0), &argument(1))?,
@@ -943,10 +926,7 @@ mod tests {
     #[test]
     fn a_missing_relation_reads_as_empty() {
         assert_eq!(
-            evaluate(
-                "not isDefined(company.employees)",
-                json!({"company": null})
-            ),
+            evaluate("not isDefined(company.employees)", json!({"company": null})),
             EvaluationResult::Passed
         );
     }

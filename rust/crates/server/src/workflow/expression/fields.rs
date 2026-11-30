@@ -16,18 +16,6 @@ pub struct ValidationRuleFieldDescriptor {
     pub relation_target_fields: Option<Vec<ValidationRuleFieldDescriptor>>,
 }
 
-impl ValidationRuleFieldDescriptor {
-    pub fn scalar(name: impl Into<String>, field_type: FieldMetadataType) -> Self {
-        Self {
-            name: name.into(),
-            field_type,
-            universal_identifier: String::new(),
-            relation_type: None,
-            relation_target_fields: None,
-        }
-    }
-}
-
 pub type ValidationRuleBindings = BTreeMap<String, String>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,7 +33,9 @@ impl ValidationRuleResolutionError {
     }
 }
 
-pub fn composite_type_properties(field_type: &FieldMetadataType) -> Option<&'static [&'static str]> {
+pub fn composite_type_properties(
+    field_type: &FieldMetadataType,
+) -> Option<&'static [&'static str]> {
     Some(match field_type {
         FieldMetadataType::Links => &["primaryLinkLabel", "primaryLinkUrl", "secondaryLinks"],
         FieldMetadataType::Currency => &["amountMicros", "currencyCode"],
@@ -73,7 +63,9 @@ pub fn composite_type_properties(field_type: &FieldMetadataType) -> Option<&'sta
     })
 }
 
-pub fn composite_type_emptiness_subfields(field_type: &FieldMetadataType) -> Option<&'static [&'static str]> {
+pub fn composite_type_emptiness_subfields(
+    field_type: &FieldMetadataType,
+) -> Option<&'static [&'static str]> {
     Some(match field_type {
         FieldMetadataType::Currency => &["amountMicros"],
         FieldMetadataType::FullName => &["firstName", "lastName"],
@@ -248,9 +240,7 @@ pub fn resolve_validation_rule_identifier_path(
         .find(|field| field.name == *target_field_segment)
     else {
         return Err(ValidationRuleResolutionError::new(
-            format!(
-                "Unknown field \"{target_field_segment}\" on \"{root_segment}\""
-            ),
+            format!("Unknown field \"{target_field_segment}\" on \"{root_segment}\""),
             "UNKNOWN_RELATION_TARGET_FIELD",
         ));
     };
@@ -282,10 +272,6 @@ pub fn get_validation_rule_previous_value_field_path(path: &str) -> Option<Strin
         .map(|value| value.to_string())
 }
 
-pub fn is_validation_rule_previous_value_path(path: &str) -> bool {
-    path.starts_with(&format!("{VALIDATION_RULE_PREVIOUS_VARIABLE_NAME}."))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -315,15 +301,21 @@ mod tests {
 
     #[test]
     fn a_scalar_field_binds_to_its_universal_identifier() {
-        let bindings =
-            resolve_validation_rule_identifier_path("employees", &[field("employees", FieldMetadataType::Number)])
-                .expect("the path resolves");
-        assert_eq!(bindings.get("employees"), Some(&String::from("uid-employees")));
+        let bindings = resolve_validation_rule_identifier_path(
+            "employees",
+            &[field("employees", FieldMetadataType::Number)],
+        )
+        .expect("the path resolves");
+        assert_eq!(
+            bindings.get("employees"),
+            Some(&String::from("uid-employees"))
+        );
     }
 
     #[test]
     fn an_unknown_field_is_refused() {
-        let error = resolve_validation_rule_identifier_path("nope", &[]).expect_err("the path fails");
+        let error =
+            resolve_validation_rule_identifier_path("nope", &[]).expect_err("the path fails");
         assert_eq!(error.code, "UNKNOWN_FIELD");
         assert_eq!(error.message, "Unknown field \"nope\"");
     }
@@ -333,7 +325,8 @@ mod tests {
         let fields = vec![field("address", FieldMetadataType::Address)];
         assert!(resolve_validation_rule_identifier_path("address.addressCity", &fields).is_ok());
 
-        let error = resolve_validation_rule_identifier_path("address.nope", &fields).expect_err("the path fails");
+        let error = resolve_validation_rule_identifier_path("address.nope", &fields)
+            .expect_err("the path fails");
         assert_eq!(error.code, "UNKNOWN_SUBFIELD");
     }
 
@@ -344,8 +337,8 @@ mod tests {
             vec![field("employees", FieldMetadataType::Number)],
         )];
 
-        let bindings =
-            resolve_validation_rule_identifier_path("company.employees", &fields).expect("the path resolves");
+        let bindings = resolve_validation_rule_identifier_path("company.employees", &fields)
+            .expect("the path resolves");
         assert_eq!(bindings.get("company"), Some(&String::from("uid-company")));
         assert_eq!(
             bindings.get("company.employees"),
@@ -356,8 +349,8 @@ mod tests {
     #[test]
     fn a_relation_without_a_target_is_refused() {
         let fields = vec![relation("company", Vec::new())];
-        let error =
-            resolve_validation_rule_identifier_path("company.employees", &fields).expect_err("the path fails");
+        let error = resolve_validation_rule_identifier_path("company.employees", &fields)
+            .expect_err("the path fails");
         assert_eq!(error.code, "UNKNOWN_RELATION_TARGET_FIELD");
     }
 
@@ -378,14 +371,15 @@ mod tests {
             "company",
             vec![field("employees", FieldMetadataType::Number)],
         )];
-        let error =
-            resolve_validation_rule_identifier_path("previous.company", &fields).expect_err("the path fails");
+        let error = resolve_validation_rule_identifier_path("previous.company", &fields)
+            .expect_err("the path fails");
         assert_eq!(error.code, "PREVIOUS_VALUE_OF_RELATION");
     }
 
     #[test]
     fn the_now_variable_binds_nothing() {
-        let bindings = resolve_validation_rule_identifier_path("now", &[]).expect("the path resolves");
+        let bindings =
+            resolve_validation_rule_identifier_path("now", &[]).expect("the path resolves");
         assert!(bindings.is_empty());
     }
 
@@ -395,6 +389,9 @@ mod tests {
             get_validation_rule_previous_value_field_path("previous.employees"),
             Some(String::from("employees"))
         );
-        assert_eq!(get_validation_rule_previous_value_field_path("employees"), None);
+        assert_eq!(
+            get_validation_rule_previous_value_field_path("employees"),
+            None
+        );
     }
 }

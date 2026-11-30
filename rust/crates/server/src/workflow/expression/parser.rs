@@ -172,21 +172,15 @@ impl Parser {
     }
 
     fn peek_symbol(&self, symbol: &str) -> bool {
-        self.peek().is_some_and(|token| {
-            token.token_type == TokenType::Symbol && token.text == symbol
-        })
+        self.peek()
+            .is_some_and(|token| token.token_type == TokenType::Symbol && token.text == symbol)
     }
 
     fn parse_expression(&mut self, min_precedence: u8) -> Result<Expression, ParseError> {
         let mut left = self.parse_unary()?;
 
-        loop {
-            let Some(token) = self.peek() else {
-                break;
-            };
-
-            if token.token_type != TokenType::Symbol && token.token_type != TokenType::Path
-            {
+        while let Some(token) = self.peek() {
+            if token.token_type != TokenType::Symbol && token.token_type != TokenType::Path {
                 break;
             }
 

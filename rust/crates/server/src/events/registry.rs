@@ -313,13 +313,23 @@ impl EventStreamRegistry {
         schema: &dyn SnapshotFilterSchema,
         actor: Option<&ActorContext>,
     ) {
+        let event = webhook_record_event(record_id, &properties, actor);
+
         if crate::webhook::service::is_installed()
             && object_name_singular != TIMELINE_ACTIVITY_OBJECT_NAME
         {
-            let event = webhook_record_event(record_id, &properties, actor);
             crate::webhook::service::spawn_record_event_batch(
                 &workspace_id.to_string(),
                 &object_metadata_id.to_string(),
+                object_name_singular,
+                action,
+                vec![event.clone()],
+            );
+        }
+        if crate::workflow::dispatcher::is_installed() {
+            crate::workflow::dispatcher::spawn_record_event_batch(
+                workspace_id,
+                object_metadata_id,
                 object_name_singular,
                 action,
                 vec![event],
