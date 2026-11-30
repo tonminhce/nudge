@@ -107,7 +107,6 @@ pub async fn load_permission_flag_acl(
     .fetch_all(pool)
     .await?;
 
-    // CHK_role_target_single_entity keeps exactly one principal column set per row.
     let target_rows = sqlx::query_as::<_, (Uuid, Uuid)>(
         "SELECT rt.\"roleId\", COALESCE(rt.\"userWorkspaceId\", rt.\"apiKeyId\") \
          FROM core.\"roleTarget\" rt \

@@ -7001,6 +7001,49 @@ mod db_tests {
             "the granted key can destroy a view: {}",
             destroyed.to_json()
         );
+
+        let dual_user_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"passwordHash\", \"isEmailVerified\", \
+             \"firstName\", \"lastName\") \
+             VALUES ($1, $2, 'hash', true, 'Dual', 'Target')",
+        )
+        .bind(dual_user_id)
+        .bind(format!("dual-{dual_user_id}@nudge.test"))
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the dual principal user");
+
+        let dual_user_workspace_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" \
+             (id, \"userId\", \"workspaceId\", locale) VALUES ($1, $2, $3, 'en')",
+        )
+        .bind(dual_user_workspace_id)
+        .bind(dual_user_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the dual principal user workspace");
+
+        let dual_target = sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"apiKeyId\", \
+              \"universalIdentifier\", \"applicationId\") \
+             SELECT $1, $2, $3, $4, $5, w.\"workspaceCustomApplicationId\" \
+             FROM core.\"workspace\" w WHERE w.id = $1",
+        )
+        .bind(workspace_id)
+        .bind(granted_role_id)
+        .bind(dual_user_workspace_id)
+        .bind(granted_key)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await;
+        assert!(
+            dual_target.is_err(),
+            "a role target holds exactly one principal, so the acl coalesce cannot mix columns"
+        );
     }
 
     async fn views_flag_members(
