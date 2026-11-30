@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 
 container="${NUDGE_TEST_DATABASE_CONTAINER:-infra-db-1}"
 database_name="nudge_workspace_test_$$"
+metadata_redis_url="${TEST_METADATA_REDIS_URL:-${NUDGE_TEST_METADATA_REDIS_URL:-redis://127.0.0.1:6380/15}}"
 redis_container="nudge_test_redis_$$"
 redis_image="${NUDGE_TEST_REDIS_IMAGE:-redis:7}"
 database_url="$(
@@ -53,9 +54,10 @@ if ! docker exec "$redis_container" redis-cli ping 2>/dev/null | grep -q PONG; t
   exit 1
 fi
 
-printf 'Running workspace tests against isolated database %s and isolated redis %s\n' \
-  "$database_name" "$redis_port"
-NUDGE_TEST_DATABASE_URL="$database_url" \
+printf 'Running workspace tests against isolated database %s, isolated redis %s and metadata redis %s\n' \
+  "$database_name" "$redis_port" "$metadata_redis_url"
+TEST_METADATA_REDIS_URL="$metadata_redis_url" \
   TEST_REDIS_URL="redis://127.0.0.1:${redis_port}" \
   NUDGE_REQUIRE_REDIS_TESTS=1 \
+  NUDGE_TEST_DATABASE_URL="$database_url" \
   cargo test --workspace -- --test-threads=1

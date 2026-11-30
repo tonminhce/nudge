@@ -472,3 +472,32 @@ requests. Evidence: `parity/reference/read-only-record-parity-security-release-2
   entity expansion and an undeclared entity reference in text or in an attribute value are
   all rejected. The stored-certificate success, wrong-certificate, wrapped duplicate, email
   precedence, onboarding and membership tests are unchanged and pass.
+
+### Merged with origin/main 250fe97 (2026-11-30)
+
+- `cargo fmt --all --check`: passed.
+- `cargo clippy --workspace --all-targets -- -D warnings`: passed.
+- `cargo check -p nudge-front-app --target wasm32-unknown-unknown`: passed.
+- `bash tools/test-workspace.sh`: 1,417 passed, 1 ignored, 0 failed. Log:
+  `/tmp/merge-workspace-gate.log`. Counts: nudge-core 5, front-app 99, front-core 90,
+  front-ui 150, gen-tokens 0 and server 1,073. The harness header printed
+  `Running workspace tests against isolated database nudge_workspace_test_3867, isolated
+  redis 64247 and metadata redis redis://127.0.0.1:6380/15`, which is the merged
+  configuration: main's metadata Redis and the isolated container coexist.
+- Both Redis families executed in the same run: the SAML replay guard, the two email queue
+  scripts tests, the email worker delivery test and the webhook queue scripts test against
+  the ephemeral container, and
+  `metadata::api::events::tests::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation`
+  plus `webhook::queue::tests::redis_metadata_jobs_are_enqueued_claimed_and_delivered`
+  against the metadata database.
+- Parallel execution was tried first and is not viable: without `--test-threads=1`,
+  `webhook::queue::tests::redis_scripts_enqueue_retry_finish_deduplicate_and_fence_leases`
+  and `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  failed intermittently across three runs because both use the fixed
+  `nudge:webhook:delivery:v1` queue prefix on the same database. The harness and the gate
+  job therefore keep serial execution.
+- Open, outside this merge: the CI gate job on origin/main is red by itself. Run
+  46370070309 failed with `1054 passed; 3 failed`, the three
+  `query::record_export::tests::*` cases that expect `NUDGE_TEST_DATABASE_URL` at
+  `crates/server/src/query/record_export.rs:1320`. That job sets no database URL, so those
+  tests can only pass in the `db-tests` job. The record-export tests are not touched here.
