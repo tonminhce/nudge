@@ -463,6 +463,10 @@ Open tasks, in the order of the plane:
    upstream rule that produces it orders by the sorts of the view and appends
    `position: 'AscNullsFirst'`
    (`packages/twenty-front/src/modules/object-record/object-sort-dropdown/utils/turnSortsIntoOrderBy.ts:96`).
+   The port materialises its own default in the sort control of the filter bar
+   (`crates/front-app/src/record_index.rs:2099`), which writes a view sort when
+   the user picks one, so the order only aligns with the reference once that
+   control stops shipping a default sort of its own.
 9. The column widths are `minmax(160px, 1fr)`
    (`crates/front-app/src/record_index.rs:1506` and
    `crates/front-app/assets/style.css:326`); the reference measures 210px for
