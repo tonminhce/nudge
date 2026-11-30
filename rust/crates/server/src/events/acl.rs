@@ -48,7 +48,7 @@ pub struct RoleGrantRow {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoleTargetRow {
     pub role_id: Uuid,
-    pub user_workspace_id: Uuid,
+    pub principal_id: Uuid,
 }
 
 pub fn grant_matrix(
@@ -60,24 +60,22 @@ pub fn grant_matrix(
         target_rows
             .into_iter()
             .fold(HashMap::<Uuid, Vec<Uuid>>::new(), |mut acc, row| {
-                acc.entry(row.role_id)
-                    .or_default()
-                    .push(row.user_workspace_id);
+                acc.entry(row.role_id).or_default().push(row.principal_id);
                 acc
             });
 
     let mut allowed: HashMap<String, HashSet<Uuid>> = HashMap::new();
     for flag in flags {
-        let mut user_workspace_ids: HashSet<Uuid> = HashSet::new();
+        let mut principal_ids: HashSet<Uuid> = HashSet::new();
         for row in &role_rows {
             if !role_has_permission_flag(row, flag) {
                 continue;
             }
             if let Some(targets) = targets_by_role.get(&row.role_id) {
-                user_workspace_ids.extend(targets.iter().copied());
+                principal_ids.extend(targets.iter().copied());
             }
         }
-        allowed.insert((*flag).to_string(), user_workspace_ids);
+        allowed.insert((*flag).to_string(), principal_ids);
     }
 
     PermissionFlagAcl::new(allowed)
@@ -109,9 +107,12 @@ pub async fn load_permission_flag_acl(
     .fetch_all(pool)
     .await?;
 
+    // CHK_role_target_single_entity keeps exactly one principal column set per row.
     let target_rows = sqlx::query_as::<_, (Uuid, Uuid)>(
-        "SELECT rt.\"roleId\", rt.\"userWorkspaceId\" FROM core.\"roleTarget\" rt \
-         WHERE rt.\"workspaceId\" = $1 AND rt.\"userWorkspaceId\" IS NOT NULL",
+        "SELECT rt.\"roleId\", COALESCE(rt.\"userWorkspaceId\", rt.\"apiKeyId\") \
+         FROM core.\"roleTarget\" rt \
+         WHERE rt.\"workspaceId\" = $1 \
+           AND (rt.\"userWorkspaceId\" IS NOT NULL OR rt.\"apiKeyId\" IS NOT NULL)",
     )
     .bind(workspace_id)
     .fetch_all(pool)
@@ -130,9 +131,9 @@ pub async fn load_permission_flag_acl(
         .collect::<Vec<_>>();
     let target_rows = target_rows
         .into_iter()
-        .map(|(role_id, user_workspace_id)| RoleTargetRow {
+        .map(|(role_id, principal_id)| RoleTargetRow {
             role_id,
-            user_workspace_id,
+            principal_id,
         })
         .collect::<Vec<_>>();
 
@@ -160,7 +161,7 @@ mod tests {
             vec![role(role_id, true, None)],
             vec![RoleTargetRow {
                 role_id,
-                user_workspace_id: member,
+                principal_id: member,
             }],
             &["WORKFLOWS"],
         );
@@ -174,7 +175,7 @@ mod tests {
         let member = Uuid::new_v4();
         let target = RoleTargetRow {
             role_id,
-            user_workspace_id: member,
+            principal_id: member,
         };
         let settings_only = grant_matrix(
             vec![RoleGrantRow {
@@ -209,7 +210,7 @@ mod tests {
             vec![role(role_id, false, Some("WORKFLOWS"))],
             vec![RoleTargetRow {
                 role_id,
-                user_workspace_id: member,
+                principal_id: member,
             }],
             &["WORKFLOWS"],
         );
@@ -236,15 +237,15 @@ mod tests {
             vec![
                 RoleTargetRow {
                     role_id: wide,
-                    user_workspace_id: first,
+                    principal_id: first,
                 },
                 RoleTargetRow {
                     role_id: wide,
-                    user_workspace_id: second,
+                    principal_id: second,
                 },
                 RoleTargetRow {
                     role_id: flagged,
-                    user_workspace_id: third,
+                    principal_id: third,
                 },
             ],
             &["WORKFLOWS", "SEE_AUDIT_LOGS", "VIEWS"],
@@ -257,5 +258,43 @@ mod tests {
         let empty = grant_matrix(vec![role(wide, true, None)], vec![], &["WORKFLOWS"]);
         assert!(!empty.allows("WORKFLOWS", first));
         assert!(!empty.is_empty());
+    }
+
+    #[test]
+    fn api_key_principals_take_the_role_grant_like_user_workspaces() {
+        let role_id = Uuid::new_v4();
+        let granted_key = Uuid::new_v4();
+        let other_key = Uuid::new_v4();
+        let acl = grant_matrix(
+            vec![RoleGrantRow {
+                role_id,
+                can_update_all_settings: false,
+                can_access_all_tools: false,
+                flag_key: Some(String::from("VIEWS")),
+            }],
+            vec![RoleTargetRow {
+                role_id,
+                principal_id: granted_key,
+            }],
+            &["VIEWS"],
+        );
+        assert!(acl.allows("VIEWS", granted_key));
+        assert!(!acl.allows("VIEWS", other_key));
+
+        let tool_wide = grant_matrix(
+            vec![RoleGrantRow {
+                role_id,
+                can_update_all_settings: false,
+                can_access_all_tools: true,
+                flag_key: None,
+            }],
+            vec![RoleTargetRow {
+                role_id,
+                principal_id: granted_key,
+            }],
+            &["VIEWS"],
+        );
+        assert!(tool_wide.allows("VIEWS", granted_key));
+        assert!(!tool_wide.allows("VIEWS", other_key));
     }
 }

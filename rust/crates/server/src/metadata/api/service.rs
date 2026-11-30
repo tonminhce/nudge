@@ -4676,6 +4676,23 @@ mod db_tests {
         }
     }
 
+    fn view_api_key_context(
+        workspace_id: Uuid,
+        api_key_id: Option<Uuid>,
+    ) -> crate::auth::middleware::AuthContext {
+        crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::ApiKey,
+            user_id: None,
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id,
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        }
+    }
+
     async fn run_operation_with_auth(
         state: &AppState,
         workspace_id: Uuid,
@@ -6698,6 +6715,291 @@ mod db_tests {
         assert_eq!(
             first_error_message(&modify_refused),
             "You do not have permission to modify this view"
+        );
+    }
+
+    #[tokio::test]
+    async fn view_mutations_resolve_the_api_key_role_grant() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, _) = view_fixture(&state, workspace_id, "person").await;
+
+        let member_role_id: (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.role WHERE \"workspaceId\" = $1 AND label = 'Member'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the member role");
+        let member_role_id = member_role_id.0;
+        let granted_role_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" (id, \"universalIdentifier\", label, \"applicationId\", \
+             \"workspaceId\") \
+             VALUES ($1, $2, 'Key holder', \
+             (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3), $3)",
+        )
+        .bind(granted_role_id)
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the key holder role");
+
+        let permission_flag_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $2), \
+             $3, 'VIEWS', 'Views', 'SETTINGS')",
+        )
+        .bind(permission_flag_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the views permission flag");
+
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, (SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $3), $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(granted_role_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(permission_flag_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("granting the views flag to the key holder role");
+
+        let plain_key = Uuid::new_v4();
+        let granted_key = Uuid::new_v4();
+        let roleless_key = Uuid::new_v4();
+
+        for api_key_id in [plain_key, granted_key, roleless_key] {
+            sqlx::query(
+                "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"revokedAt\", \"workspaceId\") \
+                 VALUES ($1, $2, now() + interval '30 days', NULL, $3)",
+            )
+            .bind(api_key_id)
+            .bind(format!("key-{api_key_id}"))
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the api key");
+        }
+
+        for (api_key_id, role_id) in [(plain_key, member_role_id), (granted_key, granted_role_id)] {
+            sqlx::query(
+                "INSERT INTO core.\"roleTarget\" \
+                 (\"workspaceId\", \"roleId\", \"apiKeyId\", \"universalIdentifier\", \"applicationId\") \
+                 SELECT $1, $2, $3, $4, w.\"workspaceCustomApplicationId\" \
+                 FROM core.\"workspace\" w WHERE w.id = $1",
+            )
+            .bind(workspace_id)
+            .bind(role_id)
+            .bind(api_key_id)
+            .bind(Uuid::new_v4())
+            .execute(&state.core_pool)
+            .await
+            .expect("binding the api key to its role");
+        }
+
+        let granted = view_api_key_context(workspace_id, Some(granted_key));
+        let plain = view_api_key_context(workspace_id, Some(plain_key));
+        let roleless = view_api_key_context(workspace_id, Some(roleless_key));
+        let keyless = view_api_key_context(workspace_id, None);
+
+        let allowed = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Key holder view",
+                "icon": "IconTable",
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            allowed.errors.is_empty(),
+            "an api key whose role holds the views flag can create a view: {}",
+            allowed.to_json()
+        );
+        assert_eq!(node(&allowed, "createView")["visibility"], "WORKSPACE");
+        assert_eq!(
+            node(&allowed, "createView")["createdByUserWorkspaceId"],
+            Value::Null,
+            "an api key cannot own a view"
+        );
+        let view_id = node(&allowed, "createView")["id"]
+            .as_str()
+            .expect("api key view id")
+            .to_string();
+
+        let plain_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Refused key view",
+                "icon": "IconTable",
+            }),
+            Some(&plain),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&plain_refused),
+            "You do not have permission to create workspace-level views"
+        );
+        assert_eq!(plain_refused.errors[0].code, "FORBIDDEN");
+
+        let roleless_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Roleless key view",
+                "icon": "IconTable",
+            }),
+            Some(&roleless),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&roleless_refused),
+            "You do not have permission to create workspace-level views"
+        );
+
+        let keyless_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Keyless token view",
+                "icon": "IconTable",
+            }),
+            Some(&keyless),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&keyless_refused),
+            "You do not have permission to create workspace-level views"
+        );
+
+        let private_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Key holder private view",
+                "icon": "IconTable",
+                "isPrivate": true,
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&private_refused),
+            "You do not have permission to create workspace-level views"
+        );
+
+        let renamed = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id.clone(), "name": "Renamed by a granted key" }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            renamed.errors.is_empty(),
+            "the granted key can rename the view it created: {}",
+            renamed.to_json()
+        );
+
+        let modify_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": view_id.clone(), "name": "Renamed by a plain key" }),
+            Some(&plain),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&modify_refused),
+            "You do not have permission to modify this view"
+        );
+
+        let group_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewGroup",
+            json!({ "viewId": view_id.clone(), "fieldValue": "plain-key-value" }),
+            Some(&plain),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&group_refused),
+            "You do not have permission to modify this view"
+        );
+
+        let destroy_refused = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "destroyView",
+            json!({ "id": view_id.clone() }),
+            Some(&plain),
+        )
+        .await;
+        assert_eq!(
+            first_error_message(&destroy_refused),
+            "You do not have permission to modify this view"
+        );
+
+        let second = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Second key holder view",
+                "icon": "IconTable",
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            second.errors.is_empty(),
+            "the granted key can create another view: {}",
+            second.to_json()
+        );
+        let destroyed = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "destroyView",
+            json!({ "id": node(&second, "createView")["id"] }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            destroyed.errors.is_empty(),
+            "the granted key can destroy a view: {}",
+            destroyed.to_json()
         );
     }
 

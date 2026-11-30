@@ -513,24 +513,24 @@ fn morph_relation_target(event: &MetadataBroadcastEvent) -> Option<&str> {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PermissionFlagAcl {
-    allowed_user_workspace_ids: HashMap<String, HashSet<Uuid>>,
+    allowed_principal_ids: HashMap<String, HashSet<Uuid>>,
 }
 
 impl PermissionFlagAcl {
     pub fn new(entries: impl IntoIterator<Item = (String, HashSet<Uuid>)>) -> Self {
         Self {
-            allowed_user_workspace_ids: entries.into_iter().collect(),
+            allowed_principal_ids: entries.into_iter().collect(),
         }
     }
 
-    pub fn allows(&self, permission_flag: &str, user_workspace_id: Uuid) -> bool {
-        self.allowed_user_workspace_ids
+    pub fn allows(&self, permission_flag: &str, principal_id: Uuid) -> bool {
+        self.allowed_principal_ids
             .get(permission_flag)
-            .is_some_and(|ids| ids.contains(&user_workspace_id))
+            .is_some_and(|ids| ids.contains(&principal_id))
     }
 
     pub fn is_empty(&self) -> bool {
-        self.allowed_user_workspace_ids.is_empty()
+        self.allowed_principal_ids.is_empty()
     }
 }
 

@@ -627,9 +627,15 @@ async fn validate_view(
 
 const VIEWS_PERMISSION_FLAG: &str = "VIEWS";
 
+fn views_principal_id(ctx: &OperationContext<'_>) -> Option<Uuid> {
+    let auth = ctx.auth?;
+
+    auth.user_workspace_id.or(auth.api_key_id)
+}
+
 async fn caller_has_views_flag(ctx: &OperationContext<'_>) -> Result<bool, GraphQlError> {
-    let Some(user_workspace_id) = ctx.auth.and_then(|auth| auth.user_workspace_id) else {
-        return Ok(true);
+    let Some(principal_id) = views_principal_id(ctx) else {
+        return Ok(ctx.auth.is_none());
     };
     let acl = crate::events::acl::load_permission_flag_acl(
         &ctx.state.core_pool,
@@ -639,7 +645,7 @@ async fn caller_has_views_flag(ctx: &OperationContext<'_>) -> Result<bool, Graph
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    Ok(acl.allows(VIEWS_PERMISSION_FLAG, user_workspace_id))
+    Ok(acl.allows(VIEWS_PERMISSION_FLAG, principal_id))
 }
 
 async fn assert_can_create_view(
