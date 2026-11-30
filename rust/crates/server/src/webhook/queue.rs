@@ -9,7 +9,6 @@ use serde::Deserialize;
 use serde::Serialize;
 
 use crate::webhook::dispatch::PreparedRecordEvent;
-use crate::webhook::sender::WebhookDeliveryOutcome;
 
 pub const WEBHOOK_QUEUE_PREFIX: &str = "nudge:webhook:delivery:v1";
 pub const WEBHOOK_QUEUE_POLL_INTERVAL_MS: u64 = 250;
@@ -415,31 +414,15 @@ pub fn webhook_retry_delay_ms(failed_attempts: u32) -> u64 {
     (WEBHOOK_RETRY_INITIAL_DELAY_MS << exponent).min(WEBHOOK_RETRY_MAX_DELAY_MS)
 }
 
-pub fn webhook_outcome_is_retryable(outcome: &WebhookDeliveryOutcome) -> bool {
-    if outcome.success || outcome.ssrf_blocked {
-        return false;
-    }
-
-    match outcome.status {
-        None => true,
-        Some(408 | 425 | 429) => true,
-        Some(500..=599) => true,
-        Some(_) => false,
-    }
-}
-
 pub fn webhook_attempt_has_retry(attempts_before_delivery: u32) -> bool {
     attempts_before_delivery.saturating_add(1) < WEBHOOK_MAX_ATTEMPTS
-}
-
-pub fn webhook_has_retry(attempts_before_delivery: u32, outcome: &WebhookDeliveryOutcome) -> bool {
-    webhook_attempt_has_retry(attempts_before_delivery) && webhook_outcome_is_retryable(outcome)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::{BTreeMap, BTreeSet, HashMap};
+    use std::sync::Arc;
     use std::sync::Mutex;
 
     use chrono::TimeZone;
@@ -457,6 +440,7 @@ mod tests {
             event_name: "person.updated".to_string(),
             delivery: crate::webhook::dispatch::PreparedRecordDelivery {
                 workspace_id: workspace_id.to_string(),
+                event_id: Some("event-1".to_string()),
                 event_name: "person.updated".to_string(),
                 object_metadata_id: "object-1".to_string(),
                 object_metadata_name_singular: "person".to_string(),
@@ -466,18 +450,6 @@ mod tests {
                 record: json!({"id": "record-1", "name": "Ada"}),
                 updated_fields: Some(vec!["name".to_string()]),
             },
-        }
-    }
-
-    fn outcome(status: Option<u16>, ssrf_blocked: bool) -> WebhookDeliveryOutcome {
-        WebhookDeliveryOutcome {
-            url: "http://127.0.0.1/hook".to_string(),
-            webhook_id: "webhook-1".to_string(),
-            event_name: "person.updated".to_string(),
-            status,
-            success: status.is_some_and(|status| (200..300).contains(&status)),
-            error: None,
-            ssrf_blocked,
         }
     }
 
@@ -504,6 +476,32 @@ mod tests {
     }
 
     #[test]
+    fn legacy_queued_job_without_event_id_deserializes_and_omits_the_id() {
+        let event = prepared_event(&"a".repeat(64), "11111111-1111-1111-1111-111111111111");
+        let mut legacy_payload = serde_json::to_value(QueuedWebhookJob::new(&event)).unwrap();
+        legacy_payload["delivery"]
+            .as_object_mut()
+            .unwrap()
+            .remove("eventId");
+
+        let job: QueuedWebhookJob = serde_json::from_value(legacy_payload).unwrap();
+        assert_eq!(job.delivery.event_id, None);
+
+        let subscription = WebhookSubscription {
+            id: job.webhook_id.clone(),
+            target_url: "https://receiver.test/hook".to_string(),
+            operations: vec!["person.updated".to_string()],
+            secret: "secret".to_string(),
+        };
+        let request = job
+            .delivery
+            .request_for_subscription(&subscription, &job.id);
+        let payload: serde_json::Value = serde_json::from_str(&request.payload_json).unwrap();
+
+        assert!(payload.get("eventId").is_none());
+    }
+
+    #[test]
     fn prepared_jobs_must_keep_delivery_identity_consistent() {
         let mut event = prepared_event(&"a".repeat(64), "11111111-1111-1111-1111-111111111111");
         assert!(validate_prepared_event(&event).is_ok());
@@ -519,31 +517,12 @@ mod tests {
     }
 
     #[test]
-    fn retry_policy_distinguishes_transient_and_permanent_failures() {
-        assert!(webhook_outcome_is_retryable(&outcome(None, false)));
-        assert!(webhook_outcome_is_retryable(&outcome(Some(408), false)));
-        assert!(webhook_outcome_is_retryable(&outcome(Some(425), false)));
-        assert!(webhook_outcome_is_retryable(&outcome(Some(429), false)));
-        assert!(webhook_outcome_is_retryable(&outcome(Some(503), false)));
-        assert!(!webhook_outcome_is_retryable(&outcome(Some(302), false)));
-        assert!(!webhook_outcome_is_retryable(&outcome(Some(400), false)));
-        assert!(!webhook_outcome_is_retryable(&outcome(Some(401), false)));
-        assert!(!webhook_outcome_is_retryable(&outcome(Some(404), false)));
-        assert!(!webhook_outcome_is_retryable(&outcome(None, true)));
-        assert!(!webhook_outcome_is_retryable(&outcome(Some(204), false)));
-        assert!(webhook_has_retry(0, &outcome(Some(500), false)));
-        assert!(webhook_has_retry(
-            WEBHOOK_MAX_ATTEMPTS - 2,
-            &outcome(Some(500), false)
-        ));
-        assert!(!webhook_has_retry(
-            WEBHOOK_MAX_ATTEMPTS - 1,
-            &outcome(Some(500), false)
-        ));
-        assert!(!webhook_has_retry(
-            WEBHOOK_MAX_ATTEMPTS,
-            &outcome(Some(500), false)
-        ));
+    fn queue_job_failures_allow_three_retries() {
+        assert!(webhook_attempt_has_retry(0));
+        assert!(webhook_attempt_has_retry(1));
+        assert!(webhook_attempt_has_retry(2));
+        assert!(!webhook_attempt_has_retry(3));
+        assert!(!webhook_attempt_has_retry(WEBHOOK_MAX_ATTEMPTS));
     }
 
     #[test]
@@ -720,7 +699,7 @@ mod tests {
     }
 
     #[test]
-    fn retries_stop_after_four_delivery_attempts() {
+    fn queue_job_retries_stop_after_four_claims() {
         let queue = MemoryQueue::default();
         let event = prepared_event(&"c".repeat(64), "11111111-1111-1111-1111-111111111111");
         assert!(queue.enqueue(&event, 0));
@@ -729,10 +708,6 @@ mod tests {
         for expected_attempts in 0..WEBHOOK_MAX_ATTEMPTS {
             let claimed = queue.claim(now, 30_000, "lease").unwrap();
             assert_eq!(claimed.job.attempts, expected_attempts);
-            assert_eq!(
-                webhook_has_retry(claimed.job.attempts, &outcome(Some(500), false)),
-                expected_attempts + 1 < WEBHOOK_MAX_ATTEMPTS
-            );
             if expected_attempts + 1 < WEBHOOK_MAX_ATTEMPTS {
                 let delay = webhook_retry_delay_ms(claimed.job.attempts + 1);
                 assert!(queue.release(&claimed, now + 1, delay, true));
@@ -761,49 +736,36 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn local_delivery_retries_then_completes_without_duplicate_enqueue() {
-        use tokio::io::AsyncReadExt as _;
-        use tokio::io::AsyncWriteExt as _;
+    async fn local_receiver_failure_completes_without_http_retry() {
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
         use tokio::net::TcpListener;
 
         let queue = MemoryQueue::default();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap();
+        let received = Arc::new(Mutex::new(0usize));
+        let counter = Arc::clone(&received);
         let server = tokio::spawn(async move {
-            let mut delivered = Vec::new();
-            for status in ["500 Internal Server Error", "204 No Content"] {
-                let (mut socket, _) = listener.accept().await.unwrap();
-                let mut request = Vec::new();
-                let mut buffer = [0_u8; 4096];
-                let header_end = loop {
-                    let read = socket.read(&mut buffer).await.unwrap();
-                    if read == 0 {
-                        break None;
-                    }
-                    request.extend_from_slice(&buffer[..read]);
-                    if let Some(index) = request.windows(4).position(|window| window == b"\r\n\r\n")
-                    {
-                        break Some(index + 4);
-                    }
-                };
-                let header_end = header_end.unwrap();
-                let headers = String::from_utf8_lossy(&request[..header_end]).to_lowercase();
-                let content_length = headers
-                    .lines()
-                    .find_map(|line| line.strip_prefix("content-length: "))
-                    .and_then(|value| value.trim().parse::<usize>().ok())
-                    .unwrap_or(0);
-                while request.len() < header_end + content_length {
-                    let read = socket.read(&mut buffer).await.unwrap();
-                    request.extend_from_slice(&buffer[..read]);
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut buffer = [0_u8; 4096];
+            while let Ok(read) = socket.read(&mut buffer).await {
+                if read == 0 {
+                    break;
                 }
-                delivered.push(request);
-                socket
-                    .write_all(format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").as_bytes())
-                    .await
-                    .unwrap();
+                if buffer[..read]
+                    .windows(4)
+                    .any(|window| window == b"\r\n\r\n")
+                {
+                    *counter.lock().unwrap() += 1;
+                    socket
+                        .write_all(
+                            b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n",
+                        )
+                        .await
+                        .unwrap();
+                    break;
+                }
             }
-            delivered
         });
 
         let event = prepared_event(&"e".repeat(64), "11111111-1111-1111-1111-111111111111");
@@ -816,25 +778,8 @@ mod tests {
             secret: "local-test-secret".to_string(),
         };
 
-        let first = queue.claim(0, 30_000, "lease-1").unwrap();
-        let request = first
-            .job
-            .delivery
-            .request_for_subscription(&subscription, &event.delivery_id);
-        assert_eq!(
-            request.delivery_id.as_deref(),
-            Some(event.delivery_id.as_str())
-        );
-        let outcome = crate::webhook::sender::call_webhook(
-            &crate::webhook::sender::default_webhook_client(),
-            &request,
-        )
-        .await;
-        assert!(webhook_has_retry(first.job.attempts, &outcome));
-        assert!(queue.release(&first, 1, 0, true));
-
-        let second = queue.claim(1, 30_000, "lease-2").unwrap();
-        let request = second
+        let claimed = queue.claim(0, 30_000, "lease-1").unwrap();
+        let request = claimed
             .job
             .delivery
             .request_for_subscription(&subscription, &event.delivery_id);
@@ -843,32 +788,13 @@ mod tests {
             &request,
         )
         .await;
-        assert!(outcome.success);
-        assert!(queue.finish(&second, 2));
-        assert!(!queue.enqueue(&event, 3));
 
-        let delivered = server.await.unwrap();
-        assert_eq!(delivered.len(), 2);
-        let bodies = delivered
-            .iter()
-            .map(|raw| {
-                let header_end = raw
-                    .windows(4)
-                    .position(|window| window == b"\r\n\r\n")
-                    .unwrap()
-                    + 4;
-                raw[header_end..].to_vec()
-            })
-            .collect::<Vec<_>>();
-        assert_eq!(bodies[0], bodies[1]);
-        for raw in delivered {
-            let headers = String::from_utf8_lossy(&raw).to_lowercase();
-            assert!(headers.contains(&format!(
-                "x-twenty-webhook-delivery-id: {}\r\n",
-                event.delivery_id.to_lowercase()
-            )));
-            assert!(!headers.contains("local-test-secret"));
-        }
+        assert!(!outcome.success);
+        assert_eq!(outcome.status, Some(500));
+        assert!(queue.finish(&claimed, 1));
+        assert!(!queue.enqueue(&event, 2));
+        server.await.unwrap();
+        assert_eq!(*received.lock().unwrap(), 1);
     }
 
     #[tokio::test]
