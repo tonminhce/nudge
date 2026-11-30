@@ -625,7 +625,7 @@ fn add_cursor_clause(
     Ok(())
 }
 
-fn search_select_list(
+pub(crate) fn search_select_list(
     model: &super::base::ObjectModel,
     schema: &RunnerSchema,
     alias: &str,

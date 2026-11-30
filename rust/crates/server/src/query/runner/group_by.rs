@@ -3,7 +3,7 @@ use serde_json::Value;
 use crate::metadata::flat::FieldMetadataType;
 use crate::query::filter::Suffixes;
 
-use super::aggregate::aggregate_expression;
+use super::aggregate::aggregate_expression_with_field_expression;
 use super::aggregate::aggregate_result_name;
 use super::aggregate::physical_field;
 use super::aggregate::Aggregate;
@@ -214,7 +214,32 @@ pub async fn group_by(
 
     for aggregate in aggregates {
         let name = aggregate_result_name(aggregate);
-        let expression = aggregate_expression(model, alias, aggregate)?;
+        let field_expression =
+            if aggregate.operation == super::aggregate::AggregateOperation::TotalCount {
+                None
+            } else if let Some(field_name) = aggregate.field_name.as_deref() {
+                let (column_name, _) =
+                    physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
+                let column = quoted_column(alias, &column_name)?;
+                Some(
+                    crate::query::visibility::mask_channel_restricted_sql_expression(
+                        schema,
+                        object_name_singular,
+                        alias,
+                        field_name,
+                        &column,
+                        &mut parameter_map,
+                    )?,
+                )
+            } else {
+                None
+            };
+        let expression = aggregate_expression_with_field_expression(
+            model,
+            alias,
+            aggregate,
+            field_expression.as_deref(),
+        )?;
         select_parts.push(format!(
             "{expression} AS {}",
             crate::query::repository::quote_identifier(&super::base::column_result_alias(

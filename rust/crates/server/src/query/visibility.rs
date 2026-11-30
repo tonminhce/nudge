@@ -424,7 +424,7 @@ fn redact_message(record: &mut Value, visibility: &MessageVisibility) {
     }
 
     if entries.contains_key("attachments") {
-        entries.insert(String::from("attachments"), Value::Null);
+        entries.insert(String::from("attachments"), Value::Array(Vec::new()));
     }
 
     if !subject_visible && entries.contains_key("subject") {
@@ -555,49 +555,23 @@ fn column_for_field(model: &ObjectModel, field_name: &str) -> String {
         .unwrap_or_else(|| format!("{field_name}Id"))
 }
 
-fn relation_join_column(
+fn join_column_for_field(
     schema: &RunnerSchema,
     object_name: &str,
     field_name: &str,
 ) -> Option<String> {
-    schema
-        .object(object_name)
-        .ok()?
+    let model = schema.object(object_name).ok()?;
+
+    model
         .shape
-        .relation(field_name)?
-        .join_column_name
-        .clone()
-}
-
-fn any_channel_association_exists_sql(
-    schema: &RunnerSchema,
-    association_object: &str,
-    association_record_field: &str,
-    record_id_expression: &str,
-) -> Result<Option<String>, RunnerError> {
-    let Some(association_table) = qualified_table(schema, association_object) else {
-        return Ok(None);
-    };
-    let Some(record_column) =
-        relation_join_column(schema, association_object, association_record_field)
-    else {
-        return Ok(None);
-    };
-    let association_alias = quoted_identifier("channelVisibilityAssociation")?;
-    let model = schema.object(association_object)?;
-    let deleted_filter = if model.shape.has_deleted_at_column {
-        format!(
-            " AND {association_alias}.{} IS NULL",
-            quoted_identifier("deletedAt")?
-        )
-    } else {
-        String::new()
-    };
-
-    Ok(Some(format!(
-        "EXISTS (SELECT 1 FROM {association_table} AS {association_alias} WHERE {association_alias}.{} = {record_id_expression}{deleted_filter})",
-        quoted_identifier(&record_column)?
-    )))
+        .column(field_name)
+        .map(|column| column.column_name.clone())
+        .or_else(|| {
+            model
+                .shape
+                .relation(field_name)
+                .and_then(|relation| relation.join_column_name.clone())
+        })
 }
 
 fn visible_channel_association_exists_sql(
@@ -609,16 +583,17 @@ fn visible_channel_association_exists_sql(
     record_id_expression: &str,
     allow_subject: bool,
 ) -> Result<Option<String>, RunnerError> {
+    let allow_application_owner = channel_table_name == MESSAGE_CHANNEL_TABLE;
     let Some(association_table) = qualified_table(schema, association_object) else {
         return Ok(None);
     };
     let Some(record_column) =
-        relation_join_column(schema, association_object, association_record_field)
+        join_column_for_field(schema, association_object, association_record_field)
     else {
         return Ok(None);
     };
     let Some(channel_column) =
-        relation_join_column(schema, association_object, association_channel_field)
+        join_column_for_field(schema, association_object, association_channel_field)
     else {
         return Ok(None);
     };
@@ -638,13 +613,24 @@ fn visible_channel_association_exists_sql(
             quoted_identifier("visibility")?
         )
     };
-    let owner_visibility = if schema.user_workspace_id().is_some() {
-        format!(
-            " OR {account_alias}.{} = :channelVisibilityUserWorkspaceId::uuid",
+    let mut owner_conditions = Vec::new();
+    if !schema.is_application_auth() && schema.user_workspace_id().is_some() {
+        owner_conditions.push(format!(
+            "{account_alias}.{} = :channelVisibilityUserWorkspaceId::uuid",
             quoted_identifier("userWorkspaceId")?
-        )
-    } else {
+        ));
+    }
+    if allow_application_owner && schema.is_application_auth() && schema.application_id().is_some()
+    {
+        owner_conditions.push(format!(
+            "{account_alias}.{} = :channelVisibilityApplicationId::uuid",
+            quoted_identifier("applicationId")?
+        ));
+    }
+    let owner_visibility = if owner_conditions.is_empty() {
         String::new()
+    } else {
+        format!(" OR ({})", owner_conditions.join(" OR "))
     };
     let model = schema.object(association_object)?;
     let deleted_filter = if model.shape.has_deleted_at_column {
@@ -677,7 +663,7 @@ fn channel_visibility_restriction_sql(
     object_name: &str,
     alias: &str,
     field_name: &str,
-) -> Result<Option<String>, RunnerError> {
+) -> Result<String, RunnerError> {
     let record_id = format!("{}.{}", quoted_identifier(alias)?, quoted_identifier("id")?);
 
     let (
@@ -691,7 +677,7 @@ fn channel_visibility_restriction_sql(
         (MESSAGE_OBJECT, "subject") => (
             MESSAGE_CHANNEL_ASSOCIATION_OBJECT,
             "message",
-            "messageChannel",
+            "messageChannelId",
             MESSAGE_CHANNEL_TABLE,
             record_id,
             true,
@@ -699,16 +685,16 @@ fn channel_visibility_restriction_sql(
         (MESSAGE_OBJECT, "text" | "attachments") => (
             MESSAGE_CHANNEL_ASSOCIATION_OBJECT,
             "message",
-            "messageChannel",
+            "messageChannelId",
             MESSAGE_CHANNEL_TABLE,
             record_id,
             false,
         ),
         (ATTACHMENT_OBJECT, "name" | "fullPath" | "file") => {
             let Some(target_column) =
-                relation_join_column(schema, ATTACHMENT_OBJECT, ATTACHMENT_TARGET_FIELD)
+                join_column_for_field(schema, ATTACHMENT_OBJECT, ATTACHMENT_TARGET_FIELD)
             else {
-                return Ok(None);
+                return Ok(String::from("TRUE"));
             };
             let target_message_id = format!(
                 "{}.{}",
@@ -718,7 +704,7 @@ fn channel_visibility_restriction_sql(
             (
                 MESSAGE_CHANNEL_ASSOCIATION_OBJECT,
                 "message",
-                "messageChannel",
+                "messageChannelId",
                 MESSAGE_CHANNEL_TABLE,
                 target_message_id,
                 false,
@@ -727,19 +713,21 @@ fn channel_visibility_restriction_sql(
         (CALENDAR_EVENT_OBJECT, "title" | "description") => (
             CALENDAR_CHANNEL_ASSOCIATION_OBJECT,
             "calendarEvent",
-            "calendarChannel",
+            "calendarChannelId",
             CALENDAR_CHANNEL_TABLE,
             record_id,
             false,
         ),
-        _ => return Ok(None),
+        (CALENDAR_EVENT_OBJECT, "callRecordings") => (
+            CALENDAR_CHANNEL_ASSOCIATION_OBJECT,
+            "calendarEvent",
+            "calendarChannelId",
+            CALENDAR_CHANNEL_TABLE,
+            record_id,
+            false,
+        ),
+        _ => return Ok(String::from("TRUE")),
     };
-    let any_association = any_channel_association_exists_sql(
-        schema,
-        association_object,
-        association_record_field,
-        &target_id,
-    )?;
     let visible_association = visible_channel_association_exists_sql(
         schema,
         association_object,
@@ -750,12 +738,13 @@ fn channel_visibility_restriction_sql(
         allow_subject,
     )?;
 
-    match (any_association, visible_association) {
-        (Some(any_association), Some(visible_association)) => Ok(Some(format!(
-            "({target_id} IS NOT NULL AND {any_association} AND NOT ({visible_association}))"
-        ))),
-        _ => Ok(None),
-    }
+    let Some(visible_association) = visible_association else {
+        return Ok(String::from("TRUE"));
+    };
+
+    Ok(format!(
+        "({target_id} IS NOT NULL AND NOT ({visible_association}))"
+    ))
 }
 
 pub fn mask_channel_restricted_sql_expression(
@@ -770,18 +759,12 @@ pub fn mask_channel_restricted_sql_expression(
         return Ok(expression.to_string());
     }
     let model = schema.object(object_name)?;
-    if model
+    let field_type = model
         .fields_by_name
         .get(field_name)
-        .is_none_or(|field| field.field_type != FieldMetadataType::Text)
-    {
-        return Ok(expression.to_string());
-    }
-    let Some(restriction) =
-        channel_visibility_restriction_sql(schema, object_name, alias, field_name)?
-    else {
-        return Ok(expression.to_string());
-    };
+        .map(|field| field.field_type)
+        .unwrap_or(FieldMetadataType::Text);
+    let restriction = channel_visibility_restriction_sql(schema, object_name, alias, field_name)?;
 
     parameters.insert(
         String::from("channelVisibilityWorkspaceId"),
@@ -793,13 +776,25 @@ pub fn mask_channel_restricted_sql_expression(
             Value::String(user_workspace_id.to_string()),
         );
     }
+    if let Some(application_id) = schema.application_id() {
+        parameters.insert(
+            String::from("channelVisibilityApplicationId"),
+            Value::String(application_id.to_string()),
+        );
+    }
     parameters.insert(
         String::from("channelVisibilityRestrictedValue"),
         restricted_sentinel(),
     );
 
+    let restricted_value = if field_type == FieldMetadataType::Text {
+        ":channelVisibilityRestrictedValue::text"
+    } else {
+        "NULL"
+    };
+
     Ok(format!(
-        "CASE WHEN {restriction} THEN :channelVisibilityRestrictedValue::text ELSE ({expression}) END"
+        "CASE WHEN {restriction} THEN {restricted_value} ELSE ({expression}) END"
     ))
 }
 
@@ -997,6 +992,13 @@ fn attachment_target_metadata_exists(schema: &RunnerSchema) -> bool {
 }
 
 pub fn channel_viewer_for_schema(schema: &RunnerSchema) -> ChannelViewer {
+    if schema.is_application_auth() {
+        return schema
+            .application_id()
+            .map(|application_id| ChannelViewer::Application { application_id })
+            .unwrap_or(ChannelViewer::NoOwnership);
+    }
+
     ChannelViewer::from_credentials(schema.user_workspace_id(), None)
 }
 
@@ -1470,7 +1472,7 @@ mod tests {
             record["text"],
             json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
         );
-        assert_eq!(record["attachments"], Value::Null);
+        assert_eq!(record["attachments"], json!([]));
     }
 
     #[test]
@@ -1486,7 +1488,7 @@ mod tests {
             record["text"],
             json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
         );
-        assert_eq!(record["attachments"], Value::Null);
+        assert_eq!(record["attachments"], json!([]));
     }
 
     #[test]
@@ -1834,5 +1836,803 @@ mod tests {
             channel_viewer_for_schema(&schema.with_user_workspace_id(Some(user_workspace_id))),
             ChannelViewer::User { user_workspace_id }
         );
+
+        let application_id = Uuid::new_v4();
+        let application_schema = thread_schema()
+            .with_user_workspace_id(Some(user_workspace_id))
+            .with_application_id(Some(application_id))
+            .with_application_auth(true);
+        assert_eq!(
+            channel_viewer_for_schema(&application_schema),
+            ChannelViewer::Application { application_id }
+        );
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::metadata::flat::load_workspace_flat_maps;
+    use crate::query::runner::aggregate::aggregate as run_aggregate;
+    use crate::query::runner::aggregate::Aggregate;
+    use crate::query::runner::aggregate::AggregateOperation;
+    use crate::query::runner::find_one;
+    use crate::query::runner::find_one::FindOneArgs;
+    use crate::query::runner::group_by;
+    use crate::query::runner::test_support;
+    use crate::query::runner::Granularity;
+    use crate::query::runner::GroupByDefinition;
+    use crate::query::runner::RunnerSchema;
+    use serde_json::json;
+
+    async fn insert_message(
+        pool: &sqlx::PgPool,
+        schema: &RunnerSchema,
+        subject: &str,
+        text: &str,
+        is_draft: bool,
+    ) -> Uuid {
+        let message = schema.object(MESSAGE_OBJECT).expect("message model");
+        let id = Uuid::new_v4();
+        let table = format!(
+            "{}.{}",
+            quoted_identifier(&message.shape.schema_name).expect("message schema"),
+            quoted_identifier(&message.shape.table_name).expect("message table")
+        );
+        let sql = format!(
+            "INSERT INTO {table} (\"id\", \"subject\", \"text\", \"isDraft\") VALUES ($1, $2, $3, $4)"
+        );
+
+        sqlx::query(&sql)
+            .bind(id)
+            .bind(subject)
+            .bind(text)
+            .bind(is_draft)
+            .execute(pool)
+            .await
+            .expect("insert visibility test message");
+
+        id
+    }
+
+    async fn insert_message_channel(
+        pool: &sqlx::PgPool,
+        workspace_id: Uuid,
+        owner_user_workspace_id: Uuid,
+        application_id: Option<Uuid>,
+    ) -> Uuid {
+        let connected_account_id = Uuid::new_v4();
+        let channel_id = Uuid::new_v4();
+        let channel_handle = format!("visibility-{}", channel_id.simple());
+
+        sqlx::query(
+            "INSERT INTO core.\"connectedAccount\" \
+             (id, \"workspaceId\", handle, provider, \"userWorkspaceId\", \"applicationId\") \
+             VALUES ($1, $2, 'visibility-test', 'IMAP', $3, $4)",
+        )
+        .bind(connected_account_id)
+        .bind(workspace_id)
+        .bind(owner_user_workspace_id)
+        .bind(application_id)
+        .execute(pool)
+        .await
+        .expect("insert visibility test connected account");
+
+        sqlx::query(
+            "INSERT INTO core.\"messageChannel\" \
+             (id, \"workspaceId\", visibility, handle, type, \"pendingGroupEmailsAction\", \
+              \"syncStage\", \"connectedAccountId\") \
+             VALUES ($1, $2, 'METADATA', $3, 'EMAIL', 'NONE', 'PENDING_CONFIGURATION', $4)",
+        )
+        .bind(channel_id)
+        .bind(workspace_id)
+        .bind(channel_handle)
+        .bind(connected_account_id)
+        .execute(pool)
+        .await
+        .expect("insert visibility test message channel");
+
+        channel_id
+    }
+
+    async fn associate_message(
+        pool: &sqlx::PgPool,
+        schema: &RunnerSchema,
+        message_id: Uuid,
+        channel_id: Uuid,
+    ) {
+        let association = schema
+            .object(MESSAGE_CHANNEL_ASSOCIATION_OBJECT)
+            .expect("message association model");
+        let table = format!(
+            "{}.{}",
+            quoted_identifier(&association.shape.schema_name).expect("association schema"),
+            quoted_identifier(&association.shape.table_name).expect("association table")
+        );
+        let sql = format!(
+            "INSERT INTO {table} (\"id\", \"messageId\", \"messageChannelId\") VALUES ($1, $2, $3)"
+        );
+
+        sqlx::query(&sql)
+            .bind(Uuid::new_v4())
+            .bind(message_id)
+            .bind(channel_id)
+            .execute(pool)
+            .await
+            .expect("insert visibility test association");
+    }
+
+    async fn masked_message_value(
+        pool: &sqlx::PgPool,
+        schema: &RunnerSchema,
+        message_id: Uuid,
+        field_name: &str,
+    ) -> Value {
+        let message = schema.object(MESSAGE_OBJECT).expect("message model");
+        let mut parameters = Map::new();
+        let expression = mask_channel_restricted_sql_expression(
+            schema,
+            MESSAGE_OBJECT,
+            MESSAGE_OBJECT,
+            field_name,
+            &format!(
+                "\"message\".{}",
+                quoted_identifier(field_name).expect("field")
+            ),
+            &mut parameters,
+        )
+        .expect("masked expression");
+        parameters.insert(
+            String::from("channelVisibilityMessageId"),
+            Value::String(message_id.to_string()),
+        );
+        let sql = format!(
+            "SELECT {expression} AS \"value\" FROM {}.{} AS \"message\" \
+             WHERE \"message\".\"id\" = :channelVisibilityMessageId::uuid",
+            quoted_identifier(&message.shape.schema_name).expect("message schema"),
+            quoted_identifier(&message.shape.table_name).expect("message table")
+        );
+        let rows = select_rows(pool, &sql, &parameters)
+            .await
+            .expect("execute channel-masked value");
+
+        rows.first()
+            .and_then(|row| row.get("value"))
+            .cloned()
+            .expect("masked query result")
+    }
+
+    async fn masked_attachment_name(
+        pool: &sqlx::PgPool,
+        schema: &RunnerSchema,
+        attachment_id: Uuid,
+    ) -> Value {
+        let attachment = schema.object(ATTACHMENT_OBJECT).expect("attachment model");
+        let mut parameters = Map::new();
+        let expression = mask_channel_restricted_sql_expression(
+            schema,
+            ATTACHMENT_OBJECT,
+            ATTACHMENT_OBJECT,
+            "name",
+            "\"attachment\".\"name\"",
+            &mut parameters,
+        )
+        .expect("masked attachment name expression");
+        parameters.insert(
+            String::from("visibilityTestAttachmentId"),
+            Value::String(attachment_id.to_string()),
+        );
+        let sql = format!(
+            "SELECT {expression} AS \"value\" FROM {}.{} AS \"attachment\" \
+             WHERE \"attachment\".\"id\" = :visibilityTestAttachmentId::uuid",
+            quoted_identifier(&attachment.shape.schema_name).expect("attachment schema"),
+            quoted_identifier(&attachment.shape.table_name).expect("attachment table")
+        );
+        let rows = select_rows(pool, &sql, &parameters)
+            .await
+            .expect("execute channel-masked attachment name");
+
+        rows.first()
+            .and_then(|row| row.get("value"))
+            .cloned()
+            .expect("masked attachment name result")
+    }
+
+    #[tokio::test]
+    async fn channel_visibility_masks_database_queries_and_injects_find_one_relation_columns() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded channel visibility workspace");
+        let owner_user_workspace_id = Uuid::new_v4();
+        let outsider_user_workspace_id = Uuid::new_v4();
+        let owner_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(owner_user_workspace_id));
+        let outsider_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(outsider_user_workspace_id));
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.application WHERE \"workspaceId\" = $1 ORDER BY id LIMIT 1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("seeded workspace application");
+        let application_role_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.role WHERE \"workspaceId\" = $1 ORDER BY id LIMIT 1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("seeded workspace role");
+        sqlx::query("UPDATE core.application SET \"requestedRoleId\" = $1 WHERE id = $2")
+            .bind(application_role_id)
+            .bind(application_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("assign application read role");
+        let application_auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::ApplicationAccess,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(owner_user_workspace_id),
+            workspace_member_id: None,
+            application_id: Some(application_id),
+            api_key_id: None,
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        };
+        crate::auth::middleware::validate_application_access_token(
+            &seeded.state.core_pool,
+            &json!({
+                "type": "APPLICATION_ACCESS",
+                "sub": application_id.to_string(),
+                "workspaceId": seeded.workspace_id.to_string()
+            }),
+            &application_auth,
+        )
+        .await
+        .expect("active application access token");
+        let revoked_application_access =
+            crate::auth::middleware::validate_application_access_token(
+                &seeded.state.core_pool,
+                &json!({
+                    "type": "APPLICATION_ACCESS",
+                    "sub": application_id.to_string(),
+                    "workspaceId": seeded.workspace_id.to_string(),
+                    "applicationAuthorizationId": Uuid::new_v4().to_string(),
+                    "iat": chrono::Utc::now().timestamp()
+                }),
+                &application_auth,
+            )
+            .await
+            .expect_err("missing application authorization is rejected");
+        assert_eq!(revoked_application_access.code, "UNAUTHENTICATED");
+        let application_permissions = crate::permissions::PermissionsContext::load(
+            &seeded.state.core_pool,
+            &application_auth,
+        )
+        .await
+        .expect("application auth permissions");
+        assert_eq!(
+            application_permissions.principal_kind,
+            crate::permissions::PermissionPrincipalKind::Application
+        );
+        assert_eq!(
+            application_permissions.main_role_ids,
+            vec![application_role_id]
+        );
+        let application_schema = test_support::runner_schema(&seeded)
+            .await
+            .with_user_workspace_id(Some(owner_user_workspace_id))
+            .with_application_id(Some(application_id))
+            .with_application_auth(true);
+        let channel_id = insert_message_channel(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            owner_user_workspace_id,
+            None,
+        )
+        .await;
+        let first_message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Secret Alpha",
+            "Private body Alpha",
+            false,
+        )
+        .await;
+        let second_message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Secret Zulu",
+            "Private body Zulu",
+            false,
+        )
+        .await;
+        let third_message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Secret Omega",
+            "Private body Omega",
+            true,
+        )
+        .await;
+        for message_id in [first_message_id, second_message_id, third_message_id] {
+            associate_message(
+                &seeded.state.core_pool,
+                &owner_schema,
+                message_id,
+                channel_id,
+            )
+            .await;
+        }
+        let application_channel_id = insert_message_channel(
+            &seeded.state.core_pool,
+            seeded.workspace_id,
+            owner_user_workspace_id,
+            Some(application_id),
+        )
+        .await;
+        associate_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            first_message_id,
+            application_channel_id,
+        )
+        .await;
+
+        let mut parameters = Map::new();
+        let expression = mask_channel_restricted_sql_expression(
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            MESSAGE_OBJECT,
+            "text",
+            "\"message\".\"text\"",
+            &mut parameters,
+        )
+        .expect("restricted SQL expression");
+        assert!(expression.contains("JOIN core.\"messageChannel\""));
+        assert!(expression.contains("LEFT JOIN core.\"connectedAccount\""));
+        assert_eq!(
+            parameters.get("channelVisibilityWorkspaceId"),
+            Some(&Value::String(seeded.workspace_id.to_string()))
+        );
+        assert_eq!(
+            parameters.get("channelVisibilityUserWorkspaceId"),
+            Some(&Value::String(outsider_user_workspace_id.to_string()))
+        );
+        assert_eq!(
+            parameters.get("channelVisibilityRestrictedValue"),
+            Some(&restricted_sentinel())
+        );
+        assert_eq!(
+            masked_message_value(
+                &seeded.state.core_pool,
+                &owner_schema,
+                first_message_id,
+                "text"
+            )
+            .await,
+            json!("Private body Alpha")
+        );
+        assert_eq!(
+            masked_message_value(
+                &seeded.state.core_pool,
+                &outsider_schema,
+                first_message_id,
+                "text"
+            )
+            .await,
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+        let direct_aggregates = run_aggregate(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[
+                Aggregate {
+                    operation: AggregateOperation::Max,
+                    field_name: Some(String::from("subject")),
+                    sub_field_name: None,
+                },
+                Aggregate {
+                    operation: AggregateOperation::CountUniqueValues,
+                    field_name: Some(String::from("text")),
+                    sub_field_name: None,
+                },
+            ],
+        )
+        .await
+        .expect("outsider direct aggregates on restricted values");
+        assert!(direct_aggregates.iter().any(|aggregate| {
+            aggregate.name == "maxSubject"
+                && aggregate.value == json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        }));
+        assert!(direct_aggregates.iter().any(|aggregate| {
+            aggregate.name == "countUniqueValuesText" && aggregate.value == json!(1)
+        }));
+        let owner_direct_aggregates = run_aggregate(
+            &seeded.state.core_pool,
+            &owner_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[
+                Aggregate {
+                    operation: AggregateOperation::Max,
+                    field_name: Some(String::from("subject")),
+                    sub_field_name: None,
+                },
+                Aggregate {
+                    operation: AggregateOperation::CountUniqueValues,
+                    field_name: Some(String::from("text")),
+                    sub_field_name: None,
+                },
+            ],
+        )
+        .await
+        .expect("owner direct aggregates on restricted values");
+        assert!(owner_direct_aggregates.iter().any(|aggregate| {
+            aggregate.name == "maxSubject" && aggregate.value == "Secret Zulu"
+        }));
+        assert!(owner_direct_aggregates.iter().any(|aggregate| {
+            aggregate.name == "countUniqueValuesText" && aggregate.value == json!(3)
+        }));
+        let mut application_parameters = Map::new();
+        let application_expression = mask_channel_restricted_sql_expression(
+            &application_schema,
+            MESSAGE_OBJECT,
+            MESSAGE_OBJECT,
+            "text",
+            "\"message\".\"text\"",
+            &mut application_parameters,
+        )
+        .expect("application owner SQL expression");
+        assert!(application_expression
+            .contains("\"applicationId\" = :channelVisibilityApplicationId::uuid"));
+        assert!(!application_expression
+            .contains("\"userWorkspaceId\" = :channelVisibilityUserWorkspaceId"));
+        assert_eq!(
+            application_parameters.get("channelVisibilityApplicationId"),
+            Some(&Value::String(application_id.to_string()))
+        );
+        assert_eq!(
+            masked_message_value(
+                &seeded.state.core_pool,
+                &application_schema,
+                first_message_id,
+                "text"
+            )
+            .await,
+            json!("Private body Alpha")
+        );
+        assert_eq!(
+            masked_message_value(
+                &seeded.state.core_pool,
+                &application_schema,
+                second_message_id,
+                "text"
+            )
+            .await,
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+
+        let groups = group_by(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[
+                GroupByDefinition {
+                    field_name: String::from("isDraft"),
+                    sub_field_name: None,
+                    granularity: Granularity::None,
+                },
+                GroupByDefinition {
+                    field_name: String::from("subject"),
+                    sub_field_name: None,
+                    granularity: Granularity::None,
+                },
+            ],
+            &[
+                Aggregate {
+                    operation: AggregateOperation::Max,
+                    field_name: Some(String::from("subject")),
+                    sub_field_name: None,
+                },
+                Aggregate {
+                    operation: AggregateOperation::CountUniqueValues,
+                    field_name: Some(String::from("text")),
+                    sub_field_name: None,
+                },
+            ],
+            None,
+            None,
+        )
+        .await
+        .expect("outsider group by restricted values");
+        assert_eq!(groups.len(), 2);
+        assert!(groups.iter().all(|row| {
+            let group_key = row.group_key.as_array();
+
+            group_key.is_some_and(|keys| {
+                keys.len() == 2
+                    && keys[0].is_boolean()
+                    && keys[1] == json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+            }) && row.values.iter().any(|(name, value)| {
+                name == "maxSubject"
+                    && value == &json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+            }) && row
+                .values
+                .iter()
+                .any(|(name, value)| name == "countUniqueValuesText" && value == &json!(1))
+        }));
+
+        let owner_groups = group_by(
+            &seeded.state.core_pool,
+            &owner_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("isDraft"),
+                sub_field_name: None,
+                granularity: Granularity::None,
+            }],
+            &[
+                Aggregate {
+                    operation: AggregateOperation::Max,
+                    field_name: Some(String::from("subject")),
+                    sub_field_name: None,
+                },
+                Aggregate {
+                    operation: AggregateOperation::CountUniqueValues,
+                    field_name: Some(String::from("text")),
+                    sub_field_name: None,
+                },
+            ],
+            None,
+            None,
+        )
+        .await
+        .expect("owner group by restricted values");
+        let incoming = owner_groups
+            .iter()
+            .find(|row| row.group_key == json!([false]))
+            .expect("incoming owner group");
+        assert!(incoming
+            .values
+            .iter()
+            .any(|(name, value)| name == "maxSubject" && value == "Secret Zulu"));
+        assert!(incoming
+            .values
+            .iter()
+            .any(|(name, value)| { name == "countUniqueValuesText" && value == &json!(2) }));
+
+        let unassociated_message_id = insert_message(
+            &seeded.state.core_pool,
+            &owner_schema,
+            "Unassociated secret",
+            "Unassociated private body",
+            false,
+        )
+        .await;
+        assert_eq!(
+            masked_message_value(
+                &seeded.state.core_pool,
+                &outsider_schema,
+                unassociated_message_id,
+                "text"
+            )
+            .await,
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+
+        let maps = load_workspace_flat_maps(&seeded.state.core_pool, seeded.workspace_id)
+            .await
+            .expect("load flat maps for missing association schema");
+        let objects = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .filter(|object| object.name_singular != MESSAGE_CHANNEL_ASSOCIATION_OBJECT)
+            .cloned()
+            .collect::<Vec<_>>();
+        let missing_association_schema = RunnerSchema::build(
+            &seeded.workspace_id,
+            &objects,
+            &maps.field_metadata_maps,
+            &maps.index_metadata_maps,
+        )
+        .expect("schema without message channel association metadata")
+        .with_user_workspace_id(Some(outsider_user_workspace_id));
+        let groups_without_association = group_by(
+            &seeded.state.core_pool,
+            &missing_association_schema,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("subject"),
+                sub_field_name: None,
+                granularity: Granularity::None,
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect("group by with unresolved association metadata");
+        assert_eq!(groups_without_association.len(), 1);
+        assert_eq!(
+            groups_without_association[0].group_key,
+            json!([FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED])
+        );
+
+        let mut field_maps_without_message_join = maps.field_metadata_maps.clone();
+        let message_association = maps
+            .object_metadata_maps
+            .by_universal_identifier
+            .values()
+            .find(|object| object.name_singular == MESSAGE_CHANNEL_ASSOCIATION_OBJECT)
+            .expect("message association metadata");
+        field_maps_without_message_join
+            .by_universal_identifier
+            .retain(|_, field| {
+                field.object_metadata_id != message_association.id || field.name != "message"
+            });
+        let schema_without_message_join = RunnerSchema::build(
+            &seeded.workspace_id,
+            &objects,
+            &field_maps_without_message_join,
+            &maps.index_metadata_maps,
+        )
+        .expect("schema without message association join column")
+        .with_user_workspace_id(Some(outsider_user_workspace_id));
+        let groups_without_message_join = group_by(
+            &seeded.state.core_pool,
+            &schema_without_message_join,
+            MESSAGE_OBJECT,
+            None,
+            false,
+            &[GroupByDefinition {
+                field_name: String::from("subject"),
+                sub_field_name: None,
+                granularity: Granularity::None,
+            }],
+            &[],
+            None,
+            None,
+        )
+        .await
+        .expect("group by with unresolved message association join column");
+        assert_eq!(groups_without_message_join.len(), 1);
+        assert_eq!(
+            groups_without_message_join[0].group_key,
+            json!([FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED])
+        );
+
+        let attachment = owner_schema.object(ATTACHMENT_OBJECT).expect("attachment");
+        let attachment_id = Uuid::new_v4();
+        let attachment_sql = format!(
+            "INSERT INTO {}.{} (\"id\", \"name\", \"targetMessageId\") VALUES ($1, $2, $3)",
+            quoted_identifier(&attachment.shape.schema_name).expect("attachment schema"),
+            quoted_identifier(&attachment.shape.table_name).expect("attachment table")
+        );
+        sqlx::query(&attachment_sql)
+            .bind(attachment_id)
+            .bind("secret-attachment.pdf")
+            .bind(first_message_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("insert visibility test attachment");
+        assert_eq!(
+            masked_attachment_name(&seeded.state.core_pool, &owner_schema, attachment_id).await,
+            json!("secret-attachment.pdf")
+        );
+        assert_eq!(
+            masked_attachment_name(&seeded.state.core_pool, &outsider_schema, attachment_id).await,
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+        assert_eq!(
+            masked_attachment_name(&seeded.state.core_pool, &application_schema, attachment_id)
+                .await,
+            json!("secret-attachment.pdf")
+        );
+        let mut search_parameters = Map::new();
+        let attachment_search_select = crate::query::runner::search::search_select_list(
+            missing_association_schema
+                .object(ATTACHMENT_OBJECT)
+                .expect("attachment search model"),
+            &missing_association_schema,
+            ATTACHMENT_OBJECT,
+            true,
+            &mut search_parameters,
+        )
+        .expect("attachment search select list");
+        search_parameters.insert(
+            String::from("searchTerms"),
+            Value::String(String::from("file")),
+        );
+        search_parameters.insert(
+            String::from("searchTermsOr"),
+            Value::String(String::from("file")),
+        );
+        search_parameters.insert(
+            String::from("visibilityTestAttachmentId"),
+            Value::String(attachment_id.to_string()),
+        );
+        let attachment_search_sql = format!(
+            "SELECT {attachment_search_select} FROM {}.{} AS \"attachment\" \
+             WHERE \"attachment\".\"id\" = :visibilityTestAttachmentId::uuid",
+            quoted_identifier(&attachment.shape.schema_name).expect("attachment schema"),
+            quoted_identifier(&attachment.shape.table_name).expect("attachment table")
+        );
+        let attachment_search_rows = select_rows(
+            &seeded.state.core_pool,
+            &attachment_search_sql,
+            &search_parameters,
+        )
+        .await
+        .expect("execute attachment search projection without association metadata");
+        assert_eq!(
+            attachment_search_rows[0].get("name"),
+            Some(&json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED))
+        );
+        let owner_attachment_one = find_one(
+            &seeded.state.core_pool,
+            &owner_schema,
+            ATTACHMENT_OBJECT,
+            &FindOneArgs {
+                filter: Some(json!({"id": {"eq": attachment_id.to_string()}})),
+                selected_field_names: vec![String::from("name"), String::from("targetMessage")],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("owner find one attachment with relation column")
+        .expect("owner attachment record");
+        assert_eq!(owner_attachment_one["name"], json!("secret-attachment.pdf"));
+        assert_eq!(
+            owner_attachment_one["targetMessage"],
+            json!(first_message_id.to_string())
+        );
+        assert!(owner_attachment_one.get("id").is_none());
+        let attachment_one = find_one(
+            &seeded.state.core_pool,
+            &outsider_schema,
+            ATTACHMENT_OBJECT,
+            &FindOneArgs {
+                filter: Some(json!({"id": {"eq": attachment_id.to_string()}})),
+                selected_field_names: vec![String::from("name"), String::from("targetMessage")],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("find one attachment with relation column")
+        .expect("attachment record");
+        assert_eq!(
+            attachment_one["name"],
+            json!(FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED)
+        );
+        assert_eq!(
+            attachment_one["targetMessage"],
+            json!(first_message_id.to_string())
+        );
+        assert!(attachment_one.get("id").is_none());
+
+        test_support::drop_workspace(&seeded).await;
     }
 }

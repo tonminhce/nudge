@@ -65,6 +65,8 @@ pub struct RunnerSchema {
     mask_unreadable_fields: bool,
     workspace_member_id: Option<Uuid>,
     user_workspace_id: Option<Uuid>,
+    application_id: Option<Uuid>,
+    application_auth: bool,
 }
 
 impl RunnerSchema {
@@ -213,11 +215,23 @@ impl RunnerSchema {
             mask_unreadable_fields,
             workspace_member_id,
             user_workspace_id: None,
+            application_id: None,
+            application_auth: false,
         })
     }
 
     pub fn with_user_workspace_id(mut self, user_workspace_id: Option<Uuid>) -> Self {
         self.user_workspace_id = user_workspace_id;
+        self
+    }
+
+    pub fn with_application_id(mut self, application_id: Option<Uuid>) -> Self {
+        self.application_id = application_id;
+        self
+    }
+
+    pub fn with_application_auth(mut self, application_auth: bool) -> Self {
+        self.application_auth = application_auth;
         self
     }
 
@@ -235,6 +249,14 @@ impl RunnerSchema {
 
     pub fn user_workspace_id(&self) -> Option<Uuid> {
         self.user_workspace_id
+    }
+
+    pub fn application_id(&self) -> Option<Uuid> {
+        self.application_id
+    }
+
+    pub fn is_application_auth(&self) -> bool {
+        self.application_auth
     }
 
     pub(crate) fn company_access(

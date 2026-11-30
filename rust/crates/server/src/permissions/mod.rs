@@ -16,8 +16,12 @@ use uuid::Uuid;
 
 use model::WorkspacePermissionSet;
 
+#[cfg(test)]
+pub(crate) use context::PermissionsContext;
 pub use error::PermissionError;
 pub use model::ObjectRecordsOperationType;
+#[cfg(test)]
+pub(crate) use model::PermissionPrincipalKind;
 pub use model::RecordsAccessSource;
 pub use model::RoleRecordsPermissions;
 pub use model::RowLevelRecordsPermissions;

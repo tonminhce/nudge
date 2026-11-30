@@ -1912,6 +1912,7 @@ mod db_tests {
             workspace_id: Some(seeded.workspace_id),
             user_workspace_id: Some(member.user_workspace_id),
             workspace_member_id: None,
+            application_id: None,
             api_key_id: None,
             agent_id: None,
             auth_provider: None,

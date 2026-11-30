@@ -80,15 +80,26 @@ pub async fn find_one(
         format!(" WHERE {}", predicates.join(" AND "))
     };
     let mut selected_field_names = Vec::new();
-    let mut injected_join_columns = Vec::new();
+    let mut injected_field_names = Vec::new();
+    let needs_channel_visibility_scan = args.selected_field_names.iter().any(|field_name| {
+        crate::query::visibility::is_channel_restricted_field(object_name_singular, field_name)
+    });
+    if needs_channel_visibility_scan
+        && !args
+            .selected_field_names
+            .iter()
+            .any(|field_name| field_name == "id")
+    {
+        selected_field_names.push(String::from("id"));
+        injected_field_names.push(String::from("id"));
+    }
     for field_name in &args.selected_field_names {
         if let Some(relation) = model.shape.relation(field_name) {
             if let Some(join_column) = relation.join_column_name.as_ref() {
                 if !args.selected_field_names.contains(join_column)
-                    && !injected_join_columns.contains(join_column)
+                    && !selected_field_names.contains(join_column)
                 {
                     selected_field_names.push(join_column.clone());
-                    injected_join_columns.push(join_column.clone());
                 }
             }
         } else {
@@ -145,8 +156,8 @@ pub async fn find_one(
 
     for record in &mut records {
         if let Some(entries) = record.as_object_mut() {
-            for join_column in &injected_join_columns {
-                entries.remove(join_column);
+            for field_name in &injected_field_names {
+                entries.remove(field_name);
             }
         }
     }

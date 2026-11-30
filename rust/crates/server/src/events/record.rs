@@ -249,6 +249,7 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: None,
             workspace_member_id: None,
+            application_id: None,
             api_key_id: None,
             agent_id: None,
             auth_provider: None,

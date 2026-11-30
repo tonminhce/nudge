@@ -256,7 +256,12 @@ async fn rest_endpoint(
             permissions,
             auth.workspace_member_id,
         ) {
-            Ok(built) => built.with_user_workspace_id(auth.user_workspace_id),
+            Ok(built) => built
+                .with_user_workspace_id(auth.user_workspace_id)
+                .with_application_id(auth.application_id)
+                .with_application_auth(
+                    auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+                ),
             Err(error) => return RestError::internal(error.message().to_string()).response(),
         },
         None => match RunnerSchema::build(
@@ -265,7 +270,12 @@ async fn rest_endpoint(
             &maps.field_metadata_maps,
             &maps.index_metadata_maps,
         ) {
-            Ok(built) => built.with_user_workspace_id(auth.user_workspace_id),
+            Ok(built) => built
+                .with_user_workspace_id(auth.user_workspace_id)
+                .with_application_id(auth.application_id)
+                .with_application_auth(
+                    auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+                ),
             Err(error) => return RestError::internal(error.message().to_string()).response(),
         },
     });

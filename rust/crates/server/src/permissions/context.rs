@@ -47,6 +47,8 @@ impl PermissionsContext {
     pub fn from_auth_context(auth: &AuthContext) -> Self {
         let principal_kind = if auth.token_type == TokenType::ApiKey {
             PermissionPrincipalKind::ApiKey
+        } else if auth.token_type == TokenType::ApplicationAccess && auth.agent_id.is_none() {
+            PermissionPrincipalKind::Application
         } else if auth.agent_id.is_some() {
             PermissionPrincipalKind::Agent
         } else {
@@ -60,7 +62,7 @@ impl PermissionsContext {
             workspace_member_id: auth.workspace_member_id,
             api_key_id: auth.api_key_id,
             agent_id: auth.agent_id,
-            application_id: None,
+            application_id: auth.application_id,
             main_role_ids: Vec::new(),
             limiting_role_ids: Vec::new(),
             is_system: false,
@@ -75,6 +77,14 @@ impl PermissionsContext {
                 "No valid authentication context found",
             ));
         };
+
+        if let Some(application_id) = context.application_id {
+            if let Some(role_id) =
+                load_application_role_id(pool, workspace_id, application_id).await?
+            {
+                context.main_role_ids.push(role_id);
+            }
+        }
 
         if context.principal_kind == PermissionPrincipalKind::WorkspaceMember
             && context.workspace_member_id.is_none()
@@ -141,7 +151,7 @@ impl PermissionsContext {
         let role_ids = rows.into_iter().map(|(id,)| id).collect::<Vec<_>>();
         match context.principal_kind {
             PermissionPrincipalKind::Agent => context.limiting_role_ids = role_ids,
-            _ => context.main_role_ids = role_ids,
+            _ => context.main_role_ids.extend(role_ids),
         }
         Ok(context)
     }
@@ -153,6 +163,36 @@ impl PermissionsContext {
             .copied()
             .collect()
     }
+}
+
+async fn load_application_role_id(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    application_id: Uuid,
+) -> Result<Option<Uuid>, PermissionError> {
+    let role_id: Option<Option<Uuid>> = sqlx::query_scalar(
+        "SELECT CASE \
+           WHEN application.\"sourceType\" = 'OAUTH_ONLY' THEN NULL \
+           WHEN application.id = workspace.\"workspaceCustomApplicationId\" \
+             THEN application.\"requestedRoleId\" \
+           ELSE COALESCE(grant_target.\"roleId\", application.\"requestedRoleId\") \
+         END \
+         FROM core.application AS application \
+         JOIN core.workspace AS workspace ON workspace.id = application.\"workspaceId\" \
+         LEFT JOIN core.\"roleTarget\" AS grant_target \
+           ON grant_target.\"workspaceId\" = application.\"workspaceId\" \
+          AND grant_target.\"targetApplicationId\" = application.id \
+          AND grant_target.\"isSystemSideEffect\" = false \
+         WHERE application.\"workspaceId\" = $1 AND application.id = $2 \
+           AND application.\"deletedAt\" IS NULL",
+    )
+    .bind(workspace_id)
+    .bind(application_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(database_error)?;
+
+    Ok(role_id.flatten())
 }
 
 fn database_error(error: sqlx::Error) -> PermissionError {
@@ -174,6 +214,7 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: Some(Uuid::new_v4()),
             workspace_member_id: Some(Uuid::new_v4()),
+            application_id: None,
             api_key_id: Some(Uuid::new_v4()),
             agent_id: None,
             auth_provider: None,
@@ -194,6 +235,25 @@ mod tests {
         agent.agent_id = Some(Uuid::new_v4());
         let agent = PermissionsContext::from_auth_context(&agent);
         assert_eq!(agent.principal_kind, PermissionPrincipalKind::Agent);
+
+        let mut application = auth(TokenType::ApplicationAccess);
+        application.application_id = Some(Uuid::new_v4());
+        let application = PermissionsContext::from_auth_context(&application);
+        assert_eq!(
+            application.principal_kind,
+            PermissionPrincipalKind::Application
+        );
+        assert!(application.application_id.is_some());
+
+        let mut application_agent = auth(TokenType::ApplicationAccess);
+        application_agent.application_id = Some(Uuid::new_v4());
+        application_agent.agent_id = Some(Uuid::new_v4());
+        let application_agent = PermissionsContext::from_auth_context(&application_agent);
+        assert_eq!(
+            application_agent.principal_kind,
+            PermissionPrincipalKind::Agent
+        );
+        assert!(application_agent.application_id.is_some());
     }
 
     #[test]

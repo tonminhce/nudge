@@ -162,7 +162,20 @@ pub async fn aggregate(
 
     for aggregate in aggregates {
         let name = aggregate_result_name(aggregate);
-        let expression = aggregate_expression(model, alias, aggregate)?;
+        let field_expression = masked_aggregate_field_expression(
+            schema,
+            model,
+            object_name_singular,
+            alias,
+            aggregate,
+            &mut parameter_map,
+        )?;
+        let expression = aggregate_expression_with_field_expression(
+            model,
+            alias,
+            aggregate,
+            field_expression.as_deref(),
+        )?;
         expressions.push((name, expression));
     }
 
@@ -212,13 +225,25 @@ pub fn aggregate_expression(
     alias: &str,
     aggregate: &Aggregate,
 ) -> Result<String, RunnerError> {
+    aggregate_expression_with_field_expression(model, alias, aggregate, None)
+}
+
+pub fn aggregate_expression_with_field_expression(
+    model: &super::base::ObjectModel,
+    alias: &str,
+    aggregate: &Aggregate,
+    field_expression: Option<&str>,
+) -> Result<String, RunnerError> {
     let Some(field_name) = aggregate.field_name.as_deref() else {
         return Ok(String::from("count(*)::bigint"));
     };
 
     let (column_name, field_type) =
         physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
-    let column = super::base::quoted_column(alias, &column_name)?;
+    let column = match field_expression {
+        Some(expression) => expression.to_string(),
+        None => super::base::quoted_column(alias, &column_name)?,
+    };
 
     match aggregate.operation {
         AggregateOperation::TotalCount => Ok(String::from("count(*)::bigint")),
@@ -274,6 +299,35 @@ pub fn aggregate_expression(
             ))
         }
     }
+}
+
+fn masked_aggregate_field_expression(
+    schema: &RunnerSchema,
+    model: &super::base::ObjectModel,
+    object_name: &str,
+    alias: &str,
+    aggregate: &Aggregate,
+    parameters: &mut serde_json::Map<String, Value>,
+) -> Result<Option<String>, RunnerError> {
+    let Some(field_name) = aggregate.field_name.as_deref() else {
+        return Ok(None);
+    };
+    if aggregate.operation == AggregateOperation::TotalCount {
+        return Ok(None);
+    }
+
+    let (column_name, _) = physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
+    let column = super::base::quoted_column(alias, &column_name)?;
+    let masked = crate::query::visibility::mask_channel_restricted_sql_expression(
+        schema,
+        object_name,
+        alias,
+        field_name,
+        &column,
+        parameters,
+    )?;
+
+    Ok(Some(masked))
 }
 
 pub fn physical_field(

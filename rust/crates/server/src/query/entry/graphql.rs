@@ -623,7 +623,11 @@ async fn execute_workspace(
             auth.workspace_member_id,
         )
         .map_err(runner_graphql_error)?
-        .with_user_workspace_id(auth.user_workspace_id),
+        .with_user_workspace_id(auth.user_workspace_id)
+        .with_application_id(auth.application_id)
+        .with_application_auth(
+            auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+        ),
         None => RunnerSchema::build(
             &workspace_id,
             schema.objects(),
@@ -631,7 +635,11 @@ async fn execute_workspace(
             &maps.index_metadata_maps,
         )
         .map_err(runner_graphql_error)?
-        .with_user_workspace_id(auth.user_workspace_id),
+        .with_user_workspace_id(auth.user_workspace_id)
+        .with_application_id(auth.application_id)
+        .with_application_auth(
+            auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess,
+        ),
     });
     let actor = Some(ActorContext::from_auth(auth));
 

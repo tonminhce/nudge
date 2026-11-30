@@ -56,19 +56,23 @@ impl ActorContext {
 
     pub fn from_auth(auth: &crate::auth::middleware::AuthContext) -> Self {
         let is_api_key = auth.token_type == crate::auth::jwt_service::TokenType::ApiKey;
+        let is_application =
+            auth.token_type == crate::auth::jwt_service::TokenType::ApplicationAccess;
         Self {
-            user_id: if is_api_key {
+            user_id: if is_api_key || is_application {
                 None
             } else {
                 auth.user_id.map(|id| id.to_string())
             },
-            workspace_member_id: if is_api_key {
+            workspace_member_id: if is_api_key || is_application {
                 None
             } else {
                 auth.workspace_member_id.map(|id| id.to_string())
             },
             source: if is_api_key {
                 ActorSource::ApiKey
+            } else if is_application {
+                ActorSource::Application
             } else if auth.agent_id.is_some() {
                 ActorSource::Agent
             } else {
@@ -168,6 +172,7 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: None,
             workspace_member_id: Some(member_id),
+            application_id: None,
             api_key_id: None,
             agent_id: None,
             auth_provider: None,
@@ -184,6 +189,7 @@ mod tests {
             workspace_id: Some(Uuid::new_v4()),
             user_workspace_id: None,
             workspace_member_id: Some(member_id),
+            application_id: None,
             api_key_id: Some(Uuid::new_v4()),
             agent_id: None,
             auth_provider: None,
