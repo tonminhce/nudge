@@ -31,6 +31,12 @@ pub trait SnapshotFilterSchema {
     fn snapshot_filter_key(&self, object_name: &str, key: &str) -> Option<SnapshotFilterKey>;
 
     fn event_property_names(&self, field_metadata_ids: &HashSet<Uuid>) -> Vec<String>;
+
+    fn row_level_predicate_field(
+        &self,
+        object_metadata_id: Uuid,
+        field_metadata_id: Uuid,
+    ) -> Option<SnapshotCompositeSubField>;
 }
 
 impl SnapshotFilterSchema for RunnerSchema {
@@ -98,6 +104,18 @@ impl SnapshotFilterSchema for RunnerSchema {
         names.sort();
         names.dedup();
         names
+    }
+
+    fn row_level_predicate_field(
+        &self,
+        object_metadata_id: Uuid,
+        field_metadata_id: Uuid,
+    ) -> Option<SnapshotCompositeSubField> {
+        let field = self.field_metadata(field_metadata_id)?;
+        (field.object_metadata_id == object_metadata_id).then(|| SnapshotCompositeSubField {
+            name: field.name.clone(),
+            field_type: field.field_type,
+        })
     }
 }
 
@@ -590,6 +608,14 @@ mod tests {
 
         fn event_property_names(&self, _field_metadata_ids: &HashSet<Uuid>) -> Vec<String> {
             Vec::new()
+        }
+
+        fn row_level_predicate_field(
+            &self,
+            _object_metadata_id: Uuid,
+            _field_metadata_id: Uuid,
+        ) -> Option<SnapshotCompositeSubField> {
+            None
         }
     }
 

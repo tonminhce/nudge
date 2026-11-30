@@ -33,7 +33,7 @@ use super::payload::QueueJobEvent;
 use super::payload::RecordEvent;
 use super::record::actor_ids;
 use super::record::mask_event_properties;
-use super::record::RecordFieldMask;
+use super::record::RecordEventMask;
 use super::record::RecordOperationSignature;
 
 fn webhook_record_event(
@@ -128,7 +128,7 @@ impl StreamPrincipal {
 struct RegisteredStream {
     principal: StreamPrincipal,
     queries: HashMap<String, RecordOperationSignature>,
-    record_masks: RecordFieldMask,
+    record_masks: RecordEventMask,
     sender: mpsc::UnboundedSender<Value>,
     expires_at: u64,
 }
@@ -218,7 +218,7 @@ impl EventStreamRegistry {
             RegisteredStream {
                 principal,
                 queries: HashMap::new(),
-                record_masks: RecordFieldMask::default(),
+                record_masks: RecordEventMask::default(),
                 sender,
                 expires_at: now.saturating_add(EVENT_STREAM_TTL_MS),
             },
@@ -238,7 +238,7 @@ impl EventStreamRegistry {
         auth: &AuthContext,
         query_id: String,
         operation_signature: RecordOperationSignature,
-        record_masks: RecordFieldMask,
+        record_masks: RecordEventMask,
     ) -> bool {
         if query_id.is_empty() || operation_signature.validate().is_err() {
             return false;
@@ -400,7 +400,17 @@ impl EventStreamRegistry {
                 .collect::<HashSet<&str>>();
             let readable = events
                 .iter()
-                .map(|event| mask_event_properties(&event.properties, &hidden))
+                .map(|event| {
+                    let readable = stream.record_masks.may_read_record(
+                        object_metadata_id,
+                        object_name_singular,
+                        action,
+                        &event.record_id,
+                        &event.properties,
+                        schema,
+                    );
+                    readable.then(|| mask_event_properties(&event.properties, &hidden))?
+                })
                 .collect::<Vec<_>>();
             let record_events = events
                 .iter()
@@ -1000,7 +1010,7 @@ mod tests {
                 "variables": {}
             }))
             .expect("signature"),
-            RecordFieldMask::default(),
+            RecordEventMask::default(),
         ));
         assert!(registry.remove_query(workspace_id, "stream-1", &auth, "query-1"));
         clock.advance(EVENT_STREAM_TTL_MS - 1);

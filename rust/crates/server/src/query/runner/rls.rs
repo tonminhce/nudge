@@ -19,6 +19,7 @@ use crate::query::filter::CompiledFilter;
 use crate::query::filter::FilterKeyInfo;
 use crate::query::filter::FilterSchema;
 use crate::query::filter::JoinOp;
+use crate::query::filter::SnapshotFilterSchema;
 use crate::query::filter::Suffixes;
 use crate::query::filter::WhereClause;
 use crate::query::repository::quote_identifier;
@@ -664,6 +665,155 @@ pub(crate) fn row_level_rule_supported(
                 && operand_supported(field.field_type, operand, sub_field.as_deref())
         })
     })
+}
+
+pub(crate) fn row_level_rule_filter(
+    object_metadata_id: Uuid,
+    rule: &RowLevelRecordsPermissions,
+    schema: &dyn SnapshotFilterSchema,
+) -> Option<Value> {
+    let mut filters = Vec::new();
+    for predicate in &rule.predicates {
+        if predicate_group_id(predicate).is_none() {
+            filters.push(row_level_predicate_filter(
+                object_metadata_id,
+                predicate,
+                schema,
+            )?);
+        }
+    }
+    let mut visiting = HashSet::new();
+    for group in &rule.predicate_groups {
+        if parent_group_id(group).is_none() {
+            filters.push(row_level_group_filter(
+                object_metadata_id,
+                &rule.predicates,
+                &rule.predicate_groups,
+                group,
+                &mut visiting,
+                schema,
+            )?);
+        }
+    }
+    match filters.len() {
+        0 => None,
+        1 => filters.pop(),
+        _ => Some(json!({ "and": filters })),
+    }
+}
+
+fn row_level_group_filter(
+    object_metadata_id: Uuid,
+    predicates: &[Value],
+    groups: &[Value],
+    group: &Value,
+    visiting: &mut HashSet<String>,
+    schema: &dyn SnapshotFilterSchema,
+) -> Option<Value> {
+    let group_id = required_string(group, "id").ok()?;
+    if !visiting.insert(group_id.to_string()) {
+        return None;
+    }
+    let mut filters = Vec::new();
+    for predicate in predicates {
+        if predicate_group_id(predicate).as_deref() == Some(group_id) {
+            filters.push(row_level_predicate_filter(
+                object_metadata_id,
+                predicate,
+                schema,
+            )?);
+        }
+    }
+    for child in groups {
+        if parent_group_id(child).as_deref() == Some(group_id) {
+            filters.push(row_level_group_filter(
+                object_metadata_id,
+                predicates,
+                groups,
+                child,
+                visiting,
+                schema,
+            )?);
+        }
+    }
+    visiting.remove(group_id);
+    let operator = if group
+        .get("logicalOperator")
+        .and_then(Value::as_str)
+        .is_some_and(|value| value == "OR")
+    {
+        "or"
+    } else {
+        "and"
+    };
+    match filters.len() {
+        0 => None,
+        1 => filters.pop(),
+        _ => Some(json!({ operator: filters })),
+    }
+}
+
+fn row_level_predicate_filter(
+    object_metadata_id: Uuid,
+    predicate: &Value,
+    schema: &dyn SnapshotFilterSchema,
+) -> Option<Value> {
+    let field = schema.row_level_predicate_field(
+        object_metadata_id,
+        required_uuid(predicate, "fieldMetadataId").ok()?,
+    )?;
+    let operand = required_string(predicate, "operand").ok()?;
+    let sub_field_name = optional_string(predicate, "subFieldName");
+    if optional_uuid(predicate, "relationFieldMetadataId")
+        .ok()?
+        .is_some()
+        || optional_uuid(predicate, "workspaceMemberRelationFieldMetadataId")
+            .ok()?
+            .is_some()
+        || optional_uuid(predicate, "workspaceMemberFieldMetadataId")
+            .ok()?
+            .is_some()
+    {
+        return None;
+    }
+    let value = predicate.get("value").cloned().unwrap_or(Value::Null);
+    if !matches!(
+        operand,
+        "IS_NOT_NULL" | "IS_EMPTY" | "IS_NOT_EMPTY" | "IS_IN_PAST" | "IS_IN_FUTURE" | "IS_TODAY"
+    ) && (value.is_null()
+        || value.as_str() == Some("")
+        || value.as_str() == Some("[]")
+        || value.as_array().is_some_and(Vec::is_empty))
+    {
+        return None;
+    }
+    let value = if field.field_type == FieldMetadataType::MorphRelation {
+        morph_filter_value(value).ok()?
+    } else {
+        value
+    };
+    if !operand_supported(field.field_type, operand, sub_field_name.as_deref()) {
+        return None;
+    }
+    if operand == "IS_RELATIVE" {
+        let filter = relative_date::resolve_filter(
+            &value,
+            field.field_type == FieldMetadataType::DateTime,
+            chrono::Utc::now(),
+        )
+        .ok()?;
+        return Some(with_relative_field(filter, &field.name));
+    }
+    if field.field_type == FieldMetadataType::FullName && sub_field_name.is_none() {
+        return full_name_filter(&field.name, operand, value).ok();
+    }
+    let filter =
+        operand_filter(field.field_type, operand, sub_field_name.as_deref(), value).ok()?;
+    Some(with_sub_field(
+        &field.name,
+        sub_field_name.as_deref(),
+        filter,
+    ))
 }
 
 pub(crate) async fn compile_access_group_rule(

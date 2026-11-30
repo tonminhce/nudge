@@ -3090,7 +3090,7 @@ mod tests {
                 "variables": { "filter": {} }
             }))
             .expect("company event query signature"),
-            crate::events::record::RecordFieldMask::default(),
+            crate::events::record::RecordEventMask::default(),
         ));
 
         let graphql_request = parse_request(GraphqlRequestBody {
@@ -3271,6 +3271,32 @@ mod tests {
         assert_ne!(graphql_ids[0], graphql_ids[1]);
     }
 
+    async fn seed_event_role(
+        state: &AppState,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        label: &str,
+        all_object_records: bool,
+    ) -> Uuid {
+        let role_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"role\" \
+             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
+              \"canReadAllObjectRecords\", \"canUpdateAllObjectRecords\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $6)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(label)
+        .bind(application_id)
+        .bind(workspace_id)
+        .bind(all_object_records)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the event subscriber role");
+        role_id
+    }
+
     async fn seed_event_subscriber(
         state: &AppState,
         workspace_id: Uuid,
@@ -3398,14 +3424,13 @@ mod tests {
             .await
             .expect("loading the masked event workspace metadata");
         let workspace_schema = WorkspaceSchema::build(&maps);
-        let (application_id, member_role_id): (Uuid, Uuid) = sqlx::query_as(
-            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" FROM core.workspace \
-             WHERE id = $1",
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
         )
         .bind(workspace_id)
         .fetch_one(&state.core_pool)
         .await
-        .expect("loading the masked event workspace role");
+        .expect("loading the masked event workspace application");
         let (company_object_id, domain_name_id): (Uuid, Uuid) = sqlx::query_as(
             "SELECT f.\"objectMetadataId\", f.id FROM core.\"fieldMetadata\" f \
              JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
@@ -3416,20 +3441,8 @@ mod tests {
         .fetch_one(&state.core_pool)
         .await
         .expect("loading the company domainName field metadata");
-        let restricted_role_id = Uuid::new_v4();
-        sqlx::query(
-            "INSERT INTO core.\"role\" \
-             (id, \"universalIdentifier\", label, \"applicationId\", \"workspaceId\", \
-              \"canReadAllObjectRecords\", \"canUpdateAllObjectRecords\") \
-             VALUES ($1, $2, 'Masked Member', $3, $4, true, true)",
-        )
-        .bind(restricted_role_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .bind(workspace_id)
-        .execute(&state.core_pool)
-        .await
-        .expect("inserting the restricted event role");
+        let restricted_role_id =
+            seed_event_role(&state, workspace_id, application_id, "Masked Member", true).await;
         sqlx::query(
             "INSERT INTO core.\"fieldPermission\" \
              (\"roleId\", \"objectMetadataId\", \"fieldMetadataId\", \"canReadFieldValue\", \
@@ -3445,18 +3458,26 @@ mod tests {
         .execute(&state.core_pool)
         .await
         .expect("hiding the domainName value from the restricted role");
+        let reader_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "Readable Member",
+            true,
+        )
+        .await;
         let open_auth =
-            seed_event_subscriber(&state, workspace_id, application_id, member_role_id).await;
+            seed_event_subscriber(&state, workspace_id, application_id, reader_role_id).await;
         let restricted_auth =
             seed_event_subscriber(&state, workspace_id, application_id, restricted_role_id).await;
         state.permission_cache.invalidate_workspace(workspace_id);
 
         let open_mask =
-            crate::metadata::api::handlers::stream_record_field_mask(&state, &open_auth)
+            crate::metadata::api::handlers::stream_record_event_mask(&state, &open_auth)
                 .await
                 .expect("deriving the open subscriber record mask");
         let restricted_mask =
-            crate::metadata::api::handlers::stream_record_field_mask(&state, &restricted_auth)
+            crate::metadata::api::handlers::stream_record_event_mask(&state, &restricted_auth)
                 .await
                 .expect("deriving the restricted subscriber record mask");
         assert_eq!(open_mask.unreadable_fields(company_object_id), None);
@@ -3657,6 +3678,257 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn record_event_streams_drop_records_each_subscriber_cannot_read() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!(
+                "skipping per-subscriber record access regression: NUDGE_TEST_DATABASE_URL is not \
+                 set, run it through tools/test-workspace.sh"
+            );
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeding the record access workspace");
+        let state = seeded.state.clone();
+        let workspace_id = seeded.workspace_id;
+        let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
+            .await
+            .expect("loading the record access workspace metadata");
+        let workspace_schema = WorkspaceSchema::build(&maps);
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the record access workspace application");
+        let (company_object_id, name_field_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT o.id, f.id FROM core.\"fieldMetadata\" f \
+             JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
+             WHERE f.\"workspaceId\" = $1 AND o.\"nameSingular\" = 'company' AND f.name = 'name'",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the company name field metadata");
+
+        let reader_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "Readable Member",
+            true,
+        )
+        .await;
+        let denied_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "No Read Member",
+            false,
+        )
+        .await;
+        let criteria_role_id = seed_event_role(
+            &state,
+            workspace_id,
+            application_id,
+            "Criteria Member",
+            false,
+        )
+        .await;
+        for role_id in [denied_role_id, criteria_role_id] {
+            sqlx::query(
+                "INSERT INTO core.\"objectPermission\" \
+                 (\"roleId\", \"objectMetadataId\", \"canReadObjectRecords\", \"workspaceId\", \
+                  \"universalIdentifier\", \"applicationId\") \
+                 VALUES ($1, $2, false, $3, $4, $5)",
+            )
+            .bind(role_id)
+            .bind(company_object_id)
+            .bind(workspace_id)
+            .bind(Uuid::new_v4())
+            .bind(application_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("denying company record reads for the role");
+        }
+        sqlx::query(
+            "INSERT INTO core.\"rowLevelPermissionRule\" \
+             (id, \"workspaceId\", \"universalIdentifier\", \"applicationId\", \"roleId\", \
+              \"objectMetadataId\", \"canReadRecords\") \
+             VALUES ($1, $2, $3, $4, $5, $6, true)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(criteria_role_id)
+        .bind(company_object_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("adding the criteria read rule");
+        let rule_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"rowLevelPermissionRule\" WHERE \"roleId\" = $1",
+        )
+        .bind(criteria_role_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("loading the criteria read rule");
+        sqlx::query(
+            "INSERT INTO core.\"rowLevelPermissionPredicate\" \
+             (\"universalIdentifier\", \"applicationId\", \"fieldMetadataId\", \"objectMetadataId\", \
+              operand, value, \"workspaceId\", \"roleId\", \"rowLevelPermissionRuleId\") \
+             VALUES ($1, $2, $3, $4, 'IS', '\"Account Visible Co\"', $5, $6, $7)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(name_field_id)
+        .bind(company_object_id)
+        .bind(workspace_id)
+        .bind(criteria_role_id)
+        .bind(rule_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("adding the criteria read predicate");
+
+        let open_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, reader_role_id).await;
+        let denied_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, denied_role_id).await;
+        let criteria_auth =
+            seed_event_subscriber(&state, workspace_id, application_id, criteria_role_id).await;
+        state.permission_cache.invalidate_workspace(workspace_id);
+
+        let open_stream_id = format!("access-open-{}", Uuid::new_v4().simple());
+        let denied_stream_id = format!("access-denied-{}", Uuid::new_v4().simple());
+        let criteria_stream_id = format!("access-criteria-{}", Uuid::new_v4().simple());
+        let mut open_stream = state
+            .event_streams
+            .open(workspace_id, open_stream_id.clone(), &open_auth)
+            .expect("opening the readable subscriber stream");
+        let mut denied_stream = state
+            .event_streams
+            .open(workspace_id, denied_stream_id.clone(), &denied_auth)
+            .expect("opening the denied subscriber stream");
+        let mut criteria_stream = state
+            .event_streams
+            .open(workspace_id, criteria_stream_id.clone(), &criteria_auth)
+            .expect("opening the criteria subscriber stream");
+        for (stream_id, auth, query_id) in [
+            (open_stream_id.as_str(), &open_auth, "open-query"),
+            (denied_stream_id.as_str(), &denied_auth, "denied-query"),
+            (
+                criteria_stream_id.as_str(),
+                &criteria_auth,
+                "criteria-query",
+            ),
+        ] {
+            let mask = crate::metadata::api::handlers::stream_record_event_mask(&state, auth)
+                .await
+                .expect("deriving the subscriber record mask");
+            assert!(state.event_streams.add_query(
+                workspace_id,
+                stream_id,
+                auth,
+                String::from(query_id),
+                company_event_signature(),
+                mask,
+            ));
+        }
+
+        let actor = event_test_auth();
+        let batch = run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            "mutation { createCompanies(data: [ \
+             { name: \"Account Visible Co\", domainName: { primaryLinkUrl: \"https://visible.test\" } }, \
+             { name: \"Account Hidden Co\", domainName: { primaryLinkUrl: \"https://hidden.test\" } } \
+             ], upsert: true) { id name } }",
+        )
+        .await;
+        let records = batch.as_array().expect("bulk created records");
+        assert_eq!(records.len(), 2);
+        let record_id = |name: &str| {
+            records
+                .iter()
+                .find(|record| record["name"] == json!(name))
+                .and_then(|record| record["id"].as_str())
+                .expect("created record id")
+                .to_string()
+        };
+        let visible_id = record_id("Account Visible Co");
+        let hidden_id = record_id("Account Hidden Co");
+
+        let open_created =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let denied_created =
+            delivered_record_events(&drain_record_events(&mut denied_stream), "denied-query");
+        let criteria_created =
+            delivered_record_events(&drain_record_events(&mut criteria_stream), "criteria-query");
+        assert_eq!(open_created.len(), 2);
+        assert!(denied_created.is_empty());
+        assert_eq!(criteria_created.len(), 1);
+        assert_eq!(
+            criteria_created[0]["properties"]["after"]["name"],
+            json!("Account Visible Co")
+        );
+        assert!(criteria_created[0]["properties"]["after"]
+            .get("domainName")
+            .is_some());
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!(
+                "mutation {{ updateCompany(id: \"{hidden_id}\", data: {{ \
+                 name: \"Account Hidden Renamed\" }}) {{ id name }} }}"
+            ),
+        )
+        .await;
+        let open_hidden =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let denied_hidden =
+            delivered_record_events(&drain_record_events(&mut denied_stream), "denied-query");
+        let criteria_hidden =
+            delivered_record_events(&drain_record_events(&mut criteria_stream), "criteria-query");
+        assert_eq!(open_hidden.len(), 1);
+        assert_eq!(open_hidden[0]["action"], json!("updated"));
+        assert!(denied_hidden.is_empty());
+        assert!(criteria_hidden.is_empty());
+
+        run_company_mutation(
+            &state,
+            workspace_id,
+            &workspace_schema,
+            &maps,
+            &actor,
+            &format!("mutation {{ deleteCompany(id: \"{visible_id}\") {{ id name }} }}"),
+        )
+        .await;
+        let open_deleted =
+            delivered_record_events(&drain_record_events(&mut open_stream), "open-query");
+        let denied_deleted =
+            delivered_record_events(&drain_record_events(&mut denied_stream), "denied-query");
+        let criteria_deleted =
+            delivered_record_events(&drain_record_events(&mut criteria_stream), "criteria-query");
+        assert_eq!(open_deleted.len(), 1);
+        assert_eq!(open_deleted[0]["action"], json!("deleted"));
+        assert!(denied_deleted.is_empty());
+        assert_eq!(criteria_deleted.len(), 1);
+        assert_eq!(criteria_deleted[0]["action"], json!("deleted"));
+        assert_eq!(criteria_deleted[0]["recordId"], json!(visible_id));
+    }
+
+    #[tokio::test]
     async fn create_one_upsert_publishes_updated_only_for_existing_records() {
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             eprintln!(
@@ -3689,7 +3961,7 @@ mod tests {
             &auth,
             String::from("upsert-query"),
             company_event_signature(),
-            crate::events::record::RecordFieldMask::default(),
+            crate::events::record::RecordEventMask::default(),
         ));
 
         let inserted = run_company_mutation(

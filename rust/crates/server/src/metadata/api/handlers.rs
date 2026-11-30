@@ -47,7 +47,7 @@ use super::views::view_field_group_dto;
 use super::views::view_group_dto;
 use crate::auth::middleware::AuthContext;
 use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
-use crate::events::record::RecordFieldMask;
+use crate::events::record::RecordEventMask;
 use crate::file::FileUrlSigner;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -215,7 +215,7 @@ async fn add_query_to_event_stream(ctx: &OperationContext<'_>) -> Result<Value, 
     let auth = ctx
         .auth
         .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
-    let record_masks = stream_record_field_mask(&ctx.state, auth).await?;
+    let record_masks = stream_record_event_mask(ctx.state, auth).await?;
     Ok(Value::Bool(ctx.state.event_streams.add_query(
         ctx.workspace_id,
         &event_stream_id,
@@ -226,16 +226,16 @@ async fn add_query_to_event_stream(ctx: &OperationContext<'_>) -> Result<Value, 
     )))
 }
 
-pub(crate) async fn stream_record_field_mask(
+pub(crate) async fn stream_record_event_mask(
     state: &AppState,
     auth: &AuthContext,
-) -> Result<RecordFieldMask, GraphQlError> {
+) -> Result<RecordEventMask, GraphQlError> {
     let permissions = crate::permissions::records_permissions_for_auth(state, auth)
         .await
         .map_err(GraphQlError::from)?;
     Ok(permissions
         .as_ref()
-        .map(RecordFieldMask::from_records_permissions)
+        .map(RecordEventMask::from_records_permissions)
         .unwrap_or_default())
 }
 
