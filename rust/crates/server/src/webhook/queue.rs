@@ -134,13 +134,21 @@ fn pending_state() -> QueuedWebhookState {
 
 impl QueuedWebhookJob {
     fn new(event: &PreparedRecordEvent) -> Self {
+        Self::with_rate_limit_admission(event, false)
+    }
+
+    fn new_admitted(event: &PreparedRecordEvent) -> Self {
+        Self::with_rate_limit_admission(event, true)
+    }
+
+    fn with_rate_limit_admission(event: &PreparedRecordEvent, rate_limit_admitted: bool) -> Self {
         Self {
             id: event.delivery_id.clone(),
             workspace_id: event.workspace_id.clone(),
             webhook_id: event.webhook_id.clone(),
             event_name: event.event_name.clone(),
             delivery: PreparedWebhookDelivery::Record(event.delivery.clone()),
-            rate_limit_admitted: false,
+            rate_limit_admitted,
             attempts: 0,
             state: QueuedWebhookState::Pending,
             lease_token: None,
@@ -237,6 +245,19 @@ impl RedisWebhookQueue {
             .await
     }
 
+    pub async fn enqueue_many_admitted(
+        &self,
+        events: &[PreparedRecordEvent],
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        if events.is_empty() {
+            return Ok(WebhookEnqueueCounts::default());
+        }
+
+        let mut connection = self.connection().await?;
+        self.enqueue_many_admitted_with_connection(&mut connection, events, unix_millis())
+            .await
+    }
+
     pub async fn enqueue_metadata_many(
         &self,
         events: &[PreparedMetadataEvent],
@@ -257,6 +278,20 @@ impl RedisWebhookQueue {
         now_ms: u64,
     ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
         let jobs = events.iter().map(QueuedWebhookJob::new).collect::<Vec<_>>();
+        self.enqueue_jobs_with_connection(connection, &jobs, now_ms)
+            .await
+    }
+
+    pub async fn enqueue_many_admitted_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        events: &[PreparedRecordEvent],
+        now_ms: u64,
+    ) -> Result<WebhookEnqueueCounts, WebhookQueueError> {
+        let jobs = events
+            .iter()
+            .map(QueuedWebhookJob::new_admitted)
+            .collect::<Vec<_>>();
         self.enqueue_jobs_with_connection(connection, &jobs, now_ms)
             .await
     }
@@ -998,6 +1033,41 @@ mod tests {
             .finish_with_connection(&mut connection, &current, "delivered")
             .await
             .expect("finishing the current worker"));
+    }
+
+    #[tokio::test]
+    async fn record_jobs_enqueued_after_dispatch_admission_skip_worker_admission() {
+        let Some(url) = crate::test_support::test_redis_url() else {
+            return;
+        };
+        let client = Client::open(url).expect("opening the test Redis client");
+        let queue = RedisWebhookQueue::new(client);
+        let mut connection = queue.connection().await.expect("connecting to test Redis");
+        let event = prepared_event(&unique_delivery_id(), &uuid::Uuid::new_v4().to_string());
+        let counts = queue
+            .enqueue_many_admitted_with_connection(
+                &mut connection,
+                std::slice::from_ref(&event),
+                unix_millis(),
+            )
+            .await
+            .expect("enqueueing the admitted event");
+        assert_eq!(counts.enqueued, 1);
+        let claimed = queue
+            .claim_with_connection(
+                &mut connection,
+                unix_millis(),
+                30_000,
+                "admitted-dispatch".to_string(),
+            )
+            .await
+            .expect("claiming the admitted event")
+            .expect("queued admitted event");
+        assert!(claimed.job.rate_limit_admitted);
+        assert!(queue
+            .finish_with_connection(&mut connection, &claimed, "delivered")
+            .await
+            .expect("finishing the admitted event"));
     }
 
     #[tokio::test]

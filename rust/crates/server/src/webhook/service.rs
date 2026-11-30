@@ -271,11 +271,27 @@ impl WebhookDispatcher {
             })
             .collect::<std::collections::HashMap<_, _>>();
         let prepared = prepare_record_events_for_webhooks(batch, &matched, &masks, &schema);
+        let admitted = self
+            .admit_record_events(&batch.workspace_id, prepared)
+            .await;
 
         self.queue
-            .enqueue_many(&prepared)
+            .enqueue_many_admitted(&admitted)
             .await
             .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
+    }
+
+    async fn admit_record_events(
+        &self,
+        workspace_id: &str,
+        events: Vec<crate::webhook::dispatch::PreparedRecordEvent>,
+    ) -> Vec<crate::webhook::dispatch::PreparedRecordEvent> {
+        if events.is_empty() {
+            return events;
+        }
+
+        let admitted_count = self.admitted_event_count(workspace_id, events.len()).await;
+        slice_admitted_events(events, admitted_count)
     }
 
     async fn run_worker(self: Arc<Self>) {
@@ -373,35 +389,30 @@ impl WebhookDispatcher {
                 .map(|_| ());
         };
 
-        let admission = if claimed.job.rate_limit_admitted {
-            SpeedBucketOutcome {
-                admitted_count: 1,
-                exhausted_bucket_position: 0,
-                retry_after_ms: 0,
-            }
-        } else {
-            match admit_webhook_event(connection, &claimed.job.workspace_id, 1).await {
-                Ok(admission) => admission,
-                Err(_) => {
-                    tracing::error!(
-                        workspace_id = claimed.job.workspace_id.as_str(),
-                        error_kind = "redis",
-                        "webhook speed bucket unavailable; allowing the delivery"
-                    );
-                    SpeedBucketOutcome {
-                        admitted_count: 1,
-                        exhausted_bucket_position: 0,
-                        retry_after_ms: 0,
+        if !claimed.job.rate_limit_admitted {
+            let admission =
+                match admit_webhook_event(connection, &claimed.job.workspace_id, 1).await {
+                    Ok(admission) => admission,
+                    Err(_) => {
+                        tracing::error!(
+                            workspace_id = claimed.job.workspace_id.as_str(),
+                            error_kind = "redis",
+                            "webhook speed bucket unavailable; allowing the delivery"
+                        );
+                        SpeedBucketOutcome {
+                            admitted_count: 1,
+                            exhausted_bucket_position: 0,
+                            retry_after_ms: 0,
+                        }
                     }
-                }
+                };
+            if admission.admitted_count == 0 {
+                let delay = admission.retry_after_ms.max(WEBHOOK_QUEUE_POLL_INTERVAL_MS);
+                self.queue
+                    .release_with_connection(connection, claimed, unix_millis(), delay, false)
+                    .await?;
+                return Ok(());
             }
-        };
-        if admission.admitted_count == 0 {
-            let delay = admission.retry_after_ms.max(WEBHOOK_QUEUE_POLL_INTERVAL_MS);
-            self.queue
-                .release_with_connection(connection, claimed, unix_millis(), delay, false)
-                .await?;
-            return Ok(());
         }
 
         let request = claimed
