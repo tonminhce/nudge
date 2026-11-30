@@ -1,3 +1,5 @@
+use crate::date_format::format_date;
+use crate::date_format::format_date_time;
 use crate::metadata_store::RecordViewField;
 use crate::metadata_store::RecordViewMetadata;
 use crate::projection::FieldMetadata;
@@ -129,6 +131,10 @@ pub fn show_fields<'a>(
 }
 
 pub fn display_field_value(field: &FieldMetadata, value: &Value) -> String {
+    display_field_value_at(field, value, current_time_millis())
+}
+
+fn display_field_value_at(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
     if value.is_null() {
         return String::new();
     }
@@ -147,11 +153,40 @@ pub fn display_field_value(field: &FieldMetadata, value: &Value) -> String {
         "SELECT" => display_select(field, value),
         "RELATION" => display_many_to_one(field, value),
         "MORPH_RELATION" => String::new(),
+        "DATE_TIME" => display_date_time(field, value, now_millis),
+        "DATE" => display_date(field, value, now_millis),
         _ => match value {
             Value::String(text) => text.clone(),
             _ => value.to_string(),
         },
     }
+}
+
+fn display_date_time(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
+    let Some(text) = value.as_str() else {
+        return String::new();
+    };
+    format_date_time(field.settings.as_ref(), text, now_millis)
+}
+
+fn display_date(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
+    let Some(text) = value.as_str() else {
+        return String::new();
+    };
+    format_date(field.settings.as_ref(), text, now_millis)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn current_time_millis() -> i64 {
+    js_sys::Date::now() as i64
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn current_time_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default()
 }
 
 pub fn searchable_fields(object: &ObjectMetadata) -> Vec<&FieldMetadata> {
@@ -854,6 +889,34 @@ mod tests {
         );
         assert_eq!(display_field_value(&field, &json!([])), "");
         assert_eq!(create_default_value(&field), Some(json!([])));
+    }
+
+    #[test]
+    fn date_time_fields_follow_the_field_display_format_settings() {
+        let mut relative = active_field("createdAt", "createdAt", "DATE_TIME");
+        relative.settings = Some(json!({"displayFormat": "RELATIVE"}));
+        let now = 1_796_054_326_641_i64;
+        assert_eq!(
+            display_field_value_at(&relative, &json!("2026-11-30T13:58:46.641Z"), now),
+            "about 2 hours ago"
+        );
+        assert_eq!(
+            display_field_value_at(&relative, &json!("2026-11-28T15:58:46.641Z"), now),
+            "2 days ago"
+        );
+
+        let absolute = active_field("createdAt", "createdAt", "DATE_TIME");
+        assert_eq!(
+            display_field_value_at(&absolute, &json!("2026-11-30T15:58:46.641Z"), now),
+            "Nov 30, 2026 15:58"
+        );
+
+        let mut date = active_field("closeDate", "closeDate", "DATE");
+        date.settings = Some(json!({"displayFormat": "RELATIVE"}));
+        assert_eq!(
+            display_field_value_at(&date, &json!("2026-11-30"), now),
+            "Today"
+        );
     }
 
     #[test]
