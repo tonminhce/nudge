@@ -8,9 +8,9 @@ use tokio::time::sleep;
 use uuid::Uuid;
 
 use crate::webhook::dispatch::{
-    deliver_webhook_requests, prepare_record_events, transform_event_batch_to_webhook_requests,
+    prepare_metadata_events, prepare_record_events, transform_event_batch_to_webhook_requests,
     transform_metadata_event_batch_to_webhook_requests, MetadataEventBatchInput,
-    RecordEventBatchInput,
+    PreparedMetadataEvent, RecordEventBatchInput,
 };
 use crate::webhook::matching::{
     find_webhooks_matching_event_name, find_webhooks_matching_metadata_event_name,
@@ -139,9 +139,16 @@ fn current_subscription<'a>(
     webhooks: &'a [WebhookSubscription],
     job: &QueuedWebhookJob,
 ) -> Option<&'a WebhookSubscription> {
-    find_webhooks_matching_event_name(webhooks, &job.event_name)
-        .into_iter()
-        .find(|webhook| webhook.id == job.webhook_id)
+    match &job.delivery {
+        crate::webhook::dispatch::PreparedWebhookDelivery::Record(_) => {
+            find_webhooks_matching_event_name(webhooks, &job.event_name)
+        }
+        crate::webhook::dispatch::PreparedWebhookDelivery::Metadata(_) => {
+            find_webhooks_matching_metadata_event_name(webhooks, &job.event_name)
+        }
+    }
+    .into_iter()
+    .find(|webhook| webhook.id == job.webhook_id)
 }
 
 fn log_webhook_response(workspace_id: &str, outcome: &WebhookDeliveryOutcome) {
@@ -304,18 +311,26 @@ impl WebhookDispatcher {
                 .map(|_| ());
         };
 
-        let admission = match admit_webhook_event(connection, &claimed.job.workspace_id, 1).await {
-            Ok(admission) => admission,
-            Err(_) => {
-                tracing::error!(
-                    workspace_id = claimed.job.workspace_id.as_str(),
-                    error_kind = "redis",
-                    "webhook speed bucket unavailable; allowing the delivery"
-                );
-                SpeedBucketOutcome {
-                    admitted_count: 1,
-                    exhausted_bucket_position: 0,
-                    retry_after_ms: 0,
+        let admission = if claimed.job.rate_limit_admitted {
+            SpeedBucketOutcome {
+                admitted_count: 1,
+                exhausted_bucket_position: 0,
+                retry_after_ms: 0,
+            }
+        } else {
+            match admit_webhook_event(connection, &claimed.job.workspace_id, 1).await {
+                Ok(admission) => admission,
+                Err(_) => {
+                    tracing::error!(
+                        workspace_id = claimed.job.workspace_id.as_str(),
+                        error_kind = "redis",
+                        "webhook speed bucket unavailable; allowing the delivery"
+                    );
+                    SpeedBucketOutcome {
+                        admitted_count: 1,
+                        exhausted_bucket_position: 0,
+                        retry_after_ms: 0,
+                    }
                 }
             }
         };
@@ -383,81 +398,62 @@ impl WebhookDispatcher {
     pub async fn dispatch_metadata_events(
         &self,
         batch: &MetadataEventBatchInput,
-    ) -> Vec<WebhookDeliveryOutcome> {
-        match load_workspace_webhooks(&self.pool, &batch.workspace_id).await {
-            Ok(webhooks) => {
-                self.deliver(
-                    &batch.workspace_id,
-                    metadata_requests_for_webhooks(batch, &webhooks),
-                )
-                .await
-            }
-            Err(error) => {
-                tracing::error!(
-                    workspace_id = batch.workspace_id.as_str(),
-                    error_kind = error.log_kind(),
-                    "loading the webhook subscriptions failed, dropping the metadata batch"
-                );
-                Vec::new()
-            }
-        }
+    ) -> Result<WebhookEnqueueCounts, WebhookDispatchError> {
+        let webhooks = load_workspace_webhooks(&self.pool, &batch.workspace_id).await?;
+        let matched = find_webhooks_matching_metadata_event_name(&webhooks, &batch.name)
+            .into_iter()
+            .cloned()
+            .collect::<Vec<_>>();
+        let prepared = prepare_metadata_events(batch, &matched);
+        let admitted = self
+            .admit_metadata_events(&batch.workspace_id, prepared)
+            .await;
+
+        self.queue
+            .enqueue_metadata_many(&admitted)
+            .await
+            .map_err(|error| WebhookDispatchError::Queue(error.log_kind().to_string()))
     }
 
-    async fn deliver(
+    async fn admit_metadata_events(
         &self,
         workspace_id: &str,
-        requests: Vec<WebhookDeliveryRequest>,
-    ) -> Vec<WebhookDeliveryOutcome> {
-        if requests.is_empty() {
-            return Vec::new();
+        events: Vec<PreparedMetadataEvent>,
+    ) -> Vec<PreparedMetadataEvent> {
+        if events.is_empty() {
+            return events;
         }
 
-        let admitted = self.admit_requests(workspace_id, requests).await;
-        let outcomes = deliver_webhook_requests(Arc::clone(&self.http), admitted).await;
-
-        for outcome in &outcomes {
-            log_webhook_response(workspace_id, outcome);
-        }
-
-        outcomes
+        let admitted_count = self.admitted_event_count(workspace_id, events.len()).await;
+        slice_admitted_events(events, admitted_count)
     }
 
-    async fn admit_requests(
-        &self,
-        workspace_id: &str,
-        requests: Vec<WebhookDeliveryRequest>,
-    ) -> Vec<WebhookDeliveryRequest> {
-        if requests.is_empty() {
-            return requests;
-        }
-
-        let requested = requests.len() as u64;
-        let admitted_count = match self.consume_tokens(workspace_id, requested).await {
-            Ok(admitted_count) => admitted_count,
+    async fn admitted_event_count(&self, workspace_id: &str, requested: usize) -> u64 {
+        let requested = requested as u64;
+        match self.consume_tokens(workspace_id, requested).await {
+            Ok(admitted_count) => {
+                if admitted_count < requested {
+                    tracing::warn!(
+                        "{}",
+                        throttled_webhook_calls_message(
+                            workspace_id,
+                            requested - admitted_count,
+                            WEBHOOK_CALL_RATE_LIMITING_LIMIT,
+                            WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS,
+                        )
+                    );
+                }
+                admitted_count
+            }
             Err(_) => {
                 tracing::error!(
                     workspace_id,
                     error_kind = "redis",
                     "Usage limit enforcement degraded: the webhook speed bucket is unavailable"
                 );
-
-                return requests;
+                requested
             }
-        };
-
-        if admitted_count < requested {
-            tracing::warn!(
-                "{}",
-                throttled_webhook_calls_message(
-                    workspace_id,
-                    requested - admitted_count,
-                    WEBHOOK_CALL_RATE_LIMITING_LIMIT,
-                    WEBHOOK_CALL_RATE_LIMITING_TTL_IN_MS,
-                )
-            );
         }
-
-        slice_admitted_events(requests, admitted_count)
     }
 
     async fn consume_tokens(
@@ -547,7 +543,13 @@ pub fn spawn_metadata_event_delivery(batch: MetadataEventBatchInput) -> bool {
     }
 
     tokio::spawn(async move {
-        dispatcher.dispatch_metadata_events(&batch).await;
+        if let Err(error) = dispatcher.dispatch_metadata_events(&batch).await {
+            tracing::error!(
+                workspace_id = batch.workspace_id.as_str(),
+                error_kind = error.log_kind(),
+                "enqueueing the metadata webhook batch failed, dropping the batch"
+            );
+        }
     });
 
     true
@@ -903,7 +905,8 @@ mod tests {
             workspace_id: prepared.workspace_id,
             webhook_id: prepared.webhook_id,
             event_name: prepared.event_name,
-            delivery: prepared.delivery,
+            delivery: crate::webhook::dispatch::PreparedWebhookDelivery::Record(prepared.delivery),
+            rate_limit_admitted: false,
             attempts: 0,
             state: crate::webhook::queue::QueuedWebhookState::Pending,
             lease_token: None,
@@ -1040,10 +1043,10 @@ mod tests {
             &[subscription("wildcard", &["*.*"])],
         );
         let admitted = dispatcher
-            .admit_requests("workspace-1", requests.clone())
+            .admitted_event_count("workspace-1", requests.len())
             .await;
 
-        assert_eq!(admitted, requests);
+        assert_eq!(admitted, requests.len() as u64);
     }
 
     #[test]
