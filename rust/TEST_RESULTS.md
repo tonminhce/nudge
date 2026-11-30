@@ -360,3 +360,12 @@ The merge roots were compared by GraphQL introspection: the reference and Nudge 
 returned a preview id and with `dryRun: false` returned the priority record id while the second
 record disappeared; both probe records were deleted afterwards. Evidence:
 `parity/reference/merge-people-live.json`.
+
+### File upload flow (2026-11-30)
+
+Live on the local stack: `createFileUpload` with `fileFolder: files-field` and the person's FILES
+field returned a signed upload URL, `PUT` of the bytes answered 204 and `completeFileUpload`
+returned the file with its path, size and signed download URL. The first attempt failed with
+`STORAGE_INCONSISTENT` / `no column found for name: workspace_id`, which the `sqlx` rename fix in
+`crates/server/src/file/upload.rs` resolves; `file::upload::db_tests` now covers the row mapping.
+The probe file row and its bytes were removed afterwards.

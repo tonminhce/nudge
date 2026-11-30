@@ -149,13 +149,17 @@ pub struct UploadTarget {
 #[derive(Debug, Clone, sqlx::FromRow)]
 struct StoredFileRow {
     id: Uuid,
+    #[sqlx(rename = "workspaceId")]
     workspace_id: Option<Uuid>,
     path: String,
     size: i64,
+    #[sqlx(rename = "mimeType")]
     mime_type: String,
     status: String,
+    #[sqlx(rename = "applicationId")]
     application_id: Uuid,
     settings: Option<Value>,
+    #[sqlx(rename = "createdAt")]
     created_at: DateTime<Utc>,
 }
 
@@ -1407,5 +1411,56 @@ pub async fn cleanup_loop(state: AppState) {
             Ok(_) => {}
             Err(error) => tracing::warn!(code = error.code.as_str(), "stale file cleanup failed"),
         }
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::query::runner::test_support::seeded_workspace;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+
+    #[tokio::test]
+    async fn the_stored_file_row_reads_the_camel_case_core_columns() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url).await.expect("seeded file workspace");
+        let application_id: (Uuid,) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application");
+        let file_id = Uuid::new_v4();
+        let path = format!("files-field/{file_id}.txt");
+
+        sqlx::query(
+            "INSERT INTO core.file \
+             (id, size, \"workspaceId\", \"applicationId\", path, \"mimeType\", status, settings, \
+              \"contentSha256\") \
+             VALUES ($1, 12, $2, $3, $4, 'text/plain', 'UPLOADED', NULL, NULL)",
+        )
+        .bind(file_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id.0)
+        .bind(&path)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("inserting the file row");
+
+        let file = find_file(&seeded.state, seeded.workspace_id, file_id)
+            .await
+            .expect("reading the file row");
+
+        assert_eq!(file.id, file_id);
+        assert_eq!(file.workspace_id, Some(seeded.workspace_id));
+        assert_eq!(file.application_id, application_id.0);
+        assert_eq!(file.path, path);
+        assert_eq!(file.size, 12);
+        assert_eq!(file.mime_type, "text/plain");
+        assert_eq!(file.status, "UPLOADED");
     }
 }

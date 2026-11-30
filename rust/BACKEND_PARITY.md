@@ -227,3 +227,14 @@ with the upstream operand for each rule, and the view's filters then drive the q
 `startsWith` and `endsWith` have no upstream operand that means the same thing, so those rules
 stay local for the session and the interface says so. Browser evidence:
 `parity/ui/view-filter-evidence.json`.
+
+## File upload plane (VERIFIED 2026-11-30)
+
+`createFileUpload` returns the upstream `FileUploadTarget` (`fileId`, `uploadUrl`, `contentType`,
+`expiresAt`), the signed `PUT /file-upload/{id}` accepts the bytes and `completeFileUpload` returns
+the `FileWithSignedUrl` with the path, size and a signed download URL. The live check found that
+the upload could never finish: `StoredFileRow` mapped the core columns by their snake_case field
+names while the queries select `"workspaceId"`, `"mimeType"`, `"applicationId"` and `"createdAt"`,
+so every read failed with `no column found for name: workspace_id`. The row now carries the
+matching `sqlx` renames and `file::upload::db_tests::the_stored_file_row_reads_the_camel_case_core_columns`
+guards it.
