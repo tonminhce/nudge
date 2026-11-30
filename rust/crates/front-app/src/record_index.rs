@@ -1215,6 +1215,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     filter: applied_filter.get_untracked(),
                     order_by: applied_order.get_untracked(),
                     depth,
+                    limit: Some(200),
                 },
                 &cancellation,
             )
