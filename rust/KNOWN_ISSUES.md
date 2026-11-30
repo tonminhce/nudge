@@ -2,10 +2,6 @@
 
 ## Critical correctness/security
 
-- `cargo audit` currently reports five vulnerabilities: `crypto-bigint 0.5.5`,
-  `libsqlite3-sys 0.30.1`, `quick-xml 0.37.5` (two advisories) and `rsa 0.9.10`.
-  A dedicated dependency-security branch is in progress; do not claim a production
-  security gate until `cargo audit` reports zero vulnerabilities.
 - Transactional email delivery now persists to a Redis queue with lease fencing,
   four bounded attempts and a graceful drain, verified against isolated Redis 7;
   live SMTP delivery parity with the reference container is still unmeasured.
