@@ -20,6 +20,9 @@ pub const RETRY_AFTER_HEADER: &str = "retry-after";
 pub const RATE_LIMIT_LIMIT_HEADER: &str = "x-ratelimit-limit";
 pub const RATE_LIMIT_REMAINING_HEADER: &str = "x-ratelimit-remaining";
 pub const RATE_LIMIT_RESET_HEADER: &str = "x-ratelimit-reset";
+pub const SERVICE_UNAVAILABLE: &str = "SERVICE_UNAVAILABLE";
+pub const UNAVAILABLE_MESSAGE: &str =
+    "The rate limit service is temporarily unavailable, please retry.";
 
 pub fn retry_after_seconds(retry_after_ms: u64) -> u64 {
     retry_after_ms.div_ceil(1_000).max(1)
@@ -113,6 +116,25 @@ pub fn rest_denial_response(error: &RateLimitError) -> Response {
         Json(rest_body(error, retry_after)),
     )
         .into_response()
+}
+
+pub fn graphql_unavailable_response() -> Response {
+    let error = GraphQlError::new(UNAVAILABLE_MESSAGE.to_string(), SERVICE_UNAVAILABLE);
+    let payload = json!({
+        "errors": [error.to_json()],
+    });
+
+    (StatusCode::SERVICE_UNAVAILABLE, Json(payload)).into_response()
+}
+
+pub fn rest_unavailable_response() -> Response {
+    let body = json!({
+        "statusCode": StatusCode::SERVICE_UNAVAILABLE.as_u16(),
+        "error": SERVICE_UNAVAILABLE,
+        "messages": [UNAVAILABLE_MESSAGE],
+    });
+
+    (StatusCode::SERVICE_UNAVAILABLE, Json(body)).into_response()
 }
 
 #[cfg(test)]

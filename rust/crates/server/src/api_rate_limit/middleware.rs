@@ -8,7 +8,9 @@ use crate::auth::middleware::AuthContext;
 use crate::state::AppState;
 
 use super::error::graphql_denial_response;
+use super::error::graphql_unavailable_response;
 use super::error::rest_denial_response;
+use super::error::rest_unavailable_response;
 use super::spenders_from_auth;
 use super::try_consume_api_speed_limit;
 use super::Admission;
@@ -25,6 +27,13 @@ impl ApiSurface {
         match self {
             ApiSurface::Graphql => graphql_denial_response(error),
             ApiSurface::Rest => rest_denial_response(error),
+        }
+    }
+
+    fn unavailable(self) -> Response {
+        match self {
+            ApiSurface::Graphql => graphql_unavailable_response(),
+            ApiSurface::Rest => rest_unavailable_response(),
         }
     }
 }
@@ -69,8 +78,8 @@ async fn enforce(state: AppState, request: Request, next: Next, surface: ApiSurf
     let mut connection = match state.redis.get_multiplexed_async_connection().await {
         Ok(connection) => connection,
         Err(error) => {
-            tracing::error!(%error, "the api rate limit bucket is unavailable; admitting the request");
-            return next.run(Request::from_parts(parts, body)).await;
+            tracing::error!(%error, "the api rate limit bucket is unavailable; refusing the request");
+            return surface.unavailable();
         }
     };
 
@@ -84,8 +93,8 @@ async fn enforce(state: AppState, request: Request, next: Next, surface: ApiSurf
     {
         Ok(admission) => admission,
         Err(error) => {
-            tracing::error!(%error, "the api rate limit bucket failed; admitting the request");
-            return next.run(Request::from_parts(parts, body)).await;
+            tracing::error!(%error, "the api rate limit bucket failed; refusing the request");
+            return surface.unavailable();
         }
     };
 
@@ -195,6 +204,7 @@ mod tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: Some(api_key_id),
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: None,
@@ -210,6 +220,7 @@ mod tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: Some(ApplicationIdentity {
@@ -483,6 +494,7 @@ mod tests {
             user_workspace_id: Some(Uuid::new_v4()),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: None,
@@ -626,6 +638,7 @@ mod tests {
             user_workspace_id: Some(Uuid::new_v4()),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: Some(ApplicationIdentity {
@@ -659,5 +672,45 @@ mod tests {
             .await
             .expect("sending the over-budget request");
         assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_redis_refuses_the_graphql_request_instead_of_admitting_it() {
+        let state = test_state("redis://127.0.0.1:1/0", 30_000, 100, 100, 60_000, 500);
+        let auth = api_key_auth(Uuid::new_v4(), Uuid::new_v4());
+
+        let response = test_router(state)
+            .oneshot(request_with_auth(Method::POST, "/graphql", &auth))
+            .await
+            .expect("sending the request against a dead redis");
+
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let payload = body_json(response).await;
+        let extensions = &payload["errors"][0]["extensions"];
+
+        assert_eq!(extensions["code"], "SERVICE_UNAVAILABLE");
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_redis_refuses_the_rest_request_instead_of_admitting_it() {
+        let state = test_state("redis://127.0.0.1:1/0", 30_000, 100, 100, 60_000, 500);
+        let auth = api_key_auth(Uuid::new_v4(), Uuid::new_v4());
+
+        let response = test_router(state)
+            .oneshot(request_with_auth(Method::GET, "/rest", &auth))
+            .await
+            .expect("sending the request against a dead redis");
+
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let payload = body_json(response).await;
+
+        assert_eq!(payload["statusCode"], 503);
+        assert_eq!(payload["error"], "SERVICE_UNAVAILABLE");
+        assert_eq!(
+            payload["messages"][0],
+            "The rate limit service is temporarily unavailable, please retry."
+        );
     }
 }

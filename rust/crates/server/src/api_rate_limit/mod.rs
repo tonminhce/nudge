@@ -438,6 +438,7 @@ mod tests {
             user_workspace_id: carry_user_identity.then(Uuid::new_v4),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: Some(ApplicationIdentity {
@@ -480,6 +481,7 @@ mod tests {
             user_workspace_id: Some(Uuid::new_v4()),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: None,
@@ -499,6 +501,7 @@ mod tests {
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: Some(api_key_id),
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: None,

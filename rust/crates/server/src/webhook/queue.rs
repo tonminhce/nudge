@@ -112,8 +112,6 @@ pub struct QueuedWebhookJob {
     pub webhook_id: String,
     pub event_name: String,
     pub delivery: PreparedWebhookDelivery,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub rate_limit_admitted: bool,
     #[serde(skip)]
     pub attempts: u32,
     #[serde(skip, default = "pending_state")]
@@ -122,10 +120,6 @@ pub struct QueuedWebhookJob {
     pub lease_token: Option<String>,
     #[serde(skip)]
     pub lease_until: Option<u64>,
-}
-
-fn is_false(value: &bool) -> bool {
-    !value
 }
 
 fn pending_state() -> QueuedWebhookState {
@@ -140,7 +134,6 @@ impl QueuedWebhookJob {
             webhook_id: event.webhook_id.clone(),
             event_name: event.event_name.clone(),
             delivery: PreparedWebhookDelivery::Record(event.delivery.clone()),
-            rate_limit_admitted: false,
             attempts: 0,
             state: QueuedWebhookState::Pending,
             lease_token: None,
@@ -155,7 +148,6 @@ impl QueuedWebhookJob {
             webhook_id: event.webhook_id.clone(),
             event_name: event.event_name.clone(),
             delivery: PreparedWebhookDelivery::Metadata(event.delivery.clone()),
-            rate_limit_admitted: true,
             attempts: 0,
             state: QueuedWebhookState::Pending,
             lease_token: None,
@@ -1095,7 +1087,6 @@ mod tests {
             .expect("claiming metadata webhook job")
             .expect("metadata webhook job is queued");
         assert_eq!(claimed.job.id, prepared[0].delivery_id);
-        assert!(claimed.job.rate_limit_admitted);
         assert!(matches!(
             &claimed.job.delivery,
             PreparedWebhookDelivery::Metadata(_)

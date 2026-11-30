@@ -24,17 +24,35 @@ pub struct AuthContext {
     pub user_workspace_id: Option<Uuid>,
     pub workspace_member_id: Option<Uuid>,
     pub api_key_id: Option<Uuid>,
+    pub api_key_name: Option<String>,
     pub agent_id: Option<Uuid>,
     pub auth_provider: Option<String>,
     pub application: Option<ApplicationIdentity>,
     pub is_impersonating: bool,
 }
 
-fn uuid_claim(payload: &Value, key: &str) -> Option<Uuid> {
-    payload
-        .get(key)
-        .and_then(Value::as_str)
-        .and_then(|raw| Uuid::parse_str(raw).ok())
+fn uuid_claim(payload: &Value, key: &str) -> AuthResult<Option<Uuid>> {
+    let Some(raw) = payload.get(key) else {
+        return Ok(None);
+    };
+    if raw.is_null() {
+        return Ok(None);
+    }
+    let Some(text) = raw.as_str() else {
+        return Err(AuthError::invalid_jwt_token_type("Invalid token"));
+    };
+    Uuid::parse_str(text)
+        .map(Some)
+        .map_err(|_| AuthError::invalid_jwt_token_type("Invalid token"))
+}
+
+fn first_uuid_claim(payload: &Value, keys: &[&str]) -> AuthResult<Option<Uuid>> {
+    for key in keys {
+        if let Some(id) = uuid_claim(payload, key)? {
+            return Ok(Some(id));
+        }
+    }
+    Ok(None)
 }
 
 fn string_claim(payload: &Value, key: &str) -> Option<String> {
@@ -51,8 +69,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
 
     match token_type {
         TokenType::ApiKey => {
-            let workspace_id = uuid_claim(payload, "workspaceId")
-                .or_else(|| uuid_claim(payload, "sub"))
+            let workspace_id = first_uuid_claim(payload, &["workspaceId", "sub"])?
                 .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
 
             Ok(AuthContext {
@@ -61,8 +78,9 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 workspace_id: Some(workspace_id),
                 user_workspace_id: None,
                 workspace_member_id: None,
-                api_key_id: uuid_claim(payload, "jti"),
-                agent_id: uuid_claim(payload, "agentId"),
+                api_key_id: uuid_claim(payload, "jti")?,
+                api_key_name: None,
+                agent_id: uuid_claim(payload, "agentId")?,
                 auth_provider: None,
                 application: None,
                 is_impersonating: false,
@@ -70,32 +88,33 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
         }
         TokenType::WorkspaceAgnostic => Ok(AuthContext {
             token_type,
-            user_id: uuid_claim(payload, "userId").or_else(|| uuid_claim(payload, "sub")),
+            user_id: first_uuid_claim(payload, &["userId", "sub"])?,
             workspace_id: None,
             user_workspace_id: None,
             workspace_member_id: None,
             api_key_id: None,
-            agent_id: uuid_claim(payload, "agentId"),
+            api_key_name: None,
+            agent_id: uuid_claim(payload, "agentId")?,
             auth_provider: string_claim(payload, "authProvider"),
             application: None,
             is_impersonating: false,
         }),
         TokenType::Access | TokenType::Playground => {
-            let user_id = uuid_claim(payload, "userId")
-                .or_else(|| uuid_claim(payload, "sub"))
+            let user_id = first_uuid_claim(payload, &["userId", "sub"])?
                 .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
 
-            let workspace_id = uuid_claim(payload, "workspaceId")
+            let workspace_id = uuid_claim(payload, "workspaceId")?
                 .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
 
             Ok(AuthContext {
                 token_type,
                 user_id: Some(user_id),
                 workspace_id: Some(workspace_id),
-                user_workspace_id: uuid_claim(payload, "userWorkspaceId"),
-                workspace_member_id: uuid_claim(payload, "workspaceMemberId"),
+                user_workspace_id: uuid_claim(payload, "userWorkspaceId")?,
+                workspace_member_id: uuid_claim(payload, "workspaceMemberId")?,
                 api_key_id: None,
-                agent_id: uuid_claim(payload, "agentId"),
+                api_key_name: None,
+                agent_id: uuid_claim(payload, "agentId")?,
                 auth_provider: string_claim(payload, "authProvider"),
                 application: None,
                 is_impersonating: payload
@@ -105,25 +124,36 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
             })
         }
         TokenType::Application => {
-            let application_id = uuid_claim(payload, "sub")
-                .or_else(|| uuid_claim(payload, "applicationId"))
+            let application_id = first_uuid_claim(payload, &["sub", "applicationId"])?
                 .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
 
-            let workspace_id = uuid_claim(payload, "workspaceId")
+            let workspace_id = uuid_claim(payload, "workspaceId")?
                 .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+
+            let application_authorization_id = match payload.get("applicationAuthorizationId") {
+                None => None,
+                Some(raw) => Some(
+                    raw.as_str()
+                        .and_then(|claim| Uuid::parse_str(claim).ok())
+                        .ok_or_else(|| {
+                            AuthError::unauthenticated("Application authorization was revoked")
+                        })?,
+                ),
+            };
 
             Ok(AuthContext {
                 token_type,
-                user_id: uuid_claim(payload, "userId"),
+                user_id: uuid_claim(payload, "userId")?,
                 workspace_id: Some(workspace_id),
-                user_workspace_id: uuid_claim(payload, "userWorkspaceId"),
+                user_workspace_id: uuid_claim(payload, "userWorkspaceId")?,
                 workspace_member_id: None,
                 api_key_id: None,
-                agent_id: uuid_claim(payload, "agentId"),
+                api_key_name: None,
+                agent_id: uuid_claim(payload, "agentId")?,
                 auth_provider: None,
                 application: Some(ApplicationIdentity {
                     application_id,
-                    application_authorization_id: uuid_claim(payload, "applicationAuthorizationId"),
+                    application_authorization_id,
                     universal_identifier: None,
                     name: None,
                 }),
@@ -169,11 +199,25 @@ async fn resolve_application_identity(
         application.name = application_name;
     }
 
-    if context.user_id.is_some() && context.user_workspace_id.is_some() {
+    let has_full_user_pair = drop_partial_application_user_claims(context);
+
+    if has_full_user_pair {
         resolve_application_user_context(&state.core_pool, context).await?;
     }
 
     Ok(())
+}
+
+fn drop_partial_application_user_claims(context: &mut AuthContext) -> bool {
+    let has_user = context.user_id.is_some();
+    let has_user_workspace = context.user_workspace_id.is_some();
+
+    if has_user != has_user_workspace {
+        context.user_id = None;
+        context.user_workspace_id = None;
+    }
+
+    has_user && has_user_workspace
 }
 
 async fn fetch_application_identity(
@@ -368,12 +412,14 @@ impl FromRequestParts<AppState> for AuthContext {
             let mut context = parse_payload(&payload)?;
 
             if context.token_type == TokenType::ApiKey {
-                super::api_keys::validate_api_key_for_auth(
+                let api_key_name = super::api_keys::validate_api_key_for_auth(
                     state,
                     context.workspace_id,
                     context.api_key_id,
                 )
                 .await?;
+
+                context.api_key_name = api_key_name;
             }
 
             if context.token_type == TokenType::Application {
@@ -532,6 +578,143 @@ mod tests {
             None,
             None,
         ));
+    }
+
+    #[test]
+    fn a_malformed_application_authorization_id_is_rejected_not_silently_dropped() {
+        let error = parse_payload(&json!({
+            "type": "APPLICATION_ACCESS",
+            "sub": Uuid::new_v4(),
+            "workspaceId": Uuid::new_v4(),
+            "applicationAuthorizationId": "not-a-uuid",
+        }))
+        .expect_err("a malformed authorization id");
+
+        assert_eq!(error.status, 401);
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages[0], "Application authorization was revoked");
+
+        let application_id = Uuid::new_v4();
+        let context = parse_payload(&json!({
+            "type": "APPLICATION_ACCESS",
+            "sub": application_id,
+            "workspaceId": Uuid::new_v4(),
+            "applicationAuthorizationId": Uuid::new_v4().to_string(),
+        }))
+        .expect("a well-formed authorization id");
+
+        assert!(context
+            .application
+            .expect("the application identity")
+            .application_authorization_id
+            .is_some());
+    }
+
+    #[test]
+    fn partial_application_user_claims_fall_back_to_the_application_context() {
+        let mut user_only = AuthContext {
+            token_type: TokenType::Application,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        assert!(!drop_partial_application_user_claims(&mut user_only));
+        assert_eq!(user_only.user_id, None);
+        assert_eq!(user_only.user_workspace_id, None);
+
+        let mut workspace_only = AuthContext {
+            user_id: None,
+            user_workspace_id: Some(Uuid::new_v4()),
+            ..user_only.clone()
+        };
+
+        assert!(!drop_partial_application_user_claims(&mut workspace_only));
+        assert_eq!(workspace_only.user_id, None);
+        assert_eq!(workspace_only.user_workspace_id, None);
+
+        let user_id = Uuid::new_v4();
+        let user_workspace_id = Uuid::new_v4();
+        let mut full_pair = AuthContext {
+            user_id: Some(user_id),
+            user_workspace_id: Some(user_workspace_id),
+            ..user_only.clone()
+        };
+
+        assert!(drop_partial_application_user_claims(&mut full_pair));
+        assert_eq!(full_pair.user_id, Some(user_id));
+        assert_eq!(full_pair.user_workspace_id, Some(user_workspace_id));
+
+        let mut without_claims = AuthContext {
+            user_id: None,
+            user_workspace_id: None,
+            ..user_only
+        };
+
+        assert!(!drop_partial_application_user_claims(&mut without_claims));
+        assert_eq!(without_claims.user_id, None);
+        assert_eq!(without_claims.user_workspace_id, None);
+    }
+
+    #[test]
+    fn a_malformed_present_agent_id_claim_is_rejected_not_dropped() {
+        for agent_id in [Value::from("not-a-uuid"), Value::from(12345)] {
+            let error = parse_payload(&json!({
+                "type": "ACCESS",
+                "userId": Uuid::new_v4(),
+                "userWorkspaceId": Uuid::new_v4(),
+                "workspaceId": Uuid::new_v4(),
+                "agentId": agent_id,
+            }))
+            .expect_err("a malformed agentId claim");
+
+            assert_eq!(error.status, 403);
+            assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+            assert_eq!(error.messages[0], "Invalid token");
+        }
+
+        let context = parse_payload(&json!({
+            "type": "ACCESS",
+            "userId": Uuid::new_v4(),
+            "userWorkspaceId": Uuid::new_v4(),
+            "workspaceId": Uuid::new_v4(),
+            "agentId": Uuid::new_v4(),
+        }))
+        .expect("a well-formed agentId claim");
+
+        assert!(context.agent_id.is_some());
+    }
+
+    #[test]
+    fn a_malformed_application_user_claim_is_rejected_not_silently_dropped() {
+        let error = parse_payload(&json!({
+            "type": "APPLICATION_ACCESS",
+            "sub": Uuid::new_v4(),
+            "workspaceId": Uuid::new_v4(),
+            "userId": "not-a-uuid",
+        }))
+        .expect_err("a malformed userId claim");
+
+        assert_eq!(error.status, 403);
+        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+        assert_eq!(error.messages[0], "Invalid token");
+
+        let null_user_id = parse_payload(&json!({
+            "type": "APPLICATION_ACCESS",
+            "sub": Uuid::new_v4(),
+            "workspaceId": Uuid::new_v4(),
+            "userId": null,
+        }))
+        .expect("a null userId claim counts as absent");
+
+        assert_eq!(null_user_id.user_id, None);
     }
 
     #[tokio::test]
@@ -893,6 +1076,7 @@ mod tests {
             user_workspace_id: Some(user_workspace_id),
             workspace_member_id: None,
             api_key_id: None,
+            api_key_name: None,
             agent_id: None,
             auth_provider: None,
             application: None,

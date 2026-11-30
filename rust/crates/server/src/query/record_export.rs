@@ -2183,6 +2183,7 @@ mod tests {
             user_workspace_id: token_uuid(&claims, "userWorkspaceId"),
             workspace_member_id: token_uuid(&claims, "workspaceMemberId"),
             api_key_id: token_uuid(&claims, "jti"),
+            api_key_name: None,
             agent_id: token_uuid(&claims, "agentId"),
             auth_provider: claims
                 .get("authProvider")
