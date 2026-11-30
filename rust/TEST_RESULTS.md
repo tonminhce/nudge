@@ -679,7 +679,9 @@ column checks come separately from `assertCanRunOperationOrThrow({selectedColumn
   `percentageNotEmpty` aggregate and that a readable grouping still returns its two groups.
   Restricted-filter oracle — database
   `restricted_field_filters_cannot_reveal_group_counts` (`query/visibility.rs:2985`). Relation-filter
-  RLS — the four tests above.
+  RLS — the four tests above. The percentage decode fix (`c602a36`) is covered by
+  `percentage_aggregates_decode_as_numbers_in_aggregate_and_group_by` (`query/runner/aggregate.rs:671`).
+  Harness log lines for each: `1052`, `1061`, `823`, `824`, `1051`, `1110`, `1111`, `1130`.
 - The EOF blank line that `git diff --check origin/main..HEAD` flagged at `rust/TEST_RESULTS.md:609`
   is gone; `git diff --check` is clean for the working tree and after the commit.
 - Gates on this tree: `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets --
