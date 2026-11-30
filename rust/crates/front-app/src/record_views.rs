@@ -26,6 +26,7 @@ use web_sys::KeyboardEvent;
 
 use crate::app::AuthState;
 use crate::records::update_record;
+use crate::records::RecordGroupPageState;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecordViewType {
@@ -39,6 +40,8 @@ pub enum RecordViewType {
 pub struct KanbanViewOptions {
     pub group_counts: Vec<(Option<String>, usize)>,
     pub relation_group_labels: HashMap<String, String>,
+    pub group_pages: HashMap<Option<String>, RecordGroupPageState>,
+    pub on_load_more: Callback<Option<String>>,
     pub on_drop_success: Callback<()>,
     pub token: Option<String>,
 }
@@ -86,7 +89,7 @@ pub fn alternate_view(
             view! { <RecordListView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
         }
         RecordViewType::Kanban => {
-            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts relation_group_labels=kanban_options.relation_group_labels on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
+            view! { <RecordKanbanView records=records object=object view_metadata=view_metadata view_id=view_id group_counts=kanban_options.group_counts relation_group_labels=kanban_options.relation_group_labels group_pages=kanban_options.group_pages on_load_more=kanban_options.on_load_more on_drop_success=kanban_options.on_drop_success token=kanban_options.token /> }.into_any()
         }
         RecordViewType::Calendar => {
             view! { <RecordCalendarView records=records object=object view_metadata=view_metadata view_id=view_id /> }.into_any()
@@ -582,6 +585,8 @@ pub fn RecordKanbanView(
     view_id: Option<String>,
     group_counts: Vec<(Option<String>, usize)>,
     relation_group_labels: HashMap<String, String>,
+    group_pages: HashMap<Option<String>, RecordGroupPageState>,
+    on_load_more: Callback<Option<String>>,
     on_drop_success: Callback<()>,
     token: Option<String>,
 ) -> impl IntoView {
@@ -689,6 +694,10 @@ pub fn RecordKanbanView(
                     let target_count = column.count;
                     let target_title = column.title.clone();
                     let target_key = target_value.clone();
+                    let more_value = StoredValue::new(target_value.clone());
+                    let more_pages = group_pages.clone();
+                    let more_show_value = target_value.clone();
+                    let load_more_group = on_load_more;
                     let pending_for_drop = pending;
                     let move_record_for_drop = move_record_to_group;
                     let plural_for_cards = plural.clone();
@@ -838,6 +847,15 @@ pub fn RecordKanbanView(
                                     }
                                 </For>
                             </div>
+                            <Show when=move || more_pages.get(&more_show_value).is_some_and(|page| page.has_next_page)>
+                                <button
+                                    class="record-kanban-load-more"
+                                    type="button"
+                                    on:click=move |_| load_more_group.run(more_value.get_value())
+                                >
+                                    "Load more cards"
+                                </button>
+                            </Show>
                         </section>
                     }
                 }
@@ -1357,6 +1375,37 @@ mod tests {
     }
 
     #[test]
+    fn kanban_renders_all_records_loaded_across_column_pages_and_keeps_the_total_count() {
+        let object = custom_object();
+        let metadata = RecordViewMetadata::default();
+        let field = kanban_group_field(&object, &metadata, None);
+        let records = (0..65)
+            .map(|index| {
+                serde_json::json!({
+                    "id": format!("record-{index}"),
+                    "title": format!("Record {index}"),
+                    "stage": "QUALIFIED"
+                })
+            })
+            .collect::<Vec<_>>();
+        let columns = kanban_columns(
+            &records,
+            &field,
+            &metadata,
+            None,
+            &[(Some(String::from("QUALIFIED")), 65)],
+            &HashMap::new(),
+        );
+
+        let qualified = columns
+            .iter()
+            .find(|column| column.value.as_deref() == Some("QUALIFIED"))
+            .expect("qualified column");
+        assert_eq!(qualified.count, 65);
+        assert_eq!(qualified.records.len(), 65);
+    }
+
+    #[test]
     fn empty_kanban_board_keeps_empty_columns_visible_by_default() {
         let object = custom_object();
         let metadata = RecordViewMetadata::default();
@@ -1849,6 +1898,8 @@ mod tests {
                     view_id=Some(String::from("kanban"))
                     group_counts=group_counts
                     relation_group_labels=HashMap::new()
+                    group_pages=HashMap::new()
+                    on_load_more=Callback::new(|_: Option<String>| {})
                     on_drop_success=Callback::new(|_: ()| {})
                     token=Some(String::from("token"))
                 />

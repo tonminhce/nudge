@@ -66,7 +66,7 @@ impl RecordScanCancellation {
         self.cancelled.get()
     }
 
-    fn ensure_active(&self) -> Result<(), String> {
+    pub(crate) fn ensure_active(&self) -> Result<(), String> {
         if self.is_cancelled() {
             Err(String::from("Record scan cancelled"))
         } else {
@@ -89,6 +89,12 @@ pub struct RecordPageArgs {
     pub order_by: Option<Value>,
     pub depth: usize,
     pub include_total_count: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RecordGroupPageState {
+    pub end_cursor: Option<String>,
+    pub has_next_page: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -257,6 +263,22 @@ pub async fn load_records_cancellable(
     args: RecordPageArgs,
     cancellation: &RecordScanCancellation,
 ) -> Result<Value, String> {
+    load_records_page(token, object, args, 60, Some(cancellation.clone())).await
+}
+
+pub async fn load_record_group_page_cancellable(
+    token: &str,
+    object: &ObjectMetadata,
+    field: &front_core::projection::FieldMetadata,
+    group_value: Option<String>,
+    mut args: RecordPageArgs,
+    cancellation: &RecordScanCancellation,
+) -> Result<Value, String> {
+    args.filter = Some(record_group_count_filter(
+        args.filter,
+        field,
+        group_value.as_deref(),
+    ));
     load_records_page(token, object, args, 60, Some(cancellation.clone())).await
 }
 
@@ -586,16 +608,18 @@ pub fn end_cursor(response: &Value, plural: &str) -> Option<String> {
         .map(str::to_string)
 }
 
+pub fn has_next_page(response: &Value, plural: &str) -> bool {
+    response[plural]["pageInfo"]["hasNextPage"]
+        .as_bool()
+        .unwrap_or(false)
+}
+
 const UPDATE_VIEW_MUTATION: &str = r#"mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#;
 const CREATE_VIEW_MUTATION: &str = r#"mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#;
-const CREATE_MANY_VIEW_FIELDS_MUTATION: &str = r#"mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
-const CREATE_VIEW_FILTER_MUTATION: &str = r#"mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"#;
-const DESTROY_VIEW_FILTER_MUTATION: &str = r#"mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }"#;
-const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
-const DESTROY_VIEW_SORT_MUTATION: &str =
-    r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
+const REPLACE_VIEW_FILTERS_MUTATION: &str = r#"mutation ReplaceViewFilters($input: ReplaceViewFiltersInput!) { replaceViewFilters(input: $input) { id fieldMetadataId operand value viewId } }"#;
+const REPLACE_VIEW_SORTS_MUTATION: &str = r#"mutation ReplaceViewSorts($input: ReplaceViewSortsInput!) { replaceViewSorts(input: $input) { id fieldMetadataId direction viewId } }"#;
 
 pub const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
@@ -795,32 +819,27 @@ pub async fn set_view_filters(
     token: &str,
     view_id: &str,
     filters: &[ViewFilterPayload],
-    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+    _view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<(), String> {
-    for filter in view_metadata.filters_for_view(view_id) {
-        metadata_mutation(
-            token,
-            DESTROY_VIEW_FILTER_MUTATION,
-            json!({ "input": { "id": filter.id } }),
-        )
-        .await?;
-    }
-
-    for (position, filter) in filters.iter().enumerate() {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_FILTER_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
+    let filters = filters
+        .iter()
+        .enumerate()
+        .map(|(position, filter)| {
+            json!({
                 "fieldMetadataId": filter.field_metadata_id,
                 "operand": filter.operand,
                 "value": filter.value.clone().unwrap_or(Value::Null),
                 "subFieldName": filter.sub_field_name,
                 "positionInViewFilterGroup": position as f64,
-            }}),
-        )
-        .await?;
-    }
+            })
+        })
+        .collect::<Vec<_>>();
+    metadata_mutation(
+        token,
+        REPLACE_VIEW_FILTERS_MUTATION,
+        json!({ "input": { "viewId": view_id, "filters": filters } }),
+    )
+    .await?;
 
     Ok(())
 }
@@ -830,24 +849,17 @@ pub async fn set_view_sort(
     view_id: &str,
     field_metadata_id: &str,
     direction: &str,
-    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+    _view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<(), String> {
-    for sort in view_metadata.sorts_for_view(view_id) {
-        metadata_mutation(
-            token,
-            DESTROY_VIEW_SORT_MUTATION,
-            json!({ "input": { "id": sort.id } }),
-        )
-        .await?;
-    }
-
     metadata_mutation(
         token,
-        CREATE_VIEW_SORT_MUTATION,
+        REPLACE_VIEW_SORTS_MUTATION,
         json!({ "input": {
             "viewId": view_id,
-            "fieldMetadataId": field_metadata_id,
-            "direction": direction,
+            "sorts": [{
+                "fieldMetadataId": field_metadata_id,
+                "direction": direction,
+            }],
         }}),
     )
     .await?;
@@ -862,7 +874,7 @@ pub async fn create_view_from_current(
     view_type: &str,
     is_private: bool,
     main_group_by_field_metadata_id: Option<&str>,
-    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+    _view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Result<Value, String> {
     let input = create_view_input(
         source,
@@ -872,78 +884,10 @@ pub async fn create_view_from_current(
         main_group_by_field_metadata_id,
     )?;
     let created = metadata_mutation(token, CREATE_VIEW_MUTATION, json!({ "input": input })).await?;
-    let view = created
+    created
         .get("createView")
         .cloned()
-        .ok_or_else(|| "The createView mutation returned no view".to_string())?;
-    let view_id = view["id"]
-        .as_str()
-        .ok_or_else(|| "The createView mutation returned no id".to_string())?
-        .to_string();
-
-    let fields = view_metadata
-        .view_fields
-        .iter()
-        .filter(|field| field.view_id == source.id && field.is_active)
-        .map(|field| {
-            let mut input = json!({
-                "viewId": view_id,
-                "fieldMetadataId": field.field_metadata_id,
-                "isVisible": field.is_visible,
-                "isCanonical": field.is_canonical.unwrap_or(true),
-                "position": field.position,
-                "relationTargetFieldMetadataId": field.relation_target_field_metadata_id,
-                "viewFieldGroupId": field.view_field_group_id,
-            });
-            if field.size > 0 {
-                input["size"] = json!(field.size);
-            }
-            if let Some(operation) = &field.aggregate_operation {
-                input["aggregateOperation"] = json!(operation);
-            }
-            input
-        })
-        .collect::<Vec<Value>>();
-
-    if !fields.is_empty() {
-        metadata_mutation(
-            token,
-            CREATE_MANY_VIEW_FIELDS_MUTATION,
-            json!({ "inputs": fields }),
-        )
-        .await?;
-    }
-
-    for filter in view_metadata.filters_for_view(&source.id) {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_FILTER_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": filter.field_metadata_id,
-                "operand": filter.operand,
-                "value": filter.value,
-                "subFieldName": filter.sub_field_name,
-            }}),
-        )
-        .await?;
-    }
-
-    for sort in view_metadata.sorts_for_view(&source.id) {
-        metadata_mutation(
-            token,
-            CREATE_VIEW_SORT_MUTATION,
-            json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": sort.field_metadata_id,
-                "direction": sort.direction,
-                "subFieldName": sort.sub_field_name,
-            }}),
-        )
-        .await?;
-    }
-
-    Ok(view)
+        .ok_or_else(|| "The createView mutation returned no view".to_string())
 }
 
 fn create_view_input(
@@ -955,6 +899,7 @@ fn create_view_input(
 ) -> Result<Value, String> {
     let mut input = json!({
         "objectMetadataId": source.object_metadata_id,
+        "copyFromViewId": source.id,
         "name": name,
         "icon": view_icon_for_type(view_type),
         "type": view_type,
@@ -975,6 +920,20 @@ mod tests {
     use front_core::projection::FieldMetadata;
     use front_core::projection::ObjectMetadata;
     use front_core::projection::RelationMetadata;
+
+    #[test]
+    fn group_page_info_preserves_cursor_and_more_state() {
+        let response = serde_json::json!({
+            "people": {
+                "pageInfo": {
+                    "endCursor": "page-two",
+                    "hasNextPage": true
+                }
+            }
+        });
+        assert_eq!(end_cursor(&response, "people").as_deref(), Some("page-two"));
+        assert!(has_next_page(&response, "people"));
+    }
 
     fn view_metadata() -> front_core::metadata_store::RecordViewMetadata {
         serde_json::from_value(serde_json::json!({
@@ -1035,6 +994,7 @@ mod tests {
             .expect("a Kanban payload has a group-by field");
 
         assert_eq!(input["objectMetadataId"], "person-object");
+        assert_eq!(input["copyFromViewId"], "source-view");
         assert_eq!(input["mainGroupByFieldMetadataId"], "stage-field");
         assert_eq!(input["type"], "KANBAN");
         assert_eq!(input["isPrivate"], false);

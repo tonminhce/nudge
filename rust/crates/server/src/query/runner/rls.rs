@@ -89,6 +89,54 @@ pub async fn row_write_access_filter_for_fields(
     .await
 }
 
+pub async fn row_uneditable_field_access_filter(
+    pool: &PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    updated_field_ids: &BTreeSet<Uuid>,
+    suffixes: &mut Suffixes,
+) -> Result<Option<CompiledFilter>, RunnerError> {
+    if updated_field_ids.is_empty() {
+        return Ok(None);
+    }
+
+    let model = schema.object(object_name_singular)?;
+    let Some(object) = schema
+        .records_permissions()
+        .and_then(|permissions| permissions.object(model.object.id))
+    else {
+        return Ok(None);
+    };
+    let rules = object
+        .row_level_records_permissions
+        .as_ref()
+        .into_iter()
+        .flatten()
+        .filter(|rule| {
+            rule_allows(rule, ObjectRecordsOperationType::Update)
+                && updated_field_ids
+                    .iter()
+                    .any(|field_id| rule_restricts_field(rule, *field_id))
+        })
+        .collect::<Vec<_>>();
+    if rules.is_empty() {
+        return Ok(None);
+    }
+
+    let mut compiler = AccessCompiler {
+        pool,
+        schema,
+        suffixes,
+        member_values: HashMap::new(),
+        relation_stack: HashSet::new(),
+    };
+    Ok(Some(
+        compiler
+            .compile_rules(object_name_singular, object_name_singular, &rules)
+            .await?,
+    ))
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn row_access_filter_with_alias(
     pool: &PgPool,
@@ -784,6 +832,62 @@ where
     E: Executor<'e, Database = sqlx::Postgres>,
 {
     validate_rows(executor, schema, object_name_singular, ids, access, true).await
+}
+
+pub(super) async fn reject_uneditable_field_rows<'e, E>(
+    executor: E,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    ids: &[Uuid],
+    access: &CompiledFilter,
+) -> Result<(), RunnerError>
+where
+    E: Executor<'e, Database = sqlx::Postgres>,
+{
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let model = schema.object(object_name_singular)?;
+    let alias = quote_identifier(object_name_singular)?;
+    let condition = super::base::resolve_where_clauses(
+        schema,
+        object_name_singular,
+        object_name_singular,
+        &access.clauses,
+    )?;
+    let mut parameters = Map::new();
+    parameters.insert(
+        String::from("ids"),
+        Value::Array(ids.iter().map(|id| Value::String(id.to_string())).collect()),
+    );
+    parameters.extend(access.params.iter().cloned());
+    let sql = format!(
+        "SELECT {} FROM {}.{} AS {} WHERE {}.{} = ANY(ARRAY[:...ids]::uuid[]) \
+         AND ({condition}) LIMIT 1",
+        quote_identifier("id")?,
+        quote_identifier(&model.shape.schema_name)?,
+        quote_identifier(&model.shape.table_name)?,
+        alias,
+        alias,
+        quote_identifier("id")?,
+    );
+    let compiled = crate::query::compile::compile_named_parameters(&sql, &parameters)
+        .map_err(|error| RunnerError::new(error.code(), error.message()))?;
+    let mut query = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(compiled.text.to_owned()));
+    for value in &compiled.values {
+        query = bind_access_value(query, value)?;
+    }
+    if query
+        .fetch_optional(executor)
+        .await
+        .map_err(RunnerError::database)?
+        .is_some()
+    {
+        return Err(RunnerError::permission_denied(
+            "One or more records have an uneditable field under a matching row-level permission rule",
+        ));
+    }
+    Ok(())
 }
 
 async fn validate_rows<'e, E>(
@@ -2181,7 +2285,7 @@ mod tests {
         stage_id: Uuid,
         title_id: Uuid,
         written: &[Uuid],
-    ) -> CompiledFilter {
+    ) -> Option<CompiledFilter> {
         let workspace_id = Uuid::new_v4();
         let object_id = Uuid::new_v4();
         let mut stage = field(object_id, "stage");
@@ -2238,43 +2342,39 @@ mod tests {
         let pool = sqlx::postgres::PgPoolOptions::new()
             .connect_lazy("postgres://localhost/nudge")
             .expect("lazy stage scoped pool");
-        row_write_access_filter_for_fields(
+        row_uneditable_field_access_filter(
             &pool,
             &schema,
             "task",
-            ObjectRecordsOperationType::Update,
-            &mut Suffixes::new(),
             &written.iter().copied().collect::<BTreeSet<_>>(),
+            &mut Suffixes::new(),
         )
         .await
-        .expect("stage scoped update access")
-        .expect("stage scoped update filter")
+        .expect("uneditable field access")
     }
 
     #[tokio::test]
-    async fn update_scope_excludes_rows_whose_rule_locks_the_written_field() {
+    async fn uneditable_field_access_matches_the_locked_rule_before_the_write() {
         let stage = Uuid::new_v4();
         let title = Uuid::new_v4();
-        let access = stage_scoped_update_access(stage, title, &[stage]).await;
+        let access = stage_scoped_update_access(stage, title, &[stage])
+            .await
+            .expect("the stage field has a locking rule");
         let sql = access.render();
 
         assert_eq!(count_stage_params(&access, "CLOSED"), 1, "{sql}");
-        assert_eq!(count_stage_params(&access, "OPEN"), 2, "{sql}");
-        assert_eq!(access.params.len(), 3, "{sql}");
+        assert_eq!(count_stage_params(&access, "OPEN"), 0, "{sql}");
+        assert_eq!(access.params.len(), 1, "{sql}");
     }
 
     #[tokio::test]
-    async fn update_scope_only_locks_rows_for_the_written_field() {
+    async fn uneditable_field_access_ignores_unwritten_and_unrestricted_fields() {
         let stage = Uuid::new_v4();
         let title = Uuid::new_v4();
         let without_fields = stage_scoped_update_access(stage, title, &[]).await;
         let unrelated_field = stage_scoped_update_access(stage, title, &[title]).await;
 
-        for access in [&without_fields, &unrelated_field] {
-            let sql = access.render();
-            assert_eq!(count_stage_params(access, "CLOSED"), 1, "{sql}");
-            assert_eq!(count_stage_params(access, "OPEN"), 1, "{sql}");
-            assert_eq!(access.params.len(), 2, "{sql}");
-        }
+        assert!(without_fields.is_none());
+        assert!(unrelated_field.is_none());
     }
 }

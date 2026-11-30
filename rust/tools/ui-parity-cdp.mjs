@@ -155,6 +155,11 @@ export async function openSession(options = {}) {
         send('Input.dispatchKeyEvent', { type: 'keyUp', ...key }).then(() => true),
       ]);
     },
+    pressKey: async (key, code, virtualKeyCode) => {
+      const event = { key, code, windowsVirtualKeyCode: virtualKeyCode, nativeVirtualKeyCode: virtualKeyCode };
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', ...(key.length === 1 ? { text: key } : {}), ...event });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
+    },
     clickText: (matcher) => evaluate(`(() => {
       const pattern = new RegExp(${JSON.stringify(matcher)}, 'i');
       const node = [...document.querySelectorAll('button')].find(b => pattern.test(b.textContent || ''));

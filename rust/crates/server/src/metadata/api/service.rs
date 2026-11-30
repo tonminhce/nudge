@@ -2003,6 +2003,8 @@ fn fold_fields_into_object_creates(actions: &mut Vec<crate::metadata::actions::U
 
 #[cfg(test)]
 mod db_tests {
+    use std::collections::HashMap;
+
     use nudge_core::NodeEnv;
     use uuid::Uuid;
 
@@ -4676,6 +4678,23 @@ mod db_tests {
         }
     }
 
+    fn view_api_key_auth_context(
+        workspace_id: Uuid,
+        api_key_id: Option<Uuid>,
+    ) -> crate::auth::middleware::AuthContext {
+        crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::ApiKey,
+            user_id: None,
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id,
+            agent_id: None,
+            auth_provider: None,
+            is_impersonating: false,
+        }
+    }
+
     async fn run_operation_with_auth(
         state: &AppState,
         workspace_id: Uuid,
@@ -6332,6 +6351,226 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn view_replacements_and_copies_roll_back_partial_rows() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let group_field_id = Uuid::new_v4();
+        insert_select_field(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            SelectFieldFixture {
+                id: group_field_id,
+                name: "stage",
+                label: "Stage",
+                options: &["OLD", "NEW"],
+            },
+        )
+        .await;
+        let source = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Atomic source",
+                "icon": "IconTable",
+                "type": "KANBAN",
+                "mainGroupByFieldMetadataId": group_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(source.errors.is_empty(), "{}", source.to_json());
+        let source_view_id = node(&source, "createView")["id"]
+            .as_str()
+            .expect("source view id")
+            .to_string();
+        let field_group = run_operation(
+            &state,
+            workspace_id,
+            "createViewFieldGroup",
+            json!({ "viewId": source_view_id, "name": "Pipeline" }),
+        )
+        .await;
+        assert!(field_group.errors.is_empty(), "{}", field_group.to_json());
+        let field_group_id = node(&field_group, "createViewFieldGroup")["id"]
+            .as_str()
+            .expect("field group id")
+            .to_string();
+        let view_field = run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({
+                "viewId": source_view_id,
+                "fieldMetadataId": field_id.to_string(),
+                "viewFieldGroupId": field_group_id,
+            }),
+        )
+        .await;
+        assert!(view_field.errors.is_empty(), "{}", view_field.to_json());
+        let filter_group = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilterGroup",
+            json!({ "viewId": source_view_id }),
+        )
+        .await;
+        assert!(filter_group.errors.is_empty(), "{}", filter_group.to_json());
+        let filter = run_operation(
+            &state,
+            workspace_id,
+            "createViewFilter",
+            json!({
+                "viewId": source_view_id,
+                "fieldMetadataId": field_id.to_string(),
+                "operand": "IS",
+                "value": "OLD",
+                "viewFilterGroupId": node(&filter_group, "createViewFilterGroup")["id"],
+            }),
+        )
+        .await;
+        assert!(filter.errors.is_empty(), "{}", filter.to_json());
+        let sort = run_operation(
+            &state,
+            workspace_id,
+            "createViewSort",
+            json!({
+                "viewId": source_view_id,
+                "fieldMetadataId": field_id.to_string(),
+                "direction": "ASC",
+            }),
+        )
+        .await;
+        assert!(sort.errors.is_empty(), "{}", sort.to_json());
+        let original_filter_id = node(&filter, "createViewFilter")["id"]
+            .as_str()
+            .expect("original filter id")
+            .to_string();
+        let original_sort_id = node(&sort, "createViewSort")["id"]
+            .as_str()
+            .expect("original sort id")
+            .to_string();
+
+        let duplicate_filter_id = Uuid::new_v4();
+        let failed_filter_replacement = run_operation(
+            &state,
+            workspace_id,
+            "replaceViewFilters",
+            json!({
+                "viewId": source_view_id,
+                "filters": [
+                    { "id": duplicate_filter_id, "fieldMetadataId": field_id, "operand": "IS", "value": "FIRST" },
+                    { "id": duplicate_filter_id, "fieldMetadataId": field_id, "operand": "IS", "value": "SECOND" }
+                ]
+            }),
+        )
+        .await;
+        assert!(!failed_filter_replacement.errors.is_empty());
+        let original_filter_count: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewFilter\" WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(Uuid::parse_str(&original_filter_id).expect("original filter uuid"))
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the original filter after rollback");
+        assert_eq!(original_filter_count.0, 1);
+
+        let duplicate_sort_id = Uuid::new_v4();
+        let failed_sort_replacement = run_operation(
+            &state,
+            workspace_id,
+            "replaceViewSorts",
+            json!({
+                "viewId": source_view_id,
+                "sorts": [
+                    { "id": duplicate_sort_id, "fieldMetadataId": field_id, "direction": "DESC" },
+                    { "id": duplicate_sort_id, "fieldMetadataId": field_id, "direction": "ASC" }
+                ]
+            }),
+        )
+        .await;
+        assert!(!failed_sort_replacement.errors.is_empty());
+        let original_sort_count: (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"viewSort\" WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(Uuid::parse_str(&original_sort_id).expect("original sort uuid"))
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the original sort after rollback");
+        assert_eq!(original_sort_count.0, 1);
+
+        let failed_copy_id = Uuid::new_v4();
+        let suffix = failed_copy_id.simple().to_string();
+        let function_name = format!("fail_kanban_copy_{suffix}");
+        let trigger_name = format!("fail_kanban_copy_{suffix}");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE FUNCTION core.\"{function_name}\"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.\"viewId\" = '{failed_copy_id}' THEN RAISE EXCEPTION 'view copy failure'; END IF; RETURN NEW; END; $$"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("creating the view copy failure condition");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "CREATE TRIGGER \"{trigger_name}\" BEFORE INSERT ON core.\"viewFilter\" FOR EACH ROW EXECUTE FUNCTION core.\"{function_name}\"()"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("installing the view copy failure condition");
+        let failed_copy = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "id": failed_copy_id.to_string(),
+                "copyFromViewId": source_view_id,
+                "objectMetadataId": object_id.to_string(),
+                "name": "Failed copy",
+                "icon": "IconTable",
+                "type": "KANBAN",
+                "mainGroupByFieldMetadataId": group_field_id.to_string(),
+            }),
+        )
+        .await;
+        assert!(!failed_copy.errors.is_empty());
+        let copied_rows: (i64, i64, i64, i64, i64, i64) = sqlx::query_as(
+            "SELECT \
+             (SELECT count(*) FROM core.view WHERE id = $1 AND \"workspaceId\" = $2), \
+             (SELECT count(*) FROM core.\"viewField\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2), \
+             (SELECT count(*) FROM core.\"viewFieldGroup\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2), \
+             (SELECT count(*) FROM core.\"viewFilterGroup\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2), \
+             (SELECT count(*) FROM core.\"viewSort\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2), \
+             (SELECT count(*) FROM core.\"viewGroup\" WHERE \"viewId\" = $1 AND \"workspaceId\" = $2)",
+        )
+        .bind(failed_copy_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting rows after the failed view copy");
+        assert_eq!(copied_rows, (0, 0, 0, 0, 0, 0));
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP TRIGGER \"{trigger_name}\" ON core.\"viewFilter\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the view copy failure condition");
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP FUNCTION core.\"{function_name}\"()"
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the view copy failure function");
+    }
+
+    #[tokio::test]
     async fn view_mutations_follow_the_upstream_view_permission_guard() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
@@ -6427,8 +6666,41 @@ mod db_tests {
         .await
         .expect("granting the views flag to the role");
 
+        let allowed_api_key_id = Uuid::new_v4();
+        let denied_api_key_id = Uuid::new_v4();
+        for (api_key_id, name) in [
+            (allowed_api_key_id, "Views allowed"),
+            (denied_api_key_id, "Views denied"),
+        ] {
+            sqlx::query(
+                "INSERT INTO core.\"apiKey\" (id, name, \"expiresAt\", \"workspaceId\") \
+                 VALUES ($1, $2, now() + interval '1 day', $3)",
+            )
+            .bind(api_key_id)
+            .bind(name)
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the test API key");
+        }
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"apiKeyId\", \"universalIdentifier\", \"applicationId\") \
+             SELECT $1, $2, $3, $4, w.\"workspaceCustomApplicationId\" \
+             FROM core.\"workspace\" w WHERE w.id = $1",
+        )
+        .bind(workspace_id)
+        .bind(role_id.0)
+        .bind(allowed_api_key_id)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await
+        .expect("granting the views role to the API key");
+
         let granted = view_auth_context(workspace_id, Some(user_workspace_id));
         let denied = view_auth_context(workspace_id, Some(member_user_workspace_id));
+        let allowed_api_key = view_api_key_auth_context(workspace_id, Some(allowed_api_key_id));
+        let denied_api_key = view_api_key_auth_context(workspace_id, Some(denied_api_key_id));
 
         let allowed = run_operation_with_auth(
             &state,
@@ -6447,6 +6719,61 @@ mod db_tests {
             "the member with the views flag can create a view: {}",
             allowed.to_json()
         );
+        let allowed_view_id = node(&allowed, "createView")["id"]
+            .as_str()
+            .expect("allowed view id")
+            .to_string();
+        let allowed_api_key_view = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "API key allowed view",
+                "icon": "IconTable",
+            }),
+            Some(&allowed_api_key),
+        )
+        .await;
+        assert!(
+            allowed_api_key_view.errors.is_empty(),
+            "an API key assigned the VIEWS role can create a view: {}",
+            allowed_api_key_view.to_json()
+        );
+        let allowed_api_key_view_id = node(&allowed_api_key_view, "createView")["id"]
+            .as_str()
+            .expect("API key view id")
+            .to_string();
+        let published_api_key_view = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "updateView",
+            json!({ "id": allowed_api_key_view_id.clone(), "visibility": "UNLISTED" }),
+            Some(&granted),
+        )
+        .await;
+        assert!(
+            published_api_key_view.errors.is_empty(),
+            "a VIEWS publisher can make a workspace view unlisted: {}",
+            published_api_key_view.to_json()
+        );
+        assert_eq!(
+            node(&published_api_key_view, "updateView")["createdByUserWorkspaceId"],
+            user_workspace_id.to_string()
+        );
+        let denied_api_key_view = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "API key denied view",
+                "icon": "IconTable",
+            }),
+            Some(&denied_api_key),
+        )
+        .await;
+        assert_eq!(denied_api_key_view.errors[0].code, "FORBIDDEN");
 
         let refused = run_operation_with_auth(
             &state,
@@ -6538,12 +6865,15 @@ mod db_tests {
         let denied_view_ids = edge_ids(&node(&denied_view_list, "views"));
         assert!(denied_view_ids.contains(&private_view_id));
         assert!(!denied_view_ids.contains(&other_private_view_id));
+        assert!(!denied_view_ids.contains(&allowed_api_key_view_id));
 
         let granted_view_list =
             run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&granted)).await;
         let granted_view_ids = edge_ids(&node(&granted_view_list, "views"));
         assert!(granted_view_ids.contains(&other_private_view_id));
         assert!(!granted_view_ids.contains(&private_view_id));
+        assert!(granted_view_ids.contains(&allowed_view_id));
+        assert!(granted_view_ids.contains(&allowed_api_key_view_id));
 
         let private_group = run_operation_with_auth(
             &state,
@@ -6566,6 +6896,170 @@ mod db_tests {
             .as_str()
             .expect("private group id")
             .to_string();
+        let private_child_rows = [
+            (
+                "createViewField",
+                json!({ "viewId": other_private_view_id, "fieldMetadataId": group_field_id }),
+            ),
+            (
+                "createViewFilter",
+                json!({
+                    "viewId": other_private_view_id,
+                    "fieldMetadataId": group_field_id,
+                    "operand": "IS",
+                    "value": "private-value"
+                }),
+            ),
+            (
+                "createViewFilterGroup",
+                json!({ "viewId": other_private_view_id }),
+            ),
+            (
+                "createViewSort",
+                json!({ "viewId": other_private_view_id, "fieldMetadataId": group_field_id }),
+            ),
+            (
+                "createViewFieldGroup",
+                json!({ "viewId": other_private_view_id, "name": "Private fields" }),
+            ),
+        ];
+        let mut private_child_ids = HashMap::new();
+        for (operation, input) in private_child_rows {
+            let created =
+                run_operation_with_auth(&state, workspace_id, operation, input, Some(&granted))
+                    .await;
+            assert!(
+                created.errors.is_empty(),
+                "the private owner can create {operation}: {}",
+                created.to_json()
+            );
+            private_child_ids.insert(
+                operation.to_string(),
+                node(&created, operation)["id"]
+                    .as_str()
+                    .expect("private child id")
+                    .to_string(),
+            );
+        }
+
+        let denied_child_creates = [
+            (
+                "createViewField",
+                json!({ "viewId": other_private_view_id, "fieldMetadataId": group_field_id }),
+            ),
+            (
+                "createViewFilter",
+                json!({
+                    "viewId": other_private_view_id,
+                    "fieldMetadataId": group_field_id,
+                    "operand": "IS",
+                    "value": "denied-value"
+                }),
+            ),
+            (
+                "createViewFilterGroup",
+                json!({ "viewId": other_private_view_id }),
+            ),
+            (
+                "createViewSort",
+                json!({ "viewId": other_private_view_id, "fieldMetadataId": group_field_id }),
+            ),
+            (
+                "createViewFieldGroup",
+                json!({ "viewId": other_private_view_id, "name": "Denied fields" }),
+            ),
+        ];
+        for (operation, input) in denied_child_creates {
+            let refused =
+                run_operation_with_auth(&state, workspace_id, operation, input, Some(&denied))
+                    .await;
+            assert_eq!(
+                refused.errors[0].code, "FORBIDDEN",
+                "{operation} must enforce the parent view permission"
+            );
+        }
+
+        let denied_child_mutations = [
+            (
+                "updateViewField",
+                json!({
+                    "id": private_child_ids["createViewField"],
+                    "update": { "isVisible": false }
+                }),
+            ),
+            (
+                "destroyViewFilter",
+                json!({ "id": private_child_ids["createViewFilter"] }),
+            ),
+            (
+                "updateViewFilterGroup",
+                json!({
+                    "id": private_child_ids["createViewFilterGroup"],
+                    "logicalOperator": "OR"
+                }),
+            ),
+            (
+                "destroyViewSort",
+                json!({ "id": private_child_ids["createViewSort"] }),
+            ),
+            (
+                "destroyViewFieldGroup",
+                json!({ "id": private_child_ids["createViewFieldGroup"] }),
+            ),
+        ];
+        for (operation, input) in denied_child_mutations {
+            let refused =
+                run_operation_with_auth(&state, workspace_id, operation, input, Some(&denied))
+                    .await;
+            assert_eq!(
+                refused.errors[0].code, "FORBIDDEN",
+                "{operation} must enforce the parent view permission"
+            );
+        }
+        let denied_bulk_fields = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createManyViewFields",
+            json!([{
+                "viewId": other_private_view_id,
+                "fieldMetadataId": group_field_id
+            }]),
+            Some(&denied),
+        )
+        .await;
+        assert_eq!(denied_bulk_fields.errors[0].code, "FORBIDDEN");
+
+        let (foreign_workspace_id, _) = create_workspace(&state).await;
+        let (_, foreign_object_id, foreign_field_id) =
+            view_fixture(&state, foreign_workspace_id, "person").await;
+        let foreign_view = run_operation(
+            &state,
+            foreign_workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": foreign_object_id.to_string(),
+                "name": "Foreign workspace view",
+                "icon": "IconTable"
+            }),
+        )
+        .await;
+        assert!(foreign_view.errors.is_empty(), "{}", foreign_view.to_json());
+        let foreign_view_id = node(&foreign_view, "createView")["id"]
+            .as_str()
+            .expect("foreign view id")
+            .to_string();
+        let foreign_child = run_operation_with_auth(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({
+                "viewId": foreign_view_id,
+                "fieldMetadataId": foreign_field_id.to_string()
+            }),
+            Some(&granted),
+        )
+        .await;
+        assert_eq!(foreign_child.errors[0].code, "NOT_FOUND");
 
         let mut denied_stream = state
             .event_streams

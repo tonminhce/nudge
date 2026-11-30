@@ -147,6 +147,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             views::destroy_view_field(ctx).await
         }
         "createViewFilter" if !ctx.is_query => views::create_view_filter(ctx).await,
+        "replaceViewFilters" if !ctx.is_query => views::replace_view_filters(ctx).await,
         "updateViewFilter" if !ctx.is_query => views::update_view_filter(ctx).await,
         "deleteViewFilter" | "destroyViewFilter" if !ctx.is_query => {
             views::destroy_view_filter(ctx).await
@@ -157,6 +158,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             views::destroy_view_filter_group(ctx).await
         }
         "createViewSort" if !ctx.is_query => views::create_view_sort(ctx).await,
+        "replaceViewSorts" if !ctx.is_query => views::replace_view_sorts(ctx).await,
         "createViewGroup" if !ctx.is_query => views::create_view_group(ctx).await,
         "createManyViewGroups" if !ctx.is_query => views::create_many_view_groups(ctx).await,
         "updateViewGroup" if !ctx.is_query => views::update_view_group(ctx).await,

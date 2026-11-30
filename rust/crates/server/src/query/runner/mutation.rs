@@ -26,7 +26,9 @@ use super::permissions::field_id;
 use super::permissions::validate_filter_read;
 use super::permissions::validate_write;
 use super::relation_nested::resolve_relation_nested_queries;
-use super::rls::row_write_access_filter_for_fields;
+use super::rls::reject_uneditable_field_rows;
+use super::rls::row_uneditable_field_access_filter;
+use super::rls::row_write_access_filter;
 use super::rls::validate_updated_rows;
 use super::snapshots::read_stored_records;
 use super::snapshots::readable_stored_columns;
@@ -259,15 +261,27 @@ async fn run_mutation_inner(
     } else {
         BTreeSet::new()
     };
-    let access = row_write_access_filter_for_fields(
+    let access = row_write_access_filter(
         pool,
         schema,
         object_name_singular,
         kind.permission_operation(),
         &mut suffixes,
-        &updated_field_ids,
     )
     .await?;
+    let field_update_access =
+        if kind == FilteredMutationKind::Update && !updated_field_ids.is_empty() {
+            row_uneditable_field_access_filter(
+                pool,
+                schema,
+                object_name_singular,
+                &updated_field_ids,
+                &mut suffixes,
+            )
+            .await?
+        } else {
+            None
+        };
     let update_access = if kind == FilteredMutationKind::Update {
         access.clone()
     } else {
@@ -281,14 +295,18 @@ async fn run_mutation_inner(
         parameter_map.extend(access.params);
     }
     let validate_update = update_access.is_some();
+    let validate_field_update = field_update_access.is_some();
     let recompute_access_groups = caller_transaction.is_none()
         && schema.requires_access_group_recompute(object_name_singular);
     let mut returning_columns = returning_columns;
-    if (validate_update || recompute_access_groups) && !return_id {
+    if (validate_update || validate_field_update || recompute_access_groups) && !return_id {
         returning_columns.push(String::from("id"));
     }
     let mut owned_transaction = if caller_transaction.is_none()
-        && (validate_update || capture_snapshots || recompute_access_groups)
+        && (validate_update
+            || validate_field_update
+            || capture_snapshots
+            || recompute_access_groups)
     {
         let mut transaction = pool.begin().await.map_err(RunnerError::database)?;
         if recompute_access_groups {
@@ -324,6 +342,16 @@ async fn run_mutation_inner(
             with_deleted,
         )
         .await?;
+        if let Some(access) = field_update_access.as_ref() {
+            reject_uneditable_field_rows(
+                &mut **transaction,
+                schema,
+                object_name_singular,
+                &ids,
+                access,
+            )
+            .await?;
+        }
         if capture_snapshots {
             let columns = snapshot_columns.as_ref().expect("snapshot columns");
             let before = read_stored_records(&mut **transaction, model, columns, &ids).await?;
@@ -337,7 +365,7 @@ async fn run_mutation_inner(
                 })
                 .collect();
         }
-        if validate_update || capture_snapshots {
+        if validate_update || validate_field_update || capture_snapshots {
             let mut id_parameters = Map::new();
             id_parameters.insert(
                 String::from("rlsIds"),
@@ -954,11 +982,15 @@ mod db_tests {
         .map_err(RunnerError::database)?;
         let locked_row = Uuid::new_v4();
         let movable_row = Uuid::new_v4();
+        let transition_row = Uuid::new_v4();
         let overlap_row = Uuid::new_v4();
+        let bulk_row = Uuid::new_v4();
         for (id, stage, title) in [
             (locked_row, "CLOSED", "before"),
             (movable_row, "OPEN", "before"),
+            (transition_row, "OPEN", "before"),
             (overlap_row, "CLOSED", "shared"),
+            (bulk_row, "OPEN", "before"),
         ] {
             sqlx::query(sqlx::AssertSqlSafe(format!(
                 "INSERT INTO {table_sql} (id, stage, title) VALUES ($1, $2, $3)"
@@ -971,6 +1003,18 @@ mod db_tests {
             .map_err(RunnerError::database)?;
         }
 
+        let bulk = run_mutation(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            None,
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
         let denied = run_mutation_one(
             &pool,
             &schema,
@@ -1002,6 +1046,18 @@ mod db_tests {
             FilteredMutationKind::Update,
             Some(json!({ "id": { "eq": movable_row.to_string() } })),
             Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
+        let transitioned = run_mutation_one(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            Some(json!({ "id": { "eq": transition_row.to_string() } })),
+            Some(json!({ "stage": "CLOSED" })),
             None,
             false,
             vec![String::from("stage")],
@@ -1040,6 +1096,13 @@ mod db_tests {
         .fetch_one(&pool)
         .await
         .map_err(RunnerError::database)?;
+        let stored_bulk = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(format!(
+            "SELECT stage FROM {table_sql} WHERE id = $1"
+        )))
+        .bind(bulk_row)
+        .fetch_one(&pool)
+        .await
+        .map_err(RunnerError::database)?;
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "DROP SCHEMA {schema_sql} CASCADE"
         )))
@@ -1047,8 +1110,10 @@ mod db_tests {
         .await
         .map_err(RunnerError::database)?;
 
+        let bulk = bulk.expect_err("a mixed-permission bulk update must roll back");
+        assert_eq!(bulk.code(), "PERMISSION_DENIED");
         let denied = denied.expect_err("a locked stage move must not apply");
-        assert_eq!(denied.code(), "RECORD_NOT_FOUND");
+        assert_eq!(denied.code(), "PERMISSION_DENIED");
         assert_eq!(
             other_field?,
             json!({ "task_title": "after" }),
@@ -1060,6 +1125,11 @@ mod db_tests {
             "rows matched by rules without the field stay movable"
         );
         assert_eq!(
+            transitioned?,
+            json!({ "task_stage": "CLOSED" }),
+            "an OPEN row may enter the locked CLOSED state because authorization uses the before image"
+        );
+        assert_eq!(
             stored_locked,
             (String::from("CLOSED"), String::from("after")),
             "the row matched by the locking rule keeps its stage"
@@ -1069,15 +1139,16 @@ mod db_tests {
             (String::from("IN_PROGRESS"), String::from("before")),
             "the row matched by a rule without the field moves"
         );
-        assert_eq!(
-            overlapped?,
-            json!({ "task_stage": "IN_PROGRESS" }),
-            "every matching rule must restrict the field before the write is denied"
-        );
+        let overlapped = overlapped.expect_err("overlapping rules must apply every field lock");
+        assert_eq!(overlapped.code(), "PERMISSION_DENIED");
         assert_eq!(
             stored_overlap,
-            (String::from("IN_PROGRESS"), String::from("shared")),
-            "the overlapping row moves despite the locking rule"
+            (String::from("CLOSED"), String::from("shared")),
+            "the row matching the locking rule remains unchanged despite another matching rule"
+        );
+        assert_eq!(
+            stored_bulk, "OPEN",
+            "bulk denial must not partially update allowed rows"
         );
         Ok(())
     }
