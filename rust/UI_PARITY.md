@@ -577,9 +577,12 @@ full connection selection, a separate `AggregatePeople($filter)
 the login-token exchange and `PublicWorkspaceData`. The toolbar renders the
 view name (`All people`), `Filter`, `Sort` and `Options`.
 
-Still open on this capture: the connection selection carries `totalCount` and
-the server answers `Column "totalCount" does not exist on "person"`, so the
-grid renders `No records found`; the fix is in flight on
-`feature/record-query-contract`. Until it lands and the capture shows rows,
-the objects plane stays without a rows-level verdict.
+Still open on this capture: the grid still renders `No records found` with
+`graphql returned 1 error(s): Column "totalCount" does not exist on "person"`.
+A direct POST /graphql replay of the exact FindManyPeople document (both
+`offset: null` and `offset: 0`) answers `totalCount: 2` with no errors, so the
+root connection supports the selection and the failing operation is one of the
+other record-plane queries the app issues (kanban/group paths or a leftover
+caller still selecting the removed list-level totalCount). Locate the failing
+caller, fix it, and re-capture until the grid shows rows.
 
