@@ -1,0 +1,1426 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-11-30T16:29:10.804Z",
+  "source": "live Nudge front at http://127.0.0.1:3041 with the relative date display format",
+  "browser": "Chrome for Testing",
+  "action": "view label not found",
+  "viewport": {
+    "width": 756,
+    "height": 356,
+    "devicePixelRatio": 1
+  },
+  "requests": [
+    {
+      "at": 1796056128863,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3041\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3041"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796056129960,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation signIn { signIn(email: \\\"probe@local.test\\\", password: \\\"<redacted>\\\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }\",\"variables\":{},\"operationName\":\"signIn\"}",
+      "operationName": "signIn",
+      "operation": "signIn",
+      "variables": {},
+      "selectionSet": "mutation signIn { signIn(email: \"probe@local.test\", password: \"<redacted>\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"
+    },
+    {
+      "at": 1796056130148,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation ex { getAuthTokensFromLoginToken(loginToken: \\\"<redacted>\\\", origin: \\\"http://127.0.0.1:3041\\\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }\",\"variables\":{},\"operationName\":\"ex\"}",
+      "operationName": "ex",
+      "operation": "ex",
+      "variables": {},
+      "selectionSet": "mutation ex { getAuthTokensFromLoginToken(loginToken: \"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjdkYzdlM2ZmLWIzZGMtNGQzNy05YjM4LWJhNzE2ZWQzMTcyNiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjY5M2M0YmViLWQ5NjQtNDdkMC1iNWI2LWViODJhYzIzNjNkMSIsImlhdCI6MTc5NjA1NjEzMCwiZXhwIjoxNzk2MDU3MDMwfQ.qeUA-8yjMqExwpkN6jG2yvt2Yq3t5etuuA3LOL20fXY8afNPPo_oS1lXOLYFnpvD3k1uK1Gj4ldh9RnwlahYhQ\", origin: \"http://127.0.0.1:3041\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+    },
+    {
+      "at": 1796056130168,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796056130168,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796056130168,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796056130231,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3041\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3041"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796056130231,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796056130583,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"
+    },
+    {
+      "at": 1796056130595,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796056130636,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796056130641,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796056130680,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796056130686,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"first\":60}}",
+      "operationName": null,
+      "operation": "FindManyPeople",
+      "variables": {
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "first": 60
+      },
+      "selectionSet": "query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796056130736,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796056130726-0.8328053203484287\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "nudge-1796056130726-0.8328053203484287"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+    },
+    {
+      "at": 1796056130745,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796056130726-0.8328053203484287\",\"queryId\":\"person-nudge-1796056130726-0.8328053203484287\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "nudge-1796056130726-0.8328053203484287",
+          "queryId": "person-nudge-1796056130726-0.8328053203484287",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": null,
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "limit": 200,
+              "cursorFilter": null
+            },
+            "fields": {
+              "id": true
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
+    },
+    {
+      "at": 1796056130757,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"first\":60}}",
+      "operationName": null,
+      "operation": "FindManyPeople",
+      "variables": {
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "first": 60
+      },
+      "selectionSet": "query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796056138978,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796056138979,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3041\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3041"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796056138979,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796056138979,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796056139375,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"
+    },
+    {
+      "at": 1796056139387,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796056139425,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796056139430,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } } } }"
+    },
+    {
+      "at": 1796056139461,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796056139462,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"first\":60}}",
+      "operationName": null,
+      "operation": "FindManyPeople",
+      "variables": {
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "first": 60
+      },
+      "selectionSet": "query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796056139509,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796056139505-0.3876555620024108\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "nudge-1796056139505-0.3876555620024108"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+    },
+    {
+      "at": 1796056139513,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796056139505-0.3876555620024108\",\"queryId\":\"person-nudge-1796056139505-0.3876555620024108\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "nudge-1796056139505-0.3876555620024108",
+          "queryId": "person-nudge-1796056139505-0.3876555620024108",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": null,
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "limit": 200,
+              "cursorFilter": null
+            },
+            "fields": {
+              "id": true
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
+    },
+    {
+      "at": 1796056139524,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"first\":60}}",
+      "operationName": null,
+      "operation": "FindManyPeople",
+      "variables": {
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "first": 60
+      },
+      "selectionSet": "query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(orderBy: $orderBy, first: $first) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    }
+  ],
+  "requestsAfterViewOpen": [],
+  "dom": {
+    "url": "http://127.0.0.1:3041/objects/people",
+    "viewport": {
+      "width": 756,
+      "height": 356,
+      "devicePixelRatio": 1
+    },
+    "title": "People",
+    "icons": [],
+    "panels": [],
+    "bodyText": "P\nPeople\n2\nAdd person\nAll\n\u00b7 2\nColumns\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\n30 minutes ago\n\u2192\n123@gmail.com\n30 minutes ago\nhttp://127.0.0.1:3000\n\u2192\nShowing 2 of 2\nLoad more"
+  },
+  "table": {
+    "headers": [
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "cell-checkbox",
+        "text": "",
+        "rect": {
+          "x": 48,
+          "y": 200.5,
+          "width": 32,
+          "height": 14
+        },
+        "style": {
+          "display": "flex",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Name",
+        "rect": {
+          "x": 80,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Emails",
+        "rect": {
+          "x": 240,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Created by",
+        "rect": {
+          "x": 400,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Company",
+        "rect": {
+          "x": 560,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Phones",
+        "rect": {
+          "x": 720,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Creation date",
+        "rect": {
+          "x": 880,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Job Title",
+        "rect": {
+          "x": 1040,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "Linkedin",
+        "rect": {
+          "x": 1200,
+          "y": 200,
+          "width": 160,
+          "height": 15
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "",
+        "rect": {
+          "x": 1360,
+          "y": 207.5,
+          "width": 32,
+          "height": 0
+        },
+        "style": {
+          "display": "block",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "0px none color(display-p3 0.506 0.506 0.506)",
+          "borderRadius": "0px",
+          "padding": "0px 8px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "tag": "div",
+        "role": "row",
+        "className": "record-table-head",
+        "text": "NameEmailsCreated byCompanyPhonesCreation dateJob TitleLinke",
+        "rect": {
+          "x": 48,
+          "y": 192,
+          "width": 1344,
+          "height": 32
+        },
+        "style": {
+          "display": "grid",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.506 0.506 0.506)",
+          "fontSize": "11.96px",
+          "fontWeight": "500",
+          "borderBottom": "1px solid color(display-p3 0.133 0.133 0.133)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        },
+        "cells": []
+      },
+      {
+        "tag": "div",
+        "role": "row",
+        "className": "record-table-row record-row-link",
+        "text": "30 minutes ago\u2192",
+        "rect": {
+          "x": 48,
+          "y": 224,
+          "width": 1344,
+          "height": 32
+        },
+        "style": {
+          "display": "grid",
+          "position": "absolute",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "1px solid color(display-p3 0.133 0.133 0.133)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "normal",
+          "transition": "background-color 0.3s",
+          "animation": "none",
+          "zIndex": "auto"
+        },
+        "cells": [
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "cell-checkbox",
+            "text": "",
+            "rect": {
+              "x": 48,
+              "y": 232.5,
+              "width": 32,
+              "height": 14
+            },
+            "style": {
+              "display": "flex",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 80,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 240,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 400,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 560,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 720,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "30 minutes ago",
+            "rect": {
+              "x": 880,
+              "y": 231.5,
+              "width": 160,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 1040,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 1200,
+              "y": 239.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "\u2192",
+            "rect": {
+              "x": 1360,
+              "y": 231.5,
+              "width": 32,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "role": "row",
+        "className": "record-table-row record-row-link",
+        "text": "123@gmail.com30 minutes agohttp://127.0.0.1:3000\u2192",
+        "rect": {
+          "x": 48,
+          "y": 256,
+          "width": 1344,
+          "height": 32
+        },
+        "style": {
+          "display": "grid",
+          "position": "absolute",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "1px solid color(display-p3 0.133 0.133 0.133)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "normal",
+          "transition": "background-color 0.3s",
+          "animation": "none",
+          "zIndex": "auto"
+        },
+        "cells": [
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "cell-checkbox",
+            "text": "",
+            "rect": {
+              "x": 48,
+              "y": 264.5,
+              "width": 32,
+              "height": 14
+            },
+            "style": {
+              "display": "flex",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 80,
+              "y": 271.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "123@gmail.com",
+            "rect": {
+              "x": 240,
+              "y": 263.5,
+              "width": 160,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 400,
+              "y": 271.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 560,
+              "y": 271.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 720,
+              "y": 271.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "30 minutes ago",
+            "rect": {
+              "x": 880,
+              "y": 263.5,
+              "width": 160,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "",
+            "rect": {
+              "x": 1040,
+              "y": 271.5,
+              "width": 160,
+              "height": 0
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "http://127.0.0.1:3000",
+            "rect": {
+              "x": 1200,
+              "y": 263.5,
+              "width": 160,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "\u2192",
+            "rect": {
+              "x": 1360,
+              "y": 263.5,
+              "width": 32,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.922 0.922 0.922)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          }
+        ]
+      }
+    ],
+    "buttons": [
+      "NNudge workspace",
+      "Search\u2318 K",
+      "P",
+      "Create new",
+      "Search",
+      "Filter",
+      "Add person",
+      "All\u00b7 2",
+      "All People",
+      "Person Record Page Fields",
+      "List Members Table",
+      "Table",
+      "Kanban",
+      "Calendar",
+      "List",
+      "Columns",
+      "Attachments",
+      "Opportunities",
+      "Linkedin",
+      "Calendar events",
+      "Deleted at",
+      "Avatar File",
+      "Events",
+      "Chats"
+    ]
+  },
+  "screenshot": "/tmp/nudge-people-rows-3041-final.png"
+}

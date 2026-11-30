@@ -265,14 +265,49 @@ Artifacts: `parity/ui/nudge-people-wire-2026-11-30.json` and
   `/rest/`. A capture that only records `/metadata` and `/rest/` misses it
   entirely and makes a working plane look empty; the harness now records
   `/graphql` too.
-- Record transport divergence, measured on both sides: the reference front
-  loads the people rows with `GET /people` on its REST surface
-  (`parity/reference/reference-view-wire-2026-11-30.json`, the `GET` entries
-  carrying `/people`), while Nudge posts `FindManyPeople` to `/graphql`
-  (`parity/ui/nudge-people-wire-2026-11-30.json`). The operation name follows
-  upstream style, but the endpoint and the request shape do not. The upstream
-  generic record query is `findManyRecords` on the metadata surface, which the
-  reference capture does not use either.
+- The record request itself, measured on a second run of the same harness
+  against the same route: `POST http://127.0.0.1:3000/graphql` with
+  `query FindManyPeople($orderBy: [PersonOrderByInput], $first: Int) { people(
+  orderBy: $orderBy, first: $first) { edges { node { ... } cursor } pageInfo {
+  hasNextPage hasPreviousPage startCursor endCursor } totalCount } }` and the
+  variables `{"orderBy": [{"name": {"firstName": "AscNullsLast"}}, {"name":
+  {"lastName": "AscNullsLast"}}, {"position": "AscNullsFirst"}], "first": 60}`.
+  The same operation and the same URL as upstream, which sends the record
+  query to `${REACT_APP_SERVER_BASE_URL}/graphql`
+  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
+  Twenty 2.61.0).
+- The date columns of the grid ignored the display format the metadata API
+  already serves. The measured `objects` response of the person object carries
+  `settings: {"displayFormat": "RELATIVE"}` on `createdAt` (`Creation date`)
+  and on `updatedAt` (`Last update`), and the ported standard field metadata
+  keeps the same settings
+  (`crates/server/src/standard_objects/definitions.rs`), but the grid rendered
+  the raw ISO value `2026-11-30T15:58:46.641Z` where the reference grid
+  renders the relative distance (`2 days ago` in
+  `parity/reference/reference-view-wire-2026-11-30.json`). Upstream takes the
+  format from the field settings
+  (`packages/twenty-front/src/modules/ui/field/display/components/DateTimeDisplay.tsx`
+  and `packages/twenty-front/src/modules/localization/utils/formatDateISOStringToRelativeDate.ts`
+  in Twenty 2.61.0).
+  `crates/front-core/src/date_format.rs` formats `DATE_TIME` and `DATE` values
+  from the field settings and `crates/front-core/src/record_fields.rs` routes
+  those two field types through it.
+  Measured after the change on the same route and the same rows
+  (`parity/ui/nudge-people-wire-relative-date-2026-11-30.json` and
+  `parity/ui/nudge-people-rows-relative-date-2026-11-30.png`): the
+  `Creation date` column reads `30 minutes ago` where it read
+  `2026-11-30T15:58:46.641Z` before, the `Emails` column still reads
+  `123@gmail.com`, the grid still reads `People 2` and `Showing 2 of 2`.
+  The relative distance is computed in UTC; upstream formats it in the
+  timezone of the user, which the port does not carry yet.
+- Record transport: the upstream front sends the record query to
+  `${REACT_APP_SERVER_BASE_URL}/graphql`
+  (`packages/twenty-front/src/modules/apollo/hooks/useApolloFactory.ts:52` in
+  Twenty 2.61.0), which matches the Nudge side. The reference capture also
+  holds `GET` requests whose URL contains `/people`
+  (`parity/reference/reference-view-wire-2026-11-30.json`); what those requests
+  are has not been established, so the earlier reading that the reference loads
+  the people rows over REST stays open.
 - Cause of the earlier empty grid, measured: the welcome form could not
   complete the sign-in, because the frontend calls the GraphQL mutations
   `signIn` and `getAuthTokensFromLoginToken`
@@ -329,6 +364,15 @@ signed-in probe account of the `nudge_ui_parity` scratch database.
 - The browser form login on `/welcome` now drives `signIn`, then
   `getAuthTokensFromLoginToken`, then `currentUser`, all visible in the
   captured wire log of the real form flow.
+- The credentials travel in the query text of the ported front, not in the
+  GraphQL variables: the captured request body is
+  `{"query": "mutation signIn { signIn(email: \"probe@local.test\", password:
+  \"...\") { ... } }"}`. Upstream sends them as variables
+  (`{"operationName": "GetLoginTokenFromCredentials", "variables": {"email":
+  "...", "password": "...", "origin": "..."}}` in
+  `parity/reference/reference-view-wire-2026-11-30.json`), so a query log
+  keeps the credential out of the statement text. Not changed here: the
+  sign-in surface belongs to the sign-in lane.
 
 Still open: the side-by-side comparison of this plane against the reference on
 the same action. The reference capture of `/objects/people` lives in
