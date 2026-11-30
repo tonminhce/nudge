@@ -2,13 +2,10 @@ import argparse
 import json
 import os
 import subprocess
+from urllib.parse import unquote
 from urllib.parse import urlsplit
 from urllib.parse import urlunsplit
 
-REFERENCE_DATABASE = os.environ.get(
-    "NUDGE_REFERENCE_DATABASE",
-    "postgres://postgres:postgres@127.0.0.1:5433/twenty_ref",
-)
 REFERENCE_CONTAINER = os.environ.get("NUDGE_REFERENCE_CONTAINER", "infra-db-1")
 STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER = (
     "20202020-64aa-4b6f-b003-9c74b97cee20"
@@ -101,11 +98,27 @@ def container_url(database_url):
     return urlunsplit(parsed._replace(netloc=prefix + "localhost:5432"))
 
 
+def redact(text, database_url):
+    parsed = urlsplit(database_url)
+    secrets = {
+        parsed.username,
+        parsed.password,
+        unquote(parsed.username or ""),
+        unquote(parsed.password or ""),
+    }
+    for secret in secrets:
+        if secret:
+            text = text.replace(secret, "***")
+    return text
+
+
 def run_query(database_url, sql):
     result = subprocess.run(
         [
             "docker",
             "exec",
+            "-e",
+            "PGOPTIONS=-c default_transaction_read_only=on",
             REFERENCE_CONTAINER,
             "psql",
             container_url(database_url),
@@ -122,7 +135,8 @@ def run_query(database_url, sql):
     )
     if result.returncode != 0:
         raise SystemExit(
-            "reference query failed: %s\n%s" % (result.stderr.strip(), sql)
+            "reference query failed: %s\n%s"
+            % (redact(result.stderr.strip(), database_url), sql)
         )
     return [line for line in result.stdout.splitlines() if line]
 
@@ -307,12 +321,18 @@ def capture(database_url, application_id):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace-id", required=True)
-    parser.add_argument("--database-url", default=REFERENCE_DATABASE)
+    parser.add_argument("--database-url")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
-    application_id = standard_application_id(args.database_url, args.workspace_id)
-    payload = capture(args.database_url, application_id)
+    database_url = args.database_url or os.environ.get("NUDGE_REFERENCE_DATABASE")
+    if not database_url:
+        raise SystemExit(
+            "NUDGE_REFERENCE_DATABASE must hold the read-only reference database url"
+        )
+
+    application_id = standard_application_id(database_url, args.workspace_id)
+    payload = capture(database_url, application_id)
     payload["workspaceId"] = args.workspace_id
 
     with open(args.output, "w") as handle:
