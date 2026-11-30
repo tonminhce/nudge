@@ -1,0 +1,14 @@
+{
+  "verifiedAt": "2026-11-30T02:26:47Z",
+  "currentCommit": "386aaacbac5b5b2f91f54e2a14498f8fa4502386",
+  "previousReportedCommit": "7d553ed",
+  "command": "PARITY_DETAIL_WIDTH=200 PARITY_DIFF_DEPTH=8 python3 -I rust/tools/record-parity.py --scenario findMany-first2",
+  "result": {
+    "anchorPersonId": "MATCH",
+    "findMany": "MATCH",
+    "gaps": 0,
+    "diffs": 0
+  },
+  "referenceCaptureSha256": "01d9e4f942a07ce9f66bd143b1024377e71e47db099605410b4dfdbdbcbe1dea",
+  "explanation": "The company-edge divergence reported after 7d553ed is not present on the current HEAD. The later composite projection merge b9d93a5 changed the shared record select builder used by findMany, and a fresh live run against Twenty 2.61.0 now returns the same normalized first-two people, company relation, cursors and page metadata. The cached parity token was refreshed through the normal login-token exchange before the run; no database rows were deleted or modified."
+}

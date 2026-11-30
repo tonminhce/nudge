@@ -45,8 +45,8 @@
 ## Data/cleanup requiring approval
 
 - `twenty_ref` contains test workspaces/users/tokens created by E2E drivers.
-- Two `ProbeWhere T` rows in workspace `workspace_2uyacdvjhehfx4qxnjecohfkd` block a
-  clean `findMany-first2` measurement. Ask before deleting them.
+- Two `ProbeWhere T` rows remain in workspace `workspace_2uyacdvjhehfx4qxnjecohfkd`.
+  They no longer block the current `findMany-first2` parity measurement. Ask before deleting them.
 - Do not drop the 42 Postgres databases without explicit approval.
 
 ## Product decisions

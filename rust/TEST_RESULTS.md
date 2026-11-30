@@ -392,3 +392,12 @@ passed, 1 ignored, 0 failed.
 classification. `query::entry::graphql::tests::database_user_input_errors_keep_the_upstream_code_and_guidance`
 checks the GraphQL payload has code BAD_USER_INPUT and the upstream guidance, without subCode.
 Full workspace gate: 1,348 passed, 1 ignored, 0 failed.
+
+### findMany-first2 company-edge verification (2026-11-30)
+
+After refreshing the cached parity session through the normal login-token exchange, the live
+`findMany-first2` scenario on commit `386aaac` returned MATCH for both `anchorPersonId` and
+`findMany`, with 0 gaps and 0 diffs. The later composite projection merge `b9d93a5` changed the
+shared select builder used by `findMany`; the company-edge divergence reported after `7d553ed`
+is not present on the current HEAD. Evidence: `parity/reference/find-many-first2-verification.json`.
+No database rows were deleted or modified.
