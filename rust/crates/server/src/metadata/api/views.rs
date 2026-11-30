@@ -1,8 +1,13 @@
+use std::collections::HashMap;
+
 use chrono::{DateTime, Utc};
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
+use crate::events::gate::MetadataEventType;
+
 use super::errors::GraphQlError;
+use super::events::publish_metadata_event;
 use super::handlers::trim_and_collapse_whitespaces;
 use super::input::{optional_string, require_string};
 use super::service::{
@@ -665,6 +670,70 @@ async fn child_parent_view_id(
     Ok(row.map(|row| row.0))
 }
 
+async fn parent_views_map(ctx: &OperationContext<'_>, view_id: Uuid) -> HashMap<String, Value> {
+    let mut parents = HashMap::new();
+
+    if let Ok(node) = load_view_node(ctx, view_id).await {
+        parents.insert(view_id.to_string(), view_node_dto(&node));
+    }
+
+    parents
+}
+
+async fn publish_child_event(
+    ctx: &OperationContext<'_>,
+    metadata_name: &str,
+    event_type: MetadataEventType,
+    record_id: &str,
+    parent_view_id: Uuid,
+    before: Option<Value>,
+    after: Option<Value>,
+) {
+    let parents = parent_views_map(ctx, parent_view_id).await;
+
+    publish_metadata_event(
+        ctx,
+        metadata_name,
+        event_type,
+        record_id,
+        before,
+        after,
+        Some(&parents),
+    )
+    .await;
+}
+
+async fn publish_child_event_by_id(
+    ctx: &OperationContext<'_>,
+    metadata_name: &str,
+    event_type: MetadataEventType,
+    record_id: &str,
+    before: Option<Value>,
+    after: Option<Value>,
+) {
+    let parent_view_id = match Uuid::parse_str(record_id) {
+        Ok(child_id) => child_parent_view_id(ctx, metadata_name, child_id)
+            .await
+            .unwrap_or(None),
+        Err(_) => None,
+    };
+    let parents = match parent_view_id {
+        Some(view_id) => parent_views_map(ctx, view_id).await,
+        None => HashMap::new(),
+    };
+
+    publish_metadata_event(
+        ctx,
+        metadata_name,
+        event_type,
+        record_id,
+        before,
+        after,
+        Some(&parents),
+    )
+    .await;
+}
+
 pub async fn create_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let is_private = optional_bool(&input, "isPrivate")?.unwrap_or(false)
@@ -777,6 +846,17 @@ pub async fn create_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     if is_kanban(&view.view_type) {
         seed_view_groups(ctx, &created, view.main_group_by_field_metadata_id).await?;
     }
+
+    publish_metadata_event(
+        ctx,
+        "view",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(view_node_dto(&created)),
+        None,
+    )
+    .await;
 
     Ok(view_node_dto(&created))
 }
@@ -916,6 +996,7 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     let next_is_private = optional_bool(&input, "isPrivate")?;
     assert_can_modify_view(ctx, Some(id), next_is_private).await?;
     let current = load_view_node(ctx, id).await?;
+    let before = view_node_dto(&current);
     let mut view = ResolvedView {
         id: current.id,
         universal_identifier: current.universal_identifier,
@@ -989,6 +1070,17 @@ pub async fn update_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View not found"))?;
 
+    publish_metadata_event(
+        ctx,
+        "view",
+        MetadataEventType::Updated,
+        &updated.id.to_string(),
+        Some(before),
+        Some(view_node_dto(&updated)),
+        None,
+    )
+    .await;
+
     Ok(view_node_dto(&updated))
 }
 
@@ -997,6 +1089,7 @@ pub async fn destroy_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     let id = resolve_view_id(ctx, &input)?;
     assert_can_modify_view(ctx, Some(id), None).await?;
     let owner = view_owner(ctx, id).await?;
+    let node = load_view_node(ctx, id).await?;
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
 
     let siblings: (i64,) = sqlx::query_as(
@@ -1045,6 +1138,19 @@ pub async fn destroy_view(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
         .execute(&ctx.state.core_pool)
         .await
         .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if deleted.rows_affected() > 0 {
+        publish_metadata_event(
+            ctx,
+            "view",
+            MetadataEventType::Deleted,
+            &id.to_string(),
+            Some(view_node_dto(&node)),
+            None,
+            None,
+        )
+        .await;
+    }
 
     Ok(Value::Bool(deleted.rows_affected() > 0))
 }
@@ -1135,6 +1241,16 @@ async fn create_view_field(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewField",
+        MetadataEventType::Created,
+        &row.id.to_string(),
+        None,
+        Some(view_field_dto(&row)),
+    )
+    .await;
+
     Ok(view_field_dto(&row))
 }
 
@@ -1160,6 +1276,7 @@ pub async fn update_view_field(ctx: &OperationContext<'_>) -> Result<Value, Grap
     let id = resolve_child_id(ctx, "viewField", &input).await?;
     assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewField", id).await?, None).await?;
     let current = load_view_field(ctx, id).await?;
+    let before = Some(view_field_dto(&current));
     let effective = merged_update(&input);
     let mut row = ViewFieldUpdate {
         is_visible: current.is_visible,
@@ -1216,6 +1333,16 @@ pub async fn update_view_field(ctx: &OperationContext<'_>) -> Result<Value, Grap
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View field not found"))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewField",
+        MetadataEventType::Updated,
+        &updated.id.to_string(),
+        before,
+        Some(view_field_dto(&updated)),
+    )
+    .await;
+
     Ok(view_field_dto(&updated))
 }
 
@@ -1258,8 +1385,21 @@ pub async fn destroy_view_field(ctx: &OperationContext<'_>) -> Result<Value, Gra
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    row.map(|row| view_field_dto(&row))
-        .ok_or_else(|| GraphQlError::not_found("View field not found"))
+    let Some(row) = row else {
+        return Err(GraphQlError::not_found("View field not found"));
+    };
+
+    publish_child_event_by_id(
+        ctx,
+        "viewField",
+        MetadataEventType::Deleted,
+        &row.id.to_string(),
+        Some(view_field_dto(&row)),
+        None,
+    )
+    .await;
+
+    Ok(view_field_dto(&row))
 }
 
 pub async fn create_view_filter(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1317,6 +1457,16 @@ pub async fn create_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewFilter",
+        MetadataEventType::Created,
+        &row.id.to_string(),
+        None,
+        Some(view_filter_dto(&row)),
+    )
+    .await;
+
     Ok(view_filter_dto(&row))
 }
 
@@ -1358,6 +1508,7 @@ pub async fn update_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
     )
     .await?;
     let current = load_view_filter(ctx, id).await?;
+    let before = Some(view_filter_dto(&current));
     let payload = merged_update(&input);
     let mut update = ViewFilterUpdate {
         field_metadata_id: current.field_metadata_id,
@@ -1414,6 +1565,16 @@ pub async fn update_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gra
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View filter not found"))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewFilter",
+        MetadataEventType::Updated,
+        &row.id.to_string(),
+        before,
+        Some(view_filter_dto(&row)),
+    )
+    .await;
+
     Ok(view_filter_dto(&row))
 }
 
@@ -1456,8 +1617,21 @@ pub async fn destroy_view_filter(ctx: &OperationContext<'_>) -> Result<Value, Gr
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    row.map(|row| view_filter_dto(&row))
-        .ok_or_else(|| GraphQlError::not_found("View filter not found"))
+    let Some(row) = row else {
+        return Err(GraphQlError::not_found("View filter not found"));
+    };
+
+    publish_child_event_by_id(
+        ctx,
+        "viewFilter",
+        MetadataEventType::Deleted,
+        &row.id.to_string(),
+        Some(view_filter_dto(&row)),
+        None,
+    )
+    .await;
+
+    Ok(view_filter_dto(&row))
 }
 
 async fn mutate_view_filter_group(
@@ -1465,6 +1639,8 @@ async fn mutate_view_filter_group(
     sql: String,
     id: Uuid,
     logical_operator: Option<&String>,
+    event_type: MetadataEventType,
+    before: Option<Value>,
 ) -> Result<Value, GraphQlError> {
     let mut query = sqlx::query_as::<_, ViewFilterGroupRow>(&sql)
         .bind(id)
@@ -1479,6 +1655,16 @@ async fn mutate_view_filter_group(
         .await
         .map_err(|error| GraphQlError::internal(error.to_string()))?
         .ok_or_else(|| GraphQlError::not_found("View filter group not found"))?;
+
+    publish_child_event_by_id(
+        ctx,
+        "viewFilterGroup",
+        event_type,
+        &row.id.to_string(),
+        before,
+        Some(view_filter_group_dto(&row)),
+    )
+    .await;
 
     Ok(view_filter_group_dto(&row))
 }
@@ -1522,12 +1708,34 @@ pub async fn create_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewFilterGroup",
+        MetadataEventType::Created,
+        &row.id.to_string(),
+        None,
+        Some(view_filter_group_dto(&row)),
+    )
+    .await;
+
     Ok(view_filter_group_dto(&row))
 }
 
 pub async fn update_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilterGroup", &input).await?;
+    let before = sqlx::query_as::<_, ViewFilterGroupRow>(
+        "SELECT id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
+         \"logicalOperator\"::text AS logical_operator, \
+         \"positionInViewFilterGroup\" AS position, \"viewId\" AS view_id \
+         FROM core.\"viewFilterGroup\" WHERE id = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?
+    .map(|row| view_filter_group_dto(&row));
     let logical_operator = enum_value(&input, "logicalOperator", LOGICAL_OPERATORS)?;
     let sql = match &logical_operator {
         Some(_) => format!(
@@ -1542,12 +1750,32 @@ pub async fn update_view_filter_group(ctx: &OperationContext<'_>) -> Result<Valu
         ),
     };
 
-    mutate_view_filter_group(ctx, sql, id, logical_operator.as_ref()).await
+    mutate_view_filter_group(
+        ctx,
+        sql,
+        id,
+        logical_operator.as_ref(),
+        MetadataEventType::Updated,
+        before,
+    )
+    .await
 }
 
 pub async fn destroy_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewFilterGroup", &input).await?;
+    let before = sqlx::query_as::<_, ViewFilterGroupRow>(
+        "SELECT id, \"parentViewFilterGroupId\" AS parent_view_filter_group_id, \
+         \"logicalOperator\"::text AS logical_operator, \
+         \"positionInViewFilterGroup\" AS position, \"viewId\" AS view_id \
+         FROM core.\"viewFilterGroup\" WHERE id = $1 AND \"workspaceId\" = $2",
+    )
+    .bind(id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?
+    .map(|row| view_filter_group_dto(&row));
     let deleted =
         sqlx::query("DELETE FROM core.\"viewFilterGroup\" WHERE id = $1 AND \"workspaceId\" = $2")
             .bind(id)
@@ -1555,6 +1783,18 @@ pub async fn destroy_view_filter_group(ctx: &OperationContext<'_>) -> Result<Val
             .execute(&ctx.state.core_pool)
             .await
             .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if deleted.rows_affected() > 0 {
+        publish_child_event_by_id(
+            ctx,
+            "viewFilterGroup",
+            MetadataEventType::Deleted,
+            &id.to_string(),
+            before,
+            None,
+        )
+        .await;
+    }
 
     Ok(Value::Bool(deleted.rows_affected() > 0))
 }
@@ -1611,6 +1851,16 @@ pub async fn create_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewSort",
+        MetadataEventType::Created,
+        &row.id.to_string(),
+        None,
+        Some(view_sort_dto(&row)),
+    )
+    .await;
+
     Ok(view_sort_dto(&row))
 }
 
@@ -1618,6 +1868,16 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewSort", &input).await?;
     assert_can_modify_view(ctx, child_parent_view_id(ctx, "viewSort", id).await?, None).await?;
+    let before = sqlx::query_as::<_, ViewSortRow>(&format!(
+        "SELECT {VIEW_SORT_NODE_COLUMNS} FROM core.\"viewSort\" WHERE id = $1 \
+         AND \"workspaceId\" = $2"
+    ))
+    .bind(id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?
+    .map(|row| view_sort_dto(&row));
     let payload = merged_update(&input);
     let direction = enum_value(&payload, "direction", SORT_DIRECTIONS)?;
     let sql = match &direction {
@@ -1645,12 +1905,32 @@ pub async fn update_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Graph
         .map_err(|error| GraphQlError::internal(error.to_string()))?
         .ok_or_else(|| GraphQlError::not_found("View sort not found"))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewSort",
+        MetadataEventType::Updated,
+        &row.id.to_string(),
+        before,
+        Some(view_sort_dto(&row)),
+    )
+    .await;
+
     Ok(view_sort_dto(&row))
 }
 
 pub async fn destroy_view_sort(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_of(ctx);
     let id = resolve_child_id(ctx, "viewSort", &input).await?;
+    let before = sqlx::query_as::<_, ViewSortRow>(&format!(
+        "SELECT {VIEW_SORT_NODE_COLUMNS} FROM core.\"viewSort\" WHERE id = $1 \
+         AND \"workspaceId\" = $2"
+    ))
+    .bind(id)
+    .bind(ctx.workspace_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?
+    .map(|row| view_sort_dto(&row));
     let deleted =
         sqlx::query("DELETE FROM core.\"viewSort\" WHERE id = $1 AND \"workspaceId\" = $2")
             .bind(id)
@@ -1658,6 +1938,18 @@ pub async fn destroy_view_sort(ctx: &OperationContext<'_>) -> Result<Value, Grap
             .execute(&ctx.state.core_pool)
             .await
             .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    if deleted.rows_affected() > 0 {
+        publish_child_event_by_id(
+            ctx,
+            "viewSort",
+            MetadataEventType::Deleted,
+            &id.to_string(),
+            before,
+            None,
+        )
+        .await;
+    }
 
     Ok(Value::Bool(deleted.rows_affected() > 0))
 }
@@ -1746,6 +2038,16 @@ async fn create_view_group_entry(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewGroup",
+        MetadataEventType::Created,
+        &row.id.to_string(),
+        None,
+        Some(view_group_dto(&row)),
+    )
+    .await;
+
     Ok(view_group_dto(&row))
 }
 
@@ -1781,6 +2083,7 @@ async fn update_view_group_entry(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View group not found"))?;
+    let before = Some(view_group_dto(&current));
     let payload = merged_update(input);
 
     let mut is_visible = current.is_visible;
@@ -1812,6 +2115,16 @@ async fn update_view_group_entry(
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View group not found"))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewGroup",
+        MetadataEventType::Updated,
+        &row.id.to_string(),
+        before,
+        Some(view_group_dto(&row)),
+    )
+    .await;
+
     Ok(view_group_dto(&row))
 }
 
@@ -1838,8 +2151,21 @@ pub async fn destroy_view_group(ctx: &OperationContext<'_>) -> Result<Value, Gra
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    row.map(|row| view_group_dto(&row))
-        .ok_or_else(|| GraphQlError::not_found("View group not found"))
+    let Some(row) = row else {
+        return Err(GraphQlError::not_found("View group not found"));
+    };
+
+    publish_child_event_by_id(
+        ctx,
+        "viewGroup",
+        MetadataEventType::Deleted,
+        &row.id.to_string(),
+        Some(view_group_dto(&row)),
+        None,
+    )
+    .await;
+
+    Ok(view_group_dto(&row))
 }
 
 pub async fn create_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1876,6 +2202,16 @@ async fn create_view_field_group_entry(
     .fetch_one(&ctx.state.core_pool)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    publish_child_event_by_id(
+        ctx,
+        "viewFieldGroup",
+        MetadataEventType::Created,
+        &row.id.to_string(),
+        None,
+        Some(view_field_group_dto(&row)),
+    )
+    .await;
 
     Ok(view_field_group_dto(&row))
 }
@@ -1942,6 +2278,16 @@ pub async fn update_view_field_group(ctx: &OperationContext<'_>) -> Result<Value
     .map_err(|error| GraphQlError::internal(error.to_string()))?
     .ok_or_else(|| GraphQlError::not_found("View field group not found"))?;
 
+    publish_child_event_by_id(
+        ctx,
+        "viewFieldGroup",
+        MetadataEventType::Updated,
+        &row.id.to_string(),
+        None,
+        Some(view_field_group_dto(&row)),
+    )
+    .await;
+
     Ok(view_field_group_dto(&row))
 }
 
@@ -1958,6 +2304,19 @@ pub async fn destroy_view_field_group(ctx: &OperationContext<'_>) -> Result<Valu
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    row.map(|row| view_field_group_dto(&row))
-        .ok_or_else(|| GraphQlError::not_found("View field group not found"))
+    let Some(row) = row else {
+        return Err(GraphQlError::not_found("View field group not found"));
+    };
+
+    publish_child_event_by_id(
+        ctx,
+        "viewFieldGroup",
+        MetadataEventType::Deleted,
+        &row.id.to_string(),
+        Some(view_field_group_dto(&row)),
+        None,
+    )
+    .await;
+
+    Ok(view_field_group_dto(&row))
 }

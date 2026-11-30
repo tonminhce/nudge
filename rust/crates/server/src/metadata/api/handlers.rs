@@ -7,6 +7,7 @@ use url::Url;
 use uuid::Uuid;
 
 use super::errors::GraphQlError;
+use super::events::publish_metadata_event;
 use super::graphql::FieldSelection;
 use super::input::optional_string;
 use super::service::build_options;
@@ -44,6 +45,7 @@ use super::views;
 use super::views::argument_text;
 use super::views::view_field_group_dto;
 use super::views::view_group_dto;
+use crate::events::gate::MetadataEventType;
 use crate::file::FileUrlSigner;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -323,6 +325,18 @@ fn field_entity(field: &UniversalFlatFieldMetadata) -> UniversalFlatEntity {
     UniversalFlatEntity::FieldMetadata(Box::new(field.clone()))
 }
 
+async fn object_before(ctx: &OperationContext<'_>, input: &Value) -> Option<Value> {
+    let id = input
+        .get("id")
+        .or_else(|| input.get("objectMetadataId"))
+        .and_then(Value::as_str)?;
+    let id = Uuid::parse_str(id).ok()?;
+    let flat_maps = load_flat_maps(ctx.state, ctx.workspace_id).await.ok()?;
+    let existing = flat_maps.object_metadata_maps.find_by_id(&id.to_string())?;
+
+    Some(object_dto(existing, &flat_maps))
+}
+
 async fn create_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let input = input_argument(ctx.selection, ctx.variables);
 
@@ -357,16 +371,42 @@ async fn create_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlE
             GraphQlError::internal("Created object metadata not found in recomputed cache")
         })?;
 
-    Ok(object_dto(created, &flat_maps))
+    let dto = object_dto(created, &flat_maps);
+    publish_metadata_event(
+        ctx,
+        "objectMetadata",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(dto.clone()),
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 async fn update_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let results = update_objects(ctx, vec![input_argument(ctx.selection, ctx.variables)]).await?;
-
-    results
+    let input = input_argument(ctx.selection, ctx.variables);
+    let before = object_before(ctx, &input).await;
+    let results = update_objects(ctx, vec![input]).await?;
+    let updated = results
         .into_iter()
         .next()
-        .ok_or_else(|| GraphQlError::internal("Could not retrieve updated object metadata dto"))
+        .ok_or_else(|| GraphQlError::internal("Could not retrieve updated object metadata dto"))?;
+
+    publish_metadata_event(
+        ctx,
+        "objectMetadata",
+        MetadataEventType::Updated,
+        updated["id"].as_str().unwrap_or_default(),
+        before,
+        Some(updated.clone()),
+        None,
+    )
+    .await;
+
+    Ok(updated)
 }
 
 async fn update_many_objects(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -565,7 +605,19 @@ async fn delete_one_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlE
     )
     .await?;
 
-    Ok(object_dto(&existing, &flat_maps))
+    let dto = object_dto(&existing, &flat_maps);
+    publish_metadata_event(
+        ctx,
+        "objectMetadata",
+        MetadataEventType::Deleted,
+        &existing.id.to_string(),
+        Some(dto.clone()),
+        None,
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 async fn create_one_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -640,7 +692,19 @@ async fn create_one_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
         .find_by_universal_identifier(&field.universal_identifier)
         .ok_or_else(|| GraphQlError::internal("Failed to create field metadata"))?;
 
-    Ok(field_dto(created, &flat_maps))
+    let dto = field_dto(created, &flat_maps);
+    publish_metadata_event(
+        ctx,
+        "fieldMetadata",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(dto.clone()),
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 async fn update_one_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -766,7 +830,19 @@ async fn update_one_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
         .find_by_universal_identifier(&merged.universal_identifier)
         .ok_or_else(|| GraphQlError::internal("Field metadata disappeared after update"))?;
 
-    Ok(field_dto(updated, &flat_maps))
+    let dto = field_dto(updated, &flat_maps);
+    publish_metadata_event(
+        ctx,
+        "fieldMetadata",
+        MetadataEventType::Updated,
+        &updated.id.to_string(),
+        Some(field_dto(&existing, &flat_maps)),
+        Some(dto.clone()),
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 fn backs_exactly(
@@ -837,7 +913,19 @@ async fn delete_one_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     )
     .await?;
 
-    Ok(field_dto(&existing, &flat_maps))
+    let dto = field_dto(&existing, &flat_maps);
+    publish_metadata_event(
+        ctx,
+        "fieldMetadata",
+        MetadataEventType::Deleted,
+        &existing.id.to_string(),
+        Some(dto.clone()),
+        None,
+        None,
+    )
+    .await;
+
+    Ok(dto)
 }
 
 async fn create_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {

@@ -238,3 +238,15 @@ names while the queries select `"workspaceId"`, `"mimeType"`, `"applicationId"` 
 so every read failed with `no column found for name: workspace_id`. The row now carries the
 matching `sqlx` renames and `file::upload::db_tests::the_stored_file_row_reads_the_camel_case_core_columns`
 guards it.
+
+## Metadata events for the metadata mutations (VERIFIED 2026-11-30)
+
+The server had the upstream metadata broadcast machinery (`events/registry.rs::publish_metadata`,
+`events/gate.rs::resolve_broadcast_events`, the private view recipient rule and the
+`metadata.{name}.{type}` event names) but nothing called it. The metadata API now publishes the
+events for the mutations it owns: `view`, `viewField`, `viewFilter`, `viewFilterGroup`,
+`viewSort`, `viewGroup`, `viewFieldGroup`, `objectMetadata` and `fieldMetadata`, each with the
+upstream `before`/`after` records and the parent view context so a private view only reaches its
+creator (`crates/server/src/metadata/api/events.rs`). Verified live: creating a view from the page
+published the event, the open tab refetched its metadata and the new view appeared in the picker
+without a reload. Evidence: `parity/ui/metadata-event-evidence.json`.

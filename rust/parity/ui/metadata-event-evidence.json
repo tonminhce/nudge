@@ -1,0 +1,16 @@
+{
+ "capturedAt": "2026-11-30",
+ "surface": "Qoder built-in browser, /objects/people, Nudge on http://127.0.0.1:3000",
+ "flow": [
+  "the page was open on the people index with its event stream subscribed",
+  "createView was issued from the page against the metadata endpoint",
+  "the server published the metadata event and the page refetched its metadata without a reload",
+  "the view picker then listed 'SSE probe view' next to 'All People'",
+  "the probe view was destroyed again through destroyView"
+ ],
+ "event": {
+  "metadataName": "view",
+  "type": "created"
+ },
+ "clientBehaviour": "the record index clears its metadata cache on a metadata event and reloads"
+}

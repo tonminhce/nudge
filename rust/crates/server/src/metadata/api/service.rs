@@ -5864,4 +5864,106 @@ mod db_tests {
             "You do not have permission to modify this view"
         );
     }
+
+    #[tokio::test]
+    async fn view_mutations_publish_metadata_events_to_the_subscribers() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (_, object_id, field_id) = view_fixture(&state, workspace_id, "person").await;
+        let auth = view_auth_context(workspace_id, Some(Uuid::new_v4()));
+        let mut stream = state
+            .event_streams
+            .open(workspace_id, "view-events".into(), &auth)
+            .expect("the metadata event stream");
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Event view",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            created.errors.is_empty(),
+            "createView failed: {}",
+            created.to_json()
+        );
+        let view_id = node(&created, "createView")["id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+
+        let payload = stream
+            .try_recv()
+            .expect("the create event reaches the subscriber");
+        let event = &payload["metadataEvents"][0];
+        assert_eq!(event["metadataName"], "view");
+        assert_eq!(event["type"], "created");
+        assert_eq!(event["recordId"], view_id);
+        assert_eq!(event["properties"]["after"]["name"], "Event view");
+
+        run_operation(
+            &state,
+            workspace_id,
+            "createViewField",
+            json!({ "viewId": view_id, "fieldMetadataId": field_id.to_string() }),
+        )
+        .await;
+        let payload = stream
+            .try_recv()
+            .expect("the view field event reaches the subscriber");
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "viewField");
+        assert_eq!(payload["metadataEvents"][0]["type"], "created");
+
+        let second = run_operation(
+            &state,
+            workspace_id,
+            "createView",
+            json!({
+                "objectMetadataId": object_id.to_string(),
+                "name": "Second view",
+                "icon": "IconTable",
+            }),
+        )
+        .await;
+        assert!(
+            second.errors.is_empty(),
+            "createView failed: {}",
+            second.to_json()
+        );
+        let payload = stream
+            .try_recv()
+            .expect("the second create event reaches the subscriber");
+        assert_eq!(payload["metadataEvents"][0]["type"], "created");
+
+        let destroyed = run_view_mutation(
+            &state,
+            workspace_id,
+            "destroyView",
+            vec![("id", json!(view_id))],
+        )
+        .await;
+        assert!(
+            destroyed.errors.is_empty(),
+            "destroyView failed: {}",
+            destroyed.to_json()
+        );
+        let payload = stream
+            .try_recv()
+            .expect("the delete event reaches the subscriber");
+        assert_eq!(payload["metadataEvents"][0]["metadataName"], "view");
+        assert_eq!(payload["metadataEvents"][0]["type"], "deleted");
+        assert_eq!(
+            payload["metadataEvents"][0]["properties"]["before"]["name"],
+            "Event view"
+        );
+    }
 }

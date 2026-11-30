@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 pub mod errors;
+pub mod events;
 pub mod graphql;
 pub mod handlers;
 pub mod input;

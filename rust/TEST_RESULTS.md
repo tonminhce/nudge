@@ -369,3 +369,11 @@ returned the file with its path, size and signed download URL. The first attempt
 `STORAGE_INCONSISTENT` / `no column found for name: workspace_id`, which the `sqlx` rename fix in
 `crates/server/src/file/upload.rs` resolves; `file::upload::db_tests` now covers the row mapping.
 The probe file row and its bytes were removed afterwards.
+
+### Metadata events (2026-11-30)
+
+`metadata::api::service::db_tests::view_mutations_publish_metadata_events_to_the_subscribers`
+asserts the created and deleted events reach a subscribed stream with the upstream names
+(`metadataName: view`, `type: created|deleted`) and the record payload. The live browser check is in
+`parity/ui/metadata-event-evidence.json`. `bash tools/test-workspace.sh`: 1,345 passed, 1 ignored,
+0 failed (server 1,001).
