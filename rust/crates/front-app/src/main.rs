@@ -14,6 +14,7 @@ mod file_field;
 mod head;
 mod layout;
 mod pages;
+mod record_aggregates;
 mod record_field_editor;
 mod record_filters;
 mod record_index;

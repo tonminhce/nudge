@@ -92,6 +92,164 @@ pub fn index_fields<'a>(
     fields
 }
 
+pub const DEFAULT_RECORD_COLUMN_WIDTH: usize = 150;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TableField {
+    pub field: FieldMetadata,
+    pub width: usize,
+    pub aggregate_operation: Option<String>,
+}
+
+impl TableField {
+    pub fn has_many_to_one_relation(&self) -> bool {
+        self.field
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+    }
+}
+
+fn view_field_width(view_field: &RecordViewField) -> usize {
+    usize::try_from(view_field.size)
+        .ok()
+        .filter(|width| *width > 0)
+        .unwrap_or(DEFAULT_RECORD_COLUMN_WIDTH)
+}
+
+pub fn view_table_fields(
+    object: &ObjectMetadata,
+    metadata: &RecordViewMetadata,
+    view_id: &str,
+) -> Vec<TableField> {
+    let mut columns = Vec::new();
+    if !metadata
+        .views
+        .iter()
+        .any(|view| view.id == view_id && view.object_metadata_id == object.id)
+    {
+        return columns;
+    }
+    for view_field in ordered_view_fields(metadata, view_id) {
+        let Some(field) = object
+            .fields_list
+            .iter()
+            .find(|field| field.id == view_field.field_metadata_id)
+        else {
+            continue;
+        };
+        if !is_field_supported(field)
+            || columns
+                .iter()
+                .any(|column: &TableField| column.field.id == field.id)
+        {
+            continue;
+        }
+        columns.push(TableField {
+            field: field.clone(),
+            width: view_field_width(view_field),
+            aggregate_operation: view_field
+                .aggregate_operation
+                .clone()
+                .filter(|operation| !operation.trim().is_empty()),
+        });
+    }
+    columns
+}
+
+pub fn index_table_fields(
+    object: &ObjectMetadata,
+    metadata: &RecordViewMetadata,
+) -> Vec<TableField> {
+    let index_view = metadata
+        .views
+        .iter()
+        .find(|view| view.object_metadata_id == object.id && view.key.as_deref() == Some("INDEX"));
+    if let Some(view) = index_view {
+        let columns = view_table_fields(object, metadata, &view.id);
+        if !columns.is_empty() {
+            return label_first_table_fields(columns, object);
+        }
+    }
+    let mut columns = Vec::new();
+    if let Some(label) = object
+        .label_identifier_field()
+        .filter(|field| is_field_supported(field))
+    {
+        columns.push(TableField {
+            field: label.clone(),
+            width: DEFAULT_RECORD_COLUMN_WIDTH,
+            aggregate_operation: None,
+        });
+    }
+    if let Some(created_at) = object
+        .fields_list
+        .iter()
+        .find(|field| field.name == "createdAt")
+        .filter(|field| is_field_supported(field))
+    {
+        if !columns
+            .iter()
+            .any(|column: &TableField| column.field.id == created_at.id)
+        {
+            columns.push(TableField {
+                field: created_at.clone(),
+                width: DEFAULT_RECORD_COLUMN_WIDTH,
+                aggregate_operation: None,
+            });
+        }
+    }
+    columns
+}
+
+pub fn table_fields(
+    object: &ObjectMetadata,
+    metadata: &RecordViewMetadata,
+    view_id: Option<&str>,
+) -> Vec<TableField> {
+    let selected = view_id.and_then(|view_id| {
+        let columns = if metadata
+            .views
+            .iter()
+            .any(|view| view.id == view_id && view.key.as_deref() == Some("INDEX"))
+        {
+            index_table_fields(object, metadata)
+        } else {
+            view_table_fields(object, metadata, view_id)
+        };
+        (!columns.is_empty()).then_some(columns)
+    });
+    selected.unwrap_or_else(|| index_table_fields(object, metadata))
+}
+
+fn label_first_table_fields(
+    mut columns: Vec<TableField>,
+    object: &ObjectMetadata,
+) -> Vec<TableField> {
+    if let Some(label) = object
+        .label_identifier_field()
+        .filter(|field| is_field_supported(field))
+    {
+        let position = columns
+            .iter()
+            .position(|column| column.field.id == label.id)
+            .map(|position| columns.remove(position));
+        if let Some(column) = position {
+            columns.insert(0, column);
+        } else {
+            columns.insert(
+                0,
+                TableField {
+                    field: label.clone(),
+                    width: DEFAULT_RECORD_COLUMN_WIDTH,
+                    aggregate_operation: None,
+                },
+            );
+        }
+    }
+    columns
+}
+
 pub fn show_fields<'a>(
     object: &'a ObjectMetadata,
     metadata: &RecordViewMetadata,
@@ -652,6 +810,27 @@ mod tests {
         .unwrap()
     }
 
+    fn sized_view_field(
+        id: &str,
+        field_id: &str,
+        view_id: &str,
+        position: f64,
+        size: i64,
+        aggregate_operation: Option<&str>,
+    ) -> RecordViewField {
+        serde_json::from_value(json!({
+            "id": id,
+            "fieldMetadataId": field_id,
+            "viewId": view_id,
+            "position": position,
+            "size": size,
+            "aggregateOperation": aggregate_operation,
+            "isVisible": true,
+            "isActive": true
+        }))
+        .unwrap()
+    }
+
     fn names(fields: Vec<&FieldMetadata>) -> Vec<&str> {
         fields
             .into_iter()
@@ -747,6 +926,48 @@ mod tests {
         );
         assert!(fields_for_view(&person, &metadata, "missing").is_empty());
         assert!(fields_for_view(&person, &metadata, "foreign").is_empty());
+    }
+
+    #[test]
+    fn table_fields_carry_the_view_size_and_aggregate_operation() {
+        let mut person = object(vec![
+            active_field("email", "emails", "EMAILS"),
+            active_field("title-id", "name", "FULL_NAME"),
+            active_field("phone", "phones", "PHONES"),
+        ]);
+        person.label_identifier_field_metadata_id = Some("title-id".to_string());
+        let metadata = RecordViewMetadata {
+            views: vec![view("index", "Index", Some("INDEX"))],
+            view_filters: Vec::new(),
+            view_sorts: Vec::new(),
+            view_groups: Vec::new(),
+            view_fields: vec![
+                sized_view_field(
+                    "index-email",
+                    "email",
+                    "index",
+                    1.0,
+                    150,
+                    Some("COUNT_UNIQUE_VALUES"),
+                ),
+                sized_view_field("index-title", "title-id", "index", 0.0, 210, None),
+                sized_view_field("index-phone", "phone", "index", 2.0, 0, None),
+            ],
+        };
+        let columns = table_fields(&person, &metadata, Some("index"));
+        let widths = columns
+            .iter()
+            .map(|column| (column.field.name.as_str(), column.width))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            widths,
+            vec![("name", 210), ("emails", 150), ("phones", 150)]
+        );
+        let operations = columns
+            .iter()
+            .map(|column| column.aggregate_operation.as_deref())
+            .collect::<Vec<_>>();
+        assert_eq!(operations, vec![None, Some("COUNT_UNIQUE_VALUES"), None]);
     }
 
     #[test]
