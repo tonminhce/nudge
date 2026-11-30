@@ -1,0 +1,11 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-11-30T14:57:35.667653+00:00",
+  "action": "getPageLayouts response shape (read-only)",
+  "note": "the probe user belongs to a workspace without page layouts; the rows below come from the reference workspace that owns them",
+  "results": {
+    "00162a10-daa0-485a-953d-9b4fdc26883c": {
+      "count": 0
+    }
+  }
+}
