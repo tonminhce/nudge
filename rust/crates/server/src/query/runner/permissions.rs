@@ -326,17 +326,13 @@ fn validate_filter_value(
                         column.field_metadata_type,
                         crate::metadata::flat::FieldMetadataType::Relation
                             | crate::metadata::flat::FieldMetadataType::MorphRelation
-                    ) {
-                        let relation_name = &column.field_name;
-                        if let Ok((_, _, target)) =
-                            schema.relation(&model.object.name_singular, relation_name)
-                        {
-                            validate_relation_filter_access(schema, &target.object.name_singular)?;
-                        } else {
-                            return Err(RunnerError::permission_denied(
-                                "Entity performing the request does not have permission to filter by this relation",
-                            ));
-                        }
+                    ) && schema
+                        .relation(&model.object.name_singular, &column.field_name)
+                        .is_err()
+                    {
+                        return Err(RunnerError::permission_denied(
+                            "Entity performing the request does not have permission to filter by this relation",
+                        ));
                     }
                 }
                 if let Some(FilterKeyInfo::Relation { child_object, .. }) =
@@ -351,7 +347,6 @@ fn validate_filter_value(
                             "Entity performing the request does not have permission",
                         ));
                     }
-                    validate_relation_filter_access(schema, &child_object)?;
                     if relation_depth >= crate::query::filter::MAX_RELATION_FILTER_DEPTH {
                         return Err(RunnerError::invalid_query(
                             "Relation filter nesting is too deep",
@@ -381,33 +376,6 @@ fn validate_filter_value(
         }
         _ => {}
     }
-    Ok(())
-}
-
-fn validate_relation_filter_access(
-    schema: &RunnerSchema,
-    child_object_name: &str,
-) -> Result<(), RunnerError> {
-    let Some(permissions) = schema.records_permissions() else {
-        return Ok(());
-    };
-    let child = schema.object(child_object_name)?;
-    if schema.denies_company_overlays(&child.object.name_singular) {
-        return Err(RunnerError::permission_denied(
-            "Entity performing the request does not have permission to filter by this relation",
-        ));
-    }
-    let Some(child_permissions) = permissions.object(child.object.id) else {
-        return Err(RunnerError::permission_denied(
-            "Entity performing the request does not have permission to filter by this relation",
-        ));
-    };
-    if !child_permissions.can_read_all_records {
-        return Err(RunnerError::permission_denied(
-            "Relation filters require read access to all records of the related object",
-        ));
-    }
-
     Ok(())
 }
 
