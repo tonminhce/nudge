@@ -60,6 +60,7 @@ use crate::record_filters::FilterOperator;
 use crate::record_filters::FilterRule;
 use crate::record_merge::next_merge_refresh_revision;
 use crate::record_merge::object_allows_merge;
+use crate::record_merge::object_for_route;
 use crate::record_merge::refresh_selection_permissions;
 use crate::record_merge::selection_allows_merge;
 use crate::record_merge::RecordMergeDialog;
@@ -885,22 +886,17 @@ pub fn RecordIndexPage() -> impl IntoView {
     let plural = move || params.get().get("plural").unwrap_or_default();
     let merge_object = Signal::derive(move || {
         let current_plural = params.get().get("plural").unwrap_or_default();
-        metadata.get().and_then(|metadata| {
-            metadata
-                .objects
-                .into_iter()
-                .find(|object| object.name_plural == current_plural)
-        })
+        metadata
+            .get()
+            .and_then(|metadata| object_for_route(&metadata.objects, &current_plural))
     });
     let initial_merge_records = Signal::derive(move || selected_records.get());
     let can_merge_object_access = access.clone();
+    let can_merge_routed_object = merge_object;
     let can_merge = Memo::new(move |_| {
-        metadata
-            .get()
-            .and_then(|metadata| metadata.objects.first().cloned())
-            .is_some_and(|object| {
-                object_allows_merge(&can_merge_object_access.permissions.get(), &object)
-            })
+        can_merge_routed_object.get().is_some_and(|object| {
+            object_allows_merge(&can_merge_object_access.permissions.get(), &object)
+        })
     });
     let can_merge_selected_access = access.clone();
     let can_merge_selected = Memo::new(move |_| {
@@ -931,11 +927,9 @@ pub fn RecordIndexPage() -> impl IntoView {
     });
     let refresh_selection = StoredValue::new_local({
         let refresh_auth = auth.clone();
+        let routed_object = merge_object;
         move |records: Vec<Value>| {
-            let Some(object) = metadata
-                .get_untracked()
-                .and_then(|metadata| metadata.objects.first().cloned())
-            else {
+            let Some(object) = routed_object.get_untracked() else {
                 selected_records.set(records);
                 selection_permissions_error.set(Some("Object metadata is unavailable".to_string()));
                 selection_permissions_loading.set(false);

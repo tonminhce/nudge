@@ -9,7 +9,9 @@ use uuid::Uuid;
 use crate::permissions::assert_operation_allowed;
 use crate::permissions::validate_operation_is_permitted_or_throw;
 use crate::permissions::ObjectRecordsOperationType;
+use crate::permissions::ObjectRecordsPermissions;
 use crate::permissions::PermissionError;
+use crate::permissions::RecordsAccessSource;
 use crate::permissions::RoleRecordsPermissions;
 use crate::query::filter::Suffixes;
 use crate::query::repository::quote_identifier;
@@ -37,6 +39,13 @@ pub async fn accessible_record_ids(
         return Ok(HashSet::new());
     }
     let model = schema.object(object_name)?;
+    let Some(permission_set) = schema.records_permissions() else {
+        return Ok(HashSet::new());
+    };
+    let object_permission = permission_set.object(model.object.id);
+    if !object_permission_allows_operation(object_permission, operation) {
+        return Ok(HashSet::new());
+    }
     let alias = object_name;
     let mut suffixes = Suffixes::new();
     let access = match operation {
@@ -88,6 +97,15 @@ pub async fn accessible_record_ids(
         .filter_map(|row| row.get("id").and_then(Value::as_str))
         .filter_map(|id| Uuid::parse_str(id).ok())
         .collect())
+}
+
+fn object_permission_allows_operation(
+    permission: Option<&ObjectRecordsPermissions>,
+    operation: ObjectRecordsOperationType,
+) -> bool {
+    permission.is_some_and(|permission| {
+        permission.access_source(operation.enforced()) != RecordsAccessSource::Denied
+    })
 }
 
 pub(crate) fn validate_read(
@@ -302,5 +320,66 @@ fn permission_error(error: PermissionError) -> RunnerError {
             error.message
         )),
         _ => RunnerError::permission_denied(error.message),
+    }
+}
+
+#[cfg(test)]
+mod access_tests {
+    use super::*;
+    use crate::permissions::ObjectRecordsPermissions;
+
+    #[test]
+    fn missing_object_permission_grants_deny_access_before_filters_are_built() {
+        let object_id = Uuid::new_v4();
+        let read = ObjectRecordsOperationType::Read;
+        let update = ObjectRecordsOperationType::Update;
+        let destroy = ObjectRecordsOperationType::Destroy;
+
+        assert!(!object_permission_allows_operation(None, read));
+        assert!(!object_permission_allows_operation(None, update));
+        assert!(!object_permission_allows_operation(None, destroy));
+        assert!(!object_permission_allows_operation(
+            Some(&ObjectRecordsPermissions::default()),
+            read
+        ));
+
+        let permission = ObjectRecordsPermissions {
+            object_metadata_id: object_id.to_string(),
+            can_read_all_records: true,
+            ..Default::default()
+        };
+        assert!(object_permission_allows_operation(Some(&permission), read));
+        assert!(!object_permission_allows_operation(
+            Some(&permission),
+            update
+        ));
+        assert!(!object_permission_allows_operation(
+            Some(&permission),
+            destroy
+        ));
+
+        let row_scoped_permission = ObjectRecordsPermissions {
+            row_level_records_permissions: Some(vec![
+                crate::permissions::RowLevelRecordsPermissions {
+                    can_read_records: true,
+                    can_update_records: true,
+                    can_destroy_records: true,
+                    ..Default::default()
+                },
+            ]),
+            ..Default::default()
+        };
+        assert!(object_permission_allows_operation(
+            Some(&row_scoped_permission),
+            read
+        ));
+        assert!(object_permission_allows_operation(
+            Some(&row_scoped_permission),
+            update
+        ));
+        assert!(object_permission_allows_operation(
+            Some(&row_scoped_permission),
+            destroy
+        ));
     }
 }

@@ -181,6 +181,13 @@ pub fn object_supports_merge(object: &ObjectMetadata) -> bool {
         && object.name_singular != "dashboard"
 }
 
+pub fn object_for_route(objects: &[ObjectMetadata], name_plural: &str) -> Option<ObjectMetadata> {
+    objects
+        .iter()
+        .find(|object| object.name_plural == name_plural)
+        .cloned()
+}
+
 pub fn object_allows_merge(permissions: &PermissionContext, object: &ObjectMetadata) -> bool {
     object_supports_merge(object)
         && permissions
@@ -1014,53 +1021,7 @@ pub fn RecordMergeDialog(
                             let Some(preview) = preview_record.get() else {
                                 return view! { <div class="record-error" role="alert">"The server returned no merge preview"</div> }.into_any();
                             };
-                            let records = selected_records.get();
-                            let fields = merge_fields(&object);
-                            let grid = format!(
-                                "grid-template-columns: minmax(140px, 1fr) repeat({}, minmax(140px, 1fr)) minmax(150px, 1.1fr)",
-                                records.len()
-                            );
-                            let preview_label = record_label(&preview, &object);
-                            let source_headers = records
-                                .iter()
-                                .map(|record| {
-                                    view! { <span role="columnheader">{record_label(record, &object)}</span> }.into_any()
-                                })
-                                .collect_view();
-                            let preview_rows = fields
-                                .iter()
-                                .map(|field| {
-                                    let source_values = records
-                                        .iter()
-                                        .map(|record| {
-                                            view! {
-                                                <span role="cell">{format_preview_value(field, record)}</span>
-                                            }
-                                            .into_any()
-                                        })
-                                        .collect_view();
-                                    let label = field_label(field).to_string();
-                                    let result = format_preview_value(field, &preview);
-                                    view! {
-                                        <div class="merge-preview-row" role="row" style=grid.clone()>
-                                            <strong role="rowheader">{label}</strong>
-                                            {source_values}
-                                            <span role="cell" class="merge-preview-result">{result}</span>
-                                        </div>
-                                    }
-                                    .into_any()
-                                })
-                                .collect_view();
-                            view! {
-                                <div class="merge-preview-table" role="table" aria-label="Merge preview" aria-colcount=records.len() + 2 aria-rowcount=fields.len() + 1 style=grid.clone()>
-                                    <div class="merge-preview-row merge-preview-header" role="row" style=grid.clone()>
-                                        <span role="columnheader">"Field"</span>
-                                        {source_headers}
-                                        <span role="columnheader">{format!("Merged result: {preview_label}")}</span>
-                                    </div>
-                                    {preview_rows}
-                                </div>
-                            }.into_any()
+                            merge_preview_table(&object, &preview, &selected_records.get())
                         }}
                     </section>
                 </Show>
@@ -1223,10 +1184,125 @@ fn format_preview_value(field: &FieldMetadata, record: &Value) -> String {
     }
 }
 
+fn merge_preview_table(object: &ObjectMetadata, preview: &Value, records: &[Value]) -> AnyView {
+    let fields = merge_fields(object);
+    let grid = format!(
+        "grid-template-columns: minmax(140px, 1fr) repeat({}, minmax(140px, 1fr)) minmax(150px, 1.1fr)",
+        records.len()
+    );
+    let preview_label = record_label(preview, object);
+    let source_headers = records
+        .iter()
+        .map(|record| {
+            view! { <span role="columnheader">{record_label(record, object)}</span> }.into_any()
+        })
+        .collect_view();
+    let preview_rows = fields
+        .iter()
+        .map(|field| {
+            let source_values = records
+                .iter()
+                .map(|record| {
+                    view! { <span role="cell">{format_preview_value(field, record)}</span> }
+                        .into_any()
+                })
+                .collect_view();
+            let label = field_label(field).to_string();
+            let result = format_preview_value(field, preview);
+            view! {
+                <div class="merge-preview-row" role="row" style=grid.clone()>
+                    <strong role="rowheader">{label}</strong>
+                    {source_values}
+                    <span role="cell" class="merge-preview-result">{result}</span>
+                </div>
+            }
+            .into_any()
+        })
+        .collect_view();
+    view! {
+        <div
+            class="merge-preview-table"
+            role="table"
+            aria-label="Merge preview"
+            aria-colcount=records.len() + 2
+            aria-rowcount=fields.len() + 1
+            style=grid.clone()
+        >
+            <div class="merge-preview-row merge-preview-header" role="row" style=grid.clone()>
+                <span role="columnheader">"Field"</span>
+                {source_headers}
+                <span role="columnheader">{format!("Merged result: {preview_label}")}</span>
+            </div>
+            {preview_rows}
+        </div>
+    }
+    .into_any()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use quick_xml::events::BytesStart;
+    use quick_xml::events::Event;
+    use quick_xml::Reader;
     use serde_json::json;
+
+    #[derive(Debug)]
+    struct RenderedNode {
+        tag: String,
+        role: Option<String>,
+        parent_role: Option<String>,
+        attributes: HashMap<String, String>,
+    }
+
+    fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
+        let normalized_html = html.replace("<!>", "");
+        let mut reader = Reader::from_str(&normalized_html);
+        reader.config_mut().trim_text(true);
+        let mut stack = Vec::<(String, Option<String>)>::new();
+        let mut nodes = Vec::new();
+        loop {
+            match reader.read_event() {
+                Ok(Event::Start(start)) => {
+                    let node =
+                        rendered_node(&start, stack.last().and_then(|(_, role)| role.clone()));
+                    stack.push((node.tag.clone(), node.role.clone()));
+                    nodes.push(node);
+                }
+                Ok(Event::Empty(start)) => {
+                    nodes.push(rendered_node(
+                        &start,
+                        stack.last().and_then(|(_, role)| role.clone()),
+                    ));
+                }
+                Ok(Event::End(_)) => {
+                    stack.pop();
+                }
+                Ok(Event::Eof) => break,
+                Ok(_) => {}
+                Err(error) => panic!("rendered merge preview must be valid HTML XML: {error}"),
+            }
+        }
+        nodes
+    }
+
+    fn rendered_node(element: &BytesStart<'_>, parent_role: Option<String>) -> RenderedNode {
+        let attributes = element
+            .attributes()
+            .filter_map(Result::ok)
+            .filter_map(|attribute| {
+                let key = String::from_utf8(attribute.key.as_ref().to_vec()).ok()?;
+                let value = String::from_utf8(attribute.value.to_vec()).ok()?;
+                Some((key, value))
+            })
+            .collect::<HashMap<_, _>>();
+        RenderedNode {
+            tag: String::from_utf8(element.name().as_ref().to_vec()).unwrap(),
+            role: attributes.get("role").cloned(),
+            parent_role,
+            attributes,
+        }
+    }
 
     fn people_object() -> ObjectMetadata {
         serde_json::from_value(json!({
@@ -1373,6 +1449,24 @@ mod tests {
     }
 
     #[test]
+    fn index_merge_object_is_resolved_by_the_active_route_plural() {
+        let companies = ObjectMetadata {
+            name_plural: String::from("companies"),
+            ..Default::default()
+        };
+        let people = ObjectMetadata {
+            name_plural: String::from("people"),
+            id: String::from("people-id"),
+            ..Default::default()
+        };
+
+        assert_eq!(
+            object_for_route(&[companies, people], "people").map(|object| object.id),
+            Some(String::from("people-id"))
+        );
+    }
+
+    #[test]
     fn missing_record_permission_results_fail_closed() {
         let mut records = vec![json!({"id": "person-a"}), json!({"id": "person-b"})];
         let permissions = HashMap::from([(
@@ -1433,6 +1527,73 @@ mod tests {
         assert_eq!(
             merged_record_path("people", "person-1"),
             "/objects/people/person-1"
+        );
+    }
+
+    #[test]
+    fn rendered_merge_preview_has_a_complete_accessible_table_tree() {
+        let object = people_object();
+        let records = vec![
+            json!({"id": "person-a", "name": {"firstName": "Ada", "lastName": "Lovelace"}}),
+            json!({"id": "person-b", "name": {"firstName": "Grace", "lastName": "Hopper"}}),
+        ];
+        let preview = json!({
+            "id": "person-a",
+            "name": {"firstName": "Ada", "lastName": "Lovelace"},
+            "jobTitle": "Mathematician"
+        });
+        let html = merge_preview_table(&object, &preview, &records).to_html();
+        let nodes = rendered_nodes(&html);
+        let table = nodes
+            .iter()
+            .find(|node| node.role.as_deref() == Some("table"))
+            .expect("rendered preview table");
+        let fields = merge_fields(&object);
+
+        assert_eq!(table.tag, "div");
+        assert_eq!(
+            table.attributes.get("aria-label").map(String::as_str),
+            Some("Merge preview")
+        );
+        assert_eq!(
+            table.attributes.get("aria-colcount").map(String::as_str),
+            Some("4")
+        );
+        assert_eq!(
+            table.attributes.get("aria-rowcount").map(String::as_str),
+            Some("3")
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("row")
+                    && node.parent_role.as_deref() == Some("table"))
+                .count(),
+            fields.len() + 1
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("columnheader")
+                    && node.parent_role.as_deref() == Some("row"))
+                .count(),
+            records.len() + 2
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("rowheader")
+                    && node.parent_role.as_deref() == Some("row"))
+                .count(),
+            fields.len()
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("cell")
+                    && node.parent_role.as_deref() == Some("row"))
+                .count(),
+            fields.len() * (records.len() + 1)
         );
     }
 
