@@ -118,7 +118,7 @@ pub fn RecordShowPage() -> impl IntoView {
                 let document = front_core::query_builder::find_many_query(
                     &object,
                     front_core::query_builder::FindManyArgs {
-                        first: Some(1),
+                        limit: Some(1),
                         filter: Some(serde_json::json!({"id": {"eq": id}})),
                         depth: 1,
                         ..Default::default()

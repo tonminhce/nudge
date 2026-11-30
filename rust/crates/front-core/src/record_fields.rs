@@ -134,6 +134,22 @@ pub fn display_field_value(field: &FieldMetadata, value: &Value) -> String {
     display_field_value_at(field, value, current_time_millis())
 }
 
+pub fn display_field_value_with_member(
+    field: &FieldMetadata,
+    value: &Value,
+    member: Option<&Value>,
+) -> String {
+    if field.field_type == "ACTOR" {
+        let name = member
+            .map(|member| display_full_name(member.get("name").unwrap_or(&Value::Null)))
+            .filter(|name| !name.is_empty());
+        if let Some(name) = name {
+            return name;
+        }
+    }
+    display_field_value(field, value)
+}
+
 fn display_field_value_at(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
     if value.is_null() {
         return String::new();
