@@ -1,0 +1,261 @@
+[
+  {
+    "route": "settings-ai",
+    "leaves": {
+      "reference": 99,
+      "nudge": 99
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 222px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1674.5px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "visible",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 112px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1676.5px"
+      },
+      "delta": {}
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sozpxo5",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s1piqqza",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sow4vvn",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s12besq4",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 984,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "settings-tabs",
+          "rect": {
+            "x": 441,
+            "y": 48,
+            "w": 984,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [
+      {
+        "node": "http://127.0.0.1:3177",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 132,
+            "nudge": 125
+          }
+        }
+      },
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 118,
+            "nudge": 111
+          }
+        }
+      },
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 139,
+            "nudge": 132
+          }
+        }
+      },
+      {
+        "text": "\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 111,
+            "nudge": 103
+          }
+        }
+      },
+      {
+        "text": "\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 507,
+            "nudge": 291
+          }
+        }
+      },
+      {
+        "text": "/mcp",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 478,
+            "nudge": 262
+          }
+        }
+      },
+      {
+        "text": ",",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 514,
+            "nudge": 298
+          }
+        }
+      },
+      {
+        "text": "\"Bearer <YOUR_API_KEY>\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 197,
+            "nudge": 190
+          }
+        }
+      }
+    ]
+  }
+]

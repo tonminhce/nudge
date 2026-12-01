@@ -3042,7 +3042,7 @@ fn McpConfigEditor(origin: String) -> impl IntoView {
                         tokens=vec![
                             key("Authorization"),
                             punct(":"),
-                            text("\"Bearer <YOUR_API_KEY>\""),
+                            text("\"Bearer\u{00A0}<YOUR_API_KEY>\""),
                         ]
                     />
                     <CodeLine depth=3 tokens=vec![brace(3, false)] />
@@ -4272,6 +4272,24 @@ mod tests {
         assert_eq!(
             href, "https://chatgpt.com/apps/twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c",
             "reference ships this literal as MCP_SETUP.chatGptTwentyAppUrl"
+        );
+    }
+
+    #[test]
+    fn ai_manual_config_bearer_value_carries_the_reference_nbsp() {
+        let source = include_str!("settings.rs");
+        let editor = source
+            .split("fn McpConfigEditor")
+            .nth(1)
+            .and_then(|rest| rest.split("fn LeafTabs").next())
+            .unwrap_or_default();
+        assert!(
+            editor.contains("Bearer\\u{00A0}<YOUR_API_KEY>"),
+            "the visible Authorization value renders U+00A0 to match the reference Monaco DOM"
+        );
+        assert!(
+            !editor.contains("Bearer <YOUR_API_KEY>"),
+            "the visible code token must not regress to a plain space"
         );
     }
 
