@@ -764,3 +764,31 @@ Open items this batch does not close:
   counterpart in the port (icon-colours lane measurement, 2026-12-01).
 - `record_empty_state.rs` and `record_aggregates.rs` are still declared with
   `#[allow(dead_code)]` (rust/crates/front-app/src/main.rs:18,20); wiring is in flight.
+
+### Drawer tab switcher (upstream spec, work item for the next wave)
+
+Evidence: `rust/parity/icons/reference-icons-2026-12-01.json` (origin
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, route `/objects/people`) renders the active Home
+tab icon at `color(display-p3 .2 .2 .2)` (font primary) inside the navigation drawer; the sweep
+carries no inbox/AI icon, so the reference workspace exposes Home + Settings tabs only.
+
+Upstream source (checked out at /Users/tonminh-mac/Documents/GitHub/twenty-2610):
+`packages/twenty-front/src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx`
+(StyledSwitcher :53, render :99), `.../MainNavigationDrawerTab.tsx` (StyledMode :15, icon box 16x16
+:71), `.../hooks/useNavigationDrawerTabs.ts` (:47 tab displays), `.../constants/NavigationDrawerModeOrder.ts`
+(home, chat, settings), `modules/ui/navigation/states/navigationDrawerTabs.ts` (home|chat|settings),
+`navigation-drawer/constants/NavigationDrawerCollapsedButtonSize.ts` (32).
+
+Spec: group `role="group" aria-label="Navigation modes"`; expanded = row, 40px tall
+(spacing[10]), 2px gap, 1px bottom border `border.color.light`, centered; collapsed = column,
+betweenSiblingsGap, flex-start. Tabs Home (IconHome) / AI (IconComment, permission-gated, absent
+on the reference) / Settings (IconSettings). Active: background.transparent.light, font.color.primary,
+radius smRound expanded / mdRound collapsed, font md weight medium, 28px tall expanded / 32px
+collapsed, padding 0 6px, 4px gap when active+expanded, transitions fast (background, color) and
+normal (gap). Inactive: font.color.tertiary, hover background.transparent.lighter, focus-visible
+2px outline color.blue offset 1px; disabled (layout edit mode): font.color.light, not-allowed,
+tooltip "Finish editing the layout to open Settings".
+
+Nudge gap: the drawer in rust/crates/front-app/src/layout.rs has no tab strip - Settings is a
+plain drawer link and the drawer has no active Home state. Port target: a nav-tab state
+(home|settings) plus the switcher strip above the drawer items.
