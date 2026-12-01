@@ -130,8 +130,41 @@ const readColors = (probeList, tokenList, theme, sweepClasses) => {
 
 const session = await openSession({ port: 9350 + (process.pid % 120) });
 
+const pageDiagnostics = async () => JSON.parse(
+  await session.evaluate(`(() => JSON.stringify({
+    href: location.href,
+    protocol: location.protocol,
+    readyState: document.readyState,
+    errorPage: location.protocol === 'chrome-error:',
+    rootChildren: document.querySelector('#root')?.children.length ?? null,
+    inputCount: document.querySelectorAll('input').length,
+    title: document.title,
+  }))()`),
+);
+
+// Navigation failures land on a chrome-error interstitial whose origin is
+// opaque, so any localStorage access would throw a confusing SecurityError.
+const requireMountedApp = async (step) => {
+  const state = await pageDiagnostics();
+  if (state.errorPage || state.rootChildren === null || state.rootChildren === 0) {
+    throw new Error(
+      `${LABEL}: app never mounted before ${step}; ` +
+        `href=${state.href} readyState=${state.readyState} ` +
+        `errorPage=${state.errorPage} rootChildren=${state.rootChildren} ` +
+        `title=${JSON.stringify(state.title)} — is ${ORIGIN} serving this origin?`,
+    );
+  }
+  return state;
+};
+
 try {
   await session.goto(`${ORIGIN}/welcome`);
+  const mounted = async () => await session.evaluate(
+    'Boolean(document.querySelector("#root") && document.querySelector("#root").children.length > 0)',
+  );
+  if (!(await wait(mounted, 30000))) {
+    await requireMountedApp('initial load');
+  }
   const hasInput = async () => await session.evaluate('Boolean(document.querySelector("input"))');
   if (!(await hasInput())) {
     await session.evaluate(`(() => {
@@ -142,17 +175,26 @@ try {
       return Boolean(element);
     })();`);
   }
-  await wait(hasInput, 30000);
+  if (!(await wait(hasInput, 30000))) {
+    await requireMountedApp('sign-in form');
+  }
   await session.settle(800);
   const preAuth = JSON.parse(
     await session.evaluate(
       `(${readColors.toString()})(${JSON.stringify([{ label: 'login_icon', selector: 'svg' }])}, ${JSON.stringify(TOKENS)}, ${JSON.stringify(THEME)}, ${JSON.stringify(sweepClasses)})`,
     ),
   );
-  await session.evaluate(`(() => {
-    localStorage.setItem('nudge.theme', ${JSON.stringify(THEME)});
-    return true;
-  })();`);
+  try {
+    await session.evaluate(`(() => {
+      localStorage.setItem('nudge.theme', ${JSON.stringify(THEME)});
+      return true;
+    })();`);
+  } catch (error) {
+    const state = await pageDiagnostics();
+    throw new Error(
+      `${LABEL}: localStorage seed failed at ${state.href} (${state.protocol}); ${error.message}`,
+    );
+  }
   await session.settle(300);
   await session.focus(
     'input[autocomplete="email"], input[type="email"], input[placeholder*="mail" i], input',
