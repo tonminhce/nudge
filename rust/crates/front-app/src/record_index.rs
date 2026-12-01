@@ -13,6 +13,8 @@ use front_core::record_fields::index_fields;
 use front_core::record_fields::is_field_supported;
 use front_core::record_fields::record_cell_content;
 use front_core::record_fields::searchable_fields;
+use front_core::record_fields::shows_record_table_footer;
+use front_core::record_fields::view_picker_count_label;
 use front_core::record_fields::CellAvatarShape;
 use front_core::record_fields::CellContent;
 #[cfg(target_arch = "wasm32")]
@@ -44,6 +46,7 @@ use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
+use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
@@ -550,6 +553,24 @@ fn record_table_cell(field: FieldMetadata, record: Value, is_label_identifier: b
     .into_any()
 }
 
+fn record_table_add_new_row(on_add: UnsyncCallback<()>) -> AnyView {
+    view! {
+        <div class="record-table-add-new-row" role="row">
+            <span class="record-table-add-new-cell" role="cell">
+                <button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>
+                    <span class="record-table-add-new-icon"><IconPlus size=14 stroke=IconStroke::Sm /></span>
+                    <span class="record-table-add-new-label">"Add New"</span>
+                </button>
+            </span>
+        </div>
+    }
+    .into_any()
+}
+
+fn record_index_title(icon: AnyView, title: String) -> AnyView {
+    view! { <div class="record-title">{icon}<h1>{title}</h1></div> }.into_any()
+}
+
 fn record_table_head(
     state: RecordTableState,
     all_visible_selected: Memo<bool>,
@@ -652,7 +673,6 @@ fn record_table_row(
                     state.label_field_id.get().as_deref() == Some(field.id.as_str()),
                 )}
             </For>
-            <span role="cell">"→"</span>
         </div>
     }
     .into_any()
@@ -1376,6 +1396,8 @@ pub fn RecordIndexPage() -> impl IntoView {
         }
     });
 
+    let add_new = UnsyncCallback::new(move |_: ()| open_create());
+
     let submit_create = move || {
         if pending_uploads.get_untracked() > 0 {
             create_error.set(Some(String::from(
@@ -2074,7 +2096,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 view! { <PageTitle title=move || label.clone() /> }
             }))}
             <header class="record-index-header">
-                <div class="record-title">{move || icon()}<h1>{title}</h1><span class="record-count">{move || total_count.get()}</span></div>
+                {move || record_index_title(icon(), title())}
             </header>
             <Show when=move || view_type.get() == RecordViewType::Table && !selected_records.with(|records| records.is_empty()) fallback=|| view! { <span /> }>
                 <div class="record-selection-toolbar" role="status" aria-live="polite">
@@ -2289,7 +2311,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
                     <span>{move || selected_view_label.get()}</span>
-                    <span class="view-picker-count">{"· "}{move || total_count.get()}</span>
+                    <span class="view-picker-count">{move || view_picker_count_label(total_count.get())}</span>
                     <IconChevronDown size=14 />
                 </button>
                 <For
@@ -2510,14 +2532,17 @@ pub fn RecordIndexPage() -> impl IntoView {
                             }
                         </For>
                     </div>
+                    {record_table_add_new_row(add_new)}
                 </div>
-                <div class="record-pagination">
-                    <span>{move || format!("Showing {} of {}", records.with(|records| records.len()), total_count.get())}</span>
-                    <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                        disabled=move || loading.get() || cursor.get().is_none() on:click=move |_| load_more()>
-                        {move || if loading.get() { "Loading..." } else { "Load more" }}
-                    </button>
-                </div>
+                <Show when=move || shows_record_table_footer(records.with(|records| records.len()), total_count.get()) fallback=|| view! { <span /> }>
+                    <div class="record-pagination">
+                        <span>{move || format!("Showing {} of {}", records.with(|records| records.len()), total_count.get())}</span>
+                        <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
+                            disabled=move || loading.get() || cursor.get().is_none() on:click=move |_| load_more()>
+                            {move || if loading.get() { "Loading..." } else { "Load more" }}
+                        </button>
+                    </div>
+                </Show>
                 </Show>
             </Show>
             <Modal
@@ -3058,6 +3083,51 @@ mod tests {
     }
 
     #[test]
+    fn the_page_title_shows_no_record_count() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            record_index_title(
+                view! { <span class="title-icon" /> }.into_any(),
+                String::from("People"),
+            )
+            .into_view()
+            .to_html()
+        });
+        assert!(html.contains("<h1>People</h1>"), "{html}");
+        assert!(!html.contains("record-count"), "{html}");
+    }
+
+    #[test]
+    fn the_table_ends_with_the_add_new_row() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            record_table_add_new_row(UnsyncCallback::new(|_: ()| {}))
+                .into_view()
+                .to_html()
+        });
+        let nodes = rendered_nodes(&html);
+        let button = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-add-new"))
+            .expect("add new button");
+        assert_eq!(button.tag, "button");
+        assert!(
+            nodes
+                .iter()
+                .any(|node| node.has_class("tabler-icon-plus") && node.tag == "svg"),
+            "{html}"
+        );
+        assert!(html.contains(">Add New</span>"), "{html}");
+        assert!(
+            nodes
+                .iter()
+                .any(|node| node.has_class("record-table-add-new-row")
+                    && node.role.as_deref() == Some("row")),
+            "{html}"
+        );
+    }
+
+    #[test]
     fn rendered_record_table_has_a_complete_accessible_table_tree() {
         let html = rendered_record_table();
         let nodes = rendered_nodes(&html);
@@ -3099,7 +3169,7 @@ mod tests {
                 .iter()
                 .filter(|node| node.role.as_deref() == Some("cell"))
                 .count(),
-            4
+            3
         );
         assert!(nodes.iter().all(|node| {
             node.role.as_deref() != Some("columnheader")
