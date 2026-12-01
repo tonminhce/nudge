@@ -1,0 +1,174 @@
+{
+ "source": "http://127.0.0.1:3000/metadata",
+ "cases": [
+  {
+   "case": "createPageLayout missing input",
+   "query": "mutation{ createPageLayout{ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout empty input",
+   "query": "mutation{ createPageLayout(input: {}){ id name type isFirstTabPinned } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout bad enum",
+   "query": "mutation{ createPageLayout(input: {name: \"x\", type: NOT_A_TYPE}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "destroyPageLayout missing id",
+   "query": "mutation{ destroyPageLayout }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"destroyPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "destroyPageLayout bad uuid",
+   "query": "mutation{ destroyPageLayout(id: \"nope\") }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"destroyPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayoutTab empty input",
+   "query": "mutation{ createPageLayoutTab(input: {}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayoutTab\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayoutWidget empty input",
+   "query": "mutation{ createPageLayoutWidget(input: {}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayoutWidget\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayoutWidget bad type",
+   "query": "mutation{ createPageLayoutWidget(input: {pageLayoutTabId: \"00000000-0000-4000-8000-000000000001\", title: \"t\", type: NOT_A_TYPE, configuration: {}}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayoutWidget\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "destroyPageLayoutWidget selection",
+   "query": "mutation{ destroyPageLayoutWidget(id: \"00000000-0000-4000-8000-000000000000\"){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"destroyPageLayoutWidget\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "updatePageLayoutWithTabsAndWidgets missing args",
+   "query": "mutation{ updatePageLayoutWithTabsAndWidgets{ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Missing authorization header",
+     "code": "UNAUTHENTICATED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout unknown field",
+   "query": "mutation{ createPageLayout(input: {name: \"x\", bogusZzz: 1}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout bad selection",
+   "query": "mutation{ createPageLayout(input: {name: \"x\"}){ bogusZzz } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"createPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout scalar selection",
+   "query": "mutation{ destroyPageLayout(id: \"00000000-0000-4000-8000-000000000000\"){ bogus } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"destroyPageLayout\" on type \"Query\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  }
+ ]
+}
