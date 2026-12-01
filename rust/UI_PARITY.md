@@ -3483,7 +3483,12 @@ dispatch 154, so 64 reference roots are served without payload or argument valid
    where the reference prints `on type "Mutation"`. Also closed in that same uncommitted edit.
 3. `metadata/api.rs:67` `from_auth_error` — `INVALID_JWT_TOKEN_TYPE` reaches the metadata surface
    without `userFriendlyMessage`; the reference adds `{id: XyOToQ, message: "An error occurred."}`
-   (4 probe rows). The core surface carries it since `164f5c3`.
+   (4 probe rows). The core surface carries it since `164f5c3`. Closed: the metadata arm now emits the
+   descriptor from the shared `auth/error.rs` constants, re-measured live on `2026-12-01` - a
+   `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.notsignature` request answers
+   `Invalid token type` / `FORBIDDEN` / `INVALID_JWT_TOKEN_TYPE` / `{id: XyOToQ}` with no `data` key on
+   both `/metadata` and `/graphql`, pinned by
+   `an_unverifiable_jwt_shape_carries_the_reference_error_occurred_descriptor`.
 4. `metadata/api.rs:208` — the port answers a credential-less document with the auth error, while
    the reference validates the document first (`Cannot query field "bogusZzz" on type "User".`)
    (4 probe rows).
