@@ -1849,3 +1849,113 @@ Open items (not closed in this lane):
 7. Non-routed `RecordSidePanel` (`side_panel.rs:489-580`) renders header + details only — no footer,
    no `side-panel-page-surface` / `side-panel-show-body` wrappers — so it does not match the routed
    panel the reference corresponds to.
+### Drawer column geometry port (feature/drawer-pixel lane, 2026-12-01)
+
+Closes the "App-bar content … drawer nav list" open item of the desktop-grid section for the
+drawer column. Reference is the read-only Twenty 2.61.0 at
+`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, route `/objects/people`, light theme.
+Nudge side is a second read-only `nudge-server` on `:3120` with `NODE_PORT` +
+`NUDGE_FRONTEND_DIST` pointed at this worktree's `crates/front-app/dist`, sharing
+`/tmp/nudge-server.env` and the `nudge_ui_parity` database. Both captures force a 1440x700
+viewport through `Emulation.setDeviceMetricsOverride` (the reference's own chrome otherwise
+reports 1440x500). Only reads were exercised; no row was written on either database.
+
+Harnesses added in this lane:
+
+- `rust/tools/measure-drawer-geometry.mjs` — CDP probe of the drawer root (rect, computed
+  styles, `justify-content`, border), every nav row (rect, padding, gap, radius, font, icon
+  box, label box), the app-bar children and a PNG per side. The reference path signs in
+  through the form; the port path seeds a minted workspace token.
+- `rust/tools/mint-drawer-token.py` — `signIn` → `getAuthTokensFromLoginToken` against
+  `/metadata`, writes `{origin, token, workspaceId}` (token never printed).
+- `rust/tools/diff-drawer-geometry.py` — renders a capture as a y-sorted geometry table.
+- `rust/tools/compare-drawer-regions.py` — band-level pixel diff (tolerance 8) over the
+  drawer column, plus `drawerColumnRatio` / `outsideDrawerRatio` / `frameRatio`.
+
+Captures: reference `/tmp/drawer-ref-rows.json` + `.png`; port before (main `a757db7`)
+`/tmp/drawer-nudge-before.json` + `.png`; port after `/tmp/drawer-nudge-after2.json` + `.png`;
+region diffs `/tmp/drawer-regions-before.json`, `/tmp/drawer-regions-after.json`; mobile
+regression check `/tmp/drawer-nudge-mobile.json` + `.png`.
+
+Measured geometry (reference versus the port, 1440x700, expanded Home tab):
+
+| Element | Reference | Port before | Port after |
+| --- | --- | --- | --- |
+| drawer root | 0,0 220x700, pad `0 0 16px`, `flex-start` | 0,48 220x652, pad `12px 8px`, `space-between` | 0,0 220x700, pad `0 0 16px`, `flex-start` |
+| column divider | 1px medium at x=220 | aside `border-right` at x=219 | `.workspace-main` `border-left` at x=220 |
+| header band | 0..48, pad `0 8px`, bottom border medium | absent (app bar spans the column) | 0..48, pad `0 8px`, bottom border medium |
+| switcher chip | x=8 y=9.5 h=28, pad 3, r=16, avatar 16 @12,15.5 | in `.app-header` (brand block x=12 w=300) | x=8 y=9.5 w=169.45 h=28, pad 3, r=16, avatar @12,15.5 |
+| header actions | x=162 w=50, two 24x24, r=16, icon 14 | none | x=188 w=24, one 24x24, r=16, icon 14 |
+| tab strip | x=0 y=48 w=220 h=40, active tab x=8 y=53.5 | y=60..100, tabs at y=65.5 | x=0 y=48 w=220 h=40, tabs at y=53.5, icon @14, label @34 |
+| nav rows | x=8 w=204 h=28, pad 4, border 1px transparent, r=16, icon @13, label @37, 13px/500 | x=8 w=203 h=32, pad `0 10px`, r=4, icon 18 @18, 13px/400 | x=8 w=204 h=28, pad 4, r=16, icon @13, label @37, 13px/500 |
+| section title | 28px, pad `4px 2px 4px 4px`, r=16, 11.05px/600 tertiary | pad `16px 10px 6px`, 13px/500, no box | 28px, pad `4px 2px 4px 4px`, r=16, 11.05px/600 |
+| section pitch | 12px between sections, 2px inside | `space-between` voids (72px before row 1) | 12px / 2px |
+| active row | bg 239 (`transparent.light`), label 0.2 | never rendered | bg 239, label 0.2 |
+
+Ported in this lane:
+
+- The drawer owns its column: at ≥769px the app header starts at grid column 2 and the aside
+  spans both rows (`crates/front-app/assets/drawer-tabs.css:89`, `:94`), so the band
+  structure matches the reference (header 0..48, strip 48..88, rows from 96).
+- Header band with the workspace switcher moved out of `.app-header` into
+  `.drawer-header`, plus a wired Search action on the existing command-menu signal
+  (`crates/front-app/src/layout.rs:278`, `:284`); the switcher chevron follows the reference
+  at 16px and the `header-divider` is gone (`layout.rs:258` now holds the wordmark only).
+- The 1px column divider moved from the aside's right border to
+  `.workspace-main { border-left }` (`drawer-tabs.css:94`, `:102`) so the drawer content is
+  exactly 220px wide and the divider lands on x=220 like the reference.
+- Nav restructured into `.drawer-section` blocks with 12px inter-section / 2px intra-section
+  gaps and an 8px top inset (`layout.rs:298`-`:331`, `drawer-tabs.css:177`, `:189`).
+- Row/title geometry retuned to the measured values: rows 28px, padding 4px, 1px transparent
+  border, `--t-border-radius-md`, 8px icon-text gap, 16px icons
+  (`drawer-tabs.css:196`, `:205`, `:227`, `layout.rs:49`), section titles 28px with the
+  reference padding and 600 weight (`drawer-tabs.css:196`).
+- Active row highlight bound to the current route (`layout.rs:155`, `:157`, `:311`) and styled
+  with `--t-background-transparent-light` + primary text, which is also the `:hover` pair
+  per `NavigationDrawerItem.tsx:55-60`, `:112-118` (`drawer-tabs.css:213`).
+- All of the above is scoped to `@media (min-width: 769px)`, so the ≤768px rail rules
+  (`style.css:624`-`:627`, `record-table.css:174`-`:182`) are untouched; the mobile capture
+  still reports the drawer and app header at 0x0 with `--t-zoom` 1.07692
+  (`/tmp/drawer-nudge-mobile.json`).
+
+Pixel diff (`/tmp/drawer-ref-rows.png` versus the port, tolerance 8, 1440x700):
+
+- drawer column: 15 099/154 000 = 9.80 % before → 11 942/154 000 = 7.75 % after.
+- outside the drawer: 3.46 % → 2.70 %; whole frame: 4.4258 % → 3.4743 % (the 4.42 %
+  desktop-pixel baseline reproduces on this pair, so the two are comparable).
+- bands (before → after): tab strip 20.52 % → 0.00 %, content gap 0.45 % → 0.00 %,
+  right edge 12.46 % → 0.00 %, header band 15.45 % → 12.12 %, rows rest 4.85 % → 3.30 %,
+  section 1 4.04 % → 12.16 %, row 1 86.24 % → 85.15 %, section 2 3.67 % → 6.74 %.
+- The three bands that reached 0.00 % are pure geometry (strip position, the 8px gap under it,
+  the divider x). Every band that still mismatches is content: the reference fixture renders
+  an `Opened` section (one row, "People") and an empty `Workspace` section, so its drawer
+  paints nothing below y≈194, while the port lists Getting started + 7 objects + Automations
+  + Create new. Section 1, row 1 and section 2 got worse because the port's first row now sits
+  at the reference's first *title* y; the row-1 5 620 px are the reference's 204x28 active
+  chip (239 against the port's 252) that the port draws at y=286 instead.
+
+Residuals, with the file:line that owns them:
+
+1. Recently-opened section not ported — the reference's first section is `Opened`
+   (`NavigationDrawerRecentItems` upstream); the port has no such state, so row 1 cannot
+   converge. Nothing in `crates/front-app/src/layout.rs` today tracks opened records.
+2. Header action cluster is one button, the reference has two (`layout.rs:284`): the second
+   is "Collapse sidebar", which needs a desktop collapsed rail that
+   `crates/front-app/assets/style.css:624` only defines for ≤768px, and
+   `layout.rs:70` `drawer_is_collapsed_signal` is media-query-driven with no desktop setter.
+3. Wordmark: the port keeps an 84x24 logo in the app bar (`layout.rs:259`); the reference has
+   no wordmark in either band. `.header-brand` also still carries `min-width: 300px`
+   (`style.css:302`, owned elsewhere).
+4. Switcher label width is content ("Nudge workspace" 169.45px versus "My Workspace" 154px),
+   so the chevron sits at x=157.45 versus x=137.33 (`layout.rs:281`); the workspace name is a
+   literal, not `currentUser` metadata.
+5. Nav list content still differs (7 objects + Automations + Create new versus the reference's
+   sections) and `drawer-create` keeps the accent colour (`style.css:320`) — the reference
+   exposes no such row.
+6. The port's drawer background computes to `color(display-p3 .988 .988 .988)` and samples 252
+   while the reference samples 249 for the same token: a capture colour-space difference, 3
+   levels, inside the tolerance-8 band, so it contributes 0 px to every ratio above.
+7. Canonical drawer rules remain in `crates/front-app/assets/style.css:313`-`:320` (the file
+   is owned elsewhere); this lane overrides them from
+   `crates/front-app/assets/drawer-tabs.css:88` onward, which loads later in
+   `index.html` and therefore wins at equal specificity.
