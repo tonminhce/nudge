@@ -118,6 +118,8 @@ html {
 .record-table-add-new-row .record-table-add-new > .record-table-add-new-icon {
   grid-column: 2;
   display: flex;
+  width: 14px;
+  justify-self: center;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -127,7 +129,9 @@ html {
   grid-column: 3;
   display: flex;
   align-items: center;
-  padding: 0 8px;
+  width: fit-content;
+  margin-left: 8px;
+  padding: 0;
   white-space: nowrap;
 }
 

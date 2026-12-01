@@ -298,3 +298,7 @@
   padding-inline: 8px;
   font-weight: var(--t-font-weight-medium);
 }
+
+.record-table-row {
+  width: fit-content;
+}
