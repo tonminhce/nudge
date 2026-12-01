@@ -1,0 +1,125 @@
+{
+  "lane": "feature/error-wording",
+  "date": "2026-12-01",
+  "reference_probe": "http://127.0.0.1:3001/metadata (read-only, no writes)",
+  "port_probe": "isolated nudge-server on :3077 against a fresh db (nudge_ew_probe on 5444, dropped after), credential-less",
+  "change": "Quoted GraphQL string literals in enum positions now reject with the reference wording Enum \"X\" cannot represent non-enum value: \"S\". at scalar, list-item and nested-input-object positions. Bare enum names, numbers, booleans and variables keep their existing wording and status mapping.",
+  "flagship_cases": [
+    {
+      "case": "getViews.viewTypes_quoted_bogus_literal",
+      "query": "query{ getViews(viewTypes:[\"BOGUS\"]){ id } }",
+      "port_before": "Value \"BOGUS\" does not exist in \"ViewType\" enum.",
+      "reference": {
+        "http": 200,
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "subCode": null,
+        "message": "Enum \"ViewType\" cannot represent non-enum value: \"BOGUS\"."
+      },
+      "port_after": {
+        "http": 200,
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "subCode": null,
+        "message": "Enum \"ViewType\" cannot represent non-enum value: \"BOGUS\"."
+      }
+    },
+    {
+      "case": "getViews.viewTypes_quoted_valid_literal",
+      "query": "query{ getViews(viewTypes:[\"TABLE\"]){ id } }",
+      "port_before": "200 UNAUTHENTICATED :: Missing authorization header (validation passed, fell through to auth)",
+      "reference": {
+        "http": 200,
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "subCode": null,
+        "message": "Enum \"ViewType\" cannot represent non-enum value: \"TABLE\"."
+      },
+      "port_after": {
+        "http": 200,
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "subCode": null,
+        "message": "Enum \"ViewType\" cannot represent non-enum value: \"TABLE\"."
+      }
+    },
+    {
+      "case": "createOneField.valid_input.nested_type",
+      "query": "mutation{ createOneField(input:{field:{nameSingular:\"probe\", type:\"TEXT\", objectMetadataId:\"00000000-0000-4000-8000-000000000001\"}}){ id } }",
+      "note": "reference last error is the quoted nested enum; port_after reproduces all 4 errors in reference order",
+      "reference": [
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateFieldInput.name\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateFieldInput.label\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"nameSingular\" is not defined by type \"CreateFieldInput\"."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Enum \"FieldMetadataType\" cannot represent non-enum value: \"TEXT\"."
+        ]
+      ],
+      "port_after": [
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateFieldInput.name\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateFieldInput.label\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"nameSingular\" is not defined by type \"CreateFieldInput\"."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Enum \"FieldMetadataType\" cannot represent non-enum value: \"TEXT\"."
+        ]
+      ]
+    },
+    {
+      "case": "createView.valid_input.nested_key",
+      "query": "mutation{ createView(input:{key:\"probe\"}){ id } }",
+      "reference": [
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateViewInput.name\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateViewInput.objectMetadataId\" of required type \"UUID!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateViewInput.icon\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Enum \"ViewKey\" cannot represent non-enum value: \"probe\"."
+        ]
+      ],
+      "port_after": [
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateViewInput.name\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateViewInput.objectMetadataId\" of required type \"UUID!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Field \"CreateViewInput.icon\" of required type \"String!\" was not provided."
+        ],
+        [
+          "GRAPHQL_VALIDATION_FAILED",
+          "Enum \"ViewKey\" cannot represent non-enum value: \"probe\"."
+        ]
+      ]
+    }
+  ],
+  "full_diff": "metadata credential-less probe: 181 reference-vs-port matches, 72 remaining diffs, all out-of-scope (55 auth wording, 6 Boolean-leaf roots, 4 User/CommandMenuItem registry coverage, 4 views-legacy roots, 3 isPrivate port-extension). Enum-quoted rows no longer differ."
+}
