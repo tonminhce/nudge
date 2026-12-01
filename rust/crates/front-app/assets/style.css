@@ -275,7 +275,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .auth-card-password .auth-field { height: 32px; }
 .auth-form > * + * { margin-top: 0; }
 .auth-card-password .auth-form > * + * { margin-top: 12px; }
-.auth-input { display: flex; height: 32px; align-items: normal; padding: 8px; border-radius: var(--t-border-radius-md); background: var(--t-background-transparent-lighter); transition: all; }
+.auth-input { display: flex; height: 32px; align-items: normal; padding: 8px; border-radius: var(--t-border-radius-md); background: var(--t-background-transparent-lighter); }
 .auth-password { position: relative; width: 100%; }
 .auth-password .auth-input { padding-right: 36px; border-color: var(--t-accent-accent9); box-shadow: none; }
 .auth-password-reveal { position: absolute; inset-inline-end: 8px; inset-block-start: 50%; width: 16px; height: 16px; transform: translateY(-50%); }
