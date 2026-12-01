@@ -606,3 +606,18 @@ Operation names the reference sends on this route (23 distinct) versus the Nudge
 The remaining reference-only operations are the open backend surface items; the Nudge-only ones
 are the port's own naming (`signIn`, `ex`, `currentUser`, `PublicWorkspaceData`) that have no
 upstream counterpart by name.
+
+### Rendered grid text, reference versus Nudge (2026-12-01)
+
+`rust/tools/compare-objects-plane-text.py` compares the rendered text of both captures
+(`reference-people-wire-final-2026-12-01.json` against `nudge-people-wire-final-2026-11-30.json`):
+19 reference tokens against 28 Nudge tokens.
+
+- Missing in Nudge: `Add New` (the add-record row at the bottom of the grid, open task 11),
+  `B` / `Bob Diaz` (the reference renders the Name cell as an avatar chip with the initial, open
+  task 13), `3 days ago` (fixture age; the format matches upstream `formatDistanceToNow`).
+- Extra in Nudge: `P` (the workspace avatar next to the People title; the reference renders none
+  there), `2` plus `· 2` (the record count is rendered twice, next to the title and inside the
+  view chip; the reference renders it once, inside the view chip `All People · 1`), `-` and `→`
+  (Nudge's empty-value placeholder and multi-value separator), `Showing 2 of 2` and `Load more`
+  (Nudge's footer stays visible when every row is loaded).
