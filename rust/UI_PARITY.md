@@ -3415,3 +3415,86 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+### Credential wording, type registry and the legacy metadata roots (2026-12-01, feature/server-auth-surface)
+
+Lane worktree `.worktrees/server-auth-surface`, branch `feature/server-auth-surface`. Commits:
+`8800d61` (`crates/server/src/auth/**`, `query/entry/rest.rs`), `694af8a`
+(`crates/server/src/metadata/api/handlers.rs`), `164f5c3` (`query/entry/graphql.rs`). The
+reference was probed read-only at `http://127.0.0.1:3001` with
+`rust/tools/auth-credential-probe.py` (80 cases over `/metadata`, `/graphql`, `/rest`); the port
+was probed the same way against a lane build on `:3131` seeded from `nudge_ui_parity`.
+
+**Credential contract, measured per surface.** The same `AuthError` renders differently on each
+surface, so the mapping stays per-surface instead of moving into `auth/error.rs`:
+
+| credential state | reference `/metadata` | reference core `/graphql` | reference `/rest` |
+| --- | --- | --- | --- |
+| no header | `Missing authentication token` UNAUTHENTICATED/UNAUTHENTICATED, bare-string `userFriendlyMessage`, `data: null` | `Authentication required` UNAUTHENTICATED/UNAUTHENTICATED + `{id: z+7x/s}` | 403 `FORBIDDEN_EXCEPTION` "Missing authentication token" |
+| non-Bearer header, empty bearer | same as no header | `Authentication required` | 403 `FORBIDDEN_EXCEPTION` |
+| Bearer, not a JWT | `Token invalid.` UNAUTHENTICATED/UNAUTHENTICATED + `z+7x/s` | `Token invalid.` (auth layer message kept) | 401 `UNAUTHENTICATED` "Token invalid." |
+| verifiable token, disallowed or unknown `type` | `Invalid token` FORBIDDEN/INVALID_JWT_TOKEN_TYPE + `{id: XyOToQ}` | `Invalid token` + `XyOToQ` | 403 `INVALID_JWT_TOKEN_TYPE` |
+| verifiable token, identity claim missing | `Invalid token type` FORBIDDEN/INVALID_JWT_TOKEN_TYPE + `XyOToQ` | same | 403 |
+| ACCESS/PLAYGROUND token without a user claim | `User not found` UNAUTHENTICATED/USER_NOT_FOUND | same | 401 |
+| APPLICATION token without a principal | `Application not found` UNAUTHENTICATED/APPLICATION_NOT_FOUND | same | 401 |
+| expired token | `Token has expired.` UNAUTHENTICATED/UNAUTHENTICATED + `z+7x/s` | same | 401 |
+
+Probe rows matching the reference moved 23/80 → 65/80 across the three commits with no row lost
+(`ref-auth.json` against `port-auth-core-fix.json`).
+
+**Legacy metadata roots dropped (`694af8a`).** `views`, `viewFields`, `viewFilters`, `viewSorts`
+and the `create|update|deleteFieldMetadata` aliases are not reference roots — live probe:
+`Cannot query field "views" on type "Query". Did you mean "field", "fields", or "getViews"?`
+GRAPHQL_VALIDATION_FAILED, and `Cannot query field "createFieldMetadata" on type "Mutation". Did
+you mean "createFileUpload"?`. The reference carries the same data on
+`getViews`/`getViewFields`/`getViewFilters`/`getViewSorts`, which the frontend already calls
+(`crates/front-app/src/records.rs:1415` asserts no document still sends the legacy roots, so there
+is no frontend impact). Removing the arms orphaned `list_views`, `list_view_fields`,
+`list_view_filters`, `list_view_sorts`, `include_view_groups`, `attach_view_groups`,
+`list_ordered_page` and the four `MAX_VIEW_*` caps; the caps moved into the tests module so
+`view_paging_honors_frontend_limits_and_enforces_collection_caps` and
+`view_paging_rejects_invalid_combinations_consistently` keep their measured numbers. After the
+removal every dispatch arm in `handlers.rs` is a root the reference declares (115 measured against
+the reference root list), and `ROOT_FIELDS` contains no port-only root.
+
+**Type registry coverage today.** `TYPE_REGISTRY` (`selection.rs:33`) carries 62 entries against
+378 reference object types. Comparing each entry's field list with the reference introspection: 0
+field mismatches, 0 object types reachable from the registered surface that are not themselves
+registered, 318 reference objects the registry never touches, and two entries
+(`PageLayoutWidgetPosition`, `WidgetConfiguration`) that are not reference object types at all.
+`ROOT_FIELDS` (`selection.rs:1027`) validates 49 roots while `handlers.rs` plus `collections.rs`
+dispatch 154, so 64 reference roots are served without payload or argument validation.
+
+**Open tasks.**
+1. `metadata/api.rs:425`, `:427`, `:429` — the `createFieldMetadata`/`updateFieldMetadata`/
+   `deleteFieldMetadata` aliases stay in `is_metadata_root_field`, so an alias now falls through to
+   the handler default `metadata/api/handlers.rs:244` `Cannot query field "X" on type.` The
+   reference names the type and adds suggestions; that gate belongs to the metadata-api owner, not
+   to the handlers commit.
+2. `metadata/api.rs:214` — the root gate hardcodes `on type "Query"` even for a mutation document,
+   where the reference prints `on type "Mutation"`.
+3. `metadata/api.rs:66` `from_auth_error` — `INVALID_JWT_TOKEN_TYPE` reaches the metadata surface
+   without `userFriendlyMessage`; the reference adds `{id: XyOToQ, message: "An error occurred."}`
+   (4 probe rows). The core surface carries it since `164f5c3`.
+4. `metadata/api.rs:207` — the port answers a credential-less document with the auth error, while
+   the reference validates the document first (`Cannot query field "bogusZzz" on type "User".`)
+   (4 probe rows).
+5. `query/entry/graphql.rs:3334` — metadata-only roots on the core surface answer
+   `Core field "objects" is not implemented by this endpoint` BAD_USER_INPUT with a `data` key; the
+   reference answers `Cannot query field "objects" on type "Query".` GRAPHQL_VALIDATION_FAILED with
+   no `data` key (4 probe rows).
+6. `query/entry/rest.rs:217` — the REST handlers authenticate before parsing the body, so a
+   non-JSON payload answers 401/403; the reference body parser wins with 400
+   `{"message": "Unexpected token 'n', \"not-json\" is not valid JSON", "error": "Bad Request",
+   "statusCode": 400}` (2 probe rows). Matching the message means reproducing the V8 `JSON.parse`
+   error text, which is a separate task from the credential wording.
+7. `metadata/api/selection.rs:1027` — the 64 served-but-unvalidated roots. Five of them return
+   types the registry has no entry for (`User`, `FieldConnection`, `Webhook`, `ValidationRule`,
+   `PermissionFlag`), so they need reference introspection entries before they can be validated;
+   the rest (`commandMenuItems`, `getRoles`, `getRole`, `frontComponent`, `navigationMenuItem`,
+   `commandMenuItem`, `updateManyObjects`, `createViewGroup`, `upsertObjectPermissions`, …) already
+   resolve to a registered type and need the root row plus its argument table.
+8. Not mirrored on purpose: the reference answers HTTP 500 for a non-JSON `/metadata` body and
+   `Unknown token error.` BAD_USER_INPUT/INVALID_INPUT for an ECDSA signature whose byte length is
+   structurally invalid (jose throws before the handler). Both stay recorded here rather than
+   copied.

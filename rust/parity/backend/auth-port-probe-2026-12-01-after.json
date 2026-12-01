@@ -1,0 +1,1090 @@
+{
+  "base": "http://127.0.0.1:3131",
+  "cases": {
+    "GET /graphql views none": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "GET /metadata views none": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "GET /rest/bogus-object garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/bogus-object none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/bogus-object token": {
+      "body": "{\"statusCode\": 400, \"error\": \"BadRequestException\", \"messages\": [\"object 'bogus-object-zzz' not found. eg: companies\"]}",
+      "http": 400,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/by-id garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/by-id none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/by-id token": {
+      "body": "{\"statusCode\": 400, \"error\": \"BadRequestException\", \"messages\": [\"'<uuid>' is not a valid UUID\"]}",
+      "http": 400,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people basic": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people empty_bearer": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people jwt_shaped_bearer": {
+      "body": "{\"statusCode\": 403, \"error\": \"INVALID_JWT_TOKEN_TYPE\", \"messages\": [\"Invalid token type\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people no_scheme": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "GET /rest/people?limit=bogus garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people?limit=bogus none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "GET /rest/people?limit=bogus token": {
+      "body": "{\"statusCode\": 400, \"error\": \"BadRequestException\", \"messages\": [\"limit 'bogus' is invalid. Should be an integer\"]}",
+      "http": 400,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "PATCH /rest/people/by-id garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "PATCH /rest/people/by-id none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "POST /graphql bogus_subfield basic": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql bogus_subfield empty_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql bogus_subfield garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql bogus_subfield jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE",
+            "userFriendlyMessage": {
+              "id": "XyOToQ",
+              "message": "An error occurred."
+            }
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql bogus_subfield no_scheme": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql bogus_subfield none": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql bogus_subfield token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "POST /graphql currentUser basic": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql currentUser empty_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql currentUser garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql currentUser jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE",
+            "userFriendlyMessage": {
+              "id": "XyOToQ",
+              "message": "An error occurred."
+            }
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql currentUser no_scheme": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql currentUser none": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql currentUser token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "POST /graphql objects basic": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql objects empty_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql objects garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql objects jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE",
+            "userFriendlyMessage": {
+              "id": "XyOToQ",
+              "message": "An error occurred."
+            }
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql objects no_scheme": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql objects none": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql objects token": {
+      "dataIsNull": false,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "Core field \"objects\" is not implemented by this endpoint"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views basic": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views empty_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE",
+            "userFriendlyMessage": {
+              "id": "XyOToQ",
+              "message": "An error occurred."
+            }
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views no_scheme": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views none": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Authentication required"
+        }
+      ],
+      "http": 200
+    },
+    "POST /graphql views token": {
+      "dataIsNull": false,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "Core field \"getViews\" is not implemented by this endpoint"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield basic": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield empty_bearer": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE"
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield no_scheme": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield none": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata bogus_subfield token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "POST /metadata currentUser basic": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata currentUser empty_bearer": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata currentUser garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata currentUser jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE"
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata currentUser no_scheme": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata currentUser none": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata currentUser token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "POST /metadata objects basic": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata objects empty_bearer": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata objects garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata objects jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE"
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata objects no_scheme": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata objects none": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata objects token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "POST /metadata views basic": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata views empty_bearer": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata views garbage_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            }
+          },
+          "message": "Token invalid."
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata views jwt_shaped_bearer": {
+      "dataIsNull": false,
+      "dataKeyPresent": false,
+      "errors": [
+        {
+          "extensions": {
+            "code": "FORBIDDEN",
+            "subCode": "INVALID_JWT_TOKEN_TYPE"
+          },
+          "message": "Invalid token type"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata views no_scheme": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata views none": {
+      "dataIsNull": true,
+      "dataKeyPresent": true,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ],
+      "http": 200
+    },
+    "POST /metadata views token": {
+      "dataKeyPresent": true,
+      "hasData": true,
+      "http": 200
+    },
+    "POST /rest/people json garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "POST /rest/people json none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "POST /rest/people not-json garbage_bearer": {
+      "body": "{\"statusCode\": 401, \"error\": \"UNAUTHENTICATED\", \"messages\": [\"Token invalid.\"]}",
+      "http": 401,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    },
+    "POST /rest/people not-json none": {
+      "body": "{\"statusCode\": 403, \"error\": \"FORBIDDEN_EXCEPTION\", \"messages\": [\"Missing authentication token\"]}",
+      "http": 403,
+      "keys": [
+        "error",
+        "messages",
+        "statusCode"
+      ]
+    }
+  },
+  "credential": "token",
+  "label": "lane-3131"
+}

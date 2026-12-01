@@ -1,0 +1,346 @@
+{
+ "cases": 80,
+ "commits": [
+  "8800d61",
+  "6f1c3cb",
+  "694af8a",
+  "316e433",
+  "9b070cc",
+  "164f5c3"
+ ],
+ "matched_after": 65,
+ "matched_before": 23,
+ "newly_matched": [
+  "GET /metadata views none",
+  "GET /rest/bogus-object none",
+  "GET /rest/bogus-object token",
+  "GET /rest/by-id none",
+  "GET /rest/by-id token",
+  "GET /rest/people basic",
+  "GET /rest/people empty_bearer",
+  "GET /rest/people jwt_shaped_bearer",
+  "GET /rest/people no_scheme",
+  "GET /rest/people none",
+  "GET /rest/people token",
+  "GET /rest/people?limit=bogus none",
+  "GET /rest/people?limit=bogus token",
+  "PATCH /rest/people/by-id none",
+  "POST /graphql bogus_subfield garbage_bearer",
+  "POST /graphql bogus_subfield jwt_shaped_bearer",
+  "POST /graphql currentUser garbage_bearer",
+  "POST /graphql currentUser jwt_shaped_bearer",
+  "POST /graphql objects garbage_bearer",
+  "POST /graphql objects jwt_shaped_bearer",
+  "POST /graphql views garbage_bearer",
+  "POST /graphql views jwt_shaped_bearer",
+  "POST /metadata bogus_subfield garbage_bearer",
+  "POST /metadata currentUser basic",
+  "POST /metadata currentUser empty_bearer",
+  "POST /metadata currentUser garbage_bearer",
+  "POST /metadata currentUser no_scheme",
+  "POST /metadata currentUser none",
+  "POST /metadata currentUser token",
+  "POST /metadata objects basic",
+  "POST /metadata objects empty_bearer",
+  "POST /metadata objects garbage_bearer",
+  "POST /metadata objects no_scheme",
+  "POST /metadata objects none",
+  "POST /metadata objects token",
+  "POST /metadata views basic",
+  "POST /metadata views empty_bearer",
+  "POST /metadata views garbage_bearer",
+  "POST /metadata views no_scheme",
+  "POST /metadata views none",
+  "POST /metadata views token",
+  "POST /rest/people json none"
+ ],
+ "regressions": [],
+ "remaining_diffs": [
+  {
+   "case": "POST /graphql bogus_subfield token",
+   "port": {
+    "code": null,
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"currentUser\" on type \"Query\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /graphql currentUser token",
+   "port": {
+    "code": null,
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"currentUser\" on type \"Query\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /graphql objects token",
+   "port": {
+    "code": "BAD_USER_INPUT",
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": "Core field \"objects\" is not implemented by this endpoint",
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"objects\" on type \"Query\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /graphql views token",
+   "port": {
+    "code": "BAD_USER_INPUT",
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": "Core field \"getViews\" is not implemented by this endpoint",
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"getViews\" on type \"Query\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /metadata bogus_subfield basic",
+   "port": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": "Missing authentication token",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendly": "bare-string"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /metadata bogus_subfield empty_bearer",
+   "port": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": "Missing authentication token",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendly": "bare-string"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /metadata bogus_subfield jwt_shaped_bearer",
+   "port": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "XyOToQ"
+   }
+  },
+  {
+   "case": "POST /metadata bogus_subfield no_scheme",
+   "port": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": "Missing authentication token",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendly": "bare-string"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /metadata bogus_subfield none",
+   "port": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": "Missing authentication token",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendly": "bare-string"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /metadata bogus_subfield token",
+   "port": {
+    "code": null,
+    "dataKeyPresent": true,
+    "http": 200,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /metadata currentUser jwt_shaped_bearer",
+   "port": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "XyOToQ"
+   }
+  },
+  {
+   "case": "POST /metadata objects jwt_shaped_bearer",
+   "port": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "XyOToQ"
+   }
+  },
+  {
+   "case": "POST /metadata views jwt_shaped_bearer",
+   "port": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "http": 200,
+    "message": "Invalid token type",
+    "subCode": "INVALID_JWT_TOKEN_TYPE",
+    "userFriendly": "XyOToQ"
+   }
+  },
+  {
+   "case": "POST /rest/people not-json garbage_bearer",
+   "port": {
+    "code": null,
+    "dataKeyPresent": null,
+    "http": 401,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": null,
+    "dataKeyPresent": null,
+    "http": 400,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  },
+  {
+   "case": "POST /rest/people not-json none",
+   "port": {
+    "code": null,
+    "dataKeyPresent": null,
+    "http": 403,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   },
+   "reference": {
+    "code": null,
+    "dataKeyPresent": null,
+    "http": 400,
+    "message": null,
+    "subCode": null,
+    "userFriendly": "none"
+   }
+  }
+ ],
+ "source": "reference http://127.0.0.1:3001 (read-only) vs lane build http://127.0.0.1:3131"
+}
