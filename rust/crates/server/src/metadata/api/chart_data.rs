@@ -110,6 +110,54 @@ struct Resolved {
     operation_label: &'static str,
     granularity: Granularity,
     timezone: String,
+    layout: &'static str,
+    group_mode: &'static str,
+}
+
+const LAYOUT_VALUES: [&str; 2] = ["VERTICAL", "HORIZONTAL"];
+
+const GROUP_MODE_VALUES: [&str; 2] = ["STACKED", "GROUPED"];
+
+fn listed(
+    values: &'static [&'static str],
+    value: &Value,
+    key: &str,
+    messages: &mut Vec<String>,
+) -> Option<&'static str> {
+    let found = values
+        .iter()
+        .copied()
+        .find(|allowed| value.as_str() == Some(*allowed));
+    if found.is_none() {
+        messages.push(format!(
+            "{key} must be one of the following values: {}",
+            values.join(", ")
+        ));
+    }
+
+    found
+}
+
+fn bar_axes(configuration: &Value, messages: &mut Vec<String>) -> (&'static str, &'static str) {
+    let group_mode = match configuration.get("groupMode") {
+        None | Some(Value::Null) => "GROUPED",
+        Some(value) => {
+            listed(&GROUP_MODE_VALUES, value, "groupMode", messages).unwrap_or("GROUPED")
+        }
+    };
+    let layout = match configuration.get("layout") {
+        None | Some(Value::Null) => {
+            messages.push("layout should not be empty".to_string());
+            messages.push(format!(
+                "layout must be one of the following values: {}",
+                LAYOUT_VALUES.join(", ")
+            ));
+            "VERTICAL"
+        }
+        Some(value) => listed(&LAYOUT_VALUES, value, "layout", messages).unwrap_or("VERTICAL"),
+    };
+
+    (layout, group_mode)
 }
 
 fn parse_configuration(
@@ -130,6 +178,8 @@ fn parse_configuration(
         ));
     }
 
+    let aggregate_id = read_uuid_field(configuration, "aggregateFieldMetadataId", &mut messages);
+
     let operation_text = configuration
         .get("aggregateOperation")
         .and_then(Value::as_str)
@@ -144,8 +194,11 @@ fn parse_configuration(
         }
     };
 
-    let aggregate_id = read_uuid_field(configuration, "aggregateFieldMetadataId", &mut messages);
     let dimension_id = read_uuid_field(configuration, chart.dimension_key(), &mut messages);
+    let (layout, group_mode) = match chart {
+        Chart::Bar => bar_axes(configuration, &mut messages),
+        Chart::Pie | Chart::Line => ("VERTICAL", "GROUPED"),
+    };
 
     if !messages.is_empty() {
         return Err(GraphQlError::user_input(messages.join(", ")));
@@ -175,6 +228,8 @@ fn parse_configuration(
         operation_label,
         granularity,
         timezone,
+        layout,
+        group_mode,
     })
 }
 
@@ -510,6 +565,11 @@ fn render(
     );
     let dimension_label = resolved.dimension_field.label.clone();
     let measure_key = resolved.aggregate_field.name.clone();
+    let aggregate_key = if resolved.aggregate_field.name == resolved.dimension_field.name {
+        format!("{measure_key}-aggregate")
+    } else {
+        measure_key.clone()
+    };
     let measure_label = resolved.aggregate_field.label.clone();
     let show_legend = display_bool(configuration, "showLegend", true);
     let show_data_labels = display_bool(configuration, "showDataLabels", false);
@@ -537,22 +597,22 @@ fn render(
                     resolved.dimension_field.name.clone(),
                     json!(entry.label),
                 );
-                row.insert(measure_key.clone(), entry.measure.clone());
+                row.insert(aggregate_key.clone(), entry.measure.clone());
                 Value::Object(row)
             }).collect::<Vec<_>>(),
             "indexBy": resolved.dimension_field.name.clone(),
-            "keys": [measure_key.clone()],
+            "keys": [aggregate_key.clone()],
             "series": [{
                 "__typename": "BarChartSeries",
-                "key": measure_key,
+                "key": aggregate_key,
                 "label": measure_label,
             }],
             "xAxisLabel": dimension_label,
             "yAxisLabel": axis_label,
             "showLegend": show_legend,
             "showDataLabels": show_data_labels,
-            "layout": configuration.get("layout").and_then(Value::as_str).unwrap_or("VERTICAL"),
-            "groupMode": configuration.get("groupMode").and_then(Value::as_str).unwrap_or("GROUPED"),
+            "layout": resolved.layout,
+            "groupMode": resolved.group_mode,
             "formattedToRawLookup": lookup,
             "hasTooManyGroups": has_too_many_groups,
         }),
@@ -624,5 +684,168 @@ mod tests {
             Some((AggregateOperation::Average, "Average"))
         );
         assert_eq!(aggregate_operation("BOGUS"), None);
+    }
+
+    fn field(id: &str, name: &str, label: &str) -> FlatFieldMetadata {
+        FlatFieldMetadata {
+            id: Uuid::parse_str(id).expect("uuid"),
+            name: name.to_string(),
+            label: label.to_string(),
+            is_active: true,
+            ..FlatFieldMetadata::default()
+        }
+    }
+
+    #[test]
+    fn bar_validation_follows_the_reference_message_order() {
+        let aggregate = field("88f86df9-3174-4311-8296-7de8b39c9b6d", "name", "Name");
+        let dimension = field(
+            "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "createdAt",
+            "Creation date",
+        );
+        let fields: Vec<&FlatFieldMetadata> = vec![&aggregate, &dimension];
+        let configuration = json!({
+            "configurationType": "WRONG",
+            "aggregateOperation": "BOGUS",
+            "aggregateFieldMetadataId": null,
+            "primaryAxisGroupByFieldMetadataId": "zzz",
+            "layout": "DIAG",
+            "groupMode": "SIDEWAYS",
+        });
+        let error = match parse_configuration(&configuration, Chart::Bar, &fields) {
+            Ok(_) => panic!("every axis field is invalid"),
+            Err(error) => error,
+        };
+        assert_eq!(
+            error.message,
+            format!(
+                "configurationType must be one of the following values: BAR_CHART, \
+                 aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, \
+                 aggregateOperation must be one of the following values: {AGGREGATE_OPERATIONS}, \
+                 primaryAxisGroupByFieldMetadataId must be a UUID, \
+                 groupMode must be one of the following values: STACKED, GROUPED, \
+                 layout must be one of the following values: VERTICAL, HORIZONTAL"
+            )
+        );
+    }
+
+    #[test]
+    fn bar_requires_layout_and_leaves_group_mode_optional() {
+        let aggregate = field("88f86df9-3174-4311-8296-7de8b39c9b6d", "name", "Name");
+        let dimension = field(
+            "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "createdAt",
+            "Creation date",
+        );
+        let fields: Vec<&FlatFieldMetadata> = vec![&aggregate, &dimension];
+        let missing = json!({
+            "configurationType": "BAR_CHART",
+            "aggregateOperation": "COUNT",
+            "aggregateFieldMetadataId": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+            "primaryAxisGroupByFieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+        });
+        let error = match parse_configuration(&missing, Chart::Bar, &fields) {
+            Ok(_) => panic!("layout is required"),
+            Err(error) => error,
+        };
+        assert_eq!(
+            error.message,
+            "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL"
+        );
+
+        let layout_only = json!({
+            "configurationType": "BAR_CHART",
+            "aggregateOperation": "COUNT",
+            "aggregateFieldMetadataId": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+            "primaryAxisGroupByFieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "layout": "HORIZONTAL",
+        });
+        let resolved = parse_configuration(&layout_only, Chart::Bar, &fields).expect("valid bar");
+        assert_eq!(resolved.layout, "HORIZONTAL");
+        assert_eq!(resolved.group_mode, "GROUPED");
+    }
+
+    #[test]
+    fn pie_and_line_ignore_the_bar_axis_fields() {
+        let aggregate = field("88f86df9-3174-4311-8296-7de8b39c9b6d", "name", "Name");
+        let dimension = field(
+            "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "createdAt",
+            "Creation date",
+        );
+        let fields: Vec<&FlatFieldMetadata> = vec![&aggregate, &dimension];
+        let configuration = json!({
+            "configurationType": "PIE_CHART",
+            "aggregateOperation": "COUNT",
+            "aggregateFieldMetadataId": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+            "groupByFieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "layout": "DIAGONAL",
+        });
+        let resolved =
+            parse_configuration(&configuration, Chart::Pie, &fields).expect("pie ignores layout");
+        assert_eq!(resolved.layout, "VERTICAL");
+    }
+
+    #[test]
+    fn bar_reuses_the_dimension_name_with_an_aggregate_suffix_when_fields_match() {
+        let created = field(
+            "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "createdAt",
+            "Creation date",
+        );
+        let fields: Vec<&FlatFieldMetadata> = vec![&created];
+        let configuration = json!({
+            "configurationType": "BAR_CHART",
+            "aggregateOperation": "COUNT",
+            "aggregateFieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "primaryAxisGroupByFieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "layout": "VERTICAL",
+            "groupMode": "STACKED",
+        });
+        let resolved = parse_configuration(&configuration, Chart::Bar, &fields).expect("valid bar");
+        let entries = vec![Entry {
+            raw: json!("2026-11-28"),
+            label: String::from("Nov 28, 2026"),
+            measure: json!(1),
+        }];
+        let rendered = render(
+            Chart::Bar,
+            Uuid::parse_str("28e267a8-4be9-43e4-9556-aa3fe4a6f171").expect("uuid"),
+            &configuration,
+            &resolved,
+            &entries,
+            true,
+            false,
+        );
+        assert_eq!(rendered["keys"], json!(["createdAt-aggregate"]));
+        assert_eq!(rendered["series"][0]["key"], json!("createdAt-aggregate"));
+        assert_eq!(
+            rendered["data"][0],
+            json!({ "createdAt": "Nov 28, 2026", "createdAt-aggregate": 1 })
+        );
+        assert_eq!(rendered["groupMode"], json!("STACKED"));
+
+        let other = field("88f86df9-3174-4311-8296-7de8b39c9b6d", "name", "Name");
+        let both: Vec<&FlatFieldMetadata> = vec![&other, &created];
+        let split = json!({
+            "configurationType": "BAR_CHART",
+            "aggregateOperation": "COUNT",
+            "aggregateFieldMetadataId": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+            "primaryAxisGroupByFieldMetadataId": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+            "layout": "VERTICAL",
+        });
+        let resolved = parse_configuration(&split, Chart::Bar, &both).expect("distinct fields");
+        let rendered = render(
+            Chart::Bar,
+            Uuid::parse_str("28e267a8-4be9-43e4-9556-aa3fe4a6f171").expect("uuid"),
+            &split,
+            &resolved,
+            &entries,
+            true,
+            false,
+        );
+        assert_eq!(rendered["keys"], json!(["name"]));
+        assert_eq!(rendered["groupMode"], json!("GROUPED"));
     }
 }
