@@ -1,0 +1,130 @@
+{
+  "tokens": {
+    "instant": "0.075",
+    "fast": "0.15",
+    "normal": "0.3",
+    "slow": "1.5",
+    "clickableBackgroundTransition": "background 0.1s ease"
+  },
+  "elements": {
+    "recordTableRow": {
+      "className": "record-table-row",
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "tableRow": {
+      "className": "t-table-row",
+      "transitionProperty": "background-color",
+      "transitionDuration": "0.3s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "drawerItem": {
+      "className": "drawer-item",
+      "transitionProperty": "background, color, gap",
+      "transitionDuration": "0.15s, 0.15s, 0.3s",
+      "transitionTimingFunction": "ease, ease, ease",
+      "transitionDelay": "0s, 0s, 0s"
+    },
+    "drawerSectionLabel": {
+      "className": "drawer-section-label",
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "collapsibleContent": {
+      "className": "t-collapsible-content",
+      "transitionProperty": "opacity",
+      "transitionDuration": "0.3s",
+      "transitionTimingFunction": "ease-in-out",
+      "transitionDelay": "0s"
+    },
+    "button": {
+      "className": "t-button",
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "listItemAction": {
+      "className": "t-list-item-action",
+      "transitionProperty": "background",
+      "transitionDuration": "0.075s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "sidePanelShell": {
+      "className": "record-side-panel-shell",
+      "transitionProperty": "width",
+      "transitionDuration": "0.3s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "commandMenuPanel": {
+      "className": "command-menu-panel",
+      "transitionProperty": "transform",
+      "transitionDuration": "0.3s",
+      "transitionTimingFunction": "cubic-bezier(0.42, 0, 0.58, 1)",
+      "transitionDelay": "0s"
+    },
+    "commandMenuItem": {
+      "className": "command-menu-item",
+      "transitionProperty": "background",
+      "transitionDuration": "0.075s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "switchThumb": {
+      "className": "t-switch-thumb",
+      "transitionProperty": "inset-inline-start",
+      "transitionDuration": "0.3s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "toastItem": {
+      "className": "t-toast-item",
+      "transitionProperty": "grid-template-rows, opacity, transform",
+      "transitionDuration": "0.5s, 0.5s, 0.5s",
+      "transitionTimingFunction": "ease-in-out, ease-in-out, ease-in-out",
+      "transitionDelay": "0s, 0s, 0s"
+    },
+    "toastDismiss": {
+      "className": "t-toast-dismiss",
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "authInput": {
+      "className": "auth-input",
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "authSubmit": {
+      "className": "auth-submit",
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "recordTableHead": {
+      "className": "record-table-head",
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    },
+    "recordTableAddNew": {
+      "className": "record-table-add-new",
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s"
+    }
+  }
+}
