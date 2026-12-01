@@ -3262,3 +3262,84 @@ now pins it for both sides). The lane server runs on `NODE_PORT=3006` with
 `/tmp/nudge-pg-create-form` (127.0.0.1:5447, db `nudge_create_form`) and redis 6380; a scratch DB
 left over from a different `APP_SECRET` fails sign-up with `no encryption key matches the
 envelope key id` and has to be recreated.
+    (`RecordBoardColumnHeader.tsx:116`, used at `:258-268`); the port's badge is a group total from
+    a dedicated count query (`load_record_group_counts`, `records.rs:385-409`, threaded as
+    `group_counts` → `column.count` at `record_views.rs:845` and read at `:1201`), so the number is
+    not capped by the fetched page — what is missing is the configurable aggregate (`count`/`sum`/
+    `avg`) and the `inert` state that dropdown carries.
+
+#### Re-capture on the rebuilt parity Postgres (2026-12-01, same lane)
+
+The shared harness Postgres on 127.0.0.1:5444 was rebuilt during this lane, so every artifact above
+was re-measured against the current infrastructure. Two separate failures had to be separated first:
+
+1. The first three runs threw at `capture-kanban-board.mjs:41` with
+   `localStorage unavailable after retries at chrome-error://chromewebdata/` — the lane server had
+   taken a shutdown signal, so Chrome was on an error page, not on the app. Nothing to do with the
+   bundle.
+2. After the restart the run threw at `capture-kanban-board.mjs:126` with
+   `no board node found … ready=false`. A page-text read showed the reason the board node never
+   appeared: `operator does not exist: workspace_9zfymvgimu7cwnmi03o8ihpll.opportunity_stage_enum =
+   text at line 644`, and a direct GraphQL probe confirmed the split — the unfiltered
+   `opportunities(first: 5)` query returns rows, the same query with
+   `filter: { stage: { eq: "NEW" } }` returns `INTERNAL_SERVER_ERROR`. The kanban lane fetch is
+   exactly that filtered query, so the view cannot render.
+   The lane server was the 30 Nov `target/release/nudge-server`; the same two queries against the
+   build serving 127.0.0.1:3000 (built 1 Dec, same `main` source) both succeed. This is the
+   stale-binary trap already recorded above (`UI_PARITY.md:2388`), and the enum-vs-text comparison
+   lives in the server's filter SQL generation, which this lane does not own — no front-end change
+   is implied by it.
+   Not a fixture problem: `information_schema` reports `stage` as `USER-DEFINED /
+   opportunity_stage_enum` in both the lane database and the shared `nudge_ui_parity` schema
+   `workspace_2190d9uoeg8tjf8kgv258ik1y`, so the fresh-build behaviour is the reference point.
+
+Fix used for the re-measurement, chosen over compiling: the 1 Dec debug binary from the repository
+checkout was copied to `/tmp/nudge-server-kanban-recheck` and started on 127.0.0.1:3011 against the
+lane database with the lane's own env file (its `PG_DATABASE_URL` user was repointed to the rebuilt
+cluster's role). No Rust source changed in this re-check, so the `cargo fmt` / `cargo test -j 2 -p
+nudge-front-app` verdict is the one carried by the merged commit, not a new run. The served bundle is
+`rust/crates/front-app/dist` (built 19:05) and a rule-by-rule containment check of
+`assets/record-board.css` against `record-board-761767672c5fc418.css` reports
+`rules_in_bundle_missing=0`, so the pixels below are this branch's CSS. `d2d129b` is an ancestor of
+`main` and `git diff main` over the owned source files is empty, so the served bundle is this
+branch's source; the only change in this re-check is the capture tool's workspace handling.
+
+Fixture and identity, all re-read from the running infrastructure rather than from this document:
+the lane workspace is `a8a69e48-545f-4796-8a43-f9a318db4dd9` (schema
+`workspace_9zfymvgimu7cwnmi03o8ihpll`), seeded with the reference row (Bob Diaz,
+`bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, `createdAt 2026-11-28T16:44:12.635Z`) plus 30 opportunities
+(`NEW=14 SCREENING=4 MEETING=4 PROPOSAL=4 CUSTOMER=4`). The shared parity workspace is now
+`225e7928-607e-438c-b6c2-950a7b675206` and carries 0 opportunities, which is why the lane kept its
+own database instead of seeding the shared one. `aa77ebe9-93b9-421f-9b26-90f16b9043af` no longer
+exists; the capture tool now refuses to run without a `workspaceId` in the token file instead of
+falling back to an id (`capture-kanban-board.mjs:9`, `:21`, `:43`).
+
+Artifacts (all five lanes rendered, `ready=true`, board width 1204 px at 1440×900):
+
+| artifact | theme | pairs | verdict | tokens |
+| --- | --- | --- | --- | --- |
+| `port-recheck.json` | light | 29 (1 skip) | `GEOMETRY_MATCH` | 998, differing=0 |
+| `port-recheck-pages.json` | light | 29 (1 skip) | `GEOMETRY_MATCH` | 998, differing=0 |
+| `port-recheck-dark.json` | dark | 29 (1 skip) | `GEOMETRY_MATCH` | 998, differing=0 |
+
+Key readings, identical across the three: lane width 200, header band 40, inner header row 24,
+count control 24, chip 20 (`content-box`, 8 px inline padding), card 138 px tall, card header 32,
+field row 16 with `max-width: 156`, dragged-card opacity 0.3, `scroll-margin-block-start: 40`. The
+one `skip` is `noValueChip` (this fixture has no NULL-stage row). With `NEW=14` above the 10-row
+page the badge reads `14` while the lane paints 10 cards plus `Load more`, which is the aggregate
+shape item 11 describes and is why that item's port-side wording needed correcting.
+
+Appear-on-fetch timing from the same runs (real button click, `requestAnimationFrame` sampling):
+light first new card at 64 ms and dark at 63 ms, `opacity` already `1` in that first sample,
+`animationName: none`, `transitionDuration: 0s` — no ramp on either theme. The first light run
+reported `no lane offers load-more, so the appear-on-fetch path is not exercised` because the
+sentinel had already consumed the button by the time that probe started; the timing evidence is
+therefore carried by `port-recheck-pages.json` and `port-recheck-dark.json`.
+
+One caveat for `rust/tools/seed-parity-fixture.py`, which the batch note points lanes at: it signs up
+through `creds["origin"]` (`/tmp/nudge-parity-creds.json` → `http://127.0.0.1:3000`, read 2026-12-01)
+but inserts the fixture into the `<database>` argument, so any `<database>` other than the one
+`:3000` is bound to (`nudge_ui_parity`) provisions a workspace in the shared database while writing
+the row into a schema no running server reads, and no token file is then usable for that database.
+This lane therefore seeded its own database the same way the tool does — `/auth/sign-up` for the
+fixture constants, then the `person` insert — against a lane-owned server, and dropped it afterwards.
