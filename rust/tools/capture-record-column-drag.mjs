@@ -342,17 +342,30 @@ if (handleCount > 2) {
     cellChain: await session.evaluate(cellChainProbe),
   });
   await shot(`${stem}-06-keyboard-pickup.png`);
-  await key('keyDown', 'ArrowRight');
-  await key('keyUp', 'ArrowRight');
-  await session.settle(500);
-  out.steps.push({
-    action: 'keyboard-arrow-right',
-    state: await session.evaluate(keyboardStateProbe),
-    order: await session.evaluate(orderProbe),
-    dropTargets: await session.evaluate(dropTargetsProbe),
-    a11y: await session.evaluate(a11yProbe),
-  });
+  const arrow = async (name, times, extra = {}) => {
+    for (let press = 1; press <= times; press += 1) {
+      await key('keyDown', name);
+      await key('keyUp', name);
+      await session.settle(400);
+    }
+    out.steps.push({
+      action: `keyboard-${name.toLowerCase()}-x${times}`,
+      presses: times,
+      state: await session.evaluate(keyboardStateProbe),
+      order: await session.evaluate(orderProbe),
+      dropTargets: await session.evaluate(dropTargetsProbe),
+      dragging: await session.evaluate(draggingProbe),
+      a11y: await session.evaluate(a11yProbe),
+      ...extra,
+    });
+  };
+  await arrow('ArrowRight', 1);
   await shot(`${stem}-07-keyboard-moved.png`);
+  await arrow('ArrowRight', 1);
+  await shot(`${stem}-07b-keyboard-moved-twice.png`);
+  await arrow('ArrowLeft', 2);
+  await shot(`${stem}-07c-keyboard-back.png`);
+  await arrow('ArrowRight', 1);
   await key('keyDown', 'Escape');
   await key('keyUp', 'Escape');
   await session.settle(800);
@@ -363,6 +376,8 @@ if (handleCount > 2) {
     a11y: await session.evaluate(a11yProbe),
   });
   if (!skipCommit) {
+    const commitKeys = process.env.PARITY_KEYBOARD_DIR === 'left' ? 'ArrowLeft' : 'ArrowRight';
+    const commitPresses = commitKeys === 'ArrowLeft' ? 1 : 2;
     await session.evaluate(`(() => {
       const node = document.querySelectorAll(${JSON.stringify(handleSelector)})[${sourceIndex}];
       node.focus();
@@ -371,9 +386,17 @@ if (handleCount > 2) {
     await key('keyDown', 'Space');
     await key('keyUp', 'Space');
     await session.settle(400);
-    await key('keyDown', 'ArrowRight');
-    await key('keyUp', 'ArrowRight');
-    await session.settle(400);
+    for (let press = 1; press <= commitPresses; press += 1) {
+      await key('keyDown', commitKeys);
+      await key('keyUp', commitKeys);
+      await session.settle(400);
+      out.steps.push({
+        action: `keyboard-commit-${commitKeys}-${press}`,
+        state: await session.evaluate(keyboardStateProbe),
+        dropTargets: await session.evaluate(dropTargetsProbe),
+        a11y: await session.evaluate(a11yProbe),
+      });
+    }
     await key('keyDown', 'Space');
     await key('keyUp', 'Space');
     await session.settle(2500);
@@ -394,6 +417,11 @@ if (handleCount > 2) {
 out.orderAfter = await session.evaluate(orderProbe);
 out.wireMutations = mutations;
 out.orderChanged = JSON.stringify(out.orderAfter) !== JSON.stringify(out.orderBefore);
+if (!skipCommit) {
+  await session.goto(`${base}${route}`);
+  await session.settle(MODE === 'nudge' ? 25000 : 9000);
+  out.orderAfterReload = await session.evaluate(orderProbe);
+}
 
 writeFileSync(
   new URL(`../parity/record-drag/${stem}-capture.json`, import.meta.url).pathname,

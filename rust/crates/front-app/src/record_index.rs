@@ -567,7 +567,6 @@ struct ColumnDragState {
     drag: RwSignal<Option<ColumnDrag>>,
     clone_slot: RwSignal<Option<(usize, FieldMetadata)>>,
     announcement: RwSignal<Option<String>>,
-    can_reorder: Signal<bool>,
     on_commit: Callback<(usize, usize)>,
 }
 
@@ -726,7 +725,7 @@ impl ColumnDragState {
         pointer_y: f64,
         target: &web_sys::Element,
     ) {
-        if index == 0 || !self.can_reorder.get_untracked() || self.drag.get_untracked().is_some() {
+        if index == 0 || self.drag.get_untracked().is_some() {
             return;
         }
         if target
@@ -832,7 +831,7 @@ impl ColumnDragState {
     }
 
     fn pick_up(&self, index: usize) {
-        if index == 0 || !self.can_reorder.get_untracked() {
+        if index == 0 {
             return;
         }
         let Some((left, top, width, height)) =
@@ -915,7 +914,7 @@ impl ColumnDragState {
     }
 
     fn handle_key_down(&self, index: usize, event: &web_sys::KeyboardEvent) {
-        if index == 0 || !self.can_reorder.get_untracked() {
+        if index == 0 {
             return;
         }
         let active = self.drag.get_untracked();
@@ -1048,23 +1047,22 @@ fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDrag
         .filter(|text| !text.trim().is_empty())
         .unwrap_or_default();
     let sortable = index > 0;
-    let reorderable = move || sortable && drag.can_reorder.get();
     view! {
         <span role="columnheader" class="record-header-cell">
             <div
                 class="record-header-title"
-                data-dnd-sortable-handle=move || if reorderable() { Some("true") } else { None }
-                role=move || if reorderable() { Some("button") } else { None }
-                tabindex=move || if reorderable() { Some("0") } else { None }
-                aria-roledescription=move || if reorderable() { Some("draggable") } else { None }
+                data-dnd-sortable-handle=move || if sortable { Some("true") } else { None }
+                role=move || if sortable { Some("button") } else { None }
+                tabindex=move || if sortable { Some("0") } else { None }
+                aria-roledescription=move || if sortable { Some("draggable") } else { None }
                 aria-pressed=move || {
-                    reorderable().then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
+                    sortable.then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
                 }
                 aria-grabbed=move || {
-                    reorderable().then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
+                    sortable.then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
                 }
                 aria-disabled=move || if sortable { Some("false") } else { None }
-                aria-describedby=move || if reorderable() { Some("dnd-kit-description-1") } else { None }
+                aria-describedby=move || if sortable { Some("dnd-kit-description-1") } else { None }
                 on:pointerdown=move |event| {
                     let Some(target) = event
                         .target()
@@ -2642,7 +2640,6 @@ pub fn RecordIndexPage() -> impl IntoView {
         drag: RwSignal::new(None::<ColumnDrag>),
         clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
         announcement: RwSignal::new(None::<String>),
-        can_reorder: Signal::derive(move || can_persist_view_changes.get()),
         on_commit: Callback::new(move |(source, seam): (usize, usize)| {
             let ordered = columns.get_untracked();
             let Some(moved) = ordered.get(source) else {
@@ -2673,13 +2670,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                 aggregates.insert(destination, operation);
                 column_aggregates.set(aggregates);
             }
+            if !can_persist_view_changes.get_untracked() {
+                return;
+            }
             let Some(token) = auth.token.get_untracked() else {
                 return;
             };
             let Some(record_metadata) = metadata.get_untracked() else {
                 return;
             };
-            let Some(view_id) = selected_view_id.get_untracked() else {
+            let view_id = selected_view_id.get_untracked().or_else(|| {
+                record_metadata.objects.first().and_then(|object| {
+                    preferred_view(&record_metadata, object, None, None).map(|view| view.id.clone())
+                })
+            });
+            let Some(view_id) = view_id else {
                 return;
             };
             let view_metadata = record_metadata.view_metadata.clone();
@@ -4251,7 +4256,6 @@ mod tests {
             drag: RwSignal::new(None::<ColumnDrag>),
             clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
             announcement: RwSignal::new(None::<String>),
-            can_reorder: Signal::derive(|| true),
             on_commit: Callback::new(|_: (usize, usize)| {}),
         }
     }
