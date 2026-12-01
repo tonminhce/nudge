@@ -61,14 +61,15 @@ const EXTRACT = `(() => {
   const overlay = panelFromInput || document.querySelector('[role=dialog], .command-menu-panel');
   const backdrop = [...document.querySelectorAll('div,aside')].filter((el)=>{const r=el.getBoundingClientRect();const s=getComputedStyle(el);return (s.position==='fixed'||s.position==='absolute') && r.width>=innerWidth*0.9 && r.height>=innerHeight*0.9 && (parseFloat(s.backgroundColor.split(',')[3]||'1')>0.01 || s.backdropFilter!=='none' || s.backgroundColor!=='rgba(0, 0, 0, 0)');})[0] || null;
   const iconInfo = (el) => { const svg = el && el.querySelector ? el.querySelector('svg') : null; if (!svg) return null; return { rect: box(svg), stroke: getComputedStyle(svg).stroke, strokeWidth: svg.getAttribute('stroke-width'), width: svg.getAttribute('width'), height: svg.getAttribute('height') }; };
-  const avatarInfo = (el) => { const img = el.querySelector('img'); if (img) return { kind: 'img', src: (img.getAttribute('src')||'').slice(0,48), rect: box(img), borderRadius: getComputedStyle(img).borderRadius }; const svgs = [...el.querySelectorAll('svg')]; const first = svgs[0]; const letter = [...el.querySelectorAll('*')].map((n)=>n.children.length===0?(n.textContent||'').trim():'').find((t)=>t && t.length===1); return { kind: first ? 'svg' : (letter ? 'letter' : 'none'), letter: letter || null, rect: box(first ? first.closest('div,span') : el.firstElementChild), svg: iconInfo(el) }; };
+  const avatarInfo = (el) => { const img = el.querySelector('img'); if (img) return { kind: 'img', src: (img.getAttribute('src')||'').slice(0,48), rect: box(img), style: pick(img,['width','height','borderRadius','backgroundColor','fontSize','fontWeight','color']) }; const rowX = el.getBoundingClientRect().x; const cands = [...el.querySelectorAll('*')].filter((c)=>{const r=c.getBoundingClientRect();return r.width>=12&&r.width<=36&&r.height>=12&&r.height<=36&&r.x<=rowX+24;}); const chip = cands.find((c)=>{const b=getComputedStyle(c).backgroundColor;return b!=='rgba(0, 0, 0, 0)'&&b!=='transparent';}) || cands[cands.length-1]; const letter = chip ? (chip.innerText||chip.textContent||'').trim() : ''; return { kind: chip && chip.querySelector('svg') ? 'svg' : (letter ? 'letter' : 'none'), letter: letter && letter.length<=2 ? letter : null, rect: box(chip), style: pick(chip, ['width','height','borderRadius','backgroundColor','fontSize','fontWeight','color','padding','margin','textAlign','lineHeight']), glyphStyle: chip ? (()=>{const g=[...chip.querySelectorAll('*')].find((n)=>n.children.length===0&&(n.textContent||'').trim());return g?{fs:getComputedStyle(g).fontSize,fw:getComputedStyle(g).fontWeight,color:getComputedStyle(g).color.slice(0,26)}:null;})() : null, svg: iconInfo(chip || el) }; };
   const panelW = overlay ? overlay.getBoundingClientRect().width : 0;
   const rowLike = (el) => { const r = el.getBoundingClientRect(); if (r.height < 24 || r.height > 60 || r.width < Math.max(180, panelW * 0.5)) return false; const t = (el.innerText || '').trim(); if (!t || t.length > 80) return false; if (!(el.querySelector('svg') || el.querySelector('img') || /[A-Za-z0-9]/.test(t))) return false; return true; };
   const itemCands = overlay ? [...overlay.querySelectorAll('a,button,li,[role=option],[role=menuitem],[data-selectable-id],div')].filter(rowLike) : [];
   const seen = new Set(); const items = [];
   for (const el of itemCands) { const key = Math.round(el.getBoundingClientRect().y) + '|' + (el.innerText||'').trim().slice(0,20); if (seen.has(key)) continue; seen.add(key); if (items.length>=24) break;
     const leafs = [...el.querySelectorAll('div,span,p')].filter((c)=>c.children.length===0 && (c.innerText||c.textContent||'').trim()).map((c)=>({ t:(c.innerText||c.textContent||'').replace(/\\s+/g,' ').trim(), rect:box(c), fs:getComputedStyle(c).fontSize, fw:getComputedStyle(c).fontWeight, color:getComputedStyle(c).color.slice(0,26) }));
-    items.push({ tag: el.tagName.toLowerCase(), role: el.getAttribute('role'), cls: cls(el).split(' ').slice(0,2).join('.'), text: (el.innerText||'').replace(/\\s+/g,' ').trim().slice(0,120), rect: box(el), style: pick(el, ['display','alignItems','gap','height','minHeight','padding','borderRadius','backgroundColor','color','fontSize','cursor']), avatar: avatarInfo(el), leafs: leafs.slice(0,6), hotkey: (el.querySelector('kbd,[class*="hotkey" i],[class*="shortcut" i]')?.innerText||'').trim() || null });
+    const bgChild = [...el.querySelectorAll('*')].map((c)=>{const s=getComputedStyle(c);const r=c.getBoundingClientRect();return {cls:cls(c).split(' ').slice(0,2).join('.'),rect:box(c),bg:s.backgroundColor,borderRadius:s.borderRadius,transition:s.transition,dur:s.transitionDuration};}).find((c)=>c.bg!=='rgba(0, 0, 0, 0)'&&c.bg!=='transparent'&&c.rect.height>=20&&c.rect.width>=el.getBoundingClientRect().width*0.6);
+    items.push({ tag: el.tagName.toLowerCase(), role: el.getAttribute('role'), cls: cls(el).split(' ').slice(0,2).join('.'), text: (el.innerText||'').replace(/\\s+/g,' ').trim().slice(0,120), rect: box(el), style: pick(el, ['display','alignItems','gap','height','minHeight','padding','borderRadius','backgroundColor','color','fontSize','cursor']), highlight: bgChild || null, descendants: [...el.querySelectorAll('*')].slice(0,14).map((c)=>{const r=c.getBoundingClientRect();const s=getComputedStyle(c);return {tag:c.tagName.toLowerCase(),cls:cls(c).split(' ').slice(0,2).join('.'),rect:box(c),bg:s.backgroundColor,radius:s.borderRadius,fs:s.fontSize,fw:s.fontWeight,color:s.color.slice(0,30),pos:s.position,pad:s.padding};}), html: el.outerHTML.slice(0,900), avatar: avatarInfo(el), leafs: leafs.slice(0,6), hotkey: (el.querySelector('kbd,[class*="hotkey" i],[class*="shortcut" i]')?.innerText||'').trim() || null });
   }
   const headerCands = overlay ? [...overlay.querySelectorAll('*')].filter((el)=>el.children.length===0 && /^[A-Za-z][A-Za-z ()/0-9]{1,26}$/.test((el.textContent||'').trim()) && el.getBoundingClientRect().height>4 && el.getBoundingClientRect().height<40) : [];
   const headers = headerCands.map((el)=>({ text:(el.textContent||'').trim(), cls:cls(el).split(' ')[0], rect:box(el), style: pick(el,['fontSize','fontWeight','color','textTransform','letterSpacing','height','padding','margin','opacity']) })).slice(0,20);
@@ -77,6 +78,9 @@ const EXTRACT = `(() => {
   const PANEL = ['position','width','maxWidth','minWidth','height','maxHeight','top','left','right','bottom','margin','padding','borderRadius','border','boxShadow','backgroundColor','color','zIndex','transform','transition','transitionDuration','transitionTimingFunction','overflow','display','flexDirection'];
   const anims = (el) => el ? el.getAnimations({ subtree: true }).slice(0,6).map((a) => ({ state: a.playState, dur: a.effect?.getTiming?.().duration ?? null, easing: a.effect?.getTiming?.().easing ?? null, fill: a.effect?.getTiming?.().fill ?? null })) : [];
   const themed = document.querySelector('.light, .dark') ?? document.documentElement;
+  const headerEl = (() => { let h = input; for (let d = 0; d < 8 && h; d++) { h = h.parentElement; if (!h) break; const r = h.getBoundingClientRect(); if (r.height >= 40 && r.height <= 64 && r.width >= 200) return h; } return null; })();
+  const headerButtons = headerEl ? [...headerEl.querySelectorAll('button,[role=button],svg')].map((el) => { const host = el.tagName.toLowerCase()==='svg' ? el.closest('button,[role=button]') || el.parentElement : el; const r = host.getBoundingClientRect(); return { tag: host.tagName.toLowerCase(), aria: host.getAttribute('aria-label'), title: (host.getAttribute('title')||'').slice(0,30), rect: box(host), style: pick(host, ['width','height','padding','backgroundColor','border','borderRadius','color']), svg: iconInfo(host) }; }).filter((b,i,arr)=>arr.findIndex((x)=>x.rect.x===b.rect.x && b.tag==='button')===i) : [];
+  const dock = (() => { let el = overlay; for (let d = 0; d < 12 && el; d++) { if (el.tagName === 'ASIDE' || el.parentElement === document.body) return el; el = el.parentElement; } return overlay; })();
   const rs = getComputedStyle(themed);
   const tokens = {};
   for (const t of ['--t-font-size-md','--t-font-size-sm','--t-font-weight-medium','--t-background-primary','--t-background-tertiary','--t-background-quaternary','--t-font-color-primary','--t-font-color-tertiary','--t-border-radius-md','--t-border-radius-lg','--t-animation-duration-fast','--t-animation-duration-normal','--t-spacing-1','--t-spacing-2','--t-spacing-4','--t-icon-size-md']) tokens[t] = rs.getPropertyValue(t).trim();
@@ -86,7 +90,9 @@ const EXTRACT = `(() => {
     panelRect: box(overlay), panelStyle: pick(overlay, PANEL), panelAnimations: anims(overlay),
     backdrop: backdrop ? { cls: cls(backdrop).split(' ').slice(0,2).join('.'), rect: box(backdrop), style: pick(backdrop,['position','inset','top','left','width','height','backgroundColor','backdropFilter','zIndex']) } : null,
     input: input ? { placeholder: input.getAttribute('placeholder'), value: input.value, testid: input.getAttribute('data-testid'), ariaLabel: input.getAttribute('aria-label'), role: input.getAttribute('role'), rect: box(input), style: pick(input,['fontSize','color','backgroundColor','border','padding','height']) } : null,
-    headerBar: (() => { let h = input; for (let d = 0; d < 8 && h; d++) { h = h.parentElement; if (!h) break; const r = h.getBoundingClientRect(); if (r.height >= 40 && r.height <= 64 && r.width >= 200) return { rect: box(h), style: pick(h, ['height','backgroundColor','padding','gap','borderBottom','display','alignItems','borderRadius']) }; } return null; })(),
+    headerBar: headerEl ? { rect: box(headerEl), style: pick(headerEl, ['height','backgroundColor','padding','gap','borderBottom','display','alignItems','borderRadius']) } : null,
+    headerButtons,
+    dock: dock ? { tag: dock.tagName.toLowerCase(), cls: cls(dock).split(' ').slice(0,2).join('.'), rect: box(dock), style: pick(dock, ['position','width','borderLeft','borderRight','boxShadow','backgroundColor','zIndex','transition','transitionDuration','transform']) } : null,
     activeTag: document.activeElement ? document.activeElement.tagName : null,
     items, headers, footer, tokens,
     panelChain: (() => { const out=[]; let el=input; for(let d=0;d<10&&el;d++){const r=el.getBoundingClientRect();const s=getComputedStyle(el);out.push({d,tag:el.tagName.toLowerCase(),cls:cls(el).split(' ').slice(0,2).join('.'),role:el.getAttribute('role'),pos:s.position,x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),z:s.zIndex,bg:s.backgroundColor.slice(0,26)});el=el.parentElement;} return out; })(),
@@ -142,7 +148,11 @@ try {
     }
   }
   await send('Page.navigate', { url: `${origin}${route}` });
-  await delay(4000);
+  await waitFor(async () => (await ev('document.querySelectorAll("button, [role=button], table, [class*=index-table]").length')) > 0, 'app shell mounted', 90000);
+  await delay(2500);
+  if (process.env.DUMP) {
+    console.log('DUMP', await ev(`JSON.stringify({ path: location.pathname, buttons: [...document.querySelectorAll('button')].map((b)=>b.getAttribute('aria-label')||b.textContent.trim().slice(0,18)).slice(0,24), menu: { backdrop: document.querySelectorAll('.command-menu-backdrop').length, panel: document.querySelectorAll('.command-menu-panel').length, input: document.querySelectorAll('.command-menu-input').length, testid: document.querySelectorAll('[data-testid=side-panel-focus]').length }, inputs: [...document.querySelectorAll('input')].map((i)=>({ph:i.placeholder,h:Math.round(i.getBoundingClientRect().height)})).slice(0,8), shell: (document.body.innerText||'').slice(0,140) })`, null));
+  }
 
   netEvents.length = 0;
   const baseline = await kidsCount();
@@ -150,11 +160,14 @@ try {
   const attempts = [];
   for (const [name, fn] of [
     ['search-button', async () => clickEl('document.querySelector(\'button[aria-label="Search"], button[aria-label*="earch"]\')')],
+    ['global-search', async () => clickEl('document.querySelector(\'button.global-search, [class*=global-search]\')')],
+    ['search-text', async () => clickEl('([...document.querySelectorAll("button,[role=button]")].filter((b)=>/search/i.test(b.textContent||"")).sort((a,b)=>a.textContent.length-b.textContent.length)[0])')],
     ['search-input', async () => clickEl('document.querySelector(\'input[placeholder="Type anything..."], .command-menu-input\')')],
     ['meta-k', async () => pressKey({ key: 'k', meta: true })],
+    ['slash', async () => pressKey({ key: '/' })],
   ]) {
     await fn();
-    await delay(1800);
+    await delay(2500);
     const o = await menuOpen();
     attempts.push({ name, open: o, kids: `${baseline}->${await kidsCount()}` });
     if (o) { opened = true; break; }
@@ -176,6 +189,26 @@ try {
     writeFileSync(join(outDir, `${label}-typed.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   }
 
+  let filterState = null;
+  if (opened) {
+    const filterBtn = 'document.querySelector(\'button[aria-label="Filter by object type"], button[aria-label*="Filter by"]\')';
+    if (await clickEl(filterBtn)) {
+      await delay(1500);
+      filterState = JSON.parse(await ev(`(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
+        const pick = (el, props) => { const s = getComputedStyle(el); const o = {}; for (const p of props) o[p] = s[p]; return o; };
+        const popups = [...document.querySelectorAll('div,ul')].filter((el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return (s.position === 'fixed' || s.position === 'absolute') && r.height > 60 && r.width > 120 && el.innerText && el.innerText.length < 2000 && !el.closest('aside'); });
+        const popup = popups.sort((a, b) => b.querySelectorAll('*').length - a.querySelectorAll('*').length)[0] || null;
+        const rows = popup ? [...popup.querySelectorAll('li,button,[role=option],[role=menuitem],div')].filter((el) => { const r = el.getBoundingClientRect(); return r.height >= 20 && r.height <= 48 && (el.innerText || '').trim().length > 0 && (el.innerText || '').trim().length < 60; }).slice(0, 20).map((el) => ({ tag: el.tagName.toLowerCase(), text: (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 50), rect: box(el), style: pick(el, ['height','padding','gap','alignItems','borderRadius','backgroundColor','fontSize','color']), hasSvg: Boolean(el.querySelector('svg')), svg: (() => { const s = el.querySelector('svg'); return s ? { w: s.getAttribute('width'), stroke: getComputedStyle(s).stroke } : null; })() })) : [];
+        return JSON.stringify({ popup: popup ? { rect: box(popup), style: pick(popup, ['position','width','maxHeight','padding','borderRadius','boxShadow','backgroundColor','border','zIndex']), html: popup.outerHTML.slice(0, 1400), text: (popup.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 400) } : null, rows, headerText: popup ? [...popup.querySelectorAll('*')].filter((el)=>el.children.length===0&&(el.innerText||'').trim()&&(el.innerText||'').length<30).slice(0,6).map((el)=>({t:el.innerText.trim(),fs:getComputedStyle(el).fontSize,fw:getComputedStyle(el).fontWeight,color:getComputedStyle(el).color.slice(0,26)})) : [] });
+      })()`));
+      writeFileSync(join(outDir, `${label}-filter.json`), JSON.stringify(filterState, null, 2));
+      writeFileSync(join(outDir, `${label}-filter.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    }
+  }
+
   const summary = {
     label, mode, origin, route, opened, attempts,
     panelRect: defaultState.panelRect ?? null,
@@ -188,6 +221,8 @@ try {
     typedItemCount: typedState?.items?.length ?? null,
     typedHeaders: (typedState?.headers ?? []).map((h) => h.text).filter((v, i, a) => a.indexOf(v) === i),
     wireCount: typedState?.wireRequests?.length ?? 0,
+    filterPopup: filterState?.popup ? (filterState.popup.text || '').slice(0, 70) : null,
+    filterRowCount: filterState?.rows?.length ?? 0,
     wireSample: (typedState?.wireRequests ?? []).slice(0, 3).map((w) => ({ url: w.url, hasSearch: /search/i.test(w.postData || w.url) })),
   };
   writeFileSync(join(outDir, `${label}.json`), JSON.stringify({ label, mode, origin, route, query, opened, attempts, viewport: { innerW: defaultState.innerW, innerH: defaultState.innerH }, default: defaultState, typed: typedState, summary }, null, 2));

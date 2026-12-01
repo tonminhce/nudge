@@ -40,7 +40,7 @@
   "backdrop": null,
   "input": {
     "placeholder": "Type anything...",
-    "value": "acme",
+    "value": "bob",
     "testid": "side-panel-focus",
     "ariaLabel": "Search",
     "role": null,
@@ -77,6 +77,94 @@
       "borderRadius": "0px"
     }
   },
+  "headerButtons": [
+    {
+      "tag": "button",
+      "aria": "Filter by object type",
+      "title": "",
+      "rect": {
+        "x": 1380,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "style": {
+        "width": "24px",
+        "height": "24px",
+        "padding": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "svg": {
+        "rect": {
+          "x": 1384,
+          "y": 15.5,
+          "w": 16,
+          "h": 16
+        },
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeWidth": "2",
+        "width": "24",
+        "height": "24"
+      }
+    },
+    {
+      "tag": "button",
+      "aria": "Close side panel",
+      "title": "",
+      "rect": {
+        "x": 1408,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "style": {
+        "width": "24px",
+        "height": "24px",
+        "padding": "0px",
+        "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+        "border": "1px solid color(display-p3 0 0 0 / 0.039)",
+        "borderRadius": "16px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "svg": {
+        "rect": {
+          "x": 1412,
+          "y": 15.5,
+          "w": 16,
+          "h": 16
+        },
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeWidth": "2",
+        "width": "24",
+        "height": "24"
+      }
+    }
+  ],
+  "dock": {
+    "tag": "aside",
+    "cls": "s1kdkk32",
+    "rect": {
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 700
+    },
+    "style": {
+      "position": "relative",
+      "width": "400px",
+      "borderLeft": "1px solid color(display-p3 0.922 0.922 0.922)",
+      "borderRight": "0px none color(display-p3 0.2 0.2 0.2)",
+      "boxShadow": "none",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "zIndex": "auto",
+      "transition": "all",
+      "transitionDuration": "0s",
+      "transform": "none"
+    }
+  },
   "activeTag": "INPUT",
   "items": [
     {
@@ -103,15 +191,33 @@
         "fontSize": "13px",
         "cursor": "auto"
       },
+      "highlight": null,
+      "descendants": [
+        {
+          "tag": "div",
+          "cls": "_typography_qms7s_1",
+          "rect": {
+            "x": 1053,
+            "y": 64,
+            "w": 375,
+            "h": 14
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "11.05px",
+          "fw": "600",
+          "color": "color(display-p3 0.702 0.702 0",
+          "pos": "static",
+          "pad": "0px"
+        }
+      ],
+      "html": "<div class=\"s1mq7auv\"><div data-size=\"xs\" data-weight=\"semibold\" data-color=\"light\" class=\"_typography_qms7s_1\">Results</div></div>",
       "avatar": {
         "kind": "none",
         "letter": null,
-        "rect": {
-          "x": 1053,
-          "y": 64,
-          "w": 375,
-          "h": 14
-        },
+        "rect": null,
+        "style": null,
+        "glyphStyle": null,
         "svg": null
       },
       "leafs": [
@@ -134,7 +240,7 @@
       "tag": "div",
       "role": null,
       "cls": "s1a5hded",
-      "text": "A Acme Corp Company",
+      "text": "B Bob Diaz Person",
       "rect": {
         "x": 1049,
         "y": 82,
@@ -154,36 +260,245 @@
         "fontSize": "13px",
         "cursor": "auto"
       },
+      "highlight": null,
+      "descendants": [
+        {
+          "tag": "div",
+          "cls": "sir3bn7",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "button",
+          "cls": "_root_fylp5_2",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "bg": "color(display-p3 0 0 0 / 0.039)",
+          "radius": "12px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "relative",
+          "pad": "0px 4px"
+        },
+        {
+          "tag": "span",
+          "cls": "_startIcon_fylp5_59",
+          "rect": {
+            "x": 1053,
+            "y": 90,
+            "w": 16,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_root_1bbob_1",
+          "rect": {
+            "x": 1053,
+            "y": 90,
+            "w": 16,
+            "h": 16
+          },
+          "bg": "color(display-p3 0.821 0.941 0.959)",
+          "radius": "50%",
+          "fs": "12px",
+          "fw": "400",
+          "color": "color(display-p3 0.108 0.232 0",
+          "pos": "relative",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_fallback_1bbob_107",
+          "rect": {
+            "x": 1057.05,
+            "y": 90.5,
+            "w": 7.89,
+            "h": 15
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "12px",
+          "fw": "500",
+          "color": "color(display-p3 0.108 0.232 0",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_label_fylp5_76",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 351,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_text_fylp5_86",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 54.94,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "div",
+          "cls": "_typography_qms7s_1._truncate_qms7s_44",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 54.94,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_description_fylp5_94._inlineDescription_fylp5_102",
+          "rect": {
+            "x": 1135.94,
+            "y": 90,
+            "w": 50.8,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.702 0.702 0",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_endIcon_fylp5_60",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        }
+      ],
+      "html": "<div class=\"s1a5hded\"><div class=\"sir3bn7\"><div><button type=\"button\" tabindex=\"0\" aria-disabled=\"false\" data-color=\"neutral\" data-indicator=\"none\" data-actions-visibility=\"hover\" data-actions-placement=\"auto\" data-description-placement=\"inline\" data-selection-appearance=\"default\" class=\"_root_fylp5_2\" data-highlighted=\"\"><span class=\"_startIcon_fylp5_59\"><span data-size=\"md\" data-shape=\"circle\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .108 .232 .277); --tw-avatar-background: color(display-p3 .821 .941 .959); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">B</span></span></span><span class=\"_label_fylp5_76\"><span class=\"_text_fylp5_86\"><div dir=\"auto\" id=\"base-ui-_r_ef_\" class=\"_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24\" data-trigger-disabled=\"\">Bob Diaz</div></span><span class=\"_description_fylp5_94 _inlineDes",
       "avatar": {
         "kind": "letter",
-        "letter": "A",
+        "letter": "B",
         "rect": {
-          "x": 1049,
-          "y": 82,
-          "w": 383,
-          "h": 32
+          "x": 1053,
+          "y": 90,
+          "w": 16,
+          "h": 16
+        },
+        "style": {
+          "width": "16px",
+          "height": "16px",
+          "borderRadius": "50%",
+          "backgroundColor": "color(display-p3 0.821 0.941 0.959)",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.108 0.232 0.277)",
+          "padding": "0px",
+          "margin": "0px",
+          "textAlign": "start",
+          "lineHeight": "normal"
+        },
+        "glyphStyle": {
+          "fs": "12px",
+          "fw": "500",
+          "color": "color(display-p3 0.108 0.2"
         },
         "svg": null
       },
       "leafs": [
         {
-          "t": "A",
+          "t": "B",
           "rect": {
-            "x": 1056.73,
+            "x": 1057.05,
             "y": 90.5,
-            "w": 8.52,
+            "w": 7.89,
             "h": 15
           },
           "fs": "12px",
           "fw": "500",
-          "color": "color(display-p3 0.294 0.2"
+          "color": "color(display-p3 0.108 0.2"
         },
         {
-          "t": "Acme Corp",
+          "t": "Bob Diaz",
           "rect": {
             "x": 1077,
             "y": 90,
-            "w": 69.38,
+            "w": 54.94,
             "h": 16
           },
           "fs": "13px",
@@ -191,11 +506,11 @@
           "color": "color(display-p3 0.4 0.4 0"
         },
         {
-          "t": "Company",
+          "t": "Person",
           "rect": {
-            "x": 1150.38,
+            "x": 1135.94,
             "y": 90,
-            "w": 66.63,
+            "w": 50.8,
             "h": 16
           },
           "fs": "13px",
@@ -229,12 +544,12 @@
       }
     },
     {
-      "text": "Acme Corp",
+      "text": "Bob Diaz",
       "cls": "_typography_qms7s_1",
       "rect": {
         "x": 1077,
         "y": 90,
-        "w": 69.38,
+        "w": 54.94,
         "h": 16
       },
       "style": {
@@ -250,12 +565,12 @@
       }
     },
     {
-      "text": "Company",
+      "text": "Person",
       "cls": "_description_fylp5_94",
       "rect": {
-        "x": 1150.38,
+        "x": 1135.94,
         "y": 90,
-        "w": 66.63,
+        "w": 50.8,
         "h": 16
       },
       "style": {
@@ -428,12 +743,7 @@
     {
       "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
       "method": "POST",
-      "postData": "{\"operationName\":\"Search\",\"variables\":{\"searchInput\":\"acme\",\"limit\":30,\"filter\":{},\"includedObjectNameSingulars\":[\"messageCampaign\",\"company\",\"dashboard\",\"messageList\",\"note\",\"opportunity\",\"person\",\"task\",\"workspaceMember\"]},\"query\":\"query Search($searchInput: String!, $limit: Int!, $after: String, $excludedObjectNameSingulars: [String!], $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) {\\n  search(\\n    searchInput: $searchInput\\n    limit: $limit\\n    after: $after\\n    excludedObjectNameSingulars: $excludedObjectNameSingulars\\n    includedObjectNameSingulars: $includedObjectNameSingulars\\n    filter: $filter\\n  ) {\\n    edges {\\n      node {\\n        recordId\\n        objectNameSingular\\n        objectLabelSingular\\n        label\\n        imageUrl\\n        tsRankCD\\n        tsRank\\n        __typename\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}"
-    },
-    {
-      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
-      "method": "POST",
-      "postData": "{\"operationName\":\"FindOneCompany\",\"variables\":{\"objectRecordId\":\"f9f99349-5a48-4c52-8482-b64b8a501b0a\"},\"query\":\"query FindOneCompany($objectRecordId: UUID!) {\\n  company(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwner {\\n      __typename\\n      avatarUrl\\n      id\\n      name {\\n        firstName\\n        lastName\\n        __typename\\n      }\\n    }\\n    accountOwnerId\\n    address {\\n      addressStreet1\\n      addressStreet2\\n      addressCity\\n      addressState\\n      addressCountry\\n      addressPostcode\\n      addressLat\\n      addressLng\\n      __typename\\n    }\\n    agentChatThreadTargets {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    annualRevenue {\\n      amountMicros\\n      currencyCode\\n      __typename\\n    }\\n    attachments {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    createdBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __type"
+      "postData": "{\"operationName\":\"Search\",\"variables\":{\"searchInput\":\"bob\",\"limit\":30,\"filter\":{},\"includedObjectNameSingulars\":[\"messageCampaign\",\"company\",\"dashboard\",\"messageList\",\"note\",\"opportunity\",\"person\",\"task\",\"workspaceMember\"]},\"query\":\"query Search($searchInput: String!, $limit: Int!, $after: String, $excludedObjectNameSingulars: [String!], $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) {\\n  search(\\n    searchInput: $searchInput\\n    limit: $limit\\n    after: $after\\n    excludedObjectNameSingulars: $excludedObjectNameSingulars\\n    includedObjectNameSingulars: $includedObjectNameSingulars\\n    filter: $filter\\n  ) {\\n    edges {\\n      node {\\n        recordId\\n        objectNameSingular\\n        objectLabelSingular\\n        label\\n        imageUrl\\n        tsRankCD\\n        tsRank\\n        __typename\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}"
     }
   ]
 }
