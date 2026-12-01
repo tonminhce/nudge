@@ -555,9 +555,9 @@ fn aggregate_footer_cell(
     view! {
         <span
             class="record-aggregate-cell"
-            role="cell"
+            role="button"
             tabindex="0"
-            aria-haspopup="menu"
+            aria-haspopup="dialog"
             aria-expanded=move || if is_open.get() { "true" } else { "false" }
             on:click=toggle
         >
@@ -794,7 +794,7 @@ mod tests {
                 .iter()
                 .filter(|node| node.role.as_deref() == Some("cell"))
                 .count(),
-            4
+            2
         );
         assert_eq!(
             nodes
@@ -802,6 +802,20 @@ mod tests {
                 .filter(|node| node.has_class("record-aggregate-cell"))
                 .count(),
             2
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("button"))
+                .count(),
+            2
+        );
+        assert!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("record-aggregate-cell"))
+                .all(|node| node.attribute("aria-haspopup").as_deref() == Some("dialog")),
+            "the reference footer renders every aggregate cell as a dialog trigger"
         );
     }
 
