@@ -1,0 +1,5 @@
+- Configuration structs expose both `from_env()` and generic `from_getter(&F)` so callers can supply their own key-value source (env var lookup is just a thin adapter).
+- Async entry points come in paired forms — a convenience wrapper ending without `_with_from` delegates to the fuller version with an explicit `from` parameter.
+- Errors are forwarded as `EmailSendError` variants carrying `EmailConfigError` / `EmailQueueError` rather than being converted, allowing callers to inspect the original cause.
+- Background workers register themselves in a `static EMAIL_WORKER: OnceLock<WorkerHandle>` and expose `install`, `is_installed`, `queue()`, and `shutdown()` for lifecycle control across the process.
+- Template correctness is verified by asserting SHA-256 hashes of rendered HTML/text against golden values produced through `service::build_message`.

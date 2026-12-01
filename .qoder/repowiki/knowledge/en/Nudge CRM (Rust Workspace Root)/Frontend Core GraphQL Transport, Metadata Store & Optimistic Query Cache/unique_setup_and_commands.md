@@ -1,0 +1,1 @@
+Targets both native and wasm32 via per-target `[target.'cfg(...)'.dependencies]` blocks in `Cargo.toml` selecting `reqwest` vs `gloo-net`; building for the browser requires a wasm toolchain and is automatic at compile time.

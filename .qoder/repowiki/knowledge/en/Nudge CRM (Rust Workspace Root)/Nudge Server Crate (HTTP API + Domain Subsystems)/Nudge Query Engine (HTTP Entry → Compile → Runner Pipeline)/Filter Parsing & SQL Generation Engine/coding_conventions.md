@@ -1,0 +1,4 @@
+- Operators and their allowed set per `FieldMetadataType` are declared as static arrays (e.g. `STRING_FILTER_OPERATORS`, `NUMBER_FILTER_OPERATORS`) and selected from via `operators_for_field_type`, keeping the validation table separate from the `Operator` enum definition.
+- Each public enum (`Operator`, `Is`, etc.) ships symmetric `parse(value: &str) -> Option<Self>` and `as_str(self) -> &'static str` methods so serialization and user-facing names share one source of truth.
+- `FilterError` variants carry only the data needed for a single error message, with localized `code()`/`message()` dispatch rather than string formatting at call sites.
+- SQL fragment emission is structured as input structs (`WhereConditionInput`, `WhereConditionParts`) paired with a builder-style `parts(...)` helper, keeping parameter binding via `serde_json::Map<String, Value>` out of the SQL string.

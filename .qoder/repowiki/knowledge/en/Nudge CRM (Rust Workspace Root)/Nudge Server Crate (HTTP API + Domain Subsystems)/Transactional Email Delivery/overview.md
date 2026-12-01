@@ -1,0 +1,1 @@
+Pluggable email subsystem that renders and sends transactional messages via an in-process logger or an SMTP driver, with optional Redis-backed async delivery.

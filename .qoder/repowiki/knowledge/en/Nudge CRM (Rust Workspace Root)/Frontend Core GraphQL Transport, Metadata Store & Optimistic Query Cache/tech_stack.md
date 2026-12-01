@@ -1,0 +1,1 @@
+Rust async (`async-trait`); dual networking backend selected by compile target — `reqwest` on native, `gloo-net` + `web-sys` on `wasm32`; `serde`/`serde_json` for every GraphQL payload; `sha2` for hashing; `thiserror` for domain-specific error enums; `chrono` (DateTime, NaiveDate, Utc, Datelike, Timelike) for date formatting in the new `date_format.rs` module.

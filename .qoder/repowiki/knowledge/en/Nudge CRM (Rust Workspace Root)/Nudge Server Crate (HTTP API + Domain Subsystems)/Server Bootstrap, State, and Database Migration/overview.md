@@ -1,0 +1,1 @@
+Boots the Nudge HTTP server by wiring `AppState` (PostgreSQL pool, Redis client, signing keys, caches) and running core schema migrations before serving Axum routes.

@@ -1,0 +1,1 @@
+Cross-platform Rust library powering Nudge's client layer with a platform-abstracted GraphQL transport, server metadata store, typed optimistic query cache, date-formatting helpers, SSE streaming and field projection utilities.

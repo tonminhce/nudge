@@ -1,0 +1,6 @@
+- All public DTOs derive `Serialize`/`Deserialize` with `#[serde(rename_all = "camelCase")]`, mirroring the server JSON contract.
+- Platform-specific HTTP implementations live behind `#[cfg(not(target_arch = "wasm32"))]` / `cfg(target_arch = "wasm32")` blocks inside one crate rather than separate crates.
+- Relation and morph-relation fields are treated uniformly via `matches!(field.field_type.as_str(), "RELATION" | "MORPH_RELATION")` checks wherever type dispatch occurs.
+- Mutation of cached state goes through snapshot/rollback: mutating APIs return an `OptimisticSnapshot` holding pre-mutation records so callers can invoke `.rollback()` to revert atomically.
+- Target-object projections recurse by constructing a new `ProjectionOptions { depth: options.depth - 1, ... }` and pass it to a fresh `project_node` call on the relation's `target_object_metadata`.
+- Optional formatting behavior is driven by inspecting a serde_json `Value` settings argument (e.g. checking `displayFormat == "RELATIVE"`) rather than by extra boolean flags.

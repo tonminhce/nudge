@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: tools
+title: End-to-End & Parity Tooling Suite
+scope:
+    - rust/tools/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/metadata_schema/flat_serialization
+      reason: tools' capture/seed scripts (e.g. generate-standard-application-content) emit JSON shaped by metadata flat_serialization wire structs consumed by the API.
+kk_module_id: 9b69e116-9588-4366-9319-663354c3fa99
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 7d3d5e3d-8af9-4699-9579-161840ea9eec
+        title: End-to-End & Parity Tooling Suite
+    coding_conventions:
+        id: 400aab21-6437-44e8-96d6-9fb19610487e
+        title: End-to-End & Parity Tooling Suite
+    overview:
+        id: c981088c-d7c1-4861-9cf5-1b1f3670e172
+        title: End-to-End & Parity Tooling Suite
+    tech_stack:
+        id: 78367087-c1ee-4d1e-ae41-7c7337449aa4
+        title: End-to-End & Parity Tooling Suite
+    unique_setup_and_commands:
+        id: b0f15eba-fd7f-4e17-863c-b4ee028b2de7
+        title: End-to-End & Parity Tooling Suite

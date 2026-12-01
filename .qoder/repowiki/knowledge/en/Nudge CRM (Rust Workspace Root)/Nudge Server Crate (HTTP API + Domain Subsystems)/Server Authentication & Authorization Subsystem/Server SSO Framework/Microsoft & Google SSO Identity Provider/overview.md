@@ -1,0 +1,1 @@
+Implements OpenID Connect / OAuth2 sign-in for Microsoft Entra and Google accounts as social identity providers within the server's SSO framework.

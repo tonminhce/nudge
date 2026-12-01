@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/secure_http_client
+title: Secure Outbound HTTP Client
+scope:
+    - rust/crates/server/src/secure_http/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 9e206a31-722c-4702-8688-162d34e21142
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: fd27c96b-6878-46f1-848c-eef18d5d0571
+        title: Secure Outbound HTTP Client
+    coding_conventions:
+        id: db72e05e-f2c7-49f0-9e0b-295c0ef1a3de
+        title: Secure Outbound HTTP Client
+    overview:
+        id: 09413a87-272d-415b-a307-c368b6729627
+        title: Secure Outbound HTTP Client
+    tech_stack:
+        id: 391ba573-800b-488a-a05a-b1ba43a0046e
+        title: Secure Outbound HTTP Client

@@ -1,0 +1,1 @@
+Serde-driven serialization using `chrono::DateTime<Utc>` for timestamps, `uuid::Uuid` for IDs, and `serde_json::Value` for arbitrary JSON override blobs.

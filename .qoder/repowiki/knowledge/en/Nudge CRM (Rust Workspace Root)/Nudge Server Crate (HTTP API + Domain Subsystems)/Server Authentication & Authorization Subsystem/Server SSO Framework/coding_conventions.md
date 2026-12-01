@@ -1,0 +1,5 @@
+- Provider credential structs are constructed via a `from_env()` builder guarded by an `*_ENABLED` flag.
+- Cross-idp transient state is serialized via serde into Redis and accessed exclusively through `save_state`/`take_state` against a shared `AppState.redis` multiplexed connection — never direct Redis calls inside providers.
+- Sensitive tokens persisted to the database are hashed with `sha256_hex` before insertion and compared against the hashed form at lookup.
+- Redirect URLs returned to clients pass user-controlled strings through the shared `percent_encode` helper and a `/` prefix check via `valid_return_to_path`.
+- Provider errors return typed `AuthError` through central helpers (`idp_not_found_error`, `invalid_sso_exchange_token_error`) rather than ad-hoc HTTP responses.

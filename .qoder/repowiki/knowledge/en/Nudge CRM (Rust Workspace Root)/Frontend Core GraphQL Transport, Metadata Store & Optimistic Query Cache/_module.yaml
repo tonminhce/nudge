@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: front_core
+title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"
+scope:
+    - rust/crates/front-core/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 25f18b0c-8fc8-41cc-8f8f-d6541565c28e
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: d9669e0c-4de7-48e5-88c2-01a5fa024f60
+        title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"
+    coding_conventions:
+        id: 91fbb760-7808-40f8-9d7b-afa2bdc30ba1
+        title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"
+    overview:
+        id: 81923ea9-beac-4f04-af0d-e51334fdce26
+        title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"
+    tech_stack:
+        id: a3e0f879-2bf2-47ad-bc90-4e592fdd3859
+        title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"
+    unique_setup_and_commands:
+        id: 59a6b4c2-84b2-48c3-855b-8461f821d5f2
+        title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"

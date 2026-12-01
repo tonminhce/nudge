@@ -1,0 +1,1 @@
+Rust; sqlx for `core.appToken` persistence; redis client 0.27 accessed exclusively through `crate::state::AppState.redis` using raw `SETNX`/`SETEX`/`GETDEL` commands over a `MultiplexedConnection`; sha2/base64/rand for token/verifier generation.

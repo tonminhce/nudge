@@ -1,0 +1,53 @@
+schema_version: 1
+module_path: root
+title: Nudge CRM (Rust Workspace Root)
+scope:
+    - README.md
+    - THIRD_PARTY_NOTICES.md
+    - .gitignore
+    - .dockerignore
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: d95d6c7e-be1c-4e3a-b5d1-3cbf08f158b9
+kk_cards:
+    architecture_design:
+        id: 47d45d64-424e-4768-834e-55baa12c6245
+        title: Nudge CRM (Rust Workspace Root)
+    coding_conventions:
+        id: 29ca3486-5aba-46e4-86fb-82f0b2420e09
+        title: Nudge CRM (Rust Workspace Root)
+    overview:
+        id: 10ee02d5-9cc6-49eb-925d-ac7d18010b99
+        title: Nudge CRM (Rust Workspace Root)
+    tech_stack:
+        id: 36a1d8cf-6b00-4e53-9580-c56392c8d6ce
+        title: Nudge CRM (Rust Workspace Root)
+    unique_setup_and_commands:
+        id: f430cc48-9561-4995-8852-8c6c449f5a7c
+        title: Nudge CRM (Rust Workspace Root)
+    build_system:
+        id: 60721eff-ba89-4173-923a-8439811acf29
+        title: Cargo Workspace, Trunk Frontend, Dockerized Server, Browser Animation Parity Checks, GitHub Actions CI
+    configuration_system:
+        id: 4a0e112a-3c1e-483e-be8f-92c3cf7af3ec
+        title: Nudge Configuration System — ENV-Driven Server Config, Secure-Outbound Policy, Remote Client Contract & Per-API Token-Bucket Limits
+    dependency_management:
+        id: 277858c1-284d-4175-87ff-dff7c158726c
+        title: Cargo Workspace with Centralized Dependency Resolution and Trunk-Built Static Frontend
+    error_handling:
+        id: f767964c-44ba-4e55-8c01-17bb930d2198
+        title: Domain-Specific Error Types, Redis-Tolerant API Rate-Limiting Adapters, Validation Rule Violations, Workflow Dispatch Errors, Record-Event Synchronization Failures, GroupBy Query Parameter Validation, Page-Layout GraphQL Queries, Public Sign-In Authentication Errors, and Frontend Date Formatting
+    frontend_style:
+        id: d60218da-64da-416c-8d9c-479deebdf6fe
+        title: Leptos WASM Frontend — Ported Twenty Design System with Files-Field UI, Validation Rules Screen, Skeleton Contracts and Relative Date Formatting
+    logging_system:
+        id: fc30ebde-f92e-4e87-a410-3a00f753b651
+        title: "Nudge Server Logging: tracing + EnvFilter Console Sink with Workflow & Webhook Observability"
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling
+    - frontend_style
+    - logging_system

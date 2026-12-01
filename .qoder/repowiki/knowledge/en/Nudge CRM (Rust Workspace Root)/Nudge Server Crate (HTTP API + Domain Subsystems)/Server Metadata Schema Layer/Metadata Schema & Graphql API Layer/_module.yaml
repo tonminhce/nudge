@@ -1,0 +1,24 @@
+schema_version: 1
+module_path: server/metadata_schema/graph_core
+title: Metadata Schema & Graphql API Layer
+scope:
+    - rust/crates/server/src/metadata/mod.rs
+    - rust/crates/server/src/metadata/
+    - rust/crates/server/src/metadata/api.rs
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: d812dd30-2083-425c-b464-23e429cce9c2
+kk_cards:
+    architecture_design:
+        id: 817bb269-9c11-4d80-98bf-0ab65b36a0c2
+        title: Metadata Schema & Graphql API Layer
+    coding_conventions:
+        id: 503a69fc-c920-4227-b31d-f26af8152fff
+        title: Metadata Schema & Graphql API Layer
+    overview:
+        id: a4cdd304-b8b6-45d4-903b-d61e88591e96
+        title: Metadata Schema & Graphql API Layer
+    tech_stack:
+        id: 29ec9f2e-2e70-45d1-b328-569f38ee19d0
+        title: Metadata Schema & Graphql API Layer

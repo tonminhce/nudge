@@ -1,0 +1,9 @@
+Each leaf file under this directory implements a `EntityActionsBuilder` from the parent `builders` module, turning a flat metadata entity into an `UniversalAction` (create/update/delete) or a validation failure.
+
+- `object.rs`: builds/validates `UniversalFlatObjectMetadata`; owns shared helpers `error`, `valid_metadata_name`, `update_keys` and constants (`OBJECT_METADATA_NOT_FOUND`, etc.) reused by child builders.
+- `field.rs`: builds/validates `UniversalFlatFieldMetadata`, including name availability against the parent object, enum option checks, label/name sync enforcement, and system-vs-standard-app write protection via `is_system_build` and `is_caller_twenty_standard_app()`.
+- `report.rs`: defines the error-reporting DTOs — `FlatEntityValidationError`, `FailedFlatEntityValidation`, `OrchestratorFailureReport`, and `MetadataValidationErrorResponse` — aggregated across metadata kinds and serialized with snake_case/camelCase adapters for the API.
+- `matrix.rs`: groups pending create/update/delete operations per `MetadataName` into `FlatEntityOperationsMatrix`, and expands side effects (e.g. cascading deletion of dependent fields/options when fields are removed) through `expand_matrix_with_side_effects` → `SideEffectExpansion`.
+- `field_option.rs`, `index.rs`, `search_field.rs`: sibling builders for field options, indexes, and search fields that follow the same builder pattern.
+
+Dependency direction is one-way: builders depend on parent-level traits/types (`CreationValidationContext`, `UpdateValidationContext`, `DeletionValidationContext`, `EntityActionsBuilder`, `IDENTIFIER_MIN_CHAR_LENGTH`, `RESERVED_METADATA_NAME_KEYWORDS`) and on the flat schema in `metadata::flat`, but never on higher-level server layers.

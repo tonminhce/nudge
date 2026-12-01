@@ -1,0 +1,9 @@
+- Public methods on `ValidatedDriver` call `assert_storage_path_is_safe` first and map failures to `StorageError::InvalidPath` before dispatching to the concrete backend.
+- Backend variants are exposed through explicit `Local` / `S3` constructors on enums (`RawDriver`, `Writer`, `FileStorage`) so callers choose a driver at startup via `file_storage(state)`.
+- HTTP errors wrap storage-level failures through stable typed helpers (`file_error`, `record_export_error`, `upload_error`) converting to either an HTTP status or a GraphQL error with structured extensions.
+- Signed file access uses short-lived JWTs containing `workspaceId`, `fileId`, `sub=workspaceId`, where expiration enforcement is gated on `folder.enforces_expiration()` rather than unconditionally.
+- Records and fields compose `FileLocation { workspace_id, application_universal_identifier, FileFolder }` constructed from resolved identifiers (Universal Application ID or Twenty standard ID) instead of building raw paths ad hoc.
+- SQL row structs map camelCase database column names to snake_case Rust fields using `#[sqlx(rename = ...)]` attributes instead of redefining columns.
+- Single-consumer operations use an atomic conditional UPDATE on a JSONB flag in `core.file.settings` (with a fallback COALESCE read) to ensure only one successful consumer, followed by async cleanup of the backing file.
+- Files-field uploads are scoped to a target `fieldMetadata` row whose `universalIdentifier` becomes the directory root, keeping per-field object namespaces deterministic across applications.
+- Temporary-file lifecycle transitions are modeled through the `isTemporaryFile` JSONB flag plus an optional `expiresAt` RFC3339 string set in SQL only when the row was initially temporary.

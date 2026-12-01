@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: server/webhooks
+title: Webhook Event Dispatcher & Delivery Pipeline
+scope:
+    - rust/crates/server/src/webhook/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: ae334058-eac2-44a6-9531-e1a0c3d5d0f9
+kk_ordinal: 8
+kk_cards:
+    architecture_design:
+        id: 0d1a43bf-d37d-4608-bf93-b9988c0bf493
+        title: Webhook Event Dispatcher & Delivery Pipeline
+    coding_conventions:
+        id: 0ed65c29-a87f-4b01-8c3b-43e443208d82
+        title: Webhook Event Dispatcher & Delivery Pipeline
+    overview:
+        id: 570cb7ac-e163-428a-bafe-1966ba05d181
+        title: Webhook Event Dispatcher & Delivery Pipeline
+    tech_stack:
+        id: d5e06cc6-0eca-46ec-abbc-ada7e6c66eeb
+        title: Webhook Event Dispatcher & Delivery Pipeline
+    unique_setup_and_commands:
+        id: ae7cd93e-9ccf-4546-9636-b617c7c43065
+        title: Webhook Event Dispatcher & Delivery Pipeline

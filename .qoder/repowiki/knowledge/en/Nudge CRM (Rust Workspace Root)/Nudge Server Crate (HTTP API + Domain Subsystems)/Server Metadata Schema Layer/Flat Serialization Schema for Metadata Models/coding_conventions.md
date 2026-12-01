@@ -1,0 +1,6 @@
+- Structs use `#[serde(rename_all = "camelCase")]` so Rust snake_case fields are exposed in camelCase JSON wire format.
+- Timestamp fields are annotated `#[serde(default, with = "timestamp")]` against the local `timestamp` module's RFC3339 millisecond serializer.
+- Every metadata struct implements an explicit `Default` via a hand-written `fn default()` (not `#[derive(Default)]`) to pin legacy sentinel values.
+- Models expose paired identity columns: an `Uuid id` plus a `universal_identifier: String` field, with `Vec<String>` counterpart lists carrying universal IDs of related entities.
+- Optional fields opt out of output with `#[serde(skip_serializing_if = "Option::is_none")]` to produce a minimal payload when unset.
+- `enum`s expose both `serialize`/`deserialize` via Serde and a pair of `as_str` + `parse` methods so the enum can round-trip between string literals used on the wire.

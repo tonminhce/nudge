@@ -1,0 +1,1 @@
+Tokio async runtime with Axum HTTP server; PostgreSQL via `sqlx` (with runtime migrations under `./migrations/core`); Redis via `redis` crate; structured logging via `tracing_subscriber`; Unix signal handling through `tokio::signal`.

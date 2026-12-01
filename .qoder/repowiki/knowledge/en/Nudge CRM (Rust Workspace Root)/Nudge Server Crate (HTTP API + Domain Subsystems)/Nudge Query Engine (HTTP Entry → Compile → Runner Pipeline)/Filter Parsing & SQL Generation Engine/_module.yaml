@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: server/query_engine/filtering
+title: Filter Parsing & SQL Generation Engine
+scope:
+    - rust/crates/server/src/query/filter/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/query_engine/entry_layer
+      reason: Entry-layer GraphQL handlers delegate filter compilation to crate::query::filter for REST/GraphQL operations before executing via runner.
+kk_module_id: 54a7e410-3ba4-4bb9-9dfd-3a2e889ff724
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 316f0173-e6f7-4b0a-83c5-423dc9ab3aad
+        title: Filter Parsing & SQL Generation Engine
+    coding_conventions:
+        id: fbeb18bb-5c99-4567-acf9-b03068c46dc9
+        title: Filter Parsing & SQL Generation Engine
+    overview:
+        id: f8e225b7-6946-40e3-9907-9b211574ccac
+        title: Filter Parsing & SQL Generation Engine
+    tech_stack:
+        id: 7e83a598-f09f-47d8-b440-45f2f580a057
+        title: Filter Parsing & SQL Generation Engine

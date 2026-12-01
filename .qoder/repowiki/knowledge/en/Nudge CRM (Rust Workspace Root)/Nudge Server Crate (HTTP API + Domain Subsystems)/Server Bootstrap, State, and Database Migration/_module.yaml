@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: server/db_and_bootstrap
+title: Server Bootstrap, State, and Database Migration
+scope:
+    - rust/crates/server/src/db/
+    - rust/crates/server/src/main.rs
+    - rust/crates/server/src/state.rs
+source_files: []
+depends_on: []
+related_to:
+    - path: server/secure_http_client
+      reason: DB bootstrap initializes SecureHttpClient (shared process instance), AppState (PgPool/Redis) and runs workspace_migrations_ddl before serving routes.
+kk_module_id: 116c79f6-f95b-4809-b0cc-f2dcb7383d82
+kk_ordinal: 11
+kk_cards:
+    architecture_design:
+        id: 72d80ee0-41cb-4fe4-8063-9f08a4775396
+        title: Server Bootstrap, State, and Database Migration
+    coding_conventions:
+        id: 288c9713-739d-4cf8-965e-d1d26cf35ef7
+        title: Server Bootstrap, State, and Database Migration
+    overview:
+        id: fa2b4c43-63b6-4647-b9fe-a673d7b80edb
+        title: Server Bootstrap, State, and Database Migration
+    tech_stack:
+        id: 574642db-7b92-48ad-ac1e-b66832238659
+        title: Server Bootstrap, State, and Database Migration
+    unique_setup_and_commands:
+        id: 77f2e82f-a012-49f5-b53c-a5b033f2b3ea
+        title: Server Bootstrap, State, and Database Migration

@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/metadata_schema
+title: Server Metadata Schema Layer
+scope:
+    - rust/crates/server/src/metadata/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 2172fa68-49d7-404a-a1af-be49b203887c
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: c44ca857-d7be-4da8-ab49-d08a43c3a670
+        title: Server Metadata Schema Layer
+    coding_conventions:
+        id: fedb9a75-e41b-41b4-ad8c-572c8971c002
+        title: Server Metadata Schema Layer
+    overview:
+        id: 279eb6b9-ca8b-45dd-863f-57c6e5696152
+        title: Server Metadata Schema Layer
+    tech_stack:
+        id: e9554568-6aec-4be1-bdc2-2789fb1ad8fb
+        title: Server Metadata Schema Layer

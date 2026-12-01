@@ -1,0 +1,1 @@
+Builder implementations that validate, transform, and produce CRUD actions for server-side metadata entities (objects, fields, reports, matrices, and related types).

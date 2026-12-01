@@ -1,0 +1,5 @@
+Two cooperating sub-modules under `crate::query::repository`:
+- `table_shape.rs` builds a `TableShape` (columns, relations, index maps) from `FlatObjectMetadata` / `FlatFieldMetadata`, handles composite-field flattening into columns, relation join columns, and morph/relation filtering — optionally cached in an `Arc<Mutex<HashMap<...>>>` with a default capacity.
+- `sql.rs` consumes `TableShape` + `CompiledStatement` to emit concrete SQL: INSERT, UPDATE, DELETE, soft-delete, restore; it also expands record inputs (`expand_record_columns`), serializes `JSONB` / `Files` field values, quotes identifiers, aliases results to stay within PostgreSQL alias-length limits via SHA-256, and enforces `QUERY_MAX_RECORDS` mutation caps.
+- `mod.rs` re-exports the public API surface (statement builders, execution structures like `InsertRows`/`InsertRowValue`, error types `RepositoryError`) and exposes only these builders plus shape accessors.
+Dependency direction is one-way: `sql.rs → table_shape::TableShape`; callers outside this module depend only on the `mod.rs` re-exports.

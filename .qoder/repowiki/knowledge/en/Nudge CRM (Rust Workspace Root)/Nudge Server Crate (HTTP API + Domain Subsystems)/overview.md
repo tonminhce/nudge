@@ -1,0 +1,1 @@
+Orchestrates the Nudge HTTP server by bootstrapping shared state and wiring auth, metadata, query, validation, webhooks, files, migrations, events, and workflow subsystems behind Axum routes.

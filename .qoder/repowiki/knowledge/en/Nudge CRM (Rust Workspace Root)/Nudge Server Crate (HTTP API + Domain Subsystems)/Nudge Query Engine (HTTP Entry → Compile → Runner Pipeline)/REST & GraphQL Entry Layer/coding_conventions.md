@@ -1,0 +1,5 @@
+- REST query parameters are parsed by dedicated functions in `rest_parser.rs` returning `Result<Option<T>, RestError>` so callers only handle non-empty-value logic without branching on absent params.
+- Query-param validation failures map to `RestError::invalid_*` variants carrying a descriptive message plus a machine-readable `code` field (including new `invalid_group_by` and `invalid_order_by_query_param`), serialized as a `{ statusCode, error, messages }` JSON envelope.
+- GraphQL responses use `GraphQlError` instances from `metadata::api::graphql` rather than constructing payloads inline, keeping error shape consistent across transports.
+- Both transports build a `WorkspaceSchema` first and classify the root object via `super::schema::classify_root` / `ResolverMethod` before reaching into runner-specific argument builders.
+- Mutations publish records via `publish_record_batch`, looking up the model through `RunnerSchema::object` and emitting events keyed by model workspace id + object id, skipping publish when schema lookup fails.

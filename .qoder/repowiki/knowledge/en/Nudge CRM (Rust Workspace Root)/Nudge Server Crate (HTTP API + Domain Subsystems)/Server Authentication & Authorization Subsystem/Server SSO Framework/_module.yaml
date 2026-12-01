@@ -1,0 +1,22 @@
+schema_version: 1
+module_path: server/authentication/sso
+title: Server SSO Framework
+scope:
+    - rust/crates/server/src/auth/sso/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e36de215-e5b7-4855-8f2f-13f1d77acd3d
+kk_cards:
+    architecture_design:
+        id: 9ce11232-bc73-406f-a46a-2dbcb7030b51
+        title: Server SSO Framework
+    coding_conventions:
+        id: e502a6df-26c0-42e6-93fd-f508841d3acf
+        title: Server SSO Framework
+    overview:
+        id: aa30e27c-3260-4a98-ab25-799f89eb04c0
+        title: Server SSO Framework
+    tech_stack:
+        id: 50e8326c-3d64-4dd6-b2b5-3b6e90f84a74
+        title: Server SSO Framework

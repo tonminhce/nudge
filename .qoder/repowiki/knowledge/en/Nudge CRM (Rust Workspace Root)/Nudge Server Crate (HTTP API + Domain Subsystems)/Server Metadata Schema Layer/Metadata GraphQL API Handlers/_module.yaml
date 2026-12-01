@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: server/metadata_schema/api_handlers
+title: Metadata GraphQL API Handlers
+scope:
+    - rust/crates/server/src/metadata/api/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/webhooks
+      reason: Metadata API publishes MetadataEvent batches (create/update/delete) into event bus; webhook dispatch matches these records for delivery.
+kk_module_id: ac23e528-b211-4d83-a062-bf90253c9ba4
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: a1d9e235-94d3-4bcf-ae61-331d5fe068f9
+        title: Metadata GraphQL API Handlers
+    coding_conventions:
+        id: bfa535d9-8e76-4058-824e-74c6b05da89c
+        title: Metadata GraphQL API Handlers
+    overview:
+        id: 1deccaab-b146-43f1-bce9-11402ae16943
+        title: Metadata GraphQL API Handlers
+    tech_stack:
+        id: 5d3da505-b523-4e0b-a9ee-83ff386a4902
+        title: Metadata GraphQL API Handlers
+    unique_setup_and_commands:
+        id: 8d7db504-14c4-423c-a021-8ef7bdc556c0
+        title: Metadata GraphQL API Handlers

@@ -1,0 +1,1 @@
+Azure OAuth2 + Microsoft Graph REST API over Tokio async I/O; base64 URL-safe encoding, sha2 crate for SHA-256 PKCE challenges, hex-encoded random state keys; state persistence through the `redis` crate issuing raw `SETEX`/`GETDEL` commands against a `MultiplexedConnection`.

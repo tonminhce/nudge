@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/metadata_schema/flat_serialization
+title: Flat Serialization Schema for Metadata Models
+scope:
+    - rust/crates/server/src/metadata/flat/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e4584b86-7324-4287-a627-1b6d0ae3e712
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 39c30a6a-2278-41e9-a802-98d613f9252d
+        title: Flat Serialization Schema for Metadata Models
+    coding_conventions:
+        id: c61a05e3-f066-4759-8e8c-706473226bc4
+        title: Flat Serialization Schema for Metadata Models
+    overview:
+        id: 0d004735-9f99-48dc-b0c1-5823d7777c23
+        title: Flat Serialization Schema for Metadata Models
+    tech_stack:
+        id: ecf80524-4792-4149-a7f0-b8ab01358765
+        title: Flat Serialization Schema for Metadata Models

@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: server/query_engine/runner
+title: Query Execution Runner Pipeline
+scope:
+    - rust/crates/server/src/query/runner/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/validation_core
+      reason: Record validation rule evaluation returns RunnerError / consumes RunnerSchema from the runner crate, wiring validation failures into query execution errors.
+    - path: server/events_system
+      reason: Query runner emits RecordBroadcastEvents (before/after properties) consumed by events registry / SSE client subscriptions for real-time sync.
+kk_module_id: 78277287-4849-4a78-a8e2-046c554afc6d
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 9f0ca2b9-44f4-4287-ae6f-ce1931b3f280
+        title: Query Execution Runner Pipeline
+    coding_conventions:
+        id: ff73b7c7-6086-470d-8822-d610751e5320
+        title: Query Execution Runner Pipeline
+    overview:
+        id: 82b5ce6d-85f8-4da9-b25e-1fd8a835540c
+        title: Query Execution Runner Pipeline
+    tech_stack:
+        id: 50381be2-127a-4966-a4fa-0dc74408e0aa
+        title: Query Execution Runner Pipeline

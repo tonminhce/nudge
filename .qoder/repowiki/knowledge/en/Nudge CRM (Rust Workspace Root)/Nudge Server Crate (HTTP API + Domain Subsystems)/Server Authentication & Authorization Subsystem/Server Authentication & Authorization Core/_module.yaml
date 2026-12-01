@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/authentication/core_auth
+title: Server Authentication & Authorization Core
+scope:
+    - rust/crates/server/src/auth/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: fcb434eb-eb23-4159-889c-23b1cd1f187e
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 8c3a36ed-bd1b-4289-98e3-4256d31a98c9
+        title: Server Authentication & Authorization Core
+    coding_conventions:
+        id: 1b60cda1-997c-41e6-b891-d147aadd73cb
+        title: Server Authentication & Authorization Core
+    overview:
+        id: c4454669-4610-454c-b0f5-3cb9df19fce3
+        title: Server Authentication & Authorization Core
+    tech_stack:
+        id: 9e1a7a37-53c3-4d25-9a3d-4fd5c9d9d58c
+        title: Server Authentication & Authorization Core

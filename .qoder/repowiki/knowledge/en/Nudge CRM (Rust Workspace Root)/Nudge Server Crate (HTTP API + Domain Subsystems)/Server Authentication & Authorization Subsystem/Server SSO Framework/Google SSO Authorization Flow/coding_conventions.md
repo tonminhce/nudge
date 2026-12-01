@@ -1,0 +1,5 @@
+- External errors from Redis and the SQL pool are wrapped with `AuthError::internal(...)` rather than propagated directly.
+- Transient SSO context is persisted as a randomly generated key stored under a shared namespace prefix (`engine:session:sso`) with an explicit TTL constant instead of relying on default expiration.
+- One-time tokens (both OIDC state and `SSO_EXCHANGE_TOKEN`) are stored as SHA-256 digests (`sha256_hex`) and validated by hashing the plaintext before lookup.
+- OAuth parameters (`client_id`, `redirect_uri`, `state`, query error messages) are percent-encoded via the module-local `percent_encode` helper before being interpolated into URL strings.
+- Frontend-facing redirects route all terminal outcomes through the builder functions in `flow.rs` (`welcome_redirect_url`, `error_redirect_url`) rather than constructing URLs inline.

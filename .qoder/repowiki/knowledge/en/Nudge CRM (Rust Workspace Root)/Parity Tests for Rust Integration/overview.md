@@ -1,0 +1,1 @@
+Static parity test fixtures (JSON data only) that drive automated comparison between Twenty's reference output and the Nudge Rust runtime across auth, people-index, record-show, view-plane UIs, read-only record scenarios, and view-metadata contracts.

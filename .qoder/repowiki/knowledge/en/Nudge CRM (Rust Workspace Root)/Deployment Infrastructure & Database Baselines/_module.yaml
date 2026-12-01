@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: infra_and_baseline
+title: Deployment Infrastructure & Database Baselines
+scope:
+    - rust/infra/
+    - rust/baseline/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: b788ee65-3d2d-438a-95cf-959cdd6d0ceb
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 2f8ad30c-d35b-4799-9b6e-4cb43b169c4e
+        title: Deployment Infrastructure & Database Baselines
+    coding_conventions:
+        id: f780c50e-b18e-4ae6-bd74-fd2631b0bd66
+        title: Deployment Infrastructure & Database Baselines
+    overview:
+        id: e1cf3881-1015-4208-bc5f-7569a8c85bb6
+        title: Deployment Infrastructure & Database Baselines
+    tech_stack:
+        id: 17500913-3eae-4826-8eb7-f9d6ad77bd7e
+        title: Deployment Infrastructure & Database Baselines
+    unique_setup_and_commands:
+        id: ae4b126b-0ca6-412f-b9b3-0c22318212c4
+        title: Deployment Infrastructure & Database Baselines

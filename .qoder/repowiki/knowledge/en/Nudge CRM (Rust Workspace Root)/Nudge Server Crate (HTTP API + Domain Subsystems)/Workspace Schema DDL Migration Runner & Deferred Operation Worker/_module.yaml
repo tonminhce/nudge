@@ -1,0 +1,29 @@
+schema_version: 1
+module_path: server/workspace_migrations_ddl
+title: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+scope:
+    - rust/crates/server/src/workspace_migrations/ddl/
+    - rust/crates/server/src/workspace_migrations/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/metadata_schema/graph_core
+      reason: Metadata API handlers call run_workspace_migration() / DeferredOperation worker, translating metadata actions into per-workspace PostgreSQL DDL.
+kk_module_id: 0db988ea-248a-4628-8755-85ed55a0d612
+kk_ordinal: 9
+kk_cards:
+    architecture_design:
+        id: 8ee1da68-2275-4bc7-9b02-e885dcde8ac6
+        title: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+    coding_conventions:
+        id: 8f6516d4-abc3-46c0-ad00-592e5ae7bac1
+        title: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+    overview:
+        id: dfd01ad1-f7c7-4ca2-a656-4d8f87b230af
+        title: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+    tech_stack:
+        id: c692d6a4-5710-4637-85da-335d0657e29a
+        title: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+    unique_setup_and_commands:
+        id: 6e423745-2ee9-4782-84c7-51ccd795fd3d
+        title: Workspace Schema DDL Migration Runner & Deferred Operation Worker

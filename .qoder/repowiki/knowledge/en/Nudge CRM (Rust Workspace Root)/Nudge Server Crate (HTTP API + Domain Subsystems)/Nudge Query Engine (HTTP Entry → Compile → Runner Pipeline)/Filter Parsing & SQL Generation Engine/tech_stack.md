@@ -1,0 +1,1 @@
+PostgreSQL-targeted; relies on `serde_json::Value`/`Map` for filter payloads and leverages Postgres-specific syntax (`::uuid`, `::timestamptz + interval '1 millisecond'`, text/array defaults `''` / `'{}'`).

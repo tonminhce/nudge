@@ -1,0 +1,1 @@
+HTTP entry points translating REST parameters, GraphQL operations, and mutation snapshots into typed runner arguments and batched record event broadcasts.

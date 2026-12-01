@@ -1,0 +1,1 @@
+Authentication and authorization subsystem for the server: JWT/session token issuance, Bearer + cookie extraction, SSO providers (Google, Microsoft, OIDC, SAML), API keys, account tokens, two-factor, and CSRF protection.

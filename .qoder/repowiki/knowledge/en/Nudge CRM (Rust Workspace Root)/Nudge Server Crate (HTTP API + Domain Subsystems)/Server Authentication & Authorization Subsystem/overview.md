@@ -1,0 +1,1 @@
+Parent of the SSO framework and shared auth core; both children expose identity/session primitives consumed by other server crates behind shared middleware and error types.

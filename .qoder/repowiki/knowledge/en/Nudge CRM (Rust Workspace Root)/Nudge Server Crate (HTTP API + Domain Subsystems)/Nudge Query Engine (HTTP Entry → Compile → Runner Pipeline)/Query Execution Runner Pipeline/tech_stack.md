@@ -1,0 +1,1 @@
+Built on `sqlx` for async PostgreSQL query building with prepared statements; uses `uuid::Uuid` and `serde_json::Value` as the common domain payload type; Files-field persistence reads/updates `core.file` with advisory `FOR UPDATE` locking and integration with workspace-scoped file ownership; SSE-backed export streams persist CSV payloads through `FileFolder::RecordExport`.

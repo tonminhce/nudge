@@ -1,0 +1,1 @@
+Rust with tokio async runtime, Redis backed by `redis` crate (`MultiplexedConnection`) for distributed email queues, `uuid` for worker/job IDs, and `lettre`-based SMTP transport configured through `EMAIL_DRIVER`/`EMAIL_SMTP_*` env vars.

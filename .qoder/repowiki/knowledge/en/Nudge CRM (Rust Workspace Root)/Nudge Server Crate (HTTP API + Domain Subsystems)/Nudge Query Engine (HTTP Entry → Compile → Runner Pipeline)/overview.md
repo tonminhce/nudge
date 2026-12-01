@@ -1,0 +1,1 @@
+Chains REST/GraphQL entry, filter compilation, and runner execution to translate requests into PostgreSQL SQL with Redis-queued workflow-trigger side effects.

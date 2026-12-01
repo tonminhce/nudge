@@ -1,0 +1,7 @@
+- Every metadata entity has two parallel types — a flat serde struct in `flat/<entity>.rs` and a builder type in `builders/<entity>.rs` — connected by conversion helpers following a naming convention like `Flat<X>` versus `<X>Builder`.
+- Flat entities expose both tenant-scoped and scope-free forms via a `.universal()` method that strips workspace/application-local identifiers before serializing.
+- Cross-entity graph traversal uses `FromToAllMaps` / `UniversalFlatEntityMaps` workspace/application maps rather than holding direct foreign-key references, keeping the wire schema denormalized.
+- Mutation planning flows through `actions` → ordered migrations (`order.rs`) → `OrchestratorActionsReport` in `aggregate.rs`, instead of issuing direct SQL from API handlers.
+- GraphQL errors are returned as a uniform JSON envelope built by `graphql_json_response` / `error_payload`, with domain-specific codes surfaced through the `GraphQlError` enum and auth failures translated via `from_auth_error`.
+- SSE subscription payloads are shaped by extracting only the selected fields from a response-keyed root map via a helper function rather than constructing ad-hoc responses inline.
+- Unauthenticated public metadata roots are declared as module-level `*_FIELD` constants and gated through `is_public_metadata_root_field`, with `dispatch_public` dispatching each constant to its own handler rather than branching inline.

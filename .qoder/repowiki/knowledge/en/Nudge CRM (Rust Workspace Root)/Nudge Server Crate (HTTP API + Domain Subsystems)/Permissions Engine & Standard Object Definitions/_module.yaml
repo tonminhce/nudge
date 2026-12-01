@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: server/permissions_engine
+title: Permissions Engine & Standard Object Definitions
+scope:
+    - rust/crates/server/src/permissions/
+    - rust/crates/server/src/standard_objects/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/metadata_schema/builders
+      reason: Permissions-engine standard-object DDL and metadata-builder built-in object schemas are parallel domain-shape definitions for the same workspace schema tables.
+kk_module_id: 61d6c360-9be0-4b6f-9cfa-89036a5f7b36
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: fa6e1190-c929-4c75-8e44-eeb7aa1a009c
+        title: Permissions Engine & Standard Object Definitions
+    coding_conventions:
+        id: d2975e32-dbb1-4bda-9dbc-9935fa299b9e
+        title: Permissions Engine & Standard Object Definitions
+    overview:
+        id: 9d62d71e-bd60-493c-a805-2b16958759a6
+        title: Permissions Engine & Standard Object Definitions
+    tech_stack:
+        id: 63fd4854-1fb7-4287-a9d6-1bc0669719ec
+        title: Permissions Engine & Standard Object Definitions

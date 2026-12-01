@@ -1,0 +1,22 @@
+schema_version: 1
+module_path: server/authentication
+title: Server Authentication & Authorization Subsystem
+scope:
+    - rust/crates/server/src/auth/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 0d026faf-80eb-4110-b21a-35031b4f97e4
+kk_cards:
+    architecture_design:
+        id: 03d5f9fa-700e-451a-9cd8-146e6204ce95
+        title: Server Authentication & Authorization Subsystem
+    coding_conventions:
+        id: dae0f14c-9c65-44c3-96cc-11e65c805e97
+        title: Server Authentication & Authorization Subsystem
+    overview:
+        id: 9b41f146-8f90-42c6-afa7-63fb0b3e78ba
+        title: Server Authentication & Authorization Subsystem
+    tech_stack:
+        id: 702ae3a1-81c2-4282-b3a1-a8e150fe6d94
+        title: Server Authentication & Authorization Subsystem

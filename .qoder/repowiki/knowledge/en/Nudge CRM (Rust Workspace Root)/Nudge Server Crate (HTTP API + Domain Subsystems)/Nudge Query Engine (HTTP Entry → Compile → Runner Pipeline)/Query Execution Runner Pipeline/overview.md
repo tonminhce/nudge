@@ -1,0 +1,1 @@
+Executes compiled queries against PostgreSQL by rendering SQL, applying row-level security and actor-based permissions, serializing results, integrating persistent Files-field sync, and powering the SSE-backed record-export subscription.

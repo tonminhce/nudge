@@ -1,0 +1,1 @@
+Local stack: `docker compose -f rust/infra/docker-compose.yml up` (Postgres on :5432, Redis on :6379). Production stack: `docker compose -f rust/infra/docker-compose.prod.yml up` — `POSTGRES_PASSWORD`, `SERVER_URL`, `FRONTEND_URL`, and `APP_SECRET` are required env vars; `NODE_PORT` defaults to 3000.

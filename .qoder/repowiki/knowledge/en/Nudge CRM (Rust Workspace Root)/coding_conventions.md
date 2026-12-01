@@ -1,0 +1,16 @@
+- Cross-boundary contracts between server and clients flow over the HTTP/GraphQL surface generated from the database schema.
+- Public API endpoints share one dispatch table and are documented together with their input/output DTOs.
+- Auth token pairs are produced together — login tokens derive subsequent auth tokens via workspace discovery from JWT claims constrained to workspace subdomains or custom domains.
+- Reference-type DTOs are constructed centrally and validated against enumeration sets declared in the metadata schema's api.rs handler module.
+- Database migrations are deterministic and their generated SQL is verified against baselines under infra_and_baseline.
+- PostgreSQL constraint errors translate to BAD_USER_INPUT at the query-engine runner boundary; business-rule failures surface as distinct error codes.
+- Mutation handlers publish per-workspace metadata SSE events; integration tests assert delivery per affected ID.
+- Broadcast events track per-target exclusion sets via BroadcastEvent.excluded_user_workspace_ids and visibility-changing mutations emit paired Deleted events carrying the prior recipient set.
+- Background work acquires a per-workspace Redis lease (NX + TTL), renews it periodically, and cleans up on drop via an explicit Lifecycle RAII struct.
+- Record exports and file-attachment claims use an atomic claim-and-stream pattern restricted to the owning workspace.
+- Files-field uploads are bound to workspace/application identity, validated for workspace, applicationId and temporary-file flags, with one-time claim semantics and optional expiresAt lifetimes.
+- Expression evaluation limits rule text to 2000 characters, caches target field-type lookups as field_name.subfield and caps violations globally at 100.
+- Catalogue seeding resolves deterministic identifiers by universal ID, wraps nested references as @@nudge:<table>:<uuid>@@ and defers role linkage until activation.
+- Workflow trigger pipelines emit runs with deterministic IDs derived from version+event and queue them through Redis with attempt/exponential-retry policies.
+- Date/time rendering in record fields delegates to front_core's `format_date`/`format_date_time` using the upstream `displayFormat: RELATIVE` setting instead of formatting inline.
+- Test fixtures and configuration pin to the shared `integration-test-secret` value rather than inline literals.

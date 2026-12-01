@@ -1,0 +1,6 @@
+- Each UI parity scenario is represented as a triple of `<scenario>-reference.json`, `<scenario>-nudge.json`, and `<scenario>-diff.json` so current Nudge output can be compared against a reference baseline.
+- Page-specific or view-layer variations are split out into overlay files named `<scenario>-<overlay>.json` rather than conflating them with the main fixture.
+- Scenarios are grouped by domain (`auth`, `people-index`, `record-show`) alongside a general `ui` grouping, keeping test inputs scoped by feature area.
+- View-related parity artifacts under `reference/` store the expected response shape separately from the ui/ triad to maintain a dedicated wire-contract surface.
+- Live capture fixtures include a standard envelope with `referenceVersion`, `capturedAt`, `source`, `browser`, `action`, and `viewport`, followed by an action-specific payload (e.g. `results`, `requests`).
+- Wire captures record the full signed-in session as a chronological request trace starting with `PublicWorkspaceData` / `GetPublicWorkspaceDataByDomain`, followed by `signIn` / `getAuthTokensFromLoginToken`, then `currentUser` plus subsequent metadata or GraphQL operations.

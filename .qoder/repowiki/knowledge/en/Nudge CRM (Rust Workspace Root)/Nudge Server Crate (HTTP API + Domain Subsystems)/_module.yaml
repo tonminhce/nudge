@@ -1,0 +1,22 @@
+schema_version: 1
+module_path: server
+title: Nudge Server Crate (HTTP API + Domain Subsystems)
+scope:
+    - rust/crates/server/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 8e95cb36-a857-4218-ba70-4d7e36d70e81
+kk_cards:
+    architecture_design:
+        id: 11931549-4f88-471b-ae61-f2948f287997
+        title: Nudge Server Crate (HTTP API + Domain Subsystems)
+    coding_conventions:
+        id: b0225a82-d4cd-4c09-89fe-7e67e50c2de8
+        title: Nudge Server Crate (HTTP API + Domain Subsystems)
+    overview:
+        id: 6c665964-336d-45a5-af7f-d6286ca51307
+        title: Nudge Server Crate (HTTP API + Domain Subsystems)
+    tech_stack:
+        id: fad509b8-66ff-496e-8c73-9413fa5e39b2
+        title: Nudge Server Crate (HTTP API + Domain Subsystems)

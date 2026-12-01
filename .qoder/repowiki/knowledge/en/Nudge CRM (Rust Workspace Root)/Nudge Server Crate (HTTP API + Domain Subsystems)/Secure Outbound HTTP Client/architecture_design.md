@@ -1,0 +1,7 @@
+Four cooperating sub-modules form a layered guard around `reqwest`:
+- `policy.rs` defines `GuardPolicy` (allowed host list + enforced flag) plus env-driven constructors (`from_env`, `public_hosts_only`, `allow_all`) using `OUTBOUND_HTTP_*` env vars.
+- `ip_range.rs` provides `AddressCheck`, literal/IP parsing, CIDR/hostname matching logic used by the policy to classify destinations.
+- `resolver.rs` implements reqwest's `Resolve` via `GuardedResolver` built on an in-process `DnsCache` (TTL + LRU-by-age) and a pluggable `DnsLookup` trait backed by `SystemLookup` (tokio resolver); every resolution path validates each IP before caching or returning it through `policy.check_address`.
+- `client.rs` composes everything into `SecureHttpClient` (with `GuardedRequest` builder pattern for get/post/put/patch/delete), wrapping a single `reqwest::Client`; config is driven by `SecureHttpClientConfig::from_env()` and the client exposes a process-wide `OnceLock<Arc<Self>>::shared()` singleton.
+- `error.rs` centralizes blocking/blocked/error types (`SecureHttpError`, `OutboundRequestOutcome`, `OutboundRequestContext`) so callers can distinguish security-blocks from transport failures.
+Dependency direction: client → {policy, resolver} ← ip_range; error is consumed by all layers for uniform reporting.

@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: parity_tests
+title: Parity Tests for Rust Integration
+scope:
+    - rust/parity/
+source_files: []
+depends_on: []
+related_to:
+    - path: tools
+      reason: tools' capture scripts drive end-to-end comparisons between Nudge and the Twenty reference implementation, reusing baseline schema dumps and parity fixtures.
+kk_module_id: 7d1890e6-e470-4078-b4c6-f46b60acbfa3
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: c63d2cea-edb1-4361-8e8e-a7339b9c5717
+        title: Parity Tests for Rust Integration
+    coding_conventions:
+        id: 9a6f4c81-6d5b-458e-ba0d-cfb622e1f1d0
+        title: Parity Tests for Rust Integration
+    overview:
+        id: dd524e54-891e-4be9-bcd1-c93f064b5f29
+        title: Parity Tests for Rust Integration
+    tech_stack:
+        id: 4567be0e-2f0d-4bdf-a5e4-10d1f8e98665
+        title: Parity Tests for Rust Integration
+    unique_setup_and_commands:
+        id: 2273f64b-d70c-43d0-a5fd-a988fe0f1bbe
+        title: Parity Tests for Rust Integration

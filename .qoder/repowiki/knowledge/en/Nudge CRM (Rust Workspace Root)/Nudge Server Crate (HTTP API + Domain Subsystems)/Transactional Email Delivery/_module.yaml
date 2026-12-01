@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/email
+title: Transactional Email Delivery
+scope:
+    - rust/crates/server/src/email/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 8c599428-cb7d-4bc0-ac07-db817c2eb496
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: d3a10f41-1528-401f-8692-2c0f9a5ddaa3
+        title: Transactional Email Delivery
+    coding_conventions:
+        id: 910b7d70-3558-4a54-98ed-3107ad59d740
+        title: Transactional Email Delivery
+    overview:
+        id: 73d7534a-1ee5-42d6-a4ed-b7edcd5bdb27
+        title: Transactional Email Delivery
+    tech_stack:
+        id: 8e9b58a5-d1a1-4f70-b13c-6614622d82f7
+        title: Transactional Email Delivery

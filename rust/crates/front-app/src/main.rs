@@ -197,8 +197,12 @@ mod tests {
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
         assert!(shared.contains(".auth-form-inner { width: 100%; margin: 16px 0 32px; }"));
-        assert!(shared.contains("min-width: 0; min-height: 0; flex-direction: column; align-items: center; margin: 0;"));
-        assert!(shared.contains(".auth-workspace-badge-wrap { position: absolute; right: -12px; bottom: -12px;"));
+        assert!(shared.contains(
+            "min-width: 0; min-height: 0; flex-direction: column; align-items: center; margin: 0;"
+        ));
+        assert!(shared.contains(
+            ".auth-workspace-badge-wrap { position: absolute; right: -12px; bottom: -12px;"
+        ));
         assert!(shared.contains("margin: 0; color: var(--t-font-color-tertiary);"));
     }
 

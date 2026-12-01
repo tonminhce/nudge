@@ -1,0 +1,1 @@
+Axum HTTP server, sqlx macro-generated PostgreSQL types, tokio async runtime, redis client for lease tokens/sharded queues/worker queues and token-bucket rate limits, custom JSON Schema-driven GraphQL, JavaScript-style boolean-expression parser reused across `validation/rules.rs` and `workflow/expression/` evaluators, and SSE-based event-stream transport.

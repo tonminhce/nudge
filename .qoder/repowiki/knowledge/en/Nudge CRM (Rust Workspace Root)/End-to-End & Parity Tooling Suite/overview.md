@@ -1,0 +1,1 @@
+Cross-language validation, golden-capture and seed fixtures that exercise Nudge's REST/GraphQL/auth/UI against the Twenty reference implementation for parity testing.

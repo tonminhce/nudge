@@ -1,0 +1,1 @@
+Built on `reqwest` (DNS resolver2 integration, redirect policy hook) and `tokio::net::lookup_host`; uses environment variables with `OUTBOUND_HTTP_*` prefix for runtime tuning.

@@ -1,0 +1,6 @@
+- Each query operation is implemented as an `async fn` in its own module that takes `&PgPool` and `&RunnerSchema` and returns `Result<T, RunnerError>`.
+- Errors use `RunnerError` constructed through typed helper methods (e.g. `unknown_object`, `permission_denied`, `record_not_found`, `file_not_uploaded_for_field`, `invalid_file_value`) rather than ad-hoc strings, providing stable error codes.
+- Row-Level Security filters are applied uniformly via `rls::row_access_filter_with_alias` at the start of any strategy that reads from or writes to tables.
+- Nested relation loading follows the pattern in `load_nested_relations`: build a prefixed alias, render the select list through `base` helpers, validate read access via `permissions::validate_read`, then execute with bounded parallelism using `NESTED_RELATION_QUERY_MAX_CONCURRENCY`.
+- Pagination bounds are gated by the `QUERY_MAX_RECORDS` constant exposed from `base.rs`; callers that need unlimited paging (such as export) set `FindManyArgs.should_bypass_query_max_records` so `page_size()` caps at 1000 instead of the global maximum.
+- PostgreSQL database error codes are normalized centrally in `RunnerError::from_database_fields`, mapping known constraints (unique 23505, invalid input 22P02, not-null 23502, foreign-key 23503, check 23001) to BAD_USER_INPUT with friendly messages.

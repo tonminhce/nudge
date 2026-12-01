@@ -1,0 +1,1 @@
+Generates SQL mutation statements and row encodings for workspace-backed tables, backed by compiled table-shape metadata derived from the flat object/field schema.

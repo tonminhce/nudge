@@ -1,0 +1,6 @@
+- Single-record mutations publish via `publish_metadata_event`; multi-record mutations assemble a batch through `publish_metadata_events` so the collection hash rotates once per workspace/namespace.
+- Mutation return snapshots are duplicated into the corresponding before/after event payloads for downstream consumers.
+- Subscription responses render typed payload envelopes via per-field helper (`record_export_payload`, page-layout DTO builders) keyed off the client-provided alias/selectors rather than emitting raw structs.
+- Private-view and broadcast-only records are filtered after event resolution but before webhook delivery using `workspace_visible_metadata_events`.
+- New CRUD endpoints are added as sibling files in `api/` and registered in the shared handler dispatch table without modifying the existing error/input layer.
+- Public API mutations share the same dispatch entry point as domain-lookup routes such as `getPublicWorkspaceDataByDomain`, letting authentication paths reuse workspace-resolution logic.

@@ -1,0 +1,1 @@
+Axum routing/extractors; hand-rolled recursive-descent parser for the REST `filter` DSL; `serde_json::Value` intermediate representation for queries converted to strongly-typed runner args; integration with `state.event_streams` for batched record broadcasting.

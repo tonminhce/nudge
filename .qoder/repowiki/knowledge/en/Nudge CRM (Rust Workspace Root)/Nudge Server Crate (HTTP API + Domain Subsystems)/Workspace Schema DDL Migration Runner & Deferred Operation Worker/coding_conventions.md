@@ -1,0 +1,5 @@
+- Every DDL operation is exposed as a paired synchronous `_sql` builder returning a `Result<String, DdlError>` plus an async variant taking a `&mut PgConnection`, letting callers batch or execute independently.
+- All untrusted identifiers flow through `escape::escape_identifier` (double-quoted) before being concatenated into any raw SQL string.
+- Errors returned to callers use domain enums (`RunnerError`, `DeferredStatus`) constructed via `RunnerError::new(code, message)` with a static code tag, instead of leaking raw `sqlx` errors.
+- Per-workspace objects are always addressed with an explicit schema prefix using `qualified_table(schema, name)` or equivalent patterns, keeping generated SQL deterministic for isolated workspace schemas.
+- Background worker loops use `tokio::select!` between a sleep timer (with random jitter via `rand::thread_rng`) and a shutdown `watch::Receiver`, and schedule periodic maintenance passes (stale recovery every `STALE_RECOVERY_EVERY_TICKS` ticks).

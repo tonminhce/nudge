@@ -1,0 +1,3 @@
+- Built-in entity schemas are declared as `&'static [&'static StandardFieldDefinition]` arrays next to a matching `*STANDARD_*_UNIVERSAL_IDENTIFIER` const, never constructed at runtime.
+- PostgreSQL migration statements are embedded as string templates using `{schema}` placeholders and rendered through `escape_identifier(schema_name)` before execution.
+- Workspace-scoped caches are keyed by `(Uuid workspace_id, u64 version)` pairs, with a single monotonic per-workspace version bumped on `invalidate_workspace` so consumers detect staleness without full map scans.

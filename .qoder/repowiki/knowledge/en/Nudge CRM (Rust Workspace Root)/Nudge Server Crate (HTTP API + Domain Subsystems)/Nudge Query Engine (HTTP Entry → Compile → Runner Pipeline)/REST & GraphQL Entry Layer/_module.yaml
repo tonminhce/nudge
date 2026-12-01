@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: server/query_engine/entry_layer
+title: REST & GraphQL Entry Layer
+scope:
+    - rust/crates/server/src/query/entry/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: ade0d64f-beb1-48d3-adb1-6ef13545e9d1
+kk_cards:
+    architecture_design:
+        id: 77a2ad51-30b2-4951-a36f-6c314a7ba2cc
+        title: REST & GraphQL Entry Layer
+    coding_conventions:
+        id: c5e72c98-ed82-4ff4-a511-950b3cf18611
+        title: REST & GraphQL Entry Layer
+    overview:
+        id: 15e3a0bd-a2ff-4bff-9808-d50a0c65b42c
+        title: REST & GraphQL Entry Layer
+    tech_stack:
+        id: 85adcc7b-309c-45ad-a9df-eea2bd23bceb
+        title: REST & GraphQL Entry Layer
+    unique_setup_and_commands:
+        id: 0cbb13c1-75b4-4a46-9d45-0fb838015e3a
+        title: REST & GraphQL Entry Layer
