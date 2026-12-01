@@ -4887,7 +4887,10 @@ Evidence: `parity/overlays/u1auth-{reference,port,pair}.json` with 20 per-surfac
 `u1auth-fix-*` (after), produced by `rust/tools/overlay-auth-parity.mjs`;
 `parity/overlays/release-frame-times-{port,reference}.json` from `rust/tools/overlay-frame-timing.mjs`;
 `parity/ui/shell-command-panel-{reference,port}.json`, `shell-command-panel-summary.json` and the
-per-query PNGs from `rust/tools/shell-command-panel-e2e.mjs`. Both legs ran authenticated in the same
+per-query PNGs from `rust/tools/shell-command-panel-e2e.mjs`;
+`parity/ui/shell-conditional-availability-{port,reference}.json` and
+`parity/ui/{port,reference}-command-menu-items.json` from
+`rust/tools/shell-conditional-availability-e2e.mjs` and `rust/tools/reference-command-menu-items-probe.py`. Both legs ran authenticated in the same
 1440x900 @2 dark viewport: the reference through the login form on
 `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (body `color(display-p3 0.114 0.114 0.114)`), the port
 against the lane build on `http://127.0.0.1:3131` (body `rgb(27, 27, 27)`, release bundle
@@ -5015,6 +5018,66 @@ Field-list rows are not comparable yet: the reference panel answers 6 rows for t
 renders as 13 ("LinkedinLinkedin", "EmailsEmails" — label and value counted as one node), which is the
 reference's field layout for this workspace against the port's own fixture, not a styling delta.
 
+### Command-menu conditional availability (safe-expression gating)
+
+`rust/tools/shell-conditional-availability-e2e.mjs` installs a main-world hook (fetch, XHR, WebSocket)
+plus a CDP `Network` listener, authenticates, and reads the `commandMenuItems` rows the client actually
+received; `rust/tools/reference-command-menu-items-probe.py` then asks each server the same five shapes.
+Captured in `parity/ui/shell-conditional-availability-{port,reference}.json` and
+`parity/ui/{port,reference}-command-menu-items.json`.
+
+What the reference's own API answers (all HTTP 200, `errors` quoted verbatim):
+
+| query | reference | port |
+| --- | --- | --- |
+| `commandMenuItems { … }` (list, port field set) | rejected: `Cannot query field "isSystemSideEffect" on type "CommandMenuItem".` | 10 rows |
+| `commandMenuItems(paging:{first:500},filter:{}){edges{node{…}}}` | rejected: `Unknown argument "paging" on field "Query.commandMenuItems".` | 113 rows (connection) |
+| `commandMenuItems { … payload { __typename } }` | 1 row | 10 rows |
+| `commandMenuItems { … payload }` (bare leaf) | rejected: `Field "payload" of type "CommandMenuItemPayload" must have a selection of subfields.` | 10 rows |
+| list without `payload`/`isSystemSideEffect` | 1 row | 10 rows |
+
+So the reference's metadata holds **one** command menu item — `Go to Probes`, `engineComponentKey
+NAVIGATION`, `availabilityType GLOBAL`, `isActive true`, expression `targetObjectReadPermissions.probe`
+— and that row is rendered in its 17-row menu, which proves the reference populates
+`targetObjectReadPermissions` in the evaluation context. The reference client asks with
+`query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields } }` (seen in the CDP
+request bodies), i.e. the list shape, while the port's client query (`crates/front-app/src/records.rs:62`)
+uses `paging`/`filter`/`edges` and a bare `payload`, and that query is rejected by the reference on two
+counts. The port's own list root also disagrees with its connection root (10 rows vs 113).
+
+Port gating outcome, from the 113 connection rows: 106 carry an expression, all `isActive`, and the
+default menu renders 30 rows of which **11** are expression-gated — every one of them gated on
+`permissionFlags.*` alone (`Go to General/Data Model/Members/Roles/Domains/Billing/Developers/Apps/AI/Security
+Settings` on `permissionFlags.WORKSPACE|DATA_MODEL|WORKSPACE_MEMBERS|API_KEYS_AND_WEBHOOKS|APPLICATIONS|SECURITY`,
+plus `Go to Admin Panel Settings` on `canImpersonate or canAccessFullAdminPanel`). 95 gated rows do not
+render. The reason is the context the port builds at `crates/front-app/src/command_menu.rs:170`:
+
+| context key | port value (`command_menu.rs:170-198`) | gated rows reading it |
+| --- | --- | --- |
+| `targetObjectReadPermissions` | `{}` | 30 |
+| `objectPermissions` | `{}` | 13 |
+| `hasAnySoftDeleteFilterOnView` | `false` | 12 |
+| `targetObjectWritePermissions` | `{}` | 2 |
+| `isSelectAll` | `false` | 6 |
+| `favoriteRecordIds` | `[]` | 2 |
+| `pageLayoutId` | `None` | 3 |
+| `isDashboardPageLayoutInEditMode` | `false` | 3 |
+| `isLayoutCustomizationModeEnabled` | `false` | 2 |
+| `recordPermissions` | not provided at all | 10 |
+| `numberOfSelectedRecords` / `selectedRecords` | derived from the route only (`:109`, `["object", _, id, ..]`) | 38 / 42 |
+
+The last row was tested live: the grid checkbox click registered (checked boxes `0 → 2`) and the menu
+was byte-identical afterwards (0 labels added, 0 removed), so grid selection never reaches the evaluator.
+45 of the 106 gated labels are templates (`Create {objectLabelSingular}`), so a rendered-row match cannot
+prove those are hidden — the table above is the evidence for them, and the fail-closed path itself is
+pinned by the unit test at `crates/front-app/src/command_menu.rs:1452`.
+
+Harness limit, stated rather than hidden: on the reference the main-world hook saw **no** fetch/XHR at
+all (`recentRequests: []`, `wsFrames: 0`) although CDP counted 46 `/metadata` requests, and
+`Network.getResponseBody` returned an empty body on both sides. The reference's rows therefore come from
+the direct `/metadata` probe, and its request set (`FindManyCommandMenuItems`, `FindManyFrontComponents`,
+`FindManyNavigationMenuItems`, `FindManyLogicFunctions`, `FindManyApplications`) from CDP request bodies.
+
 Changes: `crates/front-app/src/command_menu.rs:1303` empty-state copy and `:1128` `aria-haspopup`, both
 taken from the captures above. No test pinned either string; nothing was weakened.
 
@@ -5053,6 +5116,22 @@ Open tasks:
 9. The port keeps 2 menu nodes mounted after dismissal (`dismiss.mounted` 2 vs 0) on both menu surfaces.
 10. Reference frame timings for `menu` and `dialog` are missing because the harness never painted those
     panels; a follow-up needs the reference's own popup selectors.
+11. Feed the real evaluation context instead of the placeholders in the table above
+    (`command_menu.rs:170-198`): `targetObjectReadPermissions`, `targetObjectWritePermissions`,
+    `objectPermissions`, `recordPermissions`, `favoriteRecordIds`, `isSelectAll`,
+    `hasAnySoftDeleteFilterOnView`, `pageLayoutId`, `currentView`, and grid selection into
+    `selectedRecords` / `numberOfSelectedRecords` (`:109` reads only the route). That is what keeps 95 of
+    the 106 gated rows out of the port's menu.
+12. `commandMenuItems` wire contract: the reference serves a plain list with no `paging`/`filter`
+    arguments, an object-typed `payload` (`CommandMenuItemPayload`) and no `isSystemSideEffect` field, so
+    the port's client query (`records.rs:62`) and its metadata root disagree in three places. Server-side
+    work: belongs with the backend-ops-shape / metadata lanes, outside this lane's scope.
+13. The port's two roots for the same entity return different sets (list 10 vs connection 113) — needs a
+    dedicated probe to say which one the client should use.
+14. Reference-only wire inputs for the menu: `FindManyNavigationMenuItems`, `FindManyFrontComponents` and
+    `FindManyLogicFunctions` are queried by the reference client and have no counterpart in the port's
+    request set; that is where its `Collapse sidebar` / `Copy link to page` / `Change theme …` catalogue
+    comes from, which open task 4 lists as absent.
 
 Gate on this lane's tip: `cargo fmt --all -- --check` clean, `cargo clippy -j 2 -p nudge-front-ui
 -p nudge-front-app --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-ui` 170/0 and

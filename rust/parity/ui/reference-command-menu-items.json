@@ -1,0 +1,153 @@
+{
+  "origin": "http://127.0.0.1:3001",
+  "appOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "refreshStatus": null,
+  "queries": {
+    "reference-shape": {
+      "status": 200,
+      "shape": "absent",
+      "rowCount": 0,
+      "gatedCount": 0,
+      "errors": [
+        {
+          "message": "Cannot query field \"isSystemSideEffect\" on type \"CommandMenuItem\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 342
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "responseKeys": [],
+      "sampleLabels": [],
+      "expressionRootCounts": {},
+      "rows": []
+    },
+    "payload-type": {
+      "status": 200,
+      "shape": "list",
+      "rowCount": 1,
+      "gatedCount": 1,
+      "errors": null,
+      "responseKeys": [
+        "commandMenuItems"
+      ],
+      "sampleLabels": [
+        "Go to Probes"
+      ],
+      "expressionRootCounts": {
+        "targetObjectReadPermissions": 1
+      },
+      "rows": [
+        {
+          "label": "Go to Probes",
+          "engineComponentKey": null,
+          "availabilityType": null,
+          "isActive": null,
+          "conditionalAvailabilityExpression": "targetObjectReadPermissions.probe"
+        }
+      ]
+    },
+    "port-shape": {
+      "status": 200,
+      "shape": "absent",
+      "rowCount": 0,
+      "gatedCount": 0,
+      "errors": [
+        {
+          "message": "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 26
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        },
+        {
+          "message": "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 50
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        },
+        {
+          "message": "Cannot query field \"edges\" on type \"CommandMenuItem\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 64
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "responseKeys": [],
+      "sampleLabels": [],
+      "expressionRootCounts": {},
+      "rows": []
+    },
+    "minimal-shape": {
+      "status": 200,
+      "shape": "list",
+      "rowCount": 1,
+      "gatedCount": 1,
+      "errors": null,
+      "responseKeys": [
+        "commandMenuItems"
+      ],
+      "sampleLabels": [
+        "Go to Probes"
+      ],
+      "expressionRootCounts": {
+        "targetObjectReadPermissions": 1
+      },
+      "rows": [
+        {
+          "label": "Go to Probes",
+          "engineComponentKey": "NAVIGATION",
+          "availabilityType": "GLOBAL",
+          "isActive": true,
+          "conditionalAvailabilityExpression": "targetObjectReadPermissions.probe"
+        }
+      ]
+    },
+    "bare-payload": {
+      "status": 200,
+      "shape": "absent",
+      "rowCount": 0,
+      "gatedCount": 0,
+      "errors": [
+        {
+          "message": "Field \"payload\" of type \"CommandMenuItemPayload\" must have a selection of subfields. Did you mean \"payload { ... }\"?",
+          "locations": [
+            {
+              "line": 1,
+              "column": 49
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "responseKeys": [],
+      "sampleLabels": [],
+      "expressionRootCounts": {},
+      "rows": []
+    }
+  }
+}

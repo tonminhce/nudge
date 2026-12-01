@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-12-01T19:14:34.687Z",
+  "summary": {
+    "reference": {
+      "wireNodes": 0,
+      "nodesSource": "js-hook",
+      "netCalls": 46,
+      "commandMenuQueries": [],
+      "netErrors": [],
+      "gated": 0,
+      "gatedActive": 0,
+      "roots": "",
+      "menuRows": 17,
+      "gatedVisible": [],
+      "commandMenuRequests": [],
+      "wsFrames": 0,
+      "wsCommandFrames": 0,
+      "selectionChecked": "0->?",
+      "selectionToggled": 0,
+      "selectionDropped": 0
+    },
+    "port": {
+      "wireNodes": 113,
+      "nodesSource": "js-hook",
+      "netCalls": 19,
+      "commandMenuQueries": [],
+      "netErrors": [],
+      "gated": 106,
+      "gatedActive": 106,
+      "roots": "ACTIVE,ARCHIVED,CRON,DRAFT,ENQUEUED,FAILED,INBOX,INDEX_PAGE,MANUAL,NOT_STARTED,PRIVATE,RECORD_PAGE,RUNNING,SCHEDULED,SENDING,SETTINGS_PAGE,SNOOZED,WEBHOOK,WORKSPACE,agentChatThread,and,arrayLength,canAccessFullAdminPanel,canChangeVisibility,canImpersonate,currentVersion,dashboard,deletedAt,every,everyDefined,everyEquals,false,favoriteRecordIds,featureFlags,hasAnySoftDeleteFilterOnView,inboxStatus,includesEvery,includesNone,isDashboardPageLayoutInEditMode,isInSidePanel,isLayoutCustomizationModeEnabled,isSelectAll,lastPublishedVersionId,messageCampaign,noneDefined,noneEquals,not,numberOfSelectedRecords,objectMetadataItem,objectPermissions,or,pageLayoutId,pageType,permissionFlags,recordPermissions,selectedRecords,someEquals,status,statuses,targetObjectReadPermissions,targetObjectWritePermissions,true,visibility,workflow",
+      "menuRows": 30,
+      "gatedVisible": [
+        "Go to General Settings",
+        "Go to Data Model Settings",
+        "Go to Members Settings",
+        "Go to Roles Settings",
+        "Go to Domains Settings",
+        "Go to Billing Settings",
+        "Go to Developers Settings",
+        "Go to Apps Settings",
+        "Go to AI Settings",
+        "Go to Security Settings",
+        "Go to Admin Panel Settings"
+      ],
+      "commandMenuRequests": [
+        "http://127.0.0.1:3131/metadata"
+      ],
+      "wsFrames": 0,
+      "wsCommandFrames": 0,
+      "selectionChecked": "0->2",
+      "selectionToggled": 0,
+      "selectionDropped": 0
+    }
+  }
+}

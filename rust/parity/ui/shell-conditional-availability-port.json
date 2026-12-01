@@ -1,6 +1,6 @@
 {
   "side": "port",
-  "capturedAt": "2026-12-01T19:05:28.267Z",
+  "capturedAt": "2026-12-01T19:14:34.545Z",
   "viewport": {
     "width": 1440,
     "height": 900
@@ -11,13 +11,273 @@
   },
   "wire": {
     "hooked": true,
+    "nodesSource": "js-hook",
+    "net": {
+      "calls": [
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "PublicWorkspaceData",
+          "selection": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "GetPublicWorkspaceDataByDomain",
+          "selection": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "PublicWorkspaceData",
+          "selection": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "PublicWorkspaceData",
+          "selection": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplica",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "FindAllViews",
+          "selection": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspac",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "FindFieldsWidgetViews",
+          "selection": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUse",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "FindTableWidgetViews",
+          "selection": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUser",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId av",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "FindManyPeople",
+          "selection": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderB",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "FindManyPeople",
+          "selection": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderB",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "Search",
+          "selection": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput,",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": null,
+          "selection": "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canD",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "Search",
+          "selection": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput,",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        }
+      ],
+      "callCount": 19,
+      "errors": [],
+      "nodeCount": 0,
+      "commandMenuQueries": []
+    },
     "calls": [
       {
         "url": "http://127.0.0.1:3131/metadata",
+        "root": "commandMenuItems",
         "count": 113
       }
     ],
     "parseError": "Unexpected token '\u0000', \"\u0000asm\u0001\u0000\u0000\u0000\u0001�\"... is not valid JSON",
+    "commandMenuRequests": [
+      {
+        "url": "http://127.0.0.1:3131/metadata",
+        "operation": null,
+        "fields": [],
+        "mentionsCommandMenu": true,
+        "responseLength": 78106
+      }
+    ],
+    "recentRequests": [
+      "/nudge-front-app-73751cf3212f1c89_bg.wasm",
+      "http://127.0.0.1:3131/client-config",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql"
+    ],
+    "transport": {
+      "wsFrames": [],
+      "wsCommandFrames": 0,
+      "httpRequests": 19
+    },
+    "roots": [
+      "ACTIVATE_WORKFLOW",
+      "ADD_TO_FAVORITES",
+      "ADD_TO_MESSAGE_LIST",
+      "ADD_VIEW_TO_MESSAGE_LIST",
+      "ASK_AI",
+      "ASSIGN_AI_CHAT",
+      "CANCEL_DASHBOARD_LAYOUT",
+      "CANCEL_MESSAGE_CAMPAIGN",
+      "COMPOSE_CAMPAIGN",
+      "COMPOSE_EMAIL",
+      "CREATE_NEW_RECORD",
+      "CREATE_NEW_VIEW",
+      "DEACTIVATE_WORKFLOW",
+      "DELETE_RECORDS",
+      "DESTROY_RECORDS",
+      "DISCARD_DRAFT_WORKFLOW",
+      "DUPLICATE_DASHBOARD",
+      "DUPLICATE_MESSAGE_CAMPAIGN",
+      "DUPLICATE_MESSAGE_LIST",
+      "DUPLICATE_WORKFLOW",
+      "EDIT_DASHBOARD_LAYOUT",
+      "EDIT_RECORD_PAGE_LAYOUT",
+      "EMAIL_BLOCK_SETTINGS",
+      "EMAIL_PAGE_STYLE",
+      "EXPORT_RECORDS",
+      "EXPORT_VIEW",
+      "HIDE_DELETED_RECORDS",
+      "IMPORT_RECORDS",
+      "MARK_AI_CHAT_AS_DONE",
+      "MARK_AI_CHAT_AS_READ",
+      "MARK_AI_CHAT_AS_UNREAD",
+      "MERGE_MULTIPLE_RECORDS",
+      "MERGE_WITH_RECORD",
+      "NAVIGATE_TO_NEXT_RECORD",
+      "NAVIGATE_TO_PREVIOUS_RECORD",
+      "NAVIGATION",
+      "NEW_AI_CHAT",
+      "REMOVE_FROM_FAVORITES",
+      "REOPEN_AI_CHAT",
+      "REPLY_TO_EMAIL_THREAD",
+      "RESTORE_RECORDS",
+      "RETRY_WORKFLOW_RUN",
+      "SAVE_DASHBOARD_LAYOUT",
+      "SEARCH_RECORDS",
+      "SEARCH_RECORDS_FALLBACK",
+      "SEE_DELETED_RECORDS",
+      "SEE_RUNS_WORKFLOW",
+      "SEE_VERSIONS_WORKFLOW",
+      "SEE_WORKFLOW_WORKFLOW_RUN",
+      "SEND_MESSAGE_CAMPAIGN",
+      "SEND_MESSAGE_CAMPAIGN_TEST",
+      "SHARE_RECORD",
+      "SNOOZE_AI_CHAT",
+      "STOP_WORKFLOW_RUN",
+      "SUBSCRIBE_TO_AI_CHAT",
+      "TEST_WORKFLOW",
+      "TIDY_UP_WORKFLOW",
+      "TOGGLE_WORKFLOW_VISIBILITY",
+      "UNSUBSCRIBE_FROM_AI_CHAT",
+      "UPDATE_MULTIPLE_RECORDS",
+      "VIEW_PREVIOUS_AI_CHATS"
+    ],
     "totalNodes": 113,
     "nodesWithoutExpression": 7,
     "gatedCount": 106,
@@ -1722,6 +1982,21 @@
   ],
   "selection": {
     "attempted": true,
+    "before": {
+      "boxes": 2,
+      "checked": 0,
+      "ariaSelectedNodes": 0,
+      "counterText": []
+    },
+    "afterClick": {
+      "boxes": 2,
+      "checked": 2,
+      "ariaSelectedNodes": 0,
+      "counterText": [
+        "1 selectedClear selection",
+        "1 selected"
+      ]
+    },
     "renderedAfterSelect": [
       "BBob DiazPerson",
       "Go to SettingsSettingsG",
