@@ -12,6 +12,7 @@ mod auth;
 mod command_menu;
 mod file_field;
 mod head;
+mod hotkeys;
 mod layout;
 mod pages;
 #[allow(dead_code)]
