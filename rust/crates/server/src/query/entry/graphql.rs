@@ -32,6 +32,7 @@ use crate::metadata::api::graphql::ExecutionRequest;
 use crate::metadata::api::graphql::FieldSelection;
 use crate::metadata::api::graphql::GraphqlRequestBody;
 use crate::metadata::api::graphql::OperationKind;
+#[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
 use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::names::camel_case;
@@ -43,6 +44,7 @@ use crate::permissions::records_permissions_for_auth;
 use crate::permissions::user_workspace_permissions_for_auth;
 use crate::permissions::ObjectRecordsOperationType;
 use crate::query::cursor::encode_cursor_data;
+use crate::query::entry::workspace_cache;
 use crate::query::order::OrderByDirection;
 use crate::query::runner::accessible_record_ids;
 use crate::query::runner::aggregate::aggregate_result_name;
@@ -70,7 +72,6 @@ use crate::query::runner::GroupByOrderTarget;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
-use crate::query::runner::RunnerValidationMetadata;
 use crate::query::runner::SearchArgs;
 use crate::query::runner::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 use crate::state::AppState;
@@ -227,11 +228,12 @@ async fn execute_graphql(
         Err(error) => return error_response(&parts.headers, &[error]),
     };
 
-    let maps = match load_flat_maps(&state, workspace_id).await {
-        Ok(maps) => maps,
+    let cached = match workspace_cache::cached_workspace(&state, workspace_id).await {
+        Ok(cached) => cached,
         Err(error) => return error_response(&parts.headers, &[error]),
     };
-    let schema = WorkspaceSchema::build(&maps);
+    let maps = cached.maps();
+    let schema = cached.schema();
 
     if let Some(document) = execution_request.document.as_ref() {
         let fields = document
@@ -273,8 +275,7 @@ async fn execute_graphql(
             match execute_workspace(
                 &state,
                 workspace_id,
-                &schema,
-                &maps,
+                &cached,
                 &auth,
                 &selected.field,
                 &execution_request,
@@ -302,8 +303,7 @@ async fn execute_graphql(
                 );
             }
 
-            match core_operation(&state, workspace_id, &schema, &maps, &auth, &selected.field).await
-            {
+            match core_operation(&state, workspace_id, schema, maps, &auth, &selected.field).await {
                 Ok(value) => data_response(&parts.headers, selected.field.response_key(), value),
                 Err(error) => error_response_for_key(
                     &parts.headers,
@@ -636,8 +636,7 @@ async fn search_application_catalogs(
 async fn execute_workspace(
     state: &AppState,
     workspace_id: Uuid,
-    schema: &WorkspaceSchema,
-    maps: &crate::metadata::flat::FlatWorkspaceMaps,
+    cached: &workspace_cache::CachedWorkspace,
     auth: &AuthContext,
     field: &FieldSelection,
     request: &ExecutionRequest,
@@ -645,26 +644,17 @@ async fn execute_workspace(
     is_query: bool,
 ) -> Result<Value, GraphQlError> {
     let _ = request;
+    let schema = cached.schema();
     let permissions = records_permissions_for_auth(state, auth)
         .await
         .map_err(GraphQlError::from)?;
-    let runner_schema = Arc::new(match permissions {
-        Some(permissions) => RunnerSchema::build_with_permissions_and_validation_rules(
-            &workspace_id,
-            schema.objects(),
-            &maps.field_metadata_maps,
-            &maps.index_metadata_maps,
+    let runner_schema = Arc::new(
+        RunnerSchema::from_blueprint(
+            cached.blueprint(),
             permissions,
+            false,
             auth.workspace_member_id,
-            RunnerValidationMetadata {
-                validation_rules: &maps.validation_rules,
-                field_options: &maps.field_metadata_option_maps,
-                workspace_custom_application_universal_identifier: maps
-                    .workspace_custom_application_universal_identifier
-                    .as_deref(),
-            },
         )
-        .map_err(runner_graphql_error)?
         .with_user_workspace_id(auth.user_workspace_id)
         .with_application_id(
             auth.application
@@ -672,28 +662,7 @@ async fn execute_workspace(
                 .map(|application| application.application_id),
         )
         .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
-        None => RunnerSchema::build_with_validation_rules(
-            &workspace_id,
-            schema.objects(),
-            &maps.field_metadata_maps,
-            &maps.index_metadata_maps,
-            RunnerValidationMetadata {
-                validation_rules: &maps.validation_rules,
-                field_options: &maps.field_metadata_option_maps,
-                workspace_custom_application_universal_identifier: maps
-                    .workspace_custom_application_universal_identifier
-                    .as_deref(),
-            },
-        )
-        .map_err(runner_graphql_error)?
-        .with_user_workspace_id(auth.user_workspace_id)
-        .with_application_id(
-            auth.application
-                .as_ref()
-                .map(|application| application.application_id),
-        )
-        .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
-    });
+    );
     let actor = Some(ActorContext::from_auth(auth));
 
     if field.name == "search" {
@@ -6705,6 +6674,8 @@ mod tests {
             .await
             .expect("loading bulk event workspace metadata");
         let workspace_schema = WorkspaceSchema::build(&maps);
+        let cached = workspace_cache::entry_for_tests(workspace_id, maps.clone())
+            .expect("cached bulk event workspace entry");
         let runner_schema = Arc::new(runner_schema(&seeded).await);
         let company = runner_schema
             .object("company")
@@ -6873,8 +6844,7 @@ mod tests {
         let graphql_created = execute_workspace(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &auth,
             &selected.field,
             &graphql_request,
@@ -6912,8 +6882,7 @@ mod tests {
         let graphql_updated = execute_workspace(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &auth,
             &selected.field,
             &graphql_update_request,
@@ -7199,8 +7168,7 @@ mod tests {
     async fn run_company_mutation(
         state: &AppState,
         workspace_id: Uuid,
-        workspace_schema: &WorkspaceSchema,
-        maps: &FlatWorkspaceMaps,
+        cached: &workspace_cache::CachedWorkspace,
         auth: &AuthContext,
         document: &str,
     ) -> Value {
@@ -7216,8 +7184,7 @@ mod tests {
         execute_workspace(
             state,
             workspace_id,
-            workspace_schema,
-            maps,
+            cached,
             auth,
             &selected.field,
             &request,
@@ -7248,7 +7215,8 @@ mod tests {
         let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
             .await
             .expect("loading the masked event workspace metadata");
-        let workspace_schema = WorkspaceSchema::build(&maps);
+        let cached = workspace_cache::entry_for_tests(workspace_id, maps)
+            .expect("cached test workspace entry");
         let application_id: Uuid = sqlx::query_scalar(
             "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
         )
@@ -7342,8 +7310,7 @@ mod tests {
         let batch = run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             "mutation { createCompanies(data: [ \
              { name: \"Masked Origin A\", domainName: { primaryLinkUrl: \"https://masked-a.test\" } }, \
@@ -7385,8 +7352,7 @@ mod tests {
         run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             "mutation { createCompanies(data: [ \
              { name: \"Masked Renamed A\", domainName: { primaryLinkUrl: \"https://masked-a.test\" } }, \
@@ -7429,8 +7395,7 @@ mod tests {
         run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             &format!(
                 "mutation {{ updateCompany(id: \"{single_id}\", data: {{ \
@@ -7481,8 +7446,7 @@ mod tests {
         run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             &format!(
                 "mutation {{ updateCompany(id: \"{single_id}\", data: {{ \
@@ -7522,7 +7486,8 @@ mod tests {
         let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
             .await
             .expect("loading the record access workspace metadata");
-        let workspace_schema = WorkspaceSchema::build(&maps);
+        let cached = workspace_cache::entry_for_tests(workspace_id, maps)
+            .expect("cached test workspace entry");
         let application_id: Uuid = sqlx::query_scalar(
             "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
         )
@@ -7688,8 +7653,7 @@ mod tests {
         let batch = run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             "mutation { createCompanies(data: [ \
              { name: \"Account Visible Co\", domainName: { primaryLinkUrl: \"https://visible.test\" } }, \
@@ -7734,8 +7698,7 @@ mod tests {
         run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             &format!(
                 "mutation {{ updateCompany(id: \"{hidden_id}\", data: {{ \
@@ -7761,8 +7724,7 @@ mod tests {
         run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &actor,
             &format!("mutation {{ deleteCompany(id: \"{visible_id}\") {{ id name }} }}"),
         )
@@ -7804,7 +7766,8 @@ mod tests {
         let maps = crate::metadata::flat::load_workspace_flat_maps(&state.core_pool, workspace_id)
             .await
             .expect("loading the createOne upsert workspace metadata");
-        let workspace_schema = WorkspaceSchema::build(&maps);
+        let cached = workspace_cache::entry_for_tests(workspace_id, maps)
+            .expect("cached test workspace entry");
         let auth = event_test_auth();
         let stream_id = format!("upsert-action-{}", Uuid::new_v4().simple());
         let mut stream = state
@@ -7823,8 +7786,7 @@ mod tests {
         let inserted = run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &auth,
             "mutation { createCompany(data: { \
              name: \"Upsert Action Origin\", \
@@ -7841,8 +7803,7 @@ mod tests {
         let updated = run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &auth,
             "mutation { createCompany(data: { \
              name: \"Upsert Action Renamed\", \
@@ -7863,8 +7824,7 @@ mod tests {
         let plain = run_company_mutation(
             &state,
             workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             &auth,
             "mutation { createCompany(data: { \
              name: \"Upsert Action Plain\", \
@@ -8125,7 +8085,8 @@ mod tests {
         )
         .await
         .expect("workspace flat maps");
-        let workspace_schema = WorkspaceSchema::build(&maps);
+        let cached = workspace_cache::entry_for_tests(seeded.workspace_id, maps)
+            .expect("cached test workspace entry");
         let request = parse_request(GraphqlRequestBody {
             query: Some(document.to_string()),
             operation_name: Some(operation_name.to_string()),
@@ -8144,8 +8105,7 @@ mod tests {
         execute_workspace(
             &seeded.state,
             seeded.workspace_id,
-            &workspace_schema,
-            &maps,
+            &cached,
             auth,
             &selected.field,
             &request,

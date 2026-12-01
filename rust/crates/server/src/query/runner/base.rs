@@ -78,11 +78,40 @@ struct RunnerBuildOptions<'a> {
     workspace_member_id: Option<Uuid>,
 }
 
-pub struct RunnerSchema {
+pub struct RunnerBlueprint {
     objects_by_name: HashMap<String, ObjectModel>,
     objects_by_id: HashMap<Uuid, ObjectModel>,
     fields_by_id: HashMap<Uuid, FlatFieldMetadata>,
     validation_rules_by_object_id: HashMap<Uuid, Vec<FlatValidationRule>>,
+}
+
+impl RunnerBlueprint {
+    pub fn object(&self, name_singular: &str) -> Option<&ObjectModel> {
+        self.objects_by_name.get(name_singular)
+    }
+
+    pub fn object_by_id(&self, id: &Uuid) -> Option<&ObjectModel> {
+        self.objects_by_id.get(id)
+    }
+
+    pub fn objects(&self) -> impl Iterator<Item = &ObjectModel> + '_ {
+        self.objects_by_name.values()
+    }
+
+    pub fn field_metadata(&self, field_metadata_id: Uuid) -> Option<&FlatFieldMetadata> {
+        self.fields_by_id.get(&field_metadata_id)
+    }
+
+    pub fn validation_rules_for_object(&self, object_metadata_id: Uuid) -> &[FlatValidationRule] {
+        self.validation_rules_by_object_id
+            .get(&object_metadata_id)
+            .map(Vec::as_slice)
+            .unwrap_or_default()
+    }
+}
+
+pub struct RunnerSchema {
+    blueprint: Arc<RunnerBlueprint>,
     records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
     mask_unreadable_fields: bool,
     workspace_member_id: Option<Uuid>,
@@ -245,6 +274,44 @@ impl RunnerSchema {
         indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
         options: RunnerBuildOptions<'_>,
     ) -> Result<Self, RunnerError> {
+        let blueprint =
+            Self::build_blueprint(workspace_id, objects, fields, indexes, options.validation)?;
+
+        Ok(Self {
+            blueprint,
+            records_permissions: options.records_permissions,
+            mask_unreadable_fields: options.mask_unreadable_fields,
+            workspace_member_id: options.workspace_member_id,
+            user_workspace_id: None,
+            application_id: None,
+            application_auth: false,
+        })
+    }
+
+    pub fn from_blueprint(
+        blueprint: Arc<RunnerBlueprint>,
+        records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
+        mask_unreadable_fields: bool,
+        workspace_member_id: Option<Uuid>,
+    ) -> Self {
+        Self {
+            blueprint,
+            records_permissions,
+            mask_unreadable_fields,
+            workspace_member_id,
+            user_workspace_id: None,
+            application_id: None,
+            application_auth: false,
+        }
+    }
+
+    pub fn build_blueprint(
+        workspace_id: &Uuid,
+        objects: &[FlatObjectMetadata],
+        fields: &FlatEntityMaps<FlatFieldMetadata>,
+        indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
+        validation: RunnerValidationMetadata<'_>,
+    ) -> Result<Arc<RunnerBlueprint>, RunnerError> {
         let mut objects_by_name = HashMap::new();
         let mut objects_by_id = HashMap::new();
         let mut fields_by_id = HashMap::new();
@@ -252,8 +319,7 @@ impl RunnerSchema {
         let mut validation_rules_by_object_id: HashMap<Uuid, Vec<FlatValidationRule>> =
             HashMap::new();
 
-        for validation_rule in options
-            .validation
+        for validation_rule in validation
             .validation_rules
             .iter()
             .filter(|rule| rule.is_active)
@@ -325,10 +391,8 @@ impl RunnerSchema {
                     let mut resolved_field = field.clone();
                     if let Some(options) = resolved_field_options(
                         field,
-                        options.validation.field_options,
-                        options
-                            .validation
-                            .workspace_custom_application_universal_identifier,
+                        validation.field_options,
+                        validation.workspace_custom_application_universal_identifier,
                     ) {
                         resolved_field.options = Some(options);
                     }
@@ -350,18 +414,12 @@ impl RunnerSchema {
             objects_by_id.insert(object.id, model);
         }
 
-        Ok(Self {
+        Ok(Arc::new(RunnerBlueprint {
             objects_by_name,
             objects_by_id,
             fields_by_id,
             validation_rules_by_object_id,
-            records_permissions: options.records_permissions,
-            mask_unreadable_fields: options.mask_unreadable_fields,
-            workspace_member_id: options.workspace_member_id,
-            user_workspace_id: None,
-            application_id: None,
-            application_auth: false,
-        })
+        }))
     }
 
     pub fn with_user_workspace_id(mut self, user_workspace_id: Option<Uuid>) -> Self {
@@ -436,14 +494,12 @@ impl RunnerSchema {
     }
 
     pub fn field_metadata(&self, field_metadata_id: Uuid) -> Option<&FlatFieldMetadata> {
-        self.fields_by_id.get(&field_metadata_id)
+        self.blueprint.field_metadata(field_metadata_id)
     }
 
     pub fn validation_rules_for_object(&self, object_metadata_id: Uuid) -> &[FlatValidationRule] {
-        self.validation_rules_by_object_id
-            .get(&object_metadata_id)
-            .map(Vec::as_slice)
-            .unwrap_or_default()
+        self.blueprint
+            .validation_rules_for_object(object_metadata_id)
     }
 
     pub fn is_field_unreadable(&self, object_metadata_id: Uuid, field_metadata_id: Uuid) -> bool {
@@ -473,18 +529,18 @@ impl RunnerSchema {
     }
 
     pub fn object(&self, name_singular: &str) -> Result<&ObjectModel, RunnerError> {
-        self.objects_by_name
-            .get(name_singular)
+        self.blueprint
+            .object(name_singular)
             .ok_or_else(|| RunnerError::unknown_object(name_singular))
     }
 
     pub fn objects(&self) -> impl Iterator<Item = &ObjectModel> + '_ {
-        self.objects_by_name.values()
+        self.blueprint.objects()
     }
 
     pub fn object_by_id(&self, id: &Uuid) -> Result<&ObjectModel, RunnerError> {
-        self.objects_by_id
-            .get(id)
+        self.blueprint
+            .object_by_id(id)
             .ok_or_else(|| RunnerError::unknown_object(&id.to_string()))
     }
 
@@ -749,7 +805,7 @@ impl Selection {
 
 impl FilterSchema for RunnerSchema {
     fn lookup(&self, object_name: &str, key: &str) -> Option<FilterKeyInfo> {
-        let model = self.objects_by_name.get(object_name)?;
+        let model = self.blueprint.object(object_name)?;
 
         if let Some(column) = model.shape.column(key) {
             if column.composite_parent_field_name.is_none()
@@ -776,7 +832,7 @@ impl FilterSchema for RunnerSchema {
 
         if let Some(relation) = relation_shape {
             let target_id = relation.target_object_metadata_id?;
-            let child = self.objects_by_id.get(&target_id)?;
+            let child = self.blueprint.object_by_id(&target_id)?;
             let to_many = relation.relation_type != RelationType::ManyToOne;
             let join_column = relation
                 .join_column_name
