@@ -4768,3 +4768,69 @@ rows listed above.
 Gate on this lane's tip: `cargo fmt --all` clean, `cargo clippy -j 2 -p nudge-front-app -p
 nudge-front-core --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app -p
 nudge-front-core` 281/0 and 138/0.
+
+## ai-leaf-integrations lane (settings-ai NBSP + code-block metrics)
+
+The mission opened from `rust/parity/settings/server-data/base-settings-ai.json` (51 leaves,
+`url` `/settings/profile`). That file is the *pre-reachability* capture: on the base build
+`/settings/ai` fell through to the profile page (the `AI`→`AI_SETTINGS` gate fix landed in the
+settings-server-data lane above, `crates/front-core/src/access_context.rs:312`), so the 51-leaf
+"missing integrations" reading is stale. On current main the section is already ported:
+`crates/front-app/src/settings.rs:495` (`SettingsSection::Ai => AiSettings()`) renders `Quick
+install` / `Manual configuration` / `Other clients` with the 16 client cards and the MCP snippet.
+
+Two genuine residuals survived that lane, both visible in
+`rust/parity/settings/server-data/diff-lane-dark.md` (dark theme, so colour deltas cancel):
+
+1. **NBSP in the visible Authorization value.** The reference Monaco DOM keys the string as
+   `"Bearer` + U+00A0 + `<YOUR_API_KEY>"` (ref codes `…72 a0 3c…`), while the port emitted a plain
+   space (`…72 20 3c…`) → one `text` missing + one extra. Fixed at
+   `crates/front-app/src/settings.rs:3045` (the visible `text("…")` token only; the copy
+   payload and install-link hrefs keep the plain space because the reference's URL-encoded
+   configs carry `%20` — `crates/front-app/src/settings.rs:3281,3292`). Pinned by
+   `settings::tests::ai_manual_config_bearer_value_carries_the_reference_nbsp`, which slices the
+   `McpConfigEditor` body and requires the `\u{00A0}` form and forbids the plain one.
+2. **Code-block token height h 14 vs 16.** All 22 style deltas in `diff-lane-dark.md` were the
+   `leaf-editor` token spans measuring h 14 on the lane's bundle. That bundle predated the DM Mono
+   vendoring merge (`crates/front-app/assets/fonts/dm-mono-400.woff2`, `@font-face` at
+   `crates/front-app/assets/style.css:4-5`, `--t-code-font-family: DM Mono`). A rebuild on current
+   main loads DM Mono and the spans render h 16 / w 86, identical to the reference — no CSS change
+   was needed; the delta was a stale-bundle artifact, now closed by the build.
+
+Re-capture on this branch: trunk `--debug` bundle (`nudge-front-app-772309a69d0635db_bg.wasm`)
+served by a second read-only `nudge-server` on `:3177` over the seeded `nudge_ui_parity` DB
+(workspace `225e7928-…`, re-minted token), captured dark-theme via
+`rust/tools/capture-settings-leaf.mjs`, diffed via `rust/tools/diff-settings-leaf.mjs` against
+`rust/parity/settings/leaf/reference-settings-ai.json`.
+
+| side | leaves | container delta | text missing/extra | style/geometry deltas |
+| --- | --- | --- | --- | --- |
+| before (`leaf/nudge-settings-ai.json`, pre-DM-Mono bundle) | 99 | `{}` | 2 / 2 (NBSP) | 22 (all `h` 16→14) |
+| after (`server-data/aiport-settings-ai.json`) | 99 | `{}` | 1 / 1 (origin string) | 8 (`left` only) |
+
+`rust/parity/settings/server-data/diff-aiport.md`. The 1/1 text pair is the workspace origin
+string itself: the reference renders `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` and the
+port renders its own `http://127.0.0.1:3177` — an environment value, not a divergence (both sides
+build it from `server_url()`). Of the 8 `left` deltas, 3 sit on the URL line (`/mcp`, the closing
+quote, the comma) and shift with that origin-string length difference; the other 5 are a constant
+≈7px offset on tokens that follow other tokens on the same line (opening `{`, the `Bearer` value),
+i.e. the per-character monospace advance of the reference's Monaco vs the port's plain inline
+spans. Every line's first token aligns to the pixel (rel-x 17 / 31 / 46 / 60 / 60 / 75 on both
+sides), so this is intra-line advance, not indentation.
+
+Open rows (not closing without re-modeling the reference's Monaco editor):
+
+- Intra-line ≈7px advance on the code block's non-first tokens (the 5 small `left` deltas).
+  Source: `crates/front-app/src/settings.rs:3018-3052` (`CodeLine`/`leaf-editor-code`) and
+  `crates/front-app/assets/settings-leaf.css:1867-1891`.
+- The copy button currently writes only `{origin}/mcp` to the clipboard
+  (`crates/front-app/src/settings.rs:2982`), not the full config JSON; the reference clipboard
+  payload is unmeasured, so behaviour is left as-is.
+
+Artifacts: `rust/parity/settings/server-data/aiport-settings-ai.{json,png}` and
+`diff-aiport.{json,md}` (distinct filenames; the settings-server-data lane's `base-*`/`lane-*`/
+`diff-lane*` files are untouched). Reference evidence reused from
+`rust/parity/settings/leaf/reference-settings-ai.json` (not re-captured).
+
+Gate on this lane's tip: `cargo fmt -p nudge-front-app` clean; `cargo test -j 2 -p nudge-front-app
+--bins settings::tests::ai` (the two AI tests, including the new NBSP pin).
