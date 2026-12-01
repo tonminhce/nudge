@@ -734,3 +734,13 @@ grid content (the reference capture signed into a workspace whose grid was empty
 Note: the tool intermittently fails on the Nudge origin with a localStorage SecurityError before
 the page finishes loading (three attempts, then success on a retry); retry the capture when that
 happens.
+
+### Backend surface closed (2026-12-01)
+
+The backend-surface lane implemented all twelve reference-only wire operations and the live
+probe (rust/parity/backend/after-live-root-probe.json) answers 12/12 with HTTP 200 and no
+sample errors on the merged main: trackAnalytics, findManyApplications, myConnectedAccounts,
+frontComponents, findManyLogicFunctions, navigationMenuItems, minimalMetadata, objects,
+getPageLayouts, checkUserExists, aggregatePeople, findOneWorkspaceMember. The backend GraphQL
+surface gap from rust/parity/backend-surface-audit-2026-11-30.md is closed for the operations
+the reference front sends on this route.
