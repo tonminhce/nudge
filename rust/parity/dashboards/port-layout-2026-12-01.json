@@ -1,0 +1,255 @@
+{
+  "data": {
+    "getPageLayout": {
+      "id": "9b13f5d8-6ea9-5210-967a-c3483bbd4fe1",
+      "name": "My First Dashboard",
+      "type": "DASHBOARD",
+      "tabs": [
+        {
+          "id": "1e9f9441-3de9-54e3-a584-6d0c69718acb",
+          "title": "Tab 1",
+          "icon": null,
+          "position": 0,
+          "layoutMode": "GRID",
+          "isActive": true,
+          "widgets": [
+            {
+              "id": "d4f9d735-8565-5b2f-8a49-39479d05bcb3",
+              "title": "Untitled Rich Text",
+              "type": "STANDALONE_RICH_TEXT",
+              "gridPosition": {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 6,
+                "columnSpan": 6
+              },
+              "configuration": {
+                "body": {
+                  "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"heading\",\"attrs\":{\"level\":3},\"content\":[{\"type\":\"text\",\"text\":\"Welcome to your workspace\"}]},{\"type\":\"paragraph\"},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"You can edit this dashboard by clicking the \"},{\"type\":\"text\",\"text\":\"Edit\",\"marks\":[{\"type\":\"code\"}]},{\"type\":\"text\",\"text\":\" button in the top-right corner to add your own charts or customize this one.\"}]},{\"type\":\"paragraph\"},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Don't forget to replace the sample data with your own.\"}]},{\"type\":\"paragraph\"},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"If you have any issues, you can check \"},{\"type\":\"text\",\"text\":\"our documentation\",\"marks\":[{\"type\":\"link\",\"attrs\":{\"href\":\"https://docs.twenty.com/getting-started/introduction\"}}]},{\"type\":\"text\",\"text\":\" or contact us through the Support section in Settings.\"}]},{\"type\":\"paragraph\"}]}",
+                  "markdown": null
+                },
+                "configurationType": "STANDALONE_RICH_TEXT"
+              },
+              "objectMetadataId": null,
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "f821fcc5-1caa-5e52-978e-fdc02105d7d7",
+              "title": "Deals by Company",
+              "type": "GRAPH",
+              "gridPosition": {
+                "row": 0,
+                "column": 6,
+                "rowSpan": 6,
+                "columnSpan": 6
+              },
+              "configuration": {
+                "color": "orange",
+                "orderBy": "FIELD_ASC",
+                "timezone": "UTC",
+                "displayLegend": true,
+                "displayDataLabel": false,
+                "showCenterMetric": true,
+                "configurationType": "PIE_CHART",
+                "firstDayOfTheWeek": 0,
+                "aggregateOperation": "COUNT",
+                "groupBySubFieldName": "name",
+                "groupByFieldMetadataId": "6306eb1b-b376-4744-b08f-57e7144a3644",
+                "aggregateFieldMetadataId": "b864a0bd-66f2-46df-961b-98bed2dba1b2"
+              },
+              "objectMetadataId": "9581e1cc-dedc-4fa5-aac5-204f84cbcc24",
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "273b41f1-c448-5887-b2db-1a9f2d73fae3",
+              "title": "Pipeline Value by Stage",
+              "type": "GRAPH",
+              "gridPosition": {
+                "row": 6,
+                "column": 0,
+                "rowSpan": 6,
+                "columnSpan": 6
+              },
+              "configuration": {
+                "color": "green",
+                "layout": "VERTICAL",
+                "timezone": "UTC",
+                "displayLegend": true,
+                "axisNameDisplay": "NONE",
+                "displayDataLabel": true,
+                "configurationType": "BAR_CHART",
+                "firstDayOfTheWeek": 0,
+                "aggregateOperation": "SUM",
+                "primaryAxisOrderBy": "FIELD_POSITION_ASC",
+                "secondaryAxisOrderBy": "FIELD_ASC",
+                "aggregateFieldMetadataId": "2886f656-fe19-48b6-baee-19467ee4bebd",
+                "primaryAxisDateGranularity": "DAY",
+                "secondaryAxisGroupBySubFieldName": "name",
+                "primaryAxisGroupByFieldMetadataId": "ea3cf8f2-c408-4204-9280-9303edba2b0f",
+                "secondaryAxisGroupByDateGranularity": "DAY",
+                "secondaryAxisGroupByFieldMetadataId": "6306eb1b-b376-4744-b08f-57e7144a3644"
+              },
+              "objectMetadataId": "9581e1cc-dedc-4fa5-aac5-204f84cbcc24",
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "cf9be2ad-200f-57e4-bb42-aa45e521edc7",
+              "title": "Revenue Timeline",
+              "type": "GRAPH",
+              "gridPosition": {
+                "row": 6,
+                "column": 6,
+                "rowSpan": 6,
+                "columnSpan": 6
+              },
+              "configuration": {
+                "color": "crimson",
+                "timezone": "UTC",
+                "isCumulative": false,
+                "displayLegend": true,
+                "axisNameDisplay": "NONE",
+                "displayDataLabel": false,
+                "configurationType": "LINE_CHART",
+                "firstDayOfTheWeek": 0,
+                "aggregateOperation": "SUM",
+                "primaryAxisOrderBy": "FIELD_ASC",
+                "aggregateFieldMetadataId": "2886f656-fe19-48b6-baee-19467ee4bebd",
+                "primaryAxisDateGranularity": "DAY",
+                "primaryAxisGroupByFieldMetadataId": "f2f26c6b-d087-4d33-83cf-e4c12002a62d"
+              },
+              "objectMetadataId": "9581e1cc-dedc-4fa5-aac5-204f84cbcc24",
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "a2f8fda5-f7a3-56f0-8964-422318d4910b",
+              "title": "Opportunities by Owner",
+              "type": "GRAPH",
+              "gridPosition": {
+                "row": 12,
+                "column": 0,
+                "rowSpan": 6,
+                "columnSpan": 6
+              },
+              "configuration": {
+                "color": "blue",
+                "layout": "HORIZONTAL",
+                "timezone": "UTC",
+                "isCumulative": false,
+                "displayLegend": true,
+                "axisNameDisplay": "NONE",
+                "displayDataLabel": false,
+                "configurationType": "BAR_CHART",
+                "firstDayOfTheWeek": 0,
+                "aggregateOperation": "COUNT",
+                "primaryAxisOrderBy": "FIELD_ASC",
+                "secondaryAxisOrderBy": "FIELD_ASC",
+                "aggregateFieldMetadataId": "b864a0bd-66f2-46df-961b-98bed2dba1b2",
+                "primaryAxisDateGranularity": "DAY",
+                "primaryAxisGroupByFieldMetadataId": "829ecaeb-0cec-43aa-a5df-adc97fd7b859",
+                "secondaryAxisGroupByDateGranularity": "DAY",
+                "secondaryAxisGroupByFieldMetadataId": "829ecaeb-0cec-43aa-a5df-adc97fd7b859"
+              },
+              "objectMetadataId": "9581e1cc-dedc-4fa5-aac5-204f84cbcc24",
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "6c5d3f71-9551-5bf8-9191-b44efa863040",
+              "title": "Stock market (Iframe)",
+              "type": "IFRAME",
+              "gridPosition": {
+                "row": 12,
+                "column": 6,
+                "rowSpan": 8,
+                "columnSpan": 6
+              },
+              "configuration": {
+                "url": "https://www.tradingview.com/embed-widget/hotlists/?locale=en",
+                "configurationType": "IFRAME"
+              },
+              "objectMetadataId": null,
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "2c5c3314-c780-5f85-b0c5-9f643be01676",
+              "title": "Deals created this month",
+              "type": "GRAPH",
+              "gridPosition": {
+                "row": 18,
+                "column": 0,
+                "rowSpan": 2,
+                "columnSpan": 3
+              },
+              "configuration": {
+                "filter": {
+                  "recordFilters": [
+                    {
+                      "id": "550deaa6-7fb4-46b6-b560-cba6c72eff76",
+                      "value": "THIS_1_MONTH;;UTC;;SUNDAY;;",
+                      "operand": "IS_RELATIVE",
+                      "fieldMetadataId": "6848038b-9752-419c-a307-9f2398dd5826",
+                      "recordFilterGroupId": "3f80b2b5-cc1d-48e5-aad6-baa41c5e017e"
+                    }
+                  ],
+                  "recordFilterGroups": [
+                    {
+                      "id": "3f80b2b5-cc1d-48e5-aad6-baa41c5e017e",
+                      "logicalOperator": "AND"
+                    }
+                  ]
+                },
+                "prefix": "",
+                "timezone": "UTC",
+                "displayDataLabel": false,
+                "configurationType": "AGGREGATE_CHART",
+                "firstDayOfTheWeek": 0,
+                "aggregateOperation": "COUNT",
+                "aggregateFieldMetadataId": "b864a0bd-66f2-46df-961b-98bed2dba1b2"
+              },
+              "objectMetadataId": "9581e1cc-dedc-4fa5-aac5-204f84cbcc24",
+              "isSystemSideEffect": false
+            },
+            {
+              "id": "5fdc67ce-bd5b-50ef-be1b-bc38ca2f10ce",
+              "title": "Deal value created this month",
+              "type": "GRAPH",
+              "gridPosition": {
+                "row": 18,
+                "column": 3,
+                "rowSpan": 2,
+                "columnSpan": 3
+              },
+              "configuration": {
+                "filter": {
+                  "recordFilters": [
+                    {
+                      "id": "8a645cfd-c408-4566-8078-4fd743aadbee",
+                      "value": "THIS_1_MONTH;;UTC;;SUNDAY;;",
+                      "operand": "IS_RELATIVE",
+                      "fieldMetadataId": "6848038b-9752-419c-a307-9f2398dd5826",
+                      "recordFilterGroupId": "5a71b0df-84d5-4ffe-ae4f-659a1dd2b452"
+                    }
+                  ],
+                  "recordFilterGroups": [
+                    {
+                      "id": "5a71b0df-84d5-4ffe-ae4f-659a1dd2b452",
+                      "logicalOperator": "AND"
+                    }
+                  ]
+                },
+                "prefix": "$",
+                "timezone": "UTC",
+                "displayDataLabel": false,
+                "configurationType": "AGGREGATE_CHART",
+                "firstDayOfTheWeek": 0,
+                "aggregateOperation": "SUM",
+                "aggregateFieldMetadataId": "2886f656-fe19-48b6-baee-19467ee4bebd"
+              },
+              "objectMetadataId": "9581e1cc-dedc-4fa5-aac5-204f84cbcc24",
+              "isSystemSideEffect": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

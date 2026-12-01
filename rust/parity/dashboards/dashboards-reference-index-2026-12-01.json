@@ -1,0 +1,14 @@
+[
+  {
+    "route": "records",
+    "path": "/objects/dashboards",
+    "json": "parity/dashboards/dashboards-reference-records-2026-12-01.json",
+    "png": "parity/dashboards/dashboards-reference-records-2026-12-01.png"
+  },
+  {
+    "route": "dashboards-route",
+    "path": "/dashboards",
+    "json": "parity/dashboards/dashboards-reference-dashboards-route-2026-12-01.json",
+    "png": "parity/dashboards/dashboards-reference-dashboards-route-2026-12-01.png"
+  }
+]

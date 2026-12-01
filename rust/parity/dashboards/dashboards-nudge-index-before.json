@@ -1,0 +1,20 @@
+[
+  {
+    "route": "records",
+    "path": "/objects/dashboards",
+    "json": "rust/parity/dashboards/dashboards-nudge-records-before.json",
+    "png": "rust/parity/dashboards/dashboards-nudge-records-before.png"
+  },
+  {
+    "route": "show",
+    "path": "/object/dashboard/21e5571b-36e2-431f-99f1-8d0ab3fedb4f",
+    "json": "rust/parity/dashboards/dashboards-nudge-show-before.json",
+    "png": "rust/parity/dashboards/dashboards-nudge-show-before.png"
+  },
+  {
+    "route": "dashboards-route",
+    "path": "/dashboards",
+    "json": "rust/parity/dashboards/dashboards-nudge-dashboards-route-before.json",
+    "png": "rust/parity/dashboards/dashboards-nudge-dashboards-route-before.png"
+  }
+]
