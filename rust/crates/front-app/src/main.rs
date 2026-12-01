@@ -167,7 +167,10 @@ mod tests {
         assert!(shared.contains("_progressRingIndeterminate_14fj6_1 calc(var(--t-animation-duration-normal) * 5s) linear infinite"));
         assert!(shared.contains("transition: background calc(var(--t-animation-duration-fast) * 1s) ease, color calc(var(--t-animation-duration-fast) * 1s) ease, gap calc(var(--t-animation-duration-normal) * 1s) ease"));
         assert!(shared.contains("transition: width calc(var(--t-animation-duration-normal) * 1s)"));
-        assert!(shared.contains("transition: transform calc(var(--t-animation-duration-normal) * 1s) cubic-bezier(0.42, 0, 0.58, 1)"));
+        assert!(
+            shared.contains("transition: transform calc(var(--t-animation-duration-normal) * 1s);")
+        );
+        assert!(!shared.contains("cubic-bezier(0.42, 0, 0.58, 1)"));
         assert!(shared.contains(".t-table-row { transition: background-color calc(var(--t-animation-duration-normal) * 1s); }"));
         assert!(shared.contains(".record-table-row { background: transparent; }"));
         assert!(
