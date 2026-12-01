@@ -234,7 +234,7 @@ async fn soft_delete_destroyed_file(
     file_id: Uuid,
 ) -> Result<(), RunnerError> {
     sqlx::query(
-        "UPDATE core.file SET \"deletedAt\" = now() \
+        "UPDATE core.file SET \"deletedAt\" = now(), \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL \
          AND path LIKE 'files-field/%'",
     )
@@ -395,7 +395,8 @@ async fn claim_file(
 ) -> Result<(), RunnerError> {
     let path_prefix = format!("files-field/{}/%", field.universal_identifier);
     let updated = sqlx::query(
-        "UPDATE core.file SET settings = '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb \
+        "UPDATE core.file SET settings = '{\"isTemporaryFile\": false, \"toDelete\": false}'::jsonb, \
+         \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"applicationId\" = $3 \
          AND status <> 'PENDING'::core.file_status_enum AND \"deletedAt\" IS NULL \
          AND path LIKE $4 AND settings @> '{\"isTemporaryFile\": true}'::jsonb",
@@ -425,7 +426,7 @@ async fn detach_file(
 ) -> Result<(), RunnerError> {
     let path_prefix = format!("files-field/{}/%", field.universal_identifier);
     sqlx::query(
-        "UPDATE core.file SET \"deletedAt\" = now() \
+        "UPDATE core.file SET \"deletedAt\" = now(), \"updatedAt\" = now() \
          WHERE id = $1 AND \"workspaceId\" = $2 AND \"applicationId\" = $3 \
          AND \"deletedAt\" IS NULL AND path LIKE $4",
     )
@@ -586,6 +587,19 @@ mod db_tests {
         .fetch_one(&state.core_pool)
         .await
         .expect("core.file row state")
+    }
+
+    async fn file_timestamps(
+        state: &AppState,
+        file_id: Uuid,
+    ) -> (chrono::DateTime<chrono::Utc>, chrono::DateTime<chrono::Utc>) {
+        sqlx::query_as::<_, (chrono::DateTime<chrono::Utc>, chrono::DateTime<chrono::Utc>)>(
+            "SELECT \"createdAt\", \"updatedAt\" FROM core.file WHERE id = $1",
+        )
+        .bind(file_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("core.file row timestamps")
     }
 
     async fn person_count(seeded: &test_support::SeededWorkspace) -> i64 {
@@ -1118,6 +1132,79 @@ mod db_tests {
         assert_eq!(settings["isTemporaryFile"], json!(false));
         assert_eq!(person_count(&seeded).await, 0);
 
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn every_files_field_write_of_a_carried_file_bumps_updated_at() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded timestamp workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/stamp.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true}),
+        )
+        .await;
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let inserted = file_timestamps(&seeded.state, file_id).await;
+
+        let created = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "stamp.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create person with an avatar file");
+        let person_id =
+            Uuid::parse_str(created["id"].as_str().expect("person id")).expect("person identifier");
+        let claimed = file_timestamps(&seeded.state, file_id).await;
+        assert!(
+            claimed.1 > inserted.1,
+            "attaching a record must refresh the timestamps of the file it carries"
+        );
+
+        run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Destroy,
+            Some(json!({"id": {"eq": person_id.to_string()}})),
+            None,
+            Some(&actor),
+            false,
+            Vec::new(),
+        )
+        .await
+        .expect("destroy the person");
+        let released = file_timestamps(&seeded.state, file_id).await;
+        assert!(
+            released.1 > claimed.1,
+            "destroying the record must refresh the timestamps of the file it released"
+        );
+        assert_eq!(released.0, inserted.0, "createdAt must not move");
+
+        sqlx::query("DELETE FROM core.file WHERE id = $1")
+            .bind(file_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("removing the test file row");
         test_support::drop_workspace(&seeded).await;
     }
 }

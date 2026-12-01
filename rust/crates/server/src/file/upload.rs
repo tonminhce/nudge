@@ -43,7 +43,7 @@ pub const PENDING_FILE_CLEANUP_BATCH_SIZE: i64 = 200;
 pub const DIRECT_UPLOAD_CONTENT_TYPE: &str = "application/octet-stream";
 
 const STALE_TEMPORARY_FILE_CLAIM: &str = "UPDATE core.file \
-     SET \"deletedAt\" = now(), \
+     SET \"deletedAt\" = now(), \"updatedAt\" = now(), \
          settings = jsonb_set( \
              jsonb_set(settings, '{isTemporaryFile}', 'false'::jsonb, true), \
              '{toDelete}', 'true'::jsonb, true) \
@@ -67,7 +67,7 @@ const PENDING_UPLOAD_DELETE: &str = "DELETE FROM core.file \
        AND status = 'PENDING'::core.file_status_enum";
 
 const UPLOAD_CANCELLATION_CLAIM: &str = "UPDATE core.file \
-     SET \"deletedAt\" = now(), \
+     SET \"deletedAt\" = now(), \"updatedAt\" = now(), \
          settings = jsonb_set( \
              jsonb_set(COALESCE(settings, '{}'::jsonb), '{isTemporaryFile}', 'false'::jsonb, true), \
              '{toDelete}', 'true'::jsonb, true) \
@@ -1267,6 +1267,7 @@ async fn mark_upload_completed(
 ) -> Result<u64, UploadError> {
     sqlx::query(
         "UPDATE core.file SET status = 'UPLOADED'::core.file_status_enum, \"mimeType\" = $3, size = $4, \
+         \"updatedAt\" = now(), \
          settings = CASE WHEN settings @> '{\"isTemporaryFile\": true}'::jsonb \
                           AND settings->>'expiresAt' IS NULL \
                          THEN jsonb_set(settings, '{expiresAt}', \
@@ -2080,6 +2081,17 @@ mod db_tests {
         .await
         .expect("comparing the completion expiry with the clock");
         assert!(expiry_is_future);
+        let completion_bumped_updated_at = sqlx::query_scalar::<_, bool>(
+            "SELECT \"updatedAt\" > \"createdAt\" FROM core.file WHERE id = $1",
+        )
+        .bind(file_id)
+        .fetch_one(&fixture.state.core_pool)
+        .await
+        .expect("comparing the completion timestamps");
+        assert!(
+            completion_bumped_updated_at,
+            "completing an upload must refresh the row timestamps"
+        );
 
         cleanup_stale_files_at(&fixture.state, Utc::now())
             .await
@@ -2484,6 +2496,17 @@ mod db_tests {
             .expect("counting the tombstone"),
             1,
             "the cancelled upload must stay tombstoned until its objects are gone"
+        );
+        let cancellation_bumped_updated_at = sqlx::query_scalar::<_, bool>(
+            "SELECT \"updatedAt\" > \"createdAt\" FROM core.file WHERE id = $1",
+        )
+        .bind(file_id)
+        .fetch_one(&fixture.state.core_pool)
+        .await
+        .expect("comparing the tombstone timestamps");
+        assert!(
+            cancellation_bumped_updated_at,
+            "the cancellation claim must refresh the row timestamps"
         );
         assert!(
             stored.exists(),
