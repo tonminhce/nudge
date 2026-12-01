@@ -2339,6 +2339,179 @@ rows and asserts filtering, `lastActiveAt DESC` order, `isCurrent`, and the `Use
 4. `aggregatePeople` / `findOneWorkspaceMember` validation lives on `/graphql`, unaddressed here.
 5. The settings "Devices" leaf (`:1317`) still renders the section shell only — consuming
    `currentUserSessions` is a frontend change in another lane.
+
+### Credential wording, leaf ordering and payload selection on the remaining metadata roots (2026-12-01, feature/backend-validation-rest)
+
+Lane worktree off main `ae5b3cc` (branch tip at start: `6df8b45`). Owns
+`crates/server/src/metadata/api*` and `rust/tools/` probe scripts only; the reference stays
+read-only (`http://127.0.0.1:3001/metadata`, no token, so nothing dispatches or writes).
+
+**The wording split the reference actually implements.** Twenty registers
+`removeSuggestionInErrorsRule` (`error.message.replace(/ Did you mean[^?]*\?/g, '')`) and
+`NoSchemaIntrospectionCustomRule` through the hook
+`useDisableIntrospectionAndSuggestionsForUnauthenticatedUsers`, gated on
+`!isDefined(context.req.workspace) && isProductionEnvironment`. Two consequences the port did not
+have before this lane:
+
+1. unauthenticated `/metadata` validation errors carry **no** `Did you mean …?` hints;
+   authenticated ones do. Encoded as `without_suggestion` `selection.rs:2299` +
+   `hide_suggestions` `selection.rs:2319`, wired at `metadata/api.rs:215-219` behind
+   `has_bearer_token` (`api.rs:656`, same shape as `auth/csrf.rs:13`);
+2. variable-coercion errors keep their hints on both sides because they bypass
+   `ValidationContext.reportError` — pinned by `variable_coercion_errors_keep_their_suggestions`
+   (`selection.rs:2869`) and by the strip being gated on `!outcome.coerce`.
+
+Credential matrix measured live on the same three documents (`getViews(viewTypes:[KANBA])`,
+`createView(input:{namx:"a"})`, `getViews(viewType:1)`):
+
+| credential | reference | port |
+| --- | --- | --- |
+| none | validation errors, hints stripped | validation errors, hints stripped |
+| `Bearer <garbage>` | `Token invalid.` — auth answers before validation | validation errors **with** hints |
+| valid (from `reference4.json` capture) | validation errors with hints | n/a (any bearer takes this branch) |
+
+The middle row is the residual in *Residuals* §5, not a wording bug.
+
+**Leaf rule and rule order.** graphql-js 16.14.2 puts `ScalarLeafs` (specifiedRules index 134)
+before `ValuesOfCorrectType` (148) and `ProvidedRequiredArguments` (149, reports on `leave`), so a
+root that is both argument-less and over-selected reports the leaf error first. `validate()`
+(`selection.rs:2583`) now emits both directions before `validate_arguments`:
+`Field "X" of type "T" must have a selection of subfields. Did you mean "X { ... }"?` and
+`Field "X" must not have a selection since type "T" has no subfields.` — pinned by
+`boolean_roots_reject_a_selection_before_their_arguments` (`selection.rs:3312`) and the reworked
+`a_root_without_a_selection_is_rejected_with_the_full_type_text`.
+
+**Analytics input is discriminated, not permissive.** Twenty's
+`create-analytics.input.js` requires `type === 'pageview' && name` or
+`type === 'track' && event`, else `EventLogEmitterException('Invalid analytics input',
+INVALID_TYPE)` → wire `200 BAD_USER_INPUT` + `subCode: INVALID_TYPE`. Implemented in
+`handlers.rs:1816` (`track_analytics`); DB-backed cases at `collections.rs:675` (TRACK+event
+accepted, TRACK+name rejected, PAGEVIEW+empty name rejected).
+
+**Payload selection now validated on mutation roots.** `ROOT_FIELDS` (`selection.rs:841`) gained
+the 18 mutation roots whose result type exists in `TYPE_REGISTRY`:
+
+| root | result type probed | reference message | port verdict |
+| --- | --- | --- | --- |
+| `createOneObject` | `Object` | `Cannot query field "object"/"bogusZzz" on type "Object".` | same |
+| `updateOneObject` | `Object` | same wrapper rejection | same |
+| `deleteOneObject` | `Object` | `… on type "Object".` | same |
+| `createOneField` / `updateOneField` | `Field` | arg errors then `… on type "Field".` | same order |
+| `createManyViewFields` | `ViewField` (list unwrapped) | `… on type "ViewField".` | same |
+| `createView` | `View`, child `viewGroups`→`ViewGroup` | arg errors then `… on type "View"/"ViewGroup".` | same |
+| `updateViewSort` | `ViewSort` | `… on type "ViewSort".` after required-arg error | same |
+| `createOneIndex` | `Index` | `… on type "Index".` after 3 input errors | pinned by unit test |
+| `createViewField`/`deleteViewField`/`updateViewField` | `ViewField` | table entry, live case not run | code path shared |
+| `createViewFilter`/`updateViewFilter`/`updateView`/`deleteOneField`/`deleteOneIndex` | `ViewFilter`/`View`/`Field`/`Index` | table entry, live case not run | code path shared |
+
+Wrapper selections such as `createOneObject(...){ object{ id } }` are **not** reference-valid — the
+reference resolves the mutation to `Object` directly — so the six `selection::tests` documents that
+used the wrapper now select the result fields directly, and the previous
+`object_wrapped_mutation_payloads_are_not_subfield_validated` test is replaced by
+`mutation_payload_selections_are_validated_against_the_result_type` (`selection.rs:3490`).
+`deleteView`/`destroyView`/`destroyViewFilter`/`destroyViewSort`/`deleteWebhook(id:)` stay outside
+`is_validated_root` (`selection.rs:2578`) because the port returns payload wrappers there.
+
+**Nested registry children.** The `Object` entry in `TYPE_REGISTRY` had an empty children tuple, so
+`object(id:…){ fields{ edges{ node{ bogus } } } }` validated nothing below `Object`. Filled with the
+types the reference names: `fields`→`ObjectFieldsConnection`, `fieldsList`→`Field`,
+`indexMetadatas`→`ObjectIndexMetadatasConnection`, `indexMetadataList`→`Index`,
+`searchFieldMetadataList`→`SearchField`; `ObjectFieldsConnection`/`FieldEdge`/`IndexEdge` and their
+`node` children already existed. `fields{ totalCount }` is rejected on both sides
+(`ObjectFieldsConnection` exposes only `edges`/`pageInfo`). Pinned by
+`object_children_validate_through_their_reference_connection_types` (`selection.rs:3431`).
+
+**Probe method.**
+
+```
+python3 rust/tools/validation-probe-rest.py reference http://127.0.0.1:3001 /tmp/blr/reference-unauth4.json
+python3 rust/tools/validation-probe-rest.py port      http://127.0.0.1:3119 /tmp/blr/port-unauth4.json
+python3 rust/tools/front-doc-sweep.py /tmp/blr/validation-registry.json \
+        /tmp/blr/ref-noauth.json /tmp/blr/port-noauth.json --docs /tmp/blr/front-docs-endpoint.json
+python3 rust/tools/build-validation-artifact.py /tmp/blr/reference-unauth4.json /tmp/blr/port-unauth4.json \
+        /tmp/blr/prior.json <OUT.json> /tmp/blr/front-doc-sweep-ep.json
+```
+
+The second server on `:3119` runs the lane binary with `NODE_PORT` + `NUDGE_FRONTEND_DIST`
+(`/tmp/blr-server.env`, DB `blr_probe_fresh` on 5433, redis 6380). `front-doc-sweep.py` now takes
+one endpoint per document (`path@/graphql`, default `/metadata`), so records-plane documents no
+longer look like metadata rejects; the routing list is generated from the dispatch arms in
+`handlers.rs` by `/tmp/blr/build-front-docs.py`. Both sides ran with no credential
+(`credential: "none"` is recorded in the artifact).
+
+Evidence: `parity/backend/validation-probe-2026-12-01.json` (`summary` 171 match / 89 differing /
+12 one-sided, 17 `/rest` rows, `front_document_sweeps` 47 shipped documents, prior lane table kept
+under `server_validation_lane`), plus `/tmp/blr/reference-unauth4.json`,
+`/tmp/blr/port-unauth4.json`, `/tmp/blr/front-doc-sweep-ep.json`,
+`/tmp/blr/reference4.json` (authenticated reference capture, hints present),
+`/tmp/blr/port-3119.log`.
+
+Shipped-document sweep: 30 both-accept, 10 both-reject-identical, 6 REF-ONLY-REJECT,
+1 both-reject-different, **0 PORT-ONLY-REJECT**.
+
+Grouped causes of the 89 differing rows: 69 auth wording (§1 Residuals), 9 port-extension roots
+deliberately left permissive, 6 enum-quoted literals, 4 Boolean-vs-payload, 1 `/rest` malformed-JSON
+ordering, plus the 12 one-sided rows the probe marks REFERENCE-only or PORT-only on purpose
+(`commandMenuItems.valid`, `destroyViewFilter.valid_id`, `createOneObject.data_arg`, …).
+
+**Tests.** `selection::tests` 37 cases (no DB), `metadata::api::` 154 cases with
+`NUDGE_TEST_BASE_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres
+TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15`. Added here:
+`requests_without_a_credential_lose_every_validation_suggestion`,
+`variable_coercion_errors_keep_their_suggestions`,
+`only_the_suggestion_clause_between_spaces_and_a_question_mark_is_cut`,
+`boolean_roots_reject_a_selection_before_their_arguments`,
+`object_children_validate_through_their_reference_connection_types`,
+`mutation_payload_selections_are_validated_against_the_result_type`,
+`an_empty_bearer_scheme_leaves_the_metadata_request_credential_less` (`api.rs`), and the three
+analytics discriminator cases in `collections.rs`.
+
+**Code pointers.** `selection.rs:31` `TYPE_REGISTRY`, `:841` `ROOT_FIELDS`, `:893`
+`ROOT_TYPE_TEXTS`, `:955` `ARG_SPECS`, `:2299` `without_suggestion`, `:2319` `hide_suggestions`,
+`:2578` `is_validated_root`, `:2583` `validate`, `:2637` `response_status`; `metadata/api.rs:209`
+validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
+`metadata/api/handlers.rs:1816` `track_analytics`.
+
+**Residuals (open, not done here).**
+1. Auth error wording: reference `Missing authentication token` vs port
+   `Missing authorization header` (`auth/middleware.rs:451`, `auth/workspace_lifecycle.rs:1492`).
+   Auth is not an owned file in this lane; 69 artifact rows.
+2. Quoted enum literals: the parser folds a bare enum name and a quoted string into the same JSON
+   string (`graphql.rs:737`), so the port answers
+   `Value "BOGUS" does not exist in "ViewType" enum.` where graphql-js answers
+   `Enum "ViewType" cannot represent non-enum value: "BOGUS".`, and *accepts*
+   `viewTypes:["TABLE"]` where the reference rejects it. Closing it needs a value-kind the
+   serde_json-based `Value` cannot carry, i.e. a change in the runner-side representation.
+3. No `Unknown type "X".` / `Variable "$y" is never used in operation "V".` rules: `TYPE_REGISTRY`
+   covers 50 object types, not the reference's whole type universe, and reference introspection is
+   disabled for the credential state these probes run in. Silent acceptance today.
+4. Front documents the reference rejects but the port serves: `DestroyViewInput` /
+   `DestroyViewFilterInput` / `DestroyViewSortInput` + `destroyView{ id }` wrapper
+   (`front-app/src/records.rs:746`, `:749`, `:751`), `commandMenuItems(paging:filter:)` args
+   (`records.rs:62`), `currentUser{ timeZone dateFormat }` (`settings.rs:31`, `auth.rs:461`), and
+   `recordPermissions` which has no server handler at all
+   (`record_merge.rs:30`). These are schema/frontend surfaces, not validator settings.
+5. Ordering with a presented-but-invalid credential: the reference fails auth before validation
+   (`Token invalid.`), the port validates first, and `has_bearer_token` therefore keeps the hints
+   for a token the reference would never resolve. Tied to the same auth coupling as §1.
+6. Legacy roots `views`/`viewFields`/`viewFilters`/`viewSorts` stay dispatchable
+   (`handlers.rs:143`, `:158-160`) while the reference answers
+   `Cannot query field "views" on type "Query".`; removal is an ops-shape change, not validation.
+7. `isPrivate` is declared in the port's `CreateViewInput`/`UpdateViewInput`
+   (`selection.rs:1494`, `:1884`) and rejected by the reference.
+8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port; the reference answers
+   `GraphQL introspection has been disabled…` unauthenticated.
+
+**Gates.**
+
+```
+cargo fmt --all
+NUDGE_TEST_BASE_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres \
+TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15 \
+CARGO_TARGET_DIR=/tmp/blr-target cargo test -j 2 -p nudge-server --bins metadata::api::
+CARGO_TARGET_DIR=/tmp/blr-target cargo clippy -j 2 --bins --tests -p nudge-server -- -D warnings
+```
+
 ### Empty-state residual pairs closed (2026-12-01, feature/empty-state-residuals)
 
 Lane worktree off main b843521; owns `crates/front-app/src/record_empty_state.rs`,

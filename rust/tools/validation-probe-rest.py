@@ -23,6 +23,8 @@ TOKEN_RE = re.compile(r"eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]
 REFERENCE = "reference"
 PORT = "port"
 
+OP_PATH = {"graphql_transport": "/graphql"}
+
 
 def scrub(text):
     return UUID_RE.sub("<uuid>", TOKEN_RE.sub("<jwt>", text))
@@ -54,6 +56,45 @@ OPS = {
         "objectMetadataId_wrong_type_variable": (
             "query O($objectMetadataId: String){ getViews(objectMetadataId:$objectMetadataId){ id } }",
             {"objectMetadataId": 12345},
+            None,
+        ),
+        "viewTypes_quoted_valid_literal": (
+            'query{ getViews(viewTypes:["TABLE"]){ id } }',
+            {},
+            None,
+        ),
+        "viewTypes_quoted_bogus_literal": (
+            'query{ getViews(viewTypes:["BOGUS"]){ id } }',
+            {},
+            None,
+        ),
+        "viewTypes_near_miss_literal": (
+            "query{ getViews(viewTypes:TABLEE){ id } }",
+            {},
+            None,
+        ),
+        "viewTypes_number_literal": ("query{ getViews(viewTypes:1){ id } }", {}, None),
+        "viewTypes_list_bool_literal": ("query{ getViews(viewTypes:[true]){ id } }", {}, None),
+        "viewTypes_list_null_literal": ("query{ getViews(viewTypes:[null]){ id } }", {}, None),
+        "viewTypes_null_literal": ("query{ getViews(viewTypes:null){ id } }", {}, None),
+        "viewTypes_single_string_variable": (
+            "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }",
+            {"viewTypes": "TABLE"},
+            None,
+        ),
+        "viewTypes_number_variable": (
+            "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }",
+            {"viewTypes": [1]},
+            None,
+        ),
+        "viewTypes_list_null_variable": (
+            "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }",
+            {"viewTypes": ["TABLE", None]},
+            None,
+        ),
+        "viewTypes_near_miss_variable": (
+            "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }",
+            {"viewTypes": ["TABLEE"]},
             None,
         ),
         "unauthenticated": ("query{ getViews{ id } }", {}, "unauthenticated"),
@@ -258,6 +299,51 @@ OPS = {
             'query{ object(universalIdentifier:"x"){ id } }', {}, None
         ),
         "missing_required_arg": ("query{ object{ id } }", {}, None),
+        "nested_fields_connection": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ fields{ bogusZzz } } }',
+            {},
+            None,
+        ),
+        "nested_fields_edge": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ fields{ edges{ bogusZzz } } } }',
+            {},
+            None,
+        ),
+        "nested_fields_node": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ fields{ edges{ node{ bogusZzz } } } } }',
+            {},
+            None,
+        ),
+        "nested_fields_total_count": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ fields{ totalCount } } }',
+            {},
+            None,
+        ),
+        "nested_fields_list": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ fieldsList{ bogusZzz } } }',
+            {},
+            None,
+        ),
+        "nested_index_metadatas_edge": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ indexMetadatas{ edges{ bogusZzz } } } }',
+            {},
+            None,
+        ),
+        "nested_index_metadata_list": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ indexMetadataList{ bogusZzz } } }',
+            {},
+            None,
+        ),
+        "nested_search_fields": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ searchFieldMetadataList{ bogusZzz } } }',
+            {},
+            None,
+        ),
+        "nested_valid_deep": (
+            'query{ object(id:"00000000-0000-4000-8000-000000000001"){ fields{ edges{ node{ id name } } pageInfo{ hasNextPage } } } }',
+            {},
+            None,
+        ),
     },
     "field": {
         "valid": ('query{ field(id:"00000000-0000-4000-8000-000000000001"){ id } }', {}, None),
@@ -265,6 +351,16 @@ OPS = {
             'query{ field(id:"00000000-0000-4000-8000-000000000001"){ bogusZzz } }', {}, None
         ),
         "missing_required_arg": ("query{ field{ id } }", {}, None),
+        "nested_relation": (
+            'query{ field(id:"00000000-0000-4000-8000-000000000001"){ relation{ bogusZzz } } }',
+            {},
+            None,
+        ),
+        "nested_object": (
+            'query{ field(id:"00000000-0000-4000-8000-000000000001"){ object{ fields{ bogusZzz } } } }',
+            {},
+            None,
+        ),
     },
     "getPageLayout": {
         "valid": (
@@ -338,6 +434,16 @@ OPS = {
             {},
             None,
         ),
+        "payload_wrapper_selection": (
+            'mutation{ createOneObject(input:{object:{nameSingular:"probe", namePlural:"probes", labelSingular:"Probe", labelPlural:"Probes"}}){ object{ id } } }',
+            {},
+            None,
+        ),
+        "payload_nested_unknown_subfield": (
+            'mutation{ createOneObject(input:{object:{nameSingular:"probe", namePlural:"probes", labelSingular:"Probe", labelPlural:"Probes"}}){ fields{ bogusZzz } } }',
+            {},
+            None,
+        ),
         "data_arg": (
             'mutation{ createOneObject(data:{nameSingular:"probe"}){ id } }', {}, PORT
         ),
@@ -370,6 +476,16 @@ OPS = {
             PORT,
         ),
         "missing_required_arg": ("mutation{ updateOneObject{ id } }", {}, None),
+        "payload_wrapper_selection": (
+            'mutation{ updateOneObject(input:{id:"00000000-0000-4000-8000-000000000001", update:{nameSingular:"probe"}}){ object{ id } } }',
+            {},
+            None,
+        ),
+        "payload_unknown_subfield": (
+            'mutation{ updateOneObject(input:{id:"00000000-0000-4000-8000-000000000001", update:{nameSingular:"probe"}}){ bogusZzz } }',
+            {},
+            None,
+        ),
         "unknown_input_field": (
             'mutation{ updateOneObject(input:{bogusProp:1}){ id } }', {}, None
         ),
@@ -381,6 +497,11 @@ OPS = {
             None,
         ),
         "missing_required_arg": ("mutation{ deleteOneObject{ id } }", {}, None),
+        "payload_unknown_subfield": (
+            'mutation{ deleteOneObject(input:{id:"00000000-0000-4000-8000-000000000001"}){ bogusZzz } }',
+            {},
+            None,
+        ),
         "unknown_input_field": ("mutation{ deleteOneObject(input:{bogusProp:1}){ id } }", {}, None),
     },
     "createOneField": {
@@ -390,6 +511,16 @@ OPS = {
             None,
         ),
         "missing_required_arg": ("mutation{ createOneField{ id } }", {}, None),
+        "payload_wrapper_selection": (
+            'mutation{ createOneField(input:{field:{nameSingular:"probe"}}){ field{ id } } }',
+            {},
+            None,
+        ),
+        "payload_unknown_subfield": (
+            'mutation{ createOneField(input:{field:{nameSingular:"probe"}}){ bogusZzz } }',
+            {},
+            None,
+        ),
         "unknown_arg": ('mutation{ createOneField(bogusArg:1, input:{field:{}}){ id } }', {}, None),
         "unknown_input_field": ("mutation{ createOneField(input:{bogusProp:1}){ id } }", {}, None),
         "field_unknown_key": (
@@ -406,6 +537,16 @@ OPS = {
             None,
         ),
         "missing_required_arg": ("mutation{ updateOneField{ id } }", {}, None),
+        "payload_unknown_subfield": (
+            'mutation{ updateOneField(input:{id:"00000000-0000-4000-8000-000000000001", update:{labelSingular:"Probe"}}){ bogusZzz } }',
+            {},
+            None,
+        ),
+        "payload_nested_unknown_subfield": (
+            'mutation{ updateOneField(input:{id:"00000000-0000-4000-8000-000000000001", update:{labelSingular:"Probe"}}){ object{ bogusZzz } } }',
+            {},
+            None,
+        ),
     },
     "deleteOneField": {
         "valid_input": (
@@ -455,11 +596,38 @@ OPS = {
     },
     "createView": {
         "valid_input": ('mutation{ createView(input:{key:"probe"}){ id } }', {}, None),
+        "payload_unknown_subfield": ('mutation{ createView(input:{key:"probe"}){ bogusZzz } }', {}, None),
+        "payload_nested_unknown_subfield": (
+            'mutation{ createView(input:{key:"probe"}){ viewGroups{ bogusZzz } } }', {}, None
+        ),
+        "port_extension_input": (
+            'mutation{ createView(input:{name:"p",objectMetadataId:"00000000-0000-4000-8000-000000000001",icon:"List",type:TABLE,isPrivate:true}){ id } }',
+            {},
+            None,
+        ),
+        "port_extension_input_variable": (
+            "mutation C($input: CreateViewInput!){ createView(input:$input){ id } }",
+            {
+                "input": {
+                    "name": "p",
+                    "objectMetadataId": "00000000-0000-4000-8000-000000000001",
+                    "icon": "List",
+                    "type": "TABLE",
+                    "isPrivate": True,
+                }
+            },
+            None,
+        ),
         "missing_required_arg": ("mutation{ createView{ id } }", {}, None),
     },
     "updateView": {
         "valid_input": (
             'mutation{ updateView(id:"00000000-0000-4000-8000-000000000001", input:{name:"probe"}){ id } }',
+            {},
+            None,
+        ),
+        "port_extension_input": (
+            'mutation{ updateView(id:"00000000-0000-4000-8000-000000000001", input:{isPrivate:true}){ id } }',
             {},
             None,
         ),
@@ -512,6 +680,7 @@ OPS = {
     },
     "createManyViewFields": {
         "valid_inputs": ("mutation{ createManyViewFields(inputs:[]){ id } }", {}, None),
+        "payload_unknown_subfield": ("mutation{ createManyViewFields(inputs:[]){ bogusZzz } }", {}, None),
         "missing_required_arg": ("mutation{ createManyViewFields{ id } }", {}, None),
     },
     "createViewFilter": {
@@ -573,6 +742,11 @@ OPS = {
     "updateViewSort": {
         "valid_input": (
             'mutation{ updateViewSort(input:{id:"00000000-0000-4000-8000-000000000001", direction:DESC}){ id } }',
+            {},
+            None,
+        ),
+        "payload_unknown_subfield": (
+            'mutation{ updateViewSort(input:{id:"00000000-0000-4000-8000-000000000001", direction:DESC}){ bogusZzz } }',
             {},
             None,
         ),
@@ -670,6 +844,74 @@ OPS = {
         "viewFilters_unknown_root": ("query{ viewFilters{ id } }", {}, None),
         "viewSorts_unknown_root": ("query{ viewSorts{ id } }", {}, None),
     },
+    "findManyApplications": {
+        "valid": ("query{ findManyApplications{ id } }", {}, None),
+        "unknown_subfield": ("query{ findManyApplications{ bogusZzz } }", {}, None),
+        "unknown_arg": ("query{ findManyApplications(bogusArg:1){ id } }", {}, None),
+        "no_selection": ("query{ findManyApplications }", {}, None),
+    },
+    "findManyLogicFunctions": {
+        "valid": ("query{ findManyLogicFunctions{ id } }", {}, None),
+        "unknown_subfield": ("query{ findManyLogicFunctions{ bogusZzz } }", {}, None),
+        "unknown_arg": ("query{ findManyLogicFunctions(bogusArg:1){ id } }", {}, None),
+        "no_selection": ("query{ findManyLogicFunctions }", {}, None),
+    },
+    "frontComponents": {
+        "valid": ("query{ frontComponents{ id } }", {}, None),
+        "unknown_subfield": ("query{ frontComponents{ bogusZzz } }", {}, None),
+        "unknown_arg": ("query{ frontComponents(bogusArg:1){ id } }", {}, None),
+        "no_selection": ("query{ frontComponents }", {}, None),
+    },
+    "getPageLayouts": {
+        "valid": ("query{ getPageLayouts{ id } }", {}, None),
+        "unknown_subfield": ("query{ getPageLayouts{ bogusZzz } }", {}, None),
+        "unknown_arg": ("query{ getPageLayouts(bogusArg:1){ id } }", {}, None),
+        "no_selection": ("query{ getPageLayouts }", {}, None),
+        "pageLayoutType_bogus_literal": (
+            "query{ getPageLayouts(pageLayoutType:NOT_A_TYPE){ id } }", {}, None
+        ),
+        "pageLayoutType_bogus_variable": (
+            "query P($pageLayoutType: PageLayoutType){ getPageLayouts(pageLayoutType:$pageLayoutType){ id } }",
+            {"pageLayoutType": "NOT_A_TYPE"},
+            None,
+        ),
+        "pageLayoutType_wrong_type_variable": (
+            "query P($pageLayoutType: PageLayoutType){ getPageLayouts(pageLayoutType:$pageLayoutType){ id } }",
+            {"pageLayoutType": 12345},
+            None,
+        ),
+        "objectMetadataId_wrong_type_variable": (
+            "query O($objectMetadataId: String){ getPageLayouts(objectMetadataId:$objectMetadataId){ id } }",
+            {"objectMetadataId": 12345},
+            None,
+        ),
+    },
+    "myConnectedAccounts": {
+        "valid": ("query{ myConnectedAccounts{ id } }", {}, None),
+        "unknown_subfield": ("query{ myConnectedAccounts{ bogusZzz } }", {}, None),
+        "unknown_arg": ("query{ myConnectedAccounts(bogusArg:1){ id } }", {}, None),
+        "no_selection": ("query{ myConnectedAccounts }", {}, None),
+    },
+    "navigationMenuItems": {
+        "valid": ("query{ navigationMenuItems{ id } }", {}, None),
+        "unknown_subfield": ("query{ navigationMenuItems{ bogusZzz } }", {}, None),
+        "unknown_arg": ("query{ navigationMenuItems(bogusArg:1){ id } }", {}, None),
+        "no_selection": ("query{ navigationMenuItems }", {}, None),
+    },
+    "graphql_transport": {
+        "unknown_subfield": (
+            "query{ aggregatePeople(objectMetadataId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+            {},
+            None,
+        ),
+        "unknown_arg": (
+            "query{ aggregatePeople(bogusArg:1){ count } }",
+            {},
+            None,
+        ),
+        "unknown_root": ("query{ bogusRootZzz{ id } }", {}, None),
+        "missing_required_arg": ("query{ findOneWorkspaceMember{ id } }", {}, None),
+    },
     "unknown_root": {
         "bogus_root": ("query{ bogusRootZzz{ id } }", {}, None),
         "empty_selection": ("query{ getViews }", {}, None),
@@ -698,9 +940,9 @@ REST_CASES = [
 ]
 
 
-def post_graphql(base, payload, token):
+def post_graphql(base, payload, token, path="/metadata"):
     req = urllib.request.Request(
-        base.rstrip("/") + "/metadata",
+        base.rstrip("/") + path,
         data=json.dumps(payload).encode(),
         method="POST",
     )
@@ -769,17 +1011,24 @@ def main():
     token = None
     if len(sys.argv) > 4:
         token = json.load(open(sys.argv[4]))["token"]
-    result = {"label": label, "base": base, "ops": {}, "rest": {}}
+    result = {
+        "label": label,
+        "base": base,
+        "credential": "token" if token else "none",
+        "ops": {},
+        "rest": {},
+    }
     for op, scenarios in OPS.items():
-        entry = {"endpoint": "/metadata"}
+        path = OP_PATH.get(op, "/metadata")
+        entry = {"endpoint": path}
         for name, (query, variables, scope) in scenarios.items():
-            if scope and scope != audience:
+            if scope in (REFERENCE, PORT) and scope != audience:
                 continue
             call_token = None if scope == "unauthenticated" else token
             payload = {"query": query}
             if variables:
                 payload["variables"] = variables
-            status, body = post_graphql(base, payload, call_token)
+            status, body = post_graphql(base, payload, call_token, path)
             entry[name] = summarise(status, body)
         result["ops"][op] = entry
     for method, path, body in REST_CASES:

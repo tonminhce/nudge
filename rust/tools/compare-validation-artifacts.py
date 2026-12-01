@@ -37,24 +37,31 @@ def normalise_body(body):
 
 def shape(result):
     if not isinstance(result, dict) or "http" not in result:
-        return "<not probed>"
+        return None, "<not probed>"
     errors = result.get("errors")
     if errors is None:
-        return normalise_body(result.get("body"))
+        return (result["http"], normalise_body(result.get("body"))), normalise_body(result.get("body"))
     if not errors:
-        return "%s %s" % (result["http"], "DATA" if result.get("hasData") else "EMPTY")
-    parts = [error.get("code", "?") for error in errors]
-    messages = [error.get("message", "") for error in errors]
-    return "%s %s :: %s" % (result["http"], ",".join(parts[:3]), " | ".join(messages)[:150])
+        verdict = "%s %s" % (result["http"], "DATA" if result.get("hasData") else "EMPTY")
+        return (result["http"], (), ()), verdict
+    codes = tuple(error.get("code", "?") for error in errors)
+    messages = tuple(error.get("message", "") for error in errors)
+    verdict = "%s %s :: %s" % (result["http"], ",".join(codes), " | ".join(messages))
+    return (result["http"], codes, messages), "%s %s :: %s" % (
+        result["http"],
+        ",".join(codes[:3]),
+        " | ".join(messages)[:150],
+    )
 
 
 def flatten(artifact):
     rows = {}
     for op, scenarios in (artifact.get("ops") or {}).items():
+        endpoint = scenarios.get("endpoint") or "/metadata"
         for scenario, result in scenarios.items():
             if scenario == "endpoint":
                 continue
-            rows["metadata %s.%s" % (op, scenario)] = result
+            rows["%s %s.%s" % (endpoint.strip("/"), op, scenario)] = result
     for path, result in (artifact.get("rest") or {}).items():
         rows["rest %s" % path] = result
     return rows
@@ -66,23 +73,38 @@ def main() -> int:
     reference = flatten(json.load(open(sys.argv[1])))
     port = flatten(json.load(open(sys.argv[2])))
     differing = 0
+    one_sided = 0
     rows = []
     for key in sorted(set(reference) | set(port)):
-        left = shape(reference.get(key))
-        right = shape(port.get(key))
-        differs = left != right
-        differing += int(differs)
-        rows.append((key, left, right, differs))
+        left = shape(reference.get(key))[0]
+        right = shape(port.get(key))[0]
+        left_text = shape(reference.get(key))[1]
+        right_text = shape(port.get(key))[1]
+        if left is None or right is None:
+            one_sided += 1
+            differs = True
+            verdict = "one-sided"
+        else:
+            differs = left != right
+            differing += int(differs)
+            verdict = "DIFF" if differs else "match"
+        rows.append((key, left_text, right_text, differs, verdict))
     with open(sys.argv[3], "w") as handle:
         handle.write("# metadata and REST validation probe comparison\n\n")
         handle.write("| case | reference | port | verdict |\n| --- | --- | --- | --- |\n")
-        for key, left, right, differs in rows:
+        for key, left, right, _, verdict in rows:
             handle.write(
-                "| %s | %s | %s | %s |\n" % (key, left.replace("|", "\\|"), right.replace("|", "\\|"), "DIFF" if differs else "match")
+                "| %s | %s | %s | %s |\n" % (key, left.replace("|", "\\|"), right.replace("|", "\\|"), verdict)
             )
-        handle.write("\n%d differing cases of %d probed\n" % (differing, len(rows)))
-    print("%d differing cases of %d" % (differing, len(rows)))
-    for key, left, right, differs in rows:
+        handle.write(
+            "\n%d differing cases of %d comparable, %d one-sided (port-shaped or reference-only queries)\n"
+            % (differing, len(rows) - one_sided, one_sided)
+        )
+    print(
+        "%d differing cases of %d comparable, %d one-sided"
+        % (differing, len(rows) - one_sided, one_sided)
+    )
+    for key, left, right, differs, verdict in rows:
         if differs:
             print("DIFF %-52s\n  ref  %s\n  port %s" % (key, left, right))
     return 0
