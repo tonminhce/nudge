@@ -1,7 +1,9 @@
 use serde_json::Value;
 
 use super::errors::GraphQlError;
+use super::graphql::lit_from_json;
 use super::graphql::FieldSelection;
+use super::graphql::Lit;
 use super::graphql::OperationKind;
 
 const TYPENAME: &str = "__typename";
@@ -2364,13 +2366,13 @@ fn validate_selection(
 }
 
 fn validate_input_value(
-    value: &Value,
+    lit: &Lit,
     type_ref: &str,
     kind: &str,
     from_var: bool,
     outcome: &mut ValidationOutcome,
 ) {
-    if value.is_null() {
+    if lit.value.is_null() {
         if is_required(type_ref) {
             push(
                 outcome,
@@ -2387,21 +2389,29 @@ fn validate_input_value(
     }
 
     if is_list_type(type_ref) {
-        match value {
-            Value::Array(items) => {
-                for item in items {
-                    validate_input_value(item, list_item_type(type_ref), kind, from_var, outcome);
-                }
+        if lit.value.is_array() {
+            for item in &lit.items {
+                validate_input_value(item, list_item_type(type_ref), kind, from_var, outcome);
             }
-            other => validate_input_value(other, list_item_type(type_ref), kind, from_var, outcome),
+        } else {
+            validate_input_value(lit, list_item_type(type_ref), kind, from_var, outcome);
         }
 
         return;
     }
 
     if let Some(enum_name) = kind.strip_prefix("E:") {
-        if let Some(text) = value.as_str() {
-            if !enum_has(enum_name, text) {
+        if let Some(text) = lit.value.as_str() {
+            if !from_var && lit.quoted {
+                push(
+                    outcome,
+                    false,
+                    format!(
+                        "Enum \"{enum_name}\" cannot represent non-enum value: {}.",
+                        lit.value
+                    ),
+                );
+            } else if !enum_has(enum_name, text) {
                 push(
                     outcome,
                     from_var,
@@ -2415,13 +2425,19 @@ fn validate_input_value(
             push(
                 outcome,
                 true,
-                format!("Enum \"{enum_name}\" cannot represent non-string value: {value}."),
+                format!(
+                    "Enum \"{enum_name}\" cannot represent non-string value: {}.",
+                    lit.value
+                ),
             );
         } else {
             push(
                 outcome,
                 false,
-                format!("Enum \"{enum_name}\" cannot represent non-enum value: {value}."),
+                format!(
+                    "Enum \"{enum_name}\" cannot represent non-enum value: {}.",
+                    lit.value
+                ),
             );
         }
 
@@ -2429,17 +2445,17 @@ fn validate_input_value(
     }
 
     if let Some(input_name) = kind.strip_prefix("I:") {
-        validate_input_object(value, input_name, type_ref, from_var, outcome);
+        validate_input_object(lit, input_name, type_ref, from_var, outcome);
         return;
     }
 
-    if let Some(message) = scalar_message(named_type(type_ref), value) {
+    if let Some(message) = scalar_message(named_type(type_ref), &lit.value) {
         push(outcome, from_var, message);
     }
 }
 
 fn validate_input_object(
-    value: &Value,
+    lit: &Lit,
     input_name: &str,
     type_ref: &str,
     from_var: bool,
@@ -2449,14 +2465,14 @@ fn validate_input_object(
         return;
     };
 
-    let Some(object) = value.as_object() else {
+    let Some(object) = lit.value.as_object() else {
         push(
             outcome,
             from_var,
             if from_var {
                 format!("Expected type \"{input_name}\" to be an object.")
             } else {
-                format!("Expected value of type \"{type_ref}\", found {value}.")
+                format!("Expected value of type \"{type_ref}\", found {}.", lit.value)
             },
         );
 
@@ -2482,7 +2498,7 @@ fn validate_input_object(
         }
     }
 
-    for (key, item) in object {
+    for (key, item_value) in object {
         let Some(&(_, field_type, _, field_kind)) =
             fields.iter().find(|(name, _, _, _)| *name == key)
         else {
@@ -2497,7 +2513,16 @@ fn validate_input_object(
             continue;
         };
 
-        validate_input_value(item, field_type, field_kind, from_var, outcome);
+        match lit.fields.iter().find(|(name, _)| name == key) {
+            Some((_, child)) => validate_input_value(child, field_type, field_kind, from_var, outcome),
+            None => validate_input_value(
+                &lit_from_json(item_value),
+                field_type,
+                field_kind,
+                from_var,
+                outcome,
+            ),
+        }
     }
 }
 
@@ -2506,6 +2531,7 @@ fn validate_arguments(
     is_mutation: bool,
     raw: &str,
     variables: &Value,
+    arg_lits: &[(String, Lit)],
     outcome: &mut ValidationOutcome,
 ) {
     let Some(spec) = ARG_SPECS
@@ -2542,6 +2568,16 @@ fn validate_arguments(
             continue;
         };
 
+        let lit = if from_var {
+            lit_from_json(value)
+        } else {
+            arg_lits
+                .iter()
+                .find(|(name, _)| name == arg)
+                .map(|(_, parsed)| parsed.clone())
+                .unwrap_or_else(|| lit_from_json(value))
+        };
+
         if let Some(name) = &variable {
             if let Some(declared) = declared_type(raw, name) {
                 if !position_compatible(&declared, type_ref, is_required(type_ref) && !*required) {
@@ -2552,7 +2588,7 @@ fn validate_arguments(
             }
         }
 
-        if value.is_null() {
+        if lit.value.is_null() {
             if !is_required(type_ref) {
                 continue;
             }
@@ -2571,7 +2607,7 @@ fn validate_arguments(
             continue;
         }
 
-        validate_input_value(value, type_ref, kind, from_var, outcome);
+        validate_input_value(&lit, type_ref, kind, from_var, outcome);
     }
 }
 
@@ -2585,6 +2621,7 @@ pub fn validate(
     kind: OperationKind,
     raw: &str,
     variables: &Value,
+    arg_lits: &[(String, Lit)],
 ) -> ValidationOutcome {
     let mut outcome = ValidationOutcome {
         errors: Vec::new(),
@@ -2617,6 +2654,7 @@ pub fn validate(
         kind == OperationKind::Mutation,
         raw,
         variables,
+        arg_lits,
         &mut outcome,
     );
 
@@ -2664,7 +2702,13 @@ mod tests {
         let raw = query.to_string();
         let request = parse_request(body).expect("parse");
         let selected = select_operation(&request).expect("select");
-        let outcome = validate(&selected.field, selected.kind, &raw, &request.variables);
+        let outcome = validate(
+            &selected.field,
+            selected.kind,
+            &raw,
+            &request.variables,
+            &selected.arg_lits,
+        );
         let shaped = outcome
             .errors
             .iter()
@@ -2809,7 +2853,13 @@ mod tests {
         let raw = query.to_string();
         let request = parse_request(body).expect("parse");
         let selected = select_operation(&request).expect("select");
-        validate(&selected.field, selected.kind, &raw, &request.variables)
+        validate(
+            &selected.field,
+            selected.kind,
+            &raw,
+            &request.variables,
+            &selected.arg_lits,
+        )
     }
 
     fn messages(query: &str, variables: Value) -> Vec<String> {
@@ -3416,6 +3466,39 @@ mod tests {
                 "Value \"TABLEE\" does not exist in \"ViewType\" enum. Did you mean the enum value \"TABLE\"?"
             ]
         );
+    }
+
+    #[test]
+    fn quoted_enum_literals_reject_with_the_reference_non_enum_value_wording() {
+        let scalar = "query{ getPageLayouts(pageLayoutType:\"SHARED\"){ id } }";
+        let (codes, coerce) = codes_and_coercion(scalar, json!({}));
+        assert_eq!(codes, vec![GRAPHQL_VALIDATION_FAILED]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(scalar, json!({})),
+            vec!["Enum \"PageLayoutType\" cannot represent non-enum value: \"SHARED\"."]
+        );
+
+        let list = "query{ getViews(viewTypes:[\"BOGUS\"]){ id } }";
+        assert_eq!(
+            messages(list, json!({})),
+            vec!["Enum \"ViewType\" cannot represent non-enum value: \"BOGUS\"."]
+        );
+
+        let valid_quoted = "query{ getViews(viewTypes:[\"TABLE\"]){ id } }";
+        assert_eq!(
+            messages(valid_quoted, json!({})),
+            vec!["Enum \"ViewType\" cannot represent non-enum value: \"TABLE\"."]
+        );
+
+        let nested = "mutation{ createOneField(input:{field:{nameSingular:\"probe\", type:\"TEXT\", objectMetadataId:\"00000000-0000-4000-8000-000000000001\"}}){ id } }";
+        let msgs = messages(nested, json!({}));
+        assert!(msgs
+            .contains(&"Enum \"FieldMetadataType\" cannot represent non-enum value: \"TEXT\"."
+                .to_string()));
+        assert!(msgs
+            .iter()
+            .all(|message| !message.contains("does not exist in \"FieldMetadataType\"")));
     }
 
     #[test]
