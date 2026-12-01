@@ -23,6 +23,8 @@ const SIDES = {
     panel: '[data-side-panel]',
     input: '[data-side-panel] input',
     filterButton: '[data-side-panel] [aria-haspopup], [data-side-panel] button[class*="filter"]',
+    searchPanel: '[data-side-panel]',
+    searchInput: '[data-side-panel] input',
   },
   port: {
     origin: args['port-origin'] ?? 'http://127.0.0.1:3131',
@@ -31,6 +33,8 @@ const SIDES = {
     panel: '.command-menu-panel',
     input: '.command-menu-input',
     filterButton: '.command-menu-panel button[aria-haspopup], .command-menu-filter-trigger',
+    searchPanel: '.command-menu-panel, .command-menu-filter-popup, [class*="searchResult"]',
+    searchInput: '.command-menu-input',
   },
 };
 
@@ -68,16 +72,21 @@ const rowsExpr = (panelSel) => `(() => {
   }));
   const labels = [...panel.querySelectorAll('[role="group"] > [class*="label"], [class*="section-label"], [class*="groupLabel"]')]
     .map((el) => ({ text: text(el).slice(0, 40), style: style(el), box: box(el) })).slice(0, 12);
+  const buttons = [...panel.querySelectorAll('button,[role="button"]')]
+    .map((el) => { const r = el.getBoundingClientRect(); return { text: (el.getAttribute('aria-label') || text(el)).slice(0, 40), haspopup: el.getAttribute('aria-haspopup'), painted: r.width > 4 && r.height > 4 }; })
+    .filter((item) => item.painted).slice(0, 16);
   const active = document.activeElement;
   return {
     found: true,
     url: location.pathname + location.search,
     panelBox: box(panel),
     panelStyle: style(panel),
+    panelText: text(panel).slice(0, 160),
     rowCount: rows.length,
     rowBasis: roleRows.length ? 'role' : 'geometry',
     rows,
     labels,
+    buttons,
     inputValue: active && active.tagName === 'INPUT' ? active.value : null,
     focus: { tag: active ? active.tagName : null, cls: active ? (active.getAttribute('class') || '').slice(0, 50) : null },
     background: {
@@ -86,6 +95,16 @@ const rowsExpr = (panelSel) => `(() => {
       bodyOverflow: getComputedStyle(document.body).overflow,
     },
   };
+})()`;
+
+const clearExpr = `(() => {
+  const el = document.activeElement;
+  if (!el || el.tagName !== 'INPUT') return false;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(el, '');
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
 })()`;
 
 async function runSide(sideName, config) {
@@ -104,14 +123,17 @@ async function runSide(sideName, config) {
     out.auth = auth;
 
     const openMenu = async () => {
+      const initial = await session.evaluate(rowsExpr(config.panel));
+      if (initial.rowCount > 0) return { via: 'already-open', rows: initial };
       const clicked = await clickSelector(session, '[aria-label="Command Menu"]');
       if (!clicked) await pressKey(session, 'k', 'KeyK', 75, 4);
       await settle(1200);
-      return clicked ?? 'meta+k';
+      return { via: clicked ?? 'meta+k', rows: await session.evaluate(rowsExpr(config.panel)) };
     };
 
-    out.commandMenu.openVia = await openMenu();
-    out.commandMenu.defaultRows = await session.evaluate(rowsExpr(config.panel));
+    const menuOpen = await openMenu();
+    out.commandMenu.openVia = menuOpen.via;
+    out.commandMenu.defaultRows = menuOpen.rows;
     await writeFile(`${DIR}/${OUT}-${sideName}-command-default.png`, await session.tab.screenshot());
 
     for (const query of QUERIES) {
@@ -121,8 +143,7 @@ async function runSide(sideName, config) {
         out.commandMenu.queries[query] = { trigger: 'MISSING-INPUT' };
         continue;
       }
-      await pressKey(session, 'a', 'KeyA', 65, 4);
-      await pressKey(session, 'Backspace', 'Backspace', 8, 0);
+      await session.evaluate(clearExpr);
       await typeText(session, query);
       await settle(1800);
       out.commandMenu.queries = out.commandMenu.queries ?? {};
@@ -144,20 +165,84 @@ async function runSide(sideName, config) {
     await settle(800);
     out.commandMenu.afterEscape = await session.evaluate(rowsExpr(config.panel));
 
+    let searchClicked = null;
+    let searchPanel = { found: false };
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      searchClicked = await clickSelector(session, '[aria-label="Search"]');
+      await settle(1400);
+      searchPanel = await session.evaluate(rowsExpr(config.searchPanel));
+      if (searchPanel.found) break;
+    }
+    out.recordSearch = { openVia: searchClicked, opened: searchPanel };
+    for (const query of QUERIES) {
+      if (!(await clickSelector(session, config.searchInput))) {
+        out.recordSearch.queries = out.recordSearch.queries ?? {};
+        out.recordSearch.queries[query] = { trigger: 'MISSING-INPUT' };
+        continue;
+      }
+      await session.evaluate(clearExpr);
+      await typeText(session, query);
+      await settle(2000);
+      out.recordSearch.queries = out.recordSearch.queries ?? {};
+      out.recordSearch.queries[query] = await session.evaluate(rowsExpr(config.searchPanel));
+      await writeFile(
+        `${DIR}/${OUT}-${sideName}-search-${query.replace(/[^a-z0-9]+/gi, '-')}.png`,
+        await session.tab.screenshot(),
+      );
+    }
+    await pressKey(session, 'Escape', 'Escape', 27, 0);
+    await settle(800);
+    out.recordSearch.afterEscape = await session.evaluate(rowsExpr(config.searchPanel));
+
+    await session.goto(`${config.origin}/objects/people`);
+    await session.wait('document.readyState === "complete"', 40000);
+    await settle(7000);
     const baseline = await session.evaluate(`(() => ({
       url: location.pathname + location.search,
       inert: document.querySelectorAll('[inert]').length,
       ariaHidden: document.querySelectorAll('[aria-hidden="true"]').length,
       bodyOverflow: getComputedStyle(document.body).overflow,
+      panels: [...document.querySelectorAll('[data-side-panel], .record-side-panel-shell')].map((el) => { const r = el.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }),
     }))()`);
     out.sidePanel.baseline = baseline;
 
-    const rowClicked = await clickText(session, 'Bob Diaz');
+    let rowClicked = await clickText(session, 'Bob Diaz');
     await settle(2500);
-    out.sidePanel.opened = {
-      trigger: rowClicked,
-      panel: await session.evaluate(rowsExpr('[data-side-panel], .record-side-panel-shell')),
+    let panel = await session.evaluate(rowsExpr('[data-side-panel], .record-side-panel-shell'));
+    if (!panel.found) {
+      const rowBox = await session.evaluate(`(() => {
+        const row = [...document.querySelectorAll('[data-record-id], tbody tr, [role="row"]')]
+          .find((el) => (el.textContent || '').includes('Bob Diaz'));
+        if (!row) return null;
+        const r = row.getBoundingClientRect();
+        return JSON.stringify({ x: r.x + 120, y: r.y + r.height / 2 });
+      })()`);
+      if (rowBox) {
+        const { x, y } = JSON.parse(rowBox);
+        await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+        await session.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+        await session.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+        rowClicked = 'row-coordinates';
+        await settle(2500);
+        panel = await session.evaluate(rowsExpr('[data-side-panel], .record-side-panel-shell'));
+      }
+    }
+    out.sidePanel.opened = { trigger: rowClicked, panel };
+
+    const shellSel = '[data-side-panel], .record-side-panel-shell';
+    const beforeMenuInRecord = await session.evaluate(rowsExpr(shellSel));
+    const menuClicked = await clickSelector(session, '[aria-label="Command Menu"]');
+    if (!menuClicked) await pressKey(session, 'k', 'KeyK', 75, 4);
+    await settle(1500);
+    out.commandMenu.recordPageContext = {
+      trigger: menuClicked ?? 'meta+k',
+      recordPanelBefore: beforeMenuInRecord,
+      panelAfterMenu: await session.evaluate(rowsExpr(shellSel)),
     };
+    await writeFile(`${DIR}/${OUT}-${sideName}-command-record-context.png`, await session.tab.screenshot());
+    await pressKey(session, 'Escape', 'Escape', 27, 0);
+    await settle(1200);
+    out.sidePanel.panelAfterMenu = await session.evaluate(rowsExpr(shellSel));
     out.sidePanel.urlAfterClick = await session.evaluate('location.href');
     out.sidePanel.recordId = (await session.evaluate('location.pathname')).split('/').filter(Boolean).pop();
     await writeFile(`${DIR}/${OUT}-${sideName}-panel-open.png`, await session.tab.screenshot());
@@ -221,6 +306,30 @@ summary.commandMenu = {
     reference: (refMenu.queries?.[query]?.rows ?? []).map((row) => row.text),
     port: (portMenu.queries?.[query]?.rows ?? []).map((row) => row.text),
   }])),
+  queryInputs: Object.fromEntries(QUERIES.map((query) => [query, {
+    reference: refMenu.queries?.[query]?.inputValue ?? null,
+    port: portMenu.queries?.[query]?.inputValue ?? null,
+  }])),
+  queryPanelText: Object.fromEntries(QUERIES.map((query) => [query, {
+    reference: refMenu.queries?.[query]?.panelText ?? null,
+    port: portMenu.queries?.[query]?.panelText ?? null,
+  }])),
+  panelButtons: {
+    reference: (refMenu.defaultRows?.buttons ?? []).map((button) => button.text),
+    port: (portMenu.defaultRows?.buttons ?? []).map((button) => button.text),
+  },
+  recordPageContext: {
+    reference: {
+      trigger: refMenu.recordPageContext?.trigger,
+      panelText: refMenu.recordPageContext?.panelAfterMenu?.panelText ?? null,
+      rows: (refMenu.recordPageContext?.panelAfterMenu?.rows ?? []).map((row) => row.text).slice(0, 20),
+    },
+    port: {
+      trigger: portMenu.recordPageContext?.trigger,
+      panelText: portMenu.recordPageContext?.panelAfterMenu?.panelText ?? null,
+      rows: (portMenu.recordPageContext?.panelAfterMenu?.rows ?? []).map((row) => row.text).slice(0, 20),
+    },
+  },
   objectFilter: {
     reference: (refMenu.objectFilter?.rows?.rows ?? []).map((row) => row.text),
     port: (portMenu.objectFilter?.rows?.rows ?? []).map((row) => row.text),
@@ -228,7 +337,24 @@ summary.commandMenu = {
     afterShowHiddenPort: (portMenu.objectFilter?.afterShowHidden?.rows?.rows ?? []).map((row) => row.text),
   },
 };
+summary.recordSearch = {
+  openVia: { reference: results.reference?.recordSearch?.openVia, port: results.port?.recordSearch?.openVia },
+  panelFound: { reference: results.reference?.recordSearch?.opened?.found, port: results.port?.recordSearch?.opened?.found },
+  panelBox: { reference: results.reference?.recordSearch?.opened?.panelBox, port: results.port?.recordSearch?.opened?.panelBox },
+  queries: Object.fromEntries(QUERIES.map((query) => [query, {
+    reference: (results.reference?.recordSearch?.queries?.[query]?.rows ?? []).map((row) => row.text).slice(0, 12),
+    port: (results.port?.recordSearch?.queries?.[query]?.rows ?? []).map((row) => row.text).slice(0, 12),
+    referenceInput: results.reference?.recordSearch?.queries?.[query]?.inputValue ?? null,
+    portInput: results.port?.recordSearch?.queries?.[query]?.inputValue ?? null,
+    referenceRowCount: results.reference?.recordSearch?.queries?.[query]?.rowCount ?? null,
+    portRowCount: results.port?.recordSearch?.queries?.[query]?.rowCount ?? null,
+  }])),
+};
 summary.sidePanel = {
+  baseline: {
+    reference: results.reference?.sidePanel?.baseline,
+    port: results.port?.sidePanel?.baseline,
+  },
   openedRows: {
     reference: (results.reference?.sidePanel?.opened?.panel?.rows ?? []).map((row) => row.text),
     port: (results.port?.sidePanel?.opened?.panel?.rows ?? []).map((row) => row.text),

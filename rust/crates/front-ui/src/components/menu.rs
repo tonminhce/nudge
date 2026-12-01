@@ -11,11 +11,11 @@ use crate::components::overlay_support::document;
 use crate::components::overlay_support::restore_focus;
 #[cfg(target_arch = "wasm32")]
 use crate::components::overlay_support::window;
+use crate::components::overlay_support::{is_editable_target, keyboard_key};
 #[cfg(target_arch = "wasm32")]
 use crate::components::popover::position_popover;
 #[cfg(target_arch = "wasm32")]
 use crate::components::popover::PopoverPlacement;
-use crate::components::overlay_support::{is_editable_target, keyboard_key};
 use crate::icons::{Icon, IconCheck, IconStroke};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
