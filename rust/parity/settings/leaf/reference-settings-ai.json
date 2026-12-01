@@ -3,6 +3,7 @@
   "containerClass": "seo5orh",
   "containerStyle": {
     "fontSize": "13px",
+    "fontFamily": "Inter, sans-serif",
     "fontWeight": "400",
     "color": "color(display-p3 0.922 0.922 0.922)",
     "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -36,6 +37,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.966 0.834 0.906)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -69,6 +71,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -102,6 +105,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -135,6 +139,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -168,6 +173,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -201,6 +207,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -234,6 +241,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -267,6 +275,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -300,6 +309,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -333,6 +343,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -366,6 +377,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -399,6 +411,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -432,6 +445,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -465,6 +479,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -498,6 +513,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -531,6 +547,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -564,6 +581,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -597,6 +615,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -629,6 +648,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -659,6 +679,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -689,6 +710,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -719,6 +741,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -749,6 +772,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -779,6 +803,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -809,6 +834,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -849,6 +875,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -887,6 +914,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -925,6 +953,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -963,6 +992,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -1001,6 +1031,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -1039,6 +1070,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1077,6 +1109,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1115,6 +1148,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -1153,6 +1187,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1191,6 +1226,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1229,6 +1265,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1267,6 +1304,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1305,6 +1343,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1343,6 +1382,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(255, 215, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1381,6 +1421,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(161, 176, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1419,6 +1460,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(102, 102, 102)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1457,6 +1499,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(218, 112, 214)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1495,6 +1538,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(161, 176, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1533,6 +1577,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(102, 102, 102)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1571,6 +1616,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(23, 159, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1609,6 +1655,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(161, 176, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1647,6 +1694,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(102, 102, 102)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1685,6 +1733,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(111, 211, 146)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1723,6 +1772,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(111, 211, 146)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1761,6 +1811,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(111, 211, 146)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1799,6 +1850,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(111, 211, 146)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1837,6 +1889,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(102, 102, 102)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1875,6 +1928,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(161, 176, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1913,6 +1967,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(102, 102, 102)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1951,6 +2006,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(255, 215, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1989,6 +2045,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(161, 176, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2027,6 +2084,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(102, 102, 102)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2065,6 +2123,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(111, 211, 146)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2103,6 +2162,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(255, 215, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2141,6 +2201,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(23, 159, 255)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2179,6 +2240,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(218, 112, 214)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2217,6 +2279,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgb(255, 215, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2255,6 +2318,7 @@
       },
       "style": {
         "fontSize": "12px",
+        "fontFamily": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
         "fontWeight": "400",
         "color": "rgba(0, 0, 0, 0)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2293,6 +2357,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2331,6 +2396,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2369,6 +2435,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2407,6 +2474,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -2445,6 +2513,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -2483,6 +2552,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2521,6 +2591,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2559,6 +2630,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -2597,6 +2669,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -2635,6 +2708,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2673,6 +2747,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2711,6 +2786,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -2749,6 +2825,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -2787,6 +2864,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2825,6 +2903,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2863,6 +2942,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -2901,6 +2981,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2939,6 +3020,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2977,6 +3059,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3015,6 +3098,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3053,6 +3137,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3091,6 +3176,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3129,6 +3215,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3167,6 +3254,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3205,6 +3293,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3243,6 +3332,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3281,6 +3371,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3319,6 +3410,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3357,6 +3449,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3395,6 +3488,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3433,6 +3527,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3471,6 +3566,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3509,6 +3605,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3547,6 +3644,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3585,6 +3683,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3623,6 +3722,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3661,6 +3761,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3699,6 +3800,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3737,6 +3839,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3775,6 +3878,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3813,6 +3917,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3851,6 +3956,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3889,6 +3995,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -3927,6 +4034,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -3965,6 +4073,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4003,6 +4112,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4041,6 +4151,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -4079,6 +4190,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -4117,6 +4229,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4155,6 +4268,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4193,6 +4307,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -4231,6 +4346,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -4269,6 +4385,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4307,6 +4424,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4345,6 +4463,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -4383,6 +4502,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -4421,6 +4541,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4459,6 +4580,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4497,6 +4619,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -4535,6 +4658,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -4573,6 +4697,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4610,6 +4735,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4645,6 +4771,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4680,6 +4807,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4715,6 +4843,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -4750,6 +4879,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4785,6 +4915,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4820,6 +4951,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4855,6 +4987,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4890,6 +5023,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4925,6 +5059,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4960,6 +5095,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4995,6 +5131,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5030,6 +5167,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5065,6 +5203,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5100,6 +5239,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -5135,6 +5275,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5170,6 +5311,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5205,6 +5347,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5240,6 +5383,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5275,6 +5419,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5310,6 +5455,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -5345,6 +5491,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5380,6 +5527,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -5415,6 +5563,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5450,6 +5599,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5485,6 +5635,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5520,6 +5671,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5555,6 +5707,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5590,6 +5743,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5625,6 +5779,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -5660,6 +5815,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5695,6 +5851,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5730,6 +5887,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5765,6 +5923,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5800,6 +5959,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5835,6 +5995,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -5870,6 +6031,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5905,6 +6067,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -5940,6 +6103,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5975,6 +6139,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6010,6 +6175,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6045,6 +6211,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6080,6 +6247,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6115,6 +6283,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6150,6 +6319,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6185,6 +6355,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6220,6 +6391,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6255,6 +6427,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6290,6 +6463,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6325,6 +6499,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -6360,6 +6535,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6395,6 +6571,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6430,6 +6607,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6465,6 +6643,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6500,6 +6679,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6535,6 +6715,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6570,6 +6751,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6605,6 +6787,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6640,6 +6823,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6675,6 +6859,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6710,6 +6895,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6745,6 +6931,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6780,6 +6967,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6815,6 +7003,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6850,6 +7039,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6885,6 +7075,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6920,6 +7111,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6955,6 +7147,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6990,6 +7183,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7025,6 +7219,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7060,6 +7255,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "600",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7095,6 +7291,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7130,6 +7327,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7165,6 +7363,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7200,6 +7399,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7235,6 +7435,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -7270,6 +7471,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7305,6 +7507,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7340,6 +7543,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7375,6 +7579,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7410,6 +7615,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7445,6 +7651,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -7480,6 +7687,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7515,6 +7723,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -7550,6 +7759,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7585,6 +7795,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7620,6 +7831,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7655,6 +7867,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7690,6 +7903,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7725,6 +7939,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7760,6 +7975,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -7795,6 +8011,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7830,6 +8047,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7865,6 +8083,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7900,6 +8119,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7935,6 +8155,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -7970,6 +8191,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -8005,6 +8227,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8040,6 +8263,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -8075,6 +8299,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8110,6 +8335,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8145,6 +8371,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8180,6 +8407,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8215,6 +8443,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8250,6 +8479,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8285,6 +8515,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -8320,6 +8551,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8355,6 +8587,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8390,6 +8623,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8425,6 +8659,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8460,6 +8695,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8495,6 +8731,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -8530,6 +8767,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8565,6 +8803,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -8600,6 +8839,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8635,6 +8875,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8670,6 +8911,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8705,6 +8947,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8740,6 +8983,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8775,6 +9019,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8810,6 +9055,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -8845,6 +9091,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8880,6 +9127,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8915,6 +9163,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8950,6 +9199,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -8985,6 +9235,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9020,6 +9271,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -9055,6 +9307,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9090,6 +9343,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -9125,6 +9379,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9160,6 +9415,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9195,6 +9451,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9230,6 +9487,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.4 0.4 0.4)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9265,6 +9523,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9300,6 +9559,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9335,6 +9595,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -9370,6 +9631,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9405,6 +9667,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9440,6 +9703,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9475,6 +9739,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9510,6 +9775,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9545,6 +9811,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -9580,6 +9847,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9615,6 +9883,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -9650,6 +9919,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9685,6 +9955,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9720,6 +9991,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9755,6 +10027,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9790,6 +10063,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9825,6 +10099,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9860,6 +10135,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -9895,6 +10171,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9930,6 +10207,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -9965,6 +10243,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10000,6 +10279,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10035,6 +10315,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10070,6 +10351,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -10105,6 +10387,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10140,6 +10423,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -10175,6 +10459,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10210,6 +10495,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10245,6 +10531,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10280,6 +10567,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10315,6 +10603,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10350,6 +10639,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10385,6 +10675,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -10420,6 +10711,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10455,6 +10747,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10490,6 +10783,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10525,6 +10819,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10560,6 +10855,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10595,6 +10891,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -10630,6 +10927,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10665,6 +10963,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -10700,6 +10999,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10735,6 +11035,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10770,6 +11071,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10805,6 +11107,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10840,6 +11143,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10875,6 +11179,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10910,6 +11215,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -10945,6 +11251,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -10980,6 +11287,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11015,6 +11323,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11050,6 +11359,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11085,6 +11395,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11120,6 +11431,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -11155,6 +11467,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11190,6 +11503,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -11225,6 +11539,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11260,6 +11575,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11295,6 +11611,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11330,6 +11647,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11365,6 +11683,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11400,6 +11719,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11435,6 +11755,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -11470,6 +11791,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11505,6 +11827,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11540,6 +11863,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11575,6 +11899,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11610,6 +11935,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11645,6 +11971,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -11680,6 +12007,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11715,6 +12043,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -11750,6 +12079,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11785,6 +12115,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11820,6 +12151,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11855,6 +12187,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11890,6 +12223,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11925,6 +12259,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -11960,6 +12295,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -11995,6 +12331,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12030,6 +12367,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12065,6 +12403,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12100,6 +12439,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12135,6 +12475,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12170,6 +12511,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -12205,6 +12547,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12240,6 +12583,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -12275,6 +12619,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12310,6 +12655,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12345,6 +12691,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12380,6 +12727,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12415,6 +12763,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12450,6 +12799,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12485,6 +12835,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -12520,6 +12871,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12555,6 +12907,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12590,6 +12943,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12625,6 +12979,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12660,6 +13015,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12695,6 +13051,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -12730,6 +13087,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12765,6 +13123,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -12800,6 +13159,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12835,6 +13195,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12870,6 +13231,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12905,6 +13267,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12940,6 +13303,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -12975,6 +13339,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13010,6 +13375,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -13045,6 +13411,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13080,6 +13447,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13115,6 +13483,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13150,6 +13519,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13185,6 +13555,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13220,6 +13591,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -13255,6 +13627,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13290,6 +13663,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -13325,6 +13699,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13360,6 +13735,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13395,6 +13771,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13430,6 +13807,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13465,6 +13843,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13500,6 +13879,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13535,6 +13915,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -13570,6 +13951,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13605,6 +13987,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13640,6 +14023,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13675,6 +14059,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13710,6 +14095,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13745,6 +14131,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -13780,6 +14167,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13815,6 +14203,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -13850,6 +14239,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13885,6 +14275,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13920,6 +14311,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13955,6 +14347,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -13990,6 +14383,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14025,6 +14419,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14060,6 +14455,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -14095,6 +14491,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14130,6 +14527,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14165,6 +14563,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14200,6 +14599,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14235,6 +14635,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14270,6 +14671,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -14305,6 +14707,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14340,6 +14743,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -14375,6 +14779,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14410,6 +14815,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14445,6 +14851,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14480,6 +14887,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14515,6 +14923,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14550,6 +14959,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14585,6 +14995,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 0.106 0.106 0.106)",
@@ -14620,6 +15031,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14655,6 +15067,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14690,6 +15103,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14725,6 +15139,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14760,6 +15175,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14795,6 +15211,7 @@
       },
       "style": {
         "fontSize": "11.05px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.506 0.506 0.506)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.059)",
@@ -14830,6 +15247,7 @@
       },
       "style": {
         "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14865,6 +15283,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "color(display-p3 1 1 1 / 0.031)",
@@ -14900,6 +15319,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14935,6 +15355,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -14970,6 +15391,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -15005,6 +15427,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "500",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -15040,6 +15463,7 @@
       },
       "style": {
         "fontSize": "11.96px",
+        "fontFamily": "Inter, sans-serif",
         "fontWeight": "400",
         "color": "color(display-p3 0.702 0.702 0.702)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
