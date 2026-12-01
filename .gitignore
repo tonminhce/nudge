@@ -11,3 +11,5 @@ analyze.json
 worktrees/
 
 __pycache__/
+
+.worktrees/
