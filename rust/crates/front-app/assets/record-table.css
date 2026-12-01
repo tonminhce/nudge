@@ -159,7 +159,7 @@ html {
 
 @media (min-width: 769px) {
   .record-table {
-    margin-inline-start: 1px;
+    margin-inline-start: 0;
   }
 
   .record-index-header {
