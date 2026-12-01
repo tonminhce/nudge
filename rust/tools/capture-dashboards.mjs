@@ -33,6 +33,12 @@ const STYLE_KEYS = [
   'borderRadius', 'color', 'backgroundColor', 'backgroundImage', 'boxShadow', 'fontFamily',
   'fontSize', 'fontWeight', 'lineHeight', 'textAlign', 'whiteSpace', 'overflow', 'opacity',
   'zIndex', 'transform', 'cursor', 'pointerEvents', 'letterSpacing', 'inset', 'top', 'left',
+  'gridAutoRows', 'rowGap', 'columnGap', 'gridTemplateAreas', 'gridAutoFlow', 'paddingTop',
+  'paddingBottom', 'paddingLeft', 'paddingRight', 'gridRowStart', 'gridRowEnd', 'gridColumnStart',
+  'gridColumnEnd', 'blockSize', 'inlineSize', 'marginBlock', 'marginInline', 'textAlignLast',
+  'fontVariant', 'textDecorationLine', 'boxSizing', 'flexShrink', 'flexGrow', 'overflowX', 'overflowY',
+  'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'textOverflow', 'whiteSpace', 'verticalAlign',
+  'userSelect',
 ];
 
 const extractor = (rootSelector) => `(() => {
@@ -179,6 +185,7 @@ const signInWithToken = async () => {
   await session.storage({
     'nudge.token': token,
     'nudge.workspaceId': creds.workspaceId ?? '',
+    ...(process.env.PARITY_THEME ? { 'nudge.theme': process.env.PARITY_THEME } : {}),
   }).catch(() => {});
 };
 

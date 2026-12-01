@@ -1,0 +1,30 @@
+[
+  {
+    "selector": "*",
+    "decls": {
+      "box-sizing": "border-box"
+    }
+  },
+  {
+    "selector": ".page-layout-grid",
+    "decls": {
+      "box-sizing": "border-box",
+      "display": "grid",
+      "flex-grow": "1",
+      "flex-shrink": "1",
+      "flex-basis": "0%",
+      "grid-auto-rows": "55px",
+      "grid-template-columns": "repeat(12, minmax(0px, 1fr))",
+      "min-height": "100%",
+      "padding-top": "",
+      "padding-right": "",
+      "padding-bottom": "",
+      "padding-left": "",
+      "position": "relative",
+      "user-select": "none",
+      "width": "100%",
+      "row-gap": "var(--t-spacing-2)",
+      "column-gap": "var(--t-spacing-2)"
+    }
+  }
+]
