@@ -1,0 +1,1192 @@
+{
+ "capturedAtUtc": "2026-12-01T17:34:56.881053Z",
+ "types": {
+  "BarChartDataInput": {
+   "name": "BarChartDataInput",
+   "kind": "INPUT_OBJECT",
+   "inputFields": [
+    {
+     "name": "objectMetadataId",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "configuration",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "fields": null,
+   "enumValues": null
+  },
+  "PieChartDataInput": {
+   "name": "PieChartDataInput",
+   "kind": "INPUT_OBJECT",
+   "inputFields": [
+    {
+     "name": "objectMetadataId",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "configuration",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "fields": null,
+   "enumValues": null
+  },
+  "LineChartDataInput": {
+   "name": "LineChartDataInput",
+   "kind": "INPUT_OBJECT",
+   "inputFields": [
+    {
+     "name": "objectMetadataId",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "configuration",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "fields": null,
+   "enumValues": null
+  },
+  "BarChartData": {
+   "name": "BarChartData",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "data",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "indexBy",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "keys",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "series",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "xAxisLabel",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "yAxisLabel",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "showLegend",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "showDataLabels",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "layout",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "BarChartLayout",
+       "kind": "ENUM",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "groupMode",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "BarChartGroupMode",
+       "kind": "ENUM",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "hasTooManyGroups",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "formattedToRawLookup",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "BarChartSeries": {
+   "name": "BarChartSeries",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "key",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "PieChartData": {
+   "name": "PieChartData",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "data",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "showLegend",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "showDataLabels",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "showCenterMetric",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "hasTooManyGroups",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "formattedToRawLookup",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "PieChartDataItem": {
+   "name": "PieChartDataItem",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "key",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "value",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "LineChartData": {
+   "name": "LineChartData",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "series",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "xAxisLabel",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "yAxisLabel",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "showLegend",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "showDataLabels",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "hasTooManyGroups",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "formattedToRawLookup",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "LineChartSeries": {
+   "name": "LineChartSeries",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "key",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "data",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "LineChartDataPoint": {
+   "name": "LineChartDataPoint",
+   "kind": "OBJECT",
+   "inputFields": null,
+   "fields": [
+    {
+     "name": "x",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "y",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ],
+   "enumValues": null
+  },
+  "AggregateOperations": {
+   "name": "AggregateOperations",
+   "kind": "ENUM",
+   "inputFields": null,
+   "fields": null,
+   "enumValues": [
+    {
+     "name": "MIN"
+    },
+    {
+     "name": "MAX"
+    },
+    {
+     "name": "AVG"
+    },
+    {
+     "name": "SUM"
+    },
+    {
+     "name": "COUNT"
+    },
+    {
+     "name": "COUNT_UNIQUE_VALUES"
+    },
+    {
+     "name": "COUNT_EMPTY"
+    },
+    {
+     "name": "COUNT_NOT_EMPTY"
+    },
+    {
+     "name": "COUNT_TRUE"
+    },
+    {
+     "name": "COUNT_FALSE"
+    },
+    {
+     "name": "PERCENTAGE_EMPTY"
+    },
+    {
+     "name": "PERCENTAGE_NOT_EMPTY"
+    }
+   ]
+  },
+  "GraphOrderBy": {
+   "name": "GraphOrderBy",
+   "kind": "ENUM",
+   "inputFields": null,
+   "fields": null,
+   "enumValues": [
+    {
+     "name": "FIELD_ASC"
+    },
+    {
+     "name": "FIELD_DESC"
+    },
+    {
+     "name": "FIELD_POSITION_ASC"
+    },
+    {
+     "name": "FIELD_POSITION_DESC"
+    },
+    {
+     "name": "VALUE_ASC"
+    },
+    {
+     "name": "VALUE_DESC"
+    },
+    {
+     "name": "MANUAL"
+    }
+   ]
+  },
+  "BarChartLayout": {
+   "name": "BarChartLayout",
+   "kind": "ENUM",
+   "inputFields": null,
+   "fields": null,
+   "enumValues": [
+    {
+     "name": "VERTICAL"
+    },
+    {
+     "name": "HORIZONTAL"
+    }
+   ]
+  },
+  "BarChartGroupMode": {
+   "name": "BarChartGroupMode",
+   "kind": "ENUM",
+   "inputFields": null,
+   "fields": null,
+   "enumValues": [
+    {
+     "name": "STACKED"
+    },
+    {
+     "name": "GROUPED"
+    }
+   ]
+  },
+  "ObjectRecordGroupByDateGranularity": {
+   "name": "ObjectRecordGroupByDateGranularity",
+   "kind": "ENUM",
+   "inputFields": null,
+   "fields": null,
+   "enumValues": [
+    {
+     "name": "DAY"
+    },
+    {
+     "name": "MONTH"
+    },
+    {
+     "name": "QUARTER"
+    },
+    {
+     "name": "YEAR"
+    },
+    {
+     "name": "WEEK"
+    },
+    {
+     "name": "DAY_OF_THE_WEEK"
+    },
+    {
+     "name": "MONTH_OF_THE_YEAR"
+    },
+    {
+     "name": "QUARTER_OF_THE_YEAR"
+    },
+    {
+     "name": "NONE"
+    }
+   ]
+  },
+  "WidgetConfigurationType": {
+   "name": "WidgetConfigurationType",
+   "kind": "ENUM",
+   "inputFields": null,
+   "fields": null,
+   "enumValues": [
+    {
+     "name": "AGGREGATE_CHART"
+    },
+    {
+     "name": "PIE_CHART"
+    },
+    {
+     "name": "BAR_CHART"
+    },
+    {
+     "name": "LINE_CHART"
+    },
+    {
+     "name": "IFRAME"
+    },
+    {
+     "name": "STANDALONE_RICH_TEXT"
+    },
+    {
+     "name": "VIEW"
+    },
+    {
+     "name": "FIELD"
+    },
+    {
+     "name": "FIELDS"
+    },
+    {
+     "name": "TIMELINE"
+    },
+    {
+     "name": "TASKS"
+    },
+    {
+     "name": "NOTES"
+    },
+    {
+     "name": "FILES"
+    },
+    {
+     "name": "EMAILS"
+    },
+    {
+     "name": "CALENDAR"
+    },
+    {
+     "name": "FIELD_RICH_TEXT"
+    },
+    {
+     "name": "WORKFLOW"
+    },
+    {
+     "name": "WORKFLOW_VERSION"
+    },
+    {
+     "name": "WORKFLOW_RUN"
+    },
+    {
+     "name": "FRONT_COMPONENT"
+    },
+    {
+     "name": "RECORD_TABLE"
+    },
+    {
+     "name": "EMAIL_THREAD"
+    },
+    {
+     "name": "CALL_RECORDING_SUMMARY"
+    },
+    {
+     "name": "CALL_RECORDING_TRANSCRIPT"
+    },
+    {
+     "name": "MESSAGE_CAMPAIGN_BODY"
+    },
+    {
+     "name": "MESSAGE_CAMPAIGN_DETAILS"
+    },
+    {
+     "name": "FORM_FIELD"
+    },
+    {
+     "name": "CHAT_THREADS"
+    },
+    {
+     "name": "CHAT"
+    }
+   ]
+  }
+ },
+ "personObjectId": "28e267a8-4be9-43e4-9556-aa3fe4a6f171",
+ "personFields": [
+  {
+   "id": "f6e0f7d6-6f1b-4c73-b869-c2fe1e38be7e",
+   "name": "calendarEventTargets",
+   "type": "RELATION",
+   "label": "Calendar events"
+  },
+  {
+   "id": "f5657897-f1c5-4807-afa9-e97f08d190f0",
+   "name": "taskTargets",
+   "type": "RELATION",
+   "label": "Tasks"
+  },
+  {
+   "id": "ee181648-de2b-4ee9-9dc8-ef9ed0b3239e",
+   "name": "avatarUrl",
+   "type": "TEXT",
+   "label": "Avatar"
+  },
+  {
+   "id": "e9ccb792-898d-4cb2-9fd6-2d5aa1e7515c",
+   "name": "emails",
+   "type": "EMAILS",
+   "label": "Emails"
+  },
+  {
+   "id": "e1e22585-5b29-4fa4-b712-2dc3927bbbf2",
+   "name": "linkedinLink",
+   "type": "LINKS",
+   "label": "Linkedin"
+  },
+  {
+   "id": "c969af8b-8817-4ef5-91af-bebaca0ebaf2",
+   "name": "phones",
+   "type": "PHONES",
+   "label": "Phones"
+  },
+  {
+   "id": "c0bcb2b2-465f-4831-b7f8-32efe5c9bca2",
+   "name": "updatedAt",
+   "type": "DATE_TIME",
+   "label": "Last update"
+  },
+  {
+   "id": "b32b47ab-9673-4a89-bc17-ba92fc8de164",
+   "name": "deletedAt",
+   "type": "DATE_TIME",
+   "label": "Deleted at"
+  },
+  {
+   "id": "afecbf22-1a42-44f8-a194-32ad4f496217",
+   "name": "messageThreadTargets",
+   "type": "RELATION",
+   "label": "Emails"
+  },
+  {
+   "id": "8f475cae-8771-4d0a-a3e5-7784db95f6b4",
+   "name": "updatedBy",
+   "type": "ACTOR",
+   "label": "Updated by"
+  },
+  {
+   "id": "8bdbb42e-5bcc-4d16-b716-eaf52ebcf03b",
+   "name": "agentChatThreadTargets",
+   "type": "RELATION",
+   "label": "Chats"
+  },
+  {
+   "id": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+   "name": "name",
+   "type": "FULL_NAME",
+   "label": "Name"
+  },
+  {
+   "id": "82a1d9f5-c8ff-48bb-b0fe-62fbb557e77e",
+   "name": "timelineActivities",
+   "type": "RELATION",
+   "label": "Events"
+  },
+  {
+   "id": "73dabc54-b8e0-43e3-a194-5c708b883258",
+   "name": "position",
+   "type": "POSITION",
+   "label": "Position"
+  },
+  {
+   "id": "6a5e7a07-5c48-4da4-9715-3e7035f86013",
+   "name": "attachments",
+   "type": "RELATION",
+   "label": "Attachments"
+  },
+  {
+   "id": "66970dd0-65ba-4d63-9b5a-7ed5042c1707",
+   "name": "id",
+   "type": "UUID",
+   "label": "ID"
+  },
+  {
+   "id": "637e9212-6c6c-4ec9-9297-10790fbc348a",
+   "name": "searchVector",
+   "type": "TS_VECTOR",
+   "label": "Search vector"
+  },
+  {
+   "id": "56d8dbbc-bfe2-4f66-b6c1-b6c368b560be",
+   "name": "listMemberships",
+   "type": "RELATION",
+   "label": "Lists"
+  },
+  {
+   "id": "4b79f152-d6b5-4523-9e58-d11bbc2e2d05",
+   "name": "company",
+   "type": "RELATION",
+   "label": "Company"
+  },
+  {
+   "id": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+   "name": "createdAt",
+   "type": "DATE_TIME",
+   "label": "Creation date"
+  },
+  {
+   "id": "42d55ef9-8a9b-43e1-9fc0-6a23f4865e7d",
+   "name": "createdBy",
+   "type": "ACTOR",
+   "label": "Created by"
+  },
+  {
+   "id": "40d27783-b924-4382-97f5-59c37db0fe3a",
+   "name": "pointOfContactForOpportunities",
+   "type": "RELATION",
+   "label": "Opportunities"
+  },
+  {
+   "id": "3fe3d8e6-b897-49cd-ae46-32ec4d6e9b64",
+   "name": "messageParticipants",
+   "type": "RELATION",
+   "label": "Message Participants"
+  },
+  {
+   "id": "28f43714-a2e4-44f8-9759-fb826a391f26",
+   "name": "jobTitle",
+   "type": "TEXT",
+   "label": "Job Title"
+  },
+  {
+   "id": "1f1597be-5c0e-4ab9-8760-c517cf0431d9",
+   "name": "avatarFile",
+   "type": "FILES",
+   "label": "Avatar File"
+  },
+  {
+   "id": "0df5875e-ef62-4028-9b81-76f64b50a971",
+   "name": "calendarEventParticipants",
+   "type": "RELATION",
+   "label": "Calendar Event Participants"
+  },
+  {
+   "id": "0ca53b32-11ce-46b4-821a-613c49888aca",
+   "name": "noteTargets",
+   "type": "RELATION",
+   "label": "Notes"
+  }
+ ],
+ "aggregateIdCandidates": {
+  "calendarEventTargets": "f6e0f7d6-6f1b-4c73-b869-c2fe1e38be7e",
+  "taskTargets": "f5657897-f1c5-4807-afa9-e97f08d190f0",
+  "avatarUrl": "ee181648-de2b-4ee9-9dc8-ef9ed0b3239e",
+  "emails": "e9ccb792-898d-4cb2-9fd6-2d5aa1e7515c",
+  "linkedinLink": "e1e22585-5b29-4fa4-b712-2dc3927bbbf2",
+  "phones": "c969af8b-8817-4ef5-91af-bebaca0ebaf2",
+  "updatedAt": "c0bcb2b2-465f-4831-b7f8-32efe5c9bca2",
+  "deletedAt": "b32b47ab-9673-4a89-bc17-ba92fc8de164",
+  "messageThreadTargets": "afecbf22-1a42-44f8-a194-32ad4f496217",
+  "updatedBy": "8f475cae-8771-4d0a-a3e5-7784db95f6b4",
+  "agentChatThreadTargets": "8bdbb42e-5bcc-4d16-b716-eaf52ebcf03b",
+  "name": "88f86df9-3174-4311-8296-7de8b39c9b6d",
+  "timelineActivities": "82a1d9f5-c8ff-48bb-b0fe-62fbb557e77e",
+  "position": "73dabc54-b8e0-43e3-a194-5c708b883258",
+  "attachments": "6a5e7a07-5c48-4da4-9715-3e7035f86013",
+  "id": "66970dd0-65ba-4d63-9b5a-7ed5042c1707",
+  "searchVector": "637e9212-6c6c-4ec9-9297-10790fbc348a",
+  "listMemberships": "56d8dbbc-bfe2-4f66-b6c1-b6c368b560be",
+  "company": "4b79f152-d6b5-4523-9e58-d11bbc2e2d05",
+  "createdAt": "4a3594db-61ce-4742-bdea-25b44f5dde7b",
+  "createdBy": "42d55ef9-8a9b-43e1-9fc0-6a23f4865e7d",
+  "pointOfContactForOpportunities": "40d27783-b924-4382-97f5-59c37db0fe3a",
+  "messageParticipants": "3fe3d8e6-b897-49cd-ae46-32ec4d6e9b64",
+  "jobTitle": "28f43714-a2e4-44f8-9759-fb826a391f26",
+  "avatarFile": "1f1597be-5c0e-4ab9-8760-c517cf0431d9",
+  "calendarEventParticipants": "0df5875e-ef62-4028-9b81-76f64b50a971",
+  "noteTargets": "0ca53b32-11ce-46b4-821a-613c49888aca"
+ },
+ "real": {
+  "pie_by_job": {
+   "data": {
+    "pieChartData": {
+     "data": [
+      {
+       "key": "Not Set",
+       "value": 1
+      }
+     ],
+     "showLegend": true,
+     "showDataLabels": false,
+     "showCenterMetric": true,
+     "hasTooManyGroups": false,
+     "formattedToRawLookup": {}
+    }
+   }
+  },
+  "bar_by_job": {
+   "data": {
+    "barChartData": {
+     "data": [
+      {
+       "jobTitle": "Not Set",
+       "name": 1
+      }
+     ],
+     "indexBy": "jobTitle",
+     "keys": [
+      "name"
+     ],
+     "series": [
+      {
+       "key": "name",
+       "label": "Name"
+      }
+     ],
+     "xAxisLabel": "Job Title",
+     "yAxisLabel": "Count all of Name",
+     "showLegend": true,
+     "showDataLabels": false,
+     "layout": "VERTICAL",
+     "groupMode": "GROUPED",
+     "hasTooManyGroups": false,
+     "formattedToRawLookup": {}
+    }
+   }
+  },
+  "line_by_date": {
+   "data": {
+    "lineChartData": {
+     "series": [
+      {
+       "key": "lc_2e9cdb0304be2c03:name",
+       "label": "Name",
+       "data": [
+        {
+         "x": "November 2026",
+         "y": 1
+        }
+       ]
+      }
+     ],
+     "xAxisLabel": "Creation date",
+     "yAxisLabel": "Count all of Name",
+     "showLegend": true,
+     "showDataLabels": false,
+     "hasTooManyGroups": false,
+     "formattedToRawLookup": {
+      "November 2026": "2026-11-01"
+     }
+    }
+   }
+  }
+ },
+ "errors": {
+  "bad_uuid": {
+   "httpStatus": 400,
+   "body": {
+    "errors": [
+     {
+      "message": "Invalid UUID: 'not-a-uuid'",
+      "extensions": {
+       "value": "not-a-uuid",
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  "missing_config": {
+   "httpStatus": 400,
+   "body": {
+    "errors": [
+     {
+      "message": "Field \"configuration\" of required type \"JSON!\" was not provided.",
+      "extensions": {
+       "http": {
+        "status": 400
+       },
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  "unknown_object": {
+   "errors": [
+    {
+     "message": "Object metadata not found: 00000000-0000-0000-0000-000000000000",
+     "extensions": {
+      "code": "NOT_FOUND",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  },
+  "wrong_config_type": {
+   "errors": [
+    {
+     "message": "configurationType must be one of the following values: PIE_CHART",
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  },
+  "field_metadata_not_found": {
+   "errors": [
+    {
+     "message": "Field metadata not found: 3f2a1b0c-4d5e-4f60-8a9b-0c1d2e3f4050",
+     "extensions": {
+      "code": "NOT_FOUND",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  },
+  "null_field_ids": {
+   "errors": [
+    {
+     "message": "aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, groupByFieldMetadataId should not be empty, groupByFieldMetadataId must be a UUID",
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  },
+  "bad_aggregate_enum": {
+   "errors": [
+    {
+     "message": "aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY",
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  },
+  "configuration_not_object": {
+   "errors": [
+    {
+     "message": "nested property configuration must be either object or array",
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": null
+  }
+ }
+}
