@@ -2526,8 +2526,9 @@ Environment notes: the port capture ran against a second server on `127.0.0.1:30
 `crates/front-app/dist`, DB `nudge_ui_parity` on `127.0.0.1:5461`, redis `6380/7`), bundle
 rebuilt with `trunk build --release` and `-j 2`. The first rebuild in this lane used
 `CARGO_TARGET_DIR=/tmp/nudge-target-kanban-visuals`, which the lane brief ruled out (keep disk
-use low, delete the target when done); that directory held 4.2 GiB and is removed at clean-up.
-The re-capture rebuild used the worktree default `rust/target`. The token file is
+use low, delete the target when done); it is 4.6 GiB and still on disk, so it is the first thing
+to delete once this lane merges. The `height: 40px` rebuild behind `port-final.json` used it; the
+worktree default `rust/target` holds the native test build. The token file is
 `/tmp/nudge-kanban-port-token.json` (workspace-scoped, `ACCESS_TOKEN_EXPIRES_IN=3600`). No
 reference data was written and no credentials are recorded here.
 
@@ -2598,3 +2599,24 @@ Residual this measurement added to the open list:
    the same samples. Closing it needs either the status lifted above the re-rendering component
    (owned by `record_index.rs`, outside this lane) or the post-drop refresh deferred past the
    announcement; neither is a CSS/markup change.
+
+Two more entries for the open list above:
+
+10. The band is not a separate sticky row: upstream renders one header row above the columns
+    (`RecordBoardHeader.tsx:8-21`/`:23-32`, mounted by `RecordBoard.tsx:57`) with
+    `&.header-sticky { position: sticky; top: 0 }` and `z-index: 10` (`RecordBoardHeader.tsx:15-20`),
+    with the class toggled on and off by `RecordBoardStickyHeaderEffect.tsx:15-27` (mounted by
+    `RecordBoardEffects.tsx:13`, rendered at `RecordBoard.tsx:54`) once the
+    `ScrollWrapper` scrollTop leaves 0, so the lane titles stay visible while the cards scroll;
+    the port emits the header inside each
+    column (`record_views.rs:1245`) and the same `--record-board-column-width` variable is the
+    only thing keeping the two rows in sync. Upstream has a dedicated constant for that sync,
+    `RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH = 17`
+    (`record-board/constants/RecordBoardColumnPaddingAndBorderWidth.ts:1`). A separate sticky row
+    belongs to the board container owned by `record_index.rs` (outside this lane).
+11. Aggregate over the group, not over the loaded page: upstream feeds the 24 px control from
+    `RecordIndexGroupAggregatesDataLoader` (`RecordBoardHeader.tsx:29`) and renders it through
+    `StyledAggregateDropdownContainer` with an `inert` state when no aggregate is configured
+    (`RecordBoardColumnHeader.tsx:116`, used at `:258-268`); the port's number is the lane's record count from the
+    records it already has (`record_views.rs:1248`), so a `count`/`sum` aggregate over a group
+    larger than the fetched page needs a query the port does not issue.
