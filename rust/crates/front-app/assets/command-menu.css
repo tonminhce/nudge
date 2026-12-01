@@ -24,7 +24,7 @@
 .command-menu-filter-row:hover { background: var(--t-background-transparent-light); }
 .command-menu-filter-row .command-menu-dynamic-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; }
 .command-menu-filter-row .command-menu-dynamic-icon svg { inline-size: calc(var(--t-icon-size-md) * 1px); block-size: calc(var(--t-icon-size-md) * 1px); stroke-width: var(--t-icon-stroke-sm); }
-.command-menu-filter-row-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.command-menu-filter-row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .command-menu-filter-switch { position: relative; display: inline-flex; flex: none; box-sizing: border-box; width: 24px; height: 16px; margin: 0; padding: 0; border: 0; border-radius: var(--t-border-radius-pill); appearance: none; background: var(--t-background-transparent-medium); color: var(--t-color-blue); cursor: pointer; transition: background calc(var(--t-animation-duration-normal) * 1s) ease; }
 .command-menu-filter-switch[aria-checked="true"] { background: var(--t-color-blue); }
 .command-menu-filter-switch-thumb { position: absolute; inset-block-start: 2px; inset-inline-start: 2px; display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--t-background-primary); transition: inset-inline-start calc(var(--t-animation-duration-normal) * 1s) ease; }

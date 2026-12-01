@@ -1773,6 +1773,22 @@ Open items:
    `rust/crates/front-app/assets/command-menu.css:3`).
 8. Port metadata stores `company.name` as TEXT where the reference uses FULL_NAME, so the seed
    mutation needed a plain string — a metadata-plane difference outside this lane.
+9. The reference truncates the hidden-objects label to "Show hidden obje…" where the port hard-
+   clipped it: both live surfaces measure the same 128 px text run against the same 126 px label
+   box (scrollWidth 128 / clientWidth 126 probed on both origins, byte-identical Inter latin-400
+   woff2 and identical computed text styles), and the reference Text `.truncate` carries
+   `text-overflow: ellipsis` (twenty-ui Text.module.scss) while
+   `rust/crates/front-app/assets/command-menu.css:27` had only `overflow: hidden`. The ellipsis
+   declaration is now on the port rule; the recapture
+   (`parity/ui/command-menu-nudge-after-filter.{json,png}`) shows the reference ellipsis dots at
+   x 1348/1352/1356 on both sides and the popup-region pixel diff measures 1.15% after 1.27%
+   (165 equal node facets; the 4 Base UI carrier keys of item 10 remain).
+10. The 4 remaining differing capture keys in `command-menu-*-filter.json` (240 equal) are Base UI
+    two-element carrier differences: the reference splits a positioner div (position static,
+    zIndex auto, transform) from the skin div (`data-dropdown-content`,
+    `max-block-size: var(--available-height)` = 659.5 px collision-padded) while the port carries
+    position/zIndex 2147480000 and `calc(100vh - 36px)` = 664 px on one element. Popup rect
+    (1204, 36, 200, 289) and painted styles are equal on both sides.
 ### Record show page (show-page-parity lane, 2026-12-01)
 
 Reference is the read-only Twenty 2.61.0 at
