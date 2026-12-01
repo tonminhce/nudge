@@ -26,10 +26,11 @@ UA = "nudge-perf-bench"
 
 def load_token(path):
     if not path:
-        return None
+        return None, None
     with open(path) as handle:
         payload = json.load(handle)
-    return payload.get("token") or payload.get("accessToken")
+    token = payload.get("token") or payload.get("accessToken")
+    return token, payload.get("hostHeader")
 
 
 def send(base, body, token, timeout=30, host=None):
@@ -156,7 +157,8 @@ def main():
     with open(args.fixtures) as handle:
         fixtures = json.load(handle)
     requests_for_side = fixtures[args.side]
-    token = load_token(args.token_file)
+    token, stored_host = load_token(args.token_file)
+    host = args.host_header or stored_host
 
     result = {
         "capturedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -174,16 +176,16 @@ def main():
     }
 
     for request_body in requests_for_side:
-        name = request_body.get("operationName") or "anonymous"
+        name = request_body.get("label") or request_body.get("operationName") or "anonymous"
         seq_latencies, seq_failures, rows = sequential(
-            args.origin, token, request_body, args.samples, args.warmup, args.host_header
+            args.origin, token, request_body, args.samples, args.warmup, host
         )
         entry = {
             "query_chars": len(request_body["query"]),
             "variables": request_body.get("variables"),
             "sequential": percentiles(seq_latencies) if seq_latencies else {"failures": seq_failures},
             "concurrent": concurrent(
-                args.origin, token, request_body, args.workers, args.per_worker, args.host_header
+                args.origin, token, request_body, args.workers, args.per_worker, host
             ),
         }
         if rows is not None:

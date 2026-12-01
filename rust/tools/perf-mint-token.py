@@ -15,11 +15,14 @@ import urllib.error
 import urllib.request
 
 
-def post(url, payload):
+def post(url, payload, host=None):
+    headers = {"Content-Type": "application/json"}
+    if host:
+        headers["Host"] = host
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=60) as response:
@@ -32,6 +35,7 @@ def main():
     parser.add_argument("--workspace-id")
     parser.add_argument("--creds", default=os.environ.get("NUDGE_CREDS", "/tmp/nudge-parity-creds.json"))
     parser.add_argument("--out", default="/tmp/nudge-token-perf.json")
+    parser.add_argument("--host-header", default=os.environ.get("NUDGE_HOST_HEADER"))
     args = parser.parse_args()
 
     creds = json.load(open(args.creds))
@@ -39,10 +43,11 @@ def main():
     if args.workspace_id:
         body["workspaceId"] = args.workspace_id
     try:
-        login = post(f"{args.origin}/auth/login-token", body)
+        login = post(f"{args.origin}/auth/login-token", body, args.host_header)
         tokens = post(
             f"{args.origin}/auth/tokens",
             {"loginToken": login["loginToken"], "workspaceId": login.get("workspaceId") or args.workspace_id},
+            args.host_header,
         )
     except urllib.error.HTTPError as error:
         print("mint failed:", error.code, error.read()[:160].decode("utf8", "replace"))
@@ -56,6 +61,7 @@ def main():
                 "token": tokens["accessToken"],
                 "refreshToken": tokens.get("refreshToken"),
                 "workspaceId": workspace_id,
+                "hostHeader": args.host_header,
             },
             handle,
         )
