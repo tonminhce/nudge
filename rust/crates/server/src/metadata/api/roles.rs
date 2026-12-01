@@ -84,6 +84,14 @@ fn optional_bool(object: &Map<String, Value>, property: &str, default: bool) -> 
         .unwrap_or(default)
 }
 
+fn json_bool_opt(object: &Map<String, Value>, property: &str) -> Option<bool> {
+    match object.get(property) {
+        None | Some(Value::Null) => None,
+        Some(Value::Bool(value)) => Some(*value),
+        Some(_) => None,
+    }
+}
+
 fn optional_string_field(object: &Map<String, Value>, property: &str) -> Option<Option<String>> {
     match object.get(property) {
         None => None,
@@ -833,11 +841,11 @@ async fn upsert_object_permissions(ctx: &OperationContext<'_>) -> Result<Value, 
         .bind(ctx.workspace_id)
         .bind(role_id)
         .bind(object_metadata_id)
-        .bind(object.get("canReadObjectRecords").cloned().unwrap_or(Value::Null))
-        .bind(object.get("canUpdateObjectRecords").cloned().unwrap_or(Value::Null))
-        .bind(object.get("canSoftDeleteObjectRecords").cloned().unwrap_or(Value::Null))
-        .bind(object.get("canDestroyObjectRecords").cloned().unwrap_or(Value::Null))
-        .bind(object.get("canCreateObjectRecords").cloned().unwrap_or(Value::Null))
+        .bind(json_bool_opt(object, "canReadObjectRecords"))
+        .bind(json_bool_opt(object, "canUpdateObjectRecords"))
+        .bind(json_bool_opt(object, "canSoftDeleteObjectRecords"))
+        .bind(json_bool_opt(object, "canDestroyObjectRecords"))
+        .bind(json_bool_opt(object, "canCreateObjectRecords"))
         .fetch_one(pool)
         .await
         .map_err(|error| GraphQlError::internal(error.to_string()))?;
@@ -880,14 +888,8 @@ async fn upsert_field_permissions(ctx: &OperationContext<'_>) -> Result<Value, G
                 "rowLevelPermissionPredicateGroupId",
             )?),
         };
-        let can_read = object
-            .get("canReadFieldValue")
-            .cloned()
-            .unwrap_or(Value::Null);
-        let can_update = object
-            .get("canUpdateFieldValue")
-            .cloned()
-            .unwrap_or(Value::Null);
+        let can_read = json_bool_opt(object, "canReadFieldValue");
+        let can_update = json_bool_opt(object, "canUpdateFieldValue");
         let existing_id: Option<Uuid> = sqlx::query_scalar(sqlx::AssertSqlSafe(
             "SELECT id FROM core.\"fieldPermission\" WHERE \"workspaceId\" = $1 AND \"roleId\" = $2 \
              AND \"fieldMetadataId\" = $3 AND ((\"rowLevelPermissionPredicateGroupId\" IS NULL AND $4::uuid IS NULL) \
@@ -908,8 +910,8 @@ async fn upsert_field_permissions(ctx: &OperationContext<'_>) -> Result<Value, G
                      WHERE id = $1",
                 ))
                 .bind(existing_id)
-                .bind(&can_read)
-                .bind(&can_update)
+                .bind(can_read)
+                .bind(can_update)
                 .bind(object_metadata_id)
                 .execute(pool)
                 .await
@@ -931,8 +933,8 @@ async fn upsert_field_permissions(ctx: &OperationContext<'_>) -> Result<Value, G
                 .bind(role_id)
                 .bind(object_metadata_id)
                 .bind(field_metadata_id)
-                .bind(&can_read)
-                .bind(&can_update)
+                .bind(can_read)
+                .bind(can_update)
                 .bind(predicate_group_id)
                 .execute(pool)
                 .await
@@ -1261,8 +1263,8 @@ async fn insert_group_tree(
                 "INSERT INTO core.\"rowLevelPermissionPredicateGroup\" \
                  (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", \"roleId\", \
                   \"objectMetadataId\", \"parentRowLevelPermissionPredicateGroupId\", \
-                  \"logicalOperator\", \"rowLevelPermissionRuleId\", canReadRecords, \
-                  canUpdateRecords, canSoftDeleteRecords, canDestroyRecords, canCreateRecords, \
+                  \"logicalOperator\", \"rowLevelPermissionRuleId\", \"canReadRecords\", \
+                  \"canUpdateRecords\", \"canSoftDeleteRecords\", \"canDestroyRecords\", \"canCreateRecords\", \
                   \"positionInRowLevelPermissionPredicateGroup\") \
                  VALUES ($1, $1, $2, $3, $4, $5, $6, $7::core.\"rowLevelPermissionPredicateGroup_logicaloperator_enum\", \
                   $8, $9, $10, $11, $12, false, $13) RETURNING {GROUP_RETURN}"
@@ -1386,11 +1388,11 @@ async fn upsert_row_level_permission_rules(
         let row = sqlx::query_as::<_, RuleRow>(sqlx::AssertSqlSafe(
             "INSERT INTO core.\"rowLevelPermissionRule\" \
              (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", \"roleId\", \
-              \"objectMetadataId\", canReadRecords, canCreateRecords, canUpdateRecords, \
-              canSoftDeleteRecords, canDestroyRecords) \
+              \"objectMetadataId\", \"canReadRecords\", \"canCreateRecords\", \"canUpdateRecords\", \
+              \"canSoftDeleteRecords\", \"canDestroyRecords\") \
              VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
-             ON CONFLICT (id) DO UPDATE SET canReadRecords = $6, canCreateRecords = $7, \
-              canUpdateRecords = $8, canSoftDeleteRecords = $9, canDestroyRecords = $10, \
+             ON CONFLICT (id) DO UPDATE SET \"canReadRecords\" = $6, \"canCreateRecords\" = $7, \
+              \"canUpdateRecords\" = $8, \"canSoftDeleteRecords\" = $9, \"canDestroyRecords\" = $10, \
               \"updatedAt\" = now() \
              RETURNING id, \"roleId\" AS role_id, \"objectMetadataId\" AS object_metadata_id, \
               \"canReadRecords\" AS can_read, \"canCreateRecords\" AS can_create, \
@@ -1549,4 +1551,627 @@ async fn update_workspace_member_settings(
             .map_err(|error| GraphQlError::internal(error.to_string()))?;
     }
     Ok(Value::Bool(true))
+}
+
+#[cfg(test)]
+mod surface_tests {
+    use super::*;
+    use crate::auth::jwt_service::TokenType;
+    use crate::auth::middleware::AuthContext;
+    use crate::metadata::api::graphql::parse_request;
+    use crate::metadata::api::graphql::select_operation;
+    use crate::metadata::api::graphql::GraphqlRequestBody;
+    use crate::metadata::api::graphql::OperationKind;
+    use crate::metadata::api::handlers::dispatch;
+    use crate::state::AppState;
+
+    struct Fixture {
+        state: AppState,
+        workspace_id: Uuid,
+        auth: AuthContext,
+        application_id: Uuid,
+        object_id: Uuid,
+        field_id: Uuid,
+    }
+
+    async fn fixture() -> Option<Fixture> {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL").ok()?;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded workspace");
+        let pool = &seeded.state.core_pool;
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(pool)
+        .await
+        .expect("workspace application id");
+        let role_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.role WHERE \"workspaceId\" = $1 AND \"universalIdentifier\" = $2",
+        )
+        .bind(seeded.workspace_id)
+        .bind(
+            Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
+                .expect("admin role universal id"),
+        )
+        .fetch_one(pool)
+        .await
+        .expect("admin role");
+        sqlx::query(
+            "UPDATE core.role SET \"canUpdateAllSettings\" = true, \"canAccessAllTools\" = true \
+             WHERE id = $1",
+        )
+        .bind(role_id)
+        .execute(pool)
+        .await
+        .expect("promote admin role");
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("bs-{}@example.test", user_id.simple()))
+            .execute(pool)
+            .await
+            .expect("insert user");
+        let user_workspace_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .fetch_one(pool)
+        .await
+        .expect("insert user workspace");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(seeded.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(pool)
+        .await
+        .expect("insert role target");
+        for key in ["LAYOUTS", "ROLES", "DATA_MODEL", "WORKSPACE_MEMBERS"] {
+            let flag_id = Uuid::new_v4();
+            sqlx::query(
+                "INSERT INTO core.\"permissionFlag\" \
+                 (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", key, label, \"permissionType\") \
+                 VALUES ($1, $1, $2, $3, $4, $4, 'SETTINGS')",
+            )
+            .bind(flag_id)
+            .bind(application_id)
+            .bind(seeded.workspace_id)
+            .bind(key)
+            .execute(pool)
+            .await
+            .expect("insert permission flag");
+        }
+        let object_id: Uuid = sqlx::query_scalar(
+            "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'company'",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(pool)
+        .await
+        .expect("company object");
+        let field_id: Uuid = sqlx::query_scalar(
+            "SELECT f.id FROM core.\"fieldMetadata\" f WHERE f.\"workspaceId\" = $1 AND f.\"objectMetadataId\" = $2 AND f.name = 'name'",
+        )
+        .bind(seeded.workspace_id)
+        .bind(object_id)
+        .fetch_one(pool)
+        .await
+        .expect("company name field");
+        seeded
+            .state
+            .permission_cache
+            .invalidate_workspace(seeded.workspace_id);
+        let auth = AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(seeded.workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: Some(user_workspace_id),
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        Some(Fixture {
+            state: seeded.state,
+            workspace_id: seeded.workspace_id,
+            auth,
+            application_id,
+            object_id,
+            field_id,
+        })
+    }
+
+    async fn run(fx: &Fixture, query: &str, variables: Value) -> (Value, Vec<String>) {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parse request");
+        let selected = select_operation(&request).expect("select operation");
+        let ctx = OperationContext {
+            state: &fx.state,
+            workspace_id: fx.workspace_id,
+            auth: Some(&fx.auth),
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: selected.kind == OperationKind::Query,
+        };
+        let payload = dispatch(&ctx).await;
+        let codes = payload
+            .errors
+            .iter()
+            .map(|error| error.code.to_string())
+            .collect();
+        (payload.data.unwrap_or(Value::Null), codes)
+    }
+
+    async fn insert_page_layout(fx: &Fixture) -> (Uuid, Uuid, Uuid) {
+        let layout_id = Uuid::new_v4();
+        let tab_id = Uuid::new_v4();
+        let widget_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"pageLayout\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", name, type, \"objectMetadataId\") \
+             VALUES ($1, $1, $2, $3, 'Record page', 'RECORD_PAGE', $4)",
+        )
+        .bind(layout_id)
+        .bind(fx.application_id)
+        .bind(fx.workspace_id)
+        .bind(fx.object_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert layout");
+        sqlx::query(
+            "INSERT INTO core.\"pageLayoutTab\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", title, \"pageLayoutId\", position, \"layoutMode\") \
+             VALUES ($1, $1, $2, $3, 'Overview', $4, 0, 'GRID')",
+        )
+        .bind(tab_id)
+        .bind(fx.application_id)
+        .bind(fx.workspace_id)
+        .bind(layout_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert tab");
+        sqlx::query(
+            "INSERT INTO core.\"pageLayoutWidget\" \
+             (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", title, type, \"pageLayoutTabId\", \"gridPosition\", configuration) \
+             VALUES ($1, $1, $2, $3, 'Files', 'FIELDS', $4, '{}'::jsonb, '{\"fieldNames\":[]}'::jsonb)",
+        )
+        .bind(widget_id)
+        .bind(fx.application_id)
+        .bind(fx.workspace_id)
+        .bind(tab_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert widget");
+        (layout_id, tab_id, widget_id)
+    }
+
+    #[tokio::test]
+    async fn page_layout_reads_and_updates_round_trip() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (layout_id, tab_id, widget_id) = insert_page_layout(&fx).await;
+
+        let (data, codes) = run(
+            &fx,
+            "query { getPageLayout(id: $id) { id name type objectMetadataId tabs { id title widgets { id type } } } }",
+            json!({ "id": layout_id.to_string() }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let layout = &data["getPageLayout"];
+        assert_eq!(layout["name"], "Record page");
+        assert_eq!(layout["type"], "RECORD_PAGE");
+        assert_eq!(layout["tabs"][0]["widgets"][0]["type"], "FIELDS");
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getPageLayoutTab(id: $id) { id title layoutMode } }",
+            json!({ "id": tab_id.to_string() }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["getPageLayoutTab"]["title"], "Overview");
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getPageLayoutWidget(id: $id) { id title type } }",
+            json!({ "id": widget_id.to_string() }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["getPageLayoutWidget"]["type"], "FIELDS");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: UUID!, $input: JSON!) { updatePageLayout(id: $id, input: $input) { id name type } }",
+            json!({ "id": layout_id.to_string(), "input": { "name": "Renamed" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updatePageLayout"]["name"], "Renamed");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: UUID!, $input: JSON!) { updatePageLayoutTab(id: $id, input: $input) { id title } }",
+            json!({ "id": tab_id.to_string(), "input": { "title": "Details" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updatePageLayoutTab"]["title"], "Details");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: UUID!, $input: JSON!) { updatePageLayoutWidget(id: $id, input: $input) { id isActive } }",
+            json!({ "id": widget_id.to_string(), "input": { "isActive": false } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updatePageLayoutWidget"]["isActive"], false);
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: UUID!, $input: JSON!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id name tabs { id title } } }",
+            json!({ "id": layout_id.to_string(), "input": { "name": "Bulk", "type": "RECORD_PAGE", "isFirstTabPinned": true, "tabs": [{ "id": tab_id.to_string(), "title": "Pinned", "position": 0, "widgets": [] }] } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updatePageLayoutWithTabsAndWidgets"]["name"], "Bulk");
+        assert_eq!(
+            data["updatePageLayoutWithTabsAndWidgets"]["tabs"][0]["title"],
+            "Pinned"
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getPageLayout(id: $id) { id } }",
+            json!({ "id": Uuid::new_v4().to_string() }),
+        )
+        .await;
+        assert_eq!(codes, vec!["NOT_FOUND".to_string()]);
+        assert_eq!(data, Value::Null);
+    }
+
+    #[tokio::test]
+    async fn command_menu_item_crud_round_trip() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { createCommandMenuItem(input: $input) { id label engineComponentKey isPinned } }",
+            json!({ "input": { "label": "Run flow", "engineComponentKey": "TRIGGER_WORKFLOW_VERSION", "workflowVersionId": Uuid::new_v4().to_string(), "isPinned": true } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let id = data["createCommandMenuItem"]["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        assert_eq!(data["createCommandMenuItem"]["label"], "Run flow");
+        assert_eq!(data["createCommandMenuItem"]["isPinned"], true);
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { commandMenuItem(id: $id) { id label } }",
+            json!({ "id": id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["commandMenuItem"]["label"], "Run flow");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { updateCommandMenuItem(input: $input) { id label } }",
+            json!({ "input": { "id": id, "label": "Renamed flow" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updateCommandMenuItem"]["label"], "Renamed flow");
+
+        let (_data, codes) = run(
+            &fx,
+            "mutation($id: UUID!) { deleteCommandMenuItem(id: $id) { id } }",
+            json!({ "id": id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let (_, codes) = run(
+            &fx,
+            "query($id: UUID!) { commandMenuItem(id: $id) { id } }",
+            json!({ "id": id }),
+        )
+        .await;
+        assert_eq!(codes, vec!["NOT_FOUND".to_string()]);
+
+        let (_, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { createCommandMenuItem(input: $input) { id } }",
+            json!({ "input": { "label": "No target", "engineComponentKey": "TRIGGER_WORKFLOW_VERSION" } }),
+        )
+        .await;
+        assert_eq!(codes, vec!["BAD_USER_INPUT".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn navigation_menu_item_crud_round_trip() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { createNavigationMenuItem(input: $input) { id name type link position } }",
+            json!({ "input": { "type": "LINK", "name": "Docs", "link": "https://example.test", "position": 1.0 } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let id = data["createNavigationMenuItem"]["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        assert_eq!(data["createNavigationMenuItem"]["type"], "LINK");
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { navigationMenuItem(id: $id) { id name } }",
+            json!({ "id": id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["navigationMenuItem"]["name"], "Docs");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { updateNavigationMenuItem(input: $input) { id name } }",
+            json!({ "input": { "id": id, "update": { "name": "Wiki" } } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updateNavigationMenuItem"]["name"], "Wiki");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($inputs: JSON!) { createManyNavigationMenuItems(inputs: $inputs) { id type } }",
+            json!({ "inputs": [{ "type": "LINK", "link": "https://a.test" }, { "type": "FOLDER", "name": "F" }] }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["createManyNavigationMenuItems"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+
+        let (_, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { createNavigationMenuItem(input: $input) { id } }",
+            json!({ "input": { "name": "No type" } }),
+        )
+        .await;
+        assert_eq!(codes, vec!["BAD_USER_INPUT".to_string()]);
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($ids: JSON!) { deleteManyNavigationMenuItems(ids: $ids) { id } }",
+            json!({ "ids": [id] }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["deleteManyNavigationMenuItems"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn role_reads_and_writes_round_trip() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(&fx, "query { getRoles { id label isEditable } }", json!({})).await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert!(!data["getRoles"].as_array().unwrap().is_empty());
+
+        let (data, codes) = run(&fx, "query { getPermissionFlags { id key } }", json!({})).await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert!(data["getPermissionFlags"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|flag| flag["key"] == "LAYOUTS"));
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($createRoleInput: JSON!) { createOneRole(createRoleInput: $createRoleInput) { id label isEditable canUpdateAllSettings } }",
+            json!({ "createRoleInput": { "label": "Editor", "canUpdateAllSettings": false } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let role_id = data["createOneRole"]["id"].as_str().unwrap().to_string();
+        assert_eq!(data["createOneRole"]["label"], "Editor");
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getRole(id: $id) { id label } }",
+            json!({ "id": role_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["getRole"]["label"], "Editor");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($updateRoleInput: JSON!) { updateOneRole(updateRoleInput: $updateRoleInput) { id label } }",
+            json!({ "updateRoleInput": { "id": role_id, "update": { "label": "Editor v2" } } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updateOneRole"]["label"], "Editor v2");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($roleId: UUID!) { deleteOneRole(roleId: $roleId) }",
+            json!({ "roleId": role_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["deleteOneRole"], json!(role_id.clone()));
+
+        let (_, codes) = run(
+            &fx,
+            "query($id: UUID!) { getRole(id: $id) { id } }",
+            json!({ "id": role_id }),
+        )
+        .await;
+        assert_eq!(codes, vec!["NOT_FOUND".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn permission_upserts_write_engine_visible_rows() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($createRoleInput: JSON!) { createOneRole(createRoleInput: $createRoleInput) { id } }",
+            json!({ "createRoleInput": { "label": "Scoped" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let role_id = data["createOneRole"]["id"].as_str().unwrap().to_string();
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { upsertObjectPermissions(upsertObjectPermissionsInput: $input) { id roleId objectMetadataId canReadObjectRecords } }",
+            json!({ "input": { "roleId": role_id, "objectPermissions": [{ "objectMetadataId": fx.object_id.to_string(), "canReadObjectRecords": true, "canUpdateObjectRecords": false }] } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["upsertObjectPermissions"][0]["canReadObjectRecords"],
+            true
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { upsertFieldPermissions(upsertFieldPermissionsInput: $input) { id fieldMetadataId canUpdateFieldValue } }",
+            json!({ "input": { "roleId": role_id, "fieldPermissions": [{ "objectMetadataId": fx.object_id.to_string(), "fieldMetadataId": fx.field_id.to_string(), "canUpdateFieldValue": false }] } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["upsertFieldPermissions"][0]["canUpdateFieldValue"],
+            false
+        );
+
+        let (_data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { upsertPermissionFlags(upsertPermissionFlagsInput: $input) { id roleId flag } }",
+            json!({ "input": { "roleId": role_id, "permissionFlagKeys": ["SECURITY"] } }),
+        )
+        .await;
+        assert_eq!(codes, vec!["BAD_USER_INPUT".to_string()]);
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { upsertPermissionFlags(upsertPermissionFlagsInput: $input) { id roleId flag } }",
+            json!({ "input": { "roleId": role_id, "permissionFlagKeys": ["LAYOUTS"] } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["upsertPermissionFlags"][0]["flag"], "LAYOUTS");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { upsertRowLevelPermissionRules(input: $input) { rules { id canReadRecords } predicates { id operand } } }",
+            json!({ "input": { "roleId": role_id, "objectMetadataId": fx.object_id.to_string(), "rules": [{ "canReadRecords": true, "predicates": [{ "fieldMetadataId": fx.field_id.to_string(), "operand": "IS_NOT_NULL" }] }] } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["upsertRowLevelPermissionRules"]["rules"][0]["canReadRecords"],
+            true
+        );
+        assert_eq!(
+            data["upsertRowLevelPermissionRules"]["predicates"][0]["operand"],
+            "IS_NOT_NULL"
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getRole(id: $id) { id objectPermissions { objectMetadataId canReadObjectRecords } fieldPermissions { fieldMetadataId } permissionFlags { flag } rowLevelPermissionRules { id } } }",
+            json!({ "id": role_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let role = &data["getRole"];
+        assert_eq!(role["objectPermissions"][0]["canReadObjectRecords"], true);
+        assert_eq!(role["fieldPermissions"].as_array().unwrap().len(), 1);
+        assert_eq!(role["permissionFlags"][0]["flag"], "LAYOUTS");
+        assert_eq!(role["rowLevelPermissionRules"].as_array().unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn member_role_assignment_and_settings_round_trip() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($createRoleInput: JSON!) { createOneRole(createRoleInput: $createRoleInput) { id } }",
+            json!({ "createRoleInput": { "label": "Assignable" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let role_id = data["createOneRole"]["id"].as_str().unwrap().to_string();
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($workspaceMemberId: UUID!, $roleId: UUID!) { updateWorkspaceMemberRole(workspaceMemberId: $workspaceMemberId, roleId: $roleId) { id } }",
+            json!({ "workspaceMemberId": fx.auth.user_workspace_id.unwrap().to_string(), "roleId": role_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["updateWorkspaceMemberRole"]["id"],
+            json!(fx.auth.user_workspace_id.unwrap().to_string())
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: JSON!) { updateWorkspaceMemberSettings(input: $input) }",
+            json!({ "input": { "workspaceMemberId": fx.auth.user_workspace_id.unwrap().to_string(), "update": { "locale": "fr_FR" } } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["updateWorkspaceMemberSettings"], true);
+        let locale: String =
+            sqlx::query_scalar("SELECT locale FROM core.\"userWorkspace\" WHERE id = $1")
+                .bind(fx.auth.user_workspace_id.unwrap())
+                .fetch_one(&fx.state.core_pool)
+                .await
+                .expect("read locale");
+        assert_eq!(locale, "fr_FR");
+    }
 }
