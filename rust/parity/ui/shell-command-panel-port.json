@@ -1,0 +1,5746 @@
+{
+  "side": "port",
+  "origin": "http://127.0.0.1:3131",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "capturedAt": "2026-12-01T18:38:17.491Z",
+  "commandMenu": {
+    "openVia": "Command Menu",
+    "defaultRows": {
+      "found": true,
+      "url": "/objects/people",
+      "panelBox": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "panelStyle": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "padding": "0px",
+        "gap": "normal",
+        "radius": "0px",
+        "height": "900px"
+      },
+      "panelText": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to Experience SettingsExperienceGo to General SettingsGeneralGo to Data Model SettingsData ModelGo to Me",
+      "rowCount": 30,
+      "rowBasis": "role",
+      "rows": [
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item selected",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": "true",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item selected",
+          "text": "Go to SettingsSettingsG",
+          "aria": null,
+          "selected": "true",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 140,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Experience SettingsExperience",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 174,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-color-swatch "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to General SettingsGeneral",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 208,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Data Model SettingsData Model",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 242,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-hierarchy "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Members SettingsMembers",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 276,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-users "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Roles SettingsRoles",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 310,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-lock "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Domains SettingsDomains",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 344,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-world "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Billing SettingsBilling",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 378,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-credit-card "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Developers SettingsDevelopers",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 412,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-code "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Apps SettingsApps",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 446,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-apps "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to AI SettingsAI",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 480,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-sparkles "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Security SettingsSecurity",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 514,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-key "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Admin Panel SettingsAdmin Panel",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 548,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-server "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Community SettingsCommunity",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 582,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-users "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New CompanyCreate a company",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 640,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-building-skyscraper "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New DashboardCreate a dashboard",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 674,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-layout-dashboard "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New NoteCreate a note",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 708,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-notes "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New OpportunityCreate a opportunity",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 742,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-target-arrow "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New PersonCreate a person",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 776,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-user "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New TaskCreate a task",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 810,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-checkbox "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "CompaniesOpen company records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 868,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-building-skyscraper "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "DashboardsOpen dashboard records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 902,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-layout-dashboard "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "NotesOpen note records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 936,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-notes "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "OpportunitiesOpen opportunity records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 970,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-target-arrow "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "PeopleOpen person records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1004,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-user "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "TasksOpen task records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1038,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-checkbox "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "WorkflowsOpen workflows",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1096,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings-automation "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "AI chatOpen AI chat",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1130,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-lego "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "SettingsOpen workspace settings",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1164,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings "
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Results",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 56,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Commands",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 114,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Create",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 614,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Objects",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 842,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Workspace",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 1070,
+            "w": 368,
+            "h": 26
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Filter by object type",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Close side panel",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "BBob DiazPerson",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to SettingsSettingsG",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Experience SettingsExperience",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to General SettingsGeneral",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Data Model SettingsData Model",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Members SettingsMembers",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Roles SettingsRoles",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Domains SettingsDomains",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Billing SettingsBilling",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Developers SettingsDevelopers",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Apps SettingsApps",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to AI SettingsAI",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Security SettingsSecurity",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Admin Panel SettingsAdmin Panel",
+          "haspopup": null,
+          "painted": true
+        }
+      ],
+      "inputValue": "",
+      "links": [],
+      "focus": {
+        "tag": "INPUT",
+        "cls": "command-menu-input"
+      },
+      "background": {
+        "inert": 15,
+        "ariaHidden": 26,
+        "bodyOverflow": "hidden"
+      }
+    },
+    "queries": {
+      "compan": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "CreateNew CompanyCreate a companyNew DashboardCreate a dashboardNew NoteCreate a noteNew OpportunityCreate a opportunityNew PersonCreate a personNew TaskCreate ",
+        "rowCount": 12,
+        "rowBasis": "role",
+        "rows": [
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New CompanyCreate a company",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New DashboardCreate a dashboard",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 116,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-dashboard "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New NoteCreate a note",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 150,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-notes "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New OpportunityCreate a opportunity",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 184,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-target-arrow "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New PersonCreate a person",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 218,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-user "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New TaskCreate a task",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 252,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-checkbox "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "CompaniesOpen company records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 310,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "DashboardsOpen dashboard records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 344,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-dashboard "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "NotesOpen note records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 378,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-notes "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "OpportunitiesOpen opportunity records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 412,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-target-arrow "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "PeopleOpen person records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 446,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-user "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "TasksOpen task records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 480,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-checkbox "
+            ]
+          }
+        ],
+        "labels": [
+          {
+            "text": "Create",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 26
+            }
+          },
+          {
+            "text": "Objects",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 284,
+              "w": 383,
+              "h": 26
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New CompanyCreate a company",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New DashboardCreate a dashboard",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New NoteCreate a note",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New OpportunityCreate a opportunity",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New PersonCreate a person",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New TaskCreate a task",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "CompaniesOpen company records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "DashboardsOpen dashboard records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "NotesOpen note records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "OpportunitiesOpen opportunity records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "PeopleOpen person records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "TasksOpen task records",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "compan",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "command-menu-input"
+        },
+        "background": {
+          "inert": 15,
+          "ariaHidden": 25,
+          "bodyOverflow": "hidden"
+        }
+      },
+      "peopl": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "CreateNew CompanyCreate a companyNew DashboardCreate a dashboardNew NoteCreate a noteNew OpportunityCreate a opportunityNew PersonCreate a personNew TaskCreate ",
+        "rowCount": 12,
+        "rowBasis": "role",
+        "rows": [
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New CompanyCreate a company",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New DashboardCreate a dashboard",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 116,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-dashboard "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New NoteCreate a note",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 150,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-notes "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New OpportunityCreate a opportunity",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 184,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-target-arrow "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New PersonCreate a person",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 218,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-user "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New TaskCreate a task",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 252,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-checkbox "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "CompaniesOpen company records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 310,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "DashboardsOpen dashboard records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 344,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-dashboard "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "NotesOpen note records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 378,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-notes "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "OpportunitiesOpen opportunity records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 412,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-target-arrow "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "PeopleOpen person records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 446,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-user "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "TasksOpen task records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 480,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-checkbox "
+            ]
+          }
+        ],
+        "labels": [
+          {
+            "text": "Create",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 26
+            }
+          },
+          {
+            "text": "Objects",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 284,
+              "w": 383,
+              "h": 26
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New CompanyCreate a company",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New DashboardCreate a dashboard",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New NoteCreate a note",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New OpportunityCreate a opportunity",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New PersonCreate a person",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "New TaskCreate a task",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "CompaniesOpen company records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "DashboardsOpen dashboard records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "NotesOpen note records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "OpportunitiesOpen opportunity records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "PeopleOpen person records",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "TasksOpen task records",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "peopl",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "command-menu-input"
+        },
+        "background": {
+          "inert": 15,
+          "ariaHidden": 25,
+          "bodyOverflow": "hidden"
+        }
+      },
+      "Bob": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "ResultsBBob DiazPerson",
+        "rowCount": 1,
+        "rowBasis": "role",
+        "rows": [
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item selected",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": "true",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          }
+        ],
+        "labels": [
+          {
+            "text": "Results",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 26
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "BBob DiazPerson",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "Bob",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "command-menu-input"
+        },
+        "background": {
+          "inert": 15,
+          "ariaHidden": 26,
+          "bodyOverflow": "hidden"
+        }
+      },
+      "page layout": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No matching commands or records",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "page layout",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "command-menu-input"
+        },
+        "background": {
+          "inert": 15,
+          "ariaHidden": 25,
+          "bodyOverflow": "hidden"
+        }
+      }
+    },
+    "objectFilter": {
+      "trigger": null,
+      "rows": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No matching commands or records",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "page layout",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "command-menu-input"
+        },
+        "background": {
+          "inert": 15,
+          "ariaHidden": 25,
+          "bodyOverflow": "hidden"
+        }
+      },
+      "afterShowHidden": {
+        "trigger": null,
+        "rows": {
+          "found": true,
+          "url": "/objects/people",
+          "panelBox": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "panelStyle": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "900px"
+          },
+          "panelText": "No matching commands or records",
+          "rowCount": 0,
+          "rowBasis": "geometry",
+          "rows": [],
+          "labels": [],
+          "buttons": [
+            {
+              "text": "Filter by object type",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Close side panel",
+              "haspopup": null,
+              "painted": true
+            }
+          ],
+          "inputValue": "page layout",
+          "links": [],
+          "focus": {
+            "tag": "INPUT",
+            "cls": "command-menu-input"
+          },
+          "background": {
+            "inert": 15,
+            "ariaHidden": 25,
+            "bodyOverflow": "hidden"
+          }
+        }
+      }
+    },
+    "afterEscape": {
+      "found": false,
+      "selector": ".command-menu-panel"
+    },
+    "recordPageContext": {
+      "rowTrigger": "Bob Diaz",
+      "recordPanel": {
+        "found": false,
+        "selector": "[data-side-panel], .record-side-panel-shell"
+      },
+      "menuTrigger": "Command Menu",
+      "shellAfterMenu": {
+        "found": false,
+        "selector": "[data-side-panel], .record-side-panel-shell"
+      },
+      "commandPanelAfterMenu": {
+        "found": false,
+        "selector": ".command-menu-panel"
+      }
+    }
+  },
+  "sidePanel": {
+    "baseline": {
+      "url": "/objects/people",
+      "inert": 2,
+      "ariaHidden": 12,
+      "bodyOverflow": "visible",
+      "panels": []
+    },
+    "opened": {
+      "trigger": "Bob Diaz",
+      "panel": {
+        "found": true,
+        "url": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "BBob DiazCreation date4 days agoLinkedinLinkedinEmailsEmailsCompanyCompanyCreated bySystemPhonesPhonesJob TitleJob Title",
+        "rowCount": 13,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-header-shell",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1041,
+              "y": 0,
+              "w": 399,
+              "h": 48
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "48px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-maximize ",
+              "tabler-icon tabler-icon-x "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "HEADER",
+            "cls": "record-side-panel-header",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1041,
+              "y": 0,
+              "w": 399,
+              "h": 48
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 8px",
+              "gap": "16px",
+              "radius": "0px",
+              "height": "48px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-maximize ",
+              "tabler-icon tabler-icon-x "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-title",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-title-container",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-title-portal",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-identifier",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "Creation date4 days ago",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 60,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-calendar "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "LinkedinLinkedin",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 92,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-brand-linkedin "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "EmailsEmails",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 124,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-mail "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "CompanyCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 156,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "Created bySystem",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 188,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-creative-commons-sa "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "PhonesPhones",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 220,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-phone "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "side-panel-field-row",
+            "text": "Job TitleJob Title",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1057,
+              "y": 252,
+              "w": 367,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-briefcase "
+            ]
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Options",
+            "haspopup": "menu",
+            "painted": true
+          }
+        ],
+        "inputValue": null,
+        "links": [
+          "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+        ],
+        "focus": {
+          "tag": "BUTTON",
+          "cls": "side-panel-icon-button side-panel-icon-button-outl"
+        },
+        "background": {
+          "inert": 5,
+          "ariaHidden": 16,
+          "bodyOverflow": "hidden"
+        }
+      }
+    },
+    "urlAfterClick": "http://127.0.0.1:3131/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "recordId": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "deepLinkUrl": "http://127.0.0.1:3131/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "deepLink": {
+      "url": "http://127.0.0.1:3131/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "panel": {
+        "found": false,
+        "selector": "[data-side-panel], .record-side-panel-shell"
+      }
+    },
+    "afterEscape": {
+      "url": "http://127.0.0.1:3131/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "panelVisible": [],
+      "background": {
+        "inert": 0,
+        "ariaHidden": 1,
+        "bodyOverflow": "visible"
+      }
+    },
+    "leftovers": {
+      "inertDelta": -2,
+      "ariaHiddenDelta": -11,
+      "bodyOverflow": "restored"
+    }
+  },
+  "auth": {
+    "url": "http://127.0.0.1:3131/objects/people",
+    "theme": "dark|rgb(27, 27, 27)"
+  },
+  "recordSearch": {
+    "openVia": "Search",
+    "opened": {
+      "found": true,
+      "url": "/objects/people",
+      "panelBox": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "panelStyle": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "padding": "0px",
+        "gap": "normal",
+        "radius": "0px",
+        "height": "900px"
+      },
+      "panelText": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to Experience SettingsExperienceGo to General SettingsGeneralGo to Data Model SettingsData ModelGo to Me",
+      "rowCount": 30,
+      "rowBasis": "role",
+      "rows": [
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item selected",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": "true",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item selected",
+          "text": "Go to SettingsSettingsG",
+          "aria": null,
+          "selected": "true",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 140,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Experience SettingsExperience",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 174,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-color-swatch "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to General SettingsGeneral",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 208,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Data Model SettingsData Model",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 242,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-hierarchy "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Members SettingsMembers",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 276,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-users "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Roles SettingsRoles",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 310,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-lock "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Domains SettingsDomains",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 344,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-world "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Billing SettingsBilling",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 378,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-credit-card "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Developers SettingsDevelopers",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 412,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-code "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Apps SettingsApps",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 446,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-apps "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to AI SettingsAI",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 480,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-sparkles "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Security SettingsSecurity",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 514,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-key "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Admin Panel SettingsAdmin Panel",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 548,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-server "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "Go to Community SettingsCommunity",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 582,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-users "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New CompanyCreate a company",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 640,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-building-skyscraper "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New DashboardCreate a dashboard",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 674,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-layout-dashboard "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New NoteCreate a note",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 708,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-notes "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New OpportunityCreate a opportunity",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 742,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-target-arrow "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New PersonCreate a person",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 776,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-user "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "New TaskCreate a task",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 810,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-checkbox "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "CompaniesOpen company records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 868,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-building-skyscraper "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "DashboardsOpen dashboard records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 902,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-layout-dashboard "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "NotesOpen note records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 936,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-notes "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "OpportunitiesOpen opportunity records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 970,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-target-arrow "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "PeopleOpen person records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1004,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-user "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "TasksOpen task records",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1038,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-checkbox "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "WorkflowsOpen workflows",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1096,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings-automation "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "AI chatOpen AI chat",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1130,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-lego "
+          ]
+        },
+        {
+          "role": "option",
+          "tag": "BUTTON",
+          "cls": "command-menu-item",
+          "text": "SettingsOpen workspace settings",
+          "aria": null,
+          "selected": "false",
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 1164,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-settings "
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Results",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 56,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Commands",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 114,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Create",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 614,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Objects",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 842,
+            "w": 368,
+            "h": 26
+          }
+        },
+        {
+          "text": "Workspace",
+          "style": {
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "box": {
+            "x": 1049,
+            "y": 1070,
+            "w": 368,
+            "h": 26
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Filter by object type",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Close side panel",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "BBob DiazPerson",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to SettingsSettingsG",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Experience SettingsExperience",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to General SettingsGeneral",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Data Model SettingsData Model",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Members SettingsMembers",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Roles SettingsRoles",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Domains SettingsDomains",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Billing SettingsBilling",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Developers SettingsDevelopers",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Apps SettingsApps",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to AI SettingsAI",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Security SettingsSecurity",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Admin Panel SettingsAdmin Panel",
+          "haspopup": null,
+          "painted": true
+        }
+      ],
+      "inputValue": "",
+      "links": [],
+      "focus": {
+        "tag": "INPUT",
+        "cls": "command-menu-input"
+      },
+      "background": {
+        "inert": 15,
+        "ariaHidden": 26,
+        "bodyOverflow": "hidden"
+      }
+    },
+    "objectFilter": {
+      "trigger": null,
+      "rows": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to Experience SettingsExperienceGo to General SettingsGeneralGo to Data Model SettingsData ModelGo to Me",
+        "rowCount": 30,
+        "rowBasis": "role",
+        "rows": [
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item selected",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": "true",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item selected",
+            "text": "Go to SettingsSettingsG",
+            "aria": null,
+            "selected": "true",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 140,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-settings "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Experience SettingsExperience",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 174,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-color-swatch "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to General SettingsGeneral",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 208,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-settings "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Data Model SettingsData Model",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 242,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hierarchy "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Members SettingsMembers",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 276,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-users "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Roles SettingsRoles",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 310,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-lock "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Domains SettingsDomains",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 344,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-world "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Billing SettingsBilling",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 378,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-credit-card "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Developers SettingsDevelopers",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 412,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-code "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Apps SettingsApps",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 446,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-apps "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to AI SettingsAI",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 480,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-sparkles "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Security SettingsSecurity",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 514,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-key "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Admin Panel SettingsAdmin Panel",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 548,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-server "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "Go to Community SettingsCommunity",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 582,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-users "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New CompanyCreate a company",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 640,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New DashboardCreate a dashboard",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 674,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-dashboard "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New NoteCreate a note",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 708,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-notes "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New OpportunityCreate a opportunity",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 742,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-target-arrow "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New PersonCreate a person",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 776,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-user "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "New TaskCreate a task",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 810,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-checkbox "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "CompaniesOpen company records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 868,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-building-skyscraper "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "DashboardsOpen dashboard records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 902,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-dashboard "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "NotesOpen note records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 936,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-notes "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "OpportunitiesOpen opportunity records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 970,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-target-arrow "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "PeopleOpen person records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 1004,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-user "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "TasksOpen task records",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 1038,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-checkbox "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "WorkflowsOpen workflows",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 1096,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-settings-automation "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "AI chatOpen AI chat",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 1130,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-lego "
+            ]
+          },
+          {
+            "role": "option",
+            "tag": "BUTTON",
+            "cls": "command-menu-item",
+            "text": "SettingsOpen workspace settings",
+            "aria": null,
+            "selected": "false",
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 1164,
+              "w": 368,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-settings "
+            ]
+          }
+        ],
+        "labels": [
+          {
+            "text": "Results",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 368,
+              "h": 26
+            }
+          },
+          {
+            "text": "Commands",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 114,
+              "w": 368,
+              "h": 26
+            }
+          },
+          {
+            "text": "Create",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 614,
+              "w": 368,
+              "h": 26
+            }
+          },
+          {
+            "text": "Objects",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 842,
+              "w": 368,
+              "h": 26
+            }
+          },
+          {
+            "text": "Workspace",
+            "style": {
+              "fontSize": "11.05px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "box": {
+              "x": 1049,
+              "y": 1070,
+              "w": 368,
+              "h": 26
+            }
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "BBob DiazPerson",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to SettingsSettingsG",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Experience SettingsExperience",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to General SettingsGeneral",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Data Model SettingsData Model",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Members SettingsMembers",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Roles SettingsRoles",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Domains SettingsDomains",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Billing SettingsBilling",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Developers SettingsDevelopers",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Apps SettingsApps",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to AI SettingsAI",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Security SettingsSecurity",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Admin Panel SettingsAdmin Panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "command-menu-input"
+        },
+        "background": {
+          "inert": 15,
+          "ariaHidden": 26,
+          "bodyOverflow": "hidden"
+        }
+      },
+      "afterShowHidden": {
+        "trigger": null,
+        "rows": {
+          "found": true,
+          "url": "/objects/people",
+          "panelBox": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "panelStyle": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "900px"
+          },
+          "panelText": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to Experience SettingsExperienceGo to General SettingsGeneralGo to Data Model SettingsData ModelGo to Me",
+          "rowCount": 30,
+          "rowBasis": "role",
+          "rows": [
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item selected",
+              "text": "BBob DiazPerson",
+              "aria": null,
+              "selected": "true",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 82,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": []
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item selected",
+              "text": "Go to SettingsSettingsG",
+              "aria": null,
+              "selected": "true",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 140,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-settings "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Experience SettingsExperience",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 174,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-color-swatch "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to General SettingsGeneral",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 208,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-settings "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Data Model SettingsData Model",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 242,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-hierarchy "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Members SettingsMembers",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 276,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-users "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Roles SettingsRoles",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 310,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-lock "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Domains SettingsDomains",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 344,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-world "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Billing SettingsBilling",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 378,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-credit-card "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Developers SettingsDevelopers",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 412,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-code "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Apps SettingsApps",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 446,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-apps "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to AI SettingsAI",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 480,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-sparkles "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Security SettingsSecurity",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 514,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-key "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Admin Panel SettingsAdmin Panel",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 548,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-server "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "Go to Community SettingsCommunity",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 582,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-users "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "New CompanyCreate a company",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 640,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-building-skyscraper "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "New DashboardCreate a dashboard",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 674,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-layout-dashboard "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "New NoteCreate a note",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 708,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-notes "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "New OpportunityCreate a opportunity",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 742,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-target-arrow "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "New PersonCreate a person",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 776,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-user "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "New TaskCreate a task",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 810,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-checkbox "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "CompaniesOpen company records",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 868,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-building-skyscraper "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "DashboardsOpen dashboard records",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 902,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-layout-dashboard "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "NotesOpen note records",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 936,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-notes "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "OpportunitiesOpen opportunity records",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 970,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-target-arrow "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "PeopleOpen person records",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 1004,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-user "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "TasksOpen task records",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 1038,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-checkbox "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "WorkflowsOpen workflows",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 1096,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-settings-automation "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "AI chatOpen AI chat",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 1130,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-lego "
+              ]
+            },
+            {
+              "role": "option",
+              "tag": "BUTTON",
+              "cls": "command-menu-item",
+              "text": "SettingsOpen workspace settings",
+              "aria": null,
+              "selected": "false",
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 1164,
+                "w": 368,
+                "h": 32
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.702 0.702 0.702)",
+                "padding": "0px 4px",
+                "gap": "8px",
+                "radius": "12px",
+                "height": "32px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-settings "
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "Results",
+              "style": {
+                "fontSize": "11.05px",
+                "fontWeight": "600",
+                "color": "color(display-p3 0.4 0.4 0.4)",
+                "padding": "8px 4px 4px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "26px"
+              },
+              "box": {
+                "x": 1049,
+                "y": 56,
+                "w": 368,
+                "h": 26
+              }
+            },
+            {
+              "text": "Commands",
+              "style": {
+                "fontSize": "11.05px",
+                "fontWeight": "600",
+                "color": "color(display-p3 0.4 0.4 0.4)",
+                "padding": "8px 4px 4px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "26px"
+              },
+              "box": {
+                "x": 1049,
+                "y": 114,
+                "w": 368,
+                "h": 26
+              }
+            },
+            {
+              "text": "Create",
+              "style": {
+                "fontSize": "11.05px",
+                "fontWeight": "600",
+                "color": "color(display-p3 0.4 0.4 0.4)",
+                "padding": "8px 4px 4px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "26px"
+              },
+              "box": {
+                "x": 1049,
+                "y": 614,
+                "w": 368,
+                "h": 26
+              }
+            },
+            {
+              "text": "Objects",
+              "style": {
+                "fontSize": "11.05px",
+                "fontWeight": "600",
+                "color": "color(display-p3 0.4 0.4 0.4)",
+                "padding": "8px 4px 4px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "26px"
+              },
+              "box": {
+                "x": 1049,
+                "y": 842,
+                "w": 368,
+                "h": 26
+              }
+            },
+            {
+              "text": "Workspace",
+              "style": {
+                "fontSize": "11.05px",
+                "fontWeight": "600",
+                "color": "color(display-p3 0.4 0.4 0.4)",
+                "padding": "8px 4px 4px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "26px"
+              },
+              "box": {
+                "x": 1049,
+                "y": 1070,
+                "w": 368,
+                "h": 26
+              }
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Filter by object type",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Close side panel",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "BBob DiazPerson",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to SettingsSettingsG",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Experience SettingsExperience",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to General SettingsGeneral",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Data Model SettingsData Model",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Members SettingsMembers",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Roles SettingsRoles",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Domains SettingsDomains",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Billing SettingsBilling",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Developers SettingsDevelopers",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Apps SettingsApps",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to AI SettingsAI",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Security SettingsSecurity",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Go to Admin Panel SettingsAdmin Panel",
+              "haspopup": null,
+              "painted": true
+            }
+          ],
+          "inputValue": "",
+          "links": [],
+          "focus": {
+            "tag": "INPUT",
+            "cls": "command-menu-input"
+          },
+          "background": {
+            "inert": 15,
+            "ariaHidden": 26,
+            "bodyOverflow": "hidden"
+          }
+        }
+      }
+    },
+    "queries": {
+      "compan": {
+        "trigger": "MISSING-INPUT"
+      },
+      "peopl": {
+        "trigger": "MISSING-INPUT"
+      },
+      "Bob": {
+        "trigger": "MISSING-INPUT"
+      },
+      "page layout": {
+        "trigger": "MISSING-INPUT"
+      }
+    },
+    "afterEscape": {
+      "found": false,
+      "selector": ".command-menu-panel, .command-menu-filter-popup, [class*=\"searchResult\"]"
+    }
+  }
+}

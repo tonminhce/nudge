@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-01T18:02:06.860Z",
+  "capturedAt": "2026-12-01T18:39:27.503Z",
   "surfaces": {},
   "commandMenu": {
     "defaultRows": {
@@ -22,24 +22,166 @@
         "Show logs",
         "Show logs"
       ],
-      "port": []
+      "port": [
+        "BBob DiazPerson",
+        "Go to SettingsSettingsG",
+        "Go to Experience SettingsExperience",
+        "Go to General SettingsGeneral",
+        "Go to Data Model SettingsData Model",
+        "Go to Members SettingsMembers",
+        "Go to Roles SettingsRoles",
+        "Go to Domains SettingsDomains",
+        "Go to Billing SettingsBilling",
+        "Go to Developers SettingsDevelopers",
+        "Go to Apps SettingsApps",
+        "Go to AI SettingsAI",
+        "Go to Security SettingsSecurity",
+        "Go to Admin Panel SettingsAdmin Panel",
+        "Go to Community SettingsCommunity",
+        "New CompanyCreate a company",
+        "New DashboardCreate a dashboard",
+        "New NoteCreate a note",
+        "New OpportunityCreate a opportunity",
+        "New PersonCreate a person",
+        "New TaskCreate a task",
+        "CompaniesOpen company records",
+        "DashboardsOpen dashboard records",
+        "NotesOpen note records",
+        "OpportunitiesOpen opportunity records",
+        "PeopleOpen person records",
+        "TasksOpen task records",
+        "WorkflowsOpen workflows",
+        "AI chatOpen AI chat",
+        "SettingsOpen workspace settings"
+      ]
     },
     "queries": {
       "compan": {
         "reference": [],
-        "port": []
+        "port": [
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records",
+          "OpportunitiesOpen opportunity records",
+          "PeopleOpen person records",
+          "TasksOpen task records"
+        ]
       },
       "peopl": {
         "reference": [],
-        "port": []
+        "port": [
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records",
+          "OpportunitiesOpen opportunity records",
+          "PeopleOpen person records",
+          "TasksOpen task records"
+        ]
       },
       "Bob": {
         "reference": [],
-        "port": []
+        "port": [
+          "BBob DiazPerson"
+        ]
       },
       "page layout": {
         "reference": [],
         "port": []
+      }
+    },
+    "queryInputs": {
+      "compan": {
+        "reference": "compan",
+        "port": "compan"
+      },
+      "peopl": {
+        "reference": "peopl",
+        "port": "peopl"
+      },
+      "Bob": {
+        "reference": "Bob",
+        "port": "Bob"
+      },
+      "page layout": {
+        "reference": "page layout",
+        "port": "page layout"
+      }
+    },
+    "queryPanelText": {
+      "compan": {
+        "reference": "No results found",
+        "port": "CreateNew CompanyCreate a companyNew DashboardCreate a dashboardNew NoteCreate a noteNew OpportunityCreate a opportunityNew PersonCreate a personNew TaskCreate "
+      },
+      "peopl": {
+        "reference": "No results found",
+        "port": "CreateNew CompanyCreate a companyNew DashboardCreate a dashboardNew NoteCreate a noteNew OpportunityCreate a opportunityNew PersonCreate a personNew TaskCreate "
+      },
+      "Bob": {
+        "reference": "No results found",
+        "port": "ResultsBBob DiazPerson"
+      },
+      "page layout": {
+        "reference": "No results found",
+        "port": "No matching commands or records"
+      }
+    },
+    "panelButtons": {
+      "reference": [
+        "Close side panel",
+        "Collapse sidebar",
+        "Copy link to page",
+        "Change theme to dark",
+        "Change theme to light",
+        "Go to Probes",
+        "Show logs"
+      ],
+      "port": [
+        "Filter by object type",
+        "Close side panel",
+        "BBob DiazPerson",
+        "Go to SettingsSettingsG",
+        "Go to Experience SettingsExperience",
+        "Go to General SettingsGeneral",
+        "Go to Data Model SettingsData Model",
+        "Go to Members SettingsMembers",
+        "Go to Roles SettingsRoles",
+        "Go to Domains SettingsDomains",
+        "Go to Billing SettingsBilling",
+        "Go to Developers SettingsDevelopers",
+        "Go to Apps SettingsApps",
+        "Go to AI SettingsAI",
+        "Go to Security SettingsSecurity",
+        "Go to Admin Panel SettingsAdmin Panel"
+      ]
+    },
+    "recordPageContext": {
+      "reference": {
+        "menuTrigger": "Command Menu",
+        "recordRowsBefore": 6,
+        "shellText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+        "shellRows": 17,
+        "commandPanelText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+        "commandPanelRows": 17
+      },
+      "port": {
+        "menuTrigger": "Command Menu",
+        "recordRowsBefore": null,
+        "shellText": null,
+        "shellRows": null,
+        "commandPanelText": null,
+        "commandPanelRows": null
       }
     },
     "objectFilter": {
@@ -49,7 +191,167 @@
       "afterShowHiddenPort": []
     }
   },
+  "recordSearch": {
+    "openVia": {
+      "reference": "Search",
+      "port": "Search"
+    },
+    "panelFound": {
+      "reference": true,
+      "port": true
+    },
+    "panelBox": {
+      "reference": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "port": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      }
+    },
+    "queries": {
+      "compan": {
+        "reference": [],
+        "port": [],
+        "referenceInput": "compan",
+        "portInput": null,
+        "referenceRowCount": 0,
+        "portRowCount": null
+      },
+      "peopl": {
+        "reference": [],
+        "port": [],
+        "referenceInput": "peopl",
+        "portInput": null,
+        "referenceRowCount": 0,
+        "portRowCount": null
+      },
+      "Bob": {
+        "reference": [],
+        "port": [],
+        "referenceInput": "Bob",
+        "portInput": null,
+        "referenceRowCount": 0,
+        "portRowCount": null
+      },
+      "page layout": {
+        "reference": [],
+        "port": [],
+        "referenceInput": "page layout",
+        "portInput": null,
+        "referenceRowCount": 0,
+        "portRowCount": null
+      }
+    },
+    "objectFilter": {
+      "reference": {
+        "trigger": "Filter by object type",
+        "rows": [
+          "Results",
+          "BBob DiazPerson",
+          "BBob DiazPerson",
+          "BBob DiazPerson",
+          "IInitechCompany",
+          "IInitechCompany",
+          "IInitechCompany",
+          "AAcme CorpCompany",
+          "AAcme CorpCompany",
+          "AAcme CorpCompany",
+          "- Workspace Member",
+          "- Workspace Member",
+          "- Workspace Member",
+          "PParity ProbeWorkspace Member",
+          "PParity ProbeWorkspace Member",
+          "PParity ProbeWorkspace Member",
+          "- Workspace Member",
+          "- Workspace Member",
+          "- Workspace Member"
+        ],
+        "afterShowHiddenTrigger": "Show hidden objects",
+        "afterShowHiddenRows": []
+      },
+      "port": {
+        "trigger": null,
+        "rows": [
+          "BBob DiazPerson",
+          "Go to SettingsSettingsG",
+          "Go to Experience SettingsExperience",
+          "Go to General SettingsGeneral",
+          "Go to Data Model SettingsData Model",
+          "Go to Members SettingsMembers",
+          "Go to Roles SettingsRoles",
+          "Go to Domains SettingsDomains",
+          "Go to Billing SettingsBilling",
+          "Go to Developers SettingsDevelopers",
+          "Go to Apps SettingsApps",
+          "Go to AI SettingsAI",
+          "Go to Security SettingsSecurity",
+          "Go to Admin Panel SettingsAdmin Panel",
+          "Go to Community SettingsCommunity",
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records"
+        ],
+        "afterShowHiddenTrigger": null,
+        "afterShowHiddenRows": [
+          "BBob DiazPerson",
+          "Go to SettingsSettingsG",
+          "Go to Experience SettingsExperience",
+          "Go to General SettingsGeneral",
+          "Go to Data Model SettingsData Model",
+          "Go to Members SettingsMembers",
+          "Go to Roles SettingsRoles",
+          "Go to Domains SettingsDomains",
+          "Go to Billing SettingsBilling",
+          "Go to Developers SettingsDevelopers",
+          "Go to Apps SettingsApps",
+          "Go to AI SettingsAI",
+          "Go to Security SettingsSecurity",
+          "Go to Admin Panel SettingsAdmin Panel",
+          "Go to Community SettingsCommunity",
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records"
+        ]
+      }
+    }
+  },
   "sidePanel": {
+    "baseline": {
+      "reference": {
+        "url": "/objects/people",
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible",
+        "panels": [
+          "0x900"
+        ]
+      },
+      "port": {
+        "url": "/objects/people",
+        "inert": 2,
+        "ariaHidden": 12,
+        "bodyOverflow": "visible",
+        "panels": []
+      }
+    },
     "openedRows": {
       "reference": [
         "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
@@ -59,29 +361,51 @@
         "BBob Diaz",
         "BBob Diaz"
       ],
-      "port": []
+      "port": [
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "Creation date4 days ago",
+        "LinkedinLinkedin",
+        "EmailsEmails",
+        "CompanyCompany",
+        "Created bySystem",
+        "PhonesPhones",
+        "Job TitleJob Title"
+      ]
     },
     "deepLinkRows": {
-      "reference": [
-        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "BBob Diaz",
-        "BBob Diaz"
-      ],
+      "reference": [],
       "port": []
     },
     "urlAfterClick": {
-      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "port": "http://127.0.0.1:3131/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "deepLinkUrl": {
+      "reference": null,
+      "port": "http://127.0.0.1:3131/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "recordId": {
+      "reference": null,
+      "port": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
     },
     "afterEscape": {
-      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "port": "http://127.0.0.1:3131/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
     },
     "leftovers": {
       "reference": {
         "inertDelta": 0,
-        "ariaHiddenDelta": 0,
+        "ariaHiddenDelta": 2,
+        "bodyOverflow": "restored"
+      },
+      "port": {
+        "inertDelta": -2,
+        "ariaHiddenDelta": -11,
         "bodyOverflow": "restored"
       }
     }
