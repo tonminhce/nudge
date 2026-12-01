@@ -1476,3 +1476,48 @@ this analysis died before finishing: the record-destroy deletion queueing (`File
 equivalent), the AppTarball OAuth-only upload guard, and the pendingUploadExpiresAt concept in
 file/upload.rs. Main already supersedes: principal-kind in permissions/context, abortFileUpload and
 the files-field URL enrichment. A retry lane must continue from the branch diff with this split.
+
+#### Replay-2 verdicts (2026-12-01, lane `feature/replay-file-attachment-2`)
+
+- Record-destroy deletion queueing — SUPERSEDED, with a regression test added (`f97c45b`).
+  Upstream `FilesFieldDeletionListener` (twenty-2610
+  `.../file/files-field/listeners/files-field-deletion.listener.ts:36`) fires on the DESTROYED
+  batch event, collects every FILES-field `fileId` unconditionally, and queues
+  `FilesFieldDeletionJob` → `deleteByFileId` → `deleteFile`, which removes the storage object and
+  hard-deletes the `core.file` row (`.../file-storage/services/file-storage.service.ts:949`).
+  Main reaches the same terminal state on the same trigger: `release_file_fields_on_destroy` runs
+  only for `FilteredMutationKind::Destroy` (query/runner/mutation.rs:325,452-456), sets the row
+  tombstone (query/runner/files_field_sync.rs:231), and `cleanup_stale_files_at` reaps the tombstone
+  by `deletedAt IS NOT NULL AND path LIKE 'files-field/%'` — object then row (file/upload.rs:1616,1679-1717).
+  The branch's `record_files_for_deletion`/`soft_delete_record_files` duplicate that chain behind a
+  GraphQL event hop and add `status='UPLOADED'`+`isTemporaryFile:false` filters that upstream does
+  not apply (they would skip PENDING and temporary files upstream still queues), so they are not
+  ported. New test `a_hard_deleted_record_has_its_files_field_objects_removed_by_cleanup` drives the
+  real hard-delete path and asserts both the row and the on-disk object are gone after the reaper.
+  Residual: the physical removal is done by the periodic `cleanup_loop` (file/upload.rs:1815), not a
+  deleteCascadeQueue worker; a synchronous queue consumer would be the only delta and lives outside
+  the owned files.
+
+- AppTarball OAuth-only upload guard — SUPERSEDED at the wrong layer, no port.
+  Upstream enforces it in the resolver guard `CreateFileUploadPermissionGuard`
+  (twenty-2610 `.../file/file-upload/guards/create-file-upload-permission.guard.ts:30`): deny when
+  `fileFolder === AppTarball` AND `getScopedCallingApplication(request.application)` is defined, i.e.
+  deny only non-OAuth-only *calling applications*; users and OAuth-only apps pass
+  (`.../application/utils/get-scoped-calling-application.util.ts`). It is a permission/entry concern,
+  not a file-upload-service concern — `file-upload.service.ts` only lists AppTarball in the folder
+  sets. The branch put the guard in query/entry/graphql.rs:2223 keyed on
+  `application_source_type.is_none_or(|s| !s.eq_ignore_ascii_case("OAUTH_ONLY"))`, which also denies
+  a user caller (source type `None`), diverging from upstream. That entry file is outside this lane's
+  ownership and main already carries principal-kind in permissions/context, and main's
+  `create_file_upload` (file/upload.rs:326) takes no caller-identity parameter, so there is no
+  faithful upload.rs enforcement point. Left for an entry/permissions lane.
+
+- pendingUploadExpiresAt — SUPERSEDED; the concept is not upstream.
+  twenty-2610 `.../file/file-upload/services/pending-file-cleanup.service.ts:39` has only
+  `expiresAt`: PENDING files age out by `createdAt < PENDING_FILE_MAX_AGE_MS` and temp UPLOADED files
+  by `settings->>'expiresAt' <= now`; no `pendingUploadExpiresAt` column exists anywhere in the file
+  module. Main's `cleanup_stale_files_at` implements both upstream rules (file/upload.rs:1604-1615)
+  plus a promoted files-field sweep that deletes the leaked staging prefix object by `createdAt`
+  (file/upload.rs:1759-1810) — the same goal the branch served with `reap_expired_files_field_pending_prefixes`.
+  Porting the invented timestamp would move main off the upstream `createdAt`/`expiresAt` semantics,
+  so it is not ported.

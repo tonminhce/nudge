@@ -1207,4 +1207,107 @@ mod db_tests {
             .expect("removing the test file row");
         test_support::drop_workspace(&seeded).await;
     }
+
+    #[tokio::test]
+    async fn a_hard_deleted_record_has_its_files_field_objects_removed_by_cleanup() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let mut seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded hard delete workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let field = avatar_field(&schema);
+        let root = std::env::temp_dir().join(format!("nudge-file-harddelete-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let file_id = seed_file(
+            &seeded.state,
+            seeded.workspace_id,
+            &field,
+            &format!("files-field/{}/portrait.png", field.universal_identifier),
+            "UPLOADED",
+            json!({"isTemporaryFile": true, "expiresAt": "2099-01-01T00:00:00.000Z"}),
+        )
+        .await;
+        let application_universal_identifier: Uuid = sqlx::query_scalar(
+            "SELECT \"universalIdentifier\" FROM core.application WHERE id = $1",
+        )
+        .bind(field.application_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("file application universal identifier");
+        let object = root
+            .join(seeded.workspace_id.to_string())
+            .join(application_universal_identifier.to_string())
+            .join("files-field")
+            .join(&field.universal_identifier)
+            .join("portrait.png");
+        std::fs::create_dir_all(object.parent().expect("file object parent"))
+            .expect("create file object directory");
+        std::fs::write(&object, b"image bytes").expect("write the file object");
+        let actor = ActorContext::manual(None, Some(String::from("Ada Lovelace")));
+        let created = create_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            test_support::record(&format!(
+                r#"{{"name": {{"firstName": "Ada"}}, "avatarFile": [{}]}}"#,
+                avatar_value(file_id, "portrait.png")
+            )),
+            false,
+            true,
+            Some(&actor),
+        )
+        .await
+        .expect("create a person carrying an avatar file");
+        let person_id =
+            Uuid::parse_str(created["id"].as_str().expect("person id")).expect("person identifier");
+
+        run_mutation_one_with_snapshot(
+            &seeded.state.core_pool,
+            &schema,
+            "person",
+            FilteredMutationKind::Destroy,
+            Some(json!({"id": {"eq": person_id.to_string()}})),
+            None,
+            Some(&actor),
+            true,
+            vec![String::from("id")],
+        )
+        .await
+        .expect("hard delete the person");
+        let (_status, _settings, tombstoned) = file_state(&seeded.state, file_id).await;
+        assert!(
+            tombstoned,
+            "hard delete must tombstone the carried file row"
+        );
+        assert!(
+            object.exists(),
+            "the storage object must survive until the stale file reaper runs"
+        );
+
+        crate::file::upload::cleanup_stale_files(&seeded.state)
+            .await
+            .expect("reap the tombstoned files-field object");
+        let row_count =
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.file WHERE id = $1")
+                .bind(file_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("count the reaped file row");
+        assert_eq!(
+            row_count, 0,
+            "the reaper must remove the tombstoned file row"
+        );
+        assert!(
+            !object.exists(),
+            "the reaper must remove the file object from storage"
+        );
+
+        test_support::drop_workspace(&seeded).await;
+        let _ = std::fs::remove_dir_all(root);
+    }
 }
