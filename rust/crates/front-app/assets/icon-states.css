@@ -21,3 +21,6 @@
 
 .record-index-toolbar-button[data-active] { color: var(--t-color-blue); background: var(--t-accent-tertiary); }
 .record-index-toolbar-button[data-active]:hover:not(:disabled) { background: var(--t-accent-secondary); }
+
+.view-picker-trigger { color: var(--t-font-color-secondary); }
+.view-picker-count { color: var(--t-color-gray8); }
