@@ -2175,7 +2175,7 @@ fn MembersSettings(tab: RwSignal<MembersTab>) -> impl IntoView {
     });
     view! {
         <DevelopersHero />
-        <div class="settings-tab-content">
+        <div class="settings-tab-content settings-tab-content-members">
             {move || match tab.get() {
                 MembersTab::Team => view! { <MembersTeam members=members /> }.into_any(),
                 MembersTab::Invite => MembersInvite().into_any(),
@@ -2194,7 +2194,7 @@ fn MembersTeam(members: RwSignal<Vec<Value>>) -> impl IntoView {
         >
             <div class="members-toolbar">
                 <div class="members-search">
-                    <Icon name="search" size=16 />
+                    <Icon name="search" size=16 class_name="members-search-icon" />
                     <input
                         class="members-search-input"
                         type="text"
@@ -2263,7 +2263,7 @@ fn MembersRoles(roles: RwSignal<Vec<Value>>) -> impl IntoView {
         >
             <div class="members-toolbar">
                 <div class="members-search members-search-roles">
-                    <Icon name="search" size=16 />
+                    <Icon name="search" size=16 class_name="members-search-icon" />
                     <input class="members-search-input" type="text" placeholder="Search a role..." />
                 </div>
                 <button
@@ -2291,8 +2291,14 @@ fn MembersRoles(roles: RwSignal<Vec<Value>>) -> impl IntoView {
                                 .and_then(Value::as_str)
                                 .unwrap_or_default()
                                 .to_string();
+                            let role_id = role
+                                .get("id")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default()
+                                .to_string();
+                            let role_href = format!("/settings/members/roles/{role_id}");
                             view! {
-                                <a class="roles-row" href="/settings/roles">
+                                <a class="roles-row" href=role_href>
                                     <div class="roles-cell roles-cell-name">
                                         <Icon name="user" size=16 />
                                         <span class="roles-cell-text">{label}</span>
@@ -2369,7 +2375,7 @@ fn MembersInvite() -> impl IntoView {
             title="Approved Domains"
             description="Anyone with an email address at these domains is allowed to sign up for this workspace."
         >
-            <A attr:class="invite-domain-add" href="/settings/members">
+            <A attr:class="invite-domain-add" href="/settings/security/approved-access-domain/new">
                 <Icon name="plus" size=16 />
                 <span class="invite-domain-add-label">"Add Approved Access Domain"</span>
             </A>
@@ -3138,9 +3144,13 @@ mod tests {
             .and_then(|rest| rest.split('}').next())
             .unwrap_or_default();
         assert!(
-            chip.contains("border-radius: var(--t-border-radius-sm)")
-                && chip.contains("height: 16px"),
-            "app chip geometry wrong: {chip}"
+            chip.contains("font-size: var(--t-font-size-sm)")
+                && chip.contains("display: inline-block"),
+            "app chip should be flat text: {chip}"
+        );
+        assert!(
+            !chip.contains("border-radius:") && !chip.contains("background:"),
+            "app chip should not be a filled pill: {chip}"
         );
     }
 }
