@@ -1034,6 +1034,7 @@ impl DashboardEditState {
         }
     }
 
+    #[cfg(any(target_arch = "wasm32", test))]
     pub fn move_interaction(self, pointer_x: f64, pointer_y: f64) {
         let Some(interaction) = self.interaction.get_untracked() else {
             return;
@@ -1044,6 +1045,7 @@ impl DashboardEditState {
         });
     }
 
+    #[cfg(any(target_arch = "wasm32", test))]
     pub fn end_interaction(self) {
         let Some(interaction) = self.interaction.get_untracked() else {
             return;
@@ -1193,7 +1195,7 @@ impl DashboardEditState {
         self.saving.set(true);
         self.message.set(None);
         let state = self;
-        spawn_scoped(async move {
+        let dispatch = async move {
             match run_layout_ops(&token, &layout_id, &ops).await {
                 Ok((tab_ids, widget_ids)) => {
                     let draft = apply_geometries(
@@ -1212,7 +1214,11 @@ impl DashboardEditState {
                     state.saving.set(false);
                 }
             }
-        });
+        };
+        #[cfg(target_arch = "wasm32")]
+        crate::app::spawn_detached(dispatch);
+        #[cfg(not(target_arch = "wasm32"))]
+        spawn_scoped(dispatch);
     }
 }
 
@@ -1354,7 +1360,9 @@ fn operation_name(query: &str) -> String {
         .split_whitespace()
         .nth(1)
         .unwrap_or_default()
-        .to_string()
+        .chars()
+        .take_while(|character| character.is_alphanumeric() || *character == '_')
+        .collect()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1766,6 +1774,7 @@ fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
                                 type="button"
                                 class="page-layout-tab"
                                 role="tab"
+                                data-testid=format!("tab-{id}")
                                 aria-selected=if is_active { "true" } else { "false" }
                                 data-active=is_active.then_some("")
                                 on:click=move |_| select.select_tab(&id)
@@ -1984,7 +1993,7 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
     let body_state = state;
     let picker_state = state;
     let view_layout = layout;
-    let show_tabs = Signal::derive(move || tab_count.get() > 1 || editing.get());
+    let show_tabs = Signal::derive(move || tab_count.get() > 0);
     let viewed = state.viewed_tab;
     let placeholder_click = {
         let start = state;
@@ -3367,6 +3376,20 @@ mod tests {
     }
 
     #[test]
+    fn the_mutation_documents_name_their_own_operation() {
+        for (query, name) in [
+            (CREATE_TAB_MUTATION, "CreatePageLayoutTab"),
+            (UPDATE_TAB_MUTATION, "UpdatePageLayoutTab"),
+            (DESTROY_TAB_MUTATION, "DestroyPageLayoutTab"),
+            (CREATE_WIDGET_MUTATION, "CreatePageLayoutWidget"),
+            (UPDATE_WIDGET_MUTATION, "UpdatePageLayoutWidget"),
+            (DESTROY_WIDGET_MUTATION, "DestroyPageLayoutWidget"),
+        ] {
+            assert_eq!(operation_name(query), name, "{query}");
+        }
+    }
+
+    #[test]
     fn the_rendered_grid_prefers_the_viewed_tab() {
         let layout = parse_layout(&json!({
             "type": "DASHBOARD",
@@ -3513,9 +3536,15 @@ mod tests {
             "{html}"
         );
         assert!(
-            !nodes
+            nodes
                 .iter()
                 .any(|node| node.has_class("page-layout-tab-list")),
+            "{html}"
+        );
+        assert!(
+            !nodes
+                .iter()
+                .any(|node| node.has_class("page-layout-tab-new")),
             "{html}"
         );
     }
