@@ -1281,7 +1281,7 @@ Measured per section (reference leaf nodes versus Nudge leaf nodes):
 | `/settings/developers` | 16 | 17 | 1 | API-key table rows |
 | `/settings/community` | 24 | 14 | 4 | lab switches |
 | `/settings/profile` | 300 | 30 | 3 | Devices rows, mutations |
-| `/settings/experience` | 49 | 3 | 0 | the whole page |
+| `/settings/experience` | 49 | 49 | 48 | Calendar start-day value (see "Experience leaf port") |
 
 The remaining reference routes were probed for the smallest content target:
 `/settings/general` 15 nodes, `/settings/members` 15, `/settings/profile/two-factor-authentication/TOTP`
@@ -1326,9 +1326,12 @@ Open items, each with the constraint that blocks it:
 4. Name fields render empty because of the fixture, not the binding: the live local `currentUser`
    returns `firstName: ""`, `lastName: ""` while the reference probe is "Parity Probe". A named
    local user means writing a row, which this lane did not do.
-5. Experience leaf — `:461` renders the theme row only; 46 of the reference's 49 nodes are
-   missing (Appearance radios including "Enterprise only", Interface language/scale, Navigation
-   side-panel versus full-page, the six Formats rows).
+5. Experience leaf — ported in the `feature/settings-experience` lane (see "Experience leaf
+   port"): 49 of 49 reference leaf nodes captured, container delta `{}`. Remaining open
+   constraints are wiring-only — `updateWorkspaceMemberSettings` persists `locale`,
+   `defaultAvatarUrl` and `inboxNotificationLevel`, so Scale, Navigation (`openRecordIn`) and the
+   five Formats fields render reference copy but have no server mutation behind them; the live
+   Calendar start-day value is the one measured content delta.
 6. Community lab switches — `Inbox` and `New REST Metadata API Format` (4 nodes) need a
    lab-metadata API; `:610`.
 7. Nav gating deviations — `crates/front-core/src/access_context.rs:312` gates AI on
@@ -1353,6 +1356,34 @@ Open items, each with the constraint that blocks it:
     upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
     `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
     value box 250 px versus 244 px.
+
+### Experience leaf port (feature/settings-experience, 2026-12-01)
+
+Commits `82474f7` (port) and `b7d1ffb` (final capture) merged into main as `19de5dc`/`56244b3`;
+branch tip `feature/settings-experience` = `b7d1ffb`. `ExperienceSettings`
+(`crates/front-app/src/settings.rs:1272`) renders the four reference sections. The capture reused
+the settings-leaf harness against a second read-only server (fresh `trunk` bundle, `NUDGE_FRONTEND_DIST`,
+own DB from `/tmp/nudge-server.env`, no writes); the committed `rust/parity/settings/leaf/leaf-diff.md`
+reads reference 49 / nudge 49, container delta `{}`.
+
+- Appearance (`:1288`) — `APPEARANCE_MODES` light / dark / system tiles plus the disabled
+  enterprise card `EnterpriseChoice` (`:1135`): radio value `Salesfarce`, badge "Enterprise only"
+  (`:531-532`). Theme switching is local and real — a selection writes `nudge.theme` and flips the
+  `RwSignal<Scheme>`; "System settings" clears the key and defers to `prefers-color-scheme`. CSS in
+  `crates/front-app/assets/settings-leaf.css:553-578`.
+- Interface (`:1305`), Navigation (`:1311`) and Formats (`:1317`) render reference copy with values
+  derived from the live `currentUser` plus Intl detection (`detect_calendar_start_day` `:1040`,
+  `calendar_start_day_text` `:789`); none of these fields has a server mutation, so they stay
+  display-only.
+- `salesfarce_is_only_the_enterprise_card` (`:1905`) locks the enterprise card as non-selectable
+  copy; at merge `nudge-front-app` was 221/221 host tests with `cargo check` and
+  `cargo clippy -- -D warnings` warning-free.
+
+Measured residual: the Calendar start-day row renders `Monday` where the reference renders
+`System settings · Sunday` — the single missing/extra pair in `leaf-diff.md`, a client-side
+`weekInfo.firstDay` detection and system-prefix difference rather than a layout defect. The uniform
++48 px vertical band (open item 11) and the 16 → 32 px `Aa` corner radius (open item 12, squircle)
+recur on this leaf and are explained there.
 
 ### Kanban-hardening replay verdicts (replay-kanban-hardening lane, 2026-12-01)
 
