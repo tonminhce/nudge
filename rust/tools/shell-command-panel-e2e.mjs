@@ -237,26 +237,37 @@ async function runSide(sideName, config) {
     out.sidePanel.urlAfterClick = await session.evaluate('location.href');
     const uuid = '([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})';
     out.sidePanel.recordId = await session.evaluate(`(() => {
-      const fromUrl = location.pathname.match(new RegExp("\\\\/${uuid}\\\\/?$", "i"));
-      if (fromUrl) return fromUrl[1];
+      const rx = new RegExp(${JSON.stringify(uuid)}, "i");
+      const fromQuery = location.search.match(rx);
+      if (fromQuery) return fromQuery[1];
+      const fromPath = location.pathname.match(rx);
+      if (fromPath) return fromPath[1];
       const row = [...document.querySelectorAll('[data-record-id]')].find((el) => (el.textContent || '').includes('Bob Diaz'));
       if (row) return row.getAttribute('data-record-id');
-      const href = [...document.querySelectorAll('a[href]')].map((el) => el.getAttribute('href')).find((value) => new RegExp(${JSON.stringify(uuid)}, "i").test(value || ''));
-      return href ? href.match(new RegExp(${JSON.stringify(uuid)}, "i"))[1] : null;
+      const shellHref = [...document.querySelectorAll('[data-side-panel] a[href], .record-side-panel-shell a[href]')]
+        .map((el) => el.getAttribute('href')).find((value) => rx.test(value || ''));
+      return shellHref ? shellHref.match(rx)[1] : null;
     })()`);
     await writeFile(`${DIR}/${OUT}-${sideName}-panel-open.png`, await session.tab.screenshot());
 
     out.sidePanel.deepLinks = {};
     if (out.sidePanel.recordId) {
-      for (const path of [`/objects/people/${out.sidePanel.recordId}`, `/object/person/${out.sidePanel.recordId}`]) {
+      const shapes = {
+        'list-path-with-id': `/objects/people/${out.sidePanel.recordId}`,
+        'show-page': `/object/person/${out.sidePanel.recordId}`,
+        'panel-query-param': `/objects/people?panel=${encodeURIComponent(`/object/person/${out.sidePanel.recordId}`)}`,
+      };
+      for (const [name, path] of Object.entries(shapes)) {
         await session.goto(`${config.origin}${path}`);
         await session.wait('document.readyState === "complete"', 40000);
         await settle(7000);
-        out.sidePanel.deepLinks[path] = {
+        out.sidePanel.deepLinks[name] = {
+          requestPath: path,
           url: await session.evaluate('location.href'),
           panel: await session.evaluate(rowsExpr(shellSel)),
+          heading: await session.evaluate(`(() => { const el = document.querySelector('h1,h2,[class*="page-title"]'); return el ? (el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60) : null; })()`),
         };
-        await writeFile(`${DIR}/${OUT}-${sideName}-panel-deeplink-${path.split('/')[2]}.png`, await session.tab.screenshot());
+        await writeFile(`${DIR}/${OUT}-${sideName}-panel-deeplink-${name}.png`, await session.tab.screenshot());
       }
     }
 
@@ -283,9 +294,10 @@ async function runSide(sideName, config) {
 
     await session.goto(`${config.origin}/objects/people`);
     await session.wait('document.readyState === "complete"', 40000);
-    await settle(6000);
+    await session.wait('(document.body.innerText || "").includes("Bob Diaz")', 40000);
+    await settle(4000);
     const rowAgain = await clickText(session, 'Bob Diaz');
-    await settle(2500);
+    await settle(3000);
     const recordPanel = await session.evaluate(rowsExpr(shellSel));
     const menuClicked = await clickSelector(session, '[aria-label="Command Menu"]');
     if (!menuClicked) await pressKey(session, 'k', 'KeyK', 75, 4);
@@ -304,7 +316,7 @@ async function runSide(sideName, config) {
     process.stdout.write(`[${sideName}] menu rows=${out.commandMenu.defaultRows?.rowCount ?? '-'} queries=${Object.entries(out.commandMenu.queries ?? {})
       .map(([q, m]) => `${q}:${m.rowCount ?? 'x'}`).join(' ')} | search=${Object.entries(out.recordSearch?.queries ?? {})
       .map(([q, m]) => `${q}:${m.rowCount ?? 'x'}`).join(' ')} | panel open=${out.sidePanel.opened?.panel?.rowCount ?? '-'} deep=${Object.entries(out.sidePanel.deepLinks ?? {})
-      .map(([path, m]) => `${path.split('/')[2]}:${m.panel?.rowCount ?? 'x'}`).join(' ')} leftovers=${JSON.stringify(out.sidePanel.leftovers)}\n`);
+      .map(([name, m]) => `${name}:${m.panel?.rowCount ?? 'x'}`).join(' ')} leftovers=${JSON.stringify(out.sidePanel.leftovers)}\n`);
   } finally {
     await session.close();
   }
