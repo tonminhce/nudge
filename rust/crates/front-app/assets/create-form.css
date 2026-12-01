@@ -1,0 +1,304 @@
+.t-dialog-viewport:has(> .record-create-panel) {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.t-dialog-popup.record-create-panel {
+  position: relative;
+  box-sizing: border-box;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  border: 0;
+  border-inline-start: 1px solid var(--t-border-color-medium);
+  border-radius: 0;
+  background: var(--t-background-primary);
+  box-shadow: none;
+  color: var(--t-font-color-primary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-regular);
+}
+
+.record-create-panel .t-dialog-header {
+  display: none;
+}
+
+.record-create-panel .t-dialog-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  padding: 0;
+  overflow: visible;
+}
+
+.record-create-shell {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.record-create-header-shell {
+  flex-shrink: 0;
+}
+
+.record-create-header {
+  display: flex;
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px;
+  overflow: hidden;
+  background: var(--t-background-secondary);
+  font-size: var(--t-font-size-lg);
+}
+
+.record-create-title-block,
+.record-create-title-inner,
+.record-create-title-content,
+.record-create-title-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+}
+
+.record-create-title-block {
+  gap: 4px;
+  overflow: hidden;
+}
+
+.record-create-title-label {
+  gap: 4px;
+  overflow: hidden;
+  color: var(--t-font-color-primary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-semi-bold);
+}
+
+.record-create-title-identity {
+  display: flex;
+  min-width: 0;
+  height: 24px;
+  align-items: center;
+  gap: 4px;
+  overflow: visible;
+}
+
+.record-create-icon-chip {
+  display: flex;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  background: var(--t-background-transparent-light);
+  border-radius: 8px;
+}
+
+.record-create-icon-chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.record-create-title-text {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.record-create-title-heading {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--t-font-color-primary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-semi-bold);
+}
+
+.record-create-title {
+  display: block;
+  overflow: hidden;
+  color: var(--t-font-color-primary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-semi-bold);
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-create-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  padding-inline-start: 4px;
+  align-items: center;
+  gap: 4px;
+}
+
+.record-create-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+}
+
+.record-create-scroll {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.record-create-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow: auto;
+}
+
+.record-create-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: visible;
+}
+
+.record-create-fields label {
+  display: grid;
+  gap: 6px;
+  font-weight: var(--t-font-weight-medium);
+}
+
+.record-create-footer {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: var(--t-background-secondary);
+  border-top: 1px solid var(--t-background-tertiary);
+}
+
+.record-create-actions {
+  display: flex;
+  min-height: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.record-create-header-actions .t-button,
+.record-create-actions .t-button {
+  box-sizing: border-box;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--t-color-transparent-gray2);
+  border-radius: var(--t-border-radius-md);
+  gap: normal;
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+  transition: background 0.1s;
+}
+
+.record-create-header-actions .t-button-content,
+.record-create-actions .t-button-content {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.record-create-header-actions .t-button[data-shape="square"],
+.record-create-actions .t-button[data-shape="square"] {
+  width: 24px;
+  padding: 0;
+}
+
+.record-create-header-actions .t-button-icon,
+.record-create-actions .t-button-icon {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.record-create-button-icon {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  line-height: 0;
+}
+
+.record-create-header-actions .t-button,
+.record-create-actions .t-button[data-variant="outline"] {
+  color: var(--t-font-color-secondary);
+  background: var(--t-background-transparent-lighter);
+}
+
+.record-create-header-actions .t-button:hover,
+.record-create-actions .t-button[data-variant="outline"]:hover {
+  background: var(--t-background-transparent-light);
+}
+
+.record-create-actions .t-button[data-variant="solid"] {
+  border-color: var(--t-color-transparent-gray2);
+}
+
+.record-create-actions .t-button[data-variant="solid"]:disabled {
+  opacity: 0.5;
+}
+
+.record-create-actions .t-button-label {
+  display: block;
+  overflow: hidden;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.record-create-kbd {
+  display: flex;
+  margin-inline-start: 4px;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+  line-height: 16px;
+  opacity: 0.5;
+}
+
+.record-create-kbd::before {
+  content: "";
+  width: 1px;
+  height: 8px;
+  flex-shrink: 0;
+  background: currentColor;
+}
+
+.record-create-kbd-content {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  line-height: 16px;
+}
+
+.record-create-panel .record-error {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-create-header-actions .t-button,
+  .record-create-actions .t-button {
+    transition: none;
+  }
+}
