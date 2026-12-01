@@ -1030,3 +1030,109 @@ exercised live by the probe token.
   returns `nav_order = None` for Roles.
 - Icon parity for the entries the probe cannot see (Profile user-circle, AI sparkles, Communication
   message-circle, Roles lock) is asserted only in unit tests, not yet captured live.
+
+### Leaf content parity (settings-leaves lane, 2026-12-01)
+
+Reference is the read-only Twenty 2.61.0 at
+`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` — the minted token is bound to that
+`.localhost` origin, `127.0.0.1:3001` answers but does not carry the session. Nudge side is a
+second read-only `nudge-server` on `:3077` with `NUDGE_FRONTEND_DIST` pointed at this worktree's
+`crates/front-app/dist`, sharing `/tmp/nudge-server.env` and the `nudge_ui_parity` database.
+Only reads were exercised: one probe sign-in per origin, `POST /graphql { currentUser }`,
+`GET /metadata`. No row was seeded, updated, or dropped, on either database.
+
+Harnesses added in this lane:
+
+- `rust/tools/capture-settings-leaf.mjs` — headless Chrome at 1440x900, waits on
+  `.settings-nav-item` (the debug wasm needs ~25 s to hydrate), locates the leaf by computed
+  `maxWidth === 760px`, and emits `headerBand`, `topBars`, `containerStyle`, `leafModel`
+  (kind / text / href / inputType + rect + 14 computed styles), `outline` (ancestors to depth 5),
+  `cssVars`, `bodyText`, and a PNG per route.
+- `rust/tools/diff-settings-leaf.mjs` — pairs nodes on `kind::text::href::inputType`, normalises
+  every box to the container's left edge, and reports `container`, `missing`, `extra` and
+  per-node style/geometry deltas at 6 px position / 12 px size thresholds.
+
+Artifacts: `rust/parity/settings/leaf/` — `reference-settings-{profile,community,developers,
+experience,layout,general,members,apps,data-model,profile-two-factor-authentication-TOTP}` and
+`nudge-settings-{profile,community,developers,experience}` (`.json` + `.png`), plus
+`leaf-diff.md` / `leaf-diff.json`.
+
+Measured per section (reference leaf nodes versus Nudge leaf nodes):
+
+| Route | Reference | Nudge | Style deltas | Content still missing |
+| --- | --- | --- | --- | --- |
+| `/settings/developers` | 16 | 17 | 1 | API-key table rows |
+| `/settings/community` | 24 | 14 | 4 | lab switches |
+| `/settings/profile` | 300 | 30 | 3 | Devices rows, mutations |
+| `/settings/experience` | 49 | 3 | 0 | the whole page |
+
+The remaining reference routes were probed for the smallest content target:
+`/settings/general` 15 nodes, `/settings/members` 15, `/settings/profile/two-factor-authentication/TOTP`
+13, `/settings/layout` 17, and `/settings/apps` and `/settings/data-model` both land on the same
+277-node page, so neither is a small section.
+
+Ported in this lane, all in `crates/front-app/src/settings.rs` unless noted:
+
+- Developers leaf — hero card `:716`, tab bar `:696` over the `DEVELOPERS_TABS` table `:688`,
+  sections `:755`. The tab bar renders as a sibling of the leaf (`:269`), not inside it, because
+  the reference centres it in the content column: reference tabs measured at y 48..88 spanning
+  x 233..1428 with the label row centred, and the 760 px container starting at y 88.
+- Cover art `crates/front-app/assets/settings-developers-cover-light.png` and
+  `-dark.png` (from Twenty 2.61.0 `modules/settings/developers/assets/cover-{light,dark}.png`),
+  copied by trunk from `crates/front-app/index.html:76-80`; the scheme swap is CSS-only
+  (`assets/settings-leaf.css`, `.dark` on the document element set by `src/app.rs:236`).
+- Profile leaf — seven sections: Picture `:343`, Name, Email, Two Factor Authentication `:409`,
+  Change Password `:429`, Devices `:435`, Danger zone `:439`, values bound through
+  `profile_field` `:308`.
+- Community leaf `:610`; the 2FA and link cards now sit inside `.settings-card-shell` so the
+  border radius is on the wrapper, matching the reference's 1 px gray5 border + 16 px radius.
+- `crates/front-app/assets/settings-leaf.css` (linked at `index.html:85`) holds the leaf rules —
+  page header, breadcrumb, section header, cards, tabs, pickers, table header, hero; the dead
+  `.profile-*` and `.settings-content` blocks were deleted from `assets/style.css`.
+
+After the Developers port, every leaf node sits at the reference y plus a constant 48 px and the
+leaf's internal rhythm matches node for node: 24 px container padding, 32 px section gap, 150 px
+cover inside a 152 px card, 24 px tab-content padding, 40 px gap between the tab sections, 32 px
+picker fields, 308 px wide, 32 px table header cells at `0 8px` padding.
+
+Open items, each with the constraint that blocks it:
+
+1. Devices rows — the reference Profile page renders 81 `Chrome on macOS` rows and 92 buttons
+   from `deviceSessions`; that field does not exist in our server schema, so `:435` renders the
+   section shell only. Backend surface first.
+2. Set- versus Change-Password copy — upstream picks the label from `currentUser.hasPassword`
+   (`twenty-front/src/modules/settings/profile/components/SetOrChangePassword.tsx`); our GraphQL
+   layer resolves an unknown selection to `null` (proved with a bogus field), so `:429` always
+   says "Change Password".
+3. Profile controls are display-only — Upload / Remove / Save / Edit / Delete in `:343`-`:439`
+   carry no GraphQL mutation.
+4. Name fields render empty because of the fixture, not the binding: the live local `currentUser`
+   returns `firstName: ""`, `lastName: ""` while the reference probe is "Parity Probe". A named
+   local user means writing a row, which this lane did not do.
+5. Experience leaf — `:461` renders the theme row only; 46 of the reference's 49 nodes are
+   missing (Appearance radios including "Enterprise only", Interface language/scale, Navigation
+   side-panel versus full-page, the six Formats rows).
+6. Community lab switches — `Inbox` and `New REST Metadata API Format` (4 nodes) need a
+   lab-metadata API; `:610`.
+7. Nav gating deviations — `crates/front-core/src/access_context.rs:312` gates AI on
+   `PermissionFlag::Ai` (wire `"AI"`, `:453`) where upstream uses `AI_SETTINGS` (`:452`);
+   `:313` gates Communication on `CONNECTED_ACCOUNTS` where upstream uses `WORKSPACE`; `:314`
+   leaves Community ungated where upstream gates it on `WORKSPACE`
+   (`useSettingsNavigationItems.tsx:100`, `:158`, `:175`).
+8. Nav entries absent — Apps preferences (`CONNECTED_ACCOUNTS`), Billing (billing enabled +
+   `WORKSPACE`), Admin Panel (`canImpersonate` / `canAccessFullAdminPanel`), Support (FrontChat
+   configured), and the `Logs` toggle the reference shows in the nav footer.
+9. Documentation target `:230` is still the `docs.nudgecrm.com` placeholder.
+10. The hero play button opens the Vimeo id in a new tab (`API_DEMO_VIDEO_URL` `:713`); upstream
+    opens `SettingsCustomizeVideoModal` with a "Walkthrough" tab (`IconSparkle2`, vimeoId
+    `1217967646`) — that modal subsystem is not ported.
+11. Shell offsets belong to other lanes: the +48 px vertical shift from the global app header and
+    the settings rail rendered 220 + 220 px where the reference renders 221 px, which moves every
+    leaf ~110 px right. `layout.rs` was not touched here.
+12. Radius deltas of 16 px → 32 px on cards, buttons, and inputs are the squircle policy —
+    `SQUIRCLE_DOUBLING` in `crates/front-ui/src/components/theme.rs:8-15` under
+    `@supports (corner-shape: squircle)` — not a rendering defect.
+13. Extractor artifacts rather than defects: our `<button>` labels are text children where
+    upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
+    `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
+    value box 250 px versus 244 px.
