@@ -7,7 +7,6 @@ use front_core::projection::ObjectMetadata;
 use front_ui::components::Skeleton;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
-use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
@@ -18,6 +17,8 @@ use crate::app::server_url;
 use crate::app::spawn_scoped;
 use crate::app::AuthState;
 use crate::head::PageTitle;
+use crate::record_empty_state::AnimatedPlaceholder;
+use crate::record_empty_state::PlaceholderType;
 use crate::records::WorkspaceMetadata;
 
 const DASHBOARD_OBJECT: &str = "dashboard";
@@ -610,17 +611,11 @@ fn iframe_content(widget: &DashboardWidget) -> AnyView {
 
 #[component]
 pub fn DashboardWidgetPlaceholder() -> impl IntoView {
-    let theme = expect_context::<RwSignal<Scheme>>();
-    let background = move || placeholder_urls(theme.get()).0;
-    let moving = move || placeholder_urls(theme.get()).1;
     view! {
         <div class="widget dashboard-widget-placeholder" data-secondary-background="true">
             <WidgetCardHeader title=String::from("Add Widget") />
             <div class="record-grid-empty">
-                <div class="record-grid-empty-placeholder">
-                    <img class="record-grid-empty-placeholder-bg" src=background alt="" />
-                    <img class="record-grid-empty-placeholder-moving" src=moving alt="" />
-                </div>
+                <AnimatedPlaceholder placeholder=PlaceholderType::NoWidgets />
                 <div class="record-grid-empty-content">
                     <div class="record-grid-empty-title">"Add widget"</div>
                     <div class="record-grid-empty-description">
@@ -632,21 +627,10 @@ pub fn DashboardWidgetPlaceholder() -> impl IntoView {
     }
 }
 
-fn placeholder_urls(scheme: Scheme) -> (&'static str, &'static str) {
-    match scheme {
-        Scheme::Light => (
-            "/images/placeholders/background/no_widgets_bg.png",
-            "/images/placeholders/moving-image/no_widgets.png",
-        ),
-        Scheme::Dark => (
-            "/images/placeholders/dark-background/no_widgets_bg.png",
-            "/images/placeholders/dark-moving-image/no_widgets.png",
-        ),
-    }
-}
-
 #[cfg(test)]
 mod tests {
+    use front_ui::tokens::Scheme;
+
     use super::*;
 
     fn render(view: impl IntoView) -> String {
@@ -959,13 +943,14 @@ mod tests {
         );
         assert!(light.contains("/images/placeholders/background/no_widgets_bg.png"));
         assert!(!light.contains("dark-"), "{light}");
-        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
-        for scheme in [Scheme::Light, Scheme::Dark] {
-            for url in [placeholder_urls(scheme).0, placeholder_urls(scheme).1] {
-                let file = assets.join(url.trim_start_matches('/'));
-                assert!(file.is_file(), "no bundled asset answers {url}");
-            }
-        }
+        assert_eq!(
+            crate::rendered_dom::rendered_nodes(&light)
+                .iter()
+                .filter(|node| node.has_class("record-grid-empty-placeholder"))
+                .count(),
+            1,
+            "the placeholder images must come from the shared AnimatedPlaceholder"
+        );
     }
 
     #[test]
