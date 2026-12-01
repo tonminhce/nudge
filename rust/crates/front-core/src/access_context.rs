@@ -49,6 +49,7 @@ pub struct PermissionContext {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ObjectRecordAccess {
+    pub can_create: bool,
     pub can_update: bool,
     pub can_destroy: bool,
 }
@@ -96,6 +97,10 @@ impl PermissionContext {
                     .into_iter()
                     .flatten()
                     .collect::<Vec<_>>();
+                let can_create = permission["canCreateAllRecords"] == true
+                    || row_permissions
+                        .iter()
+                        .any(|rule| rule["canCreateRecords"] == true);
                 let can_update = permission["canUpdateAllRecords"] == true
                     || row_permissions
                         .iter()
@@ -107,6 +112,7 @@ impl PermissionContext {
                 context.object_records.insert(
                     object_metadata_id.to_string(),
                     ObjectRecordAccess {
+                        can_create,
                         can_update,
                         can_destroy,
                     },
@@ -122,6 +128,11 @@ impl PermissionContext {
 
     pub fn object_record_access(&self, object_metadata_id: &str) -> Option<&ObjectRecordAccess> {
         self.object_records.get(object_metadata_id)
+    }
+
+    pub fn allows_create_object_records(&self, object_metadata_id: &str) -> bool {
+        self.object_record_access(object_metadata_id)
+            .is_some_and(|access| access.can_create)
     }
 
     pub fn allows_merge_records(
@@ -404,21 +415,24 @@ mod tests {
                 "objectRecordsPermissions": [
                     {
                         "objectMetadataId": "all-access",
+                        "canCreateAllRecords": true,
                         "canUpdateAllRecords": true,
                         "canDestroyAllRecords": true,
                         "rowLevelRecordsPermissions": []
                     },
                     {
                         "objectMetadataId": "row-access",
+                        "canCreateAllRecords": false,
                         "canUpdateAllRecords": false,
                         "canDestroyAllRecords": false,
                         "rowLevelRecordsPermissions": [
-                            {"canUpdateRecords": true, "canDestroyRecords": false},
-                            {"canUpdateRecords": false, "canDestroyRecords": true}
+                            {"canCreateRecords": true, "canUpdateRecords": true, "canDestroyRecords": false},
+                            {"canCreateRecords": false, "canUpdateRecords": false, "canDestroyRecords": true}
                         ]
                     },
                     {
                         "objectMetadataId": "read-only",
+                        "canCreateAllRecords": false,
                         "canUpdateAllRecords": false,
                         "canDestroyAllRecords": false,
                         "rowLevelRecordsPermissions": []
@@ -430,6 +444,7 @@ mod tests {
         assert_eq!(
             context.object_record_access("all-access"),
             Some(&ObjectRecordAccess {
+                can_create: true,
                 can_update: true,
                 can_destroy: true
             })
@@ -437,6 +452,7 @@ mod tests {
         assert_eq!(
             context.object_record_access("row-access"),
             Some(&ObjectRecordAccess {
+                can_create: true,
                 can_update: true,
                 can_destroy: true
             })
@@ -445,6 +461,10 @@ mod tests {
             context.object_record_access("read-only"),
             Some(&ObjectRecordAccess::default())
         );
+        assert!(context.allows_create_object_records("all-access"));
+        assert!(context.allows_create_object_records("row-access"));
+        assert!(!context.allows_create_object_records("read-only"));
+        assert!(!context.allows_create_object_records("unknown-object"));
     }
 
     #[test]

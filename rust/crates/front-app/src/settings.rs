@@ -22,7 +22,7 @@ use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
 use crate::records::WorkspaceMetadata;
 
-const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }";
+const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {
@@ -321,7 +321,10 @@ fn DataModelSettings() -> impl IntoView {
             } else if let Some(message) = error.get() {
                 view! { <div class="record-error" role="alert">{message}</div> }.into_any()
             } else if objects.get().is_empty() {
-                view! { <p>"No active objects are available."</p> }.into_any()
+                view! {
+                    <SettingsEmptyPlaceholder>"No active objects are available."</SettingsEmptyPlaceholder>
+                }
+                .into_any()
             } else {
                 let rest = params.get().get("rest").unwrap_or_default();
                 let segments = rest.trim_matches('/').split('/').collect::<Vec<_>>();
@@ -372,6 +375,18 @@ fn UnavailableSettings(section: SettingsSection) -> impl IntoView {
     view! {
         <h1>{section.label()}</h1>
         <p>"Not available in this build."</p>
+    }
+}
+
+#[component]
+fn SettingsEmptyPlaceholder(
+    children: Children,
+    #[prop(optional)] align: Option<&'static str>,
+) -> impl IntoView {
+    view! {
+        <div class="settings-empty-placeholder" data-align=align.unwrap_or("center")>
+            {children()}
+        </div>
     }
 }
 
