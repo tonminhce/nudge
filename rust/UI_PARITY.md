@@ -4768,3 +4768,94 @@ rows listed above.
 Gate on this lane's tip: `cargo fmt --all` clean, `cargo clippy -j 2 -p nudge-front-app -p
 nudge-front-core --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app -p
 nudge-front-core` 281/0 and 138/0.
+
+## Metadata introspection contract (2026-12-02, feature/introspection-contract lane)
+
+Evidence: `rust/parity/backend/introspection-contract-2026-12-02-before.json` and
+`rust/parity/backend/introspection-contract-2026-12-02-after.json`, 21 cases captured through
+`rust/tools/introspection-contract-probe.py` (reference `http://127.0.0.1:3001/metadata` with the
+workspace Host header, token re-minted with `--refresh`; port on the lane build at
+`http://127.0.0.1:3120/metadata`, same database, `--signed` leg from
+`/tmp/nudge-token-mine.json`). Each case records the reference twice: once with the bearer token
+and once credential-less, because the two branches answer differently.
+
+Premise correction against `introspection-contract-2026-12-01.json`: the earlier capture was
+credential-less on both sides, and the reference's disabled message is only half the contract.
+
+| reference branch | `{ __schema { queryType { name } } }` | `{ __type(name:"Query") { name } }` | `{ __typename }` |
+| --- | --- | --- | --- |
+| bearer token valid | HTTP 200 `data.__schema.queryType.name = "Query"` | HTTP 200 `data.__type.name = "Query"` | HTTP 200 `data.__typename = "Query"` |
+| no Authorization header | HTTP 200 `GraphQL introspection has been disabled, but the requested query contained the field "__schema".` + the same for `queryType` | HTTP 200 one error for `__type` | HTTP 200 `data.__typename = "Query"` |
+
+The rule behind the anonymous branch, measured over 14 more shapes: the message is emitted per
+field whose **return type** is an introspection meta type, not per `__schema`/`__type` root. So
+`{ __schema { types { kind } } }` gives three errors (`__schema`, `types`, `kind`) while
+`{ __schema { description } }` gives one (`description` returns `String`). A scalar/enum meta
+field selected with subfields gets the leaf rule first
+(`Field "kind" must not have a selection since type "__TypeKind!" has no subfields.`), an object
+meta field without subfields gets `Field "types" of type "[__Type!]!" must have a selection of
+subfields.`, and an unknown name under a meta type keeps the concrete type
+(`Cannot query field "schemaType" on type "__Schema".`, with `Did you mean "queryType"?` only when
+a bearer token is present). `{ __type }` puts the missing-argument error last, after the disabled
+message. Aliases report the field name (`{ s: __schema { … } }` says `__schema`).
+`subscription { __schema { … } }` answers
+`Anonymous Subscription must not select an introspection top level field.` followed by
+`Cannot query field "__schema" on type "Subscription".`, while `subscription { __typename }`
+answers only the first. `__schema` on a mutation root is not an introspection root at all: the
+reference says `Cannot query field "__schema" on type "Mutation".`, which the port already said.
+
+The `__Schema`/`__Type`/`__Field`/`__InputValue`/`__EnumValue`/`__Directive` field and return-type
+table in `rust/crates/server/src/metadata/api/selection.rs:3054` was read from the live reference
+(`{ __type(name:"__Schema") { fields(includeDeprecated:true){ name type{ … } args{ … } } } }` over
+the authenticated metadata API), not from the spec.
+
+Changes:
+
+- `rust/crates/server/src/metadata/api/selection.rs:3214` accepts a root `__typename` on Query and
+  Mutation, `:3206` maps the operation kind to the root type name, `:3218` builds the introspection
+  error list (subscription variant included) and `:3172`/`:3152` implement the per-field disabled
+  and leaf rules. `is_validated_root`/`validate` are untouched, so the unknown-root wording the
+  reference uses (`Cannot query field "bogusZzz" on type "Query".`) is unchanged on the port and is
+  now pinned by `the_root_gate_names_the_operation_type_the_reference_names`
+  (`rust/crates/server/src/metadata/api.rs:821`).
+- `rust/crates/server/src/metadata/api.rs:213` answers root `__typename` with data and
+  `:224` emits the introspection errors before the auth guard and before the root gate, so both
+  branches answer without a token, like the reference; suggestions are stripped only when the
+  request is credential-less, matching the reference's two branches for the leaf/unknown-field
+  texts.
+- Eleven unit tests pin the measured sequences
+  (`rust/crates/server/src/metadata/api/selection.rs:4589` onward). No test was weakened: nothing
+  on main pinned the old introspection wording, and the pre-existing
+  `a_nested_typename_still_passes_the_selection_gate` guard keeps the nested `__typename` path.
+
+Measured outcome on the anonymous branch: 6/21 cases matched the reference before, 20/21 after.
+The single remaining anonymous divergence is `typename_next_to_schema`
+(`{ __type(name:"Query") { name } __typename }`), which the port rejects with
+`Operation "query" has more than one root field.` before any root is inspected — that is the
+multi-root gate, not introspection.
+
+Open tasks:
+
+1. Authenticated `/metadata` introspection returns data on the reference and the disabled message
+   on the port (10 signed divergences listed in the after artifact). Needs a schema object per
+   workspace for `__schema`/`__type` resolution; `rust/crates/server/src/query/entry/graphql.rs:4339`
+   (`introspect_schema`) is the existing implementation for the record-query `/graphql` endpoint and
+   is the starting point. The error contract in this lane is what a credential-less client sees.
+2. Multi-root selections: the reference answers `{ __typename objects { totalCount } }`; the port
+   rejects at `rust/crates/server/src/metadata/api/graphql.rs:196`.
+3. Validation errors from `rust/crates/server/src/metadata/api/selection.rs` carry no `locations`
+   array, which the reference emits on every validation error (systemic, predates this lane — e.g.
+   `{ objects { edges { node { bogusZzz } } } }` gives `locations: [{line:1,column:28}]` on the
+   reference and nothing on the port). `GraphQlError` has no location field.
+4. Unknown arguments on introspection meta fields
+   (`{ __schema { queryType(arg:1){ name } } }` → `Unknown argument "arg" on field
+   "__Schema.queryType".`) are not modelled; the port reports the field, not the argument.
+5. Subscription root rejections still read `Cannot subscribe to field "X".` where the reference
+   reads `Cannot query field "X" on type "Subscription".`
+
+Gate on this lane's tip: `cargo fmt --all -- --check` clean, `cargo clippy -j 2 -p nudge-server
+--all-targets` 0 warnings, `cargo test -j 2 -p nudge-server --bins metadata::api::` 178/0 with
+`TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15` (the one red case in a bare run,
+`metadata::api::events::tests::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation`,
+panics on a missing env var in `rust/crates/server/src/metadata/api/events.rs:371` and turns green
+under `tools/test-workspace.sh`'s env; it does not touch this lane's files).
