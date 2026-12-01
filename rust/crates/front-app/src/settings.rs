@@ -743,7 +743,7 @@ fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
                         {move || {
                             let rows = sessions.get();
                             if rows.is_empty() {
-                                return view! { <></> }.into_any();
+                                return ().into_any();
                             }
                             view! {
                                 <DeviceSessionsCard sessions=rows locale=locale.clone() />
@@ -2598,8 +2598,8 @@ mod tests {
             0
         );
         let other = serde_json::json!({ "id": "b2", "isCurrent": false });
-        assert!(!has_other_device_sessions(&[session.clone()]));
-        assert!(!has_other_device_sessions(&[other.clone()]));
+        assert!(!has_other_device_sessions(std::slice::from_ref(&session)));
+        assert!(!has_other_device_sessions(std::slice::from_ref(&other)));
         assert!(has_other_device_sessions(&[session, other]));
     }
 
