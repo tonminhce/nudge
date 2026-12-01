@@ -258,6 +258,7 @@ try {
     put('avatarRoot', nameCell?.querySelector('[class*="_root_1bbob"], .t-avatar-root') ?? null);
     put('avatarFallback', nameCell?.querySelector('[class*="_root_1bbob"] > span, .t-avatar-fallback') ?? null);
     put('chipLabel', nameCell?.querySelector('[class*="_label_i928o"], .t-chip-label') ?? null);
+    put('rowCreatedBy0', rowCellAt(2));
 
     const addNewLabel = [...qa('*')].filter((n) => ownText(n) === 'Add New').sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] ?? null;
     const addNewRowEl = isNudge ? q(RULES.addNewRow) : addNewLabel?.closest('div[class]')?.parentElement ?? null;

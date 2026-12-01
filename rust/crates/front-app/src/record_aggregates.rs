@@ -9,6 +9,7 @@ use front_ui::components::MenuPlacement;
 use front_ui::icons::IconChevronDown;
 use leptos::prelude::*;
 use serde_json::Value;
+use wasm_bindgen::JsCast;
 
 pub const CALCULATE_LABEL: &str = "Calculate";
 pub const COUNT_LABEL: &str = "Count all";
@@ -535,6 +536,15 @@ fn aggregate_footer_cell(
 ) -> AnyView {
     let is_open = Signal::derive(move || active_menu.get() == Some(index));
     let toggle = move |event: leptos::ev::MouseEvent| {
+        let from_menu = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+            .and_then(|element| element.closest(".record-aggregate-menu").ok())
+            .flatten()
+            .is_some();
+        if from_menu {
+            return;
+        }
         event.stop_propagation();
         active_submenu.set(None);
         active_menu.update(|open| {
