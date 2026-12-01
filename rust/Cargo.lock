@@ -2056,6 +2056,7 @@ dependencies = [
  "nudge-front-core",
  "nudge-front-ui",
  "quick-xml",
+ "send_wrapper",
  "serde",
  "serde_json",
  "wasm-bindgen",

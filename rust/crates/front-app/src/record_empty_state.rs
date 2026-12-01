@@ -214,13 +214,105 @@ pub fn AnimatedPlaceholder(placeholder: PlaceholderType) -> impl IntoView {
         Scheme::Dark => format!("/placeholders/dark-moving-image/{slug}.png"),
         Scheme::Light => format!("/placeholders/moving-image/{slug}.png"),
     };
+    let moving_image_ref = NodeRef::<leptos::html::Img>::new();
 
-    view! {
+    let render = view! {
         <div class="record-grid-empty-placeholder">
             <img class="record-grid-empty-placeholder-bg" src=background alt="" />
-            <img class="record-grid-empty-placeholder-moving" src=moving alt="" />
+            <img
+                class="record-grid-empty-placeholder-moving"
+                src=moving
+                alt=""
+                node_ref=moving_image_ref
+            />
         </div>
-    }
+    };
+
+    #[cfg(target_arch = "wasm32")]
+    bind_placeholder_parallax(moving_image_ref);
+
+    render
+}
+
+#[cfg(target_arch = "wasm32")]
+fn bind_dom_listener(
+    target: &web_sys::EventTarget,
+    event_name: &'static str,
+    callback: Box<dyn FnMut(web_sys::Event)>,
+) {
+    use wasm_bindgen::JsCast;
+
+    let callback = wasm_bindgen::closure::Closure::wrap(callback).into_js_value();
+    let _ = target.add_event_listener_with_callback(event_name, callback.unchecked_ref());
+    let callback = send_wrapper::SendWrapper::new(callback);
+    let target = target.clone();
+    on_cleanup(move || {
+        let _ = target.remove_event_listener_with_callback(event_name, callback.unchecked_ref());
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+const PARALLAX_OFFSET_IN_PX: f64 = 2.0;
+
+#[cfg(target_arch = "wasm32")]
+fn bind_placeholder_parallax(moving_image_ref: NodeRef<leptos::html::Img>) {
+    use wasm_bindgen::JsCast;
+
+    moving_image_ref.on_load(move |moving_image| {
+        let image = moving_image.clone();
+        let set_parallax = move |offset_x: f64, offset_y: f64| {
+            let _ = web_sys::HtmlElement::style(&image)
+                .set_property("--parallax-x", &format!("{offset_x}px"));
+            let _ = web_sys::HtmlElement::style(&image)
+                .set_property("--parallax-y", &format!("{offset_y}px"));
+        };
+
+        let make_move_handler = || {
+            let set_parallax = set_parallax.clone();
+            Box::new(move |event: web_sys::Event| {
+                let (client_x, client_y) = {
+                    if let Some(mouse) = event.dyn_ref::<web_sys::MouseEvent>() {
+                        (mouse.client_x() as f64, mouse.client_y() as f64)
+                    } else if let Some(touch) = event.dyn_ref::<web_sys::TouchEvent>() {
+                        let Some(first) = touch.touches().item(0) else {
+                            return;
+                        };
+                        (first.client_x() as f64, first.client_y() as f64)
+                    } else {
+                        return;
+                    }
+                };
+                let Some(window) = web_sys::window() else {
+                    return;
+                };
+                let Some(inner_width) = window.inner_width().ok().and_then(|v| v.as_f64()) else {
+                    return;
+                };
+                let Some(inner_height) = window.inner_height().ok().and_then(|v| v.as_f64()) else {
+                    return;
+                };
+                set_parallax(
+                    (client_x / inner_width) * 2.0 * 2.0 - PARALLAX_OFFSET_IN_PX,
+                    (client_y / inner_height) * 2.0 * 2.0 - PARALLAX_OFFSET_IN_PX,
+                );
+            }) as Box<dyn FnMut(web_sys::Event)>
+        };
+        let make_leave_handler = || {
+            let set_parallax = set_parallax.clone();
+            Box::new(move |_: web_sys::Event| {
+                set_parallax(0.0, 0.0);
+            }) as Box<dyn FnMut(web_sys::Event)>
+        };
+
+        if let Some(window) = web_sys::window() {
+            bind_dom_listener(&window, "mousemove", make_move_handler());
+            bind_dom_listener(&window, "touchmove", make_move_handler());
+        }
+        if let Some(document) = web_sys::window().and_then(|window| window.document()) {
+            let target = document.unchecked_ref::<web_sys::EventTarget>();
+            bind_dom_listener(target, "mouseleave", make_leave_handler());
+        }
+    });
 }
 
 #[derive(Clone, Copy)]
@@ -235,20 +327,22 @@ pub fn GridEmptyStateView(state: GridEmptyState, actions: GridEmptyStateActions)
     let title = state.title;
     let subtitle = state.subtitle;
     let placeholder = state.placeholder;
+    let root_ref = NodeRef::<leptos::html::Div>::new();
     let button = state.button.map(|button| {
         let action = button.action;
         let label = button.label;
         let icon = match action {
-            EmptyStateAction::AddRecord => view! { <IconPlus size=14 /> }.into_any(),
-            EmptyStateAction::GoToSettings => view! { <IconSettings size=14 /> }.into_any(),
+            EmptyStateAction::AddRecord => view! { <IconPlus size=24 /> }.into_any(),
+            EmptyStateAction::GoToSettings => view! { <IconSettings size=24 /> }.into_any(),
             EmptyStateAction::RemoveDeletedFilter => {
-                view! { <Icon name="filter-off" size=14 /> }.into_any()
+                view! { <Icon name="filter-off" size=24 /> }.into_any()
             }
         };
         view! {
             <button
                 class="t-button record-grid-empty-action"
                 type="button"
+                tabindex="0"
                 data-variant="outline"
                 data-color="neutral"
                 data-size="md"
@@ -259,15 +353,17 @@ pub fn GridEmptyStateView(state: GridEmptyState, actions: GridEmptyStateActions)
                 }
             >
                 <span class="t-button-content">
-                    <span class="t-button-icon">{icon}</span>
+                    <span class="t-button-icon" aria-hidden="true">
+                        {icon}
+                    </span>
                     <span class="t-button-label">{label}</span>
                 </span>
             </button>
         }
     });
 
-    view! {
-        <div class="record-grid-empty" data-animation="empty-state" data-empty-state="">
+    let render = view! {
+        <div class="record-grid-empty" data-animation="empty-state" data-empty-state="" node_ref=root_ref>
             <AnimatedPlaceholder placeholder=placeholder />
             <div class="record-grid-empty-content">
                 <div class="record-grid-empty-title">{title}</div>
@@ -275,7 +371,43 @@ pub fn GridEmptyStateView(state: GridEmptyState, actions: GridEmptyStateActions)
             </div>
             {button}
         </div>
+    };
+
+    #[cfg(target_arch = "wasm32")]
+    bind_empty_state_width(root_ref);
+
+    render
+}
+
+#[cfg(target_arch = "wasm32")]
+fn apply_empty_state_width(root: &web_sys::HtmlDivElement) {
+    let width = root
+        .parent_element()
+        .map(|parent| parent.client_width())
+        .filter(|width| *width > 0)
+        .unwrap_or_else(|| root.client_width());
+    if width <= 0 {
+        return;
     }
+    let value = width.to_string();
+    let _ = root.set_attribute("width", &value);
+    let _ = web_sys::HtmlElement::style(root).set_property("width", &format!("{value}px"));
+}
+
+#[cfg(target_arch = "wasm32")]
+fn bind_empty_state_width(root_ref: NodeRef<leptos::html::Div>) {
+    root_ref.on_load(move |root| {
+        apply_empty_state_width(&root);
+        if let Some(window) = web_sys::window() {
+            bind_dom_listener(
+                &window,
+                "resize",
+                Box::new(move |_: web_sys::Event| {
+                    apply_empty_state_width(&root);
+                }),
+            );
+        }
+    });
 }
 
 #[cfg(test)]
@@ -543,6 +675,7 @@ mod tests {
             .expect("rendered action button");
         assert_eq!(button.tag, "button");
         assert_eq!(button.attribute("data-variant"), Some("outline"));
+        assert_eq!(button.attribute("tabindex"), Some("0"));
         assert!(html.contains("Add a Person"));
         assert_eq!(
             nodes
@@ -551,13 +684,17 @@ mod tests {
                 .count(),
             1
         );
-        assert_eq!(
-            nodes
-                .iter()
-                .filter(|node| node.has_class("t-button-icon"))
-                .count(),
-            1
-        );
+        let icon = nodes
+            .iter()
+            .find(|node| node.has_class("t-button-icon"))
+            .expect("rendered button icon");
+        assert_eq!(icon.attribute("aria-hidden"), Some("true"));
+        let svg = nodes
+            .iter()
+            .find(|node| node.tag == "svg")
+            .expect("rendered icon svg");
+        assert_eq!(svg.attribute("width"), Some("24"));
+        assert_eq!(svg.attribute("height"), Some("24"));
         let label = nodes
             .iter()
             .find(|node| node.has_class("t-button-label"))

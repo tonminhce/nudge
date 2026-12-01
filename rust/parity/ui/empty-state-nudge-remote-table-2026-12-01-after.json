@@ -1,0 +1,7 @@
+{
+  "source": "nudge front at http://127.0.0.1:3057",
+  "state": "remote-table",
+  "path": "/objects/remoteProbe",
+  "emptyText": "Something went wrong\nWe could not load your remoteProbe. Please try again later.",
+  "bodyText": "Search\n⌘ K\nN\nNudge workspace\nHome\nSettings\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nCreate new\nremoteProbe\nAll remoteProbe\n· 0\nFilter\nSort\nOptions\nObject 'remoteProbe' was not found\nSomething went wrong\nWe could not load your remoteProbe. Please try again later."
+}

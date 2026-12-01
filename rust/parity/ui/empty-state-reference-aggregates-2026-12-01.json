@@ -1,7 +1,7 @@
 {
   "side": "reference",
   "referenceVersion": "2.61.0",
-  "capturedAt": "2026-12-01T03:34:44.705Z",
+  "capturedAt": "2026-12-01T08:41:29.836Z",
   "source": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
   "viewport": {
     "width": 1440,
@@ -207,7 +207,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_du_",
+                  "id": "base-ui-_r_bu_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -660,7 +660,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_e0_",
+                  "id": "base-ui-_r_c0_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -849,7 +849,7 @@
                                 "tag": "div",
                                 "attributes": {
                                   "dir": "auto",
-                                  "id": "base-ui-_r_ek_",
+                                  "id": "base-ui-_r_ck_",
                                   "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
                                   "data-trigger-disabled": ""
                                 },
@@ -1056,7 +1056,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_e2_",
+                  "id": "base-ui-_r_c2_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -1303,7 +1303,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_e4_",
+                  "id": "base-ui-_r_c4_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -1550,7 +1550,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_e6_",
+                  "id": "base-ui-_r_c6_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -1739,7 +1739,7 @@
                                 "tag": "div",
                                 "attributes": {
                                   "dir": "auto",
-                                  "id": "base-ui-_r_em_",
+                                  "id": "base-ui-_r_cm_",
                                   "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
                                   "data-trigger-disabled": ""
                                 },
@@ -1946,7 +1946,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_e8_",
+                  "id": "base-ui-_r_c8_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -2135,7 +2135,7 @@
                                 "tag": "div",
                                 "attributes": {
                                   "dir": "auto",
-                                  "id": "base-ui-_r_ei_",
+                                  "id": "base-ui-_r_ci_",
                                   "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
                                   "data-trigger-disabled": ""
                                 },
@@ -2342,7 +2342,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_ea_",
+                  "id": "base-ui-_r_ca_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -2589,7 +2589,7 @@
                   "role": "button",
                   "tabindex": "0",
                   "data-base-ui-click-trigger": "",
-                  "id": "base-ui-_r_ec_",
+                  "id": "base-ui-_r_cc_",
                   "aria-haspopup": "dialog",
                   "aria-expanded": "false"
                 },
@@ -2832,5 +2832,6 @@
         "children": []
       }
     ]
-  }
+  },
+  "parallax": null
 }

@@ -1,0 +1,14 @@
+[
+  {
+    "page": "empty",
+    "path": "/objects/opportunities",
+    "json": "parity/ui/empty-state-nudge-empty-2026-12-01-after.json",
+    "png": "parity/ui/empty-state-nudge-empty-2026-12-01-after.png"
+  },
+  {
+    "page": "aggregates",
+    "path": "/objects/people",
+    "json": "parity/ui/empty-state-nudge-aggregates-2026-12-01-after.json",
+    "png": "parity/ui/empty-state-nudge-aggregates-2026-12-01-after.png"
+  }
+]
