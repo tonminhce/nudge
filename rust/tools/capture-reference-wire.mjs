@@ -151,11 +151,27 @@ try {
   }
   if (creds.token) {
     await evaluate(`(() => { localStorage.setItem('nudge.token', ${JSON.stringify(creds.token)}); localStorage.setItem('nudge.workspaceId', ${JSON.stringify(creds.workspaceId ?? '')}); return true; })()`);
+    if (creds.cookieToken) {
+      await evaluate(`(() => { document.cookie = 'accessToken=${creds.cookieToken}; path=/'; ${creds.cookieRefresh ? `document.cookie = 'refreshToken=${creds.cookieRefresh}; path=/';` : ''} return true; })()`);
+    }
     await send('Page.navigate', { url: origin + '/welcome' });
     await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'welcome reload');
     await delay(1500);
+    const continueExpression = `([...document.querySelectorAll('button, a, div, span, p')].filter((element) => /^continue$/i.test((element.textContent ?? '').trim())).sort((a, b) => a.children.length - b.children.length)[0])`;
+    if (await evaluate(`Boolean(${continueExpression})`)) {
+      await clickElement(continueExpression);
+      await delay(3000);
+    }
   } else {
-  await waitFor(async () => await evaluate('Boolean(document.querySelector("input"))'), 'login form');
+  const hasInput = async () => await evaluate('Boolean(document.querySelector("input"))');
+  if (!(await hasInput())) {
+    const gateExpression = `([...document.querySelectorAll('button, a, div, span, p')].filter((element) => /^continue$/i.test((element.textContent ?? '').trim())).sort((a, b) => a.children.length - b.children.length)[0])`;
+    if (await evaluate(`Boolean(${gateExpression})`)) {
+      await clickElement(gateExpression);
+      await delay(2000);
+    }
+  }
+  await waitFor(hasInput, 'login form');
 
   const emailExpression = `([...document.querySelectorAll('input')].find((input) => /email/i.test(input.placeholder ?? '')) || document.querySelector('input'))`;
   const passwordExpression = `document.querySelector('input[type=password]')`;

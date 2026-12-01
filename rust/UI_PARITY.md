@@ -587,3 +587,22 @@ with no error text. A direct POST /graphql replay of the exact
 FindManyPeople document answers `totalCount: 2` with no errors for both
 `offset: null` and `offset: 0`.
 
+### Reference objects-plane capture (2026-12-01)
+
+The capture harness now drives the reference end to end (the welcome gate needs its `Continue`
+click before the sign-in form appears), so the reference side of the people grid is recorded:
+`rust/parity/reference/reference-people-wire-final-2026-12-01.json` and
+`reference-people-rows-final-2026-12-01.png`. The reference grid renders `People`, the view name
+`All People`, `Filter`, `Sort`, `Options`, the columns Name, Emails, Created by, Company, Phones,
+Creation date, Job Title, Linkedin, a row (`Bob Diaz`, `3 days ago`) and the `Add New` row.
+
+Operation names the reference sends on this route (23 distinct) versus the Nudge capture:
+
+- reference only: `CheckUserExists`, `FindAllRecordFormPageLayouts`, `FindAllRecordPageLayouts`, `FindManyApplications`, `FindManyCommandMenuItems`, `FindManyFrontComponents`, `FindManyLogicFunctions`, `FindManyNavigationMenuItems`, `FindMinimalMetadata`, `FindOneWorkspaceMember`, `GetCurrentUser`, `GetLoginTokenFromCredentials`, `GetPublicWorkspaceDataByDomain`, `MyConnectedAccounts`, `ObjectMetadataItems`, `TrackAnalytics`, `getAuthTokensFromLoginToken`
+- Nudge only: `PublicWorkspaceData`, `ex`, `signIn`
+
+`FindManyPeople` and `AggregatePeople` are present on both sides, and the upstream
+`FindManyPeople` selection carries the connection-level `totalCount` the Nudge port now answers.
+The remaining reference-only operations are the open backend surface items; the Nudge-only ones
+are the port's own naming (`signIn`, `ex`, `currentUser`, `PublicWorkspaceData`) that have no
+upstream counterpart by name.
