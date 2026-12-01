@@ -2395,6 +2395,9 @@ Residuals, with the file:line that owns them:
    (`has_applied_filters` branch key, page-scope aggregates, static caret, loading label) —
    none of them is in this lane's owned files.
 
+Status after the next lane: residual 1 is closed (see the `feature/empty-state-bullets` section
+below, pairs now 14/14). Residual 2 stays open, re-checked file by file in that same section.
+
 Environment notes for the next reader: the port capture uses a fresh sign-up workspace
 "Empty Residuals" (`empty-residuals@nudge.local`, workspace `109510e3-eb21-4d89-8300-dd01ebcafee8`
 in the shared local DB), so the newest-workspace fallback shifts; the `permission-denied`
@@ -2449,7 +2452,13 @@ capture, and the parallax probe still reports byte-identical strings on both sid
 New regression test `every_placeholder_url_has_a_bundled_asset_under_the_images_mount`
 (`record_empty_state.rs`) walks all four `PlaceholderType`s × both schemes, asserts each emitted URL
 has a file under `assets/`, and asserts `index.html` still carries the `assets/images` copy-dir —
-URL, asset tree and mount can no longer drift apart independently.
+URL, asset tree and mount can no longer drift apart independently. Both of its assertions were false
+before this commit (`assets/placeholders` is the path the rename deleted, and `index.html:9` carried
+`href="assets/placeholders"`), so it is not a test that passes on an empty set.
+
+Gates: `cargo fmt --all` clean; `cargo test -j 2 -p nudge-front-app` → 240 passed, 0 failed, no
+warning or error lines; the release bundle was built with `tools/build-frontend.sh` and serves the
+new path.
 
 The four bullets from the residual list were re-checked against the upstream sources. None of them
 is empty-state copy: the copy in `resolve_grid_empty_state` matches upstream string for string for
