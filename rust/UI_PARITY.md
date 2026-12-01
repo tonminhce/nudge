@@ -4771,12 +4771,19 @@ nudge-front-core` 281/0 and 138/0.
 
 ## Record-index column drag (2026-12-02, record-drag-drop lane)
 
-Files: `crates/front-app/src/record_index.rs:526-1023` (drag state machine),
-`record_index.rs:1024-1042` (feedback clone), `record_index.rs:1043-1164`
-(draggable header cell), `record_index.rs:1165-1250` (seam layers + a11y nodes),
-`record_index.rs:2638-2712` (component wiring, optimistic reorder, persist),
-`crates/front-app/src/records.rs:866-968` (view-field position helpers and the
-`updateViewField` call), `crates/front-app/assets/record-table.css:247-365`.
+Files: `crates/front-app/src/record_index.rs:531-1051` (drag state machine: constants
+531-536, `ColumnDrag`/`PendingColumnDrag` 538-557, `highlight_slot`/`keyboard_highlight`
+559-574, `destination_for_slot` 576-579, `ColumnDragState` 581-624, `layout_seams` 626-673, `slot_at` 675-683,
+`keyboard_target` + announcements 685-768, `cell_box` 770-779, pointer `activate` 781-862,
+`pick_up` 864-896, `step` 898-925, `drop_keyboard` 927-992, listeners 994-1051),
+`record_index.rs:1053-1070` (feedback clone), `record_index.rs:1072-1113` (draggable
+header cell), `record_index.rs:1193-1263` (seam layers + a11y nodes), `record_index.rs:2627-2665`
+(`can_persist_view_changes`), `record_index.rs:2666-2756` (component wiring, optimistic
+reorder, persist), `crates/front-app/src/records.rs:871-968` (view-field position helpers,
+fractional target position, `updateViewField` call), `records.rs:1621-1736` (its unit tests),
+`crates/front-app/assets/record-table.css:246-364`, `record_index.rs:4416-4483` (head DOM
+assertion), `record_index.rs:4484-4566` (stylesheet geometry assertion),
+`record_index.rs:4567-4595` (keyboard seam assertion).
 
 Scope deviation: the brief listed `record_index.rs` plus the record CSS. The wire
 helpers live in `records.rs` because that is where the view-field query shapes and
@@ -4786,12 +4793,14 @@ accepts `position` in `UpdateViewFieldInput`.
 ### Reference measurement
 
 Capture: `rust/tools/capture-record-column-drag.mjs` with `PARITY_MODE=reference`,
-`PARITY_SKIP_COMMIT=1`, `/objects/people`, 1440x900, dark theme, the authenticated
-reference origin. Artifacts: `rust/parity/record-drag/reference-2026-12-01-ref3-capture.json`
-plus `-01-idle/-02-drag-near/-03-drag-over/-04-after-escape/-06-keyboard-pickup/-07-keyboard-moved`
-PNGs. Three reads (`-ref`, `-ref2`, `-ref3`) agree. The reference is read-only, so the
-drop was never committed there: 0 wire mutations and an identical column order before
-and after in every run.
+`PARITY_SKIP_COMMIT=1`, `/objects/people`, 1440x900, the authenticated reference origin.
+Artifacts: `rust/parity/record-drag/reference-2026-12-01-ref-capture.json`, `-ref2-`,
+`-ref3-` (three agreeing pointer reads), `-ref4-kbd-` (the keyboard contract, with the
+`-07b-`/`-07c-` multi-press steps this leg now records) and `-ref-dark-` (the same legs
+seeded with `PARITY_THEME=dark`, which writes the reference `theme`/`colorScheme`
+localStorage keys before navigation). Each capture has its matching PNG set. The reference
+is read-only, so the drop was never committed there: 0 wire mutations and an identical
+column order before and after in every run.
 
 7 sortable handles (the label column is excluded, `visibleRecordFields.slice(1)`) and
 8 seam slots, i.e. one slot per column boundary.
@@ -4812,8 +4821,145 @@ and after in every run.
 | announced strings | `Picked up draggable item {recordFieldId}.` / `Draggable item {sourceId} was moved over droppable target {targetId}.` / `Dragging was cancelled. Draggable item {id} was dropped.` - the tokens are recordField UUIDs, not labels, and every sentence ends with a period |
 | column model | the dragged item moves to `getDestinationIndex(dropTarget, source)`, then one `updateViewField(input: {id, update: {aggregateOperation, isVisible, position, size}})` carries the new `position`; unchanged fields are skipped by a deep-equality filter |
 
-Source of the contract: `RecordTableHeaderDnd.tsx`, `useRecordTableHeaderDndKit.ts:67-105`,
-`getDestinationIndex.ts:20`, `resolveDropFromPointer.ts:44-53`,
-`useReorderVisibleRecordFields.ts:27-36`, `useSaveCurrentViewFields.ts:30-137`,
-`usePerformViewEntityApiPersistOperation.ts:100-130`, `DragDropItemSortableCell.tsx`,
-`DragDropItemDropTarget.tsx`, `index.css:55-64`, `viewport-zoom.css:7-15`.
+Source of the contract: `RecordTableHeaderDnd.tsx:24-66`,
+`useRecordTableHeaderDndKit.ts:67-105`, `getDestinationIndex.ts:20`,
+`resolveDropFromPointer.ts:44-53`, `computeNewPositionOfDraggedRecord.ts`,
+`useReorderVisibleRecordFields.ts:27-36`, `useSaveCurrentViewFields.ts:32-34,86-125`,
+`useCanPersistViewChanges.ts:8-25`, `usePerformViewEntityApiPersistOperation.ts:100-130`,
+`DragDropItemSortableCell.tsx`, `DragDropItemDropTarget.tsx:24-83`,
+`DragDropItemDropTargetSlot.tsx:6-14`, `index.css:55-64`, `viewport-zoom.css:7-15`.
+
+### Port measurement (light and dark)
+
+Capture set after the last fix: `nudge-2026-12-01-port-kbd2-capture.json` (the keyboard
+contract, pre-seam-anchor build, kept as the before), `nudge-2026-12-01-port-dark-capture.json`
+(`PARITY_MODE=nudge PARITY_THEME=dark`) and `nudge-2026-12-01-port-final-capture.json`
+(`PARITY_SKIP_COMMIT=0`, the persistence leg), each with its PNG set. Lane server on
+`:3111` against a lane-private database.
+
+| aspect | reference | port | note |
+| --- | --- | --- | --- |
+| sortable handles / seam slots | 7 / 8 | 7 / 8 | label column excluded (`RecordTableHeaderDnd.tsx:24`) |
+| slot x positions | 470, 620, 770, 920, 1070, 1220, 1370, 1520 | 471, 621, 771, 921, 1071, 1221, 1371, 1521 | constant +1 px from the desktop grid margin (`record-table.css:155`) |
+| pointer over at x=1091/1092 | highlights the 1070 slot | highlights the 1071 slot | `resolveDropFromPointer` midpoint rule, `record_index.rs:675-683` (`slot_at`), seams anchored at `record_index.rs:626-673` |
+| feedback clone | 150x33, `position: fixed`, `z-index: 2147483647`, `opacity: 0.6`, `cursor: grabbing`, `transform: none` (moved with `translate`) | 150x33, same, x +1 | `cell_box` copies the head-row height, not the inner cell (`record_index.rs:770-779`, `record_index.rs:1053-1070`) |
+| source cell while dragging | `transform: none`, `opacity: 1` | same | the port never fades or slides the source |
+| drag cursor | `html`/`body` compute `grabbing`, no inline style | same via `body.record-column-dragging` + `html:has(> body.record-column-dragging)` (`record-table.css:260-266`) | |
+| grab handle box | 149x31 inside a 150x32 cell (`div.s15hjodz`) | 149x32 inside a 150x32 cell (`.record-header-title`) | 1 px handle height unexplained by the capture; same `cursor: grab`, same `user-select: none`, same focus outline |
+| over colour | slot `rgba(53, 102, 255, 0.34)`, line `color(display-p3 0.276 0.384 0.837)`, `matrix(1, 0, 0, 1, -1, 0)` | identical strings in light and dark | `record-table.css:307-337` |
+| `aria-grabbed=true` handles during a keyboard drag | 2 (source + clone) | 2 | |
+| live sentences | `Picked up draggable item {id}.`, `Draggable item {a} was moved over droppable target {b}.`, `Dragging was cancelled. Draggable item {id} was dropped.` | byte-identical templates | the `{id}` tokens are each side's own recordField UUIDs |
+| Escape / cancel | clone removed, cursor back to `auto`, order unchanged, 0 mutations | same | |
+
+### Keyboard contract as measured
+
+The reference overlay translates exactly one column width (150 px) per arrow press and
+excludes the active item's own cell from the droppable set, so a net move one column to the
+right takes two presses. Measured on `-ref4-kbd` (clone x / highlighted seam x):
+
+| step | reference clone x | reference seam | port clone x | port seam |
+| --- | --- | --- | --- | --- |
+| Space pick-up | 621 | none | 622 | none |
+| ArrowRight #1 | 771 | 770 | 772 | 771 |
+| ArrowRight #2 | 921 | 920 | 922 | 921 |
+| ArrowLeft x2 | 621 | 770 | 622 | 771 |
+| ArrowRight #1 again | 771 | 770 | 772 | 771 |
+| Escape | removed | none | removed | none |
+
+The two non-obvious rows are the pickup (no seam is highlighted while the overlay sits on its
+own cell) and the round trip back to the source (the seam lands on the *right* edge of the
+source, slot `index`, not the left edge). Both are implemented by `keyboard_highlight`
+(`record_index.rs:568-574`) feeding `highlight_slot` (`record_index.rs:559-566`), with
+`pick_up` starting with `seam: None` (`record_index.rs:864-896`), and are pinned by
+`the_keyboard_drag_highlights_the_seam_the_reference_measures` (`record_index.rs:4567-4595`).
+The commit destination still comes from `destination_for_slot` (`record_index.rs:576-579`),
+which is the reference `getDestinationIndex` shape, so a single ArrowRight stays a no-op on
+both sides rather than being silently rounded.
+
+### Persistence and the permission gate
+
+`rust/parity/record-drag/permission-shape-2026-12-02.txt` holds both sides of the gate probe
+(no credentials in it). The reference role answers `permissionFlags` with 15 entries
+(AI_SETTINGS ... WORKSPACE_MEMBERS) and **no `VIEWS`**, and every TABLE view is
+`visibility=WORKSPACE`, `createdByUserWorkspaceId=null`; `useCanPersistViewChanges.ts:16-22`
+therefore returns false and `useSaveCurrentViewFields.ts:32-34` returns before the mutation.
+That is why no reference drop was ever committed live: the read-only rule and the seeded
+permission agree. The lane fixture role does carry `VIEWS` (the port answers 16 flags, the same
+15 plus `VIEWS`), so the commit path was measured on the port only:
+
+- `nudge-2026-12-01-port-final-capture.json`: the pointer drop sends one
+  `mutation UpdateViewField` over `/metadata` with
+  `{"input":{"id":"93b54ad6-4321-5e80-be87-8b9cd7c29dc4","update":{"position":5.5}}}`; the
+  keyboard drop (two ArrowRight then Space) sends one more for a different field at
+  `5.25`. One mutation per drop, matching `useReorderVisibleRecordFields.ts:34-36` - the
+  capture's `keyboard-drop` list is cumulative. `orderAfterReload` equals `orderAfter`, so the
+  reorder survives a reload.
+- `nudge-2026-12-01-port-no-views-capture.json`: with `VIEWS` removed from the fixture role the
+  drag still works but 0 mutations go out and `orderAfterReload` equals `orderBefore` - the
+  optimistic reorder reverts, which is the reference's `canPersistChanges: false` behaviour.
+- `nudge-2026-12-01-port-committed-capture.json` is the earlier build for the same leg and it
+  sent `position: 8.0`; the fractional midpoint math ported from
+  `computeNewPositionOfDraggedRecord.ts` (`records.rs:896-953`) is what changed.
+
+### Motion tokens
+
+The seam uses the reference's literal `120ms ease-out` for both the slot background and the
+line (`DragDropItemDropTarget.tsx:22,39-43`, mirrored at `record-table.css:311,326`); the
+header cell keeps `transition: background 0.1s ease`, which is what the reference computes on
+its cell wrapper (`record-table.css:276-278`, chain node `div.s5e6ds0` 150x33 in
+`reference-2026-12-01-ref4-kbd-capture.json` against the port's `span.record-header-cell`
+150x32). No new
+easing curve was introduced and no duration token from the animation-tokens lane was reused,
+because the reference drag CSS does not use one. `[data-dnd-dragging='true']` carries the
+`opacity: 0.6` feedback token plus the zoom inversion (`record-table.css:246-258`,
+`viewport-zoom.css:7-15`); the source-opacity token that used to sit next to it was dropped
+after measurement showed the reference leaves the source at `opacity: 1`.
+
+### Open tasks for this surface
+
+- Row drag-and-drop reorder exists in the reference and is not ported:
+  `RecordTableRowSortable.tsx:47-76`, `RecordTableDraggableTr.tsx:42-85`,
+  `useProcessRecordWithoutGroupDrop.ts:40-63`, `RecordTableCellDragAndDrop.tsx`. Not invented
+  here; needs its own lane plus the `viewFields`-independent position column.
+- Column resize is not ported: `RecordColumnResizeHandle.tsx:5-32`,
+  `useResizeTableHeader.ts`, `isRecordTableColumnResizableComponentState.ts`. Consequence in
+  the drag: the reference hides the handle inside the clone with
+  `[data-dnd-dragging] .s9e6t59 { display: none }` (`index.css:55-64`); the port clone has no
+  handle to hide, so that rule has no counterpart.
+- Widget/read-only header context is not ported. The reference disables the sortable handle
+  through `isRecordTableColumnHeadersReadOnlyComponentState` (default false,
+  `isRecordTableColumnHeadersReadOnlyComponentState.ts:4-9`) which
+  `RecordTableWidgetStatesEffect.tsx:25-31,69-74` sets only inside a widget, and swaps the
+  add-column button for an empty column (`RecordTableHeaderDnd.tsx:60-64`). The port has no
+  widget host, so the handle is always enabled - which is the reference behaviour on the
+  records page.
+- Touch/pointer activation constraints differ: the reference builds dnd-kit activation
+  constraints and a touch delay in `getDragActivationConstraints.ts:8,15-30`; the port uses a
+  flat 8 px mouse threshold (`record_index.rs:531`) and has no touch gesture.
+- Drop-slot layout at idle: the reference slots are in the head flex row already at rest
+  (`DragDropItemDropTargetSlot.tsx:6-14`, measured 470...1520 with no drag in progress); the
+  port positions its overlay slots in `layout_seams` on the first drag event, so an idle probe
+  reports all 8 slots at the layer origin (8 x 222). Visually identical (the lines are
+  `opacity: 0` until drag-over), but any future selector-based assertion must run a drag first.
+- Portal placement: while dragging the reference has three fixed body-level layers (one `0x0`
+  `z-index: 10002` a11y container and the two `1x1` live regions); the port renders the clone
+  and both a11y nodes inside the table DOM, so the same probe returns 0.
+- `updateViewField` payload keys: the drag commit sends `{ id, update: { position } }`
+  (`records.rs:955-968`) while the reference sends
+  `{ id, update: { aggregateOperation, isVisible, position, size } }`
+  (`useSaveCurrentViewFields.ts:115-121`, golden variables in
+  `rust/parity/reference/view-plane-actions.json` under `actions/toggleColumn`). The port
+  server merges the nested object over the flat input (`server/src/metadata/api/views.rs:1056`)
+  so the omitted keys stay unchanged - wire shape differs, effect does not.
+- Multi-root GraphQL queries: the port rejects `{ currentUser { ... } getViews { ... } }`
+  with `Operation "query" has more than one root field.`
+  (`server/src/metadata/api/graphql.rs:196`); the reference accepts it. Same probe, both
+  sides, in `permission-shape-2026-12-02.txt`. Out of this lane's file scope.
+- The remaining sub-pixel-class differences are all 1 px: the +1 seam/clone x inherited from
+  the desktop grid margin (`record-table.css:155`) and the 1 px shorter reference handle
+  (149x31 vs 149x32). Every other value in the tables above matched the measured strings
+  exactly.
+
+Gate on this lane's tip: `cargo fmt --all --check` clean, `cargo clippy -j 2 -p nudge-front-app
+--all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app` 293/0.
+

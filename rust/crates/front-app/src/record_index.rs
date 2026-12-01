@@ -768,8 +768,10 @@ impl ColumnDragState {
     }
 
     fn cell_box(&self, slice_index: usize) -> Option<(f64, f64, f64, f64)> {
-        let (left, top, width, height) =
-            self.sortable_cells().get(slice_index).and_then(Self::rect)?;
+        let (left, top, width, height) = self
+            .sortable_cells()
+            .get(slice_index)
+            .and_then(Self::rect)?;
         let head_height = self
             .head
             .get()
