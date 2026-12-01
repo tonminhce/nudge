@@ -4335,6 +4335,14 @@ Deliberate deviations, each still open:
 9. Items 1, 6 and 7 of the previous section (chart-data transport,
    `PlaceholderType` NoWidgets slug, edit-mode surface) remain open and were not
    in this lane's scope.
+10. The 404 is copy-level parity only. The reference renders a fixed backdrop
+    overlay (`NotFound.tsx:21-34` `StyledBackDrop` with
+    `z-index: RootStackingContextZIndices.NotFound`, `backdrop-filter`,
+    `background.transparent.secondary`), an `ErrorState.Root` around
+    `AnimatedPlaceholder type="error404"` (`:46-48`) and a `BackgroundMockPage`
+    behind it (`:69-71`), and the button is a `MainButton` inside a 200 px
+    container (`:36-38`, `:60-66`). The port renders a plain `.not-found` grid
+    (`crates/front-app/src/pages.rs:736-745`). Same wording, different DOM.
 
 ## Live motion-token residual close-out (2026-12-01, animation-residuals lane)
 
