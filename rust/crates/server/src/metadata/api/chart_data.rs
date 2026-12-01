@@ -1,9 +1,9 @@
 #![allow(dead_code)]
 
 use chrono::Datelike;
+use serde_json::json;
 use serde_json::Map;
 use serde_json::Value;
-use serde_json::json;
 use sha2::Digest;
 use sha2::Sha256;
 use uuid::Uuid;
@@ -98,7 +98,8 @@ fn uuid_argument(input: &Value) -> Result<Uuid, GraphQlError> {
         .unwrap_or_default();
 
     Uuid::parse_str(raw).map_err(|_| {
-        GraphQlError::validation(format!("Invalid UUID: '{raw}'")).with_extensions(json!({"value": raw}))
+        GraphQlError::validation(format!("Invalid UUID: '{raw}'"))
+            .with_extensions(json!({"value": raw}))
     })
 }
 
@@ -272,7 +273,9 @@ async fn build(ctx: &OperationContext<'_>, chart: Chart) -> Result<Value, GraphQ
         .iter()
         .find(|object| object.id == object_id)
         .cloned()
-        .ok_or_else(|| GraphQlError::not_found(format!("Object metadata not found: {object_id}")))?;
+        .ok_or_else(|| {
+            GraphQlError::not_found(format!("Object metadata not found: {object_id}"))
+        })?;
 
     let fields: Vec<FlatFieldMetadata> = maps
         .field_metadata_maps
@@ -334,7 +337,14 @@ async fn build(ctx: &OperationContext<'_>, chart: Chart) -> Result<Value, GraphQ
     );
     let mut entries = rows
         .into_iter()
-        .map(|row| group_entry(&row, &resolved.dimension_field, resolved.granularity, is_date))
+        .map(|row| {
+            group_entry(
+                &row,
+                &resolved.dimension_field,
+                resolved.granularity,
+                is_date,
+            )
+        })
         .collect::<Vec<_>>();
     entries.sort_by_cached_key(sort_key);
 
@@ -430,7 +440,12 @@ fn option_or_text(dimension: &FlatFieldMetadata, text: &str) -> String {
             options.values().find_map(|option| {
                 let option = option.as_object()?;
                 (option.get("value").and_then(Value::as_str) == Some(text))
-                    .then(|| option.get("label").and_then(Value::as_str).map(str::to_string))
+                    .then(|| {
+                        option
+                            .get("label")
+                            .and_then(Value::as_str)
+                            .map(str::to_string)
+                    })
                     .flatten()
             })
         })
@@ -571,17 +586,14 @@ mod tests {
 
     #[test]
     fn date_labels_match_the_reference_granularity_formats() {
-        assert_eq!(date_label("2026-11-01", Granularity::Month), "November 2026");
         assert_eq!(
-            date_label("2026-10-01", Granularity::Quarter),
-            "Q4 2026"
+            date_label("2026-11-01", Granularity::Month),
+            "November 2026"
         );
+        assert_eq!(date_label("2026-10-01", Granularity::Quarter), "Q4 2026");
         assert_eq!(date_label("2026-01-01", Granularity::Year), "2026");
         assert_eq!(date_label("2026-11-05", Granularity::Day), "Nov 5, 2026");
-        assert_eq!(
-            date_label("Monday", Granularity::DayOfTheWeek),
-            "Monday"
-        );
+        assert_eq!(date_label("Monday", Granularity::DayOfTheWeek), "Monday");
         assert_eq!(
             date_label("January", Granularity::MonthOfTheYear),
             "January"

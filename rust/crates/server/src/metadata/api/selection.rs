@@ -1040,11 +1040,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[("series", "BarChartSeries")],
     ),
-    (
-        "BarChartSeries",
-        &["key", "label"],
-        &[],
-    ),
+    ("BarChartSeries", &["key", "label"], &[]),
     (
         "PieChartData",
         &[
@@ -1057,11 +1053,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[("data", "PieChartDataItem")],
     ),
-    (
-        "PieChartDataItem",
-        &["key", "value"],
-        &[],
-    ),
+    ("PieChartDataItem", &["key", "value"], &[]),
     (
         "LineChartData",
         &[
@@ -1080,11 +1072,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["data", "key", "label"],
         &[("data", "LineChartDataPoint")],
     ),
-    (
-        "LineChartDataPoint",
-        &["x", "y"],
-        &[],
-    ),
+    ("LineChartDataPoint", &["x", "y"], &[]),
 ];
 
 const ROOT_FIELDS: &[(&str, &str)] = &[
@@ -4520,8 +4508,9 @@ mod tests {
             }}),
         );
         assert!(
-            missing[0]
-                .starts_with("Field \"barChartData\" of type \"BarChartData!\" must have a selection"),
+            missing[0].starts_with(
+                "Field \"barChartData\" of type \"BarChartData!\" must have a selection"
+            ),
             "{missing:?}"
         );
         let unknown = hidden_messages(
@@ -4533,6 +4522,7 @@ mod tests {
         );
         assert!(unknown
             .iter()
-            .any(|message| message.contains("Cannot query field \"bogusZzz\" on type \"BarChartData\"")));
+            .any(|message| message
+                .contains("Cannot query field \"bogusZzz\" on type \"BarChartData\"")));
     }
 }
