@@ -1,0 +1,13 @@
+{
+ "capturedAt": "2026-12-01",
+ "target": "twenty reference workspace ws-17jjf9u2w16ju9hkk0noxopgi (http://127.0.0.1:3001/metadata)",
+ "operationName": "FindAllRecordPageLayouts",
+ "query": "query FindAllRecordPageLayouts {\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\n    id name objectMetadataId\n    tabs { id title layoutMode icon widgets { id title type objectMetadataId isActive } }\n  }\n}",
+ "variables": {},
+ "data": {
+  "getPageLayouts": []
+ },
+ "companion": {
+  "getViews_count": 25
+ }
+}

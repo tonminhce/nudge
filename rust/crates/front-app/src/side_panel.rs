@@ -12,15 +12,14 @@ use front_core::query_builder::find_many_query;
 use front_core::query_builder::FindManyArgs;
 use front_core::record_fields::field_label;
 use front_core::record_fields::show_fields;
+use front_ui::components::avatar::{Avatar, AvatarShape, AvatarSize};
 use front_ui::components::side_panel::SIDE_PANEL_DEFAULT_WIDTH;
 use front_ui::components::side_panel::SIDE_PANEL_MAX_WIDTH;
 use front_ui::components::side_panel::SIDE_PANEL_MIN_WIDTH;
-use front_ui::icons::IconArrowRight;
-use front_ui::icons::IconChevronLeft;
-use front_ui::icons::IconExternalLink;
-use front_ui::icons::IconX;
+use front_ui::icons::icon_def;
+use front_ui::icons::render_icon;
+use front_ui::icons::IconStroke;
 use leptos::prelude::*;
-use leptos_router::components::A;
 use leptos_router::hooks::use_location;
 use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
@@ -262,6 +261,24 @@ fn record_title(record: &Value, object: &ObjectMetadata) -> String {
     }
 }
 
+fn panel_icon(name: &str, size: u16) -> String {
+    icon_def(name)
+        .map(|definition| render_icon(definition, size, IconStroke::Sm, "currentColor"))
+        .unwrap_or_default()
+}
+
+fn field_icon(field: &FieldMetadata) -> Option<String> {
+    let definition = icon_def(field.icon.as_deref()?)?;
+    Some(render_icon(definition, 16, IconStroke::Sm, "currentColor"))
+}
+
+fn is_panel_field(field: &FieldMetadata) -> bool {
+    !matches!(
+        field.name.as_str(),
+        "id" | "avatar" | "avatarFile" | "avatarUrl"
+    ) && field.field_type != "AVATAR"
+}
+
 #[component]
 fn RecordDetails(
     record: RwSignal<Option<Value>>,
@@ -270,40 +287,201 @@ fn RecordDetails(
 ) -> impl IntoView {
     view! {
         {move || {
-            let Some(record_value) = record.get() else {
-                return view! { <span /> }.into_any();
-            };
-            let Some(object_value) = object.get() else {
-                return view! { <span /> }.into_any();
-            };
-            let Some(view_metadata_value) = view_metadata.get() else {
+            let (Some(record_value), Some(object_value), Some(view_metadata_value)) = (
+                record.get(),
+                object.get(),
+                view_metadata.get(),
+            ) else {
                 return view! { <span /> }.into_any();
             };
             let fields = show_fields(&object_value, &view_metadata_value)
                 .into_iter()
-                .filter(|field| field.name != "id")
+                .filter(|field| is_panel_field(field))
                 .cloned()
                 .collect::<Vec<_>>();
-            let id = record_value["id"].as_str().unwrap_or_default().to_string();
             let record_value = StoredValue::new(record_value);
             view! {
-                <section class="record-side-panel-section">
-                    <h3>"Details"</h3>
-                    <dl class="record-details">
-                        <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
-                            <dt>{field_label(&field).to_string()}</dt>
-                            <dd>{record_value.with_value(|record| display_record_field(record, &field))}</dd>
-                        </For>
-                    </dl>
-                </section>
-                <section class="record-side-panel-section">
-                    <h3>"Record"</h3>
-                    <dl class="record-details">
-                        <dt>"ID"</dt><dd class="record-side-panel-id">{id}</dd>
-                    </dl>
-                </section>
+                <div class="side-panel-field-list" data-record-show-field-list="">
+                    <For each=move || fields.clone() key=|field| field.name.clone() let(field)>
+                        <div class="side-panel-field-row">
+                            <div class="side-panel-field-heading">
+                                {field_icon(&field).map(|icon| view! {
+                                    <span class="side-panel-field-icon" inner_html=icon></span>
+                                })}
+                                <span class="side-panel-field-label">{field_label(&field).to_string()}</span>
+                            </div>
+                            <div class="side-panel-field-value">
+                                <span class="side-panel-field-value-text">
+                                    {record_value.with_value(|record| display_record_field(record, &field))}
+                                </span>
+                            </div>
+                        </div>
+                    </For>
+                </div>
             }.into_any()
         }}
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PanelNav {
+    can_back: Signal<bool>,
+    can_forward: Signal<bool>,
+    on_back: Callback<()>,
+    on_next: Callback<()>,
+}
+
+fn panel_expand_href(
+    record: &RwSignal<Option<Value>>,
+    object: &RwSignal<Option<ObjectMetadata>>,
+) -> String {
+    let singular = object
+        .get()
+        .map(|object| object.name_singular)
+        .unwrap_or_default();
+    let id = record
+        .get()
+        .and_then(|record| record["id"].as_str().map(str::to_string))
+        .unwrap_or_default();
+    if singular.is_empty() || id.is_empty() {
+        return String::new();
+    }
+    format!("/object/{singular}/{id}")
+}
+
+#[component]
+fn PanelHeader(
+    record: RwSignal<Option<Value>>,
+    object: RwSignal<Option<ObjectMetadata>>,
+    close_ref: NodeRef<leptos::html::Button>,
+    on_close: Callback<()>,
+) -> impl IntoView {
+    let title = move || {
+        record
+            .get()
+            .and_then(|record| object.get().map(|object| record_title(&record, &object)))
+            .unwrap_or_default()
+    };
+    let expand_href = move || panel_expand_href(&record, &object);
+    let avatar_url = move || {
+        record
+            .get()
+            .and_then(|record| record["avatarUrl"].as_str().map(str::to_string))
+            .unwrap_or_default()
+    };
+    let avatar_seed = move || {
+        record
+            .get()
+            .and_then(|record| record["id"].as_str().map(str::to_string))
+            .unwrap_or_default()
+    };
+    view! {
+        <div class="side-panel-header-shell">
+            <header class="record-side-panel-header">
+                <div class="side-panel-title">
+                    <div class="side-panel-title-container">
+                        <div class="side-panel-title-portal">
+                            <div class="side-panel-identifier">
+                                {move || {
+                                    let name = title();
+                                    view! {
+                                        <div class="side-panel-identity-group">
+                                            <div class="side-panel-avatar-slot">
+                                                <Avatar
+                                                    name=name.clone()
+                                                    color_seed=avatar_seed()
+                                                    size=AvatarSize::Md
+                                                    shape=AvatarShape::Circle
+                                                    image_url=avatar_url()
+                                                />
+                                            </div>
+                                            <div class="side-panel-title-text-container">
+                                                <h3 class="side-panel-title-text">
+                                                    <div class="side-panel-title-label">
+                                                        <span class="side-panel-title-value">{name}</span>
+                                                    </div>
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    }
+                                }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="side-panel-actions">
+                    <span class="side-panel-page-info" data-side-panel-page-info=""></span>
+                    <Show when=move || !expand_href().is_empty() fallback=|| view! { <span /> }>
+                        <a class="side-panel-icon-button" aria-label="Expand record" href=expand_href>
+                            <span class="side-panel-icon-slot" inner_html=panel_icon("maximize", 16)></span>
+                        </a>
+                    </Show>
+                    <button
+                        node_ref=close_ref
+                        class="side-panel-icon-button side-panel-icon-button-outline"
+                        aria-label="Close side panel"
+                        on:click=move |_| on_close.run(())
+                    >
+                        <span class="side-panel-icon-slot" inner_html=panel_icon("x", 16)></span>
+                    </button>
+                </div>
+            </header>
+        </div>
+    }
+}
+
+#[component]
+fn PanelFooter(nav: PanelNav, menu_open: RwSignal<bool>) -> impl IntoView {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let handle =
+            leptos::leptos_dom::helpers::window_event_listener(leptos::ev::keydown, move |event| {
+                if keyboard_key(&event).as_deref() == Some("Escape") && menu_open.get_untracked() {
+                    menu_open.set(false);
+                }
+            });
+        on_cleanup(move || handle.remove());
+    }
+    view! {
+        <footer class="side-panel-footer">
+            <div class="side-panel-footer-actions">
+                <Show when=move || menu_open.get() fallback=|| view! { <span /> }>
+                    <div class="side-panel-options-menu" role="menu">
+                        <button
+                            role="menuitem"
+                            disabled=move || !nav.can_back.get()
+                            on:click=move |_| {
+                                nav.on_back.run(());
+                                menu_open.set(false);
+                            }
+                        >
+                            <span class="side-panel-icon-slot" inner_html=panel_icon("chevron-left", 16)></span>
+                            "Previous record"
+                        </button>
+                        <button
+                            role="menuitem"
+                            disabled=move || !nav.can_forward.get()
+                            on:click=move |_| {
+                                nav.on_next.run(());
+                                menu_open.set(false);
+                            }
+                        >
+                            <span class="side-panel-icon-slot" inner_html=panel_icon("arrow-right", 16)></span>
+                            "Next record"
+                        </button>
+                    </div>
+                </Show>
+                <button
+                    class="side-panel-icon-button side-panel-icon-button-outline"
+                    aria-label="Options"
+                    aria-haspopup="menu"
+                    aria-expanded=move || menu_open.get().then_some("true")
+                    on:click=move |_| menu_open.update(|open| *open = !*open)
+                >
+                    <span class="side-panel-icon-slot" inner_html=panel_icon("dots-vertical", 16)></span>
+                </button>
+            </div>
+        </footer>
     }
 }
 
@@ -382,18 +560,17 @@ pub fn RecordSidePanel(
                     style=move || format!("width: {}px;", if open.get() && entered.get() { DEFAULT_PANEL_WIDTH } else { 0.0 })
                     data-state=move || if open.get() { "open" } else { "closed" }
                 >
-                <aside class="record-side-panel" data-state=move || if open.get() { "open" } else { "closed" } inert=move || (!open.get()).then_some("") role="dialog" aria-modal="true" on:click=|event| event.stop_propagation()>
-                    <header class="record-side-panel-header">
-                        <div>
-                            <span class="record-side-panel-eyebrow">"Record details"</span>
-                            <h2>{move || record.get().and_then(|record| object.get().map(|object| record_title(&record, &object))).unwrap_or_default()}</h2>
-                        </div>
-                        <button node_ref=close_ref class="app-icon-button" aria-label="Close record details" on:click=move |_| open.set(false)>
-                            <IconX size=18 />
-                        </button>
-                    </header>
+                <aside class="record-side-panel" data-side-panel="" data-state=move || if open.get() { "open" } else { "closed" } inert=move || (!open.get()).then_some("") role="dialog" aria-modal="true" on:click=|event| event.stop_propagation()>
+                    <PanelHeader
+                        record=record
+                        object=object
+                        close_ref=close_ref
+                        on_close=Callback::new(move |_| open.set(false))
+                    />
                     <div class="record-side-panel-content">
-                        <RecordDetails record=record object=object view_metadata=view_metadata />
+                        <div class="side-panel-scroll">
+                            <RecordDetails record=record object=object view_metadata=view_metadata />
+                        </div>
                     </div>
                 </aside>
                 </div>
@@ -470,7 +647,10 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
     #[cfg(target_arch = "wasm32")]
     let was_open = RwSignal::new(false);
 
+    let options_menu_open = RwSignal::new(false);
+
     let close_panel = Callback::new(move |_| {
+        options_menu_open.set(false);
         let plural = params.get().get("plural").unwrap_or_default();
         if plural.is_empty() {
             return;
@@ -489,11 +669,13 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
     {
         let close_for_key = close_panel.clone();
         let open_for_key = open;
+        let options_open_for_key = options_menu_open;
         let key_handle =
             leptos::leptos_dom::helpers::window_event_listener(leptos::ev::keydown, move |event| {
                 if keyboard_key(&event).as_deref() == Some("Escape")
                     && open_for_key.get_untracked()
                     && !command_menu_open.get_untracked()
+                    && !options_open_for_key.get_untracked()
                 {
                     event.prevent_default();
                     close_for_key.run(());
@@ -699,19 +881,6 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
             .and_then(|record| object.get().map(|object| record_title(&record, &object)))
             .unwrap_or_default()
     };
-    let full_page_href = move || {
-        let singular = object
-            .get()
-            .map(|object| object.name_singular)
-            .unwrap_or_default();
-        history
-            .get()
-            .current()
-            .cloned()
-            .map(|entry| format!("/object/{singular}/{}", entry.id))
-            .unwrap_or_default()
-    };
-
     view! {
         <Show when=move || mounted.get() fallback=|| view! { <span /> }>
             <div class="side-panel-backdrop" data-state=move || if open.get() { "open" } else { "closed" } on:click=move |_| close_panel.run(())>
@@ -725,6 +894,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                     node_ref=panel_ref
                     class="record-side-panel routed-record-side-panel"
                     style=move || format!("width: {}px;", width.get())
+                    data-side-panel=""
                     data-state=move || if open.get() { "open" } else { "closed" }
                     inert=move || (!open.get()).then_some("")
                     role="dialog"
@@ -740,7 +910,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                     <div
                         class="side-panel-resizer"
                         role="separator"
-                        aria-label="Resize record panel"
+                        aria-label="Resize side panel"
                         aria-orientation="vertical"
                         aria-valuemin=MIN_PANEL_WIDTH as i32
                         aria-valuemax=MAX_PANEL_WIDTH as i32
@@ -750,37 +920,35 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                         on:pointerup=stop_resize
                         on:pointercancel=stop_resize
                     ></div>
-                    <PageTitle title=move || panel_title() />
-                    <header class="record-side-panel-header">
-                        <div class="side-panel-navigation">
-                            <button class="app-icon-button" aria-label="Previous record" disabled=move || !history.get().can_go_back() on:click=go_back>
-                                <IconChevronLeft size=18 />
-                            </button>
-                            <button class="app-icon-button" aria-label="Next record" disabled=move || !history.get().can_go_forward() on:click=go_forward>
-                                <IconArrowRight size=18 />
-                            </button>
-                            <div>
-                                <span class="record-side-panel-eyebrow">{move || object.get().map(|object| object.label_singular).unwrap_or_default()}</span>
-                                <h2>{panel_title}</h2>
+                    <div class="side-panel-column">
+                        <PageTitle title=move || panel_title() />
+                        <PanelHeader
+                            record=record
+                            object=object
+                            close_ref=close_ref
+                            on_close=Callback::new(move |_| close_panel.run(()))
+                        />
+                        <div class="record-side-panel-content">
+                            <div class="side-panel-page-surface" data-page-surface="side-panel">
+                                <div class="side-panel-show-body" data-record-show-page-body="">
+                                    <div class="side-panel-scroll">
+                                        {move || if loading.get() {
+                                            view! { <div class="record-loading" role="status">"Loading record..."</div> }.into_any()
+                                        } else if let Some(message) = error.get() {
+                                            view! { <div class="record-error" role="alert">{message}</div> }.into_any()
+                                        } else {
+                                            view! { <RecordDetails record=record object=object view_metadata=view_metadata /> }.into_any()
+                                        }}
+                                    </div>
+                                    <PanelFooter menu_open=options_menu_open nav=PanelNav {
+                                        can_back: Signal::derive(move || history.get().can_go_back()),
+                                        can_forward: Signal::derive(move || history.get().can_go_forward()),
+                                        on_back: Callback::new(move |_| go_back(())),
+                                        on_next: Callback::new(move |_| go_forward(())),
+                                    } />
+                                </div>
                             </div>
                         </div>
-                        <div class="side-panel-actions">
-                            <Show when=move || object.get().is_some() fallback=|| view! { <span /> }>
-                                <A attr:class="app-icon-button" href=full_page_href attr:aria-label="Open full record page"><IconExternalLink size=18 /></A>
-                            </Show>
-                            <button node_ref=close_ref class="app-icon-button" aria-label="Close record details" on:click=move |_| close_panel.run(())>
-                                <IconX size=18 />
-                            </button>
-                        </div>
-                    </header>
-                    <div class="record-side-panel-content">
-                        {move || if loading.get() {
-                            view! { <div class="record-loading" role="status">"Loading record..."</div> }.into_any()
-                        } else if let Some(message) = error.get() {
-                            view! { <div class="record-error" role="alert">{message}</div> }.into_any()
-                        } else {
-                            view! { <RecordDetails record=record object=object view_metadata=view_metadata /> }.into_any()
-                        }}
                     </div>
                 </aside>
                 </div>
@@ -843,5 +1011,156 @@ mod tests {
     fn panel_routes_keep_plural_and_record_ids() {
         let entry = entry("person-1");
         assert_eq!(entry.route(), "/objects/people/person-1");
+    }
+
+    #[test]
+    fn panel_header_identity_nests_like_the_reference_identifier_bar() {
+        let source = include_str!("side_panel.rs");
+        let order = [
+            "class=\"side-panel-header-shell\"",
+            "class=\"record-side-panel-header\"",
+            "class=\"side-panel-title\"",
+            "class=\"side-panel-title-container\"",
+            "class=\"side-panel-title-portal\"",
+            "class=\"side-panel-identifier\"",
+            "class=\"side-panel-identity-group\"",
+            "class=\"side-panel-avatar-slot\"",
+            "class=\"side-panel-title-text-container\"",
+            "class=\"side-panel-title-text\"",
+            "class=\"side-panel-title-label\"",
+            "class=\"side-panel-title-value\"",
+            "class=\"side-panel-page-info\"",
+            "aria-label=\"Expand record\"",
+            "aria-label=\"Close side panel\"",
+        ];
+        let mut cursor = 0_usize;
+        for marker in order {
+            let offset = cursor
+                + source[cursor..]
+                    .find(marker)
+                    .unwrap_or_else(|| panic!("missing {marker} after offset {cursor}"));
+            cursor = offset + marker.len();
+        }
+        assert!(
+            source.contains("<div class=\"side-panel-title-label\">"),
+            "the reference renders the title label as a div, not an inline span"
+        );
+        let removed_wrapper = ["side-panel-title-", "identity"].concat();
+        assert!(
+            !source.contains(&removed_wrapper),
+            "the reference nests the identity group directly under the identifier"
+        );
+    }
+
+    #[test]
+    fn panel_body_keeps_the_show_surface_before_the_footer() {
+        let source = include_str!("side_panel.rs");
+        let routed = &source[source
+            .find("pub fn RoutedRecordSidePanel")
+            .expect("routed panel component")..];
+        let mut cursor = 0_usize;
+        for marker in [
+            "class=\"record-side-panel-content\"",
+            "data-page-surface=\"side-panel\"",
+            "data-record-show-page-body",
+            "class=\"side-panel-scroll\"",
+            "<PanelFooter",
+        ] {
+            let offset = cursor
+                + routed[cursor..]
+                    .find(marker)
+                    .unwrap_or_else(|| panic!("routed panel is missing {marker} after {cursor}"));
+            cursor = offset + marker.len();
+        }
+        let details_start = source
+            .find("fn RecordDetails")
+            .expect("record details component");
+        let body = source
+            .find("data-record-show-page-body")
+            .expect("show page body marker");
+        let details = &source[details_start..body];
+        assert!(
+            details.contains("data-record-show-field-list"),
+            "field list must render inside RecordDetails"
+        );
+        for row in [
+            "class=\"side-panel-field-heading\"",
+            "class=\"side-panel-field-icon\"",
+            "class=\"side-panel-field-label\"",
+            "class=\"side-panel-field-value\"",
+        ] {
+            assert!(details.contains(row), "missing field row markup {row}");
+        }
+    }
+
+    #[test]
+    fn panel_avatar_hue_seeds_from_the_record_identifier() {
+        let source = include_str!("side_panel.rs");
+        let seed_start = source
+            .find("let avatar_seed = move || {")
+            .expect("avatar seed closure");
+        let seed_body = &source[seed_start..seed_start + 220];
+        assert!(
+            seed_body.contains("record[\"id\"].as_str()"),
+            "avatar seed must read the record identifier: {seed_body}"
+        );
+        assert!(source.contains("color_seed=avatar_seed()"));
+        let fixture_id = "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed";
+        assert_eq!(
+            front_ui::components::avatar::string_to_theme_color(fixture_id),
+            "cyan"
+        );
+        assert_ne!(
+            front_ui::components::avatar::string_to_theme_color("Bob Diaz"),
+            "cyan"
+        );
+    }
+
+    #[test]
+    fn show_page_rules_carry_the_measured_reference_geometry() {
+        let css = include_str!("../assets/show-page.css")
+            .split_whitespace()
+            .collect::<Vec<&str>>()
+            .join(" ");
+        let scope = ".record-side-panel[data-side-panel]";
+        for rule in [
+            format!("{scope} {{ overflow: hidden; }}"),
+            format!(
+                "{scope} .record-side-panel-header {{ position: relative; gap: var(--t-spacing-4); padding: 0 var(--t-spacing-2); overflow: hidden; border-bottom: 1px solid var(--t-border-color-medium); background: var(--t-background-secondary); font-size: var(--t-font-size-lg); }}"
+            ),
+            format!(
+                "{scope} .side-panel-header-shell {{ display: block; width: 100%; }}"
+            ),
+            format!(
+                "{scope} .side-panel-identifier {{ display: flex; min-width: 0; flex: 1; align-items: center; gap: var(--t-spacing-1); font-size: var(--t-font-size-md); font-weight: var(--t-font-weight-semi-bold); color: var(--t-font-color-primary); }}"
+            ),
+            format!(
+                "{scope} .side-panel-identity-group {{ display: flex; min-width: 0; overflow: hidden; align-items: center; gap: var(--t-spacing-1); }}"
+            ),
+            format!(
+                "{scope} .side-panel-actions {{ flex: none; gap: var(--t-spacing-1); }}"
+            ),
+            format!(
+                "{scope} .side-panel-page-info {{ display: flex; width: 0; height: 24px; flex: none; overflow: hidden; align-items: center; }}"
+            ),
+            format!("{scope} .side-panel-icon-button {{ position: relative;"),
+            format!(
+                "{scope} .side-panel-avatar-slot {{ display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: var(--t-border-radius-sm); background: var(--t-color-transparent-gray2); }}"
+            ),
+            format!(
+                "{scope} .side-panel-title-text {{ display: block; min-width: 0; overflow: hidden; margin: 0; font-size: var(--t-font-size-md); font-weight: var(--t-font-weight-semi-bold); }}"
+            ),
+            format!(
+                "{scope} .side-panel-title-label {{ display: flex; max-width: 100%; height: 24px; align-items: center; padding: 0 5px; border-radius: var(--t-border-radius-md); color: var(--t-font-color-primary); }}"
+            ),
+            format!(
+                "{scope} .side-panel-footer {{ display: flex; box-sizing: border-box; width: 100%; flex: none; padding: var(--t-spacing-2) var(--t-spacing-3); border-top: 1px solid var(--t-border-color-light); background: var(--t-background-secondary); }}"
+            ),
+            format!(
+                "{scope} .side-panel-field-label {{ width: 90px; overflow: hidden; color: var(--t-font-color-tertiary); font-size: var(--t-font-size-sm); text-overflow: ellipsis; white-space: nowrap; }}"
+            ),
+        ] {
+            assert!(css.contains(&rule), "missing css rule: {rule}");
+        }
     }
 }

@@ -1287,3 +1287,87 @@ Open items, each with the constraint that blocks it:
     upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
     `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
     value box 250 px versus 244 px.
+
+### Record show page (show-page-parity lane, 2026-12-01)
+
+Reference is the read-only Twenty 2.61.0 at
+`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people` (the minted token is bound to
+that `.localhost` origin; `127.0.0.1:3001` answers but carries no session). Nudge side is a second
+read-only `nudge-server` on `:3010` with `NUDGE_FRONTEND_DIST` pointed at this worktree's
+`crates/front-app/dist`, sharing `/tmp/nudge-server.env` and the parity database. Only reads were
+exercised — one probe sign-in per origin (`POST /auth/login-token` + `/auth/tokens`, which now
+requires `workspaceId` in both bodies), a `GET` of the people list, and a row click. No row was
+seeded, updated, or dropped on either database. The Nudge token is minted against the `:3010`
+origin and expires in ~30 min, so it is re-minted before every capture.
+
+Harnesses owned in this lane:
+
+- `rust/tools/capture-show-page.mjs` — headless Chrome at 1440x900, seeds `nudge.token` /
+  `nudge.workspaceId` / `nudge.serverUrl` (or logs the reference in through the UI flow), clicks the
+  Bob Diaz row, waits on `.record-side-panel[data-side-panel]`, and emits the panel subtree
+  (tag / class / rect / aria / text + ~20 computed styles incl. `borderTop*` / `boxShadow`) to
+  depth 14, cap 900 nodes, skipping `display:none` and 0×0 textless nodes, plus a PNG.
+- `rust/tools/probe-show-page-avatar.mjs` — synthetic pointer/mouse click on the row and an avatar
+  dump (tag / class / aria / style / rect / fontWeight / fallback) on either origin.
+
+Artifacts: `rust/parity/ui/show-page-reference-2026-12-01.{json,png}` (51 nodes),
+`show-page-nudge-before-2026-12-01.json` (57 nodes), and
+`show-page-nudge-after-2026-12-01.{json,png}` (133 nodes), plus
+`show-page-reference-pagelayouts-2026-12-01.json` (live proof that the reference probe workspace
+answers `getPageLayouts == []`).
+
+Node-by-node header/footer bands (reference `linaria` hash → semantic class, measured):
+
+| Region | Before (this lane start) | After | Reference |
+| --- | --- | --- | --- |
+| Header band | `record-side-panel-header` 399x48 fs 13, gap 8 | 399x48 fs 15.99, bg .988, gap 16, pad 0 8 | `sg7cuz1` 399x48 fs 15.99 bg .988 gap 16 pad 0 8 |
+| Header content | `side-panel-navigation` prev/next chevrons (28x28) + `record-side-panel-eyebrow` "Person" (11.96) + plain "Bob Diaz" text | identifier bar chain (below) | identifier bar chain |
+| Identifier | — | `side-panel-identifier` 311x24 fs 13 fw 600 gap 4 | `spkh7og.s9pz9l0` 311x24 fs 13 fw 600 gap 4 |
+| Identity group | — | `side-panel-identity-group` 94x24 (direct child) | `s1eqqk87` 94x24 (direct child) |
+| Avatar tile | — | `side-panel-avatar-slot` 24x24 rad 8 bg gray2 → 16x16 Avatar @(1053,16) | `s1dpib2r` 24x24 rad 8 bg gray2 → 16x16 @(1053,16) |
+| Title | — | `side-panel-title-text-container` 66x24 gap 8 → h3 → label (pad 0 5 rad 16) → value "Bob Diaz" | `srwdme1` 66x24 gap 8 → `shap17u` h3 → `s1gcxrdc` → `_typography_trunc` |
+| Actions | `side-panel-actions` 60x28 @(1372,10); external-link 28x28 "Open full record page" + x 28x28 "Close record details" | 56x24 @(1376,12) fs 15.99; maximize 24x24 fs 13 "Expand record" @(1380,12) + x 24x24 fs 13 "Close side panel" @(1408,12) | `svmes4p` 56x24 @(1376,12); 24x24 fs 13 @(1380,12) + @(1408,12) |
+| Footer | prev/next lived in the header | `side-panel-footer` 399x41 @(1041,859) bt 1px .945 bg .988; `side-panel-footer-actions` 375x24 @(1053,868); Options 24x24 fs 13 @(1396,868) | `slo7uxn` 399x41 @(1041,859); `sj6fkcv` 375x24 @(1053,868); Options 24x24 @(1396,868) |
+| Field rows | — | 9 rows (Name=Bob Diaz, Last update="3 days ago", rest blank) each heading (icon 16 + label 11.96) + value fs 13 | reference body empty in probe workspace (0 RECORD_PAGE layouts) |
+
+Ported in this lane (`crates/front-app/src/side_panel.rs`, `crates/front-app/assets/show-page.css`):
+the header was rebuilt from a navigation-strip + eyebrow layout into the reference identifier bar —
+the `side-panel-identifier` → `side-panel-identity-group` → (`side-panel-avatar-slot` + 
+`side-panel-title-text-container`) chain now nests node-for-node like `RecordIdentifierBar` /
+`HeaderIdentifier`, with the measured typography (13 px / 600), the 24 px transparent-gray tile
+holding a 16 px circle Avatar seeded from the record id, and the header band at 15.99 px / 16 px gap.
+The double identity wrapper was collapsed to the reference's single `s1eqqk87` level. The actions row
+and every icon button now read 13 px, and the prev/next affordance was moved into the footer Options
+menu so the header matches the reference. `avatar_seed` (`side_panel.rs:372-377`) reads the record id,
+which matches `RecordIdentifierBarTitle.tsx:93` `colorSeed: objectRecordId`. All rules stay prefixed
+`.record-side-panel[data-side-panel]` because `style.css` is out of this lane's scope.
+
+Open items (not closed in this lane):
+
+1. Panel root wrapper — the reference nests `div.sobflnn` > `aside.s1kdkk32`; ours is a single
+   `aside.record-side-panel.routed-record-side-panel` inside the shell (`side_panel.rs:893`). The
+   `side-panel-resizer` is an 8 px strip (`side_panel.rs:911`) where the reference uses a full-panel
+   399x900 absolute drag layer.
+2. Avatar affordance — the reference renders the avatar as `<button aria-label="Bob Diaz">` because
+   the record is editable; ours is `<span class="t-avatar-root">` with no aria, owned by the design
+   system (`crates/front-ui/src/components/avatar.rs:205`, whose own tests assert `<span>`). Fixing
+   the tag needs the click-to-edit path, which is not ported: `RecordDetails` rows
+   (`side_panel.rs:306-318`) carry no click handler.
+3. Avatar hue — the seed is the record id on both sides, but the fixtures use different UUIDs, so the
+   tile background diverges (ref `p3 0.821/0.941/0.959` vs ours `0.999/0.866/0.866`). Separately,
+   `js_hash` (`avatar.rs:116-129`) diverges from Twenty's `charCodeAt(i) + ((hash << 5) - hash)` for
+   long strings (e.g. `jane.doe@example.com`), not for the Bob Diaz UUID.
+4. Empty-value rendering — both sides render blank, not `-`: `display_field_value_at` returns
+   `String::new()` on null (`crates/front-core/src/record_fields.rs:311-314`). The brief's `-` premise
+   does not hold for 2.61.
+5. Field order — `show_fields` (`record_fields.rs:253-289`) orders by the `{singular}RecordPageFields`
+   view, else all supported inline fields alphabetically with label-first, not the reference's
+   page-layout widget order. The reference probe workspace has 0 RECORD_PAGE layouts
+   (`show-page-reference-pagelayouts-2026-12-01.json`), so body parity is source-derived, not
+   pixel-diffable.
+6. Options menu content — the footer Options menu (`side_panel.rs:449`) lists Previous/Next record
+   (panel history); the reference command menu offers record actions (edit title, delete, related
+   tabs). That command subsystem is not ported.
+7. Non-routed `RecordSidePanel` (`side_panel.rs:489-580`) renders header + details only — no footer,
+   no `side-panel-page-surface` / `side-panel-show-body` wrappers — so it does not match the routed
+   panel the reference corresponds to.
