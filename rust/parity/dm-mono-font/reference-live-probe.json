@@ -1,0 +1,10 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "method": "read-only CDP probe: inline span, font:400 12px/18px 'DM Mono',Menlo,Monaco,'Courier New',monospace, document.fonts.load before measure",
+  "family": "\"DM Mono\", Menlo, Monaco, \"Courier New\", monospace",
+  "inlineGlyphH": 16,
+  "singleCharWidth": 7.203,
+  "runWidth_mcpServers": 86.406,
+  "advancePerChar": 7.201,
+  "loaded": true
+}

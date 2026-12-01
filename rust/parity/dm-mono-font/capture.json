@@ -1,0 +1,38 @@
+{
+  "sample": "\"mcpServers\"",
+  "sampleLen": 12,
+  "states": [
+    {
+      "id": "after",
+      "w": 86.406,
+      "h": 16,
+      "advancePerChar": 7.201,
+      "loaded": true,
+      "resolvedFirst": "\"DM Mono\""
+    },
+    {
+      "id": "refbytes",
+      "w": 86.406,
+      "h": 16,
+      "advancePerChar": 7.201,
+      "loaded": true,
+      "resolvedFirst": "\"DM Mono Ref\""
+    },
+    {
+      "id": "before",
+      "w": 86.703,
+      "h": 14,
+      "advancePerChar": 7.225,
+      "loaded": true,
+      "resolvedFirst": "__NoMonoInstalled__"
+    }
+  ],
+  "perCharWidthDMMono": {
+    "\"{\"": 7.203,
+    "\"\\\"\"": 7.203,
+    "\"m\"": 7.203,
+    "\"p\"": 7.203,
+    "\"S\"": 7.203,
+    "\" \"": 7.203
+  }
+}
