@@ -675,3 +675,12 @@ property into a concrete worklist:
   28px child inside the brand link;
 - footer margin 4 (reference `0px`, port `56px 0px 0px`);
 - form min-height 3 (reference `0px`, port `auto`).
+
+### Empty state module present but not wired (2026-12-01)
+
+The empty-states lane added `rust/crates/front-app/src/record_empty_state.rs` with the ported
+empty-state components (`GridEmptyState`, `GridEmptyStateInput`, `EmptyStateButton`,
+`EmptyStateAction`), but the grid does not render them yet, so the module is currently behind a
+dead-code allowance on its declaration in `rust/crates/front-app/src/main.rs`. Open task: wire
+the module into the record grid so the permission-denied, remote-table, deleted-view and load
+failure states render with their upstream copy, then drop the allowance.
