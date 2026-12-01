@@ -1125,16 +1125,19 @@ Open items:
 
 ### Animation worklist scope correction (2026-12-01)
 
-The "49 missing keyframes" list in `rust/parity/ui/transition-keyframe-audit-2026-11-30.md`
+The "53 missing keyframes" list in `rust/parity/ui/transition-keyframe-audit-2026-11-30.md`
 came from a scan that included `packages/twenty-website` (the marketing site). Re-checked each
 name against the CRM packages only (`twenty-front`, `twenty-ui`, `twenty-shared`,
-`twenty-emails`): **0 of 53 are defined anywhere in the app packages** - every name
+`twenty-emails`) as an `@keyframes <name>` definition: **0 of 53 are defined anywhere in the
+app packages** - every name
 (activityRowAppear, aiStepAppear, chatBubbleRise, kanbanCardAppear, workflowNodeAppear, ...)
 resolves to `packages/twenty-website/**` only. Nudge ports the CRM app, so that list is out of
-scope and must not be ported. The remaining real animation work is the token-level gap already
-recorded (upstream interaction transitions cluster at 0.14s-0.2s plain `ease`; several Nudge
-interaction transitions still use longer/ease-in-out values) plus per-component verified
-motion on the objects plane, both measurable against the live reference app.
+scope and must not be ported. The remaining real animation work was the token-level gap that
+this paragraph took as given ("upstream interaction transitions cluster at 0.14s-0.2s plain
+`ease`") - that clustering is itself a `twenty-website` artifact, corrected by the measurement
+in the "Live motion-token measurement (2026-12-01, animation-tokens lane)" section below -
+plus per-component verified motion on the objects plane, measurable against the live reference
+app.
 
 ### Settings plane (reference capture salvaged from the interrupted lane, 2026-12-01)
 
@@ -3343,3 +3346,72 @@ but inserts the fixture into the `<database>` argument, so any `<database>` othe
 the row into a schema no running server reads, and no token file is then usable for that database.
 This lane therefore seeded its own database the same way the tool does — `/auth/sign-up` for the
 fixture constants, then the `person` insert — against a lane-owned server, and dropped it afterwards.
+
+## Live motion-token measurement (2026-12-01, animation-tokens lane)
+
+Full tables, sources and harness notes:
+[`parity/ui/animations-token-inventory-2026-12-01.md`](parity/ui/animations-token-inventory-2026-12-01.md).
+Evidence: `parity/ui/animations-reference-2026-12-01.json` (reference live computed styles +
+selector probes), `parity/ui/animations-port-3000-2026-12-01.json`,
+`parity/ui/animations-port-before-control-2026-12-01.json`,
+`parity/ui/animations-port-after-fixes-2026-12-01.json`.
+Scanner: `tools/scan-motion-tokens.py` (upstream/port source inventory, re-run reproduces the histogram). Capture:
+`rust/tools/capture-motion-tokens.mjs` (added `--probe` selector set and `--settle`).
+
+The 2026-11-30 audit's premise ("upstream interaction transitions cluster at 0.14s-0.2s with
+plain `ease`") is a `twenty-website` artifact: counted over
+twenty-front/twenty-ui/twenty-shared, `0.2s` and `0.14s` occur zero times. The app-side
+cluster is 150ms (49), 300ms (45), 100ms (13), 120ms (8), 75ms (5), 160ms (3), 500ms (3),
+180ms (2). No easing token exists upstream; one transition token exists
+(`--t-clickable-element-background-transition`, `theme-light.css:76`) with no component
+consumer, and the port already carries it (`tokens-light.css:73`).
+
+Owned-file changes: `style.css:278` dead `transition: all` removed from `.auth-input`
+(computed `all 0s` before and after; reference auth inputs are untransitioned), and seven
+`[data-animation="…"]` alias rules in `animations.css:489-495` (shimmer, caret, checkmark,
+empty-state, float-in, modal, side-panel) realigned to the durations/easings of the upstream
+rules captured in the same file. A/B on the same binary and database: 62 measured motion
+instances before, 62 after, zero (property, duration, easing) differences - the edits correct
+dead and not-yet-consumed declarations, they do not change rendered motion.
+
+Everything else in the owned files already matches the upstream source rule-for-rule
+(`Button.module.scss:47`, `Switch.module.scss:17,57`, `Collapsible.module.scss:6,14,21`,
+`TableRow.tsx:38`, `SidePanelForDesktop.tsx:49`, `Dialog/Popover/Select/Tooltip.module.scss`,
+`EmptyState.tsx:6`, `Skeleton.module.scss:23`, `Avatar.module.scss:87`) and the live reference
+values, so no duration or easing was rewritten there.
+
+Gate on `4d9a095`: `cargo fmt --all` clean, 0 warnings, `nudge-front-app` 241/0 and
+`nudge-front-ui` 168/0 (`cargo test -j 2`).
+
+Open items (not this lane's files, listed with the reference value it must reach):
+
+1. `assets/drawer-tabs.css:179,240` - `background 0.15s ease` on `.drawer-header-button` and
+   `.drawer-section-action`; both are Buttons upstream, `background 0.1s ease`
+   (`Button.module.scss:47`), measured on the reference header button probe.
+2. `assets/drawer-tabs.css:79` - `.drawer-tab-label { width 0.3s ease-in-out }`; the reference
+   has no label width transition and animates `background, color, gap` at `ease`
+   (`animations-reference-2026-12-01.json`, `/objects/people:command-menu`).
+3. `assets/record-table.css` / `assets/parity-cells.css` - missing the cell transition
+   `background-color 0.12s ease-out` (`.seaqonp`, `animations.css:360`), the single largest
+   live gap: 40 reference elements.
+4. `assets/icon-states.css` - missing `opacity .1s` on the hover-revealed action icon
+   (`div.icon.s19ruk3m`, 4 reference elements; `RecordTableCellDragAndDrop.tsx:30`).
+5. `assets/empty-states.css:38` - `.record-grid-empty-placeholder-moving` has a
+   `transform 0.3s ease-out` that the reference does not show.
+6. `assets/style.css:605` - `.command-menu-panel` slides with
+   `cubic-bezier(0.42, 0, 0.58, 1)`, an easing that appears nowhere in upstream app code;
+   the value is pinned by `crates/front-app/src/main.rs:170`, so closing it needs a Rust test
+   edit, outside this lane's write scope.
+7. `assets/style.css:419` - `.merge-progress-spinner` (`merge-spin .8s linear infinite`) is
+   bespoke; upstream has no counterpart, and the ported equivalent would be `.t-progress-ring`
+   (`style.css:516`).
+8. `assets/style.css:592` - `.side-panel-resizer` carries no transition. Upstream animates the
+   grabber bar (`ResizeHandle.module.scss:90,106`, `duration(fast)` on
+   `background-color`/`transform`), but the port has no bar element and the reference exposes
+   no such element on the record side panel, so there is nothing measured to align to yet.
+9. Keyframe coverage: each of the 53 names in the 2026-11-30 audit's "Genuinely missing" block
+   was re-checked as an `@keyframes <name>` definition - 0 hits in `twenty-front/src`,
+   `twenty-ui/src`, `twenty-shared/src`, 53 hits in `twenty-website/src`/`twenty-docs`, so the
+   set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
+   matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
+   `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).

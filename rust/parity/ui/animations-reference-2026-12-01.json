@@ -1,7 +1,7 @@
 {
  "mode": "reference",
  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
- "capturedAt": "2026-12-01T12:11:29.538Z",
+ "capturedAt": "2026-12-01T12:31:35.548Z",
  "surfaces": {
   "welcome": {
    "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
@@ -2234,6 +2234,206 @@
      "count": 1
     }
    ]
+  }
+ },
+ "probes": {
+  "welcome": {
+   "auth-email": {
+    "tag": "input",
+    "cls": "s1hpd1gt",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "auth-password": null,
+   "auth-submit": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1mfb6_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "nav-drawer": null,
+   "table-row": null,
+   "side-panel": null,
+   "header-button": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1mfb6_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  },
+  "welcome-password": {
+   "auth-email": {
+    "tag": "input",
+    "cls": "s1hpd1gt",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "auth-password": {
+    "tag": "input",
+    "cls": "s1hpd1gt",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "auth-submit": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1mfb6_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "nav-drawer": null,
+   "table-row": null,
+   "side-panel": null,
+   "header-button": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1mfb6_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  },
+  "/objects/people": {
+   "auth-email": null,
+   "auth-password": null,
+   "auth-submit": null,
+   "nav-drawer": null,
+   "table-row": {
+    "tag": "div",
+    "cls": "slojy2m",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "side-panel": {
+    "tag": "aside",
+    "cls": "s1kdkk32",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "header-button": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  },
+  "/objects/people:side-panel": {
+   "auth-email": null,
+   "auth-password": null,
+   "auth-submit": null,
+   "nav-drawer": null,
+   "table-row": {
+    "tag": "div",
+    "cls": "slojy2m",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "side-panel": {
+    "tag": "aside",
+    "cls": "s1kdkk32",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "header-button": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  },
+  "/objects/people:command-menu": {
+   "auth-email": null,
+   "auth-password": null,
+   "auth-submit": null,
+   "nav-drawer": null,
+   "table-row": {
+    "tag": "div",
+    "cls": "slojy2m",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "side-panel": {
+    "tag": "aside",
+    "cls": "s1kdkk32",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "header-button": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
+  },
+  "/settings": {
+   "auth-email": null,
+   "auth-password": null,
+   "auth-submit": null,
+   "nav-drawer": null,
+   "table-row": null,
+   "side-panel": {
+    "tag": "aside",
+    "cls": "s1kdkk32",
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   },
+   "header-button": {
+    "tag": "button",
+    "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease",
+    "animationName": "none",
+    "animationDuration": "0s"
+   }
   }
  }
 }
