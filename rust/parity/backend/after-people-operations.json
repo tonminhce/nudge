@@ -16,7 +16,7 @@
       ],
       "localVariant": {
         "variables": {
-          "origin": "http://ws-20787dda.localhost:3000"
+          "origin": "http://ws-30200751.localhost:3000"
         },
         "responseShape": {
           "getPublicWorkspaceDataByDomain": {
@@ -92,9 +92,9 @@
       ],
       "localVariant": {
         "variables": {
-          "email": "bs-a10dbbec64e241b8949887a38a8b558e@example.test",
+          "email": "bs-cdb984095bd34b13b7fc83751bcf8464@example.test",
           "password": "fixture-password",
-          "origin": "http://ws-20787dda.localhost:3000"
+          "origin": "http://ws-30200751.localhost:3000"
         },
         "responseShape": {
           "getLoginTokenFromCredentials": {
@@ -290,17 +290,7 @@
                 "openRecordIn": "string",
                 "duplicateCriteria": "null",
                 "disabledObjectPermissionActions": "null",
-                "searchFieldMetadataList": [
-                  {
-                    "id": "string",
-                    "fieldMetadataId": "string",
-                    "tsVectorFieldMetadataId": "string",
-                    "position": "number",
-                    "createdAt": "string",
-                    "updatedAt": "string",
-                    "__typename": "null"
-                  }
-                ],
+                "searchFieldMetadataList": [],
                 "indexMetadataList": [
                   {
                     "id": "string",
@@ -344,7 +334,11 @@
                     "isSearchable": "boolean",
                     "createdAt": "string",
                     "updatedAt": "string",
-                    "defaultValue": "null",
+                    "defaultValue": {
+                      "name": "string",
+                      "source": "string",
+                      "workspaceMemberId": "null"
+                    },
                     "options": "null",
                     "settings": "null",
                     "isLabelSyncedWithName": "boolean",
@@ -389,7 +383,7 @@
             "universalIdentifier": "string",
             "isSystemSideEffect": "boolean",
             "isFirstTabPinned": "boolean",
-            "defaultTabToFocusOnMobileAndSidePanelId": "null",
+            "defaultTabToFocusOnMobileAndSidePanelId": "string",
             "createdAt": "string",
             "updatedAt": "string",
             "tabs": [
@@ -483,10 +477,10 @@
                       "body": "null",
                       "fieldDisplayMode": "null",
                       "fieldMetadataId": "null",
-                      "viewId": "string",
+                      "viewId": "null",
                       "nestedRelationFieldMetadataId": "null",
                       "isUIEditable": "null",
-                      "newFieldDefaultVisibility": "boolean",
+                      "newFieldDefaultVisibility": "null",
                       "shouldAllowUserToSeeHiddenFields": "null",
                       "recordLimit": "null",
                       "frontComponentId": "null",
@@ -576,15 +570,15 @@
             "type": "string",
             "userWorkspaceId": "null",
             "targetRecordId": "null",
-            "targetObjectMetadataId": "null",
+            "targetObjectMetadataId": "string",
             "viewId": "null",
-            "parentId": "null",
-            "name": "string",
+            "parentId": "string",
+            "name": "null",
             "link": "null",
             "nativePageKey": "null",
             "builtInSectionKey": "null",
             "icon": "null",
-            "color": "null",
+            "color": "string",
             "pageLayoutId": "null",
             "agentChatChannelId": "null",
             "workflowId": "null",
