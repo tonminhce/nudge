@@ -2427,7 +2427,7 @@ Node pairs: before **12/14** (committed pair, `tools/compare-empty-state-pairs.p
 Why the URL is the port's problem and not the harness's: `/images/placeholders/…` is the reference
 DOM, not a bundler side effect — `AnimatedPlaceholder` builds `src` from the constant maps
 (`ui/feedback/empty-state/components/AnimatedPlaceholder/constants/Background.ts:2-18`,
-`DarkMovingImage.ts:2-19`), which are literal paths under Twenty's `public/`. The port had copied
+`DarkMovingImage.ts:2-20`), which are literal paths under Twenty's `public/`. The port had copied
 the same bytes to `assets/placeholders` and mounted them at `/placeholders`. The harness selector
 was already correct (it walks `img → parent → parent` to `EmptyState.Root` on the reference and
 takes `.record-grid-empty` on the port, so both roots are the same node).
@@ -2454,7 +2454,7 @@ URL, asset tree and mount can no longer drift apart independently.
 The four bullets from the residual list were re-checked against the upstream sources. None of them
 is empty-state copy: the copy in `resolve_grid_empty_state` matches upstream string for string for
 all six reachable states (`getEmptyStateTitle.ts:7-16`, `getEmptyStateSubTitle.ts:7-16`,
-`RecordIndexEmptyState.tsx:71-141`), and the four items live in files this lane may not edit:
+`RecordIndexEmptyState.tsx:70-142`), and the four items live in files this lane may not edit:
 
 1. branch key — `record_index.rs:2454` sets `has_applied_filters` from `applied_filter.get().is_some()`;
    upstream `RecordIndexEmptyState.tsx:43-46` fetches `useFindManyRecords({objectNameSingular, limit: 1})`
@@ -2474,7 +2474,7 @@ all six reachable states (`getEmptyStateTitle.ts:7-16`, `getEmptyStateSubTitle.t
 4. loading label — `record_index.rs:2892` renders the text `Loading records...` inside a
    `.record-grid-empty` node. Upstream renders nothing while the table is initially loading
    (`RecordTable.tsx:102-105` returns `null`) and shows skeleton row slots once the columns exist
-   (`RecordTableRowSlot.tsx:29` → `RecordTableRowVirtualizedSkeleton`); the page-level
+   (`RecordTableRowSlot.tsx:28-32` → `RecordTableRowVirtualizedSkeleton`); the page-level
    `RecordIndexSkeletonLoader.tsx` is a route fallback, not this branch. Porting means deleting the
    label and adding the row slots plus their CSS.
 
