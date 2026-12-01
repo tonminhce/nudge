@@ -206,7 +206,12 @@ async fn execute_metadata_request(
         );
     }
     if selection::is_validated_root(&selected.field.name) {
-        let outcome = selection::validate(&selected.field, selected.kind, &raw_query);
+        let outcome = selection::validate(
+            &selected.field,
+            selected.kind,
+            &raw_query,
+            &execution_request.variables,
+        );
         if !outcome.errors.is_empty() {
             return graphql_json_response(
                 selection::response_status(outcome.coerce),
