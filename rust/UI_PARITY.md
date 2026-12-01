@@ -1587,6 +1587,83 @@ Open items this lane does not close:
   port captures must use a second server with `NUDGE_FRONTEND_DIST` and the private
   `nudge_objects_plane_dom` DB copy, as in the objects-plane lane recipe.
 
+### Record-chip hue and head bottom border (feature/record-chip-hue lane, 2026-12-01)
+
+Closed the two style/seed residuals of the name-column lane above; code landed as `b5be689`,
+merged into main as `b9aa31e` (worktree removed mid-session; this section is the follow-up
+documentation).
+
+Chip hue — the port rule is upstream-faithful; the observed red-vs-cyan difference is fixture
+data, not code.
+
+- Upstream seed chain: `RecordChip.tsx:83,105` (twenty-2610
+  `modules/object-record/components/RecordChip.tsx`) passes `colorSeed={record.id}` into
+  `AvatarOrIcon`; `AvatarRoot.tsx:34-46` resolves background `variant 4` (soft; 5 outline),
+  text `variant 12`, border `variant 6` through `stringToThemeColorP3String.ts:9-17`
+  (`hash = charCode + ((hash << 5) - hash)`, `abs(hash) % 25`) over the 25-hue
+  `MainColorNames.ts` table.
+- Port counterparts: seed `record["id"]` (`crates/front-core/src/record_fields.rs:437`), same
+  hash (`js_hash`, `HUES`) in `crates/front-ui/src/components/avatar.rs`; the chip test at
+  `record_fields.rs:1327` already pins the seed to the reference id.
+- Live reference probe (`rust/tools/capture-chip-hue.mjs`, origin
+  `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, `/tmp/chip-hue-ref.json`): row id
+  `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, avatar background `color(display-p3 .821 .941 .959)`
+  = `--t-color-cyan4`, glyph `display-p3 .108 .232 .277` = cyan12; the rule applied to that id
+  yields `cyan` — the reference renders exactly what this port computes.
+- Port harness rows carry their own uuid (`3334c409-eb3a-4d49-b367-dc926b621f1f` in
+  `nudge_ui_parity`/`nudge_objects_plane_dom` `workspace_a3bf393s7kp6gbv2vvhv3ypbj.person`),
+  which hashes to `red` — hence the pale red circle against the reference cyan.
+- Proof of equivalence: private copy `nudge_chip_hue_20261201` (from `nudge_objects_plane_dom`)
+  with the Bob Diaz id set to the reference uuid, served on `:3103` (shared-target
+  `nudge-server` + this worktree's trunk `dist` via `NUDGE_FRONTEND_DIST`): the port chip
+  renders background `display-p3 0.821 0.941 0.959` and row pixels (202,241,246)/(44,90,101) —
+  identical to the reference row pixels (`/tmp/chip-hue-port-after.json`,
+  `/tmp/chip-hue-port-after.png` vs `/tmp/chip-hue-ref.png`).
+- Added `the_reference_bob_diaz_id_seeds_the_pale_cyan_chip` in
+  `crates/front-ui/src/components/avatar.rs` (pins cyan4/cyan12 for the reference id and red
+  for the port fixture id).
+
+Head bottom border — port now mirrors the upstream cell-painted divider:
+
+- Upstream: the head container is 33 px tall with no own border
+  (`RecordTableHeader.tsx:16-21`, `RecordTableRowHeight.ts` `RECORD_TABLE_ROW_HEIGHT = 32`);
+  each header cell is `height: 32` with `border-bottom: 1px border.color.light`
+  (`RecordTableHeaderCellContainer.tsx:11-21`, condition
+  `hasRecordGroups || !isFirstRowActiveOrFocused || isRecordTableScrolledVertically` at
+  `RecordTableHeaderCell.tsx:82`); the drag column border is `background.primary` (white,
+  invisible) — `RecordTableHeaderDragDropColumn.tsx:21-22`; checkbox column
+  `RecordTableHeaderCheckboxColumn.tsx:23-25`. Measured reference line: y=119, #f1f1f1,
+  container `borderBottomWidth: 0px`.
+- Port before: the shared rule at `crates/front-app/assets/style.css:332` put
+  `border-bottom: 1px solid var(--t-color-gray5)` on the 33 px head/row containers → line at
+  y=120, #ebebeb, drawn under the drag column too.
+- Ported (style.css:332 split): group rule keeps grid/height/columns;
+  `.record-table-row, .record-table-add-new, .record-table-aggregates` take
+  `border-bottom: 1px solid var(--t-border-color-light)` (reference row line measures #f1f1f1
+  at y=153); `.record-table-head { align-items: start }` and
+  `.record-table-head > [role=columnheader] { box-sizing: border-box; height: 32px;
+  border-bottom: 1px solid var(--t-border-color-light) }`; `.cell-drag` (no role) stays
+  borderless as upstream.
+- Measured after (`/tmp/chip-hue-port-after.png`, inner viewport 1440x500): head line at
+  y=119 #f1f1f1 for x=240/300/700, white at x=224 (drag column), row1 line y=153 #f1f1f1 —
+  all matching the reference samples from `/tmp/geometry-ref-desktop-after.png`.
+
+Shell origin (item 3 of the brief): the split style.css rule does not drive the x=220-vs-221
+asymmetry — that comes from the grid-only inset `record-table.css:155` plus the app-bar/toolbar
+bands starting at 220 in `crates/front-app/src/layout.rs`; nothing changed, recorded here.
+
+Open tasks this lane leaves:
+
+- Harness fixture ids still diverge from the reference rows, so chip hues match only for
+  id-aligned fixtures; aligning the seeded person/company uuids is a fixture task
+  (`crates/front-core/src/record_fields.rs:437` is the seed site, no code change needed).
+- The `shouldDisplayBorderBottom` condition (first-row active/focused, no groups, not
+  scrolled) is not reproduced — the port paints the head cell border unconditionally; needs a
+  row-focus state surface (record_index.rs, not owned here).
+- Mobile head band with the new cell borders was not re-captured (<769 px hides the checkbox
+  column, `record-table.css:234`); re-measure against the reference mobile capture before
+  quoting mobile numbers.
+
 ### File-attachment replay status (2026-12-01)
 
 Landed on main via `3ee21c1`: every core.file lifecycle write now bumps `"updatedAt" = now()`
