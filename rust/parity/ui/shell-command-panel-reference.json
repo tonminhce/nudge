@@ -1,0 +1,4616 @@
+{
+  "side": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "capturedAt": "2026-12-01T18:52:35.308Z",
+  "commandMenu": {
+    "openVia": "Command Menu",
+    "defaultRows": {
+      "found": true,
+      "url": "/objects/people",
+      "panelBox": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "panelStyle": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "padding": "0px",
+        "gap": "normal",
+        "radius": "0px",
+        "height": "900px"
+      },
+      "panelText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+      "rowCount": 17,
+      "rowBasis": "geometry",
+      "rows": [
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "s1oe5g8j",
+          "text": "MWorkspace",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 56,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px 0px 0px 4px",
+            "gap": "8px",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "Collapse sidebar",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 96,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "Collapse sidebar",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 96,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "Copy link to page",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 130,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-copy "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "Copy link to page",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 130,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-copy "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "Change theme to dark",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 164,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-moon "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "Change theme to dark",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 164,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-moon "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "Change theme to light",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 198,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-sun "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "Change theme to light",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 198,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-sun "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "s1oe5g8j",
+          "text": "Go to",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 242,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px 0px 0px 4px",
+            "gap": "8px",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-arrow-up-right "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "skm71f7",
+          "text": "Go to Probes",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 282,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "2px",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-hand-move "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "Go to Probes",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 282,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-hand-move "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "Go to Probes",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 282,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-hand-move "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "s1oe5g8j",
+          "text": "Developer",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 326,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px 0px 0px 4px",
+            "gap": "8px",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-command "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "skm71f7",
+          "text": "Show logs",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 366,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "2px",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-terminal "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "Show logs",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 366,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-terminal "
+          ]
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "Show logs",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 366,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": [
+            "tabler-icon tabler-icon-terminal "
+          ]
+        }
+      ],
+      "labels": [],
+      "buttons": [
+        {
+          "text": "Close side panel",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Collapse sidebar",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Copy link to page",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Change theme to dark",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Change theme to light",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Go to Probes",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "Show logs",
+          "haspopup": null,
+          "painted": true
+        }
+      ],
+      "inputValue": "",
+      "links": [],
+      "focus": {
+        "tag": "INPUT",
+        "cls": "_input_9s89k_1 _sm_9s89k_64"
+      },
+      "background": {
+        "inert": 0,
+        "ariaHidden": 10,
+        "bodyOverflow": "visible"
+      }
+    },
+    "queries": {
+      "compan": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "compan",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 9,
+          "bodyOverflow": "visible"
+        }
+      },
+      "peopl": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "peopl",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 9,
+          "bodyOverflow": "visible"
+        }
+      },
+      "Bob": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "Bob",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 9,
+          "bodyOverflow": "visible"
+        }
+      },
+      "page layout": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "page layout",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 9,
+          "bodyOverflow": "visible"
+        }
+      }
+    },
+    "objectFilter": {
+      "trigger": null,
+      "rows": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "page layout",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 9,
+          "bodyOverflow": "visible"
+        }
+      },
+      "afterShowHidden": {
+        "trigger": null,
+        "rows": {
+          "found": true,
+          "url": "/objects/people",
+          "panelBox": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "panelStyle": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "900px"
+          },
+          "panelText": "No results found",
+          "rowCount": 0,
+          "rowBasis": "geometry",
+          "rows": [],
+          "labels": [],
+          "buttons": [
+            {
+              "text": "Close side panel",
+              "haspopup": null,
+              "painted": true
+            }
+          ],
+          "inputValue": "page layout",
+          "links": [],
+          "focus": {
+            "tag": "INPUT",
+            "cls": "_input_9s89k_1 _sm_9s89k_64"
+          },
+          "background": {
+            "inert": 0,
+            "ariaHidden": 9,
+            "bodyOverflow": "visible"
+          }
+        }
+      }
+    },
+    "afterEscape": {
+      "found": false,
+      "selector": "[data-side-panel]"
+    },
+    "recordPageContext": {
+      "rowTrigger": "Bob Diaz",
+      "recordPanel": {
+        "found": true,
+        "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "rowCount": 6,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1041,
+              "y": 0,
+              "w": 399,
+              "h": 48
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "48px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-maximize ",
+              "tabler-icon tabler-icon-x "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sg7cuz1",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1041,
+              "y": 0,
+              "w": 399,
+              "h": 48
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 8px",
+              "gap": "16px",
+              "radius": "0px",
+              "height": "48px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-maximize ",
+              "tabler-icon tabler-icon-x "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "spyay0b",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1mnhjg5",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "szbp24p",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "spkh7og s9pz9l0",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Bob Diaz",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Expand record",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Options",
+            "haspopup": "menu",
+            "painted": true
+          }
+        ],
+        "inputValue": null,
+        "links": [],
+        "focus": {
+          "tag": "BODY",
+          "cls": ""
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 15,
+          "bodyOverflow": "visible"
+        }
+      },
+      "menuTrigger": "Command Menu",
+      "shellAfterMenu": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+        "rowCount": 17,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1oe5g8j",
+            "text": "MWorkspace",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 0px 0px 4px",
+              "gap": "8px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Collapse sidebar",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 96,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Collapse sidebar",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 96,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Copy link to page",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 130,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-copy "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Copy link to page",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 130,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-copy "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Change theme to dark",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 164,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-moon "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Change theme to dark",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 164,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-moon "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Change theme to light",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 198,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-sun "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Change theme to light",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 198,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-sun "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1oe5g8j",
+            "text": "Go to",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 242,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 0px 0px 4px",
+              "gap": "8px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-arrow-up-right "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "skm71f7",
+            "text": "Go to Probes",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 282,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "2px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hand-move "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Go to Probes",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 282,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hand-move "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Go to Probes",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 282,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hand-move "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1oe5g8j",
+            "text": "Developer",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 326,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 0px 0px 4px",
+              "gap": "8px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-command "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "skm71f7",
+            "text": "Show logs",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 366,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "2px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-terminal "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Show logs",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 366,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-terminal "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Show logs",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 366,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-terminal "
+            ]
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Collapse sidebar",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Copy link to page",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Change theme to dark",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Change theme to light",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Probes",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Show logs",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 10,
+          "bodyOverflow": "visible"
+        }
+      },
+      "commandPanelAfterMenu": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+        "rowCount": 17,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1oe5g8j",
+            "text": "MWorkspace",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 0px 0px 4px",
+              "gap": "8px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Collapse sidebar",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 96,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Collapse sidebar",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 96,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Copy link to page",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 130,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-copy "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Copy link to page",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 130,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-copy "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Change theme to dark",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 164,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-moon "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Change theme to dark",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 164,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-moon "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Change theme to light",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 198,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-sun "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Change theme to light",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 198,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-sun "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1oe5g8j",
+            "text": "Go to",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 242,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 0px 0px 4px",
+              "gap": "8px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-arrow-up-right "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "skm71f7",
+            "text": "Go to Probes",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 282,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "2px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hand-move "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Go to Probes",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 282,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hand-move "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Go to Probes",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 282,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-hand-move "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1oe5g8j",
+            "text": "Developer",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 326,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 0px 0px 4px",
+              "gap": "8px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-command "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "skm71f7",
+            "text": "Show logs",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 366,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "2px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-terminal "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "Show logs",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 366,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-terminal "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "Show logs",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 366,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-terminal "
+            ]
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Collapse sidebar",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Copy link to page",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Change theme to dark",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Change theme to light",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Go to Probes",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Show logs",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 10,
+          "bodyOverflow": "visible"
+        }
+      }
+    }
+  },
+  "sidePanel": {
+    "baseline": {
+      "url": "/objects/people",
+      "inert": 0,
+      "ariaHidden": 9,
+      "bodyOverflow": "visible",
+      "panels": [
+        "0x900"
+      ]
+    },
+    "opened": {
+      "trigger": "Bob Diaz",
+      "panel": {
+        "found": true,
+        "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "rowCount": 6,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1041,
+              "y": 0,
+              "w": 399,
+              "h": 48
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "48px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-maximize ",
+              "tabler-icon tabler-icon-x "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sg7cuz1",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1041,
+              "y": 0,
+              "w": 399,
+              "h": 48
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px 8px",
+              "gap": "16px",
+              "radius": "0px",
+              "height": "48px"
+            },
+            "icons": [
+              "tabler-icon tabler-icon-maximize ",
+              "tabler-icon tabler-icon-x "
+            ]
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "spyay0b",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1mnhjg5",
+            "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "szbp24p",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "15.99px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "spkh7og s9pz9l0",
+            "text": "BBob Diaz",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 11.5,
+              "w": 311,
+              "h": 24
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "600",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "4px",
+              "radius": "0px",
+              "height": "24px"
+            },
+            "icons": []
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Bob Diaz",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Expand record",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "Options",
+            "haspopup": "menu",
+            "painted": true
+          }
+        ],
+        "inputValue": null,
+        "links": [],
+        "focus": {
+          "tag": "BODY",
+          "cls": ""
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 15,
+          "bodyOverflow": "visible"
+        }
+      }
+    },
+    "urlAfterClick": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "recordId": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "deepLinks": {
+      "list-path-with-id": {
+        "requestPath": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "panel": {
+          "found": false,
+          "selector": "[data-side-panel], .record-side-panel-shell"
+        },
+        "heading": null
+      },
+      "show-page": {
+        "requestPath": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "panel": {
+          "found": false,
+          "selector": "[data-side-panel], .record-side-panel-shell"
+        },
+        "heading": null
+      },
+      "panel-query-param": {
+        "requestPath": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "panel": {
+          "found": true,
+          "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panelBox": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "panelStyle": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "900px"
+          },
+          "panelText": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "rowCount": 6,
+          "rowBasis": "geometry",
+          "rows": [
+            {
+              "role": null,
+              "tag": "DIV",
+              "cls": "",
+              "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+              "aria": null,
+              "selected": null,
+              "active": false,
+              "box": {
+                "x": 1041,
+                "y": 0,
+                "w": 399,
+                "h": 48
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.922 0.922 0.922)",
+                "padding": "0px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "48px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-maximize ",
+                "tabler-icon tabler-icon-x "
+              ]
+            },
+            {
+              "role": null,
+              "tag": "DIV",
+              "cls": "sg7cuz1",
+              "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+              "aria": null,
+              "selected": null,
+              "active": false,
+              "box": {
+                "x": 1041,
+                "y": 0,
+                "w": 399,
+                "h": 48
+              },
+              "style": {
+                "fontSize": "15.99px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.922 0.922 0.922)",
+                "padding": "0px 8px",
+                "gap": "16px",
+                "radius": "0px",
+                "height": "48px"
+              },
+              "icons": [
+                "tabler-icon tabler-icon-maximize ",
+                "tabler-icon tabler-icon-x "
+              ]
+            },
+            {
+              "role": null,
+              "tag": "DIV",
+              "cls": "spyay0b",
+              "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+              "aria": null,
+              "selected": null,
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 11.5,
+                "w": 311,
+                "h": 24
+              },
+              "style": {
+                "fontSize": "15.99px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.922 0.922 0.922)",
+                "padding": "0px",
+                "gap": "4px",
+                "radius": "0px",
+                "height": "24px"
+              },
+              "icons": []
+            },
+            {
+              "role": null,
+              "tag": "DIV",
+              "cls": "s1mnhjg5",
+              "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+              "aria": null,
+              "selected": null,
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 11.5,
+                "w": 311,
+                "h": 24
+              },
+              "style": {
+                "fontSize": "15.99px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.922 0.922 0.922)",
+                "padding": "0px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "24px"
+              },
+              "icons": []
+            },
+            {
+              "role": null,
+              "tag": "DIV",
+              "cls": "szbp24p",
+              "text": "BBob Diaz",
+              "aria": null,
+              "selected": null,
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 11.5,
+                "w": 311,
+                "h": 24
+              },
+              "style": {
+                "fontSize": "15.99px",
+                "fontWeight": "400",
+                "color": "color(display-p3 0.922 0.922 0.922)",
+                "padding": "0px",
+                "gap": "normal",
+                "radius": "0px",
+                "height": "24px"
+              },
+              "icons": []
+            },
+            {
+              "role": null,
+              "tag": "DIV",
+              "cls": "spkh7og s9pz9l0",
+              "text": "BBob Diaz",
+              "aria": null,
+              "selected": null,
+              "active": false,
+              "box": {
+                "x": 1049,
+                "y": 11.5,
+                "w": 311,
+                "h": 24
+              },
+              "style": {
+                "fontSize": "13px",
+                "fontWeight": "600",
+                "color": "color(display-p3 0.922 0.922 0.922)",
+                "padding": "0px",
+                "gap": "4px",
+                "radius": "0px",
+                "height": "24px"
+              },
+              "icons": []
+            }
+          ],
+          "labels": [],
+          "buttons": [
+            {
+              "text": "Bob Diaz",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Expand record",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Close side panel",
+              "haspopup": null,
+              "painted": true
+            },
+            {
+              "text": "Options",
+              "haspopup": "menu",
+              "painted": true
+            }
+          ],
+          "inputValue": null,
+          "links": [],
+          "focus": {
+            "tag": "BODY",
+            "cls": ""
+          },
+          "background": {
+            "inert": 0,
+            "ariaHidden": 13,
+            "bodyOverflow": "visible"
+          }
+        },
+        "heading": null
+      }
+    },
+    "afterEscape": {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "panelVisible": [
+        {
+          "cls": "sobflnn",
+          "w": 0,
+          "h": 900,
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1"
+        }
+      ],
+      "background": {
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "leftovers": {
+      "inertDelta": 0,
+      "ariaHiddenDelta": 0,
+      "bodyOverflow": "restored"
+    }
+  },
+  "auth": {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "theme": "dark|color(display-p3 0.114 0.114 0.114)"
+  },
+  "recordSearch": {
+    "openVia": "Search",
+    "opened": {
+      "found": true,
+      "url": "/objects/people",
+      "panelBox": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "panelStyle": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "padding": "0px",
+        "gap": "normal",
+        "radius": "0px",
+        "height": "900px"
+      },
+      "panelText": "ResultsBBob DiazPersonIInitechCompanyAAcme CorpCompany- Workspace MemberPParity ProbeWorkspace Member- Workspace Member",
+      "rowCount": 19,
+      "rowBasis": "geometry",
+      "rows": [
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "s1mq7auv",
+          "text": "Results",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 56,
+            "w": 383,
+            "h": 26
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "IInitechCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 116,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "IInitechCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 116,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "IInitechCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 116,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "AAcme CorpCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 150,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "AAcme CorpCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 150,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "AAcme CorpCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 150,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 184,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 184,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 184,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "PParity ProbeWorkspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 218,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "PParity ProbeWorkspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 218,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "PParity ProbeWorkspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 218,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 252,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 252,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 252,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        }
+      ],
+      "labels": [],
+      "buttons": [
+        {
+          "text": "Filter by object type",
+          "haspopup": "dialog",
+          "painted": true
+        },
+        {
+          "text": "Close side panel",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "BBob DiazPerson",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "IInitechCompany",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "AAcme CorpCompany",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "- Workspace Member",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "PParity ProbeWorkspace Member",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "- Workspace Member",
+          "haspopup": null,
+          "painted": true
+        }
+      ],
+      "inputValue": "",
+      "links": [],
+      "focus": {
+        "tag": "INPUT",
+        "cls": "_input_9s89k_1 _sm_9s89k_64"
+      },
+      "background": {
+        "inert": 0,
+        "ariaHidden": 18,
+        "bodyOverflow": "visible"
+      }
+    },
+    "queries": {
+      "compan": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": "dialog",
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "compan",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 10,
+          "bodyOverflow": "visible"
+        }
+      },
+      "peopl": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": "dialog",
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "peopl",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 10,
+          "bodyOverflow": "visible"
+        }
+      },
+      "Bob": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "ResultsBBob DiazPerson",
+        "rowCount": 5,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1mq7auv",
+            "text": "Results",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 26
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1a5hded",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "2px",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": "dialog",
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "BBob DiazPerson",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "Bob",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 13,
+          "bodyOverflow": "visible"
+        }
+      },
+      "page layout": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "No results found",
+        "rowCount": 0,
+        "rowBasis": "geometry",
+        "rows": [],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": "dialog",
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "page layout",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 10,
+          "bodyOverflow": "visible"
+        }
+      }
+    },
+    "afterEscape": {
+      "found": true,
+      "url": "/objects/people",
+      "panelBox": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "panelStyle": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "padding": "0px",
+        "gap": "normal",
+        "radius": "0px",
+        "height": "900px"
+      },
+      "panelText": "ResultsBBob DiazPersonIInitechCompanyAAcme CorpCompany- Workspace MemberPParity ProbeWorkspace Member- Workspace Member",
+      "rowCount": 19,
+      "rowBasis": "geometry",
+      "rows": [
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "s1mq7auv",
+          "text": "Results",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 56,
+            "w": 383,
+            "h": 26
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "8px 4px 4px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "26px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "BBob DiazPerson",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "IInitechCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 116,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "IInitechCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 116,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "IInitechCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 116,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "AAcme CorpCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 150,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "AAcme CorpCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 150,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "AAcme CorpCompany",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 150,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 184,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 184,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 184,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "PParity ProbeWorkspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 218,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "PParity ProbeWorkspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 218,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "PParity ProbeWorkspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 218,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "sir3bn7",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 252,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "DIV",
+          "cls": "",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 252,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "32px"
+          },
+          "icons": []
+        },
+        {
+          "role": null,
+          "tag": "BUTTON",
+          "cls": "_root_fylp5_2",
+          "text": "- Workspace Member",
+          "aria": null,
+          "selected": null,
+          "active": false,
+          "box": {
+            "x": 1049,
+            "y": 252,
+            "w": 383,
+            "h": 32
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "radius": "12px",
+            "height": "32px"
+          },
+          "icons": []
+        }
+      ],
+      "labels": [],
+      "buttons": [
+        {
+          "text": "Filter by object type",
+          "haspopup": "dialog",
+          "painted": true
+        },
+        {
+          "text": "Close side panel",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "BBob DiazPerson",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "IInitechCompany",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "AAcme CorpCompany",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "- Workspace Member",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "PParity ProbeWorkspace Member",
+          "haspopup": null,
+          "painted": true
+        },
+        {
+          "text": "- Workspace Member",
+          "haspopup": null,
+          "painted": true
+        }
+      ],
+      "inputValue": "",
+      "links": [],
+      "focus": {
+        "tag": "INPUT",
+        "cls": "_input_9s89k_1 _sm_9s89k_64"
+      },
+      "background": {
+        "inert": 0,
+        "ariaHidden": 18,
+        "bodyOverflow": "visible"
+      }
+    },
+    "objectFilter": {
+      "trigger": "Filter by object type",
+      "rows": {
+        "found": true,
+        "url": "/objects/people",
+        "panelBox": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "panelStyle": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "gap": "normal",
+          "radius": "0px",
+          "height": "900px"
+        },
+        "panelText": "ResultsBBob DiazPersonIInitechCompanyAAcme CorpCompany- Workspace MemberPParity ProbeWorkspace Member- Workspace Member",
+        "rowCount": 19,
+        "rowBasis": "geometry",
+        "rows": [
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "s1mq7auv",
+            "text": "Results",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 56,
+              "w": 383,
+              "h": 26
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "8px 4px 4px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "26px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "BBob DiazPerson",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 82,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "IInitechCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 116,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "IInitechCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 116,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "IInitechCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 116,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "AAcme CorpCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 150,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "AAcme CorpCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 150,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "AAcme CorpCompany",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 150,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "- Workspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 184,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "- Workspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 184,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "- Workspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 184,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "PParity ProbeWorkspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 218,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "PParity ProbeWorkspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 218,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "PParity ProbeWorkspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 218,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "sir3bn7",
+            "text": "- Workspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 252,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "DIV",
+            "cls": "",
+            "text": "- Workspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 252,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "32px"
+            },
+            "icons": []
+          },
+          {
+            "role": null,
+            "tag": "BUTTON",
+            "cls": "_root_fylp5_2",
+            "text": "- Workspace Member",
+            "aria": null,
+            "selected": null,
+            "active": false,
+            "box": {
+              "x": 1049,
+              "y": 252,
+              "w": 383,
+              "h": 32
+            },
+            "style": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.702 0.702 0.702)",
+              "padding": "0px 4px",
+              "gap": "8px",
+              "radius": "12px",
+              "height": "32px"
+            },
+            "icons": []
+          }
+        ],
+        "labels": [],
+        "buttons": [
+          {
+            "text": "Filter by object type",
+            "haspopup": "dialog",
+            "painted": true
+          },
+          {
+            "text": "Close side panel",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "BBob DiazPerson",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "IInitechCompany",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "AAcme CorpCompany",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "- Workspace Member",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "PParity ProbeWorkspace Member",
+            "haspopup": null,
+            "painted": true
+          },
+          {
+            "text": "- Workspace Member",
+            "haspopup": null,
+            "painted": true
+          }
+        ],
+        "inputValue": "",
+        "links": [],
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100"
+        },
+        "background": {
+          "inert": 0,
+          "ariaHidden": 27,
+          "bodyOverflow": "visible"
+        }
+      },
+      "afterShowHidden": {
+        "trigger": "Show hidden objects",
+        "rows": {
+          "found": true,
+          "url": "/objects/people",
+          "panelBox": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "panelStyle": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "gap": "normal",
+            "radius": "0px",
+            "height": "900px"
+          },
+          "panelText": "No results found",
+          "rowCount": 0,
+          "rowBasis": "geometry",
+          "rows": [],
+          "labels": [],
+          "buttons": [
+            {
+              "text": "Filter by object type",
+              "haspopup": "dialog",
+              "painted": true
+            },
+            {
+              "text": "Close side panel",
+              "haspopup": null,
+              "painted": true
+            }
+          ],
+          "inputValue": null,
+          "links": [],
+          "focus": {
+            "tag": "SPAN",
+            "cls": "_root_1aldp_1 _sm_1aldp_32"
+          },
+          "background": {
+            "inert": 0,
+            "ariaHidden": 21,
+            "bodyOverflow": "visible"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5706 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "mode": "ref",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 2
+  },
+  "headless": "chrome-for-testing --headless=new",
+  "build": {
+    "bundle": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "note": "production reference build"
+  },
+  "windowMs": 1200,
+  "repeats": 5,
+  "capturedAt": "2026-12-01T18:25:02.611Z",
+  "surfaces": {
+    "menu": {
+      "panel": "[role=\"menu\"]",
+      "enter": {
+        "runs": 5,
+        "meanFrames": 74,
+        "meanPaintedFrames": 0,
+        "medianIntervalMs": 16.5,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 26.8,
+        "meanFirstPaintMs": null,
+        "meanLastPaintMs": null,
+        "over16_7Total": 146,
+        "over33_3Total": 0,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": []
+      },
+      "exit": {
+        "runs": 5,
+        "meanFrames": 74,
+        "meanPaintedFrames": 0,
+        "medianIntervalMs": 16.5,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 19.1,
+        "meanFirstPaintMs": null,
+        "meanLastPaintMs": null,
+        "over16_7Total": 150,
+        "over33_3Total": 0,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": []
+      },
+      "samples": {
+        "enter": [
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1202.5,
+            "intervalMin": 0.9,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.6,
+            "intervalMax": 26.8,
+            "over16_7ms": 29,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1212.3,
+            "intervalMin": 11.3,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.3,
+            "intervalMax": 18.4,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1213.1,
+            "intervalMin": 12.9,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.3,
+            "intervalMax": 18.5,
+            "over16_7ms": 27,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1208.6,
+            "intervalMin": 10.1,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.2,
+            "intervalMax": 18.8,
+            "over16_7ms": 31,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1208.9,
+            "intervalMin": 10.1,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.4,
+            "intervalMax": 18.6,
+            "over16_7ms": 29,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          }
+        ],
+        "exit": [
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1211.1,
+            "intervalMin": 10.5,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.3,
+            "intervalMax": 18.4,
+            "over16_7ms": 33,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1213.9,
+            "intervalMin": 14,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.3,
+            "intervalMax": 18.6,
+            "over16_7ms": 26,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1214.2,
+            "intervalMin": 14.5,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.6,
+            "intervalMax": 18.9,
+            "over16_7ms": 28,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1213.2,
+            "intervalMin": 12,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.5,
+            "intervalMax": 19.1,
+            "over16_7ms": 32,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1211.2,
+            "intervalMin": 11.4,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.2,
+            "intervalMax": 18.5,
+            "over16_7ms": 31,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          }
+        ]
+      }
+    },
+    "popover": {
+      "panel": "[role=\"dialog\"]",
+      "enter": {
+        "runs": 5,
+        "meanFrames": 73.6,
+        "meanPaintedFrames": 64.8,
+        "medianIntervalMs": 16.6,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 43.4,
+        "meanFirstPaintMs": 147.7,
+        "meanLastPaintMs": 1210.7,
+        "over16_7Total": 151,
+        "over33_3Total": 1,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": [
+          "transitionstart:opacity:0",
+          "transitionend:opacity:150"
+        ]
+      },
+      "exit": {
+        "runs": 5,
+        "meanFrames": 74,
+        "meanPaintedFrames": 13.8,
+        "medianIntervalMs": 16.6,
+        "p95IntervalMs": 18.7,
+        "maxIntervalMs": 33.4,
+        "meanFirstPaintMs": 0.5,
+        "meanLastPaintMs": 208.3,
+        "over16_7Total": 147,
+        "over33_3Total": 1,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": [
+          "transitionstart:opacity:0"
+        ]
+      },
+      "samples": {
+        "enter": [
+          {
+            "frames": 73,
+            "paintedFrames": 64,
+            "windowMs": 1209.5,
+            "intervalMin": 4.3,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.6,
+            "intervalMax": 43.4,
+            "over16_7ms": 30,
+            "over33_3ms": 1,
+            "firstPaintMs": 160.2,
+            "lastPaintMs": 1209.5,
+            "transitionEvents": [
+              {
+                "t": 127.2,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              },
+              {
+                "t": 309.2,
+                "type": "transitionend",
+                "property": "opacity",
+                "elapsed": 150
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                123.1,
+                "0"
+              ],
+              [
+                127.4,
+                "0"
+              ],
+              [
+                142.1,
+                "0"
+              ],
+              [
+                160.2,
+                "0.177842"
+              ],
+              [
+                176.4,
+                "0.339353"
+              ],
+              [
+                193.2,
+                "0.488306"
+              ],
+              [
+                210.1,
+                "0.623198"
+              ],
+              [
+                226.5,
+                "0.741966"
+              ],
+              [
+                243.6,
+                "0.843809"
+              ],
+              [
+                260.1,
+                "0.924617"
+              ],
+              [
+                275.5,
+                "0.97911"
+              ],
+              [
+                293.2,
+                "1"
+              ],
+              [
+                309.4,
+                "1"
+              ],
+              [
+                325,
+                "1"
+              ],
+              [
+                341.8,
+                "1"
+              ],
+              [
+                358.2,
+                "1"
+              ],
+              [
+                375.7,
+                "1"
+              ],
+              [
+                391.8,
+                "1"
+              ],
+              [
+                410.1,
+                "1"
+              ],
+              [
+                424.9,
+                "1"
+              ],
+              [
+                443.5,
+                "1"
+              ],
+              [
+                458.9,
+                "1"
+              ],
+              [
+                475.6,
+                "1"
+              ],
+              [
+                492.7,
+                "1"
+              ],
+              [
+                509.3,
+                "1"
+              ],
+              [
+                525.1,
+                "1"
+              ],
+              [
+                543.4,
+                "1"
+              ],
+              [
+                559.8,
+                "1"
+              ],
+              [
+                576.5,
+                "1"
+              ],
+              [
+                593.5,
+                "1"
+              ],
+              [
+                610.1,
+                "1"
+              ],
+              [
+                626.5,
+                "1"
+              ],
+              [
+                642.5,
+                "1"
+              ],
+              [
+                658.5,
+                "1"
+              ],
+              [
+                676.4,
+                "1"
+              ],
+              [
+                693.1,
+                "1"
+              ],
+              [
+                709.1,
+                "1"
+              ],
+              [
+                726,
+                "1"
+              ],
+              [
+                743.4,
+                "1"
+              ],
+              [
+                760,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 64,
+            "windowMs": 1212.3,
+            "intervalMin": 2.5,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.4,
+            "intervalMax": 26.5,
+            "over16_7ms": 34,
+            "over33_3ms": 0,
+            "firstPaintMs": 161.2,
+            "lastPaintMs": 1212.3,
+            "transitionEvents": [
+              {
+                "t": 127.3,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              },
+              {
+                "t": 310.5,
+                "type": "transitionend",
+                "property": "opacity",
+                "elapsed": 150
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                109,
+                "0"
+              ],
+              [
+                111.5,
+                "0"
+              ],
+              [
+                127.5,
+                "0"
+              ],
+              [
+                144.4,
+                "0"
+              ],
+              [
+                161.2,
+                "0.177761"
+              ],
+              [
+                178.1,
+                "0.340211"
+              ],
+              [
+                194,
+                "0.488238"
+              ],
+              [
+                212.1,
+                "0.623137"
+              ],
+              [
+                228.9,
+                "0.741912"
+              ],
+              [
+                244.6,
+                "0.844315"
+              ],
+              [
+                260.6,
+                "0.924584"
+              ],
+              [
+                278.8,
+                "0.979327"
+              ],
+              [
+                295.4,
+                "1"
+              ],
+              [
+                310.8,
+                "1"
+              ],
+              [
+                328.2,
+                "1"
+              ],
+              [
+                343.9,
+                "1"
+              ],
+              [
+                362,
+                "1"
+              ],
+              [
+                377.9,
+                "1"
+              ],
+              [
+                393.9,
+                "1"
+              ],
+              [
+                411,
+                "1"
+              ],
+              [
+                427.4,
+                "1"
+              ],
+              [
+                444.3,
+                "1"
+              ],
+              [
+                461,
+                "1"
+              ],
+              [
+                478.8,
+                "1"
+              ],
+              [
+                495.5,
+                "1"
+              ],
+              [
+                510.1,
+                "1"
+              ],
+              [
+                527.3,
+                "1"
+              ],
+              [
+                545.4,
+                "1"
+              ],
+              [
+                560.1,
+                "1"
+              ],
+              [
+                577.3,
+                "1"
+              ],
+              [
+                594.2,
+                "1"
+              ],
+              [
+                612.6,
+                "1"
+              ],
+              [
+                627.4,
+                "1"
+              ],
+              [
+                644.7,
+                "1"
+              ],
+              [
+                660.6,
+                "1"
+              ],
+              [
+                677.5,
+                "1"
+              ],
+              [
+                693.8,
+                "1"
+              ],
+              [
+                711.3,
+                "1"
+              ],
+              [
+                727.6,
+                "1"
+              ],
+              [
+                744.3,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 73,
+            "paintedFrames": 65,
+            "windowMs": 1210.3,
+            "intervalMin": 10.6,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.6,
+            "intervalMax": 26.3,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": 145,
+            "lastPaintMs": 1210.3,
+            "transitionEvents": [
+              {
+                "t": 128.1,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              },
+              {
+                "t": 294.9,
+                "type": "transitionend",
+                "property": "opacity",
+                "elapsed": 150
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                105.3,
+                "0"
+              ],
+              [
+                128.3,
+                "0"
+              ],
+              [
+                145,
+                "0.177335"
+              ],
+              [
+                159.8,
+                "0.33982"
+              ],
+              [
+                177.6,
+                "0.488732"
+              ],
+              [
+                193.8,
+                "0.622816"
+              ],
+              [
+                210.5,
+                "0.742298"
+              ],
+              [
+                226.7,
+                "0.844084"
+              ],
+              [
+                244.9,
+                "0.924411"
+              ],
+              [
+                260.2,
+                "0.979228"
+              ],
+              [
+                277.1,
+                "1"
+              ],
+              [
+                295.1,
+                "1"
+              ],
+              [
+                311.1,
+                "1"
+              ],
+              [
+                328.2,
+                "1"
+              ],
+              [
+                343,
+                "1"
+              ],
+              [
+                361.5,
+                "1"
+              ],
+              [
+                376.6,
+                "1"
+              ],
+              [
+                393.4,
+                "1"
+              ],
+              [
+                411.2,
+                "1"
+              ],
+              [
+                428.1,
+                "1"
+              ],
+              [
+                443.4,
+                "1"
+              ],
+              [
+                459.7,
+                "1"
+              ],
+              [
+                478.2,
+                "1"
+              ],
+              [
+                494.7,
+                "1"
+              ],
+              [
+                510.9,
+                "1"
+              ],
+              [
+                527,
+                "1"
+              ],
+              [
+                545.2,
+                "1"
+              ],
+              [
+                560.1,
+                "1"
+              ],
+              [
+                578.3,
+                "1"
+              ],
+              [
+                594,
+                "1"
+              ],
+              [
+                611.7,
+                "1"
+              ],
+              [
+                628.2,
+                "1"
+              ],
+              [
+                644.1,
+                "1"
+              ],
+              [
+                659.7,
+                "1"
+              ],
+              [
+                676.7,
+                "1"
+              ],
+              [
+                693,
+                "1"
+              ],
+              [
+                710.3,
+                "1"
+              ],
+              [
+                727.1,
+                "1"
+              ],
+              [
+                744.4,
+                "1"
+              ],
+              [
+                761,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 65,
+            "windowMs": 1211.1,
+            "intervalMin": 7.1,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.6,
+            "intervalMax": 27.7,
+            "over16_7ms": 26,
+            "over33_3ms": 0,
+            "firstPaintMs": 144.6,
+            "lastPaintMs": 1211.1,
+            "transitionEvents": [
+              {
+                "t": 114.1,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              },
+              {
+                "t": 278.6,
+                "type": "transitionend",
+                "property": "opacity",
+                "elapsed": 150
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                107.1,
+                "0"
+              ],
+              [
+                114.2,
+                "0"
+              ],
+              [
+                128.5,
+                "0"
+              ],
+              [
+                144.6,
+                "0.177254"
+              ],
+              [
+                163.2,
+                "0.338813"
+              ],
+              [
+                179.2,
+                "0.488664"
+              ],
+              [
+                195.2,
+                "0.622755"
+              ],
+              [
+                211.2,
+                "0.742245"
+              ],
+              [
+                228.3,
+                "0.843489"
+              ],
+              [
+                245.8,
+                "0.924378"
+              ],
+              [
+                261.1,
+                "0.979209"
+              ],
+              [
+                278.8,
+                "1"
+              ],
+              [
+                294.4,
+                "1"
+              ],
+              [
+                312.4,
+                "1"
+              ],
+              [
+                328.5,
+                "1"
+              ],
+              [
+                345.1,
+                "1"
+              ],
+              [
+                362.3,
+                "1"
+              ],
+              [
+                379,
+                "1"
+              ],
+              [
+                396.3,
+                "1"
+              ],
+              [
+                412.9,
+                "1"
+              ],
+              [
+                428.1,
+                "1"
+              ],
+              [
+                446.4,
+                "1"
+              ],
+              [
+                461.9,
+                "1"
+              ],
+              [
+                478,
+                "1"
+              ],
+              [
+                494.8,
+                "1"
+              ],
+              [
+                512.8,
+                "1"
+              ],
+              [
+                530.2,
+                "1"
+              ],
+              [
+                545.2,
+                "1"
+              ],
+              [
+                561.9,
+                "1"
+              ],
+              [
+                578.1,
+                "1"
+              ],
+              [
+                595.1,
+                "1"
+              ],
+              [
+                612,
+                "1"
+              ],
+              [
+                628.2,
+                "1"
+              ],
+              [
+                645.8,
+                "1"
+              ],
+              [
+                661.7,
+                "1"
+              ],
+              [
+                677.7,
+                "1"
+              ],
+              [
+                696.3,
+                "1"
+              ],
+              [
+                712.9,
+                "1"
+              ],
+              [
+                728.3,
+                "1"
+              ],
+              [
+                744.4,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1210.1,
+            "intervalMin": 9.1,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.5,
+            "intervalMax": 24.9,
+            "over16_7ms": 31,
+            "over33_3ms": 0,
+            "firstPaintMs": 127.5,
+            "lastPaintMs": 1210.1,
+            "transitionEvents": [
+              {
+                "t": 111.2,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              },
+              {
+                "t": 276.7,
+                "type": "transitionend",
+                "property": "opacity",
+                "elapsed": 150
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                102.4,
+                "0"
+              ],
+              [
+                111.5,
+                "0"
+              ],
+              [
+                127.5,
+                "0.176828"
+              ],
+              [
+                143.5,
+                "0.340286"
+              ],
+              [
+                161.6,
+                "0.488306"
+              ],
+              [
+                178,
+                "0.623198"
+              ],
+              [
+                194,
+                "0.741966"
+              ],
+              [
+                211,
+                "0.843809"
+              ],
+              [
+                227,
+                "0.924205"
+              ],
+              [
+                245.1,
+                "0.979346"
+              ],
+              [
+                261.3,
+                "1"
+              ],
+              [
+                276.9,
+                "1"
+              ],
+              [
+                295.3,
+                "1"
+              ],
+              [
+                311.8,
+                "1"
+              ],
+              [
+                327.2,
+                "1"
+              ],
+              [
+                343.3,
+                "1"
+              ],
+              [
+                361.7,
+                "1"
+              ],
+              [
+                378,
+                "1"
+              ],
+              [
+                393.9,
+                "1"
+              ],
+              [
+                410.1,
+                "1"
+              ],
+              [
+                428.7,
+                "1"
+              ],
+              [
+                445.4,
+                "1"
+              ],
+              [
+                460.1,
+                "1"
+              ],
+              [
+                477.7,
+                "1"
+              ],
+              [
+                494.4,
+                "1"
+              ],
+              [
+                511.2,
+                "1"
+              ],
+              [
+                528.8,
+                "1"
+              ],
+              [
+                545.4,
+                "1"
+              ],
+              [
+                561.8,
+                "1"
+              ],
+              [
+                577.4,
+                "1"
+              ],
+              [
+                594.2,
+                "1"
+              ],
+              [
+                612.3,
+                "1"
+              ],
+              [
+                629.5,
+                "1"
+              ],
+              [
+                644.9,
+                "1"
+              ],
+              [
+                660.9,
+                "1"
+              ],
+              [
+                677.2,
+                "1"
+              ],
+              [
+                695.3,
+                "1"
+              ],
+              [
+                711.9,
+                "1"
+              ],
+              [
+                727.6,
+                "1"
+              ],
+              [
+                744.8,
+                "1"
+              ]
+            ]
+          }
+        ],
+        "exit": [
+          {
+            "frames": 74,
+            "paintedFrames": 14,
+            "windowMs": 1210.7,
+            "intervalMin": 9.9,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.3,
+            "intervalMax": 20.4,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.7,
+            "lastPaintMs": 211.7,
+            "transitionEvents": [
+              {
+                "t": 78.1,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.7,
+                "1"
+              ],
+              [
+                10.6,
+                "1"
+              ],
+              [
+                28.7,
+                "1"
+              ],
+              [
+                45.6,
+                "1"
+              ],
+              [
+                59.8,
+                "1"
+              ],
+              [
+                78.2,
+                "1"
+              ],
+              [
+                93.7,
+                "0.979233"
+              ],
+              [
+                111.5,
+                "0.924419"
+              ],
+              [
+                128.4,
+                "0.843544"
+              ],
+              [
+                143.4,
+                "0.742312"
+              ],
+              [
+                160.2,
+                "0.622831"
+              ],
+              [
+                178.2,
+                "0.487898"
+              ],
+              [
+                194.2,
+                "0.339838"
+              ],
+              [
+                211.7,
+                "0.17837"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 14,
+            "windowMs": 1209.5,
+            "intervalMin": 8.9,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.5,
+            "intervalMax": 20.4,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.3,
+            "lastPaintMs": 210.5,
+            "transitionEvents": [
+              {
+                "t": 76.3,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.3,
+                "1"
+              ],
+              [
+                9.2,
+                "1"
+              ],
+              [
+                27.1,
+                "1"
+              ],
+              [
+                42.8,
+                "1"
+              ],
+              [
+                59.5,
+                "1"
+              ],
+              [
+                76.4,
+                "1"
+              ],
+              [
+                93.4,
+                "0.979252"
+              ],
+              [
+                109.7,
+                "0.924864"
+              ],
+              [
+                126,
+                "0.843588"
+              ],
+              [
+                142.4,
+                "0.742365"
+              ],
+              [
+                159.8,
+                "0.622892"
+              ],
+              [
+                175.7,
+                "0.488817"
+              ],
+              [
+                194.2,
+                "0.339913"
+              ],
+              [
+                210.5,
+                "0.177437"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 14,
+            "windowMs": 1211,
+            "intervalMin": 10.6,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.3,
+            "intervalMax": 22.3,
+            "over16_7ms": 28,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.4,
+            "lastPaintMs": 210.9,
+            "transitionEvents": [
+              {
+                "t": 79.1,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.4,
+                "1"
+              ],
+              [
+                11,
+                "1"
+              ],
+              [
+                27.9,
+                "1"
+              ],
+              [
+                45.8,
+                "1"
+              ],
+              [
+                61.6,
+                "1"
+              ],
+              [
+                79.3,
+                "1"
+              ],
+              [
+                95.4,
+                "0.979271"
+              ],
+              [
+                112.5,
+                "0.924485"
+              ],
+              [
+                128.5,
+                "0.844183"
+              ],
+              [
+                144.6,
+                "0.742418"
+              ],
+              [
+                162.3,
+                "0.622953"
+              ],
+              [
+                179,
+                "0.488885"
+              ],
+              [
+                195.1,
+                "0.339987"
+              ],
+              [
+                210.9,
+                "0.177518"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 13,
+            "windowMs": 1213.7,
+            "intervalMin": 10.9,
+            "intervalMedian": 16.2,
+            "intervalP95": 18.7,
+            "intervalMax": 23.3,
+            "over16_7ms": 26,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.2,
+            "lastPaintMs": 196.8,
+            "transitionEvents": [
+              {
+                "t": 69.4,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.2,
+                "1"
+              ],
+              [
+                14.2,
+                "1"
+              ],
+              [
+                30.3,
+                "1"
+              ],
+              [
+                46.2,
+                "1"
+              ],
+              [
+                69.5,
+                "1"
+              ],
+              [
+                80.4,
+                "0.97937"
+              ],
+              [
+                96.3,
+                "0.924246"
+              ],
+              [
+                114.9,
+                "0.843864"
+              ],
+              [
+                130.9,
+                "0.742697"
+              ],
+              [
+                146.9,
+                "0.623274"
+              ],
+              [
+                162.8,
+                "0.488392"
+              ],
+              [
+                181.6,
+                "0.339447"
+              ],
+              [
+                196.8,
+                "0.177944"
+              ],
+              [
+                213.9,
+                "5.7454e-05"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 14,
+            "windowMs": 1213.1,
+            "intervalMin": 1.5,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.4,
+            "intervalMax": 33.4,
+            "over16_7ms": 33,
+            "over33_3ms": 1,
+            "firstPaintMs": 0.8,
+            "lastPaintMs": 211.8,
+            "transitionEvents": [
+              {
+                "t": 78.5,
+                "type": "transitionstart",
+                "property": "opacity",
+                "elapsed": 0
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.8,
+                "1"
+              ],
+              [
+                12.4,
+                "1"
+              ],
+              [
+                28.1,
+                "1"
+              ],
+              [
+                45.3,
+                "1"
+              ],
+              [
+                78.7,
+                "1"
+              ],
+              [
+                80.2,
+                "1"
+              ],
+              [
+                94.8,
+                "0.979309"
+              ],
+              [
+                112.4,
+                "0.924551"
+              ],
+              [
+                128.1,
+                "0.84372"
+              ],
+              [
+                145.3,
+                "0.741859"
+              ],
+              [
+                162.4,
+                "0.623076"
+              ],
+              [
+                179.8,
+                "0.48817"
+              ],
+              [
+                196,
+                "0.339204"
+              ],
+              [
+                211.8,
+                "0.17768"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "dialog": {
+      "panel": ".sobflnn [role=\"dialog\"], [data-side-panel] [role=\"dialog\"]",
+      "enter": {
+        "runs": 5,
+        "meanFrames": 73.8,
+        "meanPaintedFrames": 0,
+        "medianIntervalMs": 16.6,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 51.1,
+        "meanFirstPaintMs": null,
+        "meanLastPaintMs": null,
+        "over16_7Total": 162,
+        "over33_3Total": 2,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": []
+      },
+      "exit": {
+        "runs": 5,
+        "meanFrames": 74,
+        "meanPaintedFrames": 0,
+        "medianIntervalMs": 16.6,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 40.3,
+        "meanFirstPaintMs": null,
+        "meanLastPaintMs": null,
+        "over16_7Total": 166,
+        "over33_3Total": 1,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": []
+      },
+      "samples": {
+        "enter": [
+          {
+            "frames": 73,
+            "paintedFrames": 0,
+            "windowMs": 1210.2,
+            "intervalMin": 0.8,
+            "intervalMedian": 16.8,
+            "intervalP95": 18.5,
+            "intervalMax": 51.1,
+            "over16_7ms": 38,
+            "over33_3ms": 2,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1210.5,
+            "intervalMin": 11.7,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.3,
+            "intervalMax": 18.8,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1211.4,
+            "intervalMin": 6.1,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.4,
+            "intervalMax": 27.7,
+            "over16_7ms": 36,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1208.9,
+            "intervalMin": 8.3,
+            "intervalMedian": 16.3,
+            "intervalP95": 18.6,
+            "intervalMax": 18.7,
+            "over16_7ms": 27,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1211.5,
+            "intervalMin": 10.6,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.6,
+            "intervalMax": 19.8,
+            "over16_7ms": 31,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          }
+        ],
+        "exit": [
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1212.1,
+            "intervalMin": 5.3,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.4,
+            "intervalMax": 29.6,
+            "over16_7ms": 28,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1212.8,
+            "intervalMin": 5.2,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.4,
+            "intervalMax": 27.5,
+            "over16_7ms": 36,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1212.8,
+            "intervalMin": 5.5,
+            "intervalMedian": 16.8,
+            "intervalP95": 18.5,
+            "intervalMax": 28.7,
+            "over16_7ms": 37,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1213.7,
+            "intervalMin": 5.6,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.6,
+            "intervalMax": 40.3,
+            "over16_7ms": 34,
+            "over33_3ms": 1,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 0,
+            "windowMs": 1213.3,
+            "intervalMin": 10.5,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.6,
+            "intervalMax": 22.8,
+            "over16_7ms": 31,
+            "over33_3ms": 0,
+            "firstPaintMs": null,
+            "lastPaintMs": null,
+            "transitionEvents": [],
+            "mountMutations": [],
+            "opacityTrack": []
+          }
+        ]
+      }
+    },
+    "command-menu": {
+      "panel": "[data-side-panel]",
+      "enter": {
+        "runs": 5,
+        "meanFrames": 74,
+        "meanPaintedFrames": 66,
+        "medianIntervalMs": 16.5,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 19.1,
+        "meanFirstPaintMs": 128.2,
+        "meanLastPaintMs": 1210.8,
+        "over16_7Total": 151,
+        "over33_3Total": 0,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": [
+          "transitionstart:width:0",
+          "transitionend:width:300"
+        ]
+      },
+      "exit": {
+        "runs": 5,
+        "meanFrames": 74,
+        "meanPaintedFrames": 17,
+        "medianIntervalMs": 16.5,
+        "p95IntervalMs": 18.6,
+        "maxIntervalMs": 19.5,
+        "meanFirstPaintMs": 0.8,
+        "meanLastPaintMs": 260.7,
+        "over16_7Total": 148,
+        "over33_3Total": 0,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": [
+          "transitionstart:width:0",
+          "transitionend:width:300"
+        ]
+      },
+      "samples": {
+        "enter": [
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1210.4,
+            "intervalMin": 1.3,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.5,
+            "intervalMax": 18.6,
+            "over16_7ms": 34,
+            "over33_3ms": 0,
+            "firstPaintMs": 126.7,
+            "lastPaintMs": 1210.4,
+            "transitionEvents": [
+              {
+                "t": 95.1,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 391.5,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                10,
+                "1"
+              ],
+              [
+                11.3,
+                "1"
+              ],
+              [
+                25,
+                "1"
+              ],
+              [
+                41.7,
+                "1"
+              ],
+              [
+                60.3,
+                "1"
+              ],
+              [
+                77.8,
+                "1"
+              ],
+              [
+                95.2,
+                "1"
+              ],
+              [
+                109,
+                "1"
+              ],
+              [
+                126.7,
+                "1"
+              ],
+              [
+                142.8,
+                "1"
+              ],
+              [
+                158.5,
+                "1"
+              ],
+              [
+                177,
+                "1"
+              ],
+              [
+                193.5,
+                "1"
+              ],
+              [
+                209.3,
+                "1"
+              ],
+              [
+                225.3,
+                "1"
+              ],
+              [
+                243.9,
+                "1"
+              ],
+              [
+                260.4,
+                "1"
+              ],
+              [
+                275.7,
+                "1"
+              ],
+              [
+                291.9,
+                "1"
+              ],
+              [
+                309.1,
+                "1"
+              ],
+              [
+                326.4,
+                "1"
+              ],
+              [
+                344.3,
+                "1"
+              ],
+              [
+                358.8,
+                "1"
+              ],
+              [
+                377.2,
+                "1"
+              ],
+              [
+                391.9,
+                "1"
+              ],
+              [
+                410.1,
+                "1"
+              ],
+              [
+                425.9,
+                "1"
+              ],
+              [
+                443.4,
+                "1"
+              ],
+              [
+                459.5,
+                "1"
+              ],
+              [
+                476.5,
+                "1"
+              ],
+              [
+                492.5,
+                "1"
+              ],
+              [
+                510,
+                "1"
+              ],
+              [
+                526.3,
+                "1"
+              ],
+              [
+                542.4,
+                "1"
+              ],
+              [
+                558.6,
+                "1"
+              ],
+              [
+                576.7,
+                "1"
+              ],
+              [
+                593,
+                "1"
+              ],
+              [
+                609.9,
+                "1"
+              ],
+              [
+                625.2,
+                "1"
+              ],
+              [
+                641.5,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1212.4,
+            "intervalMin": 11.8,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.2,
+            "intervalMax": 18.6,
+            "over16_7ms": 29,
+            "over33_3ms": 0,
+            "firstPaintMs": 129.9,
+            "lastPaintMs": 1212.4,
+            "transitionEvents": [
+              {
+                "t": 94.9,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 396,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.1,
+                "1"
+              ],
+              [
+                11.9,
+                "1"
+              ],
+              [
+                28.7,
+                "1"
+              ],
+              [
+                45.3,
+                "1"
+              ],
+              [
+                63.4,
+                "1"
+              ],
+              [
+                78.8,
+                "1"
+              ],
+              [
+                94.9,
+                "1"
+              ],
+              [
+                112.2,
+                "1"
+              ],
+              [
+                129.9,
+                "1"
+              ],
+              [
+                145.7,
+                "1"
+              ],
+              [
+                161.6,
+                "1"
+              ],
+              [
+                180,
+                "1"
+              ],
+              [
+                195.9,
+                "1"
+              ],
+              [
+                212.3,
+                "1"
+              ],
+              [
+                230,
+                "1"
+              ],
+              [
+                246.6,
+                "1"
+              ],
+              [
+                263,
+                "1"
+              ],
+              [
+                279,
+                "1"
+              ],
+              [
+                295,
+                "1"
+              ],
+              [
+                312,
+                "1"
+              ],
+              [
+                329.9,
+                "1"
+              ],
+              [
+                345.9,
+                "1"
+              ],
+              [
+                362.5,
+                "1"
+              ],
+              [
+                380,
+                "1"
+              ],
+              [
+                396.3,
+                "1"
+              ],
+              [
+                412.3,
+                "1"
+              ],
+              [
+                427.7,
+                "1"
+              ],
+              [
+                446.3,
+                "1"
+              ],
+              [
+                462.6,
+                "1"
+              ],
+              [
+                478.7,
+                "1"
+              ],
+              [
+                494.6,
+                "1"
+              ],
+              [
+                512.8,
+                "1"
+              ],
+              [
+                529.6,
+                "1"
+              ],
+              [
+                545.3,
+                "1"
+              ],
+              [
+                561.3,
+                "1"
+              ],
+              [
+                579.2,
+                "1"
+              ],
+              [
+                596.3,
+                "1"
+              ],
+              [
+                611.9,
+                "1"
+              ],
+              [
+                628.5,
+                "1"
+              ],
+              [
+                646.2,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1212.4,
+            "intervalMin": 13,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.3,
+            "intervalMax": 18.9,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": 130.9,
+            "lastPaintMs": 1212.4,
+            "transitionEvents": [
+              {
+                "t": 95.9,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 414.1,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.4,
+                "1"
+              ],
+              [
+                13.4,
+                "1"
+              ],
+              [
+                29.3,
+                "1"
+              ],
+              [
+                47.4,
+                "1"
+              ],
+              [
+                63.3,
+                "1"
+              ],
+              [
+                79.7,
+                "1"
+              ],
+              [
+                96,
+                "1"
+              ],
+              [
+                114.6,
+                "1"
+              ],
+              [
+                130.9,
+                "1"
+              ],
+              [
+                147,
+                "1"
+              ],
+              [
+                162.9,
+                "1"
+              ],
+              [
+                181.1,
+                "1"
+              ],
+              [
+                197.5,
+                "1"
+              ],
+              [
+                213.5,
+                "1"
+              ],
+              [
+                230.5,
+                "1"
+              ],
+              [
+                247.7,
+                "1"
+              ],
+              [
+                264.2,
+                "1"
+              ],
+              [
+                281.1,
+                "1"
+              ],
+              [
+                296.2,
+                "1"
+              ],
+              [
+                314.5,
+                "1"
+              ],
+              [
+                329.2,
+                "1"
+              ],
+              [
+                347.4,
+                "1"
+              ],
+              [
+                363.9,
+                "1"
+              ],
+              [
+                379.9,
+                "1"
+              ],
+              [
+                397.8,
+                "1"
+              ],
+              [
+                414.3,
+                "1"
+              ],
+              [
+                429.5,
+                "1"
+              ],
+              [
+                447.6,
+                "1"
+              ],
+              [
+                463.8,
+                "1"
+              ],
+              [
+                479.8,
+                "1"
+              ],
+              [
+                496.6,
+                "1"
+              ],
+              [
+                514.1,
+                "1"
+              ],
+              [
+                530.8,
+                "1"
+              ],
+              [
+                546.2,
+                "1"
+              ],
+              [
+                562.6,
+                "1"
+              ],
+              [
+                579.6,
+                "1"
+              ],
+              [
+                597.6,
+                "1"
+              ],
+              [
+                613.9,
+                "1"
+              ],
+              [
+                629.2,
+                "1"
+              ],
+              [
+                647.3,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1209.9,
+            "intervalMin": 9.6,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.3,
+            "intervalMax": 19.1,
+            "over16_7ms": 33,
+            "over33_3ms": 0,
+            "firstPaintMs": 127,
+            "lastPaintMs": 1209.9,
+            "transitionEvents": [
+              {
+                "t": 92.7,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 409.9,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.1,
+                "1"
+              ],
+              [
+                9.7,
+                "1"
+              ],
+              [
+                25.7,
+                "1"
+              ],
+              [
+                42.6,
+                "1"
+              ],
+              [
+                58.6,
+                "1"
+              ],
+              [
+                76.8,
+                "1"
+              ],
+              [
+                92.7,
+                "1"
+              ],
+              [
+                109.9,
+                "1"
+              ],
+              [
+                127,
+                "1"
+              ],
+              [
+                143.3,
+                "1"
+              ],
+              [
+                159.6,
+                "1"
+              ],
+              [
+                177.1,
+                "1"
+              ],
+              [
+                192.7,
+                "1"
+              ],
+              [
+                209.2,
+                "1"
+              ],
+              [
+                227.7,
+                "1"
+              ],
+              [
+                243.3,
+                "1"
+              ],
+              [
+                259.2,
+                "1"
+              ],
+              [
+                277.1,
+                "1"
+              ],
+              [
+                294.2,
+                "1"
+              ],
+              [
+                311.4,
+                "1"
+              ],
+              [
+                327.1,
+                "1"
+              ],
+              [
+                344,
+                "1"
+              ],
+              [
+                359.6,
+                "1"
+              ],
+              [
+                377.9,
+                "1"
+              ],
+              [
+                394.5,
+                "1"
+              ],
+              [
+                410.1,
+                "1"
+              ],
+              [
+                425.8,
+                "1"
+              ],
+              [
+                442.8,
+                "1"
+              ],
+              [
+                458.5,
+                "1"
+              ],
+              [
+                477.6,
+                "1"
+              ],
+              [
+                492.8,
+                "1"
+              ],
+              [
+                510.1,
+                "1"
+              ],
+              [
+                527.5,
+                "1"
+              ],
+              [
+                543.2,
+                "1"
+              ],
+              [
+                559.5,
+                "1"
+              ],
+              [
+                577.5,
+                "1"
+              ],
+              [
+                594.1,
+                "1"
+              ],
+              [
+                610.1,
+                "1"
+              ],
+              [
+                626.3,
+                "1"
+              ],
+              [
+                642.7,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1209.1,
+            "intervalMin": 8.3,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.6,
+            "intervalMax": 18.7,
+            "over16_7ms": 25,
+            "over33_3ms": 0,
+            "firstPaintMs": 126.5,
+            "lastPaintMs": 1209.1,
+            "transitionEvents": [
+              {
+                "t": 91.4,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 409.3,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.2,
+                "1"
+              ],
+              [
+                8.5,
+                "1"
+              ],
+              [
+                25.9,
+                "1"
+              ],
+              [
+                41.5,
+                "1"
+              ],
+              [
+                59.2,
+                "1"
+              ],
+              [
+                75.6,
+                "1"
+              ],
+              [
+                91.5,
+                "1"
+              ],
+              [
+                108,
+                "1"
+              ],
+              [
+                126.5,
+                "1"
+              ],
+              [
+                141.7,
+                "1"
+              ],
+              [
+                157.9,
+                "1"
+              ],
+              [
+                174.6,
+                "1"
+              ],
+              [
+                192.8,
+                "1"
+              ],
+              [
+                207.8,
+                "1"
+              ],
+              [
+                226.1,
+                "1"
+              ],
+              [
+                241.5,
+                "1"
+              ],
+              [
+                260,
+                "1"
+              ],
+              [
+                276.4,
+                "1"
+              ],
+              [
+                291.6,
+                "1"
+              ],
+              [
+                307.8,
+                "1"
+              ],
+              [
+                324.3,
+                "1"
+              ],
+              [
+                342.1,
+                "1"
+              ],
+              [
+                358.3,
+                "1"
+              ],
+              [
+                374.4,
+                "1"
+              ],
+              [
+                393,
+                "1"
+              ],
+              [
+                409.4,
+                "1"
+              ],
+              [
+                424,
+                "1"
+              ],
+              [
+                441.6,
+                "1"
+              ],
+              [
+                457.7,
+                "1"
+              ],
+              [
+                475.2,
+                "1"
+              ],
+              [
+                491,
+                "1"
+              ],
+              [
+                507.3,
+                "1"
+              ],
+              [
+                525.9,
+                "1"
+              ],
+              [
+                541.4,
+                "1"
+              ],
+              [
+                558.8,
+                "1"
+              ],
+              [
+                574.3,
+                "1"
+              ],
+              [
+                592.5,
+                "1"
+              ],
+              [
+                607.8,
+                "1"
+              ],
+              [
+                625.8,
+                "1"
+              ],
+              [
+                640.5,
+                "1"
+              ]
+            ]
+          }
+        ],
+        "exit": [
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1210.6,
+            "intervalMin": 9.5,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.4,
+            "intervalMax": 19.1,
+            "over16_7ms": 28,
+            "over33_3ms": 0,
+            "firstPaintMs": 1,
+            "lastPaintMs": 259.6,
+            "transitionEvents": [
+              {
+                "t": 78.8,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 376,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                1,
+                "1"
+              ],
+              [
+                10.5,
+                "1"
+              ],
+              [
+                26.7,
+                "1"
+              ],
+              [
+                42.8,
+                "1"
+              ],
+              [
+                59.9,
+                "1"
+              ],
+              [
+                79,
+                "1"
+              ],
+              [
+                94.4,
+                "1"
+              ],
+              [
+                110.6,
+                "1"
+              ],
+              [
+                128.2,
+                "1"
+              ],
+              [
+                144,
+                "1"
+              ],
+              [
+                161.4,
+                "1"
+              ],
+              [
+                176.2,
+                "1"
+              ],
+              [
+                194.6,
+                "1"
+              ],
+              [
+                210.7,
+                "1"
+              ],
+              [
+                227.7,
+                "1"
+              ],
+              [
+                243.7,
+                "1"
+              ],
+              [
+                259.6,
+                "1"
+              ],
+              [
+                277.7,
+                "1"
+              ],
+              [
+                292.9,
+                "1"
+              ],
+              [
+                309.5,
+                "1"
+              ],
+              [
+                325.9,
+                "1"
+              ],
+              [
+                344.6,
+                "1"
+              ],
+              [
+                360.1,
+                "1"
+              ],
+              [
+                376.3,
+                "1"
+              ],
+              [
+                392.7,
+                "1"
+              ],
+              [
+                409.9,
+                "1"
+              ],
+              [
+                425.7,
+                "1"
+              ],
+              [
+                442.4,
+                "1"
+              ],
+              [
+                460.9,
+                "1"
+              ],
+              [
+                477.4,
+                "1"
+              ],
+              [
+                494.1,
+                "1"
+              ],
+              [
+                509.2,
+                "1"
+              ],
+              [
+                527.2,
+                "1"
+              ],
+              [
+                544.1,
+                "1"
+              ],
+              [
+                560.5,
+                "1"
+              ],
+              [
+                577.2,
+                "1"
+              ],
+              [
+                593.9,
+                "1"
+              ],
+              [
+                611,
+                "1"
+              ],
+              [
+                626.8,
+                "1"
+              ],
+              [
+                642.4,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1209.4,
+            "intervalMin": 10.9,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.4,
+            "intervalMax": 18.8,
+            "over16_7ms": 31,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.7,
+            "lastPaintMs": 261.8,
+            "transitionEvents": [
+              {
+                "t": 78.6,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 378.5,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.7,
+                "1"
+              ],
+              [
+                11.6,
+                "1"
+              ],
+              [
+                27.5,
+                "1"
+              ],
+              [
+                43.7,
+                "1"
+              ],
+              [
+                59.9,
+                "1"
+              ],
+              [
+                78.7,
+                "1"
+              ],
+              [
+                94.2,
+                "1"
+              ],
+              [
+                111.9,
+                "1"
+              ],
+              [
+                127.7,
+                "1"
+              ],
+              [
+                143.5,
+                "1"
+              ],
+              [
+                160.9,
+                "1"
+              ],
+              [
+                177.1,
+                "1"
+              ],
+              [
+                194.1,
+                "1"
+              ],
+              [
+                211.8,
+                "1"
+              ],
+              [
+                228.7,
+                "1"
+              ],
+              [
+                243.4,
+                "1"
+              ],
+              [
+                261.8,
+                "1"
+              ],
+              [
+                278.5,
+                "1"
+              ],
+              [
+                294.1,
+                "1"
+              ],
+              [
+                310.2,
+                "1"
+              ],
+              [
+                328.6,
+                "1"
+              ],
+              [
+                344.8,
+                "1"
+              ],
+              [
+                360.8,
+                "1"
+              ],
+              [
+                378.9,
+                "1"
+              ],
+              [
+                394.9,
+                "1"
+              ],
+              [
+                411.3,
+                "1"
+              ],
+              [
+                428.1,
+                "1"
+              ],
+              [
+                443.3,
+                "1"
+              ],
+              [
+                460.5,
+                "1"
+              ],
+              [
+                477,
+                "1"
+              ],
+              [
+                493.7,
+                "1"
+              ],
+              [
+                510.1,
+                "1"
+              ],
+              [
+                527.2,
+                "1"
+              ],
+              [
+                544.9,
+                "1"
+              ],
+              [
+                560.9,
+                "1"
+              ],
+              [
+                576.6,
+                "1"
+              ],
+              [
+                594.8,
+                "1"
+              ],
+              [
+                611.3,
+                "1"
+              ],
+              [
+                627.2,
+                "1"
+              ],
+              [
+                643.5,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1211.6,
+            "intervalMin": 11.2,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.3,
+            "intervalMax": 19.5,
+            "over16_7ms": 34,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.8,
+            "lastPaintMs": 262.1,
+            "transitionEvents": [
+              {
+                "t": 79.8,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 378.4,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.8,
+                "1"
+              ],
+              [
+                12,
+                "1"
+              ],
+              [
+                28.7,
+                "1"
+              ],
+              [
+                45.4,
+                "1"
+              ],
+              [
+                62.3,
+                "1"
+              ],
+              [
+                80,
+                "1"
+              ],
+              [
+                94.8,
+                "1"
+              ],
+              [
+                111.3,
+                "1"
+              ],
+              [
+                129.2,
+                "1"
+              ],
+              [
+                145.4,
+                "1"
+              ],
+              [
+                162.4,
+                "1"
+              ],
+              [
+                177.6,
+                "1"
+              ],
+              [
+                194.5,
+                "1"
+              ],
+              [
+                212.6,
+                "1"
+              ],
+              [
+                228.3,
+                "1"
+              ],
+              [
+                244,
+                "1"
+              ],
+              [
+                262.1,
+                "1"
+              ],
+              [
+                278.8,
+                "1"
+              ],
+              [
+                294.2,
+                "1"
+              ],
+              [
+                312.4,
+                "1"
+              ],
+              [
+                326.9,
+                "1"
+              ],
+              [
+                346.4,
+                "1"
+              ],
+              [
+                361.6,
+                "1"
+              ],
+              [
+                378.9,
+                "1"
+              ],
+              [
+                394.6,
+                "1"
+              ],
+              [
+                411.9,
+                "1"
+              ],
+              [
+                428.3,
+                "1"
+              ],
+              [
+                443.9,
+                "1"
+              ],
+              [
+                462.2,
+                "1"
+              ],
+              [
+                478.7,
+                "1"
+              ],
+              [
+                493.5,
+                "1"
+              ],
+              [
+                510.9,
+                "1"
+              ],
+              [
+                528.9,
+                "1"
+              ],
+              [
+                544.6,
+                "1"
+              ],
+              [
+                561.4,
+                "1"
+              ],
+              [
+                577.3,
+                "1"
+              ],
+              [
+                594.1,
+                "1"
+              ],
+              [
+                611.8,
+                "1"
+              ],
+              [
+                626.7,
+                "1"
+              ],
+              [
+                643.7,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1212.1,
+            "intervalMin": 11,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.6,
+            "intervalMax": 18.9,
+            "over16_7ms": 29,
+            "over33_3ms": 0,
+            "firstPaintMs": 1,
+            "lastPaintMs": 260.2,
+            "transitionEvents": [
+              {
+                "t": 79.5,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 377.3,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                1,
+                "1"
+              ],
+              [
+                12,
+                "1"
+              ],
+              [
+                28.8,
+                "1"
+              ],
+              [
+                44.1,
+                "1"
+              ],
+              [
+                60.7,
+                "1"
+              ],
+              [
+                79.6,
+                "1"
+              ],
+              [
+                94.9,
+                "1"
+              ],
+              [
+                112.9,
+                "1"
+              ],
+              [
+                127,
+                "1"
+              ],
+              [
+                144.9,
+                "1"
+              ],
+              [
+                161.5,
+                "1"
+              ],
+              [
+                177.5,
+                "1"
+              ],
+              [
+                194.5,
+                "1"
+              ],
+              [
+                212.2,
+                "1"
+              ],
+              [
+                228.4,
+                "1"
+              ],
+              [
+                244.1,
+                "1"
+              ],
+              [
+                260.2,
+                "1"
+              ],
+              [
+                276.9,
+                "1"
+              ],
+              [
+                294.1,
+                "1"
+              ],
+              [
+                310.8,
+                "1"
+              ],
+              [
+                326.7,
+                "1"
+              ],
+              [
+                343.8,
+                "1"
+              ],
+              [
+                361.6,
+                "1"
+              ],
+              [
+                377.6,
+                "1"
+              ],
+              [
+                393.2,
+                "1"
+              ],
+              [
+                411.8,
+                "1"
+              ],
+              [
+                427.8,
+                "1"
+              ],
+              [
+                443.8,
+                "1"
+              ],
+              [
+                460,
+                "1"
+              ],
+              [
+                476.6,
+                "1"
+              ],
+              [
+                494.5,
+                "1"
+              ],
+              [
+                511,
+                "1"
+              ],
+              [
+                527.5,
+                "1"
+              ],
+              [
+                544.3,
+                "1"
+              ],
+              [
+                561.4,
+                "1"
+              ],
+              [
+                576.4,
+                "1"
+              ],
+              [
+                593,
+                "1"
+              ],
+              [
+                611.6,
+                "1"
+              ],
+              [
+                628.3,
+                "1"
+              ],
+              [
+                643.8,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1209.8,
+            "intervalMin": 10.9,
+            "intervalMedian": 16.2,
+            "intervalP95": 18.6,
+            "intervalMax": 19,
+            "over16_7ms": 26,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.7,
+            "lastPaintMs": 259.7,
+            "transitionEvents": [
+              {
+                "t": 77.6,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 378.1,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.7,
+                "1"
+              ],
+              [
+                11.6,
+                "1"
+              ],
+              [
+                27.9,
+                "1"
+              ],
+              [
+                43.7,
+                "1"
+              ],
+              [
+                59.7,
+                "1"
+              ],
+              [
+                77.8,
+                "1"
+              ],
+              [
+                93.9,
+                "1"
+              ],
+              [
+                112.4,
+                "1"
+              ],
+              [
+                128.8,
+                "1"
+              ],
+              [
+                145.7,
+                "1"
+              ],
+              [
+                161.9,
+                "1"
+              ],
+              [
+                177.1,
+                "1"
+              ],
+              [
+                193.1,
+                "1"
+              ],
+              [
+                210.3,
+                "1"
+              ],
+              [
+                228.1,
+                "1"
+              ],
+              [
+                243.8,
+                "1"
+              ],
+              [
+                259.7,
+                "1"
+              ],
+              [
+                278.4,
+                "1"
+              ],
+              [
+                294.5,
+                "1"
+              ],
+              [
+                310.5,
+                "1"
+              ],
+              [
+                326.7,
+                "1"
+              ],
+              [
+                344.1,
+                "1"
+              ],
+              [
+                360.1,
+                "1"
+              ],
+              [
+                378.7,
+                "1"
+              ],
+              [
+                394.2,
+                "1"
+              ],
+              [
+                411.4,
+                "1"
+              ],
+              [
+                427.5,
+                "1"
+              ],
+              [
+                443.5,
+                "1"
+              ],
+              [
+                459.5,
+                "1"
+              ],
+              [
+                477.4,
+                "1"
+              ],
+              [
+                493.9,
+                "1"
+              ],
+              [
+                510.1,
+                "1"
+              ],
+              [
+                526,
+                "1"
+              ],
+              [
+                544.6,
+                "1"
+              ],
+              [
+                561.1,
+                "1"
+              ],
+              [
+                577.9,
+                "1"
+              ],
+              [
+                592.6,
+                "1"
+              ],
+              [
+                610.5,
+                "1"
+              ],
+              [
+                627.8,
+                "1"
+              ],
+              [
+                643.4,
+                "1"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "side-panel": {
+      "panel": "[data-side-panel]",
+      "enter": {
+        "runs": 5,
+        "meanFrames": 72.8,
+        "meanPaintedFrames": 65,
+        "medianIntervalMs": 16.4,
+        "p95IntervalMs": 19.6,
+        "maxIntervalMs": 66,
+        "meanFirstPaintMs": 143.2,
+        "meanLastPaintMs": 1210.5,
+        "over16_7Total": 140,
+        "over33_3Total": 5,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": [
+          "transitionstart:width:0",
+          "transitionend:width:300"
+        ]
+      },
+      "exit": {
+        "runs": 5,
+        "meanFrames": 73.6,
+        "meanPaintedFrames": 16.8,
+        "medianIntervalMs": 16.5,
+        "p95IntervalMs": 18.7,
+        "maxIntervalMs": 35.9,
+        "meanFirstPaintMs": 0.6,
+        "meanLastPaintMs": 258.7,
+        "over16_7Total": 149,
+        "over33_3Total": 1,
+        "meanMountMs": null,
+        "meanUnmountMs": null,
+        "transitionDurationsSeen": [
+          "transitionstart:width:0",
+          "transitionend:width:300"
+        ]
+      },
+      "samples": {
+        "enter": [
+          {
+            "frames": 72,
+            "paintedFrames": 64,
+            "windowMs": 1211.3,
+            "intervalMin": 1.2,
+            "intervalMedian": 16.3,
+            "intervalP95": 19.6,
+            "intervalMax": 66,
+            "over16_7ms": 28,
+            "over33_3ms": 1,
+            "firstPaintMs": 163.4,
+            "lastPaintMs": 1211.3,
+            "transitionEvents": [
+              {
+                "t": 162.1,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 412.4,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.2,
+                "1"
+              ],
+              [
+                13.2,
+                "1"
+              ],
+              [
+                28.7,
+                "1"
+              ],
+              [
+                44.8,
+                "1"
+              ],
+              [
+                61.6,
+                "1"
+              ],
+              [
+                82,
+                "1"
+              ],
+              [
+                96.2,
+                "1"
+              ],
+              [
+                162.2,
+                "1"
+              ],
+              [
+                163.4,
+                "1"
+              ],
+              [
+                179.3,
+                "1"
+              ],
+              [
+                197.1,
+                "1"
+              ],
+              [
+                213.1,
+                "1"
+              ],
+              [
+                230,
+                "1"
+              ],
+              [
+                245.7,
+                "1"
+              ],
+              [
+                263.6,
+                "1"
+              ],
+              [
+                280.2,
+                "1"
+              ],
+              [
+                296,
+                "1"
+              ],
+              [
+                311.9,
+                "1"
+              ],
+              [
+                328.9,
+                "1"
+              ],
+              [
+                346.4,
+                "1"
+              ],
+              [
+                363.3,
+                "1"
+              ],
+              [
+                378.6,
+                "1"
+              ],
+              [
+                395.4,
+                "1"
+              ],
+              [
+                412.7,
+                "1"
+              ],
+              [
+                429,
+                "1"
+              ],
+              [
+                448.6,
+                "1"
+              ],
+              [
+                461.6,
+                "1"
+              ],
+              [
+                479.4,
+                "1"
+              ],
+              [
+                495.5,
+                "1"
+              ],
+              [
+                511.4,
+                "1"
+              ],
+              [
+                528.8,
+                "1"
+              ],
+              [
+                545,
+                "1"
+              ],
+              [
+                566.1,
+                "1"
+              ],
+              [
+                579.3,
+                "1"
+              ],
+              [
+                594.9,
+                "1"
+              ],
+              [
+                613.1,
+                "1"
+              ],
+              [
+                629.5,
+                "1"
+              ],
+              [
+                644.6,
+                "1"
+              ],
+              [
+                662.2,
+                "1"
+              ],
+              [
+                678.2,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 73,
+            "paintedFrames": 65,
+            "windowMs": 1211.6,
+            "intervalMin": 0.9,
+            "intervalMedian": 16.4,
+            "intervalP95": 18.7,
+            "intervalMax": 46.9,
+            "over16_7ms": 27,
+            "over33_3ms": 1,
+            "firstPaintMs": 154.2,
+            "lastPaintMs": 1211.6,
+            "transitionEvents": [
+              {
+                "t": 125.5,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 394.9,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.6,
+                "1"
+              ],
+              [
+                11.4,
+                "1"
+              ],
+              [
+                27.5,
+                "1"
+              ],
+              [
+                44.1,
+                "1"
+              ],
+              [
+                61.8,
+                "1"
+              ],
+              [
+                78.8,
+                "1"
+              ],
+              [
+                125.7,
+                "1"
+              ],
+              [
+                126.6,
+                "1"
+              ],
+              [
+                154.2,
+                "1"
+              ],
+              [
+                160.4,
+                "1"
+              ],
+              [
+                176.8,
+                "1"
+              ],
+              [
+                195.1,
+                "1"
+              ],
+              [
+                211.8,
+                "1"
+              ],
+              [
+                227.4,
+                "1"
+              ],
+              [
+                243.5,
+                "1"
+              ],
+              [
+                261.9,
+                "1"
+              ],
+              [
+                278.1,
+                "1"
+              ],
+              [
+                295.1,
+                "1"
+              ],
+              [
+                311.3,
+                "1"
+              ],
+              [
+                328.5,
+                "1"
+              ],
+              [
+                345.2,
+                "1"
+              ],
+              [
+                360.8,
+                "1"
+              ],
+              [
+                377,
+                "1"
+              ],
+              [
+                395.3,
+                "1"
+              ],
+              [
+                411.2,
+                "1"
+              ],
+              [
+                427.1,
+                "1"
+              ],
+              [
+                443,
+                "1"
+              ],
+              [
+                461.7,
+                "1"
+              ],
+              [
+                478.3,
+                "1"
+              ],
+              [
+                494.1,
+                "1"
+              ],
+              [
+                510.9,
+                "1"
+              ],
+              [
+                528.4,
+                "1"
+              ],
+              [
+                544.9,
+                "1"
+              ],
+              [
+                560.6,
+                "1"
+              ],
+              [
+                576.7,
+                "1"
+              ],
+              [
+                594.7,
+                "1"
+              ],
+              [
+                611.1,
+                "1"
+              ],
+              [
+                627.1,
+                "1"
+              ],
+              [
+                643,
+                "1"
+              ],
+              [
+                661.4,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 73,
+            "paintedFrames": 65,
+            "windowMs": 1209.5,
+            "intervalMin": 1.2,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.5,
+            "intervalMax": 46.6,
+            "over16_7ms": 28,
+            "over33_3ms": 1,
+            "firstPaintMs": 144.4,
+            "lastPaintMs": 1209.5,
+            "transitionEvents": [
+              {
+                "t": 125.2,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 394.4,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.7,
+                "1"
+              ],
+              [
+                11.1,
+                "1"
+              ],
+              [
+                27.8,
+                "1"
+              ],
+              [
+                43.1,
+                "1"
+              ],
+              [
+                61.3,
+                "1"
+              ],
+              [
+                78.6,
+                "1"
+              ],
+              [
+                125.2,
+                "1"
+              ],
+              [
+                126.4,
+                "1"
+              ],
+              [
+                144.4,
+                "1"
+              ],
+              [
+                160.9,
+                "1"
+              ],
+              [
+                177.4,
+                "1"
+              ],
+              [
+                195.3,
+                "1"
+              ],
+              [
+                211,
+                "1"
+              ],
+              [
+                226.6,
+                "1"
+              ],
+              [
+                244,
+                "1"
+              ],
+              [
+                261.2,
+                "1"
+              ],
+              [
+                278.2,
+                "1"
+              ],
+              [
+                294.8,
+                "1"
+              ],
+              [
+                310.5,
+                "1"
+              ],
+              [
+                328.1,
+                "1"
+              ],
+              [
+                344.5,
+                "1"
+              ],
+              [
+                360.5,
+                "1"
+              ],
+              [
+                376.3,
+                "1"
+              ],
+              [
+                394.8,
+                "1"
+              ],
+              [
+                410.8,
+                "1"
+              ],
+              [
+                426.8,
+                "1"
+              ],
+              [
+                443.1,
+                "1"
+              ],
+              [
+                459.3,
+                "1"
+              ],
+              [
+                477.4,
+                "1"
+              ],
+              [
+                494.3,
+                "1"
+              ],
+              [
+                510.2,
+                "1"
+              ],
+              [
+                527.6,
+                "1"
+              ],
+              [
+                544.1,
+                "1"
+              ],
+              [
+                559.5,
+                "1"
+              ],
+              [
+                576.1,
+                "1"
+              ],
+              [
+                594.4,
+                "1"
+              ],
+              [
+                609.1,
+                "1"
+              ],
+              [
+                627.1,
+                "1"
+              ],
+              [
+                642.9,
+                "1"
+              ],
+              [
+                659.8,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 72,
+            "paintedFrames": 65,
+            "windowMs": 1208.4,
+            "intervalMin": 1.3,
+            "intervalMedian": 16.7,
+            "intervalP95": 18.3,
+            "intervalMax": 48.4,
+            "over16_7ms": 33,
+            "over33_3ms": 2,
+            "firstPaintMs": 126.6,
+            "lastPaintMs": 1208.4,
+            "transitionEvents": [
+              {
+                "t": 125.3,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 407.6,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.5,
+                "1"
+              ],
+              [
+                9.2,
+                "1"
+              ],
+              [
+                26.5,
+                "1"
+              ],
+              [
+                42.9,
+                "1"
+              ],
+              [
+                59.6,
+                "1"
+              ],
+              [
+                76.9,
+                "1"
+              ],
+              [
+                125.3,
+                "1"
+              ],
+              [
+                126.6,
+                "1"
+              ],
+              [
+                142.9,
+                "1"
+              ],
+              [
+                159.5,
+                "1"
+              ],
+              [
+                175.2,
+                "1"
+              ],
+              [
+                207.7,
+                "1"
+              ],
+              [
+                211.6,
+                "1"
+              ],
+              [
+                225.7,
+                "1"
+              ],
+              [
+                241.7,
+                "1"
+              ],
+              [
+                259.7,
+                "1"
+              ],
+              [
+                276.3,
+                "1"
+              ],
+              [
+                293.1,
+                "1"
+              ],
+              [
+                309.1,
+                "1"
+              ],
+              [
+                342.6,
+                "1"
+              ],
+              [
+                359.8,
+                "1"
+              ],
+              [
+                375.1,
+                "1"
+              ],
+              [
+                392,
+                "1"
+              ],
+              [
+                408.1,
+                "1"
+              ],
+              [
+                426.2,
+                "1"
+              ],
+              [
+                441.8,
+                "1"
+              ],
+              [
+                459.4,
+                "1"
+              ],
+              [
+                476,
+                "1"
+              ],
+              [
+                491.9,
+                "1"
+              ],
+              [
+                508,
+                "1"
+              ],
+              [
+                526.1,
+                "1"
+              ],
+              [
+                542.8,
+                "1"
+              ],
+              [
+                558.8,
+                "1"
+              ],
+              [
+                574.8,
+                "1"
+              ],
+              [
+                592.9,
+                "1"
+              ],
+              [
+                609.4,
+                "1"
+              ],
+              [
+                626.5,
+                "1"
+              ],
+              [
+                641.9,
+                "1"
+              ],
+              [
+                659.7,
+                "1"
+              ],
+              [
+                676.5,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 66,
+            "windowMs": 1211.7,
+            "intervalMin": 9.6,
+            "intervalMedian": 16.3,
+            "intervalP95": 18.8,
+            "intervalMax": 24.7,
+            "over16_7ms": 24,
+            "over33_3ms": 0,
+            "firstPaintMs": 127.2,
+            "lastPaintMs": 1211.7,
+            "transitionEvents": [
+              {
+                "t": 101.5,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 411.6,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.1,
+                "1"
+              ],
+              [
+                11.6,
+                "1"
+              ],
+              [
+                28.1,
+                "1"
+              ],
+              [
+                43.5,
+                "1"
+              ],
+              [
+                59.5,
+                "1"
+              ],
+              [
+                76.8,
+                "1"
+              ],
+              [
+                101.5,
+                "1"
+              ],
+              [
+                111.1,
+                "1"
+              ],
+              [
+                127.2,
+                "1"
+              ],
+              [
+                147.1,
+                "1"
+              ],
+              [
+                161.9,
+                "1"
+              ],
+              [
+                177.3,
+                "1"
+              ],
+              [
+                195.1,
+                "1"
+              ],
+              [
+                212,
+                "1"
+              ],
+              [
+                227.8,
+                "1"
+              ],
+              [
+                243.8,
+                "1"
+              ],
+              [
+                259.9,
+                "1"
+              ],
+              [
+                278.5,
+                "1"
+              ],
+              [
+                295.1,
+                "1"
+              ],
+              [
+                311.5,
+                "1"
+              ],
+              [
+                326.9,
+                "1"
+              ],
+              [
+                343.6,
+                "1"
+              ],
+              [
+                361.3,
+                "1"
+              ],
+              [
+                377.3,
+                "1"
+              ],
+              [
+                393.2,
+                "1"
+              ],
+              [
+                412,
+                "1"
+              ],
+              [
+                428.2,
+                "1"
+              ],
+              [
+                444.8,
+                "1"
+              ],
+              [
+                459.9,
+                "1"
+              ],
+              [
+                478.1,
+                "1"
+              ],
+              [
+                494.1,
+                "1"
+              ],
+              [
+                510.4,
+                "1"
+              ],
+              [
+                526.4,
+                "1"
+              ],
+              [
+                544.8,
+                "1"
+              ],
+              [
+                561.1,
+                "1"
+              ],
+              [
+                577.2,
+                "1"
+              ],
+              [
+                593.1,
+                "1"
+              ],
+              [
+                611.7,
+                "1"
+              ],
+              [
+                627.1,
+                "1"
+              ],
+              [
+                643.9,
+                "1"
+              ]
+            ]
+          }
+        ],
+        "exit": [
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1211.8,
+            "intervalMin": 9.6,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.4,
+            "intervalMax": 24.1,
+            "over16_7ms": 33,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.7,
+            "lastPaintMs": 261.2,
+            "transitionEvents": [
+              {
+                "t": 85.2,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 377.3,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.7,
+                "1"
+              ],
+              [
+                11,
+                "1"
+              ],
+              [
+                27,
+                "1"
+              ],
+              [
+                44.7,
+                "1"
+              ],
+              [
+                61.1,
+                "1"
+              ],
+              [
+                85.2,
+                "1"
+              ],
+              [
+                94.8,
+                "1"
+              ],
+              [
+                112.3,
+                "1"
+              ],
+              [
+                128.7,
+                "1"
+              ],
+              [
+                143.9,
+                "1"
+              ],
+              [
+                162.5,
+                "1"
+              ],
+              [
+                177,
+                "1"
+              ],
+              [
+                193.8,
+                "1"
+              ],
+              [
+                211.7,
+                "1"
+              ],
+              [
+                228.1,
+                "1"
+              ],
+              [
+                244.2,
+                "1"
+              ],
+              [
+                261.2,
+                "1"
+              ],
+              [
+                278.7,
+                "1"
+              ],
+              [
+                295.5,
+                "1"
+              ],
+              [
+                311.2,
+                "1"
+              ],
+              [
+                328.1,
+                "1"
+              ],
+              [
+                345.3,
+                "1"
+              ],
+              [
+                362.2,
+                "1"
+              ],
+              [
+                378,
+                "1"
+              ],
+              [
+                394.1,
+                "1"
+              ],
+              [
+                411.8,
+                "1"
+              ],
+              [
+                428.2,
+                "1"
+              ],
+              [
+                445.2,
+                "1"
+              ],
+              [
+                460.1,
+                "1"
+              ],
+              [
+                476.6,
+                "1"
+              ],
+              [
+                495,
+                "1"
+              ],
+              [
+                510.8,
+                "1"
+              ],
+              [
+                527.7,
+                "1"
+              ],
+              [
+                543.6,
+                "1"
+              ],
+              [
+                561.6,
+                "1"
+              ],
+              [
+                578.2,
+                "1"
+              ],
+              [
+                593.5,
+                "1"
+              ],
+              [
+                611.8,
+                "1"
+              ],
+              [
+                628.1,
+                "1"
+              ],
+              [
+                644.2,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1210.3,
+            "intervalMin": 10,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.2,
+            "intervalMax": 18.4,
+            "over16_7ms": 29,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.3,
+            "lastPaintMs": 259.8,
+            "transitionEvents": [
+              {
+                "t": 76.4,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 376.3,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.3,
+                "1"
+              ],
+              [
+                10.3,
+                "1"
+              ],
+              [
+                26.8,
+                "1"
+              ],
+              [
+                42.8,
+                "1"
+              ],
+              [
+                59.5,
+                "1"
+              ],
+              [
+                76.5,
+                "1"
+              ],
+              [
+                93.5,
+                "1"
+              ],
+              [
+                109.8,
+                "1"
+              ],
+              [
+                125.9,
+                "1"
+              ],
+              [
+                144.1,
+                "1"
+              ],
+              [
+                160.7,
+                "1"
+              ],
+              [
+                176.4,
+                "1"
+              ],
+              [
+                192.5,
+                "1"
+              ],
+              [
+                210.7,
+                "1"
+              ],
+              [
+                227.3,
+                "1"
+              ],
+              [
+                243.1,
+                "1"
+              ],
+              [
+                259.8,
+                "1"
+              ],
+              [
+                277.6,
+                "1"
+              ],
+              [
+                294.1,
+                "1"
+              ],
+              [
+                310.6,
+                "1"
+              ],
+              [
+                327,
+                "1"
+              ],
+              [
+                344,
+                "1"
+              ],
+              [
+                360.7,
+                "1"
+              ],
+              [
+                377,
+                "1"
+              ],
+              [
+                392.7,
+                "1"
+              ],
+              [
+                410.3,
+                "1"
+              ],
+              [
+                426.8,
+                "1"
+              ],
+              [
+                442.7,
+                "1"
+              ],
+              [
+                458.8,
+                "1"
+              ],
+              [
+                476.1,
+                "1"
+              ],
+              [
+                493.7,
+                "1"
+              ],
+              [
+                509.5,
+                "1"
+              ],
+              [
+                525.5,
+                "1"
+              ],
+              [
+                543.9,
+                "1"
+              ],
+              [
+                559.8,
+                "1"
+              ],
+              [
+                576.2,
+                "1"
+              ],
+              [
+                593,
+                "1"
+              ],
+              [
+                610.6,
+                "1"
+              ],
+              [
+                627,
+                "1"
+              ],
+              [
+                642,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 74,
+            "paintedFrames": 17,
+            "windowMs": 1212.8,
+            "intervalMin": 11.2,
+            "intervalMedian": 16.6,
+            "intervalP95": 18.4,
+            "intervalMax": 18.5,
+            "over16_7ms": 27,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.3,
+            "lastPaintMs": 262.5,
+            "transitionEvents": [
+              {
+                "t": 79.6,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 379.4,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.3,
+                "1"
+              ],
+              [
+                11.5,
+                "1"
+              ],
+              [
+                29.2,
+                "1"
+              ],
+              [
+                45.2,
+                "1"
+              ],
+              [
+                61.2,
+                "1"
+              ],
+              [
+                79.7,
+                "1"
+              ],
+              [
+                96.3,
+                "1"
+              ],
+              [
+                111.8,
+                "1"
+              ],
+              [
+                128.4,
+                "1"
+              ],
+              [
+                146.6,
+                "1"
+              ],
+              [
+                163,
+                "1"
+              ],
+              [
+                179,
+                "1"
+              ],
+              [
+                195,
+                "1"
+              ],
+              [
+                211.8,
+                "1"
+              ],
+              [
+                227.9,
+                "1"
+              ],
+              [
+                245.7,
+                "1"
+              ],
+              [
+                262.5,
+                "1"
+              ],
+              [
+                279.7,
+                "1"
+              ],
+              [
+                296.3,
+                "1"
+              ],
+              [
+                313,
+                "1"
+              ],
+              [
+                328.3,
+                "1"
+              ],
+              [
+                344.6,
+                "1"
+              ],
+              [
+                363,
+                "1"
+              ],
+              [
+                380,
+                "1"
+              ],
+              [
+                395,
+                "1"
+              ],
+              [
+                412.8,
+                "1"
+              ],
+              [
+                429.2,
+                "1"
+              ],
+              [
+                446,
+                "1"
+              ],
+              [
+                461.2,
+                "1"
+              ],
+              [
+                479.3,
+                "1"
+              ],
+              [
+                495.9,
+                "1"
+              ],
+              [
+                512.6,
+                "1"
+              ],
+              [
+                529.3,
+                "1"
+              ],
+              [
+                546,
+                "1"
+              ],
+              [
+                562.5,
+                "1"
+              ],
+              [
+                578.5,
+                "1"
+              ],
+              [
+                594.2,
+                "1"
+              ],
+              [
+                611.3,
+                "1"
+              ],
+              [
+                627.4,
+                "1"
+              ],
+              [
+                645.9,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 73,
+            "paintedFrames": 16,
+            "windowMs": 1215.1,
+            "intervalMin": 1.8,
+            "intervalMedian": 16.3,
+            "intervalP95": 18.7,
+            "intervalMax": 35.9,
+            "over16_7ms": 30,
+            "over33_3ms": 1,
+            "firstPaintMs": 0.8,
+            "lastPaintMs": 248,
+            "transitionEvents": [
+              {
+                "t": 82.8,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 363.4,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.8,
+                "1"
+              ],
+              [
+                15.3,
+                "1"
+              ],
+              [
+                31.8,
+                "1"
+              ],
+              [
+                47.1,
+                "1"
+              ],
+              [
+                83,
+                "1"
+              ],
+              [
+                84.8,
+                "1"
+              ],
+              [
+                97.9,
+                "1"
+              ],
+              [
+                115.3,
+                "1"
+              ],
+              [
+                131.6,
+                "1"
+              ],
+              [
+                147.8,
+                "1"
+              ],
+              [
+                165.2,
+                "1"
+              ],
+              [
+                182.2,
+                "1"
+              ],
+              [
+                197.2,
+                "1"
+              ],
+              [
+                213.9,
+                "1"
+              ],
+              [
+                232,
+                "1"
+              ],
+              [
+                248,
+                "1"
+              ],
+              [
+                264.8,
+                "1"
+              ],
+              [
+                282,
+                "1"
+              ],
+              [
+                298.8,
+                "1"
+              ],
+              [
+                314.6,
+                "1"
+              ],
+              [
+                330.6,
+                "1"
+              ],
+              [
+                346.7,
+                "1"
+              ],
+              [
+                364,
+                "1"
+              ],
+              [
+                381.7,
+                "1"
+              ],
+              [
+                397.2,
+                "1"
+              ],
+              [
+                413,
+                "1"
+              ],
+              [
+                431.5,
+                "1"
+              ],
+              [
+                447.5,
+                "1"
+              ],
+              [
+                463.5,
+                "1"
+              ],
+              [
+                479.6,
+                "1"
+              ],
+              [
+                498.3,
+                "1"
+              ],
+              [
+                514.3,
+                "1"
+              ],
+              [
+                530.4,
+                "1"
+              ],
+              [
+                548.4,
+                "1"
+              ],
+              [
+                565,
+                "1"
+              ],
+              [
+                598,
+                "1"
+              ],
+              [
+                613.1,
+                "1"
+              ],
+              [
+                631.8,
+                "1"
+              ],
+              [
+                647.2,
+                "1"
+              ],
+              [
+                664.7,
+                "1"
+              ]
+            ]
+          },
+          {
+            "frames": 73,
+            "paintedFrames": 17,
+            "windowMs": 1211.5,
+            "intervalMin": 8.8,
+            "intervalMedian": 16.5,
+            "intervalP95": 18.7,
+            "intervalMax": 32.1,
+            "over16_7ms": 30,
+            "over33_3ms": 0,
+            "firstPaintMs": 0.7,
+            "lastPaintMs": 261.9,
+            "transitionEvents": [
+              {
+                "t": 82.2,
+                "type": "transitionstart",
+                "property": "width",
+                "elapsed": 0
+              },
+              {
+                "t": 378.2,
+                "type": "transitionend",
+                "property": "width",
+                "elapsed": 300
+              }
+            ],
+            "mountMutations": [],
+            "opacityTrack": [
+              [
+                0.7,
+                "1"
+              ],
+              [
+                9.5,
+                "1"
+              ],
+              [
+                28.2,
+                "1"
+              ],
+              [
+                44.8,
+                "1"
+              ],
+              [
+                60.2,
+                "1"
+              ],
+              [
+                82.3,
+                "1"
+              ],
+              [
+                95.2,
+                "1"
+              ],
+              [
+                111.8,
+                "1"
+              ],
+              [
+                127.1,
+                "1"
+              ],
+              [
+                144.2,
+                "1"
+              ],
+              [
+                161.7,
+                "1"
+              ],
+              [
+                177.9,
+                "1"
+              ],
+              [
+                193.8,
+                "1"
+              ],
+              [
+                209.9,
+                "1"
+              ],
+              [
+                228.3,
+                "1"
+              ],
+              [
+                244.5,
+                "1"
+              ],
+              [
+                261.9,
+                "1"
+              ],
+              [
+                276.5,
+                "1"
+              ],
+              [
+                295.3,
+                "1"
+              ],
+              [
+                311.9,
+                "1"
+              ],
+              [
+                327.5,
+                "1"
+              ],
+              [
+                345.2,
+                "1"
+              ],
+              [
+                360.7,
+                "1"
+              ],
+              [
+                379.2,
+                "1"
+              ],
+              [
+                394.6,
+                "1"
+              ],
+              [
+                410.2,
+                "1"
+              ],
+              [
+                426,
+                "1"
+              ],
+              [
+                444.7,
+                "1"
+              ],
+              [
+                460,
+                "1"
+              ],
+              [
+                476,
+                "1"
+              ],
+              [
+                492.6,
+                "1"
+              ],
+              [
+                511.3,
+                "1"
+              ],
+              [
+                526.7,
+                "1"
+              ],
+              [
+                543.7,
+                "1"
+              ],
+              [
+                559.7,
+                "1"
+              ],
+              [
+                577.5,
+                "1"
+              ],
+              [
+                609.6,
+                "1"
+              ],
+              [
+                626.1,
+                "1"
+              ],
+              [
+                644.7,
+                "1"
+              ],
+              [
+                660,
+                "1"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "auth": {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "theme": "dark|color(display-p3 0.114 0.114 0.114)"
+  },
+  "theme": "dark|color(display-p3 0.114 0.114 0.114)"
+}

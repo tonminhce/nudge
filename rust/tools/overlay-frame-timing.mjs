@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 
+import { authenticate } from './parity-auth.mjs';
 import { openSession } from './ui-parity-cdp.mjs';
 
 const args = Object.fromEntries(
@@ -26,14 +26,14 @@ const SURFACES = {
     { name: 'menu', panel: '.t-menu-root', trigger: '^\\s*options\\s*$', close: 'escape' },
     { name: 'workspace-popover', panel: '.t-popover-content', trigger: 'workspace$', close: 'escape' },
     { name: 'command-menu', panel: '.command-menu-panel', trigger: '^command menu$|^search', close: 'escape' },
-    { name: 'side-panel', panel: '.record-side-panel-shell, .record-side-panel', trigger: ':row', close: 'escape' },
+    { name: 'side-panel', panel: '.record-side-panel-shell, .record-side-panel', trigger: 'Bob Diaz', close: 'escape' },
   ],
   ref: [
     { name: 'menu', panel: '[role="menu"]', trigger: '^\\s*options\\s*$', close: 'escape' },
     { name: 'popover', panel: '[role="dialog"]', trigger: '^\\s*sort\\s*$', close: 'escape' },
     { name: 'dialog', panel: '.sobflnn [role="dialog"], [data-side-panel] [role="dialog"]', trigger: '^\\s*add new\\s*$', close: 'escape' },
     { name: 'command-menu', panel: '[data-side-panel]', trigger: '^command menu$', close: 'escape' },
-    { name: 'side-panel', panel: '[data-side-panel]', trigger: ':row', close: 'escape' },
+    { name: 'side-panel', panel: '[data-side-panel]', trigger: 'Bob Diaz', close: 'escape' },
   ],
 };
 
@@ -49,15 +49,25 @@ const clickAt = async (session, matcher) => {
       return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
     }
     const rx = new RegExp(${JSON.stringify(matcher)}, 'i');
-    const el = [...document.querySelectorAll('button,[role="button"],th,tr,[role="row"]')].find((e) => {
-      const r = e.getBoundingClientRect();
-      if (r.width < 6 || r.height < 6) return false;
-      const label = (e.getAttribute('aria-label') || e.textContent || '').replace(/\\s+/g, ' ').trim();
-      return label.length < 60 && rx.test(label);
-    });
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+    const painted = (el) => { const r = el.getBoundingClientRect(); return r.width > 6 && r.height > 6 ? r : null; };
+    const label = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\\s+/g, ' ').trim();
+    const pick = (nodes) => {
+      let best = null;
+      let bestArea = Infinity;
+      for (const el of nodes) {
+        const r = painted(el);
+        if (!r) continue;
+        const text = label(el);
+        if (text.length >= 60 || !rx.test(text)) continue;
+        const area = r.width * r.height;
+        if (area < bestArea) { best = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; bestArea = area; }
+      }
+      return best;
+    };
+    const found = pick(document.querySelectorAll('button,[role="button"],th,tr,[role="row"],[role="option"],[role="menuitem"],a[href]'))
+      ?? pick(document.querySelectorAll('div,span,li,p'));
+    if (!found) return null;
+    return JSON.stringify(found);
   })()`);
   if (!raw) return false;
   const { x, y } = JSON.parse(raw);
@@ -81,6 +91,14 @@ const sampler = (panel, windowMs) => `new Promise((resolve) => {
   const events = [];
   const mutations = [];
   const now = () => Math.round((performance.now() - t0) * 10) / 10;
+  const pickPanel = () => {
+    const nodes = [...document.querySelectorAll(${JSON.stringify(panel)})];
+    const painted = nodes.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden';
+    });
+    return painted[painted.length - 1] ?? nodes[nodes.length - 1] ?? null;
+  };
   const observer = new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) if (node.nodeType === 1 && node.matches(${JSON.stringify(panel)})) mutations.push({ t: now(), kind: 'added' });
@@ -97,7 +115,7 @@ const sampler = (panel, windowMs) => `new Promise((resolve) => {
     document.addEventListener(type, onEvent, true);
   }
   const tick = () => {
-    const el = document.querySelector(${JSON.stringify(panel)});
+    const el = pickPanel();
     const sample = { t: now() };
     if (el) {
       const st = getComputedStyle(el);
@@ -176,44 +194,17 @@ async function main() {
     surfaces: {},
   };
   try {
-    await session.goto(ORIGIN + '/objects/people');
-    await session.wait('document.readyState === "complete"', 40000);
-    await settle(2000);
-    if (MODE === 'port') {
-      const seeded = JSON.parse(readFileSync(TOKEN, 'utf8'));
-      await session.storage({
-        'nudge.token': seeded.token,
-        'nudge.workspaceId': seeded.workspaceId,
-        'nudge.serverUrl': seeded.origin ?? ORIGIN,
-      });
-      await session.reload();
-    } else {
-      const creds = JSON.parse(readFileSync(CREDS, 'utf8'));
-      const pointOf = (elExpr) => `(() => { const el = ${elExpr}; if (!el) return null; const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 }); })()`;
-      const clickExpr = async (desc) => {
-        const raw = await session.evaluate(desc);
-        if (!raw) return;
-        const { x, y } = JSON.parse(raw);
-        await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-        await session.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
-        await session.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
-      };
-      await clickExpr(pointOf(`([...document.querySelectorAll('button,a,div,span,p')].filter((e) => /^continue$/i.test((e.textContent || '').trim())).sort((a, b) => a.children.length - b.children.length)[0])`));
-      await settle(2000);
-      await session.wait('Boolean(document.querySelector("input"))', 40000);
-      await clickExpr(pointOf('([...document.querySelectorAll("input")].find((i) => /email/i.test(i.placeholder || "")) || document.querySelector("input"))'));
-      await session.insertText(creds.email);
-      await settle(700);
-      await clickExpr(pointOf(`([...document.querySelectorAll('button')].find((b) => /sign in|continue/i.test(b.textContent || '')))`));
-      await session.wait('Boolean(document.querySelector("input[type=password]"))', 40000);
-      await clickExpr(pointOf('document.querySelector("input[type=password]")'));
-      await session.insertText(creds.password);
-      await settle(700);
-      await clickExpr(pointOf(`([...document.querySelectorAll('button')].find((b) => /sign in|continue/i.test(b.textContent || '')))`));
-      await session.wait('!location.pathname.startsWith("/welcome")', 90000);
-      await session.goto(ORIGIN + '/objects/people');
-    }
-    await session.wait('Boolean(document.querySelector("input, [class*=search]"))', 60000);
+    const auth = await authenticate(
+      session,
+      {
+        mode: MODE,
+        origin: ORIGIN,
+        token: TOKEN,
+        creds: CREDS,
+      },
+      '/objects/people',
+    );
+    report.auth = auth;
     await settle(7000);
     report.theme = await session.evaluate('document.documentElement.className + "|" + getComputedStyle(document.body).backgroundColor');
 

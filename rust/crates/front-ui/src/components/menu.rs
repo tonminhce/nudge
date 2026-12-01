@@ -9,7 +9,13 @@ use crate::components::button::join_classes;
 use crate::components::overlay_support::document;
 #[cfg(target_arch = "wasm32")]
 use crate::components::overlay_support::restore_focus;
+#[cfg(target_arch = "wasm32")]
+use crate::components::overlay_support::window;
 use crate::components::overlay_support::{is_editable_target, keyboard_key};
+#[cfg(target_arch = "wasm32")]
+use crate::components::popover::position_popover;
+#[cfg(target_arch = "wasm32")]
+use crate::components::popover::PopoverPlacement;
 use crate::icons::{Icon, IconCheck, IconStroke};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -33,6 +39,26 @@ impl MenuPlacement {
             MenuPlacement::Top => "top",
             MenuPlacement::TopEnd => "top-end",
         }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn popover_placement(self) -> PopoverPlacement {
+        match self {
+            MenuPlacement::BottomStart => PopoverPlacement::BottomStart,
+            MenuPlacement::Bottom => PopoverPlacement::Bottom,
+            MenuPlacement::BottomEnd => PopoverPlacement::BottomEnd,
+            MenuPlacement::TopStart => PopoverPlacement::TopStart,
+            MenuPlacement::Top => PopoverPlacement::Top,
+            MenuPlacement::TopEnd => PopoverPlacement::TopEnd,
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn menu_is_staticly_positioned(element: &web_sys::HtmlElement) -> bool {
+    match window().and_then(|window| window.get_computed_style(element).ok().flatten()) {
+        Some(style) => style.get_property_value("position").ok().as_deref() == Some("static"),
+        None => true,
     }
 }
 
@@ -251,9 +277,21 @@ pub fn Menu(
             );
             let index = focused_index.get_untracked();
             let refs = refs_for_effect.clone();
+            let anchor_root = root_ref;
+            let anchor_trigger = trigger_ref;
+            let anchor_placement = placement;
             request_animation_frame(move || {
                 if !open.get_untracked() {
                     return;
+                }
+                if let Some(root) = anchor_root.get_untracked() {
+                    if let Some(trigger) =
+                        anchor_trigger.and_then(|trigger| trigger.get_untracked())
+                    {
+                        if menu_is_staticly_positioned(&root) {
+                            position_popover(&trigger, &root, anchor_placement.popover_placement());
+                        }
+                    }
                 }
                 if let Some(item) = refs.get(index).and_then(|node| node.get_untracked()) {
                     let _ = item.focus();

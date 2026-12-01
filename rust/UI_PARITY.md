@@ -5021,3 +5021,180 @@ Gate (measured on this branch): `cargo test -j 2 -p nudge-server --bins chart_` 
 the two `needless_return` hits in `format_dimension`; `cargo fmt --all` clean. The live two-sided
 parity capture against the running port is still outstanding (needs the seeded lane DB + a second
 `nudge-server`), so no pixel/row equality is claimed here - only the reference contract above.
+
+## Live overlay + shell E2E measurement (2026-12-02, shell-e2e lane)
+
+Evidence: `parity/overlays/u1auth-{reference,port,pair}.json` with 20 per-surface PNGs (before) and
+`u1auth-fix-*` (after), produced by `rust/tools/overlay-auth-parity.mjs`;
+`parity/overlays/release-frame-times-{port,reference}.json` from `rust/tools/overlay-frame-timing.mjs`;
+`parity/ui/shell-command-panel-{reference,port}.json`, `shell-command-panel-summary.json` and the
+per-query PNGs from `rust/tools/shell-command-panel-e2e.mjs`. Both legs ran authenticated in the same
+1440x900 @2 dark viewport: the reference through the login form on
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (body `color(display-p3 0.114 0.114 0.114)`), the port
+against the lane build on `http://127.0.0.1:3131` (body `rgb(27, 27, 27)`, release bundle
+`nudge-front-app-73751cf3212f1c89_bg.wasm`, lane DB `nudge_shell_e2e`, one seeded person row).
+
+Premise correction against the U1 close-out above: the surface this lane first recorded as
+`panel-record-search` (reference 360x280 at 673,82, `role="tooltip"`, 26 deltas) is **not** the
+reference's record search. It is the record preview card that mounts under the pointer. The reference's
+record search renders in the same 400x900 `[data-side-panel]` shell as the command menu, in a second
+mode of that shell. The 26 deltas of that surface therefore compare the port's panel against a preview
+card and are superseded by the `shell-command-panel-*` capture below, which drives both modes.
+
+### U1 delta list (108 facets over 10 surfaces)
+
+| surface | deltas | substance of the delta |
+| --- | --- | --- |
+| menu-workspace | 6 | container `role` menu vs dialog, `position` static vs fixed, zIndex auto vs 2147483647 — the `Popover` layer the workspace-switcher lane already lists as its residual (`popover.rs:526`, `popover.rs:561`) |
+| menu-options | 17 | 8 are the un-anchored panel (below), the rest are item styling measured against the reference's floating-ui positioner rather than its menu node |
+| menu-column-header | 1 | surface present only on the reference |
+| popover-sort | 18 | reference: floating panel 320x566.28 at 1044.5,87.5, radius 16px, `blur(12px) saturate(2) …`, `role=dialog`, focus in an INPUT. port: the inline `.record-sort-bar` + `<select class="record-sort">` (1219x57 at 99,48, no radius, no backdrop) |
+| popover-filter | 19 | same shape: reference floating panel 322x674.28 at 997,87.5 vs the port's `.record-filter-bar` button 1171x32 at 123,157 |
+| dialog-add-column | 1 | surface present only on the reference |
+| dialog-aggregate | 1 | surface present only on the reference |
+| panel-command-menu | 13 | reference in-flow (`position relative`, no z-index, `overflow-y hidden`, no inert), port `position fixed`, zIndex 21, `background.inert` 15 vs 0, `ariaHidden` 26 vs 10, `body overflow` hidden vs visible |
+| panel-record-search | 26 | superseded, see the premise correction above |
+| panel-side-panel | 6 | `role` none vs dialog, box-shadow none vs `2px 4px 16px …`, `focus.inside` false vs true |
+
+The sort/filter rows are structural (the port has no floating panel for either), and the files that
+would own them (`record_index.rs`, `record_views.rs`) are outside this lane; they are recorded, not
+changed.
+
+### The one overlay defect this lane owns
+
+`Menu` accepted `trigger_ref` and dropped it on the wasm path when the caller did not wrap it in a
+`Popover`, so an anchored menu was laid out where its own CSS put it: the Options menu measured
+`position static`, `top: 0`, and rendered at **y −292.5** with an unclamped 720px height, while the
+reference's sits at **y 87.5**.
+
+| facet (menu-options) | reference | port before | port after |
+| --- | --- | --- | --- |
+| container.y | 87.5 | −292.5 | 87.5 |
+| container.position | static (floating-ui wrapper) | static | fixed |
+| container.height | 158 (positioner) | 720 | 890 (clamped by `--available-height`) |
+| data-side / data-align | present | absent | `bottom` / `end` |
+| container.x | 1230 | 1091.22 | 1021.58 |
+
+`container.x` is still reported as a delta, and the two numbers are not like-for-like: the reference leg
+resolves the floating-ui positioner wrapper (`host.kind floating-ui-viewport`, `items.count 0`) while the
+port leg resolves `.t-menu-root`. Re-measuring the reference's inner menu node is an open task below.
+
+Changes: `crates/front-ui/src/components/menu.rs:45` maps `MenuPlacement` onto `PopoverPlacement`,
+`:58` reads the computed `position` so a caller that already positions its menu is left alone, and the
+open effect at `:292` runs the shared `position_popover` pass inside the existing animation frame. The
+guard is what protects `.view-picker .t-menu-root` (`primitives.css:350`), which positions itself
+absolutely and must not be re-anchored.
+
+### Release frame times (5 repeats x 1200 ms rAF window, release bundle)
+
+| surface | side | transition seen | enter first paint | exit last paint | unmount | median / p95 interval |
+| --- | --- | --- | --- | --- | --- | --- |
+| menu (`.t-menu-root`) | port | `opacity 150ms` | 108.4 ms | 201.6 ms | no removed-node record | 16.7 / 18.3 ms |
+| workspace popover (`.t-popover-content`) | port | `opacity 150ms` | 110.9 ms | 209.3 ms | 220.9 ms (mount 82.4 ms) | 16.6 / 18.5 ms |
+| command menu (`.command-menu-panel`) | port | `transform 300ms` | 94 ms | 362.1 ms | — | 16.5 / 18.7 ms |
+| record side panel | port | `width 300ms` | 100.1 ms | 369.4 ms | — | 16.6 / 18.6 ms |
+| popover | reference | `opacity 150ms` | 147.7 ms | 208.3 ms | — | 16.6 / 18.7 ms |
+| command menu | reference | `width 300ms` | 128.2 ms | 260.7 ms | — | 16.5 / 18.6 ms |
+| record side panel | reference | `width 300ms` | 143.2 ms | 258.7 ms | — | 16.4 / 19.6 ms |
+
+~74 frames per window on both sides; intervals cluster at 16.7 ms with p95 18.3–19.6 ms, and the only
+gaps over 33.3 ms are on the reference's popover (1) and side panel (enter 5 / exit 1) legs, not on the
+port. The port's menu and popover exit budgets (201.6 / 209.3 ms) match the 150 ms transition plus the
+unmount timer, which is the behaviour the U1 close-out describes; the popover's recorded unmount at
+220.9 ms is that timer measured from the Escape key.
+
+Two things the frame capture shows rather than hides: the port animates the docked command menu with
+`transform 0.3s ease` on a `position: fixed` `aside.command-menu-panel`, while the reference animates
+`width 0.3s ease` on an in-flow `div.sobflnn` inside the 1220px main row — same budget, different
+property and different layout participation, and the port's exit tail is 101 ms longer (362.1 vs
+260.7). And the reference's `menu` and `dialog` surfaces produced no painted frames at all: its Options
+popup does not answer to `[role="menu"]` with a painted box in this harness, and its "Add New" row opens
+an inline record row rather than a `[role="dialog"]`, so those two rows are a harness gap, not a
+parity claim.
+
+### Shell E2E: command menu, record search, routed panel
+
+Both sides, same viewport, one seeded person row. `queryInputs` in the summary artifact proves each
+probe typed into a cleared field, so a row count below is a filtered count and not residue.
+
+Command-menu mode (⌘K / the header button):
+
+| facet | reference | port |
+| --- | --- | --- |
+| shell | 400x900 at x 1040, 13px font, padding 0, radius 0 | identical box, font, padding, radius |
+| default rows | 8 commands: Collapse sidebar, Copy link to page, Change theme to dark, Change theme to light, Go to Probes, Show logs (+2 group labels) | 30 rows: 1 recent record, 15 "Go to … Settings", 6 "New X", 6 object lists, AI chat, Settings |
+| typed `compan` / `peopl` / `page layout` | "No results found", 0 rows | 12 rows each for `compan`/`peopl` (all six Create commands plus all six object lists), "No results found" for `page layout` |
+| typed `Bob` | "No results found", 0 rows | 1 row, "Results / Bob Diaz / Person" |
+| object filter | no trigger in this mode | "Filter by object type" trigger present in this mode, popup 200x289 at 1204,36 |
+| background | inert 0, ariaHidden 10, body overflow visible | inert 15, ariaHidden 26, body overflow hidden |
+
+Record-search mode (the header Search button):
+
+| facet | reference | port |
+| --- | --- | --- |
+| surface | the same 400x900 shell, second mode | the same shell as the command menu — one merged list |
+| default | 19 rows: Results / Bob Diaz (Person) / Initech (Company) / Acme Corp (Company) / Parity Probe (Workspace Member) | 30 rows beginning "Results / Bob Diaz / Person" then "Commands / Go to Settings …" |
+| typed `Bob` | record row for Bob Diaz with the Person object label | 1 row, same copy |
+| typed `compan` / `peopl` | "No results found" | 12 command rows (the port matches object names, the reference matches record values) |
+| typed `page layout` | "No results found" | "No results found" after this lane's copy change (before: "No matching commands or records") |
+| filter trigger | `aria-haspopup="dialog"` | `aria-haspopup` absent before, `"dialog"` after this lane's change |
+| "Show hidden objects" | reachable, rows measured inside the panel (19 → 0) — the reference's popup node was never isolated | 32 → 13 rows in `.command-menu-filter-popup` |
+
+Routed record side panel:
+
+| step | reference | port |
+| --- | --- | --- |
+| click the Bob Diaz row | URL `…/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…`, panel 6 rows | URL `…/objects/people/bc41a498-…`, panel 13 rows |
+| cold load that URL | panel 6 rows | panel 13 rows |
+| cold load `/objects/people/{id}` | no panel | panel 13 rows |
+| cold load `/object/person/{id}` | no panel node (full show page) | no panel node, heading "Bob Diaz" (full show page) |
+| cold load `?panel=/object/person/{id}` | panel 6 rows | no panel, heading "People" |
+| Escape | URL back to the list, inert delta 0, ariaHidden delta 0, body overflow restored | URL back to the list, inert delta 0, ariaHidden delta 0, body overflow restored |
+| command menu while the panel is open | the shell swaps content: 6 record rows → 17 command rows, still the page-context catalogue | the record panel keeps its 13 rows and `.command-menu-panel` does not mount at all |
+
+Field-list rows are not comparable yet: the reference panel answers 6 rows for the same record the port
+renders as 13 ("LinkedinLinkedin", "EmailsEmails" — label and value counted as one node), which is the
+reference's field layout for this workspace against the port's own fixture, not a styling delta.
+
+Changes: `crates/front-app/src/command_menu.rs:1303` empty-state copy and `:1128` `aria-haspopup`, both
+taken from the captures above. No test pinned either string; nothing was weakened.
+
+Open tasks:
+
+1. Command menu does not open while the routed record panel is open (port). The header button is found
+   and clicked, `.command-menu-panel` never mounts and the shell keeps its 13 record rows, while the
+   reference replaces the shell content. The state that decides this is not in `command_menu.rs`
+   (nothing there reads a panel-open flag); it needs the shell's dock/routed-panel arbitration, which
+   `app.rs` owns.
+2. Deep-link shapes are not interchangeable. The port routes `/objects/people/{id}` and renders the
+   panel, and separately routes `/object/:singular/:id` to the full show page
+   (`crates/front-app/src/app.rs:299`, `:300`); the reference encodes the panel as
+   `?panel=/object/person/{id}` and answers no panel for the port's path shape. Whichever shape is the
+   product's canonical record URL has to be picked by the shell owner, then the other side follows.
+3. The port's command-menu query matcher returns every Create and object-list command for any object-name
+   prefix (`compan` and `peopl` both give the same 12 rows), and it mixes record results into the same
+   list; the reference filters only the command catalogue in command mode and only records in search
+   mode. `command_menu.rs` is the file, and the merged list is already open task 2 of the
+   `Live command-menu measurement (2026-12-01)` section.
+4. Page-context commands are absent on the port: the reference's default list is Collapse sidebar /
+   Copy link to page / Change theme to dark / Change theme to light / Go to Probes / Show logs, and none
+   of those strings exists in `command_menu.rs`.
+5. Re-measure the reference's Options menu against its own menu node (not the floating-ui positioner)
+   before treating `container.x` 1230 vs 1021.58 as a real anchoring delta; `menu-options` items.*
+   facets are `undefined` on the reference for the same reason.
+6. Isolate the reference's object-filter popup node. Both probes on that leg measured inside the
+   400x900 panel, so the popup geometry pair (the port's is 200x289 at 1204,36) is still only covered by
+   the 2026-12-01 command-menu capture.
+7. Background isolation for the docked panel: the port marks 15 nodes inert and locks `body overflow`,
+   the reference marks none and leaves the app interactive. This is the modal-vs-layout choice behind
+   `panel-command-menu` deltas 6–9 and the command-menu `transform`/`width` motion difference; it belongs
+   to the shell layout owner, not to `primitives.css`.
+8. Three reference-only surfaces (column-header menu, Add column, Aggregate) and the port's inline
+   sort/filter bars instead of floating panels — 37 of the 108 facets.
+9. The port keeps 2 menu nodes mounted after dismissal (`dismiss.mounted` 2 vs 0) on both menu surfaces.
+10. Reference frame timings for `menu` and `dialog` are missing because the harness never painted those
+    panels; a follow-up needs the reference's own popup selectors.
+
+Gate on this lane's tip: `cargo fmt --all -- --check` clean, `cargo clippy -j 2 -p nudge-front-ui
+-p nudge-front-app --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-ui` 170/0 and
+`cargo test -j 2 -p nudge-front-app` 282/0. The server crates were not touched.

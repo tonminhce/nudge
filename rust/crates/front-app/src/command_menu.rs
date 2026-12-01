@@ -1125,6 +1125,7 @@ pub fn CommandMenu() -> impl IntoView {
                             type="button"
                             class="command-menu-filter"
                             aria-label="Filter by object type"
+                            aria-haspopup="dialog"
                             aria-expanded=move || if filter_open.get() { "true" } else { "false" }
                             on:click=move |_| filter_open.update(|filter_open| *filter_open = !*filter_open)
                         >
@@ -1299,7 +1300,7 @@ pub fn CommandMenu() -> impl IntoView {
                                 </div>
                             </For>
                             {move || if items.get().is_empty() && !searching.get() {
-                                view! { <div class="command-menu-empty">"No matching commands or records"</div> }.into_any()
+                                view! { <div class="command-menu-empty">"No results found"</div> }.into_any()
                             } else {
                                 view! { <span /> }.into_any()
                             }}

@@ -1,0 +1,1140 @@
+{
+  "capturedAt": "2026-12-01T18:55:46.361Z",
+  "surfaces": {},
+  "commandMenu": {
+    "defaultRows": {
+      "reference": [
+        "MWorkspace",
+        "Collapse sidebar",
+        "Collapse sidebar",
+        "Copy link to page",
+        "Copy link to page",
+        "Change theme to dark",
+        "Change theme to dark",
+        "Change theme to light",
+        "Change theme to light",
+        "Go to",
+        "Go to Probes",
+        "Go to Probes",
+        "Go to Probes",
+        "Developer",
+        "Show logs",
+        "Show logs",
+        "Show logs"
+      ],
+      "port": [
+        "BBob DiazPerson",
+        "Go to SettingsSettingsG",
+        "Go to Experience SettingsExperience",
+        "Go to General SettingsGeneral",
+        "Go to Data Model SettingsData Model",
+        "Go to Members SettingsMembers",
+        "Go to Roles SettingsRoles",
+        "Go to Domains SettingsDomains",
+        "Go to Billing SettingsBilling",
+        "Go to Developers SettingsDevelopers",
+        "Go to Apps SettingsApps",
+        "Go to AI SettingsAI",
+        "Go to Security SettingsSecurity",
+        "Go to Admin Panel SettingsAdmin Panel",
+        "Go to Community SettingsCommunity",
+        "New CompanyCreate a company",
+        "New DashboardCreate a dashboard",
+        "New NoteCreate a note",
+        "New OpportunityCreate a opportunity",
+        "New PersonCreate a person",
+        "New TaskCreate a task",
+        "CompaniesOpen company records",
+        "DashboardsOpen dashboard records",
+        "NotesOpen note records",
+        "OpportunitiesOpen opportunity records",
+        "PeopleOpen person records",
+        "TasksOpen task records",
+        "WorkflowsOpen workflows",
+        "AI chatOpen AI chat",
+        "SettingsOpen workspace settings"
+      ]
+    },
+    "queries": {
+      "compan": {
+        "reference": [],
+        "port": [
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records",
+          "OpportunitiesOpen opportunity records",
+          "PeopleOpen person records",
+          "TasksOpen task records"
+        ]
+      },
+      "peopl": {
+        "reference": [],
+        "port": [
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records",
+          "OpportunitiesOpen opportunity records",
+          "PeopleOpen person records",
+          "TasksOpen task records"
+        ]
+      },
+      "Bob": {
+        "reference": [],
+        "port": [
+          "BBob DiazPerson"
+        ]
+      },
+      "page layout": {
+        "reference": [],
+        "port": []
+      }
+    },
+    "queryInputs": {
+      "compan": {
+        "reference": "compan",
+        "port": "compan"
+      },
+      "peopl": {
+        "reference": "peopl",
+        "port": "peopl"
+      },
+      "Bob": {
+        "reference": "Bob",
+        "port": "Bob"
+      },
+      "page layout": {
+        "reference": "page layout",
+        "port": "page layout"
+      }
+    },
+    "queryPanelText": {
+      "compan": {
+        "reference": "No results found",
+        "port": "CreateNew CompanyCreate a companyNew DashboardCreate a dashboardNew NoteCreate a noteNew OpportunityCreate a opportunityNew PersonCreate a personNew TaskCreate "
+      },
+      "peopl": {
+        "reference": "No results found",
+        "port": "CreateNew CompanyCreate a companyNew DashboardCreate a dashboardNew NoteCreate a noteNew OpportunityCreate a opportunityNew PersonCreate a personNew TaskCreate "
+      },
+      "Bob": {
+        "reference": "No results found",
+        "port": "ResultsBBob DiazPerson"
+      },
+      "page layout": {
+        "reference": "No results found",
+        "port": "No results found"
+      }
+    },
+    "panelButtons": {
+      "reference": [
+        "Close side panel",
+        "Collapse sidebar",
+        "Copy link to page",
+        "Change theme to dark",
+        "Change theme to light",
+        "Go to Probes",
+        "Show logs"
+      ],
+      "port": [
+        "Filter by object type",
+        "Close side panel",
+        "BBob DiazPerson",
+        "Go to SettingsSettingsG",
+        "Go to Experience SettingsExperience",
+        "Go to General SettingsGeneral",
+        "Go to Data Model SettingsData Model",
+        "Go to Members SettingsMembers",
+        "Go to Roles SettingsRoles",
+        "Go to Domains SettingsDomains",
+        "Go to Billing SettingsBilling",
+        "Go to Developers SettingsDevelopers",
+        "Go to Apps SettingsApps",
+        "Go to AI SettingsAI",
+        "Go to Security SettingsSecurity",
+        "Go to Admin Panel SettingsAdmin Panel"
+      ]
+    },
+    "recordPageContext": {
+      "reference": {
+        "menuTrigger": "Command Menu",
+        "recordRowsBefore": 6,
+        "shellText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+        "shellRows": 17,
+        "commandPanelText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs",
+        "commandPanelRows": 17
+      },
+      "port": {
+        "menuTrigger": "Command Menu",
+        "recordRowsBefore": 13,
+        "shellText": "BBob DiazCreation date4 days agoLinkedinLinkedinEmailsEmailsCompanyCompanyCreated bySystemPhonesPhonesJob TitleJob Title",
+        "shellRows": 13,
+        "commandPanelText": null,
+        "commandPanelRows": null
+      }
+    },
+    "objectFilter": {
+      "reference": [],
+      "port": [
+        "Object",
+        "All objects",
+        "Campaigns",
+        "Companies",
+        "Dashboards",
+        "Lists",
+        "Notes",
+        "Opportunities",
+        "People",
+        "Tasks",
+        "Workspace Members",
+        "Show hidden objects",
+        "Show hidden objects"
+      ],
+      "afterShowHiddenReference": [],
+      "afterShowHiddenPort": [
+        "Object",
+        "All objects",
+        "Agent chat thread targets",
+        "Agent messages",
+        "Agent message parts",
+        "Agent turns",
+        "Attachments",
+        "Calendar Event Targets",
+        "Call Recordings",
+        "Campaigns",
+        "Campaign deliveries",
+        "Chats",
+        "Chat message reactions",
+        "Chat thread participants",
+        "Companies",
+        "Dashboards",
+        "Lists",
+        "List Members",
+        "Message Thread Targets",
+        "Message suppressions",
+        "Notes",
+        "Note Targets",
+        "Opportunities",
+        "People",
+        "Short links",
+        "Tasks",
+        "Task Targets",
+        "Timeline Activities",
+        "Workflow Runs",
+        "Workspace Members",
+        "Show hidden objects",
+        "Show hidden objects"
+      ]
+    }
+  },
+  "recordSearch": {
+    "openVia": {
+      "reference": "Search",
+      "port": "Search"
+    },
+    "panelFound": {
+      "reference": true,
+      "port": true
+    },
+    "panelBox": {
+      "reference": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "port": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      }
+    },
+    "queries": {
+      "compan": {
+        "reference": [],
+        "port": [
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records",
+          "OpportunitiesOpen opportunity records",
+          "PeopleOpen person records",
+          "TasksOpen task records"
+        ],
+        "referenceInput": "compan",
+        "portInput": "compan",
+        "referenceRowCount": 0,
+        "portRowCount": 12
+      },
+      "peopl": {
+        "reference": [],
+        "port": [
+          "New CompanyCreate a company",
+          "New DashboardCreate a dashboard",
+          "New NoteCreate a note",
+          "New OpportunityCreate a opportunity",
+          "New PersonCreate a person",
+          "New TaskCreate a task",
+          "CompaniesOpen company records",
+          "DashboardsOpen dashboard records",
+          "NotesOpen note records",
+          "OpportunitiesOpen opportunity records",
+          "PeopleOpen person records",
+          "TasksOpen task records"
+        ],
+        "referenceInput": "peopl",
+        "portInput": "peopl",
+        "referenceRowCount": 0,
+        "portRowCount": 12
+      },
+      "Bob": {
+        "reference": [
+          "Results",
+          "BBob DiazPerson",
+          "BBob DiazPerson",
+          "BBob DiazPerson",
+          "BBob DiazPerson"
+        ],
+        "port": [
+          "BBob DiazPerson"
+        ],
+        "referenceInput": "Bob",
+        "portInput": "Bob",
+        "referenceRowCount": 5,
+        "portRowCount": 1
+      },
+      "page layout": {
+        "reference": [],
+        "port": [],
+        "referenceInput": "page layout",
+        "portInput": "page layout",
+        "referenceRowCount": 0,
+        "portRowCount": 0
+      }
+    },
+    "objectFilter": {
+      "reference": {
+        "trigger": "Filter by object type",
+        "rows": [
+          "Results",
+          "BBob DiazPerson",
+          "BBob DiazPerson",
+          "BBob DiazPerson",
+          "IInitechCompany",
+          "IInitechCompany",
+          "IInitechCompany",
+          "AAcme CorpCompany",
+          "AAcme CorpCompany",
+          "AAcme CorpCompany",
+          "- Workspace Member",
+          "- Workspace Member",
+          "- Workspace Member",
+          "PParity ProbeWorkspace Member",
+          "PParity ProbeWorkspace Member",
+          "PParity ProbeWorkspace Member",
+          "- Workspace Member",
+          "- Workspace Member",
+          "- Workspace Member"
+        ],
+        "afterShowHiddenTrigger": "Show hidden objects",
+        "afterShowHiddenRows": []
+      },
+      "port": {
+        "trigger": "Filter by object type",
+        "rows": [
+          "Object",
+          "All objects",
+          "Agent chat thread targets",
+          "Agent messages",
+          "Agent message parts",
+          "Agent turns",
+          "Attachments",
+          "Calendar Event Targets",
+          "Call Recordings",
+          "Campaigns",
+          "Campaign deliveries",
+          "Chats",
+          "Chat message reactions",
+          "Chat thread participants",
+          "Companies",
+          "Dashboards",
+          "Lists",
+          "List Members",
+          "Message Thread Targets",
+          "Message suppressions",
+          "Notes",
+          "Note Targets",
+          "Opportunities",
+          "People"
+        ],
+        "afterShowHiddenTrigger": "Show hidden objects",
+        "afterShowHiddenRows": [
+          "Object",
+          "All objects",
+          "Campaigns",
+          "Companies",
+          "Dashboards",
+          "Lists",
+          "Notes",
+          "Opportunities",
+          "People",
+          "Tasks",
+          "Workspace Members",
+          "Show hidden objects",
+          "Show hidden objects"
+        ]
+      }
+    }
+  },
+  "sidePanel": {
+    "baseline": {
+      "reference": {
+        "url": "/objects/people",
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible",
+        "panels": [
+          "0x900"
+        ]
+      },
+      "port": {
+        "url": "/objects/people",
+        "inert": 2,
+        "ariaHidden": 12,
+        "bodyOverflow": "visible",
+        "panels": []
+      }
+    },
+    "openedRows": {
+      "reference": [
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz",
+        "BBob Diaz"
+      ],
+      "port": [
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "BBob Diaz",
+        "Creation date4 days ago",
+        "LinkedinLinkedin",
+        "EmailsEmails",
+        "CompanyCompany",
+        "Created bySystem",
+        "PhonesPhones",
+        "Job TitleJob Title"
+      ]
+    },
+    "deepLinkRows": {
+      "reference": [],
+      "port": []
+    },
+    "urlAfterClick": {
+      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "port": "http://127.0.0.1:3131/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "deepLinkUrl": {
+      "reference": {
+        "list-path-with-id": {
+          "requestPath": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panel": {
+            "found": false,
+            "selector": "[data-side-panel], .record-side-panel-shell"
+          },
+          "heading": null
+        },
+        "show-page": {
+          "requestPath": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panel": {
+            "found": false,
+            "selector": "[data-side-panel], .record-side-panel-shell"
+          },
+          "heading": null
+        },
+        "panel-query-param": {
+          "requestPath": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panel": {
+            "found": true,
+            "url": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "panelBox": {
+              "x": 1040,
+              "y": 0,
+              "w": 400,
+              "h": 900
+            },
+            "panelStyle": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "900px"
+            },
+            "panelText": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "rowCount": 6,
+            "rowBasis": "geometry",
+            "rows": [
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "",
+                "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1041,
+                  "y": 0,
+                  "w": 399,
+                  "h": 48
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "normal",
+                  "radius": "0px",
+                  "height": "48px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-maximize ",
+                  "tabler-icon tabler-icon-x "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "sg7cuz1",
+                "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1041,
+                  "y": 0,
+                  "w": 399,
+                  "h": 48
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px 8px",
+                  "gap": "16px",
+                  "radius": "0px",
+                  "height": "48px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-maximize ",
+                  "tabler-icon tabler-icon-x "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "spyay0b",
+                "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "s1mnhjg5",
+                "text": "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "normal",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "szbp24p",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "normal",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "spkh7og s9pz9l0",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "600",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              }
+            ],
+            "labels": [],
+            "buttons": [
+              {
+                "text": "Bob Diaz",
+                "haspopup": null,
+                "painted": true
+              },
+              {
+                "text": "Expand record",
+                "haspopup": null,
+                "painted": true
+              },
+              {
+                "text": "Close side panel",
+                "haspopup": null,
+                "painted": true
+              },
+              {
+                "text": "Options",
+                "haspopup": "menu",
+                "painted": true
+              }
+            ],
+            "inputValue": null,
+            "links": [],
+            "focus": {
+              "tag": "BODY",
+              "cls": ""
+            },
+            "background": {
+              "inert": 0,
+              "ariaHidden": 13,
+              "bodyOverflow": "visible"
+            }
+          },
+          "heading": null
+        }
+      },
+      "port": {
+        "list-path-with-id": {
+          "requestPath": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "url": "http://127.0.0.1:3131/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panel": {
+            "found": true,
+            "url": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+            "panelBox": {
+              "x": 1040,
+              "y": 0,
+              "w": 400,
+              "h": 900
+            },
+            "panelStyle": {
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "color": "color(display-p3 0.922 0.922 0.922)",
+              "padding": "0px",
+              "gap": "normal",
+              "radius": "0px",
+              "height": "900px"
+            },
+            "panelText": "BBob DiazCreation date4 days agoLinkedinLinkedinEmailsEmailsCompanyCompanyCreated bySystemPhonesPhonesJob TitleJob Title",
+            "rowCount": 13,
+            "rowBasis": "geometry",
+            "rows": [
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-header-shell",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1041,
+                  "y": 0,
+                  "w": 399,
+                  "h": 48
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "normal",
+                  "radius": "0px",
+                  "height": "48px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-maximize ",
+                  "tabler-icon tabler-icon-x "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "HEADER",
+                "cls": "record-side-panel-header",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1041,
+                  "y": 0,
+                  "w": 399,
+                  "h": 48
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px 8px",
+                  "gap": "16px",
+                  "radius": "0px",
+                  "height": "48px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-maximize ",
+                  "tabler-icon tabler-icon-x "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-title",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-title-container",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "normal",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-title-portal",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "15.99px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "normal",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-identifier",
+                "text": "BBob Diaz",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1049,
+                  "y": 11.5,
+                  "w": 311,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "600",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": []
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "Creation date4 days ago",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 60,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-calendar "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "LinkedinLinkedin",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 92,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-brand-linkedin "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "EmailsEmails",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 124,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-mail "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "CompanyCompany",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 156,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-building-skyscraper "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "Created bySystem",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 188,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-creative-commons-sa "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "PhonesPhones",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 220,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-phone "
+                ]
+              },
+              {
+                "role": null,
+                "tag": "DIV",
+                "cls": "side-panel-field-row",
+                "text": "Job TitleJob Title",
+                "aria": null,
+                "selected": null,
+                "active": false,
+                "box": {
+                  "x": 1057,
+                  "y": 252,
+                  "w": 367,
+                  "h": 24
+                },
+                "style": {
+                  "fontSize": "13px",
+                  "fontWeight": "400",
+                  "color": "color(display-p3 0.922 0.922 0.922)",
+                  "padding": "0px",
+                  "gap": "4px",
+                  "radius": "0px",
+                  "height": "24px"
+                },
+                "icons": [
+                  "tabler-icon tabler-icon-briefcase "
+                ]
+              }
+            ],
+            "labels": [],
+            "buttons": [
+              {
+                "text": "Close side panel",
+                "haspopup": null,
+                "painted": true
+              },
+              {
+                "text": "Options",
+                "haspopup": "menu",
+                "painted": true
+              }
+            ],
+            "inputValue": null,
+            "links": [
+              "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+            ],
+            "focus": {
+              "tag": "BUTTON",
+              "cls": "side-panel-icon-button side-panel-icon-button-outl"
+            },
+            "background": {
+              "inert": 5,
+              "ariaHidden": 16,
+              "bodyOverflow": "hidden"
+            }
+          },
+          "heading": "People"
+        },
+        "show-page": {
+          "requestPath": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "url": "http://127.0.0.1:3131/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panel": {
+            "found": false,
+            "selector": "[data-side-panel], .record-side-panel-shell"
+          },
+          "heading": "Bob Diaz"
+        },
+        "panel-query-param": {
+          "requestPath": "/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "url": "http://127.0.0.1:3131/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "panel": {
+            "found": false,
+            "selector": "[data-side-panel], .record-side-panel-shell"
+          },
+          "heading": "People"
+        }
+      }
+    },
+    "recordId": {
+      "reference": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "port": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "afterEscape": {
+      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "port": "http://127.0.0.1:3131/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "leftovers": {
+      "reference": {
+        "inertDelta": 0,
+        "ariaHiddenDelta": 0,
+        "bodyOverflow": "restored"
+      },
+      "port": {
+        "inertDelta": 0,
+        "ariaHiddenDelta": 0,
+        "bodyOverflow": "restored"
+      }
+    }
+  }
+}
