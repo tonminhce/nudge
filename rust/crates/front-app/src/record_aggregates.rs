@@ -496,6 +496,7 @@ fn current_time_millis() -> i64 {
 pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
     let active_menu = RwSignal::new(None::<usize>);
     let active_submenu = RwSignal::new(None::<&'static str>);
+    let submenu_pending = RwSignal::new(false);
     view! {
         <Show
             when=move || !state.records.with(|records| records.is_empty())
@@ -514,6 +515,7 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
                                 state,
                                 active_menu,
                                 active_submenu,
+                                submenu_pending,
                                 index,
                                 field,
                             )
@@ -531,6 +533,7 @@ fn aggregate_footer_cell(
     state: AggregateFooterState,
     active_menu: RwSignal<Option<usize>>,
     active_submenu: RwSignal<Option<&'static str>>,
+    submenu_pending: RwSignal<bool>,
     index: usize,
     field: FieldMetadata,
 ) -> AnyView {
@@ -546,6 +549,7 @@ fn aggregate_footer_cell(
             return;
         }
         event.stop_propagation();
+        submenu_pending.set(false);
         active_submenu.set(None);
         active_menu.update(|open| {
             *open = if *open == Some(index) {
@@ -613,11 +617,13 @@ fn aggregate_footer_cell(
                     } else {
                         SUBMENU_PERCENT
                     };
+                    submenu_pending.set(true);
                     let submenu = active_submenu;
                     request_animation_frame(move || submenu.set(Some(next)));
                     return;
                 }
                 if value == GROUP_BACK_VALUE {
+                    submenu_pending.set(true);
                     let submenu = active_submenu;
                     request_animation_frame(move || submenu.set(None));
                     return;
@@ -635,8 +641,13 @@ fn aggregate_footer_cell(
                 });
                 active_menu.set(None);
                 active_submenu.set(None);
+                submenu_pending.set(false);
             });
             let on_close = Callback::new(move |_: ()| {
+                if submenu_pending.get_untracked() {
+                    submenu_pending.set(false);
+                    return;
+                }
                 active_menu.set(None);
                 active_submenu.set(None);
             });
