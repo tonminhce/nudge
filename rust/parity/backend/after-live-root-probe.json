@@ -1,128 +1,717 @@
 [
  {
-  "root": "getViews",
+  "root": "trackAnalytics",
   "endpoint": "/metadata",
   "http": 200,
   "answered": true,
-  "sampleError": null
- },
- {
-  "root": "getPageLayouts",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "currentUser",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "commandMenuItems",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "navigationMenuItems",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "minimalMetadata",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "objects",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
+  "sampleError": null,
+  "data": {
+   "trackAnalytics": {
+    "success": true
+   }
+  }
  },
  {
   "root": "findManyApplications",
   "endpoint": "/metadata",
   "http": 200,
   "answered": true,
-  "sampleError": null
- },
- {
-  "root": "frontComponents",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "findManyLogicFunctions",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
+  "sampleError": null,
+  "data": {
+   "findManyApplications": [
+    {
+     "id": "37d007b1-ac2c-46ab-b496-54828d8cb8c5",
+     "name": "Aggregate Application",
+     "version": null,
+     "universalIdentifier": "b984d2f7-24d6-475e-b5ce-0fcae5d5b73f"
+    },
+    {
+     "id": "1f11e699-c6a3-4c2a-aeb3-738ca78f29a9",
+     "name": "Standard",
+     "version": "1.0.1",
+     "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20"
+    }
+   ]
+  }
  },
  {
   "root": "myConnectedAccounts",
   "endpoint": "/metadata",
   "http": 200,
   "answered": true,
-  "sampleError": null
+  "sampleError": null,
+  "data": {
+   "myConnectedAccounts": []
+  }
+ },
+ {
+  "root": "frontComponents",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null,
+  "data": {
+   "frontComponents": []
+  }
+ },
+ {
+  "root": "findManyLogicFunctions",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null,
+  "data": {
+   "findManyLogicFunctions": []
+  }
+ },
+ {
+  "root": "navigationMenuItems",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null,
+  "data": {
+   "navigationMenuItems": [
+    {
+     "id": "2b8bc8ed-f88e-5a92-87f8-06086551f1cb",
+     "type": "NATIVE_PAGE",
+     "name": null,
+     "position": 0
+    },
+    {
+     "id": "6b8edf17-cfef-5bb1-83ac-8c9cae9a2710",
+     "type": "OBJECT",
+     "name": null,
+     "position": 0
+    },
+    {
+     "id": "772f29a9-88ec-5ffc-8269-ad46e89aba31",
+     "type": "SECTION",
+     "name": "Workspace",
+     "position": 0
+    },
+    {
+     "id": "839fe991-8c45-5c24-83c6-271b1b2b74af",
+     "type": "OBJECT",
+     "name": null,
+     "position": 0
+    },
+    {
+     "id": "213e66cc-2bb5-51b9-b990-872f777244f5",
+     "type": "OBJECT",
+     "name": null,
+     "position": 1
+    },
+    {
+     "id": "3467e5b8-7b78-59f0-8b4a-e8dcd721e1af",
+     "type": "OBJECT",
+     "name": null,
+     "position": 1
+    },
+    {
+     "id": "ddb6cef0-e043-5565-a49c-fbd412d16e8b",
+     "type": "OBJECT",
+     "name": null,
+     "position": 1
+    },
+    {
+     "id": "4cc27faa-8c36-5050-91a1-d0bfbc2dac44",
+     "type": "OBJECT",
+     "name": null,
+     "position": 2
+    },
+    {
+     "id": "be844fe2-1c86-5e90-92c9-f28f2e0025ef",
+     "type": "OBJECT",
+     "name": null,
+     "position": 3
+    },
+    {
+     "id": "1bfdd101-c54c-5bae-be3d-769ac1d0fdc1",
+     "type": "OBJECT",
+     "name": null,
+     "position": 4
+    },
+    {
+     "id": "55d6d75c-a1f9-5eed-a7a0-cc82101de01a",
+     "type": "OBJECT",
+     "name": null,
+     "position": 5
+    },
+    {
+     "id": "d651e823-68b8-560c-b9d0-7017beac3ac1",
+     "type": "FOLDER",
+     "name": "Workflows",
+     "position": 6
+    },
+    {
+     "id": "dd94dea4-61a4-5e2c-a4d2-14d9d00fb3f7",
+     "type": "FOLDER",
+     "name": "Campaigns",
+     "position": 7
+    }
+   ]
+  }
+ },
+ {
+  "root": "minimalMetadata",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null,
+  "data": {
+   "minimalMetadata": {
+    "objectMetadataItems": [
+     {
+      "id": "3f546f9a-754c-4725-bb60-3eaa2a849eb9",
+      "nameSingular": "workflowRun"
+     },
+     {
+      "id": "f12b776e-943c-45cf-881d-1449818a267e",
+      "nameSingular": "messageList"
+     },
+     {
+      "id": "81fef0c9-fcc7-4c59-8afd-a1e3e310ef12",
+      "nameSingular": "timelineActivity"
+     },
+     {
+      "id": "f58d5554-2b3c-45c4-a5df-e2fb79b15ea0",
+      "nameSingular": "agentMessagePart"
+     },
+     {
+      "id": "f936d5ba-cf0c-4c6e-8a4b-1b10ae20b525",
+      "nameSingular": "messageSuppression"
+     },
+     {
+      "id": "85daf21e-bb4a-46c6-bd0b-2f317912bf49",
+      "nameSingular": "callRecording"
+     },
+     {
+      "id": "1c02fb01-c808-4567-9799-1fb89c1a1fe9",
+      "nameSingular": "agentChatThreadTarget"
+     },
+     {
+      "id": "b0c0f3f8-6d1f-4cca-9d16-c3db10aec94c",
+      "nameSingular": "calendarChannelEventAssociation"
+     },
+     {
+      "id": "5fce2452-d60f-4987-8e18-fa44fd927092",
+      "nameSingular": "taskTarget"
+     },
+     {
+      "id": "4b404e09-8c01-4702-a04c-e6a53950bd90",
+      "nameSingular": "dashboard"
+     },
+     {
+      "id": "b52b8288-ccd1-43e2-bc15-aa14c97ba18d",
+      "nameSingular": "calendarEvent"
+     },
+     {
+      "id": "a9499fa3-504d-4ae5-af30-cfa537e7a5e1",
+      "nameSingular": "messageChannelMessageAssociationMessageFolder"
+     },
+     {
+      "id": "0b6fbe73-a9fc-4b86-ae08-f24c4fbc0c5f",
+      "nameSingular": "noteTarget"
+     },
+     {
+      "id": "b7895b0b-3f0e-4eb7-84b7-ff09f19f748c",
+      "nameSingular": "messageListMember"
+     },
+     {
+      "id": "3487519a-a34e-4544-89d6-1971ddee2a13",
+      "nameSingular": "messageThreadTarget"
+     },
+     {
+      "id": "f5980a9c-9e1b-40ba-b21a-6f4f70cf937b",
+      "nameSingular": "attachment"
+     },
+     {
+      "id": "17c3ffde-1ed2-4849-b84b-cf312978057e",
+      "nameSingular": "note"
+     },
+     {
+      "id": "472ac31b-f98c-4be6-a420-cebe3d67ee03",
+      "nameSingular": "opportunity"
+     },
+     {
+      "id": "739350d7-85e6-4a3d-bcc4-6c1eb72ff35a",
+      "nameSingular": "agentMessageReaction"
+     },
+     {
+      "id": "488c7438-938c-4344-b39f-24e7f4ceec75",
+      "nameSingular": "blocklist"
+     },
+     {
+      "id": "c323efe5-f627-43ed-9da3-369ba30ee80d",
+      "nameSingular": "messageChannelMessageAssociation"
+     },
+     {
+      "id": "7a12b7a0-2d3c-48df-b02a-037e7119ebc0",
+      "nameSingular": "person"
+     },
+     {
+      "id": "7ee5baab-5b43-422c-bae7-c37a5cd5f8ca",
+      "nameSingular": "campaignDelivery"
+     },
+     {
+      "id": "392545dd-81d4-43fa-88c1-065eb1afe7cf",
+      "nameSingular": "messageParticipant"
+     },
+     {
+      "id": "526ff14f-7fc3-4665-88f9-6925a1021c87",
+      "nameSingular": "shortLink"
+     },
+     {
+      "id": "455af7bc-eba4-40a1-8209-69145e7380a2",
+      "nameSingular": "agentChatThreadParticipant"
+     },
+     {
+      "id": "a477aa8f-d440-44d7-8548-ba47155f21f8",
+      "nameSingular": "message"
+     },
+     {
+      "id": "d295e15f-cb52-4b72-bd04-e43334531d32",
+      "nameSingular": "messageThread"
+     },
+     {
+      "id": "4605f92d-cf53-49e8-a22a-cc8d0b826d31",
+      "nameSingular": "messageCampaign"
+     },
+     {
+      "id": "01f81e17-762b-4f1f-af07-23ed3b2d5aeb",
+      "nameSingular": "task"
+     },
+     {
+      "id": "d0886093-e34f-44fa-963c-f587d21fd3f3",
+      "nameSingular": "calendarEventTarget"
+     },
+     {
+      "id": "e67238b0-0f24-4142-bffc-7f0b7c7df320",
+      "nameSingular": "calendarEventParticipant"
+     },
+     {
+      "id": "c25e0fd9-7cf6-43ac-824c-2e26211ba528",
+      "nameSingular": "agentMessage"
+     },
+     {
+      "id": "52a826f9-42eb-4343-badd-01ebe3b0058d",
+      "nameSingular": "company"
+     },
+     {
+      "id": "7566cd50-38b5-416a-8f97-ddc77cda50dc",
+      "nameSingular": "agentTurn"
+     },
+     {
+      "id": "7bfc6f14-c169-4feb-96f6-9136a9a067be",
+      "nameSingular": "agentChatThread"
+     },
+     {
+      "id": "48285561-a564-4fba-83ef-cf118fdad391",
+      "nameSingular": "workspaceMember"
+     }
+    ],
+    "views": [
+     {
+      "id": "091db2fe-4353-552e-bfc7-061ed8c639c0",
+      "type": "KANBAN"
+     },
+     {
+      "id": "0dbde20e-561c-5438-90ce-308c1e346021",
+      "type": "TABLE"
+     },
+     {
+      "id": "0e3fdbf7-a4bd-55f9-9677-e4c2652c690a",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "163d13f2-f847-5619-9ba6-7b21c76606e0",
+      "type": "TABLE"
+     },
+     {
+      "id": "1db33cfe-8e7c-52e8-8baf-a901e018323f",
+      "type": "TABLE"
+     },
+     {
+      "id": "1e757c82-4a20-56f8-bcde-accd6a11ca43",
+      "type": "TABLE"
+     },
+     {
+      "id": "212b834f-ef1c-5b51-aa9b-93d40d672f5c",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "278b952b-e0b0-5567-a383-93377738362d",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "27d63dec-d2ba-5187-9366-937766df9659",
+      "type": "TABLE"
+     },
+     {
+      "id": "455e170d-27a4-5b4a-894d-f5d78080024b",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "49b3e842-e294-5883-b36e-604aeaaa7e48",
+      "type": "TABLE"
+     },
+     {
+      "id": "58b6eed5-a2f1-5c7d-afb2-8e8947d298b4",
+      "type": "TABLE"
+     },
+     {
+      "id": "59cecca0-7988-5666-8d66-369588f5bdb3",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "5f53034a-4b47-5527-8484-4202cffb6e11",
+      "type": "TABLE"
+     },
+     {
+      "id": "6194d639-f1d4-5e17-a444-29eb7cc21364",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "62990ac9-e01f-5afa-bbe0-32d3f72d6986",
+      "type": "TABLE"
+     },
+     {
+      "id": "6367da6e-b028-5e70-a397-d2376857b37a",
+      "type": "TABLE"
+     },
+     {
+      "id": "67de1977-481d-54fd-be14-da8639b3d7b1",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "6dbb0f27-6547-54c3-8d3d-ac116dd2ad7a",
+      "type": "TABLE"
+     },
+     {
+      "id": "6e193dd6-8d76-5956-ac98-6b6585f1a435",
+      "type": "TABLE"
+     },
+     {
+      "id": "7151fe53-adb1-545d-9b70-82c57323f458",
+      "type": "TABLE"
+     },
+     {
+      "id": "72e1570b-87b7-5039-aafc-0f8fba9e533e",
+      "type": "TABLE"
+     },
+     {
+      "id": "75c08ff8-e8e4-56ce-a0c5-b8f9b34c7155",
+      "type": "TABLE"
+     },
+     {
+      "id": "7815f102-f0f9-5e60-b62d-2c2f87bdfb1f",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "8a56ab0f-3132-5b43-b1c3-b0faef80e517",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "8c0d7ba2-24c6-5923-bd4a-1c4ba0c99064",
+      "type": "TABLE"
+     },
+     {
+      "id": "99dff40f-1b6a-5cce-93d0-7b07d4de7f2f",
+      "type": "TABLE"
+     },
+     {
+      "id": "9d79fcb2-5df1-50d4-8f2d-8eb1754a1a3f",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "9fd146b7-9391-5be8-a9ba-a7545e832dc4",
+      "type": "TABLE"
+     },
+     {
+      "id": "a30b49e5-2feb-5994-9403-540a062dea60",
+      "type": "TABLE"
+     },
+     {
+      "id": "a8c89344-bd66-5f97-a845-e8c82690638e",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "b384e6fe-619e-560b-800d-f220a644a293",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "b537d432-3634-552a-84b0-0331d53eea5b",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "b7c3579c-c82b-5f54-b30c-d12d5952b869",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "c3836a92-9cf2-5db4-86cd-863830878ffc",
+      "type": "TABLE"
+     },
+     {
+      "id": "cf45f23a-36d9-5770-a735-41119cf3509b",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "d12d4e3f-5dcf-5a8f-99db-727d63a94ce1",
+      "type": "TABLE"
+     },
+     {
+      "id": "d1513cef-3c1a-5f5c-8698-1da11f29f64a",
+      "type": "TABLE"
+     },
+     {
+      "id": "d2abcfde-61de-5675-933a-974cd35819a1",
+      "type": "TABLE"
+     },
+     {
+      "id": "d82dfcfd-abf0-5783-85e8-f8f348722610",
+      "type": "KANBAN"
+     },
+     {
+      "id": "eacf64b3-f7ee-5102-b38f-07391e3e5511",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "ecb9f6f1-ffde-5560-accc-81e3ecbed70c",
+      "type": "LIST"
+     },
+     {
+      "id": "f59895c3-be91-5a68-8253-3a37c96b1668",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "f8d8e490-6b81-5e38-a8af-0cf4aa1b525e",
+      "type": "FIELDS_WIDGET"
+     },
+     {
+      "id": "fa14740c-dbd1-553a-870f-5bf219242757",
+      "type": "TABLE"
+     },
+     {
+      "id": "fb802619-8a92-53d9-9725-a1af5a34bfac",
+      "type": "TABLE_WIDGET"
+     },
+     {
+      "id": "fe33aa5d-ee8b-5bba-a08b-605fa6975f08",
+      "type": "TABLE"
+     },
+     {
+      "id": "ff215018-4b9b-5bbb-83bf-cb57e0a2e130",
+      "type": "TABLE"
+     }
+    ],
+    "collectionHashes": []
+   }
+  }
+ },
+ {
+  "root": "objects",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null,
+  "data": {
+   "objects": {
+    "edges": [
+     {
+      "node": {
+       "id": "f936d5ba-cf0c-4c6e-8a4b-1b10ae20b525",
+       "nameSingular": "messageSuppression",
+       "fieldsList": [
+        {
+         "id": "054ecca1-a3d0-4a96-bce2-198b6905976f",
+         "name": "id"
+        },
+        {
+         "id": "3d8e79e4-212b-446f-9f37-b8cf7364a6c7",
+         "name": "createdAt"
+        },
+        {
+         "id": "8b46fbc3-cdfd-43c8-8706-fbf7e9892845",
+         "name": "emailAddress"
+        },
+        {
+         "id": "8c088934-7e01-42a3-a45c-f3c0c87ada94",
+         "name": "updatedAt"
+        },
+        {
+         "id": "a5429f82-81ac-4858-a49c-2151efcf55f9",
+         "name": "providerEventId"
+        },
+        {
+         "id": "be6e16ae-6d20-4130-ab7d-0cd40fe5e430",
+         "name": "source"
+        },
+        {
+         "id": "fabe428f-7770-4589-b9b6-25596f0f2510",
+         "name": "unsubscribeTopicId"
+        },
+        {
+         "id": "fd957685-3108-4813-bccb-4e04108de0bd",
+         "name": "reason"
+        },
+        {
+         "id": "ffd6ae17-3ac3-4efb-92d6-88a947bd4cd5",
+         "name": "deletedAt"
+        }
+       ],
+       "indexMetadataList": [
+        {
+         "id": "3964a049-68ca-4d84-8662-39d9ab228b60",
+         "name": "IDX_UNIQUE_14866214efbeb5ae8a79feac12d"
+        }
+       ],
+       "searchFieldMetadataList": []
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "root": "getPageLayouts",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null,
+  "data": {
+   "getPageLayouts": [
+    {
+     "id": "03cbccdd-3c7c-58fc-b1d4-9651590a91c3",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "080d3ea7-6cf9-5149-8839-2803bd64dc73",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "093d5360-0a0e-57e1-adf6-314f67a90f46",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "103d881c-fd8a-5eb7-bdcd-e74259eaf772",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "39dc88a8-8fb9-5799-b639-dfc34ddebdf4",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "4523e06d-bb22-507a-a887-0da9d9c15ba1",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "5b52f0bf-ada4-5732-aa3d-4bb8501fe9b1",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "61f581c2-033e-5bbf-b658-2f79a205ca59",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "639aebc2-a05d-5621-959a-f413bece6b0e",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "6c7ca5c4-32d7-5a6b-83d8-50d232533adc",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "75f5ce94-0cce-551c-adc3-ae3c2db6c307",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "79f7cc65-a35f-5ca1-9102-c06638930d95",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "84788aac-9a9a-5f23-8310-3e5258bdae68",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "9b45aa6d-47c1-5e0a-a6e8-427645be0564",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "b1499cd8-a6d3-5660-870e-ea89d6159e33",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "b8a30997-ef36-59da-b2e4-4e890fbbc88d",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "ba08388d-693e-5a70-89e1-f2d7f8c95ce6",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "dde2a810-f9a8-543f-8667-679659abd004",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "e431328f-b90d-53f3-9c04-9e188b8937a4",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "f9479fd0-1491-5110-8221-c37f5377ca08",
+     "type": "RECORD_PAGE"
+    },
+    {
+     "id": "fd72541e-b5f2-5586-a987-0a7a07c00721",
+     "type": "RECORD_PAGE"
+    }
+   ]
+  }
  },
  {
   "root": "checkUserExists",
   "endpoint": "/metadata",
   "http": 200,
   "answered": true,
-  "sampleError": null
+  "sampleError": null,
+  "data": {
+   "checkUserExists": {
+    "exists": false,
+    "availableWorkspacesCount": 0,
+    "isEmailVerified": false
+   }
+  }
  },
  {
-  "root": "getAuthTokensFromLoginToken",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": "Token invalid."
- },
- {
-  "root": "getPublicWorkspaceDataByDomain",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "trackAnalytics",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "addQueryToEventStream",
-  "endpoint": "/metadata",
-  "http": 200,
-  "answered": true,
-  "sampleError": null
- },
- {
-  "root": "people",
+  "root": "aggregatePeople",
   "endpoint": "/graphql",
   "http": 200,
   "answered": true,
-  "sampleError": "Entity performing the request does not have permission"
+  "sampleError": null,
+  "data": {
+   "people": {
+    "totalCount": 0
+   }
+  }
  },
  {
-  "root": "workspaceMember",
+  "root": "findOneWorkspaceMember",
   "endpoint": "/graphql",
   "http": 200,
   "answered": true,
-  "sampleError": "Record not found"
+  "sampleError": null,
+  "data": {
+   "workspaceMember": {
+    "id": "36257732-f3db-4d9b-896d-1bd0f2510aa9",
+    "name": {
+     "firstName": "Parity",
+     "lastName": "Probe"
+    },
+    "locale": "en-US",
+    "userEmail": "bs-eb79f5bfb9e6475fa37ecb274402a162@example.test",
+    "userId": "eb79f5bf-b9e6-475f-a37e-cb274402a162",
+    "jobTitle": ""
+   }
+  }
  }
 ]
