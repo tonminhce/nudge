@@ -350,7 +350,10 @@ async fn provision_dashboard_page_layouts(
         .execute(pool)
         .await
         .map_err(RunnerError::database)?;
-        record.insert(String::from("pageLayoutId"), Value::String(layout_id.to_string()));
+        record.insert(
+            String::from("pageLayoutId"),
+            Value::String(layout_id.to_string()),
+        );
     }
 
     Ok(())
@@ -772,7 +775,6 @@ fn value_object_for_id(id: Uuid) -> Value {
 #[cfg(test)]
 mod db_tests {
     use super::*;
-    use sqlx::Row;
     use crate::query::runner::find_many;
     use crate::query::runner::find_one;
     use crate::query::runner::find_one::FindOneArgs;
@@ -780,6 +782,7 @@ mod db_tests {
     use crate::query::runner::test_support;
     use crate::query::runner::FilteredMutationKind;
     use serde_json::json;
+    use sqlx::Row;
 
     #[tokio::test]
     async fn eventful_create_and_mutation_snapshots_capture_stored_before_and_after_values() {
