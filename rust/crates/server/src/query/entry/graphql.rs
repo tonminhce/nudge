@@ -1161,6 +1161,7 @@ async fn find_many_root(
         &connection,
         &field.selection,
         &object_type,
+        &record_type_names(schema),
     ))
 }
 
@@ -1260,6 +1261,7 @@ pub(crate) async fn group_by_root(
         Vec::new()
     };
     let object_type = pascal_case(&resolver.object_name_singular);
+    let names = record_type_names(schema);
     let mut connections = Vec::with_capacity(groups.len().min(group_limit));
 
     for group in groups.into_iter().take(group_limit) {
@@ -1325,6 +1327,7 @@ pub(crate) async fn group_by_root(
             &Value::Object(connection),
             &field.selection,
             &object_type,
+            &names,
         ));
     }
 
@@ -1996,6 +1999,7 @@ fn project_group_by_connection(
     connection: &Value,
     selections: &[FieldSelection],
     object_type: &str,
+    names: &RecordTypeNames,
 ) -> Value {
     if selections.is_empty() {
         return connection.clone();
@@ -2035,7 +2039,8 @@ fn project_group_by_connection(
                                                 project_record(
                                                     edge.get("node").unwrap_or(&Value::Null),
                                                     &edge_selection.selection,
-                                                    &format!("{object_type}WithRelations"),
+                                                    object_type,
+                                                    names,
                                                 ),
                                             );
                                         }
@@ -2286,6 +2291,7 @@ fn project_search_connection(value: &Value, selections: &[FieldSelection]) -> Va
                                                     edge.get("node").unwrap_or(&Value::Null),
                                                     &edge_selection.selection,
                                                     "SearchRecord",
+                                                    &RecordTypeNames::default(),
                                                 ),
                                             );
                                         }
@@ -2330,6 +2336,7 @@ fn project_connection(
     connection: &Value,
     selections: &[FieldSelection],
     object_type: &str,
+    names: &RecordTypeNames,
 ) -> Value {
     if selections.is_empty() {
         return connection.clone();
@@ -2355,13 +2362,13 @@ fn project_connection(
                         for edge_selection in &selection.selection {
                             match edge_selection.name.as_str() {
                                 "node" => {
-                                    let node_type = format!("{object_type}WithRelations");
                                     projected.insert(
                                         edge_selection.response_key().to_string(),
                                         project_record(
                                             edge.get("node").unwrap_or(&Value::Null),
                                             &edge_selection.selection,
-                                            &node_type,
+                                            object_type,
+                                            names,
                                         ),
                                     );
                                 }
@@ -2447,7 +2454,70 @@ fn file_object_selection(child: &Value, selections: &[FieldSelection]) -> bool {
         .is_some_and(|items| items.iter().all(|item| item.get("fileId").is_some()))
 }
 
-fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str) -> Value {
+#[derive(Default)]
+struct RecordTypeNames {
+    by_object: HashMap<String, HashMap<String, String>>,
+}
+
+impl RecordTypeNames {
+    fn field_type(&self, object_type: &str, field_name: &str) -> Option<&str> {
+        self.by_object
+            .get(object_type)
+            .and_then(|fields| fields.get(field_name))
+            .map(String::as_str)
+    }
+}
+
+fn record_type_names(schema: &WorkspaceSchema) -> RecordTypeNames {
+    let mut by_object = HashMap::new();
+
+    for object in schema.objects() {
+        let mut fields = HashMap::new();
+
+        for field in schema.fields(&object.name_singular) {
+            let type_name = match field.field_type {
+                FieldMetadataType::FullName => Some(String::from("FullName")),
+                FieldMetadataType::Actor => Some(String::from("Actor")),
+                FieldMetadataType::Emails => Some(String::from("Emails")),
+                FieldMetadataType::Phones => Some(String::from("Phones")),
+                FieldMetadataType::Links => Some(String::from("Links")),
+                FieldMetadataType::Relation | FieldMetadataType::MorphRelation => field
+                    .relation_target_object_metadata_id
+                    .and_then(|target_id| {
+                        schema
+                            .objects()
+                            .iter()
+                            .find(|target| target.id == target_id)
+                    })
+                    .map(|target| pascal_case(&target.name_singular)),
+                _ => None,
+            };
+
+            if let Some(type_name) = type_name {
+                fields.insert(field.name.clone(), type_name);
+            }
+        }
+
+        by_object.insert(pascal_case(&object.name_singular), fields);
+    }
+
+    RecordTypeNames { by_object }
+}
+
+fn composite_element_type(field_name: &str) -> Option<&'static str> {
+    match field_name {
+        "secondaryLinks" => Some("SecondaryLink"),
+        "additionalPhones" => Some("AdditionalPhone"),
+        _ => None,
+    }
+}
+
+fn project_record(
+    record: &Value,
+    selections: &[FieldSelection],
+    type_name: &str,
+    names: &RecordTypeNames,
+) -> Value {
     let mut output = Map::new();
 
     for selection in selections {
@@ -2459,12 +2529,18 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
             continue;
         }
 
+        let field_type = names.field_type(type_name, &selection.name);
         let child = record.get(&selection.name).cloned().unwrap_or(Value::Null);
 
         output.insert(
             selection.response_key().to_string(),
             if child.is_object() {
-                project_record(&child, &selection.selection, selection.name.as_str())
+                project_record(
+                    &child,
+                    &selection.selection,
+                    field_type.unwrap_or(selection.name.as_str()),
+                    names,
+                )
             } else if child.is_array() {
                 if selection.selection.is_empty()
                     || child
@@ -2479,7 +2555,7 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                             .expect("array checked")
                             .iter()
                             .map(|item| {
-                                project_record(item, &selection.selection, "FileObject")
+                                project_record(item, &selection.selection, "FileObject", names)
                             })
                             .collect(),
                     )
@@ -2488,6 +2564,7 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                         || s.name == "totalCount"
                         || s.name == "pageInfo"
                 }) {
+                    let derived_type = pascal_case(&selection.name);
                     let edges = child
                         .as_array()
                         .expect("array checked")
@@ -2509,28 +2586,35 @@ fn project_record(record: &Value, selections: &[FieldSelection], type_name: &str
                             "endCursor": edges.last().and_then(|e| e.get("cursor")).cloned().unwrap_or(Value::Null),
                         }
                     });
-                    project_connection(&connection, &selection.selection, &pascal_case(&selection.name))
+                    project_connection(
+                        &connection,
+                        &selection.selection,
+                        field_type.unwrap_or(derived_type.as_str()),
+                        names,
+                    )
                 } else if matches!(
                     selection.name.as_str(),
                     "secondaryLinks" | "additionalEmails" | "additionalPhones"
                 ) {
+                    let element_type = composite_element_type(&selection.name)
+                        .unwrap_or(selection.name.as_str());
                     Value::Array(
                         child
                             .as_array()
                             .expect("array checked")
                             .iter()
-                            .map(|item| {
-                                project_record(item, &selection.selection, selection.name.as_str())
-                            })
+                            .map(|item| project_record(item, &selection.selection, element_type, names))
                             .collect(),
                     )
                 } else {
+                    let derived_type = pascal_case(&selection.name);
+                    let connection_type = field_type.unwrap_or(derived_type.as_str());
                     let mut null_map = Map::new();
                     for sel in &selection.selection {
                         null_map.insert(
                             sel.response_key().to_string(),
                             if sel.name == "__typename" {
-                                Value::String(format!("{}Connection", pascal_case(&selection.name)))
+                                Value::String(format!("{connection_type}Connection"))
                             } else {
                                 Value::Null
                             },
@@ -2617,12 +2701,15 @@ async fn find_duplicates_root(
         }
     }
     let object_type = pascal_case(&resolver.object_name_singular);
+    let names = record_type_names(schema);
     Ok(Value::Array(
         connections
             .as_array()
             .into_iter()
             .flatten()
-            .map(|connection| project_connection(connection, &field.selection, &object_type))
+            .map(|connection| {
+                project_connection(connection, &field.selection, &object_type, &names)
+            })
             .collect(),
     ))
 }
@@ -2680,6 +2767,7 @@ async fn merge_many_root(
         &record,
         &field.selection,
         &pascal_case(&resolver.object_name_singular),
+        &record_type_names(schema),
     ))
 }
 
@@ -2722,6 +2810,7 @@ async fn find_one_root(
         &record,
         &field.selection,
         &pascal_case(&resolver.object_name_singular),
+        &record_type_names(schema),
     ))
 }
 
@@ -2832,6 +2921,7 @@ async fn find_record(
         &record,
         &field.selection,
         &pascal_case(&resolver.object_name_singular),
+        &record_type_names(schema),
     ))
 }
 
@@ -3511,7 +3601,12 @@ async fn current_user(
         record["currentUserWorkspace"] = workspace;
     }
 
-    Ok(project_record(&record, selection, "User"))
+    Ok(project_record(
+        &record,
+        selection,
+        "User",
+        &RecordTypeNames::default(),
+    ))
 }
 
 async fn current_workspace(
@@ -3539,7 +3634,12 @@ async fn current_workspace(
         "__typename": "Workspace",
     });
 
-    Ok(project_record(&record, selection, "Workspace"))
+    Ok(project_record(
+        &record,
+        selection,
+        "Workspace",
+        &RecordTypeNames::default(),
+    ))
 }
 
 fn schema_type(kind: &str, name: &str) -> Value {
@@ -5857,6 +5957,7 @@ mod tests {
             &record,
             &[selection("id"), messages_selection],
             "MessageThread",
+            &RecordTypeNames::default(),
         );
         assert_eq!(
             projected["messages"],
@@ -5916,6 +6017,7 @@ mod tests {
             &record,
             &[selection("id"), avatar_selection, empty_selection],
             "Person",
+            &RecordTypeNames::default(),
         );
 
         assert_eq!(
@@ -5971,7 +6073,12 @@ mod tests {
             ..empty_field_selection("documents")
         };
 
-        let projected = project_record(&record, &[partial, typename_only], "Person");
+        let projected = project_record(
+            &record,
+            &[partial, typename_only],
+            "Person",
+            &RecordTypeNames::default(),
+        );
 
         assert_eq!(
             projected["avatarFile"],
@@ -6010,7 +6117,12 @@ mod tests {
             ..empty_field_selection("avatarFile")
         };
 
-        let projected = project_record(&record, &[typename_only], "Person");
+        let projected = project_record(
+            &record,
+            &[typename_only],
+            "Person",
+            &RecordTypeNames::default(),
+        );
 
         assert_eq!(
             projected["avatarFile"],
@@ -6028,6 +6140,101 @@ mod tests {
             selection: Vec::new(),
             spreads: Vec::new(),
         }
+    }
+
+    #[test]
+    fn nested_record_typenames_follow_field_types_and_connection_targets() {
+        let names = RecordTypeNames {
+            by_object: HashMap::from([(
+                String::from("WorkspaceMember"),
+                HashMap::from([
+                    (String::from("name"), String::from("FullName")),
+                    (String::from("createdBy"), String::from("Actor")),
+                    (String::from("secondaryLinks"), String::from("Links")),
+                    (String::from("company"), String::from("Company")),
+                    (String::from("assignedTasks"), String::from("Task")),
+                ]),
+            )]),
+        };
+        let record = json!({
+            "id": "member-1",
+            "name": { "firstName": "Parity", "lastName": "Probe" },
+            "createdBy": { "name": "System", "source": "MANUAL" },
+            "secondaryLinks": { "secondaryLinks": [{ "url": "https://secondary.test" }] },
+            "company": { "id": "company-1", "name": "Acme" },
+            "assignedTasks": [{ "id": "task-1" }],
+        });
+        let node = FieldSelection {
+            selection: vec![empty_field_selection("__typename")],
+            ..empty_field_selection("node")
+        };
+        let selections = vec![
+            empty_field_selection("__typename"),
+            FieldSelection {
+                selection: vec![
+                    empty_field_selection("__typename"),
+                    empty_field_selection("firstName"),
+                ],
+                ..empty_field_selection("name")
+            },
+            FieldSelection {
+                selection: vec![
+                    empty_field_selection("__typename"),
+                    empty_field_selection("name"),
+                ],
+                ..empty_field_selection("createdBy")
+            },
+            FieldSelection {
+                selection: vec![FieldSelection {
+                    selection: vec![
+                        empty_field_selection("__typename"),
+                        empty_field_selection("url"),
+                    ],
+                    ..empty_field_selection("secondaryLinks")
+                }],
+                ..empty_field_selection("secondaryLinks")
+            },
+            FieldSelection {
+                selection: vec![
+                    empty_field_selection("__typename"),
+                    empty_field_selection("name"),
+                ],
+                ..empty_field_selection("company")
+            },
+            FieldSelection {
+                selection: vec![
+                    empty_field_selection("__typename"),
+                    FieldSelection {
+                        selection: vec![empty_field_selection("__typename"), node],
+                        ..empty_field_selection("edges")
+                    },
+                ],
+                ..empty_field_selection("assignedTasks")
+            },
+        ];
+
+        let projected = project_record(&record, &selections, "WorkspaceMember", &names);
+
+        assert_eq!(projected["__typename"], json!("WorkspaceMember"));
+        assert_eq!(projected["name"]["__typename"], json!("FullName"));
+        assert_eq!(projected["createdBy"]["__typename"], json!("Actor"));
+        assert_eq!(
+            projected["secondaryLinks"]["secondaryLinks"][0]["__typename"],
+            json!("SecondaryLink")
+        );
+        assert_eq!(projected["company"]["__typename"], json!("Company"));
+        assert_eq!(
+            projected["assignedTasks"]["__typename"],
+            json!("TaskConnection")
+        );
+        assert_eq!(
+            projected["assignedTasks"]["edges"][0]["__typename"],
+            json!("TaskEdge")
+        );
+        assert_eq!(
+            projected["assignedTasks"]["edges"][0]["node"]["__typename"],
+            json!("Task")
+        );
     }
 
     #[test]

@@ -260,6 +260,10 @@ html {
     content: "";
   }
 
+  .record-table-aggregates {
+    display: none;
+  }
+
   .record-table-body {
     max-height: calc(100dvh / var(--t-zoom) - 250px);
   }

@@ -2183,16 +2183,13 @@ where
 
 async fn get_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let object_metadata_id = argument_text(ctx, "objectMetadataId");
-    let view_types = argument_value(ctx, "viewTypes")
-        .as_array()
-        .map(|types| {
-            types
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_string)
-                .collect::<Vec<String>>()
-        })
-        .unwrap_or_default();
+    let view_types = views::resolve_view_types(
+        argument_value(ctx, "viewTypes")
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .as_slice(),
+    )?;
     let mut sql = format!(
         "SELECT {} FROM core.view WHERE \"workspaceId\" = $1 \
          AND \"deletedAt\" IS NULL",
@@ -3278,7 +3275,12 @@ where
 
     let nodes: Vec<Value> = rows.iter().map(dto).collect();
 
-    Ok(cursor_connection(&nodes, &pagination, has_more_items))
+    Ok(cursor_connection(
+        &nodes,
+        &pagination,
+        has_more_items,
+        &crate::metadata::names::capitalize(table),
+    ))
 }
 
 const DEFAULT_METADATA_PAGE_SIZE: i64 = 10;
@@ -3480,7 +3482,16 @@ async fn list_page(
             .collect(),
     };
 
-    Ok(cursor_connection(&nodes, &pagination, has_more_items))
+    Ok(cursor_connection(
+        &nodes,
+        &pagination,
+        has_more_items,
+        if table == "objectMetadata" {
+            "Object"
+        } else {
+            "Field"
+        },
+    ))
 }
 
 async fn get_object(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -3577,7 +3588,12 @@ fn base64url_encode(bytes: &[u8]) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
 }
 
-fn cursor_connection(nodes: &[Value], pagination: &ParsedPaging, has_more_items: bool) -> Value {
+fn cursor_connection(
+    nodes: &[Value],
+    pagination: &ParsedPaging,
+    has_more_items: bool,
+    object_type: &str,
+) -> Value {
     let edges: Vec<Value> = nodes
         .iter()
         .map(|node| {
@@ -3589,6 +3605,7 @@ fn cursor_connection(nodes: &[Value], pagination: &ParsedPaging, has_more_items:
             }
 
             json!({
+                "__typename": format!("{object_type}Edge"),
                 "node": node,
                 "cursor": base64url_encode(cursor.to_string().as_bytes())
             })
@@ -3608,8 +3625,10 @@ fn cursor_connection(nodes: &[Value], pagination: &ParsedPaging, has_more_items:
     };
 
     json!({
+        "__typename": format!("{object_type}Connection"),
         "edges": edges,
         "pageInfo": {
+            "__typename": "PageInfo",
             "hasNextPage": has_next_page,
             "hasPreviousPage": has_previous_page,
             "startCursor": edges.first().and_then(|edge| edge.get("cursor")).cloned().unwrap_or(Value::Null),

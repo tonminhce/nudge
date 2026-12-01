@@ -75,17 +75,17 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 | 44 | `Escape` → (ObjectFilterDropdownOptionSelect) | N/A | Filters are an inline bar (record_index.rs:2286 filter form), no option-select dropdown. |
 | 45 | `ctrl/meta+Enter` → (UpdateMultipleRecordsFooter) | N/A | No bulk-update-records surface. |
 | 46 | `ctrl/meta+Enter` → (MergeRecordsFooter) | Open | Merge is a multi-stage dialog (record_index merge_open / record_merge.rs:721); ctrl/meta+Enter would need to trigger the current stage's primary action. Not wired this batch. |
-| 47 | `Arrow L/U/D/R` → (RecordBoardHotkeyEffect) | Open | Kanban only moves L/R during a grab (record_views.rs:815); no free board navigation incl. up/down. |
+| 47 | `Arrow L/U/D/R` → (RecordBoardHotkeyEffect) | **Ported** | record_views.rs:936 capture-phase window listener, page branch maps every bare arrow to move-down (kanban-hotkey-port-2026-12-01.md, step `page-arrow-right-while-unfocused`). |
 | 48 | `Escape` → handleEscape (RecordBoardBodyEscapeHotkeyEffect) | Covered | record_views.rs:849 cancels the card move. |
-| 49 | `ctrl+a, meta+a` → selectAllRecords (useRecordBoardSelectAllHotkeys) | Open | Kanban has no record-selection state. |
-| 50 | `x` → handleSelectCard (useRecordBoardCardHotkeys) | Open | Same. |
-| 51 | `Shift+x` → handleSelectCardWithShift | Open | Same. |
+| 49 | `ctrl+a, meta+a` → selectAllRecords (useRecordBoardSelectAllHotkeys) | **Ported** | Board selection state record_views.rs:505 (toggle semantics, both scopes); capture steps `ctrl-a-select-all` / `ctrl-a-toggle-off`. |
+| 50 | `x` → handleSelectCard (useRecordBoardCardHotkeys) | **Ported** | record_views.rs:447 toggle on the focused card's record; capture step `card-x-select`. |
+| 51 | `Shift+x` → handleSelectCardWithShift | **Ported** | Anchor range across column-major displayed ids record_views.rs:447; capture step `card-shift-x-extend`. |
 | 52 | `Enter, ctrl/meta+Enter` → handleOpenRecordInSidePanel (card) | Covered | record_views.rs:836 (space/enter moves/activates the grabbed card). |
 | 53 | `Escape` → handleEscape (card) | Covered | record_views.rs:849. |
 | 54 | `ArrowLeft` → (useRecordBoardArrowKeysEffect) | Covered | record_views.rs:815. |
 | 55 | `ArrowRight` → (useRecordBoardArrowKeysEffect) | Covered | record_views.rs:815. |
-| 56 | `ArrowUp` → (useRecordBoardArrowKeysEffect) | Open | No up/down card focus navigation. |
-| 57 | `ArrowDown` → (useRecordBoardArrowKeysEffect) | Open | Same. |
+| 56 | `ArrowUp` → (useRecordBoardArrowKeysEffect) | **Ported** | Card-branch focus navigation record_views.rs:363 (clamps in column, keeps row across columns); capture steps `card-arrow-up*`. |
+| 57 | `ArrowDown` → (useRecordBoardArrowKeysEffect) | **Ported** | Same branch; empty-column skip and edge fallback record_views.rs:316/397; capture steps `clamp-at-meeting-bottom`, `skip-empty-proposal-column`, `walk-off-edge-returns-first` in kanban-hotkey-port-2026-12-01.md. |
 | 58 | `Escape` → (MultipleSelectDropdown) | N/A | No multi-select dropdown surface. |
 | 59 | `Escape` → (RawJsonFieldInput) | Covered | JSON field is a `<textarea>` in the form (record_field_editor.rs:436); Escape closes overlay. |
 | 60 | `tab` → (RawJsonFieldInput) | Covered | Native textarea/DOM tab order. |

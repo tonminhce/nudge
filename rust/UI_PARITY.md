@@ -150,6 +150,10 @@ File: `crates/front-app/src/settings.rs`.
   fields, active Data Model links and persistent Light/Dark theme selection.
 - Members, Roles, API keys and General retain explicit unavailable states until their
   backend modules land; they are not represented as finished editors.
+- 2026-12-01: navigation now uses the reference `User` / `Workspace` / `Other` grouping over the
+  12-variant section model, and the profile page gained the reference sectioned DOM. See
+  "Live settings-plane measurement (2026-12-01)" for the residual leaf-content and live-capture
+  gaps; the placeholder status of the un-ported leaves above is unchanged.
 
 ## Evidence that must not be reused
 
@@ -483,8 +487,14 @@ Open tasks, in the order of the plane:
     (`crates/front-app/src/record_index.rs:451`); the reference renders both.
 11. The table has no `+ Add New` row; the reference renders it under the last
     row (`crates/front-app/src/record_index.rs:2391`).
-12. The table has no aggregates row; the reference renders `Calculate`,
-    `Unique of Emails`, `Empty of Phones` and `Earliest Creation date`.
+12. The aggregates row is wired (`crates/front-app/src/record_aggregates.rs:338`,
+    rendered from `crates/front-app/src/record_index.rs:2926`) and its leaf texts match
+    the reference live capture exactly, but three differences remain open: the aggregate
+    operation dropdown is absent (only a static caret,
+    `crates/front-app/src/record_aggregates.rs:374`), the values are computed client-side
+    over the fetched page instead of the server-side aggregate query upstream uses, and
+    the footer cell boxes inherit the 160px column grid and the 32px drag/checkbox column
+    from item 9 and item 15, so the leaf widths measure 118px against the reference 183px.
 13. The `Name` cell renders the plain name; the reference renders the avatar
     chip with the initial next to it
     (`crates/front-core/src/record_fields.rs`).
@@ -660,30 +670,115 @@ differed. The remaining pixel delta is the toolbar, the title area and the grid 
 
 ### Welcome plane difference profile (2026-12-01)
 
-The welcome capture diff (rust/parity/ui/welcome-diff.json, 136 differences) breaks down by
-property into a concrete worklist:
+The welcome capture diff (rust/parity/ui/welcome-diff.json, 57 differences) breaks down by
+property into a concrete worklist. An earlier profile recorded 136 differences and blamed three
+items that no longer reproduce - brand container `position: static` against `relative`, footer
+`margin: 0` against `56px 0 0`, and form `min-height` - those were closed with the brand wrapper,
+`.auth-heading-*`, `.auth-form-wrap`/`.auth-form-inner` and footer rules (see
+rust/parity/ui/welcome-plane-alignment-2026-12-01.md), and a fresh capture of both sides confirms
+it. The remaining 57 fall into four groups, only one of which is a code gap:
 
-- badge geometry: bottom 15, y 15, width 13 (reference 11.875 against Nudge 9.84375), right 11,
-  x 9, and **tag 7** (the reference badge root is a SPAN, the port renders a DIV);
-- badge text 12 (branding: the reference shows `M`, the port `N` - expected for a rebrand);
-- badge text-align 4 (reference `start`, port `center`);
-- badge color tokens 3 each for border, color and outline: the reference uses
-  `color(display-p3 0.966 0.834 0.906)`, the port `color(display-p3 0.959 0.833 0.802)` - a token
-  value that is off, not a theme difference;
-- brand container: position 2 (reference `static`, port `relative`), inset/left/top 2 each
-  (reference `auto`, port `0px`), and the reference has no second child while the port renders a
-  28px child inside the brand link;
-- footer margin 4 (reference `0px`, port `56px 0px 0px`);
-- form min-height 3 (reference `0px`, port `auto`).
+1. Badge letter, width and hue - 23 items. The reference badge shows `M` (workspace `My
+   Workspace`), the port shows `N` (`Nudge`). The width delta (reference 11.875px against port
+   9.84375px) is the glyph advance, not a box rule: the same span measured live on both origins
+   gives `M=11.875`, `N=9.84375`, `A=9.21875`, `W=13.046875` on both sides
+   (rust/parity/ui/welcome-glyph-probe-2026-12-01.json). The hue delta (reference
+   `color(display-p3 0.352 0.111 0.221)` against port `0.335 0.165 0.132`) is the seed string, not
+   a token: upstream `getWorkspaceAvatarColorSeed` re-exports `getAvatarInitial`, so the JS hash
+   runs over the workspace initial (`M` -> crimson, `N` -> tomato) and the sheets are byte-identical
+   (rust/parity/ui/welcome-theme-probe-2026-12-01.json). The port now derives the seed the same way
+   - `workspace_badge_seed` in rust/crates/front-app/src/auth.rs:58 feeding
+   `color_seed=badge_seed` at auth.rs:167 - so a real workspace name will pick the same hue
+   upstream would, and the unit test at auth.rs:480 pins the crimson and tomato values.
+2. Heading text - 12 items. `Welcome, My Workspace.` against `Welcome, Nudge.` drives the width
+   (253.015625 against 171.921875) and x of the heading wrap and text. Source: the port hardcodes
+   the name at auth.rs:174 and in the sign-up payload at auth.rs:330, where upstream reads public
+   workspace data (`SignInUpStandardContent.tsx`). Open task: fetch the workspace display name on
+   the unauthenticated welcome surface instead of hardcoding it.
+3. Layout element mapping - 14 items. The harness compares the reference page container
+   (`.swdi819`: 1440x900 DIV, `position: static`, `padding: 40px`, `flex: 1 1 0%`, `min-height: auto`)
+   against the port's `.auth-card` (440x363 SECTION). The port keeps one extra container level, and
+   `.auth-layout` carries the reference geometry (1440x900, padding 40, centered column) with
+   `position: relative`, `min-height: 0`, `flex: 0 1 auto` instead of the reference's
+   `static`/`auto`/`1 1 0%` - measured in rust/parity/ui/welcome-shell-probe-2026-12-01.json,
+   where every downstream rectangle matches to 0.0156px (brand x=696 y=268.484375, badge wrap
+   28x28 at x=728 y=316.484375, footer x=620.921875 y=616.5). Open task: either map the harness
+   `layout` selector to `.auth-layout` on the port side or flatten the container, and align the
+   three page-container properties.
+4. Footer link targets - 2 items. The reference hrefs are `https://twenty.com/privacy-policy` and
+   `https://twenty.com/terms`; the port has `/privacy-policy` (auth.rs:287) and `/terms`
+   (auth.rs:289), which are not routed - they fall through to the wildcard at
+   rust/crates/front-app/src/app.rs:310 and render `NotFoundPage` (pages.rs:736), so both links are
+   dead. Open task: either point them at the real Nudge legal pages or drop the footer links.
 
-### Empty state module present but not wired (2026-12-01)
+Captures for this pass: baseline rust/parity/ui/welcome-baseline-{diff,nudge,reference}.{json,png}
+and post-change rust/parity/ui/welcome-after-2026-12-01-{diff,nudge,reference}.{json,png}, both
+against the read-only `twenty-ref` container on :3001 with the port bundle on :3023
+(`NUDGE_PARITY_ORIGIN=http://127.0.0.1:3023 node tools/ui-parity-scenarios.mjs --scenario welcome`).
 
-The empty-states lane added `rust/crates/front-app/src/record_empty_state.rs` with the ported
-empty-state components (`GridEmptyState`, `GridEmptyStateInput`, `EmptyStateButton`,
-`EmptyStateAction`), but the grid does not render them yet, so the module is currently behind a
-dead-code allowance on its declaration in `rust/crates/front-app/src/main.rs`. Open task: wire
-the module into the record grid so the permission-denied, remote-table, deleted-view and load
-failure states render with their upstream copy, then drop the allowance.
+### Empty state and aggregates row wired (2026-12-01)
+
+`record_empty_state.rs` and `record_aggregates.rs` are now rendered by the record index and
+their `#[allow(dead_code)]` declarations are gone from `rust/crates/front-app/src/main.rs`. The
+grid renders `GridEmptyStateView` inside `.record-loading.record-grid-empty-host`
+(`rust/crates/front-app/src/record_index.rs:2888`) and the footer renders
+`record_table_aggregates` (`rust/crates/front-app/src/record_index.rs:2926`).
+
+Live captures (private clone database, second server instance, real form sign-in):
+
+- reference empty state: `rust/parity/ui/empty-state-reference-empty-2026-12-01.json`
+  (`.png` alongside) - the reference workspace has no object with zero records, so the shape
+  comes from the opportunities list the reference renders empty, cross-read against
+  `/Users/tonminh-mac/Documents/GitHub/twenty-2610` sources;
+- reference footer: `rust/parity/ui/empty-state-reference-aggregates-2026-12-01.json` and
+  `…-company-2026-12-01.json`;
+- Nudge side after the build: `rust/parity/ui/empty-state-nudge-opportunity-2026-12-01.json`
+  and `rust/parity/ui/empty-state-nudge-people-2026-12-01.json`.
+
+Measured parity, empty state: 14 nodes against 14, DOM order identical, and every leaf text
+byte-identical (`Add your first Opportunity`, `Use our API or add your first Opportunity
+manually`, `Add a Opportunity`). **11 of the 14 node pairs show no captured computed-style
+difference at all** once class names are excluded (the reference emits linaria hashes such as
+`.s15il85r` where the port carries semantic classes); the remaining 3 are geometry: root height
+749px against the reference 812px and root width 1220px against 1219px, because the port scroller
+sits under a different header/footer stack, plus the content and description columns at
+1220px/610px against 1219px/609.5px.
+
+Measured parity, footer: 7 leaf texts against 7 with no missing and no extra leaf, and the copy is
+`Calculate`, `Unique of Emails`, `0`, `Empty of Phones`, `100%`, `Earliest of Creation date`,
+`3 days ago` - note `Earliest of Creation date`, which corrects the wording in open item 12 above.
+Remaining footer leaf differences, all measured after the last bundle rebuild: the Calculate label
+computes `position: relative` against the reference `static`
+(`crates/front-app/assets/style.css:345`, kept deliberately because the caret is positioned against
+it), its text runs compute `text-align: start` against the reference `left` (no visual delta in a
+left-to-right locale), and three leaf widths follow the column grid rather than the reference's
+measured columns - Calculate 118px against 183px, `Empty of Phones` 104.9px against 93.9px,
+`Earliest of Creation date` 71.9px against 60.9px - which is item 9 and item 15. The 8px left inset
+the reference puts on the Calculate label now matches
+(`crates/front-app/assets/style.css:345`).
+
+Still open in this area, with the code that would have to change:
+
+- the empty-state branch condition uses `has_applied_filters`
+  (`rust/crates/front-app/src/record_index.rs:2444`) where upstream keys off the fetched
+  `totalCount === 0` (`RecordIndexEmptyState.tsx:43` and `:114`), so a filter that matches nothing
+  renders the no-results variant rather than the add-record variant;
+- aggregate values are computed over the current page in `record_table_aggregates`
+  (`rust/crates/front-app/src/record_aggregates.rs:338`) instead of the server-side
+  `useAggregateRecordsForRecordTableColumnFooter` query, so a footer count on a table wider than
+  one page will disagree with the reference;
+- the caret in `aggregate_footer_cell` (`rust/crates/front-app/src/record_aggregates.rs:374`) is
+  static: there is no aggregate-operation menu, no per-column aggregate persistence;
+- the loading branch renders a text label (`rust/crates/front-app/src/record_index.rs:2882`) where
+  the reference renders skeleton rows;
+- `.record-grid-empty-placeholder-moving` reads `--parallax-x`/`--parallax-y`
+  (`rust/crates/front-app/assets/empty-states.css:36`) that no code sets, so the pointer parallax is
+  inert;
+- the empty-state root carries no inline `width` attribute, which the reference sets from the
+  measured table width.
+
+Unit coverage added with the wiring: 12 render tests in `record_empty_state.rs`, 5 in
+`record_aggregates.rs`, all asserting on the rendered markup.
 
 ### Objects plane text parity reached (2026-12-01)
 
@@ -744,3 +839,194 @@ frontComponents, findManyLogicFunctions, navigationMenuItems, minimalMetadata, o
 getPageLayouts, checkUserExists, aggregatePeople, findOneWorkspaceMember. The backend GraphQL
 surface gap from rust/parity/backend-surface-audit-2026-11-30.md is closed for the operations
 the reference front sends on this route.
+
+### Objects-plane shell batch (2026-12-01)
+
+Landed on main in `35066a4` (objects-plane-dom), `0d43f62` (welcome-badge) and `8eb7408`
+(backend probe refresh): a mobile nav bar under 768px (rust/crates/front-app/src/layout.rs:196,
+rust/crates/front-app/assets/record-table.css:13), the record-title command-menu kebab button,
+metadata-driven column widths and object icon rendering (rust/crates/front-app/src/record_index.rs:1876),
+the avatar fallback layout and the auth badge `text-align: start` (rust/crates/front-app/src/auth.rs:157).
+
+Open items this batch does not close:
+
+- The desktop grid still renders `32px repeat(count, minmax(160px, 1fr)) 32px`
+  (rust/crates/front-app/src/record_index.rs:1876); the metadata widths only feed the
+  mobile media query (rust/crates/front-app/assets/record-table.css:184), so the reference
+  desktop Name-column width (~294px measured) and the 10.43% pixel baseline stay unaddressed
+  until a desktop-width port plus a fresh capture exist.
+- The reference tab switcher (Home tab rendered active with the primary colour) still has no
+  counterpart in the port (icon-colours lane measurement, 2026-12-01).
+- `record_empty_state.rs` and `record_aggregates.rs` are now wired (empty-state lane, main
+  2465a3a); 6 residual style pairs are recorded in the empty-state section above.
+
+### Drawer tab switcher (upstream spec, work item for the next wave)
+
+Evidence: `rust/parity/icons/reference-icons-2026-12-01.json` (origin
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, route `/objects/people`) renders the active Home
+tab icon at `color(display-p3 .2 .2 .2)` (font primary) inside the navigation drawer; the sweep
+carries no inbox/AI icon, so the reference workspace exposes Home + Settings tabs only.
+
+Upstream source (checked out at /Users/tonminh-mac/Documents/GitHub/twenty-2610):
+`packages/twenty-front/src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx`
+(StyledSwitcher :53, render :99), `.../MainNavigationDrawerTab.tsx` (StyledMode :15, icon box 16x16
+:71), `.../hooks/useNavigationDrawerTabs.ts` (:47 tab displays), `.../constants/NavigationDrawerModeOrder.ts`
+(home, chat, settings), `modules/ui/navigation/states/navigationDrawerTabs.ts` (home|chat|settings),
+`navigation-drawer/constants/NavigationDrawerCollapsedButtonSize.ts` (32).
+
+Spec: group `role="group" aria-label="Navigation modes"`; expanded = row, 40px tall
+(spacing[10]), 2px gap, 1px bottom border `border.color.light`, centered; collapsed = column,
+betweenSiblingsGap, flex-start. Tabs Home (IconHome) / AI (IconComment, permission-gated, absent
+on the reference) / Settings (IconSettings). Active: background.transparent.light, font.color.primary,
+radius smRound expanded / mdRound collapsed, font md weight medium, 28px tall expanded / 32px
+collapsed, padding 0 6px, 4px gap when active+expanded, transitions fast (background, color) and
+normal (gap). Inactive: font.color.tertiary, hover background.transparent.lighter, focus-visible
+2px outline color.blue offset 1px; disabled (layout edit mode): font.color.light, not-allowed,
+tooltip "Finish editing the layout to open Settings".
+
+Nudge gap: the drawer in rust/crates/front-app/src/layout.rs has no tab strip - Settings is a
+plain drawer link and the drawer has no active Home state. Port target: a nav-tab state
+(home|settings) plus the switcher strip above the drawer items.
+
+### Animation worklist scope correction (2026-12-01)
+
+The "49 missing keyframes" list in `rust/parity/ui/transition-keyframe-audit-2026-11-30.md`
+came from a scan that included `packages/twenty-website` (the marketing site). Re-checked each
+name against the CRM packages only (`twenty-front`, `twenty-ui`, `twenty-shared`,
+`twenty-emails`): **0 of 53 are defined anywhere in the app packages** - every name
+(activityRowAppear, aiStepAppear, chatBubbleRise, kanbanCardAppear, workflowNodeAppear, ...)
+resolves to `packages/twenty-website/**` only. Nudge ports the CRM app, so that list is out of
+scope and must not be ported. The remaining real animation work is the token-level gap already
+recorded (upstream interaction transitions cluster at 0.14s-0.2s plain `ease`; several Nudge
+interaction transitions still use longer/ease-in-out values) plus per-component verified
+motion on the objects plane, both measurable against the live reference app.
+
+### Settings plane (reference capture salvaged from the interrupted lane, 2026-12-01)
+
+The settings lane failed before writing Rust code; its measurements were salvaged on branch
+`feature/settings-plane` (`e17e6aa`): `rust/parity/settings/reference-nav.json`,
+`reference-pages.json`, `reference-sidebar-rows.json`, plus the two capture tools. The nudge-side
+captures (`nudge-nav.json`, `nudge-pages.json`) are EMPTY - the SPA had not mounted when they
+were taken; a re-run needs an authenticated mount wait like the icon capture guard.
+
+Measured reference settings sidebar (from reference-sidebar-rows.json, y = row top):
+
+| Group header (11.05px / 600) | Items (13px / 500) -> route |
+| --- | --- |
+| User (y=59) | Profile -> /settings/profile, Experience -> /settings/experience |
+| Workspace (y=176) | General -> /settings/general, Data model -> /settings/objects, Layout -> /settings/layout, Members -> /settings/members, Developers -> /settings/developers, Apps -> /settings/applications, AI -> /settings/ai, Communication -> /settings/communications |
+| Other (y=511) | Community -> /settings/community |
+| Documentation (y=581) | (link row) |
+| Logout (y=618) | (action row) |
+
+Nudge today shows a flat drawer list (Settings, Experience, Data model, Members, Roles, API keys,
+General) - no User/Workspace/Other grouping, no Documentation/Logout rows, and the reference
+routes layout/developers/applications/ai/communications/community/profiles pages do not exist yet.
+Open task for the next settings lane: port the grouped settings navigation to this measured
+structure, then the profile page against the reference DOM, then the remaining leaves one by one
+with captures per page.
+
+### Missed-lane audit (2026-12-01)
+
+Every local branch not reachable from main was audited against `git cherry` plus a symbol search:
+
+- `research/permissions` (`0409e00`): patch-equivalent content already on main - nothing to do.
+- `feature/bulk-record-events-rate-limit` (`8f12ed8`): SUPERSEDED duplicate. Main already ships the
+  same webhook admission feature under different code (`admit_record_events`,
+  `slice_admitted_events`, `admit_webhook_event`, `QueuedWebhookJob::with_rate_limit_admission` in
+  rust/crates/server/src/webhook/{service,queue}.rs). Do not merge; the branch stays on origin as
+  history.
+- `feature/file-attachment-hardening-gpt` (`a7b2ccb`, a finished Qoder session; the name carries the old
+  gpt suffix only): unmerged work - file deletion
+  lifecycle (`record_files_for_deletion`, `soft_delete_record_files`, `files_for_record` in
+  query/runner/files_field_sync.rs), upload hardening (file/upload.rs +685), auth middleware (+215)
+  and graphql entry (+194). A merge against current main conflicts across 10+ files (auth,
+  permissions, graphql entry all evolved); a replay lane must rebase it commit by commit
+  (`6f7a7fa`, `a7b2ccb`) and gate each step.
+- `feature/kanban-hardening-gpt` (`4deec9a`, a finished Qoder session; the name carries the old gpt
+  suffix only): parallel older implementation - write guards for uneditable
+  fields (`reject_uneditable_field_rows`, `row_uneditable_field_access_filter` in
+  query/runner/{mutation,rls}.rs), bulk private-view mutation guards and the
+  `verify-kanban-browser.mjs` tool. Merge attempt re-run 2026-12-01 evening: 44 conflict hunks; the
+  server half duplicates guards main already implements under newer names
+  (`row_locked_field_filter`/`assert_locked_fields_were_unlocked`), and the frontend half is the
+  older kanban/records architecture (`RecordGroupPageState` map, `load_record_group_page_cancellable`,
+  REPLACE_VIEW_* mutations) that main replaced with the upstream-contract version
+  (`KanbanGroupPage`/`load_kanban_group_pages`, run_view_child_swap). Merging would revert verified
+  newer code; the specific behaviors need a replay lane, not a merge.
+## Live settings-plane measurement (2026-12-01)
+
+Reference is the read-only Twenty 2.61.0 container at http://127.0.0.1:3001. Nudge side is the
+settings-plane worktree bundle served by a second read-only `nudge-server` on :3100 pointed at
+this worktree's `crates/front-app/dist` via `NUDGE_FRONTEND_DIST`, sharing the existing
+`/tmp/nudge-server.env` signing key and the `nudge_ui_parity` database. No rows were seeded,
+dropped, or written; only `GET /metadata`/`POST /graphql` reads and an ordinary probe sign-in
+were exercised. The capture harness is `rust/tools/capture-nudge-settings.mjs` (boot-aware:
+it waits on `.settings-nav-item` before extracting, because the debug wasm needs ~25 s to
+compile before it hydrates).
+
+Capture artifacts:
+
+- `rust/parity/settings/reference-nav.json`, `reference-sidebar-rows.json`,
+  `reference-pages.json` — reference sidebar rows in DOM order plus per-route headings/copy.
+- `rust/parity/settings/nudge-nav.json`, `nudge-pages.json` — live Nudge render of the ported
+  nav (grouped) and the per-route section headings.
+
+### Measured difference inventory (before this lane)
+
+Nudge shipped a flat, un-grouped settings nav with seven sections. The reference groups twelve
+nav entries under three headers and uses different pathnames, labels, and icons. Captured deltas:
+
+- Grouping: reference wraps entries in `User` / `Workspace` / `Other` headers; Nudge rendered a
+  flat list under a single "Settings" heading.
+- Routes: reference uses `/settings/objects`, `/settings/applications`, `/settings/communications`,
+  `/settings/api-keys`-as-`/settings/developers`; Nudge pointed at older `/settings/*` paths.
+- Labels: reference says "Data model", "Apps", "AI", "Communication"; Nudge used "Objects",
+  "Applications", and had no AI/Communication entries.
+- Icons: reference per-entry Tabler glyphs (user-circle, color-swatch, settings-2, hierarchy,
+  app-window, users, code, apps, sparkles, message-circle, lock).
+- Profile: reference renders Picture / Name / Email / Two Factor Authentication / Change Password /
+  Devices sections; Nudge rendered a flat list of current-user fields with no sectioning.
+
+### Ported in this lane
+
+- Navigation data model — `SettingsGroup` and the 12-variant `SettingsSection` with `label`,
+  `route`, `group`, `nav_order`, `nav_icon`, `access_rule`:
+  `crates/front-core/src/access_context.rs:153`, `:172`, `:220`, `:237`, `:254`, `:269`,
+  `:286`, `:303`. Unit tests assert the reference order, routes, groups, and icon names.
+- Grouped nav render (inline reactive map over `settings_nav_groups`) —
+  `crates/front-app/src/settings.rs:59`, `:81`, `:119`.
+- Sectioned profile DOM with reference copy — `crates/front-app/src/settings.rs:276`
+  (`profile_field` helper at `:267`).
+- Content dispatch — `crates/front-app/src/settings.rs:250`; nav + profile stylesheet block in
+  `crates/front-app/assets/style.css`.
+
+### Live render observation
+
+With the probe token (`probe@local.test`, which lacks `PROFILE_INFORMATION`, `Ai`, and
+`CONNECTED_ACCOUNTS`), the running bundle renders the grouped nav (19 nav items, three group
+headers) and the section headings General / Members / Data model / Experience. `/settings` and
+`/settings/profile` resolve to `/settings/experience`, i.e. the permission gate in
+`crates/front-app/src/settings.rs:49` hides Profile for a user without the grant — this matches
+upstream gating, but means the Profile page DOM and the AI/Communication nav entries were not
+exercised live by the probe token.
+
+### Open tasks (not done in this lane)
+
+- Profile page live capture: render `/settings/profile` end-to-end (Picture upload/remove, Name
+  save, Email readonly, 2FA link, Change Password, Devices) with a token that carries
+  `PROFILE_INFORMATION`; currently only unit-tested. Blocker: obtaining a full-permission token
+  without provisioning rows in `nudge_ui_parity`.
+- Section content leaves still route to placeholders — `crates/front-app/src/settings.rs:254`
+  sends General, Layout, Members, Developers, Apps, AI, Communication, Community, Roles to
+  `UnavailableSettings` (`crates/front-app/src/settings.rs:472`); reference has full editors for
+  these. No content was ported beyond the shell headings.
+- Profile write-behind actions unwired — the Picture/Name/Change-Password/2FA controls in
+  `crates/front-app/src/settings.rs:276` are display-only; no GraphQL mutations are attached.
+- Documentation link target `https://docs.nudgecrm.com` in `crates/front-app/src/settings.rs:119`
+  is a placeholder and needs the real docs URL.
+- Roles (`/settings/roles`) is kept routable in the model but intentionally omitted from the nav
+  (reference exposes it under a different workspace-role surface) — `crates/front-core/src/access_context.rs:269`
+  returns `nav_order = None` for Roles.
+- Icon parity for the entries the probe cannot see (Profile user-circle, AI sparkles, Communication
+  message-circle, Roles lock) is asserted only in unit tests, not yet captured live.

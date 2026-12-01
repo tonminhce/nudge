@@ -444,7 +444,12 @@ mod tests {
             "separator"
         );
         assert!(html.contains(">Table panel<"), "tab panel");
-        assert!(html.contains("t-avatar-fallback\">T<"), "avatar initial");
+        assert!(
+            html.contains(
+                "t-avatar-fallback\" style=\"display: flex; font-weight: var(--t-font-weight-medium);\">T<"
+            ),
+            "avatar initial"
+        );
         assert!(html.contains(">Menu<"), "menu trigger");
         assert!(html.contains(">Open modal<"), "modal trigger");
         assert!(html.contains("Side panel content"), "side panel");

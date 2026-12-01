@@ -131,8 +131,8 @@
         "btnWrap": ".auth-submit-row",
         "submit": ".auth-submit",
         "footer": ".auth-footer",
-        "privacy": ".auth-footer a[href*=\"privacy\"]",
-        "terms": ".auth-footer a[href*=\"terms\"]"
+        "privacy": "a[href*=\"privacy\"]",
+        "terms": "a[href*=\"terms\"]"
       },
       "settleMs": 900,
       "screenshot": true,
@@ -167,28 +167,28 @@
     },
     {
       "path": "selectors.badge.style.background",
-      "reference": "color(display-p3 0.277 0.087 0.182) none repeat scroll 0% 0% / auto padding-box border-box",
-      "nudge": "color(display-p3 0.282 0.099 0.077) none repeat scroll 0% 0% / auto padding-box border-box"
+      "reference": "color(display-p3 0.975 0.866 0.904) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "color(display-p3 0.996 0.868 0.835) none repeat scroll 0% 0% / auto padding-box border-box"
     },
     {
       "path": "selectors.badge.style.backgroundColor",
-      "reference": "color(display-p3 0.277 0.087 0.182)",
-      "nudge": "color(display-p3 0.282 0.099 0.077)"
+      "reference": "color(display-p3 0.975 0.866 0.904)",
+      "nudge": "color(display-p3 0.996 0.868 0.835)"
     },
     {
       "path": "selectors.badge.style.border",
-      "reference": "0px none color(display-p3 0.966 0.834 0.906)",
-      "nudge": "0px none color(display-p3 0.959 0.833 0.802)"
+      "reference": "0px none color(display-p3 0.352 0.111 0.221)",
+      "nudge": "0px none color(display-p3 0.335 0.165 0.132)"
     },
     {
       "path": "selectors.badge.style.color",
-      "reference": "color(display-p3 0.966 0.834 0.906)",
-      "nudge": "color(display-p3 0.959 0.833 0.802)"
+      "reference": "color(display-p3 0.352 0.111 0.221)",
+      "nudge": "color(display-p3 0.335 0.165 0.132)"
     },
     {
       "path": "selectors.badge.style.outline",
-      "reference": "color(display-p3 0.966 0.834 0.906) none 3px",
-      "nudge": "color(display-p3 0.959 0.833 0.802) none 3px"
+      "reference": "color(display-p3 0.352 0.111 0.221) none 3px",
+      "nudge": "color(display-p3 0.335 0.165 0.132) none 3px"
     },
     {
       "path": "selectors.badge.text",
@@ -215,18 +215,18 @@
     },
     {
       "path": "selectors.badgeFallback.style.border",
-      "reference": "0px none color(display-p3 0.966 0.834 0.906)",
-      "nudge": "0px none color(display-p3 0.959 0.833 0.802)"
+      "reference": "0px none color(display-p3 0.352 0.111 0.221)",
+      "nudge": "0px none color(display-p3 0.335 0.165 0.132)"
     },
     {
       "path": "selectors.badgeFallback.style.color",
-      "reference": "color(display-p3 0.966 0.834 0.906)",
-      "nudge": "color(display-p3 0.959 0.833 0.802)"
+      "reference": "color(display-p3 0.352 0.111 0.221)",
+      "nudge": "color(display-p3 0.335 0.165 0.132)"
     },
     {
       "path": "selectors.badgeFallback.style.outline",
-      "reference": "color(display-p3 0.966 0.834 0.906) none 3px",
-      "nudge": "color(display-p3 0.959 0.833 0.802) none 3px"
+      "reference": "color(display-p3 0.352 0.111 0.221) none 3px",
+      "nudge": "color(display-p3 0.335 0.165 0.132) none 3px"
     },
     {
       "path": "selectors.badgeFallback.style.width",

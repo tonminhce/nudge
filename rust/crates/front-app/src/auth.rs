@@ -2,7 +2,7 @@ use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
-use front_ui::components::avatar::{Avatar, AvatarShape, AvatarSize};
+use front_ui::components::avatar::{get_avatar_initial, Avatar, AvatarShape, AvatarSize};
 use front_ui::components::{Toast, ToastTone, ToastViewport};
 use front_ui::icons::Icon;
 use front_ui::icons::IconSun;
@@ -53,6 +53,10 @@ fn auth_mode(user_exists: bool) -> AuthMode {
     } else {
         AuthMode::SignUp
     }
+}
+
+fn workspace_badge_seed(display_name: &str) -> String {
+    get_avatar_initial(display_name)
 }
 
 #[component]
@@ -143,6 +147,9 @@ pub fn AuthPage() -> impl IntoView {
         email_input_ref.get().map(|element| element.focus());
     });
 
+    let badge_name = "Nudge".to_string();
+    let badge_seed = workspace_badge_seed("Nudge");
+
     view! {
         <div class="auth-layout">
             <section
@@ -153,10 +160,11 @@ pub fn AuthPage() -> impl IntoView {
                         <a href="/welcome" class="auth-logo" data-discover="true">
                             <div class="auth-logo-mark"></div>
                         </a>
-                        <div class="auth-workspace-badge-wrap">
+                        <div class="auth-workspace-badge-wrap" style="text-align: start">
                             <Avatar
                                 class="auth-workspace-badge"
-                                name="N"
+                                name=badge_name
+                                color_seed=badge_seed
                                 size=AvatarSize::Lg
                                 shape=AvatarShape::Square
                             />
@@ -437,7 +445,10 @@ mod tests {
     use super::auth_mode;
     use super::current_user_from_response;
     use super::is_valid_email;
+    use super::workspace_badge_seed;
     use super::AuthMode;
+    use front_ui::components::avatar::string_to_theme_color_p3;
+    use front_ui::tokens::Scheme;
 
     #[test]
     fn account_status_selects_the_matching_auth_action() {
@@ -463,5 +474,29 @@ mod tests {
         assert!(!is_valid_email("@example.com"));
         assert!(!is_valid_email("person@"));
         assert!(!is_valid_email("person @example.com"));
+    }
+
+    #[test]
+    fn badge_color_seed_is_the_workspace_initial_like_upstream() {
+        assert_eq!(workspace_badge_seed("My Workspace"), "M".to_string());
+        assert_eq!(workspace_badge_seed("Nudge"), "N".to_string());
+        assert_eq!(workspace_badge_seed("  nudge "), "N".to_string());
+        assert_eq!(workspace_badge_seed(""), String::new());
+        assert_eq!(
+            string_to_theme_color_p3(&workspace_badge_seed("My Workspace"), 12, Scheme::Light),
+            Some(" color(display-p3 0.352 0.111 0.221)"),
+        );
+        assert_eq!(
+            string_to_theme_color_p3(&workspace_badge_seed("My Workspace"), 4, Scheme::Light),
+            Some(" color(display-p3 0.975 0.866 0.904)"),
+        );
+        assert_eq!(
+            string_to_theme_color_p3(&workspace_badge_seed("Nudge"), 4, Scheme::Light),
+            Some(" color(display-p3 0.996 0.868 0.835)"),
+        );
+        assert_ne!(
+            string_to_theme_color_p3("Nudge", 4, Scheme::Light),
+            string_to_theme_color_p3(&workspace_badge_seed("Nudge"), 4, Scheme::Light),
+        );
     }
 }

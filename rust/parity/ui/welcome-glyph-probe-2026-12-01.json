@@ -1,0 +1,76 @@
+{
+  "reference": {
+    "before": {
+      "fallback": {
+        "text": "M",
+        "width": 11.875,
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "fontFamily": "Inter, sans-serif",
+        "color": "color(display-p3 0.352 0.111 0.221)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "root": {
+        "text": "M",
+        "width": 24,
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontFamily": "Inter, sans-serif",
+        "color": "color(display-p3 0.352 0.111 0.221)",
+        "backgroundColor": "color(display-p3 0.975 0.866 0.904)"
+      }
+    },
+    "letters": {
+      "M": 11.875,
+      "N": 9.84375,
+      "A": 9.21875,
+      "W": 13.046875
+    },
+    "heading": "Welcome, My Workspace.",
+    "headingWidth": 253.015625,
+    "brand": {
+      "tag": "DIV",
+      "cls": "si03ohs",
+      "outer": "<div class=\"si03ohs\"><a class=\"uexihlt\" href=\"/welcome\" data-discover=\"true\"><div class=\"s1u3xbtx\" style=\"background-image: url(&quot;http://127.0.0.1:3001/images/icons/android/android-launchericon-192-192.png&quot;);\"></div></a><div class=\"sztoge\"><span data-size=\"lg\" data-shape=\"square\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .352 .111 .221); --tw-avatar-background: color(display-p3 .975 .866 .904); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">M</span></span></div></div>"
+    },
+    "badgeWrapCss": "sztoge",
+    "badgeStyleAttrs": "--tw-avatar-color: color(display-p3 .352 .111 .221); --tw-avatar-background: color(display-p3 .975 .866 .904); --tw-avatar-border: none;"
+  },
+  "nudge": {
+    "before": {
+      "fallback": {
+        "text": "N",
+        "width": 9.84375,
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "fontFamily": "Inter, sans-serif",
+        "color": "color(display-p3 0.335 0.165 0.132)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "root": {
+        "text": "N",
+        "width": 24,
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontFamily": "Inter, sans-serif",
+        "color": "color(display-p3 0.335 0.165 0.132)",
+        "backgroundColor": "color(display-p3 0.996 0.868 0.835)"
+      }
+    },
+    "letters": {
+      "M": 11.875,
+      "N": 9.84375,
+      "A": 9.21875,
+      "W": 13.046875
+    },
+    "heading": "Welcome, Nudge.",
+    "headingWidth": 171.921875,
+    "brand": {
+      "tag": "DIV",
+      "cls": "auth-brand-inner",
+      "outer": "<div class=\"auth-brand-inner\"><a href=\"/welcome\" class=\"auth-logo\" data-discover=\"true\"><div class=\"auth-logo-mark\"></div></a><div style=\"text-align: start\" class=\"auth-workspace-badge-wrap\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 24px; inline-size: 24px; font-size: 13px; --tw-avatar-color: var(--t-color-tomato12); --tw-avatar-background: var(--t-color-tomato4); --tw-avatar-border: none;\" class=\"t-avatar-root auth-workspace-badge\" data-size=\"lg\" data-shape=\"square\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium);\" class=\"t-avatar-fallback\" aria-hidden=\"true\">N</span></span></div></div>"
+    },
+    "badgeWrapCss": "auth-workspace-badge-wrap",
+    "badgeStyleAttrs": "display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 24px; inline-size: 24px; font-size: 13px; --tw-avatar-color: var(--t-color-tomato12); --tw-avatar-background: var(--t-color-tomato4); --tw-avatar-border: none;"
+  }
+}

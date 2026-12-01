@@ -87,6 +87,11 @@ pub const AVATAR_ROOT_CLASS: &str = "t-avatar-root";
 pub const AVATAR_IMAGE_CLASS: &str = "t-avatar-image";
 pub const AVATAR_FALLBACK_CLASS: &str = "t-avatar-fallback";
 
+const ROOT_LAYOUT: &str =
+    "display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;";
+
+const FALLBACK_LAYOUT: &str = "display: flex; font-weight: var(--t-font-weight-medium)";
+
 pub fn get_avatar_initial(name: &str) -> String {
     name.trim()
         .chars()
@@ -163,19 +168,21 @@ pub fn Avatar(
     ]);
     let style = if initial.is_empty() {
         format!(
-            "block-size: {w}; inline-size: {w}; font-size: {f}; \
+            "{layout} block-size: {w}; inline-size: {w}; font-size: {f}; \
              --tw-avatar-color: var(--t-font-color-tertiary); \
              --tw-avatar-background: var(--t-background-transparent-light); \
              --tw-avatar-border: none;",
+            layout = ROOT_LAYOUT,
             w = size.width(),
             f = size.font_size(),
         )
     } else {
         format!(
-            "block-size: {w}; inline-size: {w}; font-size: {f}; \
+            "{layout} block-size: {w}; inline-size: {w}; font-size: {f}; \
              --tw-avatar-color: var(--t-color-{hue}{tv}); \
              --tw-avatar-background: var(--t-color-{hue}{bv}); \
              --tw-avatar-border: {border};",
+            layout = ROOT_LAYOUT,
             w = size.width(),
             f = size.font_size(),
             tv = text_variant,
@@ -204,7 +211,13 @@ pub fn Avatar(
             data-ring=ring.then_some("")
         >
             {img.then(|| view! { <img class=AVATAR_IMAGE_CLASS alt=alt src=image_url /> })}
-            <span class=AVATAR_FALLBACK_CLASS aria-hidden="true">{fallback}</span>
+            <span
+                class=AVATAR_FALLBACK_CLASS
+                style=FALLBACK_LAYOUT
+                aria-hidden="true"
+            >
+                {fallback}
+            </span>
         </span>
     }
 }
@@ -316,10 +329,8 @@ mod tests {
         let out = (view! { <Avatar name="" size=AvatarSize::Sm shape=AvatarShape::Circle/> })
             .into_view()
             .to_html();
-        assert!(
-            out.contains(&format!("{AVATAR_FALLBACK_CLASS}\">-<")),
-            "{out}"
-        );
+        assert!(out.contains(AVATAR_FALLBACK_CLASS), "{out}");
+        assert!(out.contains(">-<"), "{out}");
         assert!(
             out.contains("--tw-avatar-color: var(--t-font-color-tertiary)"),
             "{out}"
@@ -348,6 +359,22 @@ mod tests {
         assert!(
             unseeded.contains("--tw-avatar-color: var(--t-color-purple12)"),
             "{unseeded}"
+        );
+    }
+
+    #[test]
+    fn avatar_root_matches_the_upstream_span_structure() {
+        let out = (view! { <Avatar name="tony" size=AvatarSize::Lg/> })
+            .into_view()
+            .to_html();
+        assert!(out.contains("<span"), "{out}");
+        assert!(!out.contains("<div"), "{out}");
+        assert!(out.contains("display: flex"), "{out}");
+        assert!(out.contains("align-items: center"), "{out}");
+        assert!(out.contains("justify-content: center"), "{out}");
+        assert!(
+            out.contains("font-weight: var(--t-font-weight-medium)"),
+            "{out}"
         );
     }
 

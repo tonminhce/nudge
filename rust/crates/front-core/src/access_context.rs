@@ -150,36 +150,70 @@ impl PermissionContext {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SettingsGroup {
+    User,
+    Workspace,
+    Other,
+}
+
+impl SettingsGroup {
+    pub const ALL: [Self; 3] = [Self::User, Self::Workspace, Self::Other];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::User => "User",
+            Self::Workspace => "Workspace",
+            Self::Other => "Other",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsSection {
     Profile,
     Experience,
-    DataModel,
-    Members,
-    Roles,
-    ApiKeys,
     General,
+    DataModel,
+    Layout,
+    Members,
+    Developers,
+    Apps,
+    Ai,
+    Communication,
+    Community,
+    Roles,
 }
 
 impl SettingsSection {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 12] = [
         Self::Profile,
         Self::Experience,
-        Self::DataModel,
-        Self::Members,
-        Self::Roles,
-        Self::ApiKeys,
         Self::General,
+        Self::DataModel,
+        Self::Layout,
+        Self::Members,
+        Self::Developers,
+        Self::Apps,
+        Self::Ai,
+        Self::Communication,
+        Self::Community,
+        Self::Roles,
     ];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Profile => "profile",
             Self::Experience => "experience",
-            Self::DataModel => "objects",
-            Self::Members => "members",
-            Self::Roles => "roles",
-            Self::ApiKeys => "api-keys",
             Self::General => "general",
+            Self::DataModel => "objects",
+            Self::Layout => "layout",
+            Self::Members => "members",
+            Self::Developers => "developers",
+            Self::Apps => "applications",
+            Self::Ai => "ai",
+            Self::Communication => "communications",
+            Self::Community => "community",
+            Self::Roles => "roles",
         }
     }
 
@@ -187,11 +221,16 @@ impl SettingsSection {
         match self {
             Self::Profile => "Profile",
             Self::Experience => "Experience",
-            Self::DataModel => "Data model",
-            Self::Members => "Members",
-            Self::Roles => "Roles",
-            Self::ApiKeys => "API keys",
             Self::General => "General",
+            Self::DataModel => "Data model",
+            Self::Layout => "Layout",
+            Self::Members => "Members",
+            Self::Developers => "Developers",
+            Self::Apps => "Apps",
+            Self::Ai => "AI",
+            Self::Communication => "Communication",
+            Self::Community => "Community",
+            Self::Roles => "Roles",
         }
     }
 
@@ -199,11 +238,65 @@ impl SettingsSection {
         match self {
             Self::Profile => "/settings/profile",
             Self::Experience => "/settings/experience",
-            Self::DataModel => "/settings/objects",
-            Self::Members => "/settings/members",
-            Self::Roles => "/settings/roles",
-            Self::ApiKeys => "/settings/api-keys",
             Self::General => "/settings/general",
+            Self::DataModel => "/settings/objects",
+            Self::Layout => "/settings/layout",
+            Self::Members => "/settings/members",
+            Self::Developers => "/settings/developers",
+            Self::Apps => "/settings/applications",
+            Self::Ai => "/settings/ai",
+            Self::Communication => "/settings/communications",
+            Self::Community => "/settings/community",
+            Self::Roles => "/settings/roles",
+        }
+    }
+
+    pub fn group(self) -> SettingsGroup {
+        match self {
+            Self::Profile | Self::Experience => SettingsGroup::User,
+            Self::General
+            | Self::DataModel
+            | Self::Layout
+            | Self::Members
+            | Self::Developers
+            | Self::Apps
+            | Self::Ai
+            | Self::Communication => SettingsGroup::Workspace,
+            Self::Community | Self::Roles => SettingsGroup::Other,
+        }
+    }
+
+    pub fn nav_order(self) -> Option<usize> {
+        match self {
+            Self::Profile => Some(0),
+            Self::Experience => Some(1),
+            Self::General => Some(0),
+            Self::DataModel => Some(1),
+            Self::Layout => Some(2),
+            Self::Members => Some(3),
+            Self::Developers => Some(4),
+            Self::Apps => Some(5),
+            Self::Ai => Some(6),
+            Self::Communication => Some(7),
+            Self::Community => Some(0),
+            Self::Roles => None,
+        }
+    }
+
+    pub fn nav_icon(self) -> &'static str {
+        match self {
+            Self::Profile => "user-circle",
+            Self::Experience => "color-swatch",
+            Self::General => "settings-2",
+            Self::DataModel => "hierarchy",
+            Self::Layout => "app-window",
+            Self::Members => "users",
+            Self::Developers => "code",
+            Self::Apps => "apps",
+            Self::Ai => "sparkles",
+            Self::Communication => "message-circle",
+            Self::Community => "users",
+            Self::Roles => "lock",
         }
     }
 
@@ -211,11 +304,16 @@ impl SettingsSection {
         let permission = match self {
             Self::Profile => Some(PermissionFlag::ProfileInformation),
             Self::Experience => None,
-            Self::DataModel => Some(PermissionFlag::DataModel),
-            Self::Members => Some(PermissionFlag::WorkspaceMembers),
-            Self::Roles => Some(PermissionFlag::Roles),
-            Self::ApiKeys => Some(PermissionFlag::ApiKeysAndWebhooks),
             Self::General => Some(PermissionFlag::Workspace),
+            Self::DataModel => Some(PermissionFlag::DataModel),
+            Self::Layout => Some(PermissionFlag::Layouts),
+            Self::Members => Some(PermissionFlag::WorkspaceMembers),
+            Self::Developers => Some(PermissionFlag::ApiKeysAndWebhooks),
+            Self::Apps => Some(PermissionFlag::Applications),
+            Self::Ai => Some(PermissionFlag::Ai),
+            Self::Communication => Some(PermissionFlag::ConnectedAccounts),
+            Self::Community => None,
+            Self::Roles => Some(PermissionFlag::Roles),
         }?;
         Some(SettingsAccessRule {
             permission,
@@ -533,8 +631,18 @@ mod tests {
             (SettingsSection::DataModel, PermissionFlag::DataModel),
             (SettingsSection::Members, PermissionFlag::WorkspaceMembers),
             (SettingsSection::Roles, PermissionFlag::Roles),
-            (SettingsSection::ApiKeys, PermissionFlag::ApiKeysAndWebhooks),
+            (
+                SettingsSection::Developers,
+                PermissionFlag::ApiKeysAndWebhooks,
+            ),
             (SettingsSection::General, PermissionFlag::Workspace),
+            (SettingsSection::Layout, PermissionFlag::Layouts),
+            (SettingsSection::Apps, PermissionFlag::Applications),
+            (SettingsSection::Ai, PermissionFlag::Ai),
+            (
+                SettingsSection::Communication,
+                PermissionFlag::ConnectedAccounts,
+            ),
         ];
         let config = ClientConfig::default();
         for (section, permission) in cases {
@@ -544,6 +652,59 @@ mod tests {
             assert!(rule.allows(&permissions(&[rule.permission.as_str()]), &config));
         }
         assert!(SettingsSection::Experience.access_rule().is_none());
+        assert!(SettingsSection::Community.access_rule().is_none());
+    }
+
+    #[test]
+    fn settings_nav_groups_follow_the_reference_sidebar_shape() {
+        let user = [
+            (SettingsSection::Profile, 0),
+            (SettingsSection::Experience, 1),
+        ];
+        for (section, order) in user {
+            assert_eq!(section.group(), SettingsGroup::User);
+            assert_eq!(section.nav_order(), Some(order));
+        }
+        let workspace = [
+            SettingsSection::General,
+            SettingsSection::DataModel,
+            SettingsSection::Layout,
+            SettingsSection::Members,
+            SettingsSection::Developers,
+            SettingsSection::Apps,
+            SettingsSection::Ai,
+            SettingsSection::Communication,
+        ];
+        for (index, section) in workspace.iter().enumerate() {
+            assert_eq!(section.group(), SettingsGroup::Workspace);
+            assert_eq!(section.nav_order(), Some(index));
+        }
+        assert_eq!(SettingsSection::Community.group(), SettingsGroup::Other);
+        assert_eq!(SettingsSection::Community.nav_order(), Some(0));
+        assert_eq!(SettingsSection::Roles.group(), SettingsGroup::Other);
+        assert_eq!(SettingsSection::Roles.nav_order(), None);
+    }
+
+    #[test]
+    fn settings_nav_routes_match_the_reference_pathnames() {
+        let routes = [
+            (SettingsSection::Profile, "/settings/profile"),
+            (SettingsSection::Experience, "/settings/experience"),
+            (SettingsSection::General, "/settings/general"),
+            (SettingsSection::DataModel, "/settings/objects"),
+            (SettingsSection::Layout, "/settings/layout"),
+            (SettingsSection::Members, "/settings/members"),
+            (SettingsSection::Developers, "/settings/developers"),
+            (SettingsSection::Apps, "/settings/applications"),
+            (SettingsSection::Ai, "/settings/ai"),
+            (SettingsSection::Communication, "/settings/communications"),
+            (SettingsSection::Community, "/settings/community"),
+        ];
+        for (section, route) in routes {
+            assert_eq!(section.route(), route);
+            assert_eq!(section.as_str(), route.trim_start_matches("/settings/"));
+        }
+        assert_eq!(SettingsSection::Developers.label(), "Developers");
     }
 
     #[test]

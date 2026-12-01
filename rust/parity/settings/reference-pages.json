@@ -1,0 +1,1477 @@
+{
+  "/settings": {
+    "url": "/settings",
+    "headings": [],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout"
+  },
+  "/settings/profile": {
+    "url": "/settings/profile",
+    "headings": [
+      {
+        "text": "Picture",
+        "rect": {
+          "x": 34,
+          "y": 78,
+          "w": 48,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Name",
+        "rect": {
+          "x": 34,
+          "y": 219,
+          "w": 40,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Email",
+        "rect": {
+          "x": 34,
+          "y": 371,
+          "w": 36,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Two Factor Authentication",
+        "rect": {
+          "x": 34,
+          "y": 504,
+          "w": 178,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Change Password",
+        "rect": {
+          "x": 34,
+          "y": 647,
+          "w": 122,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Devices",
+        "rect": {
+          "x": 34,
+          "y": 780,
+          "w": 54,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Danger zone",
+        "rect": {
+          "x": 34,
+          "y": 4188,
+          "w": 86,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "labels": [
+      {
+        "text": "First Name",
+        "rect": {
+          "x": 34,
+          "y": 283,
+          "w": 327,
+          "h": 15
+        },
+        "style": {
+          "fontSize": "11.05px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.702 0.702 0.702)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Last Name",
+        "rect": {
+          "x": 379,
+          "y": 283,
+          "w": 327,
+          "h": 15
+        },
+        "style": {
+          "fontSize": "11.05px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.702 0.702 0.702)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "Tim",
+        "value": "Parity",
+        "rect": {
+          "x": 34,
+          "y": 302,
+          "w": 327,
+          "h": 34
+        }
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "Cook",
+        "value": "Probe",
+        "rect": {
+          "x": 379,
+          "y": 302,
+          "w": 327,
+          "h": 34
+        }
+      },
+      {
+        "tag": "input",
+        "type": "email",
+        "placeholder": "",
+        "value": "parity-probe-55ec671a@refhq.te",
+        "rect": {
+          "x": 34,
+          "y": 435,
+          "w": 629,
+          "h": 34
+        }
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nProfile\nPicture\nUpload\nRemove\nWe support your square PNGs, JPEGs and GIFs under 10MB\nName\nYour name as it will be displayed\nFirst Name\nLast Name\nEmail\nThe email associated to your account\nTwo Factor Authentication\nEnhances security by requiring a code along with your password\nAuthenticator App\nDeactivated\nChange Password\nReceive an email containing password update link\nChange Password\nDevices\nDevices with an active session on your account\nChrome on macOS\nLast active now · ::ffff:192.168.65.1\nThis device\nUnknown device\nLast active now · ::ffff:192.168.65.1\nUnknown device\nLast active now · ::ffff:192.168.65.1\nChrome on macOS\nLast active 2 minutes ago · ::ffff:192.168.65.1\nChrome on macOS\nLast active 2 minutes ago · ::ffff:192.168.65.1\nChrome on macOS\nLast active 7 minutes ago · ::ffff:192.168.65.1\nChrome on macOS\nLast active 9 minutes ago · ::ffff:192.168.65.1\nChrome on macOS\nLast active 10 minutes ago · ::ffff:192.168.65.1\nUnknown device\nLast active 11 minutes ago · ::ffff:192.168.65.1\nUnknown device\nLast active 12 minutes ago · ::f"
+  },
+  "/settings/general": {
+    "url": "/settings/general",
+    "headings": [
+      {
+        "text": "Picture",
+        "rect": {
+          "x": 34,
+          "y": 121,
+          "w": 48,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Name",
+        "rect": {
+          "x": 34,
+          "y": 262,
+          "w": 40,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "Danger zone",
+        "rect": {
+          "x": 34,
+          "y": 414,
+          "w": 86,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "labels": [
+      {
+        "text": "Name",
+        "rect": {
+          "x": 34,
+          "y": 326,
+          "w": 672,
+          "h": 15
+        },
+        "style": {
+          "fontSize": "11.05px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.702 0.702 0.702)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "Apple",
+        "value": "My Workspace",
+        "rect": {
+          "x": 34,
+          "y": 345,
+          "w": 672,
+          "h": 34
+        }
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nGeneral\nGeneral\nSecurity\nLogs\nPicture\nUpload\nRemove\nWe support your square PNGs, JPEGs and GIFs under 10MB\nName\nName of your workspace\nName\nDanger zone\nDelete your whole workspace\nDelete workspace"
+  },
+  "/settings/members": {
+    "url": "/settings/members",
+    "headings": [
+      {
+        "text": "Manage Members",
+        "rect": {
+          "x": 34,
+          "y": 319,
+          "w": 122,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "text",
+        "placeholder": "Search a team member...",
+        "value": "",
+        "rect": {
+          "x": 66,
+          "y": 383,
+          "w": 548,
+          "h": 32
+        }
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nMembers\nTeam\nInvite\nRoles\nManage Members\nManage the members of your workspace here\nOpen\nName\nEmail\n-\nparity-aa6ab911bc28@nudge.test\nP\nParity Probe\nparity-probe-55ec671a@refhq.test\n-\nparity-probe-61fe4a62@refhq.test"
+  },
+  "/settings/roles": {
+    "url": "/settings/roles",
+    "headings": [],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nOff the beaten path\nThe page you're seeking is either gone or never was. Let's get you back on track\nBack to content\nCompanies\nNew Company\nAll Companies\n· 599\nFilter\nSort\nOptions\nName\nDomain\nCreated by\nAccount Owner\nCreation date\nEmployees\nAddress\nGoogle\ngoo.gle\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n284,571\nMountain View\nMicrosoft\nmicrosoft.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n226,067\nRedmond\nMeta\nmetacareers.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n119,511\nMenlo Park\nSLB\nslb.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n113,151\nHouston\nCisco\ncisco.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n99,625\nSan Jose\nUber\nuber.com\nT\nTim Apple\nT\nTim Apple\nabout 13 hours ago\n90,545\nSan Francisco\nSalesforce\nsalesforce.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n71,322\nSan Francisco\nAmdocs\namdocs.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n35,731\nChesterfield\nVMware\nvmware.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n34,759\nPalo Alto\nGlobalLogic\ngloballogic.com\nT\nTim Apple\nJ\nJony Ive\nabout 1"
+  },
+  "/settings/api-keys": {
+    "url": "/settings/api-keys",
+    "headings": [],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nOff the beaten path\nThe page you're seeking is either gone or never was. Let's get you back on track\nBack to content\nCompanies\nNew Company\nAll Companies\n· 599\nFilter\nSort\nOptions\nName\nDomain\nCreated by\nAccount Owner\nCreation date\nEmployees\nAddress\nGoogle\ngoo.gle\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n284,571\nMountain View\nMicrosoft\nmicrosoft.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n226,067\nRedmond\nMeta\nmetacareers.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n119,511\nMenlo Park\nSLB\nslb.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n113,151\nHouston\nCisco\ncisco.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n99,625\nSan Jose\nUber\nuber.com\nT\nTim Apple\nT\nTim Apple\nabout 13 hours ago\n90,545\nSan Francisco\nSalesforce\nsalesforce.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n71,322\nSan Francisco\nAmdocs\namdocs.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n35,731\nChesterfield\nVMware\nvmware.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n34,759\nPalo Alto\nGlobalLogic\ngloballogic.com\nT\nTim Apple\nJ\nJony Ive\nabout 1"
+  },
+  "/settings/data-model": {
+    "url": "/settings/data-model",
+    "headings": [],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nOff the beaten path\nThe page you're seeking is either gone or never was. Let's get you back on track\nBack to content\nCompanies\nNew Company\nAll Companies\n· 599\nFilter\nSort\nOptions\nName\nDomain\nCreated by\nAccount Owner\nCreation date\nEmployees\nAddress\nGoogle\ngoo.gle\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n284,571\nMountain View\nMicrosoft\nmicrosoft.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n226,067\nRedmond\nMeta\nmetacareers.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n119,511\nMenlo Park\nSLB\nslb.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n113,151\nHouston\nCisco\ncisco.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n99,625\nSan Jose\nUber\nuber.com\nT\nTim Apple\nT\nTim Apple\nabout 13 hours ago\n90,545\nSan Francisco\nSalesforce\nsalesforce.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n71,322\nSan Francisco\nAmdocs\namdocs.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n35,731\nChesterfield\nVMware\nvmware.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n34,759\nPalo Alto\nGlobalLogic\ngloballogic.com\nT\nTim Apple\nJ\nJony Ive\nabout 1"
+  },
+  "/settings/layout": {
+    "url": "/settings/layout",
+    "headings": [
+      {
+        "text": "Overview",
+        "rect": {
+          "x": 34,
+          "y": 346,
+          "w": 64,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLayout\nCustomize layout\nCustomize how your workspace looks.\nCustomize\nOverview\nAll the layout items declared on your workspace\nCommands\n0\nSidebar items\n0\nViews\n25\nPages\n0\nWidgets\n0"
+  },
+  "/settings/developers": {
+    "url": "/settings/developers",
+    "headings": [
+      {
+        "text": "Documentation",
+        "rect": {
+          "x": 34,
+          "y": 344,
+          "w": 103,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      },
+      {
+        "text": "API Keys",
+        "rect": {
+          "x": 34,
+          "y": 505,
+          "w": 60,
+          "h": 17
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "600",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px"
+        }
+      }
+    ],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "file",
+        "placeholder": "",
+        "value": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nDevelopers\nAPI\nWebhooks\nApps\nCLI\nDocumentation\nTry our REST or GraphQL API playgrounds\nSchema\nCore\nAPI\nREST\nLaunch\nAPI Keys\nActive API keys created by you or your team.\nName\nRole\nExpiration\nCreate API key"
+  },
+  "/settings/apps": {
+    "url": "/settings/apps",
+    "headings": [],
+    "labels": [],
+    "inputs": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "placeholder": "",
+        "value": "on",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      }
+    ],
+    "bodyText": "M\nMy Workspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nOff the beaten path\nThe page you're seeking is either gone or never was. Let's get you back on track\nBack to content\nCompanies\nNew Company\nAll Companies\n· 599\nFilter\nSort\nOptions\nName\nDomain\nCreated by\nAccount Owner\nCreation date\nEmployees\nAddress\nGoogle\ngoo.gle\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n284,571\nMountain View\nMicrosoft\nmicrosoft.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n226,067\nRedmond\nMeta\nmetacareers.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n119,511\nMenlo Park\nSLB\nslb.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n113,151\nHouston\nCisco\ncisco.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n99,625\nSan Jose\nUber\nuber.com\nT\nTim Apple\nT\nTim Apple\nabout 13 hours ago\n90,545\nSan Francisco\nSalesforce\nsalesforce.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n71,322\nSan Francisco\nAmdocs\namdocs.com\nT\nTim Apple\nJ\nJony Ive\nabout 13 hours ago\n35,731\nChesterfield\nVMware\nvmware.com\nT\nTim Apple\nP\nPhil Schiller\nabout 13 hours ago\n34,759\nPalo Alto\nGlobalLogic\ngloballogic.com\nT\nTim Apple\nJ\nJony Ive\nabout 1"
+  }
+}
