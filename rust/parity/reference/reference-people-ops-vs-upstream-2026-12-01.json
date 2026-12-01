@@ -1,0 +1,577 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-12-01T00:35:48.478Z",
+  "source": "live reference front at http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "browser": "Chrome for Testing",
+  "comparedAgainst": "upstream Twenty 2.61.0 source (packages/twenty-front + packages/twenty-server)",
+  "operationCount": 23,
+  "operations": [
+    {
+      "operation": "AddQueryToEventStream",
+      "reference": {
+        "kind": "mutation",
+        "declaredArguments": "$input: AddQuerySubscriptionInput!",
+        "sentVariables": [
+          "input"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ addQueryToEventStream(input: $input) }",
+        "rootField": "addQueryToEventStream"
+      },
+      "upstream": {
+        "rootField": "addQueryToEventStream",
+        "document": "packages/twenty-front/src/modules/sse-db-event/graphql/mutations/AddQueryToEventStreamMutation.ts:4",
+        "server": "packages/twenty-server/src/engine/subscriptions/event-stream.resolver.ts:217",
+        "arguments": "$input: AddQuerySubscriptionInput!",
+        "selection": "addQueryToEventStream(input: $input) { Boolean }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "AggregatePeople",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$filter: PersonFilterInput",
+        "sentVariables": [
+          "filter"
+        ],
+        "endpoint": "/graphql",
+        "selection": "{ people(filter: $filter) { totalCount __typename } }",
+        "rootField": "people"
+      },
+      "upstream": {
+        "rootField": "people",
+        "document": "packages/twenty-front/src/modules/object-record/utils/generateAggregateQuery.ts:18",
+        "server": "packages/twenty-server/src/engine/api/graphql/workspace-schema-builder/utils/get-available-aggregations-from-object-fields.util.ts",
+        "arguments": "$filter: PersonFilterInput",
+        "selection": "people(filter: $filter) { aggregate scalars: totalCount, countUniqueValuesX, countEmptyX, countNotEmptyX, percentageEmptyX, minX, maxX, avgX, sumX }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "CheckUserExists",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$email: String!, $captchaToken: String",
+        "sentVariables": [
+          "email"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ checkUserExists(email: $email, captchaToken: $captchaToken) { exists availableWorkspacesCount isEmailVerified __typename } }",
+        "rootField": "checkUserExists"
+      },
+      "upstream": {
+        "rootField": "checkUserExists",
+        "document": "packages/twenty-front/src/modules/auth/graphql/queries/checkUserExists.ts:4",
+        "server": "packages/twenty-server/src/engine/core-modules/auth/resolvers/auth.resolver.ts:231",
+        "arguments": "$email: String!, $captchaToken: String",
+        "selection": "checkUserExists { exists availableWorkspacesCount isEmailVerified }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindAllRecordFormPageLayouts",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ getPageLayouts(pageLayoutType: RECORD_FORM) { ...PageLayoutFragment __typename } } fragment PageLayoutWidgetFragment on PageLayoutWidget { id applicationId universalIdentifier isSystemSideEffect title type objectMetadataId createdAt updatedAt isActive deletedAt conditionalDisplay conditionalAvailabilityExpression gridPosition { column columnSpan row rowSpan __typename } position { ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan __typename } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior __typename } ... on PageLayoutWidgetCanvasPosition { layoutMode __typename } __typename } configuration { ... on BarChartConfiguration { configu",
+        "rootField": "getPageLayouts"
+      },
+      "upstream": {
+        "rootField": "getPageLayouts",
+        "document": "packages/twenty-front/src/modules/page-layout/graphql/queries/findAllRecordFormPageLayouts.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/page-layout/resolvers/page-layout.resolver.ts:81",
+        "arguments": "",
+        "selection": "getPageLayouts(pageLayoutType: RECORD_FORM) { ...PageLayoutFragment }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindAllRecordPageLayouts",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ getPageLayouts(pageLayoutType: RECORD_PAGE) { ...PageLayoutFragment __typename } } fragment PageLayoutWidgetFragment on PageLayoutWidget { id applicationId universalIdentifier isSystemSideEffect title type objectMetadataId createdAt updatedAt isActive deletedAt conditionalDisplay conditionalAvailabilityExpression gridPosition { column columnSpan row rowSpan __typename } position { ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan __typename } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior __typename } ... on PageLayoutWidgetCanvasPosition { layoutMode __typename } __typename } configuration { ... on BarChartConfiguration { configu",
+        "rootField": "getPageLayouts"
+      },
+      "upstream": {
+        "rootField": "getPageLayouts",
+        "document": "packages/twenty-front/src/modules/page-layout/graphql/queries/findAllRecordPageLayouts.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/page-layout/resolvers/page-layout.resolver.ts:81",
+        "arguments": "",
+        "selection": "getPageLayouts(pageLayoutType: RECORD_PAGE) { ...PageLayoutFragment }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindAllViews",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$viewTypes: [ViewType!]",
+        "sentVariables": [
+          "viewTypes"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } } fragment ViewFieldFragment on ViewField { id fieldMetadataId viewId isVisible isCanonical relationTargetFieldMetadataId position size aggregateOperation viewFieldGroupId isActive createdAt updatedAt deletedAt __typename } fragment ViewFieldGroupFragment on ViewFieldGroup { id name position isVisible viewId isActive createdAt updatedAt deletedAt viewFields { ...ViewFieldFragment __typename } __typename } fragment ViewFilterFragment on ViewFilter { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName relationTargetFieldMetadataId viewId createdAt updatedAt deletedAt __typename } fragment Vie",
+        "rootField": "getViews"
+      },
+      "upstream": {
+        "rootField": "getViews",
+        "document": "packages/twenty-front/src/modules/views/graphql/queries/findAllViews.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/view/resolvers/view.resolver.ts:144",
+        "arguments": "$viewTypes: [ViewType!]",
+        "selection": "getViews(viewTypes: $viewTypes) { ...ViewFragment }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindFieldsWidgetViews",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$viewTypes: [ViewType!]",
+        "sentVariables": [
+          "viewTypes"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } } fragment ViewFieldFragment on ViewField { id fieldMetadataId viewId isVisible isCanonical relationTargetFieldMetadataId position size aggregateOperation viewFieldGroupId isActive createdAt updatedAt deletedAt __typename } fragment ViewFieldGroupFragment on ViewFieldGroup { id name position isVisible viewId isActive createdAt updatedAt deletedAt viewFields { ...ViewFieldFragment __typename } __typename } fragment ViewFilterFragment on ViewFilter { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName relationTargetFieldMetadataId viewId createdAt updatedAt deletedAt __typename } fragment Vie",
+        "rootField": "getViews"
+      },
+      "upstream": {
+        "rootField": "getViews",
+        "document": "packages/twenty-front/src/modules/views/graphql/queries/findFieldsWidgetViews.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/view/resolvers/view.resolver.ts:144",
+        "arguments": "$viewTypes: [ViewType!]",
+        "selection": "getViews(viewTypes: $viewTypes) { ...ViewFragment }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindManyApplications",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration { id latestAvailableVersion sourceType __typename } requestedRoleId grantRoleId __typename } }",
+        "rootField": "findManyApplications"
+      },
+      "upstream": {
+        "rootField": "findManyApplications",
+        "document": "packages/twenty-front/src/modules/applications/graphql/queries/findManyApplications.ts:4",
+        "server": "packages/twenty-server/src/engine/core-modules/application/application-install/application-install.resolver.ts:95",
+        "arguments": "none",
+        "selection": "findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration{id,latestAvailableVersion,sourceType} requestedRoleId grantRoleId }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindManyCommandMenuItems",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+        "rootField": "commandMenuItems"
+      },
+      "upstream": {
+        "rootField": "commandMenuItems",
+        "document": "packages/twenty-front/src/modules/command-menu-item/graphql/queries/findManyCommandMenuItems.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/command-menu-item/command-menu-item.resolver.ts:147",
+        "arguments": "none",
+        "selection": "commandMenuItems { ...CommandMenuItemFields } (id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent{id,name,isHeadless} engineComponentKey label icon shortLabel position isPinned payload hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive)"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindManyFrontComponents",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ frontComponents { id name applicationId builtComponentChecksum builtComponentPath componentName createdAt description isHeadless widgetAvailability { pageLayoutType objectMetadataId __typename } sourceComponentPath universalIdentifier updatedAt usesSdkClient frontComponentSharedDependenciesChecksum __typename } }",
+        "rootField": "frontComponents"
+      },
+      "upstream": {
+        "rootField": "frontComponents",
+        "document": "packages/twenty-front/src/modules/front-components/graphql/queries/findManyFrontComponents.ts:4",
+        "server": "packages/twenty-server/src/engine/metadata-modules/front-component/front-component.resolver.ts:165",
+        "arguments": "none",
+        "selection": "frontComponents { id name applicationId builtComponentChecksum builtComponentPath componentName createdAt description isHeadless widgetAvailability{pageLayoutType,objectMetadataId} sourceComponentPath universalIdentifier updatedAt usesSdkClient frontComponentSharedDependenciesChecksum }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindManyLogicFunctions",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ findManyLogicFunctions { ...LogicFunctionFields __typename } } fragment LogicFunctionFields on LogicFunction { id name description runtime timeoutSeconds executionMode sourceHandlerPath handlerName cronTriggerSettings databaseEventTriggerSettings httpRouteTriggerSettings toolTriggerSettings workflowActionTriggerSettings applicationId universalIdentifier createdAt updatedAt __typename }",
+        "rootField": "findManyLogicFunctions"
+      },
+      "upstream": {
+        "rootField": "findManyLogicFunctions",
+        "document": "packages/twenty-front/src/modules/logic-functions/graphql/queries/findManyLogicFunctions.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/logic-function/logic-function.resolver.ts:160",
+        "arguments": "none",
+        "selection": "findManyLogicFunctions { ...LogicFunctionFields } (id name description runtime timeoutSeconds executionMode sourceHandlerPath handlerName cronTriggerSettings databaseEventTriggerSettings httpRouteTriggerSettings toolTriggerSettings workflowActionTriggerSettings applicationId universalIdentifier createdAt updatedAt)"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindManyNavigationMenuItems",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ navigationMenuItems { ...NavigationMenuItemQueryFields __typename } } fragment NavigationMenuItemFields on NavigationMenuItem { id type userWorkspaceId targetRecordId targetObjectMetadataId viewId parentId name link nativePageKey builtInSectionKey icon color pageLayoutId agentChatChannelId workflowId agentId position applicationId isActive createdAt updatedAt __typename } fragment NavigationMenuItemQueryFields on NavigationMenuItem { ...NavigationMenuItemFields targetRecordIdentifier { id labelIdentifier imageIdentifier __typename } __typename }",
+        "rootField": "navigationMenuItems"
+      },
+      "upstream": {
+        "rootField": "navigationMenuItems",
+        "document": "packages/twenty-front/src/modules/navigation-menu-item/common/graphql/queries/findManyNavigationMenuItems.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.resolver.ts:80",
+        "arguments": "none",
+        "selection": "navigationMenuItems { ...NavigationMenuItemQueryFields } (id type userWorkspaceId targetRecordId targetObjectMetadataId viewId parentId name link nativePageKey builtInSectionKey icon color pageLayoutId agentChatChannelId workflowId agentId position applicationId universalIdentifier isActive createdAt updatedAt) + targetRecordIdentifier{id,labelIdentifier,imageIdentifier}"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindManyPeople",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int",
+        "sentVariables": [
+          "filter",
+          "limit",
+          "orderBy"
+        ],
+        "endpoint": "/graphql",
+        "selection": "{ people( filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset ) { edges { node { __typename avatarFile { fileId label extension url __typename } company { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } companyId createdAt createdBy { source workspaceMemberId name context { provider applicationId __typename } __typename } deletedAt emails { primaryEmail additionalEmails __typename } id jobTitle linkedinLink { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } name { firstName lastName __typename } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPh",
+        "rootField": "people"
+      },
+      "upstream": {
+        "rootField": "people",
+        "document": "packages/twenty-front/src/modules/object-record/utils/generateFindManyRecordsQuery.ts:36",
+        "server": "packages/twenty-server/src/engine/api/graphql/workspace-schema-builder/graphql-type-generators/root-types/root-type.generator.ts:80",
+        "arguments": "$filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int",
+        "selection": "people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges{node{...},cursor} pageInfo{hasNextPage,hasPreviousPage,startCursor,endCursor} totalCount }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindMinimalMetadata",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ minimalMetadata { objectMetadataItems { id nameSingular namePlural labelSingular labelPlural icon isActive isSystem isRemote __typename } views { id type key objectMetadataId __typename } collectionHashes { collectionName hash __typename } __typename } }",
+        "rootField": "minimalMetadata"
+      },
+      "upstream": {
+        "rootField": "minimalMetadata",
+        "document": "packages/twenty-front/src/modules/metadata-store/graphql/queries/findMinimalMetadata.ts:4",
+        "server": "packages/twenty-server/src/engine/metadata-modules/minimal-metadata/minimal-metadata.resolver.ts:35",
+        "arguments": "none",
+        "selection": "minimalMetadata { objectMetadataItems{id,nameSingular,namePlural,labelSingular,labelPlural,icon,isActive,isSystem,isRemote} views{id,type,key,objectMetadataId} collectionHashes{collectionName,hash} }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindOneWorkspaceMember",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$objectRecordId: UUID!",
+        "sentVariables": [
+          "objectRecordId"
+        ],
+        "endpoint": "/graphql",
+        "selection": "{ workspaceMember(filter: {id: {eq: $objectRecordId}}) { __typename accountOwnerForCompanies { edges { node { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } __typename } __typename } agentChatThreadParticipants { edges { node { __typename id } __typename } __typename } agentMessageReactions { edges { node { __typename id } __typename } __typename } agentMessages { edges { node { __typename id } __typename } __typename } assignedTasks { edges { node { __typename id title } __typename } __typename } avatarUrl blocklist { edges { node { __typename handle id } __typename } __typename } calendarStartDay colorScheme createdAt ",
+        "rootField": "workspaceMember"
+      },
+      "upstream": {
+        "rootField": "workspaceMember",
+        "document": "packages/twenty-front/src/modules/object-record/hooks/useFindOneRecordQuery.ts:31",
+        "server": "packages/twenty-server/src/engine/api/graphql/workspace-schema-builder/graphql-type-generators/root-types/root-type.generator.ts:80",
+        "arguments": "$objectRecordId: UUID!",
+        "selection": "workspaceMember(filter: {id: {eq: $objectRecordId}}) { id name{firstName,lastName} userEmail avatarUrl colorScheme timeZone dateFormat numberFormat ... }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "FindTableWidgetViews",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$viewTypes: [ViewType!]",
+        "sentVariables": [
+          "viewTypes"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } } fragment ViewFieldFragment on ViewField { id fieldMetadataId viewId isVisible isCanonical relationTargetFieldMetadataId position size aggregateOperation viewFieldGroupId isActive createdAt updatedAt deletedAt __typename } fragment ViewFieldGroupFragment on ViewFieldGroup { id name position isVisible viewId isActive createdAt updatedAt deletedAt viewFields { ...ViewFieldFragment __typename } __typename } fragment ViewFilterFragment on ViewFilter { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName relationTargetFieldMetadataId viewId createdAt updatedAt deletedAt __typename } fragment Vie",
+        "rootField": "getViews"
+      },
+      "upstream": {
+        "rootField": "getViews",
+        "document": "packages/twenty-front/src/modules/views/graphql/queries/findTableWidgetViews.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/view/resolvers/view.resolver.ts:144",
+        "arguments": "$viewTypes: [ViewType!]",
+        "selection": "getViews(viewTypes: $viewTypes) { ...ViewFragment }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "getAuthTokensFromLoginToken",
+      "reference": {
+        "kind": "mutation",
+        "declaredArguments": "$loginToken: String!, $origin: String!",
+        "sentVariables": [
+          "loginToken",
+          "origin"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { ...AuthTokenPairFragment __typename } __typename } } fragment AuthTokenFragment on AuthToken { token expiresAt __typename } fragment AuthTokenPairFragment on AuthTokenPair { accessOrWorkspaceAgnosticToken { ...AuthTokenFragment __typename } refreshToken { ...AuthTokenFragment __typename } __typename }",
+        "rootField": "getAuthTokensFromLoginToken"
+      },
+      "upstream": {
+        "rootField": "getAuthTokensFromLoginToken",
+        "document": "packages/twenty-front/src/modules/auth/graphql/mutations/getAccessTokensFromLoginToken.ts:4",
+        "server": "packages/twenty-server/src/engine/core-modules/auth/resolvers/auth.resolver.ts:894",
+        "arguments": "$loginToken: String!, $origin: String!",
+        "selection": "getAuthTokensFromLoginToken { tokens{accessOrWorkspaceAgnosticToken,refreshToken} }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "GetCurrentUser",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ currentUser { ...UserQueryFragment __typename } } fragment WorkspaceMemberQueryFragment on WorkspaceMember { id name { firstName lastName __typename } colorScheme uiScale openRecordIn avatarUrl locale userEmail userId userWorkspaceId timeZone dateFormat timeFormat calendarStartDay numberFormat __typename } fragment PartialWorkspaceMemberQueryFragment on WorkspaceMember { id name { firstName lastName __typename } avatarUrl userEmail userId userWorkspaceId __typename } fragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember { id name { firstName lastName __typename } avatarUrl userEmail __typename } fragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate { ",
+        "rootField": "currentUser"
+      },
+      "upstream": {
+        "rootField": "currentUser",
+        "document": "packages/twenty-front/src/modules/users/graphql/queries/getCurrentUser.ts:6",
+        "server": "packages/twenty-server/src/engine/core-modules/user/resolvers/user.resolver.ts:137",
+        "arguments": "none",
+        "selection": "currentUser { ...UserQueryFragment }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "GetLoginTokenFromCredentials",
+      "reference": {
+        "kind": "mutation",
+        "declaredArguments": "$email: String!, $password: String!, $captchaToken: String, $origin: String!",
+        "sentVariables": [
+          "email",
+          "password",
+          "origin"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ getLoginTokenFromCredentials( email: $email password: $password captchaToken: $captchaToken origin: $origin ) { loginToken { ...AuthTokenFragment __typename } __typename } } fragment AuthTokenFragment on AuthToken { token expiresAt __typename }",
+        "rootField": "getLoginTokenFromCredentials"
+      },
+      "upstream": {
+        "rootField": "getLoginTokenFromCredentials",
+        "document": "packages/twenty-front/src/modules/auth/graphql/mutations/getLoginTokenFromCredentials.ts:4",
+        "server": "packages/twenty-server/src/engine/core-modules/auth/resolvers/auth.resolver.ts:285",
+        "arguments": "$email: String!, $password: String!, $captchaToken: String, $origin: String!",
+        "selection": "getLoginTokenFromCredentials { loginToken{token,expiresAt} }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "GetPublicWorkspaceDataByDomain",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "$origin: String!",
+        "sentVariables": [
+          "origin"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ getPublicWorkspaceDataByDomain(origin: $origin) { id logo displayName workspaceUrls { ...WorkspaceUrlsFragment __typename } authProviders { sso { id name type status issuer __typename } google magicLink password microsoft __typename } authBypassProviders { google password microsoft __typename } __typename } } fragment WorkspaceUrlsFragment on WorkspaceUrls { subdomainUrl customUrl __typename }",
+        "rootField": "getPublicWorkspaceDataByDomain"
+      },
+      "upstream": {
+        "rootField": "getPublicWorkspaceDataByDomain",
+        "document": "packages/twenty-front/src/modules/auth/graphql/queries/getPublicWorkspaceDataByDomain.ts:5",
+        "server": "packages/twenty-server/src/engine/core-modules/auth/resolvers/auth.resolver.ts:566",
+        "arguments": "$origin: String!",
+        "selection": "getPublicWorkspaceDataByDomain { id logo displayName workspaceUrls authProviders{sso,google,magicLink,password,microsoft} authBypassProviders }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "MyConnectedAccounts",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ myConnectedAccounts { id handle provider authFailedAt authFailedReason archivedAt scopes handleAliases lastSignedInAt userWorkspaceId connectionProviderId applicationId name scope lastCredentialsRefreshedAt connectionParameters { IMAP { host port connectionSecurity username __typename } SMTP { host port connectionSecurity username __typename } CALDAV { host username __typename } __typename } createdAt updatedAt __typename } }",
+        "rootField": "myConnectedAccounts"
+      },
+      "upstream": {
+        "rootField": "myConnectedAccounts",
+        "document": "packages/twenty-front/src/modules/settings/accounts/graphql/queries/getMyConnectedAccounts.ts:4",
+        "server": "packages/twenty-server/src/engine/metadata-modules/connected-account/resolvers/connected-account.resolver.ts:49",
+        "arguments": "none",
+        "selection": "myConnectedAccounts { id handle provider authFailedAt scopes lastSignedInAt connectionParameters{IMAP,SMTP,CALDAV} }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "ObjectMetadataItems",
+      "reference": {
+        "kind": "query",
+        "declaredArguments": "",
+        "sentVariables": [],
+        "endpoint": "/metadata",
+        "selection": "{ id universalIdentifier nameSingular namePlural labelSingular labelPlural color description icon isRemote isActive isSystem isAuditLogged isUIEditable isUICreatable createdAt updatedAt labelIdentifierFieldMetadataId imageIdentifierFieldMetadataId applicationId shortcut isLabelSyncedWithName isSearchable openRecordIn duplicateCriteria disabledObjectPermissionActions searchFieldMetadataList { id fieldMetadataId tsVectorFieldMetadataId position createdAt updatedAt __typename } indexMetadataList { id createdAt updatedAt name indexWhereClause indexType isUnique applicationId isSystemSideEffect indexFieldMetadataList { id fieldMetadataId subFieldName createdAt updatedAt order __typename } __typen",
+        "rootField": "objects"
+      },
+      "upstream": {
+        "rootField": "objects",
+        "document": "packages/twenty-front/src/modules/object-metadata/graphql/queries.ts:6",
+        "server": "packages/twenty-server/src/engine/metadata-modules/object-metadata/object-metadata.resolver.ts:99",
+        "arguments": "",
+        "selection": "objects { edges{node{...ObjectMetadataFields}} pageInfo{hasNextPage,hasPreviousPage,startCursor,endCursor} }",
+        "note": "Sent over the REST /metadata endpoint, not /graphql."
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    },
+    {
+      "operation": "TrackAnalytics",
+      "reference": {
+        "kind": "mutation",
+        "declaredArguments": "$type: AnalyticsType!, $event: String, $name: String, $properties: JSON",
+        "sentVariables": [
+          "type",
+          "name",
+          "properties"
+        ],
+        "endpoint": "/metadata",
+        "selection": "{ trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) { success __typename } }",
+        "rootField": "trackAnalytics"
+      },
+      "upstream": {
+        "rootField": "trackAnalytics",
+        "document": "packages/twenty-front/src/modules/analytics/graphql/queries/track.ts:4",
+        "server": "packages/twenty-server/src/engine/core-modules/event-log-emitter/resolvers/event-log-emitter.resolver.ts:86",
+        "arguments": "$type: AnalyticsType!, $event: String, $name: String, $properties: JSON",
+        "selection": "trackAnalytics { success }"
+      },
+      "match": {
+        "operationName": true,
+        "arguments": true,
+        "rootField": true
+      }
+    }
+  ],
+  "summary": {
+    "matchedOperationNames": 23,
+    "matchedDeclaredArguments": 23,
+    "missingUpstreamDefinition": [],
+    "argumentMismatches": []
+  }
+}

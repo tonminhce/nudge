@@ -37,8 +37,12 @@ const wait = async (predicate, timeoutMs = 30000) => {
 };
 
 const probes = JSON.parse(process.env.CAPTURE_PROBES ?? '[]');
+const sweepClasses = (process.env.CAPTURE_SWEEP_CLASSES ?? '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
 
-const readColors = (probeList, tokenList, theme) => {
+const readColors = (probeList, tokenList, theme, sweepClasses) => {
   const rootSelector = theme === 'dark' ? '.dark' : '.light';
   const themed = document.querySelector(rootSelector) ?? document.documentElement;
   const rootStyle = getComputedStyle(themed);
@@ -60,18 +64,89 @@ const readColors = (probeList, tokenList, theme) => {
       strokeAttr: svg ? svg.getAttribute('stroke') : null,
     };
   }
-  return JSON.stringify({ tokens, icon }, null, 2);
+  const sweep = {};
+  for (const className of sweepClasses) {
+    const nodes = [...document.querySelectorAll('svg.' + className)];
+    sweep[className] = nodes.slice(0, 10).map((node, index) => {
+      const computed = getComputedStyle(node);
+      const context = [];
+      let element = node.parentElement;
+      for (let depth = 0; depth < 4 && element; depth += 1) {
+        const classNameValue =
+          typeof element.className === 'string' ? element.className : element.getAttribute('class') ?? '';
+        context.push(classNameValue.split(' ').filter(Boolean).slice(0, 3).join('.') || element.tagName);
+        element = element.parentElement;
+      }
+      return {
+        index,
+        stroke: computed.stroke,
+        color: computed.color,
+        strokeAttr: node.getAttribute('stroke'),
+        context: context.join(' < '),
+      };
+    });
+  }
+  const svgs = [...document.querySelectorAll('svg')].slice(0, 40).map((node, index) => {
+    const computed = getComputedStyle(node);
+    const context = [];
+    let element = node.parentElement;
+    for (let depth = 0; depth < 5 && element; depth += 1) {
+      const classNameValue =
+        typeof element.className === 'string' ? element.className : element.getAttribute('class') ?? '';
+      context.push(classNameValue.split(' ').filter(Boolean).slice(0, 2).join('.') || element.tagName);
+      element = element.parentElement;
+    }
+    return {
+      index,
+      class: node.getAttribute('class'),
+      stroke: computed.stroke,
+      strokeAttr: node.getAttribute('stroke'),
+      context: context.join(' < '),
+    };
+  });
+  const grid = (() => {
+    const headers = [
+      ...document.querySelectorAll('[role=columnheader], th, .record-header-cell'),
+    ]
+      .map((node) => (node.textContent ?? '').trim())
+      .filter((text) => text.length > 0);
+    const rows = [...document.querySelectorAll('[role=row], .record-table-row')]
+      .slice(0, 3)
+      .map((row) =>
+        [...row.querySelectorAll('[role=cell], .record-table-cell')]
+          .map((cell) => (cell.textContent ?? '').trim())
+          .filter((text) => text.length > 0),
+      );
+    const addNew = [...document.querySelectorAll('button, [role=row], div, span')]
+      .filter((node) => /^(add new|add record)$/i.test((node.textContent ?? '').trim()))
+      .map((node) => (node.textContent ?? '').trim());
+    const addNewRow = [...document.querySelectorAll('.record-table-add-new, [role=row]')]
+      .map((node) => (node.textContent ?? '').trim())
+      .filter((text) => /^add\b/i.test(text));
+    return { headers, rows, addNew, addNewRow };
+  })();
+  return JSON.stringify({ tokens, icon, sweep, svgs, grid }, null, 2);
 };
 
 const session = await openSession({ port: 9350 + (process.pid % 120) });
 
 try {
   await session.goto(`${ORIGIN}/welcome`);
-  await wait(async () => await session.evaluate('Boolean(document.querySelector("input"))'), 30000);
+  const hasInput = async () => await session.evaluate('Boolean(document.querySelector("input"))');
+  if (!(await hasInput())) {
+    await session.evaluate(`(() => {
+      const element = [...document.querySelectorAll('button, a, div, span, p')]
+        .filter((node) => /^continue$/i.test((node.textContent ?? '').trim()))
+        .sort((a, b) => a.children.length - b.children.length)[0];
+      element?.click();
+      return Boolean(element);
+    })();`);
+  }
+  await wait(hasInput, 30000);
   await session.settle(800);
   const preAuth = JSON.parse(
     await session.evaluate(
-      `(${readColors.toString()})(${JSON.stringify([{ label: 'login_icon', selector: 'svg' }])}, ${JSON.stringify(TOKENS)}, ${JSON.stringify(THEME)})`,
+      `(${readColors.toString()})(${JSON.stringify([{ label: 'login_icon', selector: 'svg' }])}, ${JSON.stringify(TOKENS)}, ${JSON.stringify(THEME)}, ${JSON.stringify(sweepClasses)})`,
     ),
   );
   await session.evaluate(`(() => {
@@ -79,7 +154,9 @@ try {
     return true;
   })();`);
   await session.settle(300);
-  await session.focus('input[autocomplete="email"], input[type="email"], input');
+  await session.focus(
+    'input[autocomplete="email"], input[type="email"], input[placeholder*="mail" i], input',
+  );
   await session.insertText(creds.email);
   await session.settle(300);
   await session.clickText('continue|sign in|log in|next');
@@ -105,15 +182,25 @@ try {
   );
   await session.settle(1200);
 
+  if (process.env.CAPTURE_OPEN_COMMAND_MENU === '1') {
+    await session.evaluate(`(() => {
+      const trigger = [...document.querySelectorAll('button, [role=button], a')]
+        .find((node) => /search|command/i.test(node.getAttribute('aria-label') ?? node.textContent ?? ''));
+      trigger?.click();
+      return Boolean(trigger);
+    })();`);
+    await session.settle(1500);
+  }
+
   const colors = await session.evaluate(
-    `(${readColors.toString()})(${JSON.stringify(probes)}, ${JSON.stringify(TOKENS)}, ${JSON.stringify(THEME)})`,
+    `(${readColors.toString()})(${JSON.stringify(probes)}, ${JSON.stringify(TOKENS)}, ${JSON.stringify(THEME)}, ${JSON.stringify(sweepClasses)})`,
   );
   const parsed = JSON.parse(colors);
   const result = { label: LABEL, origin: ORIGIN, route: ROUTE, theme: THEME, authed, preAuth, route_capture: parsed };
   writeFileSync(OUT, JSON.stringify(result, null, 2));
   await writeFile(OUT.replace(/\.json$/, '.png'), await session.tab.screenshot());
   console.log(`${LABEL} wrote ${OUT} (authed=${authed})`);
-  console.log(JSON.stringify({ preAuth: preAuth.tokens, routeTokens: parsed.tokens, routeIcons: parsed.icon }, null, 2));
+  console.log(JSON.stringify({ preAuth: preAuth.tokens, routeTokens: parsed.tokens, routeIcons: parsed.icon, sweep: parsed.sweep, grid: parsed.grid }, null, 2));
 } finally {
   await session.close();
 }

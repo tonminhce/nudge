@@ -1,0 +1,83 @@
+{
+  "label": "twenty-ref-command-menu",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "theme": "light",
+  "authed": true,
+  "preAuth": {
+    "tokens": {
+      "--t-font-color-primary": "color(display-p3 .2 .2 .2)",
+      "--t-font-color-secondary": "color(display-p3 .4 .4 .4)",
+      "--t-font-color-tertiary": "color(display-p3 .6 .6 .6)",
+      "--t-font-color-light": "color(display-p3 .702 .702 .702)",
+      "--t-font-color-extra-light": "color(display-p3 .8 .8 .8)",
+      "--t-color-blue": "color(display-p3 .276 .384 .837)",
+      "--t-color-red11": "color(display-p3 .744 .234 .222)"
+    },
+    "icon": {
+      "login_icon": {
+        "found": false
+      }
+    },
+    "sweep": {
+      "tabler-icon-x": [],
+      "tabler-icon-search": [],
+      "tabler-icon-chevron-down": []
+    }
+  },
+  "route_capture": {
+    "tokens": {
+      "--t-font-color-primary": "color(display-p3 .2 .2 .2)",
+      "--t-font-color-secondary": "color(display-p3 .4 .4 .4)",
+      "--t-font-color-tertiary": "color(display-p3 .6 .6 .6)",
+      "--t-font-color-light": "color(display-p3 .702 .702 .702)",
+      "--t-font-color-extra-light": "color(display-p3 .8 .8 .8)",
+      "--t-color-blue": "color(display-p3 .276 .384 .837)",
+      "--t-color-red11": "color(display-p3 .744 .234 .222)"
+    },
+    "icon": {},
+    "sweep": {
+      "tabler-icon-x": [
+        {
+          "index": 0,
+          "stroke": "color(display-p3 0.4 0.4 0.4)",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "strokeAttr": "currentColor",
+          "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1"
+        }
+      ],
+      "tabler-icon-search": [
+        {
+          "index": 0,
+          "stroke": "color(display-p3 0.4 0.4 0.4)",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "strokeAttr": "currentColor",
+          "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1._button_prhtf_1"
+        }
+      ],
+      "tabler-icon-chevron-down": [
+        {
+          "index": 0,
+          "stroke": "color(display-p3 0.6 0.6 0.6)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "strokeAttr": "currentColor",
+          "context": "s1fml6tp < s1cfqird < sifyr2q < s1jucczu"
+        },
+        {
+          "index": 1,
+          "stroke": "color(display-p3 0.702 0.702 0.702)",
+          "color": "color(display-p3 0.702 0.702 0.702)",
+          "strokeAttr": "currentColor",
+          "context": "s1oavrdv < sx5718n < s1cjc50x < ss5bjoo"
+        },
+        {
+          "index": 2,
+          "stroke": "color(display-p3 0.6 0.6 0.6)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "strokeAttr": "currentColor",
+          "context": "s1ydfx95 < szxq27e < DIV < DIV"
+        }
+      ]
+    }
+  }
+}
