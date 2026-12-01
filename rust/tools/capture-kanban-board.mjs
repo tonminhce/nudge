@@ -6,7 +6,7 @@ import { openSession } from './ui-parity-cdp.mjs';
 const TARGET = process.env.CAPTURE_TARGET ?? 'port';
 const OUT = process.env.CAPTURE_OUT;
 const ORIGIN = process.env.CAPTURE_ORIGIN ?? 'http://127.0.0.1:3000';
-const TOKEN_FILE = process.env.CAPTURE_TOKEN_FILE ?? '/tmp/nudge-kanban-port-token.json';
+const TOKEN_FILE = process.env.CAPTURE_TOKEN_FILE ?? '/tmp/nudge-token-mine.json';
 const PLURAL = process.env.CAPTURE_OBJECT ?? 'opportunities';
 const VIEW_ID = process.env.CAPTURE_VIEW_ID ?? '';
 const THEME = process.env.CAPTURE_THEME ?? 'light';
@@ -18,6 +18,7 @@ mkdirSync(dirname(OUT), { recursive: true });
 const seeded = JSON.parse(readFileSync(TOKEN_FILE, 'utf8'));
 const token = seeded.accessToken ?? seeded.token;
 if (!token) throw new Error('token file has no accessToken/token');
+if (!seeded.workspaceId) throw new Error('token file has no workspaceId');
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const wait = async (predicate, timeoutMs = 60000) => {
@@ -39,7 +40,7 @@ await session.goto(ORIGIN + '/welcome');
 await wait(async () => (await session.evaluate('document.readyState')) === 'complete');
 await session.storage({
   'nudge.token': token,
-  'nudge.workspaceId': seeded.workspaceId ?? 'aa77ebe9-93b9-421f-9b26-90f16b9043af',
+  'nudge.workspaceId': seeded.workspaceId,
   'nudge.serverUrl': ORIGIN,
   'nudge.theme': THEME,
   [`nudge.viewId.${PLURAL}`]: VIEW_ID,
