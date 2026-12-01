@@ -2142,7 +2142,11 @@ Works the seven open items above. Reference is the read-only Twenty 2.61.0 at
 `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, route `/objects/people`, Bob Diaz row.
 Nudge side is a second read-only `nudge-server` on `:3012` (`NODE_PORT` + `NUDGE_FRONTEND_DIST`
 pointed at this worktree's `crates/front-app/dist`), workspace seeded by
-`rust/tools/seed-show-page-port.mjs` (creds `/tmp/sp-res-port-creds.json`).
+`rust/tools/seed-show-page-port.mjs` (creds `/tmp/sp-res-port-creds.json`). The lane server uses its
+own database `nudge_show_page_res` on `127.0.0.1:5433`, so the `5444` parity-DB rebuild (new workspace
+`225e7928-607e-438c-b6c2-950a7b675206`) leaves these captures valid; that row's UUID was nevertheless
+set to the reference fixture id `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed` to test item 3, which is what
+`rust/tools/seed-parity-fixture.py` inserts on the shared parity DB.
 
 Harness changes in this lane: `tools/capture-show-page.mjs` emulates
 `prefers-color-scheme` through `Emulation.setEmulatedMedia` (`CAPTURE_MEDIA_SCHEME`) because the
@@ -2150,17 +2154,23 @@ headless browser reports dark, which made every `color`/`backgroundColor` pair o
 reference capture (`/tmp/sp-res-ref-2.json`, dark) compare against a light port capture.
 `tools/show-page-diff.mjs` takes `SHOW_PAGE_ALIGN=aside|root` and normalises whichever capture is
 rooted at the `aside`, so a shell-rooted capture is comparable with an aside-rooted one.
-`tools/probe-show-page-actions.mjs` imported `ui-parity-cdp.mjs` from a deleted worktree path.
+`tools/probe-show-page-actions.mjs` imported `ui-parity-cdp.mjs` from a deleted worktree path, and its
+second-row finder only matched `[role=gridcell]`; the port grid emits `role="cell"`
+(`src/record_index.rs:569`, `src/record_index.rs:689`), so the finder now accepts either and the
+nav/Escape paths became reachable.
 
 Counts are chain-aligned pairs against `/tmp/sp-res-ref-light.json` (50 aside / 51 shell reference
 nodes) with `matched / mismatched / ref-only / port-only`. Before is
-`/tmp/sp-res-port-before.json` (134 nodes, aside-rooted), after is
-`/tmp/sp-res-port-after-recovered.json` (123 nodes, shell-rooted):
+`/tmp/sp-res-port-before.json` (134 nodes, aside-rooted), after is `/tmp/sp-res-port-fixture.json`
+(122/123 nodes, shell-rooted, the reference fixture UUID):
 
 | alignment | before | after |
 | --- | --- | --- |
-| aside | 12 / 17 / 21 / 105 | 13 / 16 / 21 / 93 |
-| root | 12 / 17 / 22 / 105 | 13 / 17 / 21 / 93 |
+| aside | 12 / 17 / 21 / 105 | 14 / 15 / 21 / 93 |
+| root | 12 / 17 / 22 / 105 | 14 / 16 / 21 / 93 |
+
+The intermediate capture with the lane-minted UUID (`/tmp/sp-res-port-after-recovered.json`) scored
+13 / 16 / 21 / 93 aside — the extra mismatch was the avatar tile, which item 3 explains.
 
 Item verdicts:
 
@@ -2186,11 +2196,17 @@ Item verdicts:
    the avatar root as `<span>` (`crates/front-ui/src/components/avatar.rs:205`). Geometry and tile
    colour already match: tile `24x24` `color(display-p3 0 0 0 / 0.039)` both sides, avatar
    `16x16` at `x1053 y15.5` both sides.
-3. Avatar hue — mechanism matched, difference is fixture identity. Both sides seed from the record
-   id (`side_panel.rs:432` vs `RecordIdentifierBarTitle.tsx:93`), so the light-theme values differ
-   (ref `p3 0.821/0.941/0.959`, port `p3 0.842/0.937/0.977`) because the seeded workspace mints its
-   own UUIDs. `side_panel.rs:1202` pins the seed to the record identifier so a shared fixture id
-   would land on the same hue.
+3. Avatar hue — closed, was fixture identity. Both sides seed from the record id
+   (`side_panel.rs:432` vs `RecordIdentifierBarTitle.tsx:93`). With the lane row carrying the
+   reference UUID `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, the pair is byte-identical:
+   tile/background `color(display-p3 0.821 0.941 0.959)` and glyph `color(display-p3 0.108 0.232 0.277)`
+   at the same `16x16` box `x1053 y15.5` in `/tmp/sp-res-port-fixture.json` and
+   `/tmp/sp-res-ref-light.json`. The glyph chain `p.0.1.0.0.0.0.0.0.0.0.0.0` scores `match` with zero
+   rect and style delta, and the tile chain `p.0.1.0.0.0.0.0.0.0.0.0` keeps an empty `styles` field
+   with only the `ref button / port span` tag difference from item 2. With the lane-minted UUID the
+   same tile pair differs in both colours (`p3 0.842/0.937/0.977` over `p3 0.108/0.232/0.277`), which
+   is the expected consequence of a different id, not a different mechanism. `side_panel.rs:1202`
+   pins the seed to the record identifier.
 4. Empty-value rendering — closed. `RecordDetails` (`side_panel.rs:365-373`) renders
    `<div class="side-panel-field-empty">{label}</div>` when the formatted value is blank, per
    `RecordInlineCellDisplayMode.tsx:95` (`label ?? t\`Empty\``) and `:58-63`
@@ -2225,16 +2241,28 @@ Item verdicts:
    (`side_panel.rs:587`, `side_panel.rs:603-609`) like the routed frame
    (`side_panel.rs:761-767`). `side_panel.rs:1317` asserts both frames.
 
-Behaviour kept, from `/tmp/sp-res-port-actions.log` against `:3012`: header title `Bob Diaz`,
-`Expand record` href `/object/person/2c848746-3f25-4d9d-a73f-a33ca9b15694` and the click lands on
-that route; Close restores `/objects/people` and the shell unmounts; the popup opens with two
-disabled items. Prev/Next activation and the Escape-dismisses-popup-first rule were not exercised
-live because the probe found no second row in the seeded list (`secondRow: null`), so only
-`side_panel.rs:603-609` and `side_panel.rs:1360` cover them.
+Behaviour kept, from `tools/probe-show-page-actions.mjs` against `:3012`. First pass on the seeded
+row (`/tmp/sp-res-port-actions.log`): header title `Bob Diaz`, `Expand record` href
+`/object/person/2c848746-3f25-4d9d-a73f-a33ca9b15694` and the click lands on that route; Close
+restores `/objects/people` and the shell unmounts; the popup opens with both record-nav items
+disabled because that row is the only one the probe could see. Second pass after the `[role=cell]`
+fix (`/tmp/sp-res-port-actions-2.log`), with the fixture row plus two more people: opening a row
+sets the title, clicking `Ada Lovelace` re-titles the panel to `Ada Lovelace`, the popup then
+reports `[["Previous record",false,true],["Next record",true,true]]` — Previous enabled, Next disabled
+because the newly-opened row is the newest entry in the panel history, both with their icons — and
+opens at `200x70` with `right: 1428`, `bottom: 860` against an Options button at `top: 868`
+(8 px gap). Activating `Previous record`
+returns the title to `Bob Diaz` and unmounts the popup; reopening it and pressing Escape reports
+`menuClosedOnEscape: true`, and the panel is still there for the next step to use — clicking
+`Expand record` right after routes to `/object/person/bc41a498-…`. So Escape dismisses the popup
+first and only then the panel (`side_panel.rs:603-609`, `side_panel.rs:761-767`), and the fresh
+fixture row also shows the deep link carrying the reference UUID. `side_panel.rs:1360` asserts the
+popup structure.
 
-Gates: `cargo fmt --all`, `cargo test -j 2 -p nudge-front-app --bins` 245 passed,
-`cargo clippy -j 2 -p nudge-front-app --bins --all-targets` exit 0 with no warnings
-(`/tmp/sp-res-clippy-recovered.log`).
+Gates: `cargo fmt --all`, `cargo test -j 2 -p nudge-front-app --bins` 245 passed
+(`/tmp/sp-res-gate2-test.log`), `cargo clippy -j 2 -p nudge-front-app --bins --all-targets` exit 0
+with zero warning lines (`/tmp/sp-res-gate2-clippy.log`, first full compile
+`/tmp/sp-res-clippy-recovered.log`).
 
 Still open after this lane: the overlay-vs-static shell position and the extra resizer strip (1),
 the avatar upload affordance (2, needs `imageIdentifierFieldMetadataId` in
