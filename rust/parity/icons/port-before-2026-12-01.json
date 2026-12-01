@@ -1,0 +1,60 @@
+{
+  "label": "nudge-main-before-3000",
+  "origin": "http://127.0.0.1:3000",
+  "route": "/objects/people",
+  "theme": "light",
+  "authed": true,
+  "preAuth": {
+    "tokens": {
+      "--t-font-color-primary": "color(display-p3 0.2 0.2 0.2)",
+      "--t-font-color-secondary": "color(display-p3 0.4 0.4 0.4)",
+      "--t-font-color-tertiary": "color(display-p3 0.6 0.6 0.6)",
+      "--t-font-color-light": "color(display-p3 0.702 0.702 0.702)",
+      "--t-font-color-extra-light": "color(display-p3 0.8 0.8 0.8)",
+      "--t-color-blue": "color(display-p3 0.276 0.384 0.837)",
+      "--t-color-red11": "color(display-p3 0.744 0.234 0.222)"
+    },
+    "icon": {
+      "login_icon": {
+        "found": false
+      }
+    }
+  },
+  "route_capture": {
+    "tokens": {
+      "--t-font-color-primary": "color(display-p3 0.2 0.2 0.2)",
+      "--t-font-color-secondary": "color(display-p3 0.4 0.4 0.4)",
+      "--t-font-color-tertiary": "color(display-p3 0.6 0.6 0.6)",
+      "--t-font-color-light": "color(display-p3 0.702 0.702 0.702)",
+      "--t-font-color-extra-light": "color(display-p3 0.8 0.8 0.8)",
+      "--t-color-blue": "color(display-p3 0.276 0.384 0.837)",
+      "--t-color-red11": "color(display-p3 0.744 0.234 0.222)"
+    },
+    "icon": {
+      "workspace_chevron": {
+        "found": true,
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor"
+      },
+      "view_chevron": {
+        "found": true,
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor"
+      },
+      "view_type_icon": {
+        "found": true,
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor"
+      },
+      "app_icon_button": {
+        "found": true,
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeAttr": "currentColor"
+      }
+    }
+  }
+}
