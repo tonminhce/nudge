@@ -39,7 +39,6 @@ const CURRENT_USER_SESSIONS_QUERY: &str = "query CurrentUserSessions { currentUs
 const WORKSPACE_MEMBERS_QUERY: &str = "query FindManyWorkspaceMembers($filter: WorkspaceMemberFilterInput, $orderBy: [WorkspaceMemberOrderByInput], $lastCursor: String, $limit: Int) { workspaceMembers(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor) { edges { node { id name { firstName lastName } userEmail avatarUrl position } } pageInfo { hasNextPage } totalCount } }";
 const ROLES_QUERY: &str = "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }";
 const FRONT_COMPONENTS_QUERY: &str = "query { frontComponents { id } }";
-const LAYOUT_COMMAND_MENU_ITEMS_QUERY: &str = "query { commandMenuItems { id } }";
 const LAYOUT_NAVIGATION_MENU_ITEMS_QUERY: &str = "query { navigationMenuItems { id } }";
 const LAYOUT_VIEWS_QUERY: &str = "query { getViews { id } }";
 const LAYOUT_PAGE_LAYOUTS_QUERY: &str = "query { getPageLayouts { id } }";
@@ -1918,6 +1917,25 @@ fn is_graphql_identifier(name: &str) -> bool {
         && chars.all(|char| char.is_ascii_alphanumeric())
 }
 
+async fn load_collection_count(token: &str, operation: &str) -> u32 {
+    let query = format!("query {{ {operation}(paging: {{ first: 500 }}) {{ totalCount }} }}");
+    let Ok(response) = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            &query,
+            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+        )
+        .await
+    else {
+        return 0;
+    };
+    response
+        .get(operation)
+        .and_then(|collection| collection.get("totalCount"))
+        .and_then(Value::as_u64)
+        .unwrap_or_default() as u32
+}
+
 async fn load_layout_collection_length(token: &str, query: &str, root: &str) -> u32 {
     let Ok(response) = BrowserGraphQLClient::new()
         .execute_data(
@@ -1936,9 +1954,7 @@ async fn load_layout_collection_length(token: &str, query: &str, root: &str) -> 
 }
 
 async fn load_layout_counts(token: &str) -> (u32, u32, u32, u32, u32) {
-    let commands =
-        load_layout_collection_length(token, LAYOUT_COMMAND_MENU_ITEMS_QUERY, "commandMenuItems")
-            .await;
+    let commands = load_collection_count(token, "commandMenuItems").await;
     let sidebar = load_layout_collection_length(
         token,
         LAYOUT_NAVIGATION_MENU_ITEMS_QUERY,
@@ -3575,7 +3591,7 @@ mod tests {
             (SettingsSection::General, "WORKSPACE"),
             (SettingsSection::Layout, "LAYOUTS"),
             (SettingsSection::Apps, "APPLICATIONS"),
-            (SettingsSection::Ai, "AI"),
+            (SettingsSection::Ai, "AI_SETTINGS"),
             (SettingsSection::Communication, "CONNECTED_ACCOUNTS"),
         ];
         for (section, flag) in cases {
@@ -3616,7 +3632,7 @@ mod tests {
             "WORKSPACE_MEMBERS",
             "API_KEYS_AND_WEBHOOKS",
             "APPLICATIONS",
-            "AI",
+            "AI_SETTINGS",
             "CONNECTED_ACCOUNTS",
         ]);
         let groups = settings_nav_groups(Some(&admin), &config);
@@ -4263,11 +4279,6 @@ mod tests {
     fn layout_stats_read_the_reference_verified_roots() {
         let rows = [
             (
-                LAYOUT_COMMAND_MENU_ITEMS_QUERY,
-                "query { commandMenuItems { id } }",
-                "\"commandMenuItems\"",
-            ),
-            (
                 LAYOUT_NAVIGATION_MENU_ITEMS_QUERY,
                 "query { navigationMenuItems { id } }",
                 "\"navigationMenuItems\"",
@@ -4302,6 +4313,10 @@ mod tests {
             );
             assert!(loaders.contains(root), "missing {root} in {loaders}");
         }
+        assert!(
+            loaders.contains("load_collection_count(token, \"commandMenuItems\")"),
+            "the arg-less command list is capped by the server default page size: {loaders}"
+        );
         let stats = source
             .split("fn LayoutOverviewCounts")
             .nth(1)
