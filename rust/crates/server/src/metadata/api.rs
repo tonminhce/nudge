@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+pub mod collections;
 pub mod errors;
 pub mod events;
 pub mod graphql;
@@ -9,6 +10,8 @@ pub mod menus;
 pub mod page_layouts;
 pub mod roles;
 pub mod service;
+#[cfg(test)]
+pub(crate) mod test_support;
 pub mod validation_rules;
 pub mod views;
 
@@ -369,7 +372,7 @@ fn record_export_payload(
     json!({ "data": { root_key: Value::Object(record) } })
 }
 
-fn is_metadata_root_field(name: &str) -> bool {
+pub(crate) fn is_metadata_root_field(name: &str) -> bool {
     matches!(
         name,
         "createOneObject"
@@ -483,8 +486,14 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "upsertPermissionFlags"
             | "upsertRowLevelPermissionRules"
             | "updateWorkspaceMemberSettings"
-            | "findAllRecordPageLayouts"
-            | "findAllRecordFormPageLayouts"
+            | "minimalMetadata"
+            | "findManyApplications"
+            | "frontComponents"
+            | "findManyLogicFunctions"
+            | "myConnectedAccounts"
+            | handlers::CHECK_USER_EXISTS_FIELD
+            | handlers::GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD
+            | handlers::TRACK_ANALYTICS_FIELD
             | "object"
             | "field"
             | "currentUser"

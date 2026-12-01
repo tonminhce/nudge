@@ -1429,6 +1429,7 @@ pub struct ViewSortRow {
 
 pub fn view_filter_dto(filter: &ViewFilterRow) -> Value {
     json!({
+        "__typename": "ViewFilter",
         "id": filter.id.to_string(),
         "fieldMetadataId": filter.field_metadata_id.to_string(),
         "operand": filter.operand,
@@ -1443,6 +1444,7 @@ pub fn view_filter_dto(filter: &ViewFilterRow) -> Value {
 
 pub fn view_sort_dto(sort: &ViewSortRow) -> Value {
     json!({
+        "__typename": "ViewSort",
         "id": sort.id.to_string(),
         "fieldMetadataId": sort.field_metadata_id.to_string(),
         "direction": sort.direction,
@@ -1454,6 +1456,7 @@ pub fn view_sort_dto(sort: &ViewSortRow) -> Value {
 
 pub fn view_dto(view: &ViewRow) -> Value {
     json!({
+        "__typename": "View",
         "id": view.id.to_string(),
         "name": resolve_view_name(
             &view.name,
@@ -1483,6 +1486,7 @@ pub struct ViewFilterGroupRow {
 
 pub fn view_filter_group_dto(group: &ViewFilterGroupRow) -> Value {
     json!({
+        "__typename": "ViewFilterGroup",
         "id": group.id.to_string(),
         "parentViewFilterGroupId": group.parent_view_filter_group_id.map(|id| id.to_string()),
         "logicalOperator": group.logical_operator,
@@ -1493,6 +1497,7 @@ pub fn view_filter_group_dto(group: &ViewFilterGroupRow) -> Value {
 
 pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
     json!({
+        "__typename": "ViewField",
         "id": view_field.id.to_string(),
         "fieldMetadataId": view_field.field_metadata_id.to_string(),
         "viewId": view_field.view_id.to_string(),
@@ -1510,6 +1515,7 @@ pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
 #[derive(sqlx::FromRow)]
 pub struct CommandMenuItemRow {
     pub id: Uuid,
+    pub universal_identifier: Option<Uuid>,
     pub label: String,
     pub short_label: Option<String>,
     pub icon: Option<String>,
@@ -1528,12 +1534,15 @@ pub struct CommandMenuItemRow {
     pub navigation_target_object_metadata_id: Option<Uuid>,
     pub page_layout_id: Option<Uuid>,
     pub conditional_availability_expression: Option<String>,
+    pub conditional_pinned_expression: Option<String>,
     pub is_system_side_effect: bool,
 }
 
 pub fn command_menu_item_dto(item: &CommandMenuItemRow) -> Value {
     json!({
+        "__typename": "CommandMenuItem",
         "id": item.id.to_string(),
+        "universalIdentifier": item.universal_identifier.map(|id| id.to_string()),
         "label": item.label,
         "shortLabel": item.short_label,
         "icon": item.icon,
@@ -1552,6 +1561,7 @@ pub fn command_menu_item_dto(item: &CommandMenuItemRow) -> Value {
         "navigationTargetObjectMetadataId": item.navigation_target_object_metadata_id.map(|id| id.to_string()),
         "pageLayoutId": item.page_layout_id.map(|id| id.to_string()),
         "conditionalAvailabilityExpression": item.conditional_availability_expression,
+        "conditionalPinnedExpression": item.conditional_pinned_expression,
         "isSystemSideEffect": item.is_system_side_effect,
     })
 }
@@ -1574,6 +1584,7 @@ pub struct PageLayoutRow {
 
 pub fn page_layout_dto(layout: &PageLayoutRow) -> Value {
     json!({
+        "__typename": "PageLayout",
         "id": layout.id.to_string(),
         "applicationId": layout.application_id.to_string(),
         "name": layout.name,
@@ -1610,6 +1621,7 @@ pub struct PageLayoutTabRow {
 
 pub fn page_layout_tab_dto(tab: &PageLayoutTabRow) -> Value {
     json!({
+        "__typename": "PageLayoutTab",
         "id": tab.id.to_string(),
         "applicationId": tab.application_id.to_string(),
         "universalIdentifier": tab.universal_identifier.to_string(),
@@ -1649,6 +1661,7 @@ pub struct PageLayoutWidgetRow {
 
 pub fn page_layout_widget_dto(widget: &PageLayoutWidgetRow) -> Value {
     json!({
+        "__typename": "PageLayoutWidget",
         "id": widget.id.to_string(),
         "applicationId": widget.application_id.to_string(),
         "universalIdentifier": widget.universal_identifier.to_string(),
@@ -1677,6 +1690,7 @@ pub fn object_dto(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps) -> Valu
 
 fn object_dto_at(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps, depth: usize) -> Value {
     json!({
+        "__typename": "Object",
         "id": object.id.to_string(),
         "universalIdentifier": object.universal_identifier,
         "nameSingular": object.name_singular,
@@ -1706,9 +1720,67 @@ fn object_dto_at(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps, depth: u
             .image_identifier_field_metadata_universal_identifier
             .clone(),
         "fieldsList": fields_of_object(object, maps, depth),
+        "indexMetadataList": indexes_of_object(object, maps),
+        "searchFieldMetadataList": search_fields_of_object(object, maps),
         "createdAt": format_timestamp(object.created_at),
         "updatedAt": format_timestamp(object.updated_at)
     })
+}
+
+fn indexes_of_object(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps) -> Vec<Value> {
+    maps.index_metadata_maps
+        .by_universal_identifier
+        .values()
+        .filter(|index| index.object_metadata_id == object.id)
+        .map(|index| {
+            json!({
+                "id": index.id.to_string(),
+                "universalIdentifier": index.universal_identifier,
+                "name": index.name,
+                "indexWhereClause": index.index_where_clause,
+                "indexType": index.index_type.as_str(),
+                "isUnique": index.is_unique,
+                "isSystemSideEffect": index.is_system_side_effect,
+                "applicationId": index.application_id.to_string(),
+                "createdAt": format_timestamp(index.created_at),
+                "updatedAt": format_timestamp(index.updated_at),
+                "indexFieldMetadataList": index
+                    .flat_index_field_metadatas
+                    .iter()
+                    .map(|field| {
+                        json!({
+                            "id": field.id.to_string(),
+                            "fieldMetadataId": field.field_metadata_id.to_string(),
+                            "subFieldName": field.sub_field_name,
+                            "order": field.order,
+                            "createdAt": format_timestamp(field.created_at),
+                            "updatedAt": format_timestamp(field.updated_at),
+                        })
+                    })
+                    .collect::<Vec<Value>>(),
+            })
+        })
+        .collect()
+}
+
+fn search_fields_of_object(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps) -> Vec<Value> {
+    maps.search_field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .filter(|search_field| search_field.object_metadata_id == object.id)
+        .map(|search_field| {
+            json!({
+                "id": search_field.id.to_string(),
+                "universalIdentifier": search_field.universal_identifier,
+                "fieldMetadataId": search_field.field_metadata_id.to_string(),
+                "tsVectorFieldMetadataId": search_field.ts_vector_field_metadata_id.to_string(),
+                "position": search_field.position,
+                "isSystemSideEffect": search_field.is_system_side_effect,
+                "createdAt": format_timestamp(search_field.created_at),
+                "updatedAt": format_timestamp(search_field.updated_at),
+            })
+        })
+        .collect()
 }
 
 fn label_identifier_field_id(
@@ -1948,6 +2020,46 @@ pub fn input_argument(selection: &FieldSelection, variables: &Value) -> Value {
             .filter(Value::is_object)
             .unwrap_or_else(|| json!({})),
     }
+}
+
+pub fn wants_connection(selection: &[FieldSelection]) -> bool {
+    selection.iter().any(|field| {
+        matches!(
+            field.name.as_str(),
+            "edges" | "nodes" | "pageInfo" | "totalCount"
+        )
+    })
+}
+
+pub async fn assert_permission_flag(
+    ctx: &OperationContext<'_>,
+    flag: &str,
+) -> Result<(), GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
+    let permissions =
+        crate::permissions::current_user_workspace_permissions_for_auth(ctx.state, auth)
+            .await
+            .map_err(GraphQlError::from)?;
+    let allowed = permissions
+        .as_ref()
+        .and_then(|permissions| permissions.get("permissionFlags"))
+        .and_then(Value::as_array)
+        .is_some_and(|flags| {
+            flags
+                .iter()
+                .any(|candidate| candidate.as_str() == Some(flag))
+        });
+    if !allowed {
+        return Err(
+            GraphQlError::forbidden("User does not have permission.").with_extensions(json!({
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission.",
+            })),
+        );
+    }
+    Ok(())
 }
 
 pub fn inputs_argument(selection: &FieldSelection, variables: &Value) -> Vec<Value> {

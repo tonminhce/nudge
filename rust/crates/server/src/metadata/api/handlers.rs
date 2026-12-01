@@ -44,6 +44,7 @@ use super::service::view_field_dto;
 use super::service::view_filter_dto;
 use super::service::view_filter_group_dto;
 use super::service::view_sort_dto;
+use super::service::wants_connection;
 use super::service::CreateFieldTranspilation;
 use super::service::OperationContext;
 use super::service::OptionOperation;
@@ -198,12 +199,6 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         }
         "commandMenuItems" if ctx.is_query => list_command_menu_items(ctx).await,
         "getPageLayouts" if ctx.is_query => get_page_layouts(ctx).await,
-        "findAllRecordPageLayouts" if ctx.is_query => {
-            find_page_layouts_with_implied_type(ctx, "RECORD_PAGE").await
-        }
-        "findAllRecordFormPageLayouts" if ctx.is_query => {
-            find_page_layouts_with_implied_type(ctx, "RECORD_FORM").await
-        }
         "getPageLayout"
         | "getPageLayoutTabs"
         | "getPageLayoutTab"
@@ -239,6 +234,11 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         | "upsertPermissionFlags"
         | "upsertRowLevelPermissionRules"
         | "updateWorkspaceMemberSettings" => super::roles::dispatch(ctx).await,
+        "minimalMetadata"
+        | "findManyApplications"
+        | "frontComponents"
+        | "findManyLogicFunctions"
+        | "myConnectedAccounts" => super::collections::dispatch(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,
@@ -1326,11 +1326,19 @@ async fn delete_one_index(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
 pub const PUBLIC_WORKSPACE_DATA_FIELD: &str = "getPublicWorkspaceDataByDomain";
 pub const SIGN_IN_FIELD: &str = "signIn";
 pub const GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD: &str = "getAuthTokensFromLoginToken";
+pub const CHECK_USER_EXISTS_FIELD: &str = "checkUserExists";
+pub const GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD: &str = "getLoginTokenFromCredentials";
+pub const TRACK_ANALYTICS_FIELD: &str = "trackAnalytics";
 
 pub fn is_public_metadata_root_field(name: &str) -> bool {
     matches!(
         name,
-        PUBLIC_WORKSPACE_DATA_FIELD | SIGN_IN_FIELD | GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD
+        PUBLIC_WORKSPACE_DATA_FIELD
+            | SIGN_IN_FIELD
+            | GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD
+            | CHECK_USER_EXISTS_FIELD
+            | GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD
+            | TRACK_ANALYTICS_FIELD
     )
 }
 
@@ -1345,6 +1353,11 @@ pub async fn dispatch_public(
         GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD => {
             get_auth_tokens_from_login_token(state, selection, variables).await
         }
+        CHECK_USER_EXISTS_FIELD => check_user_exists(state, selection, variables).await,
+        GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD => {
+            get_login_token_from_credentials(state, selection, variables).await
+        }
+        TRACK_ANALYTICS_FIELD => track_analytics(state, selection, variables).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{}\" on type.",
             selection.name
@@ -1656,6 +1669,164 @@ async fn get_auth_tokens_from_login_token(
     }))
 }
 
+async fn check_user_exists(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = public_argument_text(selection, variables, "email")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("email is required"))?;
+    let email = crate::auth::service::normalize_email(&email)
+        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+    let user: Option<(Uuid, bool)> = sqlx::query_as(
+        "SELECT id, \"isEmailVerified\" FROM core.\"user\" \
+         WHERE email = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(&email)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let Some((user_id, is_email_verified)) = user else {
+        return Ok(json!({
+            "__typename": "CheckUserExist",
+            "exists": false,
+            "availableWorkspacesCount": 0,
+            "isEmailVerified": false,
+        }));
+    };
+    let available_workspaces_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM core.\"userWorkspace\" uw \
+         JOIN core.workspace w ON w.id = uw.\"workspaceId\" AND w.\"deletedAt\" IS NULL \
+         WHERE uw.\"userId\" = $1 AND uw.\"deletedAt\" IS NULL",
+    )
+    .bind(user_id)
+    .fetch_one(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    Ok(json!({
+        "__typename": "CheckUserExist",
+        "exists": true,
+        "availableWorkspacesCount": available_workspaces_count,
+        "isEmailVerified": is_email_verified,
+    }))
+}
+
+async fn get_login_token_from_credentials(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = public_argument_text(selection, variables, "email")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("email is required"))?;
+    let password = public_argument_text(selection, variables, "password")
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| GraphQlError::user_input("password is required"))?;
+    let origin = public_argument_text(selection, variables, "origin")
+        .ok_or_else(|| GraphQlError::user_input("origin is required"))?;
+    let email = crate::auth::service::normalize_email(&email)
+        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+
+    let workspace_id = super::collections::workspace_id_from_origin(&state.core_pool, &origin)
+        .await
+        .map_err(|_| {
+            GraphQlError::unauthenticated("Workspace not found")
+                .with_sub_code("WORKSPACE_NOT_FOUND")
+        })?;
+
+    let password_auth_enabled: Option<bool> = sqlx::query_scalar(
+        "SELECT \"isPasswordAuthEnabled\" FROM core.workspace \
+         WHERE id = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let password_auth_enabled = password_auth_enabled.ok_or_else(|| {
+        GraphQlError::unauthenticated("Workspace not found").with_sub_code("WORKSPACE_NOT_FOUND")
+    })?;
+    if !password_auth_enabled {
+        return Err(GraphQlError::forbidden(
+            "Email/Password auth is not enabled for this workspace",
+        )
+        .with_sub_code("FORBIDDEN_EXCEPTION"));
+    }
+
+    let user: Option<(Uuid, Option<String>, bool)> = sqlx::query_as(
+        "SELECT id, \"passwordHash\", \"isEmailVerified\" FROM core.\"user\" \
+         WHERE email = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(&email)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let Some((user_id, password_hash, is_email_verified)) = user else {
+        return Err(GraphQlError::unauthenticated("User not found").with_sub_code("USER_NOT_FOUND"));
+    };
+
+    let member: Option<(Uuid,)> = sqlx::query_as(
+        "SELECT id FROM core.\"userWorkspace\" \
+         WHERE \"userId\" = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
+    )
+    .bind(user_id)
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    if member.is_none() {
+        return Err(
+            GraphQlError::forbidden("User is not a member of the workspace.")
+                .with_sub_code("FORBIDDEN_EXCEPTION"),
+        );
+    }
+
+    let hash = password_hash
+        .filter(|hash| !hash.is_empty())
+        .ok_or_else(|| {
+            GraphQlError::user_input("Incorrect login method").with_sub_code("INVALID_INPUT")
+        })?;
+    let matches = crate::auth::crypto::verify_password(&password, &hash)
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    if !matches {
+        return Err(GraphQlError::forbidden("Wrong password.").with_sub_code("FORBIDDEN_EXCEPTION"));
+    }
+    if crate::auth::account_tokens::is_email_verification_required() && !is_email_verified {
+        return Err(
+            GraphQlError::forbidden("Email is not verified").with_sub_code("EMAIL_NOT_VERIFIED")
+        );
+    }
+
+    let login_token = crate::auth::tokens::issue_login_token(
+        state,
+        &email,
+        workspace_id,
+        crate::auth::tokens::AuthProvider::Password,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "__typename": "LoginToken",
+        "loginToken": auth_token_node(login_token, state.config.login_token_expires_in_secs),
+    }))
+}
+
+async fn track_analytics(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let analytics_type = public_argument_text(selection, variables, "type").unwrap_or_default();
+    if !matches!(analytics_type.as_str(), "PAGEVIEW" | "TRACK") {
+        return Err(
+            GraphQlError::user_input("Invalid analytics input").with_sub_code("INVALID_TYPE")
+        );
+    }
+    let _ = state;
+    Ok(json!({ "__typename": "Analytics", "success": true }))
+}
+
 async fn workspace_id_from_login_token(state: &AppState, login_token: &str) -> AuthResult<Uuid> {
     let payload = state
         .jwt
@@ -1746,10 +1917,21 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
             .await
             .map_err(|error| GraphQlError::from_auth_error(&error))?;
     let mut record = json!({
+        "__typename": "WorkspaceMember",
         "id": row.id,
         "email": row.email,
         "firstName": row.first_name,
         "lastName": row.last_name,
+        "name": {
+            "firstName": row.first_name,
+            "lastName": row.last_name,
+        },
+        "userId": row.id,
+        "userEmail": row.email,
+        "userWorkspaceId": auth.user_workspace_id.map(|id| id.to_string()),
+        "avatarUrl": Value::Null,
+        "openRecordIn": "WORKSPACE",
+        "calendarStartDay": "MONDAY",
         "isEmailVerified": row.is_email_verified,
         "onboardingStatus": onboarding_status,
         "locale": row.locale,
@@ -2658,7 +2840,7 @@ async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
 }
 
 const COMMAND_MENU_ITEM_COLUMNS: &str = concat!(
-    "id, label, \"shortLabel\" AS short_label, icon, \"isPinned\" AS is_pinned, ",
+    "id, \"universalIdentifier\" AS universal_identifier, label, \"shortLabel\" AS short_label, icon, \"isPinned\" AS is_pinned, ",
     "\"availabilityType\"::text AS availability_type, ",
     "\"availabilityObjectMetadataId\" AS availability_object_metadata_id, ",
     "\"availabilityCoreObjectName\" AS availability_core_object_name, ",
@@ -2670,6 +2852,7 @@ const COMMAND_MENU_ITEM_COLUMNS: &str = concat!(
     "\"navigationTargetObjectMetadataId\" AS navigation_target_object_metadata_id, ",
     "\"pageLayoutId\" AS page_layout_id, ",
     "\"conditionalAvailabilityExpression\" AS conditional_availability_expression, ",
+    "\"conditionalPinnedExpression\" AS conditional_pinned_expression, ",
     "\"isSystemSideEffect\" AS is_system_side_effect",
 );
 
@@ -2682,7 +2865,7 @@ const COMMAND_MENU_ITEM_FILTER_FIELDS: &[(&str, &str, &str)] = &[
 ];
 
 async fn list_command_menu_items(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page_with_options(
+    let connection = list_ordered_page_with_options(
         ctx,
         "commandMenuItem",
         COMMAND_MENU_ITEM_COLUMNS,
@@ -2691,7 +2874,21 @@ async fn list_command_menu_items(ctx: &OperationContext<'_>) -> Result<Value, Gr
         command_menu_item_dto,
         false,
     )
-    .await
+    .await?;
+    if wants_connection(&ctx.selection.selection) {
+        return Ok(connection);
+    }
+    Ok(Value::Array(
+        connection["edges"]
+            .as_array()
+            .map(|edges| {
+                edges
+                    .iter()
+                    .filter_map(|edge| edge.get("node").cloned())
+                    .collect()
+            })
+            .unwrap_or_default(),
+    ))
 }
 
 async fn list_view_filters(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -2805,17 +3002,6 @@ fn parse_page_layout_object_metadata_id(requested: &Value) -> Result<Option<Uuid
         Some(raw) => Uuid::parse_str(raw.trim())
             .map(Some)
             .map_err(|_| GraphQlError::validation("objectMetadataId must be a UUID")),
-    }
-}
-
-fn page_layout_type_or_implied(
-    requested: &Value,
-    implied_page_layout_type: &'static str,
-) -> Result<&'static str, GraphQlError> {
-    match requested.as_str() {
-        Some(raw) => parse_page_layout_type(Some(raw))
-            .map(|page_layout_type| page_layout_type.unwrap_or(implied_page_layout_type)),
-        None => Ok(implied_page_layout_type),
     }
 }
 
@@ -2945,25 +3131,6 @@ async fn get_page_layouts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
         &ctx.state.core_pool,
         ctx.workspace_id,
         page_layout_type,
-        object_metadata_id,
-    )
-    .await
-    .map(Value::Array)
-}
-
-async fn find_page_layouts_with_implied_type(
-    ctx: &OperationContext<'_>,
-    implied_page_layout_type: &'static str,
-) -> Result<Value, GraphQlError> {
-    let requested = argument_value(ctx, "pageLayoutType");
-    let page_layout_type = page_layout_type_or_implied(&requested, implied_page_layout_type)?;
-    let object_metadata_id =
-        parse_page_layout_object_metadata_id(&argument_value(ctx, "objectMetadataId"))?;
-
-    page_layout_nodes(
-        &ctx.state.core_pool,
-        ctx.workspace_id,
-        Some(page_layout_type),
         object_metadata_id,
     )
     .await
@@ -4315,6 +4482,7 @@ mod tests {
     fn command_menu_item_projection_matches_frontend_fields() {
         let item = command_menu_item_dto(&CommandMenuItemRow {
             id: uuid::Uuid::from_u128(1),
+            universal_identifier: None,
             label: "Run workflow".to_string(),
             short_label: Some("Run".to_string()),
             icon: Some("IconPlay".to_string()),
@@ -4333,13 +4501,16 @@ mod tests {
             navigation_target_object_metadata_id: Some(uuid::Uuid::from_u128(6)),
             page_layout_id: Some(uuid::Uuid::from_u128(7)),
             conditional_availability_expression: Some("hasPermission".to_string()),
+            conditional_pinned_expression: None,
             is_system_side_effect: true,
         });
 
         assert_eq!(
             item,
             json!({
+                "__typename": "CommandMenuItem",
                 "id": uuid::Uuid::from_u128(1).to_string(),
+                "universalIdentifier": Value::Null,
                 "label": "Run workflow",
                 "shortLabel": "Run",
                 "icon": "IconPlay",
@@ -4358,6 +4529,7 @@ mod tests {
                 "navigationTargetObjectMetadataId": uuid::Uuid::from_u128(6).to_string(),
                 "pageLayoutId": uuid::Uuid::from_u128(7).to_string(),
                 "conditionalAvailabilityExpression": "hasPermission",
+                "conditionalPinnedExpression": null,
                 "isSystemSideEffect": true,
             })
         );
@@ -4942,7 +5114,6 @@ mod tests {
     }
 
     use super::page_layout_nodes;
-    use super::page_layout_type_or_implied;
     use super::parse_page_layout_type;
     use super::PAGE_LAYOUT_TYPES;
     use serde_json::Value;
@@ -4971,27 +5142,6 @@ mod tests {
             parse_page_layout_type(None).expect("the reference accepts a missing page layout type"),
             None
         );
-    }
-
-    #[test]
-    fn page_layout_aliases_imply_their_page_layout_type() {
-        assert_eq!(
-            page_layout_type_or_implied(&json!({}), "RECORD_PAGE").expect("the implied type"),
-            "RECORD_PAGE"
-        );
-        assert_eq!(
-            page_layout_type_or_implied(&json!(null), "RECORD_FORM").expect("the implied type"),
-            "RECORD_FORM"
-        );
-        assert_eq!(
-            page_layout_type_or_implied(&json!("RECORD_INDEX"), "RECORD_PAGE")
-                .expect("an explicit known type overrides the implied one"),
-            "RECORD_INDEX"
-        );
-
-        let error = page_layout_type_or_implied(&json!("SPREADSHEET"), "RECORD_PAGE")
-            .expect_err("an explicit unknown type stays rejected");
-        assert_eq!(error.code, "BAD_USER_INPUT");
     }
 
     async fn seed_page_layout_workspace(pool: &sqlx::PgPool) -> (Uuid, Uuid) {

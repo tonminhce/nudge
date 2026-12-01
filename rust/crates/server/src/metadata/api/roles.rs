@@ -6,6 +6,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::errors::GraphQlError;
+use super::service::assert_permission_flag;
 use super::service::format_timestamp;
 use super::service::OperationContext;
 use crate::permissions::current_user_workspace_permissions_for_auth;
@@ -112,33 +113,6 @@ async fn workspace_application_id(pool: &PgPool, workspace_id: Uuid) -> Result<U
     .ok_or_else(|| GraphQlError::internal("Workspace custom application not found"))
 }
 
-async fn assert_flag_write(ctx: &OperationContext<'_>, flag: &str) -> Result<(), GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
-    let permissions = current_user_workspace_permissions_for_auth(ctx.state, auth)
-        .await
-        .map_err(GraphQlError::from)?;
-    let allowed = permissions
-        .as_ref()
-        .and_then(|permissions| permissions.get("permissionFlags"))
-        .and_then(Value::as_array)
-        .is_some_and(|flags| {
-            flags
-                .iter()
-                .any(|candidate| candidate.as_str() == Some(flag))
-        });
-    if !allowed {
-        return Err(
-            GraphQlError::forbidden("User does not have permission.").with_extensions(json!({
-                "subCode": "PERMISSION_DENIED",
-                "userFriendlyMessage": "User does not have permission.",
-            })),
-        );
-    }
-    Ok(())
-}
-
 #[derive(Debug, FromRow)]
 struct RoleFullRow {
     id: Uuid,
@@ -230,6 +204,7 @@ struct MemberRow {
 
 fn object_permission_dto(row: &ObjectPermissionRow) -> Value {
     json!({
+        "__typename": "ObjectPermission",
         "id": row.id.to_string(),
         "roleId": row.role_id.to_string(),
         "objectMetadataId": row.object_metadata_id.to_string(),
@@ -245,6 +220,7 @@ fn object_permission_dto(row: &ObjectPermissionRow) -> Value {
 
 fn field_permission_dto(row: &FieldPermissionRow) -> Value {
     json!({
+        "__typename": "FieldPermission",
         "id": row.id.to_string(),
         "roleId": row.role_id.to_string(),
         "objectMetadataId": row.object_metadata_id.to_string(),
@@ -257,6 +233,7 @@ fn field_permission_dto(row: &FieldPermissionRow) -> Value {
 
 fn flag_dto(row: &PermissionFlagLinkRow) -> Value {
     json!({
+        "__typename": "RolePermissionFlag",
         "id": row.id.to_string(),
         "roleId": row.role_id.to_string(),
         "flag": row.key,
@@ -265,6 +242,7 @@ fn flag_dto(row: &PermissionFlagLinkRow) -> Value {
 
 fn rule_dto(row: &RuleRow) -> Value {
     json!({
+        "__typename": "RowLevelPermissionRule",
         "id": row.id.to_string(),
         "roleId": row.role_id.to_string(),
         "objectMetadataId": row.object_metadata_id.to_string(),
@@ -385,6 +363,7 @@ fn role_node(
     members: &[Uuid],
 ) -> Value {
     json!({
+        "__typename": "Role",
         "id": role.id.to_string(),
         "universalIdentifier": role.universal_identifier.to_string(),
         "applicationId": role.application_id.to_string(),
@@ -439,7 +418,7 @@ fn role_not_found() -> GraphQlError {
 }
 
 async fn get_roles(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let pool = &ctx.state.core_pool;
     let roles: Vec<RoleFullRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {ROLE_SELECT} FROM core.role WHERE \"workspaceId\" = $1 ORDER BY \"createdAt\", id"
@@ -467,7 +446,7 @@ async fn get_roles(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
 }
 
 async fn get_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let id = require_uuid(Some(&arg_value(ctx, &["id"])), "id")?;
     let pool = &ctx.state.core_pool;
     let role = load_role(pool, ctx.workspace_id, id)
@@ -485,7 +464,7 @@ async fn get_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
 }
 
 async fn get_permission_flags(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let rows: Vec<(Uuid, String, String, Option<Uuid>)> = sqlx::query_as(
         "SELECT id, key, \"permissionType\"::text, \"applicationId\" FROM core.\"permissionFlag\" \
          WHERE \"workspaceId\" = $1 ORDER BY key",
@@ -512,7 +491,7 @@ async fn get_permission_flags(ctx: &OperationContext<'_>) -> Result<Value, Graph
 async fn access_group_propagation_progress(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     Ok(json!({
         "totalRecordCount": 0,
         "remainingRecordCount": 0,
@@ -521,7 +500,7 @@ async fn access_group_propagation_progress(
 }
 
 async fn create_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let input = arg_object(ctx, &["createRoleInput", "input"]);
     let input = input
         .as_object()
@@ -592,7 +571,7 @@ async fn create_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 }
 
 async fn update_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let input = arg_object(ctx, &["updateRoleInput", "input"]);
     let input = input
         .as_object()
@@ -717,7 +696,7 @@ async fn update_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 }
 
 async fn delete_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let role_id = require_uuid(Some(&arg_value(ctx, &["roleId"])), "roleId")?;
     let pool = &ctx.state.core_pool;
     let existing = load_role(pool, ctx.workspace_id, role_id)
@@ -752,7 +731,7 @@ async fn delete_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 }
 
 async fn update_workspace_member_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let workspace_member_id = require_uuid(
         Some(&arg_value(ctx, &["workspaceMemberId"])),
         "workspaceMemberId",
@@ -797,7 +776,7 @@ async fn update_workspace_member_role(ctx: &OperationContext<'_>) -> Result<Valu
 }
 
 async fn upsert_object_permissions(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let input = arg_object(ctx, &["upsertObjectPermissionsInput", "input"]);
     let input = input
         .as_object()
@@ -858,7 +837,7 @@ async fn upsert_object_permissions(ctx: &OperationContext<'_>) -> Result<Value, 
 }
 
 async fn upsert_field_permissions(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let input = arg_object(ctx, &["upsertFieldPermissionsInput", "input"]);
     let input = input
         .as_object()
@@ -974,6 +953,7 @@ struct ObjectFieldPermRead {
 
 fn field_permission_dto_from_read(row: &ObjectFieldPermRead) -> Value {
     json!({
+        "__typename": "FieldPermission",
         "id": row.id.to_string(),
         "roleId": row.role_id.to_string(),
         "objectMetadataId": row.object_metadata_id.to_string(),
@@ -985,7 +965,7 @@ fn field_permission_dto_from_read(row: &ObjectFieldPermRead) -> Value {
 }
 
 async fn upsert_permission_flags(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let input = arg_object(ctx, &["upsertPermissionFlagsInput", "input"]);
     let input = input
         .as_object()
@@ -1045,7 +1025,12 @@ async fn upsert_permission_flags(ctx: &OperationContext<'_>) -> Result<Value, Gr
         .execute(pool)
         .await
         .map_err(|error| GraphQlError::internal(error.to_string()))?;
-        nodes.push(json!({ "id": id.to_string(), "roleId": role_id.to_string(), "flag": key }));
+        nodes.push(json!({
+            "__typename": "RolePermissionFlag",
+            "id": id.to_string(),
+            "roleId": role_id.to_string(),
+            "flag": key,
+        }));
     }
     ctx.state
         .permission_cache
@@ -1126,6 +1111,7 @@ const PREDICATE_OPERANDS: &[&str] = &[
 
 fn predicate_dto(row: &PredicateRead) -> Value {
     json!({
+        "__typename": "RowLevelPermissionPredicate",
         "id": row.id.to_string(),
         "fieldMetadataId": row.field_metadata_id.to_string(),
         "relationFieldMetadataId": row.relation_field_metadata_id.map(|id| id.to_string()),
@@ -1145,6 +1131,7 @@ fn predicate_dto(row: &PredicateRead) -> Value {
 
 fn group_dto(row: &GroupRead) -> Value {
     json!({
+        "__typename": "RowLevelPermissionPredicateGroup",
         "id": row.id.to_string(),
         "parentRowLevelPermissionPredicateGroupId": row.parent_group_id.map(|id| id.to_string()),
         "logicalOperator": row.logical_operator,
@@ -1318,7 +1305,7 @@ async fn insert_group_tree(
 async fn upsert_row_level_permission_rules(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
-    assert_flag_write(ctx, "ROLES").await?;
+    assert_permission_flag(ctx, "ROLES").await?;
     let input = arg_object(ctx, &["input"]);
     let input = input
         .as_object()
@@ -1556,167 +1543,9 @@ async fn update_workspace_member_settings(
 #[cfg(test)]
 mod surface_tests {
     use super::*;
-    use crate::auth::jwt_service::TokenType;
-    use crate::auth::middleware::AuthContext;
-    use crate::metadata::api::graphql::parse_request;
-    use crate::metadata::api::graphql::select_operation;
-    use crate::metadata::api::graphql::GraphqlRequestBody;
-    use crate::metadata::api::graphql::OperationKind;
-    use crate::metadata::api::handlers::dispatch;
-    use crate::state::AppState;
-
-    struct Fixture {
-        state: AppState,
-        workspace_id: Uuid,
-        auth: AuthContext,
-        application_id: Uuid,
-        object_id: Uuid,
-        field_id: Uuid,
-    }
-
-    async fn fixture() -> Option<Fixture> {
-        let url = std::env::var("NUDGE_TEST_DATABASE_URL").ok()?;
-        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
-            .await
-            .expect("seeded workspace");
-        let pool = &seeded.state.core_pool;
-        let application_id: Uuid = sqlx::query_scalar(
-            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
-        )
-        .bind(seeded.workspace_id)
-        .fetch_one(pool)
-        .await
-        .expect("workspace application id");
-        let role_id: Uuid = sqlx::query_scalar(
-            "SELECT id FROM core.role WHERE \"workspaceId\" = $1 AND \"universalIdentifier\" = $2",
-        )
-        .bind(seeded.workspace_id)
-        .bind(
-            Uuid::parse_str(crate::standard_application::STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER)
-                .expect("admin role universal id"),
-        )
-        .fetch_one(pool)
-        .await
-        .expect("admin role");
-        sqlx::query(
-            "UPDATE core.role SET \"canUpdateAllSettings\" = true, \"canAccessAllTools\" = true \
-             WHERE id = $1",
-        )
-        .bind(role_id)
-        .execute(pool)
-        .await
-        .expect("promote admin role");
-        let user_id = Uuid::new_v4();
-        sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
-            .bind(user_id)
-            .bind(format!("bs-{}@example.test", user_id.simple()))
-            .execute(pool)
-            .await
-            .expect("insert user");
-        let user_workspace_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
-             VALUES ($1, $2) RETURNING id",
-        )
-        .bind(user_id)
-        .bind(seeded.workspace_id)
-        .fetch_one(pool)
-        .await
-        .expect("insert user workspace");
-        sqlx::query(
-            "INSERT INTO core.\"roleTarget\" \
-             (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \"applicationId\") \
-             VALUES ($1, $2, $3, $4, $5)",
-        )
-        .bind(seeded.workspace_id)
-        .bind(role_id)
-        .bind(user_workspace_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .execute(pool)
-        .await
-        .expect("insert role target");
-        for key in ["LAYOUTS", "ROLES", "DATA_MODEL", "WORKSPACE_MEMBERS"] {
-            let flag_id = Uuid::new_v4();
-            sqlx::query(
-                "INSERT INTO core.\"permissionFlag\" \
-                 (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", key, label, \"permissionType\") \
-                 VALUES ($1, $1, $2, $3, $4, $4, 'SETTINGS')",
-            )
-            .bind(flag_id)
-            .bind(application_id)
-            .bind(seeded.workspace_id)
-            .bind(key)
-            .execute(pool)
-            .await
-            .expect("insert permission flag");
-        }
-        let object_id: Uuid = sqlx::query_scalar(
-            "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = 'company'",
-        )
-        .bind(seeded.workspace_id)
-        .fetch_one(pool)
-        .await
-        .expect("company object");
-        let field_id: Uuid = sqlx::query_scalar(
-            "SELECT f.id FROM core.\"fieldMetadata\" f WHERE f.\"workspaceId\" = $1 AND f.\"objectMetadataId\" = $2 AND f.name = 'name'",
-        )
-        .bind(seeded.workspace_id)
-        .bind(object_id)
-        .fetch_one(pool)
-        .await
-        .expect("company name field");
-        seeded
-            .state
-            .permission_cache
-            .invalidate_workspace(seeded.workspace_id);
-        let auth = AuthContext {
-            token_type: TokenType::Access,
-            user_id: Some(user_id),
-            workspace_id: Some(seeded.workspace_id),
-            user_workspace_id: Some(user_workspace_id),
-            workspace_member_id: Some(user_workspace_id),
-            api_key_id: None,
-            api_key_name: None,
-            agent_id: None,
-            auth_provider: None,
-            application: None,
-            is_impersonating: false,
-        };
-        Some(Fixture {
-            state: seeded.state,
-            workspace_id: seeded.workspace_id,
-            auth,
-            application_id,
-            object_id,
-            field_id,
-        })
-    }
-
-    async fn run(fx: &Fixture, query: &str, variables: Value) -> (Value, Vec<String>) {
-        let request = parse_request(GraphqlRequestBody {
-            query: Some(query.to_string()),
-            operation_name: None,
-            variables: Some(variables),
-            extensions: None,
-        })
-        .expect("parse request");
-        let selected = select_operation(&request).expect("select operation");
-        let ctx = OperationContext {
-            state: &fx.state,
-            workspace_id: fx.workspace_id,
-            auth: Some(&fx.auth),
-            selection: &selected.field,
-            variables: &request.variables,
-            is_query: selected.kind == OperationKind::Query,
-        };
-        let payload = dispatch(&ctx).await;
-        let codes = payload
-            .errors
-            .iter()
-            .map(|error| error.code.to_string())
-            .collect();
-        (payload.data.unwrap_or(Value::Null), codes)
-    }
+    use crate::metadata::api::test_support::fixture;
+    use crate::metadata::api::test_support::run;
+    use crate::metadata::api::test_support::Fixture;
 
     async fn insert_page_layout(fx: &Fixture) -> (Uuid, Uuid, Uuid) {
         let layout_id = Uuid::new_v4();
