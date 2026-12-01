@@ -150,6 +150,10 @@ File: `crates/front-app/src/settings.rs`.
   fields, active Data Model links and persistent Light/Dark theme selection.
 - Members, Roles, API keys and General retain explicit unavailable states until their
   backend modules land; they are not represented as finished editors.
+- 2026-12-01: navigation now uses the reference `User` / `Workspace` / `Other` grouping over the
+  12-variant section model, and the profile page gained the reference sectioned DOM. See
+  "Live settings-plane measurement (2026-12-01)" for the residual leaf-content and live-capture
+  gaps; the placeholder status of the un-ported leaves above is unchanged.
 
 ## Evidence that must not be reused
 
@@ -744,3 +748,80 @@ frontComponents, findManyLogicFunctions, navigationMenuItems, minimalMetadata, o
 getPageLayouts, checkUserExists, aggregatePeople, findOneWorkspaceMember. The backend GraphQL
 surface gap from rust/parity/backend-surface-audit-2026-11-30.md is closed for the operations
 the reference front sends on this route.
+
+## Live settings-plane measurement (2026-12-01)
+
+Reference is the read-only Twenty 2.61.0 container at http://127.0.0.1:3001. Nudge side is the
+settings-plane worktree bundle served by a second read-only `nudge-server` on :3100 pointed at
+this worktree's `crates/front-app/dist` via `NUDGE_FRONTEND_DIST`, sharing the existing
+`/tmp/nudge-server.env` signing key and the `nudge_ui_parity` database. No rows were seeded,
+dropped, or written; only `GET /metadata`/`POST /graphql` reads and an ordinary probe sign-in
+were exercised. The capture harness is `rust/tools/capture-nudge-settings.mjs` (boot-aware:
+it waits on `.settings-nav-item` before extracting, because the debug wasm needs ~25 s to
+compile before it hydrates).
+
+Capture artifacts:
+
+- `rust/parity/settings/reference-nav.json`, `reference-sidebar-rows.json`,
+  `reference-pages.json` — reference sidebar rows in DOM order plus per-route headings/copy.
+- `rust/parity/settings/nudge-nav.json`, `nudge-pages.json` — live Nudge render of the ported
+  nav (grouped) and the per-route section headings.
+
+### Measured difference inventory (before this lane)
+
+Nudge shipped a flat, un-grouped settings nav with seven sections. The reference groups twelve
+nav entries under three headers and uses different pathnames, labels, and icons. Captured deltas:
+
+- Grouping: reference wraps entries in `User` / `Workspace` / `Other` headers; Nudge rendered a
+  flat list under a single "Settings" heading.
+- Routes: reference uses `/settings/objects`, `/settings/applications`, `/settings/communications`,
+  `/settings/api-keys`-as-`/settings/developers`; Nudge pointed at older `/settings/*` paths.
+- Labels: reference says "Data model", "Apps", "AI", "Communication"; Nudge used "Objects",
+  "Applications", and had no AI/Communication entries.
+- Icons: reference per-entry Tabler glyphs (user-circle, color-swatch, settings-2, hierarchy,
+  app-window, users, code, apps, sparkles, message-circle, lock).
+- Profile: reference renders Picture / Name / Email / Two Factor Authentication / Change Password /
+  Devices sections; Nudge rendered a flat list of current-user fields with no sectioning.
+
+### Ported in this lane
+
+- Navigation data model — `SettingsGroup` and the 12-variant `SettingsSection` with `label`,
+  `route`, `group`, `nav_order`, `nav_icon`, `access_rule`:
+  `crates/front-core/src/access_context.rs:153`, `:172`, `:220`, `:237`, `:254`, `:269`,
+  `:286`, `:303`. Unit tests assert the reference order, routes, groups, and icon names.
+- Grouped nav render (inline reactive map over `settings_nav_groups`) —
+  `crates/front-app/src/settings.rs:59`, `:81`, `:119`.
+- Sectioned profile DOM with reference copy — `crates/front-app/src/settings.rs:276`
+  (`profile_field` helper at `:267`).
+- Content dispatch — `crates/front-app/src/settings.rs:250`; nav + profile stylesheet block in
+  `crates/front-app/assets/style.css`.
+
+### Live render observation
+
+With the probe token (`probe@local.test`, which lacks `PROFILE_INFORMATION`, `Ai`, and
+`CONNECTED_ACCOUNTS`), the running bundle renders the grouped nav (19 nav items, three group
+headers) and the section headings General / Members / Data model / Experience. `/settings` and
+`/settings/profile` resolve to `/settings/experience`, i.e. the permission gate in
+`crates/front-app/src/settings.rs:49` hides Profile for a user without the grant — this matches
+upstream gating, but means the Profile page DOM and the AI/Communication nav entries were not
+exercised live by the probe token.
+
+### Open tasks (not done in this lane)
+
+- Profile page live capture: render `/settings/profile` end-to-end (Picture upload/remove, Name
+  save, Email readonly, 2FA link, Change Password, Devices) with a token that carries
+  `PROFILE_INFORMATION`; currently only unit-tested. Blocker: obtaining a full-permission token
+  without provisioning rows in `nudge_ui_parity`.
+- Section content leaves still route to placeholders — `crates/front-app/src/settings.rs:254`
+  sends General, Layout, Members, Developers, Apps, AI, Communication, Community, Roles to
+  `UnavailableSettings` (`crates/front-app/src/settings.rs:472`); reference has full editors for
+  these. No content was ported beyond the shell headings.
+- Profile write-behind actions unwired — the Picture/Name/Change-Password/2FA controls in
+  `crates/front-app/src/settings.rs:276` are display-only; no GraphQL mutations are attached.
+- Documentation link target `https://docs.nudgecrm.com` in `crates/front-app/src/settings.rs:119`
+  is a placeholder and needs the real docs URL.
+- Roles (`/settings/roles`) is kept routable in the model but intentionally omitted from the nav
+  (reference exposes it under a different workspace-role surface) — `crates/front-core/src/access_context.rs:269`
+  returns `nav_order = None` for Roles.
+- Icon parity for the entries the probe cannot see (Profile user-circle, AI sparkles, Communication
+  message-circle, Roles lock) is asserted only in unit tests, not yet captured live.

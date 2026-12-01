@@ -1,9 +1,655 @@
 {
-  "url": "/settings/profile",
-  "title": "Nudge",
-  "bodyText": "",
-  "navAnchors": [],
-  "headings": [],
-  "labels": [],
-  "inputs": []
+  "url": "/settings/experience",
+  "title": "Experience - Settings",
+  "bodyText": "User\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nExperience\n\nChoose how Nudge appears on this device.\n\nTheme\nLight\nDark",
+  "navAnchors": [
+    {
+      "tag": "a",
+      "text": "Getting started",
+      "href": "/getting-started",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M5 12l-2 0l9 -9l9 9l-2 0"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Companies",
+      "href": "/objects/companies",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M3 21l18 0"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Dashboards",
+      "href": "/objects/dashboards",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Notes",
+      "href": "/objects/notes",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M5 5a2 2 0 0 1 2 -2h10a2 2 0 0"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Opportunities",
+      "href": "/objects/opportunities",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M11 12a1 1 0 1 0 2 0a1 1 0 1 0"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "People",
+      "href": "/objects/people",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Tasks",
+      "href": "/objects/tasks",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M9 11l3 3l8 -8"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Workflows",
+      "href": "/workflows",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M4 12a1 1 0 1 0 2 0a1 1 0 1 0 "
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Agents",
+      "href": "/agents",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M12 17.75l-6.172 3.245l1.179 -"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Settings",
+      "href": "/settings",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M10.325 4.317c.426 -1.756 2.92"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Experience",
+      "href": "/settings/experience",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M19 3h-4a2 2 0 0 0 -2 2v12a4 4"
+      },
+      "rect": {
+        "x": 17,
+        "y": 47,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "bg": "color(display-p3 0.945 0.945 0.945)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "General",
+      "href": "/settings/general",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M19.875 6.27a2.225 2.225 0 0 1"
+      },
+      "rect": {
+        "x": 17,
+        "y": 123,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Data model",
+      "href": "/settings/objects",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M10 5a2 2 0 1 0 4 0a2 2 0 1 0 "
+      },
+      "rect": {
+        "x": 17,
+        "y": 160,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Layout",
+      "href": "/settings/layout",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M3 7a2 2 0 0 1 2 -2h14a2 2 0 0"
+      },
+      "rect": {
+        "x": 17,
+        "y": 196,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Members",
+      "href": "/settings/members",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -"
+      },
+      "rect": {
+        "x": 17,
+        "y": 233,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Developers",
+      "href": "/settings/developers",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M7 8l-4 4l4 4"
+      },
+      "rect": {
+        "x": 17,
+        "y": 270,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Apps",
+      "href": "/settings/applications",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 "
+      },
+      "rect": {
+        "x": 17,
+        "y": 306,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Community",
+      "href": "/settings/community",
+      "icon": {
+        "use": null,
+        "viewBox": "0 0 24 24",
+        "fill": "none",
+        "pathD": "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -"
+      },
+      "rect": {
+        "x": 17,
+        "y": 383,
+        "w": 223,
+        "h": 34
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Documentation",
+      "href": "https://docs.nudgecrm.com",
+      "icon": null,
+      "rect": {
+        "x": 17,
+        "y": 419,
+        "w": 223,
+        "h": 32
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "8px 10px",
+        "gap": "10px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "opacity": "1"
+      }
+    }
+  ],
+  "headings": [
+    {
+      "text": "Experience",
+      "rect": {
+        "x": 310,
+        "y": 69,
+        "w": 364,
+        "h": 31
+      },
+      "style": {
+        "fontSize": "24.05px",
+        "fontWeight": "700",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "opacity": "1"
+      }
+    }
+  ],
+  "labels": [
+    {
+      "text": "ThemeLightDark",
+      "rect": {
+        "x": 310,
+        "y": 145,
+        "w": 364,
+        "h": 58
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "6px",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "lineHeight": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "opacity": "1"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "select",
+      "type": "select-one",
+      "placeholder": null,
+      "value": "light",
+      "rect": {
+        "x": 310,
+        "y": 168,
+        "w": 364,
+        "h": 34
+      }
+    }
+  ]
 }

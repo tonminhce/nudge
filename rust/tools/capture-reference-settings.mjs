@@ -99,7 +99,7 @@ try {
     const iconOf = (el) => {
       const svg = el.querySelector('svg'); if (!svg) return null;
       const use = svg.querySelector('use'); const path = svg.querySelector('path');
-      return { use: use ? (use.getAttribute('href') ?? use.getAttribute('xlink:href')) : null, viewBox: svg.getAttribute('viewBox'), fill: getComputedStyle(svg).fill, pathD: path ? (path.getAttribute('d') ?? '').slice(0, 30) : null };
+      return { use: use ? (use.getAttribute('href') ?? use.getAttribute('xlink:href')) : null, viewBox: svg.getAttribute('viewBox'), cls: (svg.getAttribute('class') ?? ''), fill: getComputedStyle(svg).fill, pathD: path ? (path.getAttribute('d') ?? '').slice(0, 160) : null };
     };`;
   const navJs = `
     const navAnchors = [...document.querySelectorAll('a[href^="/settings"], a[href="/logout"]')].map((el) => ({

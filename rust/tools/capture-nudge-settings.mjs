@@ -60,15 +60,17 @@ try {
   })()`;
 
   const routes = ['/settings', '/settings/profile', '/settings/general', '/settings/members', '/settings/experience', '/settings/objects'];
+  await send('Page.navigate', { url: origin + routes[0] });
+  await waitFor(async () => { const n = await evaluate('document.querySelectorAll(".settings-nav-item").length'); return n > 0; }, 'settings nav mount', 60000);
   const pages = {};
   for (const route of routes) {
     await send('Page.navigate', { url: origin + route });
-    await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'page ' + route);
-    await delay(2500);
+    await waitFor(async () => { const n = await evaluate('document.querySelectorAll(".settings-nav-item").length'); return n > 0; }, 'page ' + route, 60000);
+    await delay(1200);
     pages[route] = await evaluate(EXTRACT);
   }
   await writeFile(join(outDir, 'nudge-pages.json'), JSON.stringify(pages, null, 2));
-  await writeFile(join(outDir, 'nudge-nav.json'), JSON.stringify(pages['/settings/profile'] ?? {}, null, 2));
+  await writeFile(join(outDir, 'nudge-nav.json'), JSON.stringify(pages['/settings'] ?? {}, null, 2));
   process.stdout.write('nudge routes: ' + Object.keys(pages).map((k) => k + '->' + pages[k].url).join(', ') + '\n');
 } finally {
   socket?.close(); chrome.kill();
