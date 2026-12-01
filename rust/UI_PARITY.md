@@ -3430,6 +3430,14 @@ plus `parity/drawer/workspace-switcher-diff-before-after.json` (50 entries) and
 `tools/capture-workspace-switcher.mjs` under `CAPTURE_PAGES=1`; the item sweep is scoped to the
 popover root, so a closed port menu no longer contributes the shell's View-type menu items.
 
+Database state for these runs: the parity Postgres on `127.0.0.1:5444` was rebuilt earlier on
+2026-12-01, so the port side runs against workspace `225e7928-607e-438c-b6c2-950a7b675206`
+(read from the token claim, never hardcoded) with the seeded fixture row present - the
+after screenshots show `Bob Diaz` and `All People . 1`, and neither capture contains a pool
+timeout or a 500. The committed before baseline predates that rebuild and carries the older
+workspace (`Nudge workspace`), which is one of the two reasons its diff entry count is not
+comparable node-for-node.
+
 ### Reference behaviour
 
 The chip is a `div[role=button][tabindex=0][aria-haspopup=menu]` wrapper (154x28 at 8,9.5)
