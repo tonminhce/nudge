@@ -1,452 +1,20 @@
 [
   {
-    "route": "settings-profile",
+    "route": "settings-members",
     "leaves": {
-      "reference": 586,
-      "nudge": 34
+      "reference": 15,
+      "nudge": 10
     },
     "container": {
       "reference": {
         "fontSize": "13px",
         "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "24px 32px 80px",
         "gap": "32px",
         "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "column",
-        "maxWidth": "760px",
-        "margin": "0px 222px",
-        "textAlign": "start",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "8335px"
-      },
-      "nudge": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "24px 32px 80px",
-        "gap": "32px",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "column",
-        "maxWidth": "760px",
-        "margin": "0px 112px",
-        "textAlign": "start",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "941px"
-      },
-      "delta": {}
-    },
-    "headerTopBar": {
-      "reference": [
-        {
-          "cls": "s11skfdf",
-          "rect": {
-            "x": 221,
-            "y": 0,
-            "w": 1219,
-            "h": 48
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "skbu4f7",
-          "rect": {
-            "x": 221,
-            "y": 0,
-            "w": 1219,
-            "h": 48
-          },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
-        }
-      ],
-      "nudge": [
-        {
-          "cls": "settings-page-header",
-          "rect": {
-            "x": 441,
-            "y": 0,
-            "w": 984,
-            "h": 48
-          },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
-        }
-      ]
-    },
-    "missing": [
-      {
-        "node": "button",
-        "kind": "button",
-        "count": 184
-      },
-      {
-        "node": "First Name",
-        "kind": "label",
-        "count": 1
-      },
-      {
-        "node": "Parity",
-        "kind": "input",
-        "count": 1
-      },
-      {
-        "node": "Last Name",
-        "kind": "label",
-        "count": 1
-      },
-      {
-        "node": "Probe",
-        "kind": "input",
-        "count": 1
-      },
-      {
-        "node": "parity-probe-55ec671a@refhq.test",
-        "kind": "input",
-        "count": 1
-      },
-      {
-        "node": "Chrome on macOS",
-        "kind": "text",
-        "count": 158
-      },
-      {
-        "node": "Last active now · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "This device",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active half a minute ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active 12 minutes ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 2
-      },
-      {
-        "node": "Unknown device",
-        "kind": "text",
-        "count": 26
-      },
-      {
-        "node": "Last active 18 minutes ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active 26 minutes ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active 29 minutes ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active 35 minutes ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active about 1 hour ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 5
-      },
-      {
-        "node": "Last active about 2 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 9
-      },
-      {
-        "node": "Last active about 3 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 31
-      },
-      {
-        "node": "Last active about 4 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 37
-      },
-      {
-        "node": "Last active about 5 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 17
-      },
-      {
-        "node": "Last active about 6 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 12
-      },
-      {
-        "node": "Last active about 7 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 9
-      },
-      {
-        "node": "Last active about 8 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 29
-      },
-      {
-        "node": "Last active about 9 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 6
-      },
-      {
-        "node": "Last active about 15 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 6
-      },
-      {
-        "node": "Last active about 16 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 7
-      },
-      {
-        "node": "Last active about 17 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active about 18 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "Last active about 19 hours ago · ::ffff:192.168.65.1",
-        "kind": "text",
-        "count": 6
-      },
-      {
-        "node": "Log out all other devices",
-        "kind": "text",
-        "count": 1
-      }
-    ],
-    "extra": [
-      {
-        "node": "label",
-        "kind": "label",
-        "count": 2
-      },
-      {
-        "node": "First Name",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "input",
-        "kind": "input",
-        "count": 2
-      },
-      {
-        "node": "Last Name",
-        "kind": "text",
-        "count": 1
-      },
-      {
-        "node": "probe@local.test",
-        "kind": "input",
-        "count": 1
-      }
-    ],
-    "deltas": [
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {
-          "gap": {
-            "reference": "normal",
-            "nudge": "4px"
-          }
-        },
-        "geometry": {
-          "w": {
-            "reference": 80,
-            "nudge": 82
-          }
-        }
-      },
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {
-          "gap": {
-            "reference": "normal",
-            "nudge": "4px"
-          }
-        },
-        "geometry": {
-          "w": {
-            "reference": 86,
-            "nudge": 88
-          }
-        }
-      },
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {
-          "padding": {
-            "reference": "0px 8px",
-            "nudge": "0px"
-          },
-          "gap": {
-            "reference": "normal",
-            "nudge": "4px"
-          }
-        },
-        "geometry": {}
-      },
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {
-          "gap": {
-            "reference": "normal",
-            "nudge": "4px"
-          }
-        },
-        "geometry": {}
-      },
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {
-          "color": {
-            "reference": "color(display-p3 0.6 0.6 0.6)",
-            "nudge": "color(display-p3 0.744 0.234 0.222)"
-          },
-          "backgroundColor": {
-            "reference": "rgba(0, 0, 0, 0)",
-            "nudge": "color(display-p3 0 0 0 / 0.02)"
-          },
-          "padding": {
-            "reference": "0px",
-            "nudge": "0px 8px"
-          },
-          "gap": {
-            "reference": "normal",
-            "nudge": "4px"
-          }
-        },
-        "geometry": {
-          "w": {
-            "reference": 24,
-            "nudge": 112
-          },
-          "h": {
-            "reference": 24,
-            "nudge": 32
-          },
-          "left": {
-            "reference": 663,
-            "nudge": 0
-          },
-          "y": {
-            "reference": 834,
-            "nudge": 877
-          }
-        }
-      },
-      {
-        "text": "Authenticator App",
-        "kind": "text",
-        "style": {
-          "gap": {
-            "reference": "8px",
-            "nudge": "normal"
-          }
-        },
-        "geometry": {
-          "w": {
-            "reference": 519,
-            "nudge": 543
-          }
-        }
-      },
-      {
-        "text": "Deactivated",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "left": {
-            "reference": 584,
-            "nudge": 592
-          }
-        }
-      },
-      {
-        "text": "Danger zone",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 8212,
-            "nudge": 818
-          }
-        }
-      },
-      {
-        "text": "Delete account and all the associated data",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 8236,
-            "nudge": 842
-          }
-        }
-      },
-      {
-        "text": "Delete account",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 8279,
-            "nudge": 885
-          }
-        }
-      }
-    ]
-  },
-  {
-    "route": "settings-community",
-    "leaves": {
-      "reference": 24,
-      "nudge": 14
-    },
-    "container": {
-      "reference": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "24px 32px 80px",
-        "gap": "32px",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
         "flexDirection": "column",
@@ -457,17 +25,17 @@
         "alignItems": "normal",
         "textTransform": "none",
         "letterSpacing": "normal",
-        "height": "815.344px"
+        "height": "532.5px"
       },
       "nudge": {
         "fontSize": "13px",
         "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "24px 32px 80px",
         "gap": "32px",
         "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
         "flexDirection": "column",
@@ -478,7 +46,7 @@
         "alignItems": "normal",
         "textTransform": "none",
         "letterSpacing": "normal",
-        "height": "472.5px"
+        "height": "445.5px"
       },
       "delta": {}
     },
@@ -502,7 +70,57 @@
             "w": 1219,
             "h": 48
           },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sozpxo5",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s1piqqza",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sow4vvn",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s12besq4",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
         }
       ],
       "nudge": [
@@ -514,268 +132,132 @@
             "w": 999,
             "h": 48
           },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "settings-tabs",
+          "rect": {
+            "x": 441,
+            "y": 48,
+            "w": 999,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
         }
       ]
     },
     "missing": [
       {
-        "node": "label",
-        "kind": "label",
-        "count": 4
-      },
-      {
-        "node": "Inbox",
-        "kind": "label",
-        "count": 1
-      },
-      {
-        "node": "Share AI chat threads with teammates and triage them from a shared inbox",
+        "node": "-",
         "kind": "text",
         "count": 1
       },
       {
-        "node": "on",
-        "kind": "input",
-        "count": 2
-      },
-      {
-        "node": "New REST Metadata API Format",
-        "kind": "label",
+        "node": "parity-aa6ab911bc28@nudge.test",
+        "kind": "text",
         "count": 1
       },
       {
-        "node": "Return objects and fields from /rest/metadata without the legacy data.objects / data.fields wrapper. The legacy format will be discontinued on November 15, 2026.",
+        "node": "P",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Parity Probe",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "parity-probe-55ec671a@refhq.test",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "parity-probe-61fe4a62@refhq.test",
         "kind": "text",
         "count": 1
       }
     ],
-    "extra": [],
+    "extra": [
+      {
+        "node": "cap1796128645@sm.test",
+        "kind": "text",
+        "count": 1
+      }
+    ],
     "deltas": [
       {
-        "text": "Join the community",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 256,
-            "nudge": 72
-          }
-        }
-      },
-      {
-        "text": "Stay up to date with product news and community updates.",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 280,
-            "nudge": 96
-          }
-        }
-      },
-      {
-        "text": "https://discord.com/invite/cx5n4Jzs57",
-        "kind": "link",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 317,
-            "nudge": 133
-          }
-        }
-      },
-      {
-        "text": "Join our Discord",
-        "kind": "text",
+        "text": "button",
+        "kind": "button",
         "style": {
           "gap": {
-            "reference": "8px",
-            "nudge": "normal"
+            "reference": "normal",
+            "nudge": "4px"
           }
         },
-        "geometry": {
-          "y": {
-            "reference": 329,
-            "nudge": 145
-          }
-        }
+        "geometry": {}
       },
       {
-        "text": "https://x.com/twentycrm",
-        "kind": "link",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 317,
-            "nudge": 133
-          }
-        }
-      },
-      {
-        "text": "Follow us on X",
-        "kind": "text",
-        "style": {
-          "gap": {
-            "reference": "8px",
-            "nudge": "normal"
-          }
-        },
-        "geometry": {
-          "y": {
-            "reference": 329,
-            "nudge": 145
-          }
-        }
-      },
-      {
-        "text": "Partners",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 390,
-            "nudge": 206
-          }
-        }
-      },
-      {
-        "text": "Hire a partner to help you implement and customize Twenty.",
+        "text": "-",
         "kind": "text",
         "style": {},
         "geometry": {
           "y": {
-            "reference": 414,
-            "nudge": 230
-          }
-        }
-      },
-      {
-        "text": "https://twenty.com/partners/list",
-        "kind": "link",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 450,
-            "nudge": 266
-          }
-        }
-      },
-      {
-        "text": "Browse partners",
-        "kind": "text",
-        "style": {
-          "gap": {
-            "reference": "8px",
-            "nudge": "normal"
-          }
-        },
-        "geometry": {
-          "y": {
-            "reference": 462,
-            "nudge": 278
-          }
-        }
-      },
-      {
-        "text": "Features",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 523,
-            "nudge": 339
-          }
-        }
-      },
-      {
-        "text": "Try our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 547,
-            "nudge": 363
-          }
-        }
-      },
-      {
-        "text": "https://twenty.com/releases",
-        "kind": "link",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 742,
-            "nudge": 400
-          }
-        }
-      },
-      {
-        "text": "Read changelog",
-        "kind": "text",
-        "style": {
-          "gap": {
-            "reference": "8px",
-            "nudge": "normal"
-          }
-        },
-        "geometry": {
-          "y": {
-            "reference": 754,
-            "nudge": 412
+            "reference": 446,
+            "nudge": 431
           }
         }
       }
     ]
   },
   {
-    "route": "settings-experience",
+    "route": "settings-members-invite",
     "leaves": {
-      "reference": 49,
-      "nudge": 49
+      "reference": 16,
+      "nudge": 16
     },
     "container": {
       "reference": {
         "fontSize": "13px",
         "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "24px 32px 80px",
         "gap": "32px",
         "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
         "flexDirection": "column",
         "maxWidth": "760px",
-        "margin": "0px 222px",
+        "margin": "0px 229.5px",
         "textAlign": "start",
         "justifyContent": "normal",
         "alignItems": "normal",
         "textTransform": "none",
         "letterSpacing": "normal",
-        "height": "1089.5px"
+        "height": "648.5px"
       },
       "nudge": {
         "fontSize": "13px",
         "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
+        "color": "color(display-p3 0.922 0.922 0.922)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "24px 32px 80px",
         "gap": "32px",
         "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
         "flexDirection": "column",
         "maxWidth": "760px",
-        "margin": "0px 112px",
+        "margin": "0px 119.5px",
         "textAlign": "start",
         "justifyContent": "normal",
         "alignItems": "normal",
         "textTransform": "none",
         "letterSpacing": "normal",
-        "height": "1089.5px"
+        "height": "650.5px"
       },
       "delta": {}
     },
@@ -799,7 +281,57 @@
             "w": 1219,
             "h": 48
           },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sozpxo5",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s1piqqza",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sow4vvn",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s12besq4",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
         }
       ],
       "nudge": [
@@ -808,117 +340,394 @@
           "rect": {
             "x": 441,
             "y": 0,
-            "w": 984,
+            "w": 999,
             "h": 48
           },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "settings-tabs",
+          "rect": {
+            "x": 441,
+            "y": 48,
+            "w": 999,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
         }
       ]
     },
     "missing": [
       {
-        "node": "System settings · Sunday",
+        "node": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/invite/2c",
+        "kind": "input",
+        "count": 1
+      }
+    ],
+    "extra": [],
+    "deltas": [
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "gap": {
+            "reference": "normal",
+            "nudge": "4px"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 94,
+            "nudge": 96
+          }
+        }
+      },
+      {
+        "text": "input",
+        "kind": "input",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 480,
+            "nudge": 592
+          },
+          "y": {
+            "reference": 479,
+            "nudge": 356
+          }
+        }
+      },
+      {
+        "text": "Default role",
         "kind": "text",
+        "style": {},
+        "geometry": {
+          "w": {
+            "reference": 72,
+            "nudge": 71
+          },
+          "left": {
+            "reference": 517,
+            "nudge": 538
+          }
+        }
+      },
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "gap": {
+            "reference": "normal",
+            "nudge": "4px"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 70,
+            "nudge": 52
+          },
+          "left": {
+            "reference": 626,
+            "nudge": 644
+          }
+        }
+      },
+      {
+        "text": "/settings/security/approved-access-domain/new",
+        "kind": "link",
+        "style": {},
+        "geometry": {
+          "w": {
+            "reference": 694,
+            "nudge": 696
+          }
+        }
+      },
+      {
+        "text": "Add Approved Access Domain",
+        "kind": "text",
+        "style": {
+          "gap": {
+            "reference": "8px",
+            "nudge": "normal"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 624,
+            "nudge": 656
+          },
+          "left": {
+            "reference": 41,
+            "nudge": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "settings-members-roles",
+    "leaves": {
+      "reference": 17,
+      "nudge": 16
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 229.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "540.5px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 119.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "510.5px"
+      },
+      "delta": {}
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sozpxo5",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s1piqqza",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sow4vvn",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s12besq4",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 999,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "settings-tabs",
+          "rect": {
+            "x": 441,
+            "y": 48,
+            "w": 999,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "/settings/members/roles/897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "P",
+        "kind": "text",
+        "count": 3
+      },
+      {
+        "node": "/settings/members/roles/b4bfc9ac-c78a-45f3-a398-542cec0da203",
+        "kind": "link",
         "count": 1
       }
     ],
     "extra": [
       {
-        "node": "Monday",
+        "node": "/settings/members/roles/0d1147c7-1617-4f38-8306-498694babfde",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Member",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "/settings/members/roles/ecd71720-f6fa-4f9f-a924-52cc5cb9a48f",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Admin",
         "kind": "text",
         "count": 1
       }
     ],
     "deltas": [
       {
-        "text": "Light",
-        "kind": "input",
+        "text": "button",
+        "kind": "button",
         "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
+          "gap": {
+            "reference": "normal",
+            "nudge": "4px"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "gap": {
+            "reference": "normal",
+            "nudge": "4px"
           }
         },
         "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "Dark",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "System",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "Salesfarce",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
+          "w": {
+            "reference": 108,
+            "nudge": 110
           },
-          "color": {
-            "reference": "rgb(0, 0, 0)",
-            "nudge": "rgb(84, 84, 84)"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
+          "y": {
+            "reference": 517,
+            "nudge": 495
           }
         }
       },
       {
-        "text": "SIDE_PANEL",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
+        "text": "Custom",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 360,
+            "nudge": 340
+          },
+          "y": {
+            "reference": 444,
+            "nudge": 429
           }
-        },
-        "geometry": {}
+        }
       },
       {
-        "text": "RECORD_PAGE",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
+        "text": "Custom",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 360,
+            "nudge": 340
+          },
+          "y": {
+            "reference": 476,
+            "nudge": 462
           }
-        },
-        "geometry": {}
+        }
+      },
+      {
+        "text": "Create Role",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 521,
+            "nudge": 499
+          }
+        }
       }
     ]
   }
