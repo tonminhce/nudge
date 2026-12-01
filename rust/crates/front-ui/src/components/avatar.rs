@@ -195,7 +195,7 @@ pub fn Avatar(
         initial.clone()
     };
     view! {
-        <div
+        <span
             class=root_class
             style=style
             data-size=size.as_str()
@@ -205,7 +205,7 @@ pub fn Avatar(
         >
             {img.then(|| view! { <img class=AVATAR_IMAGE_CLASS alt=alt src=image_url /> })}
             <span class=AVATAR_FALLBACK_CLASS aria-hidden="true">{fallback}</span>
-        </div>
+        </span>
     }
 }
 
@@ -268,6 +268,8 @@ mod tests {
             .into_view()
             .to_html();
         assert!(out.contains(AVATAR_ROOT_CLASS), "{out}");
+        assert!(out.contains("<span"), "{out}");
+        assert!(!out.contains("<div"), "{out}");
         assert!(out.contains(AVATAR_FALLBACK_CLASS), "{out}");
         assert!(out.contains("data-size=\"lg\""), "{out}");
         assert!(out.contains("data-shape=\"circle\""), "{out}");

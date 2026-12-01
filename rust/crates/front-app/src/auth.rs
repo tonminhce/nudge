@@ -60,6 +60,7 @@ pub fn AuthPage() -> impl IntoView {
     let auth = expect_context::<AuthState>();
     let navigate = use_navigate();
     let email = RwSignal::new(String::new());
+    let email_input_ref = NodeRef::<leptos::html::Input>::new();
     let password = RwSignal::new(String::new());
     let step = RwSignal::new(AuthStep::Email);
     let user_exists = RwSignal::new(false);
@@ -138,116 +139,127 @@ pub fn AuthPage() -> impl IntoView {
         }
     };
 
+    Effect::new(move |_| {
+        email_input_ref.get().map(|element| element.focus());
+    });
+
     view! {
         <div class="auth-layout">
             <section
                 class=move || if step.get() == AuthStep::Password { "auth-card auth-card-password" } else { "auth-card" }
-                aria-label="Welcome to Nudge"
             >
                 <div class="auth-brand" data-duration="normal">
-                    <a href="/welcome" class="auth-logo" data-discover="true">
-                        <div class="auth-logo-mark"></div>
-                    </a>
-                    <div class="auth-workspace-badge-wrap">
-                        <Avatar
-                            class="auth-workspace-badge"
-                            name="N"
-                            size=AvatarSize::Lg
-                            shape=AvatarShape::Square
-                        />
+                    <div class="auth-brand-inner">
+                        <a href="/welcome" class="auth-logo" data-discover="true">
+                            <div class="auth-logo-mark"></div>
+                        </a>
+                        <div class="auth-workspace-badge-wrap">
+                            <Avatar
+                                class="auth-workspace-badge"
+                                name="N"
+                                size=AvatarSize::Lg
+                                shape=AvatarShape::Square
+                            />
+                        </div>
                     </div>
                 </div>
-                <div class="auth-heading"><div class="auth-heading-text" data-duration="normal">"Welcome, Nudge."</div></div>
-                <form class="auth-form" on:submit=move |event| {
-                    event.prevent_default();
-                    submit();
-                }>
-                    <div class="auth-field">
-                        <input class="t-input auth-input" autocomplete="email" tabindex="0" value=""
-                            placeholder="Email" autofocus=true bind:value=email
-                            on:input=move |_| {
-                                if step.get() == AuthStep::Password {
-                                    step.set(AuthStep::Email);
-                                    password.set(String::new());
-                                    password_visible.set(false);
-                                    error.set(None);
-                                }
-                            }
-                        />
-                    </div>
-                    {move || match step.get() {
-                        AuthStep::Email => ().into_any(),
-                        AuthStep::Password => view! {
-                            <div class="auth-password">
-                                <input
-                                    class="t-input auth-input"
-                                    type=move || if password_visible.get() { "text" } else { "password" }
-                                    autocomplete="off"
-                                    aria-describedby=move || (!user_exists.get()).then_some("auth-password-hint")
-                                    placeholder="Password"
-                                    bind:value=password
-                                />
-                                <div class="auth-password-reveal">
-                                    <div
-                                        data-testid="reveal-password-button"
-                                        class="auth-password-toggle"
-                                        on:click=move |_| password_visible.update(|visible| *visible = !*visible)
-                                    >
-                                        {move || {
-                                            if password_visible.get() {
-                                                view! { <Icon name="eye-off" size=16/> }.into_any()
-                                            } else {
-                                                view! { <Icon name="eye" size=16/> }.into_any()
-                                            }
-                                        }}
-                                    </div>
-                                </div>
-                            </div>
-                            {if user_exists.get() {
-                                None
-                            } else {
-                                Some(view! { <p id="auth-password-hint" class="auth-password-hint">{"At least 8 characters long."}</p> })
-                            }}
-                        }.into_any(),
-                    }}
-                    {move || error.get().map(|message| view! { <div class="auth-error" role="alert">{message}</div> })}
-                    <div class="auth-submit-row">
-                        <button
-                            class="t-button auth-submit"
-                            type="submit"
-                            tabindex="0"
-                            disabled=move || {
-                                loading.get()
-                                    || (step.get() == AuthStep::Password
-                                        && (password.get().chars().count() < 8
-                                            || !is_valid_email(&email.get())))
-                            }
-                            data-variant="solid"
-                            data-color="neutral"
-                            data-size="md"
-                            data-full-width="true"
-                            data-elevated="true"
-                        >
-                            <span class="t-button-content">
-                                <span class="t-button-label">
-                                    {move || {
-                                        if loading.get() {
-                                            "Please wait...".to_string()
-                                        } else {
-                                            match step.get() {
-                                                AuthStep::Email => "Continue".to_string(),
-                                                AuthStep::Password => match auth_mode(user_exists.get()) {
-                                                    AuthMode::SignIn => "Sign in".to_string(),
-                                                    AuthMode::SignUp => "Sign up".to_string(),
-                                                },
+                <div class="auth-heading"><div class="auth-heading-inner"><div class="auth-heading-text" data-duration="normal">"Welcome, Nudge."</div></div></div>
+                <div class="auth-form-wrap">
+                    <div class="auth-form-inner">
+                        <form class="auth-form" on:submit=move |event| {
+                            event.prevent_default();
+                            submit();
+                        }>
+                            <div class="auth-field">
+                                <div class="auth-input-wrap">
+                                    <input node_ref=email_input_ref class="t-input auth-input" autocomplete="email" tabindex="0" value=""
+                                        placeholder="Email" bind:value=email
+                                        on:input=move |_| {
+                                            if step.get() == AuthStep::Password {
+                                                step.set(AuthStep::Email);
+                                                password.set(String::new());
+                                                password_visible.set(false);
+                                                error.set(None);
                                             }
                                         }
+                                    />
+                                </div>
+                            </div>
+                            {move || match step.get() {
+                                AuthStep::Email => ().into_any(),
+                                AuthStep::Password => view! {
+                                    <div class="auth-password">
+                                        <input
+                                            class="t-input auth-input"
+                                            type=move || if password_visible.get() { "text" } else { "password" }
+                                            autocomplete="off"
+                                            aria-describedby=move || (!user_exists.get()).then_some("auth-password-hint")
+                                            placeholder="Password"
+                                            bind:value=password
+                                        />
+                                        <div class="auth-password-reveal">
+                                            <div
+                                                data-testid="reveal-password-button"
+                                                class="auth-password-toggle"
+                                                on:click=move |_| password_visible.update(|visible| *visible = !*visible)
+                                            >
+                                                {move || {
+                                                    if password_visible.get() {
+                                                        view! { <Icon name="eye-off" size=16/> }.into_any()
+                                                    } else {
+                                                        view! { <Icon name="eye" size=16/> }.into_any()
+                                                    }
+                                                }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {if user_exists.get() {
+                                        None
+                                    } else {
+                                        Some(view! { <p id="auth-password-hint" class="auth-password-hint">{"At least 8 characters long."}</p> })
                                     }}
-                                </span>
-                            </span>
-                        </button>
+                                }.into_any(),
+                            }}
+                            {move || error.get().map(|message| view! { <div class="auth-error" role="alert">{message}</div> })}
+                            <div class="auth-submit-row">
+                                <button
+                                    class="t-button auth-submit"
+                                    type="submit"
+                                    tabindex="0"
+                                    disabled=move || {
+                                        loading.get()
+                                            || (step.get() == AuthStep::Password
+                                                && (password.get().chars().count() < 8
+                                                    || !is_valid_email(&email.get())))
+                                    }
+                                    data-variant="solid"
+                                    data-color="neutral"
+                                    data-size="md"
+                                    data-full-width="true"
+                                    data-elevated="true"
+                                >
+                                    <span class="t-button-content">
+                                        <span class="t-button-label">
+                                            {move || {
+                                                if loading.get() {
+                                                    "Please wait...".to_string()
+                                                } else {
+                                                    match step.get() {
+                                                        AuthStep::Email => "Continue".to_string(),
+                                                        AuthStep::Password => match auth_mode(user_exists.get()) {
+                                                            AuthMode::SignIn => "Sign in".to_string(),
+                                                            AuthMode::SignUp => "Sign up".to_string(),
+                                                        },
+                                                    }
+                                                }
+                                            }}
+                                        </span>
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
                 <Show when=move || step.get() == AuthStep::Password fallback=|| ()>
                     <button
                         type="button"
