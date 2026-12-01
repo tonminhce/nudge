@@ -262,6 +262,7 @@
   display: flex;
   gap: 4px;
   height: var(--tab-list-row-height);
+  min-inline-size: 0;
   padding-left: var(--t-spacing-2);
   position: relative;
   user-select: none;
@@ -286,12 +287,14 @@
   border: 0;
   border-radius: 0;
   color: var(--t-font-color-secondary);
+  cursor: pointer;
   display: flex;
   flex-shrink: 0;
   font-family: var(--t-font-family);
   font-size: var(--t-font-size-md);
   font-weight: var(--t-font-weight-medium);
   justify-content: center;
+  min-block-size: 0;
   min-height: var(--t-spacing-10);
   padding: 0;
   position: relative;
