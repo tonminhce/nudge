@@ -1938,6 +1938,19 @@ mod surface_tests {
 
         let (data, codes) = run(
             &fx,
+            "query { navigationMenuItems { id type name } }",
+            json!({}),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert!(data["navigationMenuItems"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item["id"] == id.as_str()));
+
+        let (data, codes) = run(
+            &fx,
             "mutation($input: JSON!) { updateNavigationMenuItem(input: $input) { id name } }",
             json!({ "input": { "id": id, "update": { "name": "Wiki" } } }),
         )

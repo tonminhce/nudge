@@ -2985,7 +2985,7 @@ where
         .await
 }
 
-pub(crate) async fn list_ordered_page_with_options<R>(
+async fn list_ordered_page_with_options<R>(
     ctx: &OperationContext<'_>,
     table: &'static str,
     columns: &'static str,
