@@ -657,3 +657,21 @@ gaps of the objects plane:
 The pixel baseline for the same pair is 28096 of 269136 differing pixels (10.4%), measured with
 `rust/tools/compare-objects-plane-pixels.py`; before the fixture matched, 268922 pixels (99.9%)
 differed. The remaining pixel delta is the toolbar, the title area and the grid chrome.
+
+### Welcome plane difference profile (2026-12-01)
+
+The welcome capture diff (rust/parity/ui/welcome-diff.json, 136 differences) breaks down by
+property into a concrete worklist:
+
+- badge geometry: bottom 15, y 15, width 13 (reference 11.875 against Nudge 9.84375), right 11,
+  x 9, and **tag 7** (the reference badge root is a SPAN, the port renders a DIV);
+- badge text 12 (branding: the reference shows `M`, the port `N` - expected for a rebrand);
+- badge text-align 4 (reference `start`, port `center`);
+- badge color tokens 3 each for border, color and outline: the reference uses
+  `color(display-p3 0.966 0.834 0.906)`, the port `color(display-p3 0.959 0.833 0.802)` - a token
+  value that is off, not a theme difference;
+- brand container: position 2 (reference `static`, port `relative`), inset/left/top 2 each
+  (reference `auto`, port `0px`), and the reference has no second child while the port renders a
+  28px child inside the brand link;
+- footer margin 4 (reference `0px`, port `56px 0px 0px`);
+- form min-height 3 (reference `0px`, port `auto`).
