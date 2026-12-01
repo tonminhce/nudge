@@ -131,7 +131,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
         }
         TokenType::Application => {
             let application_id = first_uuid_claim(payload, &["sub", "applicationId"])?
-                .ok_or_else(|| AuthError::application_not_found())?;
+                .ok_or_else(AuthError::application_not_found)?;
 
             let workspace_id = uuid_claim(payload, "workspaceId")?
                 .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
