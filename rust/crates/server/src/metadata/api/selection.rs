@@ -4732,30 +4732,6 @@ mod tests {
         assert_eq!(
             introspection_codes("{ __schema { queryType { name } } }"),
             vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
-
-    #[test]
-    fn chart_data_input_matches_the_reference_shape() {
-        let valid = messages(
-            "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } hasTooManyGroups formattedToRawLookup } }",
-            json!({"input":{
-                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
-                "configuration":{"configurationType":"PIE_CHART"}
-            }}),
-        );
-        assert!(valid.is_empty(), "{valid:?}");
-    }
-
-    #[test]
-    fn chart_data_missing_configuration_is_the_reference_message() {
-        let document = "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } } }";
-        let variables =
-            json!({"input": {"objectMetadataId": "00000000-0000-4000-8000-000000000001"}});
-        let (codes, coerce) = codes_and_coercion(document, variables.clone());
-        assert_eq!(codes, vec![BAD_USER_INPUT]);
-        assert!(coerce);
-        assert_eq!(
-            messages(document, variables),
-            vec!["Field \"configuration\" of required type \"JSON!\" was not provided."]
         );
     }
 
@@ -4768,13 +4744,6 @@ mod tests {
         assert_eq!(
             introspection_codes("{ __type(name:\"Query\") { name } }"),
             vec![GRAPHQL_VALIDATION_FAILED]
-
-    fn chart_data_missing_input_argument_is_required() {
-        assert_eq!(
-            messages("query{ barChartData{ data } }", json!({})),
-            vec![
-                "Field \"barChartData\" argument \"input\" of type \"BarChartDataInput!\" is required, but it was not provided."
-            ]
         );
     }
 
@@ -4923,7 +4892,45 @@ mod tests {
         assert!(introspection_errors(&typed, OperationKind::Query).is_empty());
         let (kind_field, _) = selected_operation("{ __TypeKind }");
         assert!(introspection_errors(&kind_field, OperationKind::Query).is_empty());
+    }
 
+    #[test]
+    fn chart_data_input_matches_the_reference_shape() {
+        let valid = messages(
+            "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } hasTooManyGroups formattedToRawLookup } }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{"configurationType":"PIE_CHART"}
+            }}),
+        );
+        assert!(valid.is_empty(), "{valid:?}");
+    }
+
+    #[test]
+    fn chart_data_missing_configuration_is_the_reference_message() {
+        let document = "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } } }";
+        let variables =
+            json!({"input": {"objectMetadataId": "00000000-0000-4000-8000-000000000001"}});
+        let (codes, coerce) = codes_and_coercion(document, variables.clone());
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(document, variables),
+            vec!["Field \"configuration\" of required type \"JSON!\" was not provided."]
+        );
+    }
+
+    #[test]
+    fn chart_data_missing_input_argument_is_required() {
+        assert_eq!(
+            messages("query{ barChartData{ data } }", json!({})),
+            vec![
+                "Field \"barChartData\" argument \"input\" of type \"BarChartDataInput!\" is required, but it was not provided."
+            ]
+        );
+    }
+
+    #[test]
     fn chart_data_requires_a_selection_and_rejects_unknown_output_fields() {
         let missing = messages(
             "query C($input: BarChartDataInput!){ barChartData(input:$input) }",
