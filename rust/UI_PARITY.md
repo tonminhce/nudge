@@ -653,3 +653,7 @@ gaps of the objects plane:
   rendered again next to the title, the reference keeps it only inside the view chip
   `All People · 1`), `→` (the multi-value separator Nudge renders in empty cells), `Showing 1 of 1`
   and `Load more` (the footer stays visible although every row is loaded).
+
+The pixel baseline for the same pair is 28096 of 269136 differing pixels (10.4%), measured with
+`rust/tools/compare-objects-plane-pixels.py`; before the fixture matched, 268922 pixels (99.9%)
+differed. The remaining pixel delta is the toolbar, the title area and the grid chrome.
