@@ -3095,6 +3095,16 @@ mod tests {
         assert_eq!(member_display_name(&serde_json::json!({})), "");
     }
 
+    fn rule_declaring(css: &str, selector: &str, declaration: &str) -> String {
+        css.split(&format!("{selector} {{"))
+            .skip(1)
+            .filter_map(|rest| rest.split('}').next())
+            .find(|body| body.contains(declaration))
+            .unwrap_or_default()
+            .trim()
+            .to_string()
+    }
+
     #[test]
     fn members_and_roles_tables_carry_the_measured_reference_geometry() {
         let css = include_str!("../assets/settings-leaf.css");
@@ -3111,22 +3121,14 @@ mod tests {
             assert!(search.contains(measured), "search rule missing {measured}");
         }
         for selector in [".members-table-header", ".members-row"] {
-            let rule = css
-                .split(&format!("{selector} {{"))
-                .nth(1)
-                .and_then(|rest| rest.split('}').next())
-                .unwrap_or_default();
+            let rule = rule_declaring(css, selector, "grid-template-columns");
             assert!(
                 rule.contains("grid-template-columns: 150px 506px 40px"),
                 "{selector} grid wrong: {rule}"
             );
         }
         for selector in [".roles-table-header", ".roles-row"] {
-            let rule = css
-                .split(&format!("{selector} {{"))
-                .nth(1)
-                .and_then(|rest| rest.split('}').next())
-                .unwrap_or_default();
+            let rule = rule_declaring(css, selector, "grid-template-columns");
             assert!(
                 rule.contains("grid-template-columns: 332px 156px 156px 52px"),
                 "{selector} grid wrong: {rule}"
