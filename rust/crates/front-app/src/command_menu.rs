@@ -29,6 +29,7 @@ use front_ui::components::overlay_support::release_scroll_lock;
 use front_ui::components::overlay_support::remove_overlay;
 #[cfg(target_arch = "wasm32")]
 use front_ui::components::overlay_support::restore_modal_background;
+use front_ui::icons::color::object_icon_color;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconFilter;
@@ -452,6 +453,59 @@ fn searchable_objects(objects: &[ObjectMetadata]) -> Vec<ObjectMetadata> {
     searchable
 }
 
+const CHANNEL_VISIBILITY_CONSTRAINED_OBJECTS: [&str; 10] = [
+    "blocklist",
+    "message",
+    "messageThread",
+    "messageParticipant",
+    "messageChannelMessageAssociation",
+    "messageChannelMessageAssociationMessageFolder",
+    "messageThreadSubscriber",
+    "calendarEvent",
+    "calendarChannelEventAssociation",
+    "calendarEventParticipant",
+];
+
+const ALL_OBJECTS_LABEL: &str = "All objects";
+
+fn object_filter_options(objects: &[ObjectMetadata], show_hidden: bool) -> Vec<ObjectMetadata> {
+    let mut options = objects
+        .iter()
+        .filter(|object| object.is_active)
+        .filter(|object| show_hidden || object.is_searchable)
+        .filter(|object| {
+            !CHANNEL_VISIBILITY_CONSTRAINED_OBJECTS.contains(&object.name_singular.as_str())
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    options.sort_by(|left, right| left.label_singular.cmp(&right.label_singular));
+    options
+}
+
+fn object_filter_icon(object: &ObjectMetadata) -> String {
+    let color = object_icon_color(
+        &object.name_singular,
+        object.color.as_deref(),
+        object.is_system,
+    );
+    icon_def(&object.icon.clone().unwrap_or_default())
+        .or_else(|| icon_def("file"))
+        .map(|def| render_icon(def, 16, IconStroke::Sm, &color))
+        .unwrap_or_default()
+}
+
+fn all_objects_icon() -> String {
+    icon_def("cube")
+        .map(|def| render_icon(def, 16, IconStroke::Sm, "var(--t-color-gray10)"))
+        .unwrap_or_default()
+}
+
+fn check_icon() -> String {
+    icon_def("check")
+        .map(|def| render_icon(def, 16, IconStroke::Md, "currentColor"))
+        .unwrap_or_default()
+}
+
 fn avatar_shape_for_object(singular: &str) -> AvatarShape {
     match singular {
         "person" | "workspaceMember" | "workspace_member" => AvatarShape::Circle,
@@ -626,6 +680,7 @@ pub fn CommandMenu() -> impl IntoView {
     let filter_object = RwSignal::new(None::<String>);
     let filter_search = RwSignal::new(String::new());
     let filter_open = RwSignal::new(false);
+    let filter_show_hidden = RwSignal::new(false);
     let navigate_for_hotkeys = navigate;
     let access_for_hotkeys = access.clone();
     #[cfg(target_arch = "wasm32")]
@@ -918,14 +973,16 @@ pub fn CommandMenu() -> impl IntoView {
     let sections = Memo::new(move |_| section_items(items.get()));
     let filter_options = Memo::new(move |_| {
         let needle = filter_search.get().to_lowercase();
-        searchable_objects(&objects.get())
+        object_filter_options(&objects.get(), filter_show_hidden.get())
             .into_iter()
-            .filter(|object| {
-                needle.is_empty()
-                    || object.label_plural.to_lowercase().contains(&needle)
-                    || object.name_singular.to_lowercase().contains(&needle)
+            .filter(|object| object.label_plural.to_lowercase().contains(&needle))
+            .map(|object| {
+                (
+                    object.name_singular.clone(),
+                    object.label_plural.clone(),
+                    object_filter_icon(&object),
+                )
             })
-            .map(|object| (object.name_singular, object.label_plural))
             .collect::<Vec<_>>()
     });
     let indexed_items = Memo::new(move |_| {

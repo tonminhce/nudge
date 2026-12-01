@@ -1287,3 +1287,53 @@ Open items, each with the constraint that blocks it:
     upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
     `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
     value box 250 px versus 244 px.
+
+## Live command-menu measurement (2026-12-01)
+
+Evidence: `parity/ui/command-menu-reference-{default,typed,filter}.json/.png` (Twenty 2.61.0,
+:3001, viewport 1440x700) and `parity/ui/command-menu-nudge-{before,after}.{json,png}` (this
+branch's Trunk dist served on :3118 via NUDGE_FRONTEND_DIST; the parity workspace was seeded
+with Acme Corp and Initech through the port's own GraphQL). The reference splits two surfaces —
+⌘K opens the CommandMenuDisplay page and the search button / `/` opens the Search page — while
+the port keeps one merged list, so the captured Search-page geometry is the parity target.
+
+Node diff (reference / port before / port after):
+
+| facet | reference | port before | port after |
+| --- | --- | --- | --- |
+| panel | 400 px docked, position static, no shadow | 500 px fixed, strong box-shadow | 400 px, shadow cleared |
+| header | 48 px, gap 16 px, bg p3 .988, border-bottom p3 .922, pad 0 8px | 48 px, gap 4 px | gap 16 px, colors from shared tokens |
+| input | 13 px at x 1049, no leading icon, text height 16 px | 15.99 px at x 971 behind an 18 px search icon | 13 px at x 1049, height 18 px |
+| right cluster | funnel + expand + close buttons | close only | filter (24 px) + close; expand still missing |
+| section heading | "Results" 11.05 px / 600 / p3 .702, pad 8px 4px 4px, y 56 h 26 | "Commands" 11.96 px / 600 / .6, pad 8px 10px 4px | "Results" first, 11.05 px / .702, 8px 4px 4px, y 56 h 26 |
+| row pitch | 32 px rows, 2 px gap (ys 82/116/150/184) | 32 px pitch, no gap | ys 82/116/150/184 |
+| record avatars | letter chip 16 px fs 12, circle for person, 4 px square for company/note, colorSeed = recordId | object icon | Avatar colorSeed=recordId with the same shapes |
+| search execution | runs on empty input (recents), 300 ms debounce | requires len >= 2, 200 ms | empty-query recents, 300 ms |
+| Search wire | limit 30, filter {}, included list derived from searchable objects | included/filter null | limit 30, filter {}, derived included |
+| backdrop / footer | none / none | none / none | unchanged |
+| object filter | 200 px popup: "Object" header, search box, separator, 32 px rows, "Show hidden objects" | absent | 200 px popup with "Object" / "All objects" / plural labels, rows 13 |
+
+Open items:
+
+1. `rust/crates/front-core/src/query_builder.rs:298` builds the Search document from only the
+   variables that are set and never selects `__typename`; the reference always declares all six.
+   `query_builder.rs` is not owned by this lane.
+2. The merged surface (`command_menu.rs:961` prepends records) cannot reproduce the reference
+   section taxonomy (Selection / View / This object / Ask & find / Create record / Workspace /
+   Go to / Developer / Fallback) because `CommandMenuItem` in
+   `rust/crates/front-core/src/metadata_store.rs` carries no `section` field.
+3. `command_menu.rs:443` sorts the derived included list by plural label; the reference keeps
+   readable-object order and its workspace exposes more searchable objects (workspaceMember,
+   messageCampaign, messageList) than the port parity metadata — fixture split, not client logic.
+4. Motion and placement: `rust/crates/front-app/assets/style.css:602` still slides a fixed
+   overlay with `translateX` while the reference animates the docked wrapper width, and
+   `style.css:629` keeps 100 vw on mobile. `style.css` is not owned by this lane.
+5. The header right cluster (`command_menu.rs:1062-1069`) lacks the reference expand button, and
+   the filter popup (`command_menu.rs:1071`) omits the reference search input and the
+   "Show hidden objects" toggle (`parity/ui/command-menu-reference-filter.json`).
+6. Selecting a task or note navigates (`command_menu.rs:1002-1006`); the reference opens those
+   two object types in the side panel instead.
+7. Input box is 18 px tall against the reference 16 px text height (browser default padding in
+   `rust/crates/front-app/assets/command-menu.css:3`).
+8. Port metadata stores `company.name` as TEXT where the reference uses FULL_NAME, so the seed
+   mutation needed a plain string — a metadata-plane difference outside this lane.
