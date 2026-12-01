@@ -177,27 +177,23 @@ fn parse_configuration(
     })
 }
 
-fn read_uuid_field(
-    configuration: &Value,
-    key: &str,
-    messages: &mut Vec<String>,
-) -> Result<Option<Uuid>, GraphQlError> {
+fn read_uuid_field(configuration: &Value, key: &str, messages: &mut Vec<String>) -> Option<Uuid> {
     match configuration.get(key) {
         None | Some(Value::Null) => {
             messages.push(format!("{key} should not be empty"));
             messages.push(format!("{key} must be a UUID"));
-            Ok(None)
+            None
         }
         Some(Value::String(text)) => match Uuid::parse_str(text) {
-            Ok(parsed) => Ok(Some(parsed)),
+            Ok(parsed) => Some(parsed),
             Err(_) => {
                 messages.push(format!("{key} must be a UUID"));
-                Ok(None)
+                None
             }
         },
         Some(_) => {
             messages.push(format!("{key} must be a UUID"));
-            Ok(None)
+            None
         }
     }
 }
@@ -205,6 +201,7 @@ fn read_uuid_field(
 fn find_field(fields: &[&FlatFieldMetadata], id: Uuid) -> Result<FlatFieldMetadata, GraphQlError> {
     fields
         .iter()
+        .copied()
         .find(|field| field.id == id)
         .cloned()
         .ok_or_else(|| GraphQlError::not_found(format!("Field metadata not found: {id}")))
@@ -258,7 +255,7 @@ async fn build(ctx: &OperationContext<'_>, chart: Chart) -> Result<Value, GraphQ
     let object_id = uuid_argument(&input)?;
     let configuration = input
         .get("configuration")
-        .filter(Value::is_object)
+        .filter(|value| value.is_object())
         .ok_or_else(|| {
             GraphQlError::user_input("nested property configuration must be either object or array")
         })?
@@ -297,9 +294,9 @@ async fn build(ctx: &OperationContext<'_>, chart: Chart) -> Result<Value, GraphQ
         &maps.field_metadata_maps,
         &maps.index_metadata_maps,
         permissions,
-        Some(auth.workspace_member_id),
+        auth.workspace_member_id,
     )
-    .map_err(|error| GraphQlError::internal(error.message))?;
+    .map_err(|error| GraphQlError::internal(error.message()))?;
 
     let definition = GroupByDefinition {
         field_name: resolved.dimension_field.name.clone(),
@@ -329,7 +326,7 @@ async fn build(ctx: &OperationContext<'_>, chart: Chart) -> Result<Value, GraphQ
         Some(resolved.timezone.as_str()),
     )
     .await
-    .map_err(|error| GraphQlError::internal(error.message))?;
+    .map_err(|error| GraphQlError::internal(error.message()))?;
 
     let is_date = matches!(
         resolved.dimension_field.field_type,
@@ -339,7 +336,7 @@ async fn build(ctx: &OperationContext<'_>, chart: Chart) -> Result<Value, GraphQ
         .into_iter()
         .map(|row| group_entry(&row, &resolved.dimension_field, resolved.granularity, is_date))
         .collect::<Vec<_>>();
-    entries.sort_by(sort_key);
+    entries.sort_by_cached_key(sort_key);
 
     let has_too_many_groups = entries.len() > MAX_GROUPS;
     entries.truncate(MAX_GROUPS);
