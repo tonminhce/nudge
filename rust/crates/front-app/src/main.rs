@@ -213,6 +213,7 @@ mod tests {
     fn reduced_motion_rules_remove_the_matching_component_transitions() {
         let shared = include_str!("../assets/style.css");
         let primitives = include_str!("../assets/primitives.css");
+        let drawer_tabs = include_str!("../assets/drawer-tabs.css");
         assert!(shared
             .contains(".t-button,\n  .t-switch-thumb,\n  .t-toast-item {\n    transition: none;"));
         assert!(shared
@@ -220,5 +221,35 @@ mod tests {
         assert!(shared.contains(".t-avatar-root[data-pulsing] { opacity: 1; }"));
         assert!(primitives.contains(".t-tooltip-popup,\n  .t-tooltip-popup[data-with-exit-animation] {\n    transition: none;"));
         assert!(shared.contains(".t-collapsible-content { transition-duration: 0s !important; }"));
+        assert!(
+            drawer_tabs.contains(".drawer-tab,\n  .drawer-tab-label {\n    transition: none;\n  }")
+        );
+    }
+
+    #[test]
+    fn drawer_tab_strip_carries_the_reference_switcher_tokens() {
+        let drawer_tabs = include_str!("../assets/drawer-tabs.css");
+        let markup = include_str!("layout.rs");
+        assert!(markup.contains("role=\"group\" aria-label=\"Navigation modes\""));
+        assert!(markup.contains("aria-current=move || active.get().then_some(\"true\")"));
+        assert!(drawer_tabs.contains("border-bottom: 1px solid var(--t-border-color-light);"));
+        assert!(drawer_tabs.contains("height: var(--t-spacing-10);"));
+        assert!(drawer_tabs.contains("gap: var(--t-spacing-0_5);"));
+        assert!(drawer_tabs.contains("margin: 0 -8px;"));
+        assert!(drawer_tabs.contains("background: var(--t-background-transparent-light);"));
+        assert!(drawer_tabs.contains("color: var(--t-font-color-primary);"));
+        assert!(drawer_tabs.contains("border-radius: var(--t-border-radius-sm-round);"));
+        assert!(drawer_tabs.contains("border-radius: var(--t-border-radius-md-round);"));
+        assert!(drawer_tabs.contains("height: var(--t-spacing-7);"));
+        assert!(drawer_tabs.contains("padding: 0 var(--t-spacing-1_5);"));
+        assert!(drawer_tabs.contains("width: 32px;"));
+        assert!(
+            drawer_tabs.contains(".drawer-tab.is-active {\n    flex-shrink: 0;\n    gap: 0;\n  }")
+        );
+        assert!(drawer_tabs.contains("outline: 2px solid var(--t-color-blue);"));
+        assert!(drawer_tabs.contains("gap: var(--t-between-siblings-gap);"));
+        assert!(drawer_tabs.contains(
+            "transition:\n    background calc(var(--t-animation-duration-fast) * 1s) ease,\n    color calc(var(--t-animation-duration-fast) * 1s) ease,\n    gap calc(var(--t-animation-duration-normal) * 1s) ease;"
+        ));
     }
 }

@@ -1,0 +1,167 @@
+{
+  "label": "drawer-tabs-main-baseline",
+  "origin": "http://127.0.0.1:3000",
+  "route": "/objects/people",
+  "theme": "light",
+  "collapsed": false,
+  "harnessOverride": null,
+  "switcherFound": false,
+  "href": "http://127.0.0.1:3000/objects/people",
+  "rootZoom": 1,
+  "group": null,
+  "tabs": [],
+  "items": [
+    {
+      "tag": "a",
+      "text": "Getting started",
+      "href": "/getting-started",
+      "rect": {
+        "x": 8,
+        "y": 60,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Companies",
+      "href": "/objects/companies",
+      "rect": {
+        "x": 8,
+        "y": 132,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Dashboards",
+      "href": "/objects/dashboards",
+      "rect": {
+        "x": 8,
+        "y": 166,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Notes",
+      "href": "/objects/notes",
+      "rect": {
+        "x": 8,
+        "y": 200,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Opportunities",
+      "href": "/objects/opportunities",
+      "rect": {
+        "x": 8,
+        "y": 234,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "People",
+      "href": "/objects/people",
+      "rect": {
+        "x": 8,
+        "y": 268,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Tasks",
+      "href": "/objects/tasks",
+      "rect": {
+        "x": 8,
+        "y": 302,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Workflows",
+      "href": "/workflows",
+      "rect": {
+        "x": 8,
+        "y": 374,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Agents",
+      "href": "/agents",
+      "rect": {
+        "x": 8,
+        "y": 408,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Settings",
+      "href": "/settings",
+      "rect": {
+        "x": 8,
+        "y": 822,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Create new",
+      "href": null,
+      "rect": {
+        "x": 8,
+        "y": 856,
+        "w": 203,
+        "h": 32
+      }
+    }
+  ],
+  "chain": [],
+  "afterGroup": [],
+  "fonts": {
+    "html": "13px",
+    "body": "13px",
+    "buttonMd": null
+  },
+  "drawer": null,
+  "tokens": {
+    "--t-font-color-primary": "color(display-p3 0.2 0.2 0.2)",
+    "--t-font-color-tertiary": "color(display-p3 0.6 0.6 0.6)",
+    "--t-font-color-light": "color(display-p3 0.702 0.702 0.702)",
+    "--t-background-transparent-light": "color(display-p3 0 0 0 / 0.039)",
+    "--t-background-transparent-lighter": "color(display-p3 0 0 0 / 0.02)",
+    "--t-border-color-light": "color(display-p3 0.945 0.945 0.945)",
+    "--t-color-blue": "color(display-p3 0.276 0.384 0.837)",
+    "--t-spacing-0_5": "2px",
+    "--t-spacing-1": "4px",
+    "--t-spacing-1_5": "6px",
+    "--t-spacing-4": "16px",
+    "--t-spacing-7": "28px",
+    "--t-spacing-10": "40px",
+    "--t-between-siblings-gap": "2px",
+    "--t-border-radius-sm-round": "4px",
+    "--t-border-radius-md-round": "8px",
+    "--t-animation-duration-fast": "0.15",
+    "--t-animation-duration-normal": "0.3",
+    "--t-font-size-md": "1rem",
+    "--t-font-weight-medium": "500",
+    "--t-icon-size-md": "16"
+  }
+}
