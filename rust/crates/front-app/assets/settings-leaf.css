@@ -1040,31 +1040,34 @@ a.settings-card {
   flex-direction: column;
 }
 
-.members-table-header,
-.members-row,
-.roles-table-header,
-.roles-row {
+.members-table-header {
   display: grid;
   align-items: center;
   min-height: 32px;
-}
-
-.members-table-header {
   grid-template-columns: 150px 506px 40px;
   border-bottom: 1px solid var(--t-color-gray5);
 }
 
 .members-row {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
   grid-template-columns: 150px 506px 40px;
   border-bottom: 1px solid var(--t-background-quaternary);
 }
 
 .roles-table-header {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
   grid-template-columns: 332px 156px 156px 52px;
   border-bottom: 1px solid var(--t-color-gray5);
 }
 
 .roles-row {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
   grid-template-columns: 332px 156px 156px 52px;
   border-bottom: 1px solid var(--t-background-quaternary);
   color: inherit;
@@ -1142,7 +1145,7 @@ a.settings-card {
 }
 
 .members-invite-email-row {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .invite-role-picker {
@@ -1153,7 +1156,7 @@ a.settings-card {
   padding: 0 var(--t-spacing-2);
   border: 1px solid var(--t-border-color-medium);
   border-radius: var(--t-border-radius-md);
-  color: var(--t-font-color-secondary);
+  color: var(--t-font-color-primary);
   font-size: var(--t-font-size-md);
 }
 
@@ -1163,17 +1166,20 @@ a.settings-card {
 
 .invite-domain-add {
   display: flex;
+  box-sizing: border-box;
+  width: 100%;
   align-items: center;
   gap: var(--t-spacing-2);
   min-height: 40px;
-  padding: 0 var(--t-spacing-3);
-  border-radius: var(--t-border-radius-md);
-  background: var(--t-background-quaternary);
+  padding: var(--t-spacing-2);
+  background: var(--t-background-secondary);
   color: var(--t-font-color-secondary);
   text-decoration: none;
 }
 
 .invite-domain-add-label {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--t-font-color-secondary);
   font-size: var(--t-font-size-md);
   font-weight: var(--t-font-weight-medium);
