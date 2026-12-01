@@ -166,6 +166,7 @@ fn uuid_text(value: Option<Uuid>) -> Value {
 
 pub(super) fn view_node_dto(view: &ViewNodeRow) -> Value {
     json!({
+        "__typename": "View",
         "id": view.id.to_string(),
         "name": resolve_view_name(
             &view.name,
@@ -299,6 +300,31 @@ fn optional_uuid(input: &Map<String, Value>, field: &str) -> Result<Option<Uuid>
     Uuid::parse_str(&raw)
         .map(Some)
         .map_err(|_| GraphQlError::validation(format!("Field \"{field}\" must be a UUID")))
+}
+
+pub(super) fn resolve_view_types(values: &[Value]) -> Result<Vec<String>, GraphQlError> {
+    values
+        .iter()
+        .map(|value| {
+            if value.is_null() {
+                return Err(GraphQlError::user_input(
+                    "Expected non-nullable type \"ViewType!\" not to be null.",
+                ));
+            }
+            let Some(raw) = value.as_str() else {
+                return Err(GraphQlError::user_input(format!(
+                    "Enum \"ViewType\" cannot represent non-string value: {value}."
+                )));
+            };
+            if !VIEW_TYPES.contains(&raw) {
+                return Err(GraphQlError::user_input(format!(
+                    "Value \"{raw}\" does not exist in \"ViewType\" enum."
+                )));
+            }
+
+            Ok(raw.to_string())
+        })
+        .collect()
 }
 
 fn enum_value(
@@ -2135,6 +2161,7 @@ pub struct ViewFieldGroupRow {
 
 pub(super) fn view_group_dto(group: &ViewGroupRow) -> Value {
     json!({
+        "__typename": "ViewGroup",
         "id": group.id.to_string(),
         "isVisible": group.is_visible,
         "fieldValue": group.field_value,
@@ -2145,6 +2172,7 @@ pub(super) fn view_group_dto(group: &ViewGroupRow) -> Value {
 
 pub(super) fn view_field_group_dto(group: &ViewFieldGroupRow) -> Value {
     json!({
+        "__typename": "ViewFieldGroup",
         "id": group.id.to_string(),
         "name": group.name,
         "position": group.position,
@@ -2484,6 +2512,47 @@ pub async fn destroy_view_field_group(ctx: &OperationContext<'_>) -> Result<Valu
     .await;
 
     Ok(view_field_group_dto(&row))
+}
+
+#[cfg(test)]
+mod view_type_argument_tests {
+    use super::*;
+
+    #[test]
+    fn view_types_accepts_only_the_reference_enum_members() {
+        assert_eq!(resolve_view_types(&[]).unwrap(), Vec::<String>::new());
+        assert_eq!(
+            resolve_view_types(&[json!("TABLE"), json!("FIELDS_WIDGET")]).unwrap(),
+            vec!["TABLE".to_string(), "FIELDS_WIDGET".to_string()]
+        );
+    }
+
+    #[test]
+    fn view_types_rejects_the_input_the_reference_coercion_rejects() {
+        let unknown = resolve_view_types(&[json!("NOT_A_TYPE")]).unwrap_err();
+        assert_eq!(unknown.code, "BAD_USER_INPUT");
+        assert_eq!(
+            unknown.message,
+            "Value \"NOT_A_TYPE\" does not exist in \"ViewType\" enum."
+        );
+
+        assert_eq!(
+            resolve_view_types(&[json!(123)]).unwrap_err().message,
+            "Enum \"ViewType\" cannot represent non-string value: 123."
+        );
+        assert_eq!(
+            resolve_view_types(&[json!(true)]).unwrap_err().message,
+            "Enum \"ViewType\" cannot represent non-string value: true."
+        );
+        assert_eq!(
+            resolve_view_types(&[json!(1.5)]).unwrap_err().message,
+            "Enum \"ViewType\" cannot represent non-string value: 1.5."
+        );
+        assert_eq!(
+            resolve_view_types(&[Value::Null]).unwrap_err().message,
+            "Expected non-nullable type \"ViewType!\" not to be null."
+        );
+    }
 }
 
 #[cfg(test)]

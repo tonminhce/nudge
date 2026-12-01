@@ -3,6 +3,7 @@ use chrono::SecondsFormat;
 use chrono::Utc;
 use serde_json::json;
 use serde_json::Map;
+use serde_json::Number;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -1700,7 +1701,7 @@ fn object_dto_at(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps, depth: u
         "description": object.description.clone().unwrap_or_default(),
         "icon": object.icon.clone().unwrap_or_default(),
         "color": object.color.clone().unwrap_or_default(),
-        "shortcut": object.shortcut.clone().unwrap_or_default(),
+        "shortcut": object.shortcut.clone(),
         "isActive": object.is_active,
         "isRemote": object.is_remote,
         "isSystem": object.is_system,
@@ -1734,6 +1735,7 @@ fn indexes_of_object(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps) -> V
         .filter(|index| index.object_metadata_id == object.id)
         .map(|index| {
             json!({
+                "__typename": "Index",
                 "id": index.id.to_string(),
                 "universalIdentifier": index.universal_identifier,
                 "name": index.name,
@@ -1749,6 +1751,7 @@ fn indexes_of_object(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps) -> V
                     .iter()
                     .map(|field| {
                         json!({
+                            "__typename": "IndexField",
                             "id": field.id.to_string(),
                             "fieldMetadataId": field.field_metadata_id.to_string(),
                             "subFieldName": field.sub_field_name,
@@ -1770,6 +1773,7 @@ fn search_fields_of_object(object: &FlatObjectMetadata, maps: &FlatWorkspaceMaps
         .filter(|search_field| search_field.object_metadata_id == object.id)
         .map(|search_field| {
             json!({
+                "__typename": "SearchField",
                 "id": search_field.id.to_string(),
                 "universalIdentifier": search_field.universal_identifier,
                 "fieldMetadataId": search_field.field_metadata_id.to_string(),
@@ -1812,6 +1816,7 @@ pub fn fields_of_object(
         .by_universal_identifier
         .values()
         .filter(|field| field.object_metadata_id == object.id)
+        .filter(|field| !is_internal_morph_field(field))
         .map(|field| {
             (
                 field.created_at,
@@ -1824,6 +1829,84 @@ pub fn fields_of_object(
     fields.sort_by_key(|(created_at, id, _)| (*created_at, *id));
 
     fields.into_iter().map(|(_, _, value)| value).collect()
+}
+
+fn is_internal_morph_field(field: &FlatFieldMetadata) -> bool {
+    field.field_type == FieldMetadataType::MorphRelation
+        && field.relation_target_object_metadata_id.is_some()
+}
+
+fn morph_aggregate_covers(
+    candidate: &FlatFieldMetadata,
+    object_id: Uuid,
+    maps: &FlatWorkspaceMaps,
+) -> bool {
+    let Some(morph_id) = candidate.morph_id else {
+        return false;
+    };
+    if candidate.field_type != FieldMetadataType::MorphRelation
+        || candidate.relation_target_object_metadata_id.is_some()
+    {
+        return false;
+    }
+    maps.field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .any(|sibling| {
+            sibling.object_metadata_id == candidate.object_metadata_id
+                && sibling.morph_id == Some(morph_id)
+                && sibling.relation_target_object_metadata_id == Some(object_id)
+        })
+}
+
+fn morph_relations_dto(
+    field: &FlatFieldMetadata,
+    maps: &FlatWorkspaceMaps,
+    depth: usize,
+) -> Option<Vec<Value>> {
+    if field.field_type != FieldMetadataType::MorphRelation
+        || field.morph_id.is_none()
+        || depth >= METADATA_NESTING_DEPTH
+    {
+        return None;
+    }
+
+    let mut relations = Vec::new();
+
+    for sibling in maps.field_metadata_maps.by_universal_identifier.values() {
+        if sibling.id == field.id
+            || sibling.object_metadata_id != field.object_metadata_id
+            || sibling.field_type != FieldMetadataType::MorphRelation
+            || sibling.morph_id != field.morph_id
+            || sibling.relation_target_object_metadata_id.is_none()
+        {
+            continue;
+        }
+
+        let Some(target) = sibling
+            .relation_target_object_metadata_id
+            .and_then(|id| maps.object_metadata_maps.find_by_id(&id.to_string()))
+        else {
+            continue;
+        };
+
+        relations.push((
+            sibling.created_at,
+            sibling.id,
+            relation_pair_dto(
+                sibling,
+                &field.name,
+                target,
+                relation_type_of(sibling),
+                maps,
+                depth,
+            ),
+        ));
+    }
+
+    relations.sort_by_key(|(created_at, id, _)| (*created_at, *id));
+
+    Some(relations.into_iter().map(|(_, _, value)| value).collect())
 }
 
 pub fn field_dto(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps) -> Value {
@@ -1848,6 +1931,7 @@ fn field_dto_at(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps, depth: usiz
     }
 
     json!({
+        "__typename": "Field",
         "id": field.id.to_string(),
         "universalIdentifier": field.universal_identifier,
         "type": field.field_type.as_str(),
@@ -1877,6 +1961,7 @@ fn field_dto_at(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps, depth: usiz
             .clone(),
         "morphId": field.morph_id.map(|value| value.to_string()),
         "relation": relation_dto(field, maps, depth),
+        "morphRelations": morph_relations_dto(field, maps, depth),
         "workspaceId": field.workspace_id.to_string(),
         "applicationId": field.application_id.to_string(),
         "createdAt": format_timestamp(field.created_at),
@@ -1897,15 +1982,89 @@ fn relation_dto(field: &FlatFieldMetadata, maps: &FlatWorkspaceMaps, depth: usiz
         return Value::Null;
     };
 
+    let relation_type = relation_type_of(field);
+
+    relation_pair_dto(field, &field.name, target, relation_type, maps, depth)
+}
+
+fn relation_pair_dto(
+    field: &FlatFieldMetadata,
+    source_name: &str,
+    target: &FlatObjectMetadata,
+    relation_type: &'static str,
+    maps: &FlatWorkspaceMaps,
+    depth: usize,
+) -> Value {
+    let counterpart_relation_type = match relation_type {
+        "MANY_TO_ONE" => "ONE_TO_MANY",
+        _ => "MANY_TO_ONE",
+    };
+    let candidates = maps
+        .field_metadata_maps
+        .by_universal_identifier
+        .values()
+        .filter(|candidate| {
+            candidate.object_metadata_id == target.id
+                && ((candidate.field_type == FieldMetadataType::Relation
+                    && candidate.relation_target_object_metadata_id
+                        == Some(field.object_metadata_id))
+                    || morph_aggregate_covers(candidate, field.object_metadata_id, maps))
+        })
+        .collect::<Vec<&FlatFieldMetadata>>();
+    let target_field = candidates
+        .iter()
+        .find(|candidate| {
+            candidate.field_type == FieldMetadataType::Relation
+                && relation_type_of(candidate) == counterpart_relation_type
+        })
+        .or_else(|| {
+            candidates
+                .iter()
+                .find(|candidate| relation_type_of(candidate) == counterpart_relation_type)
+        })
+        .or_else(|| {
+            candidates
+                .iter()
+                .find(|candidate| candidate.field_type == FieldMetadataType::Relation)
+        })
+        .or_else(|| candidates.first())
+        .copied();
+
     json!({
-        "type": relation_type_of(field),
+        "__typename": "Relation",
+        "type": relation_type,
+        "sourceObjectMetadata": maps
+            .object_metadata_maps
+            .find_by_id(&field.object_metadata_id.to_string())
+            .map(|source| {
+                json!({
+                    "__typename": "Object",
+                    "id": source.id.to_string(),
+                    "nameSingular": source.name_singular,
+                    "namePlural": source.name_plural,
+                })
+            })
+            .unwrap_or(Value::Null),
+        "sourceFieldMetadata": {
+            "__typename": "Field",
+            "id": field.id.to_string(),
+            "name": source_name,
+        },
         "targetObjectMetadata": {
+            "__typename": "Object",
             "id": target.id.to_string(),
             "nameSingular": target.name_singular,
             "namePlural": target.name_plural,
             "labelIdentifierFieldMetadataId": label_identifier_field_id(target, maps),
             "fieldsList": fields_of_object(target, maps, depth),
-        }
+        },
+        "targetFieldMetadata": target_field.map(|candidate| {
+            json!({
+                "__typename": "Field",
+                "id": candidate.id.to_string(),
+                "name": candidate.name,
+            })
+        }),
     })
 }
 
@@ -1977,9 +2136,37 @@ pub fn index_dto(index: &FlatIndexMetadata) -> Value {
     })
 }
 
+const JS_MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_992.0;
+
+fn js_number(number: &Number) -> Value {
+    match number.as_f64() {
+        Some(value)
+            if number.is_f64() && value.fract() == 0.0 && value.abs() < JS_MAX_SAFE_INTEGER =>
+        {
+            Value::Number(Number::from(value as i64))
+        }
+        _ => Value::Number(number.clone()),
+    }
+}
+
+pub fn js_json(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.iter().map(js_json).collect()),
+        Value::Object(entries) => {
+            let mut mapped = Map::with_capacity(entries.len());
+            for (key, item) in entries {
+                mapped.insert(key.clone(), js_json(item));
+            }
+            Value::Object(mapped)
+        }
+        Value::Number(number) => js_number(number),
+        other => other.clone(),
+    }
+}
+
 pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
     if selection.is_empty() {
-        return base.clone();
+        return js_json(base);
     }
 
     if let Value::Array(items) = base {
@@ -2000,7 +2187,7 @@ pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
                         .collect(),
                 ),
                 Value::Object(_) if !field.selection.is_empty() => project(child, &field.selection),
-                other => other.clone(),
+                other => js_json(other),
             },
             None => Value::Null,
         };
@@ -2411,6 +2598,52 @@ mod db_tests {
             selection: Vec::new(),
             spreads: Vec::new(),
         }
+    }
+
+    #[test]
+    fn projection_renders_integral_floats_as_json_numbers() {
+        let leaf = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let nested = FieldSelection {
+            name: String::from("indexFieldMetadataList"),
+            selection: vec![leaf("__typename"), leaf("order")],
+            ..leaf("indexFieldMetadataList")
+        };
+        let base = json!({
+            "__typename": "Index",
+            "position": 499.0,
+            "halfStep": 7.5,
+            "count": 3,
+            "indexFieldMetadataList": [
+                { "__typename": "IndexField", "order": 1.0, "name": "idx_a" }
+            ],
+        });
+
+        let projected = project(
+            &base,
+            &[
+                leaf("__typename"),
+                leaf("position"),
+                leaf("halfStep"),
+                leaf("count"),
+                nested,
+                leaf("absent"),
+            ],
+        );
+
+        assert_eq!(projected["__typename"], json!("Index"));
+        assert_eq!(projected["position"], json!(499));
+        assert_eq!(projected["halfStep"], json!(7.5));
+        assert_eq!(projected["count"], json!(3));
+        assert_eq!(projected["indexFieldMetadataList"][0]["order"], json!(1));
+        assert_eq!(projected["absent"], Value::Null);
     }
 
     async fn run_operation(
@@ -3338,7 +3571,7 @@ mod db_tests {
                 "fieldMetadataId": field_id.to_string(),
                 "viewId": view_id.to_string(),
                 "isVisible": false,
-                "position": 0.0,
+                "position": 0,
                 "size": 180,
                 "isActive": true,
             })
@@ -3473,6 +3706,219 @@ mod db_tests {
             1
         );
         assert_eq!(company_fields[0]["relation"], Value::Null);
+    }
+
+    #[tokio::test]
+    async fn object_queries_hide_morph_siblings_and_expose_their_relations() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, owner_id, _) = view_fixture(&state, workspace_id, "morphHolder").await;
+        let (_, person_target_id, _) = view_fixture(&state, workspace_id, "morphPerson").await;
+        let (_, company_target_id, _) = view_fixture(&state, workspace_id, "morphCompany").await;
+        let (_, decoy_object_id, _) = view_fixture(&state, workspace_id, "morphDecoyHolder").await;
+        let (_, decoy_target_id, _) = view_fixture(&state, workspace_id, "morphDecoy").await;
+        let morph_id = Uuid::new_v4();
+        let aggregate_id = Uuid::new_v4();
+        let person_sibling_id = Uuid::new_v4();
+        let company_sibling_id = Uuid::new_v4();
+        let decoy_sibling_id = Uuid::new_v4();
+
+        for (field_id, object_id, name, target_id) in [
+            (aggregate_id, owner_id, "target", None),
+            (
+                person_sibling_id,
+                owner_id,
+                "targetMorphPerson",
+                Some(person_target_id),
+            ),
+            (
+                company_sibling_id,
+                owner_id,
+                "targetMorphCompany",
+                Some(company_target_id),
+            ),
+            (
+                decoy_sibling_id,
+                decoy_object_id,
+                "targetMorphDecoy",
+                Some(decoy_target_id),
+            ),
+        ] {
+            sqlx::query(
+                "INSERT INTO core.\"fieldMetadata\" \
+                 (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
+                  \"universalIdentifier\", \"applicationId\", \"morphId\", settings, \
+                  \"relationTargetObjectMetadataId\") \
+                 VALUES ($1, $2, 'MORPH_RELATION', $3, $3, $4, $5, $6, $7, $8::jsonb, $9)",
+            )
+            .bind(field_id)
+            .bind(object_id)
+            .bind(name)
+            .bind(workspace_id)
+            .bind(field_id)
+            .bind(application_id)
+            .bind(morph_id)
+            .bind(json!({ "relationType": "MANY_TO_ONE" }))
+            .bind(target_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("inserting the morph fixture field");
+        }
+
+        let backlink_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"fieldMetadata\" \
+             (id, \"objectMetadataId\", type, name, label, \"workspaceId\", \
+              \"universalIdentifier\", \"applicationId\", settings, \
+              \"relationTargetObjectMetadataId\") \
+             VALUES ($1, $2, 'RELATION', 'morphHolders', 'Morph holders', $3, $4, $5, \
+                     $6::jsonb, $7)",
+        )
+        .bind(backlink_id)
+        .bind(person_target_id)
+        .bind(workspace_id)
+        .bind(backlink_id)
+        .bind(application_id)
+        .bind(json!({ "relationType": "ONE_TO_MANY" }))
+        .bind(owner_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the morph backlink field");
+
+        let response = run_query(
+            &state,
+            workspace_id,
+            r#"query { objects(paging: { first: 50 }, filter: {}) { __typename edges { __typename cursor node { id nameSingular shortcut fieldsList { __typename name type morphId relation { __typename type targetFieldMetadata { __typename id name } } morphRelations { __typename type sourceFieldMetadata { __typename id name } targetObjectMetadata { __typename nameSingular } } } } } pageInfo { __typename hasNextPage } totalCount } }"#,
+        )
+        .await;
+        assert!(
+            response.errors.is_empty(),
+            "objects failed: {}",
+            response.to_json()
+        );
+
+        let connection = node(&response, "objects");
+        assert_eq!(connection["__typename"], json!("ObjectConnection"));
+        assert_eq!(connection["pageInfo"]["__typename"], json!("PageInfo"));
+
+        let edge = connection["edges"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .find(|edge| edge["node"]["id"] == json!(owner_id.to_string()))
+            .expect("the morph holder object edge");
+        assert_eq!(edge["__typename"], json!("ObjectEdge"));
+        assert_eq!(edge["node"]["shortcut"], Value::Null);
+
+        let fields = edge["node"]["fieldsList"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let names = fields
+            .iter()
+            .filter_map(|field| field["name"].as_str().map(str::to_string))
+            .collect::<Vec<_>>();
+        assert!(names.contains(&"target".to_string()), "fields: {names:?}");
+        assert!(
+            !names.contains(&"targetMorphPerson".to_string())
+                && !names.contains(&"targetMorphCompany".to_string()),
+            "internal morph fields must stay hidden: {names:?}"
+        );
+
+        for field in &fields {
+            assert_eq!(field["__typename"], json!("Field"));
+        }
+
+        let aggregate = fields
+            .iter()
+            .find(|field| field["name"] == json!("target"))
+            .expect("the morph aggregate field");
+        assert_eq!(aggregate["type"], json!("MORPH_RELATION"));
+        assert_eq!(aggregate["morphId"], json!(morph_id.to_string()));
+        assert_eq!(aggregate["relation"], Value::Null);
+
+        let relations = aggregate["morphRelations"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        assert_eq!(
+            relations.len(),
+            2,
+            "morph siblings of other objects must not join: {relations:?}"
+        );
+        let mut sibling_ids = Vec::new();
+        let mut targets = Vec::new();
+        for relation in &relations {
+            assert_eq!(relation["__typename"], json!("Relation"));
+            assert_eq!(relation["type"], json!("MANY_TO_ONE"));
+            assert_eq!(
+                relation["sourceFieldMetadata"]["__typename"],
+                json!("Field")
+            );
+            assert_eq!(relation["sourceFieldMetadata"]["name"], json!("target"));
+            assert_eq!(
+                relation["targetObjectMetadata"]["__typename"],
+                json!("Object")
+            );
+            sibling_ids.push(
+                relation["sourceFieldMetadata"]["id"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+            targets.push(
+                relation["targetObjectMetadata"]["nameSingular"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string(),
+            );
+        }
+        sibling_ids.sort();
+        let mut expected_siblings = vec![
+            person_sibling_id.to_string(),
+            company_sibling_id.to_string(),
+        ];
+        expected_siblings.sort();
+        assert_eq!(sibling_ids, expected_siblings);
+        targets.sort();
+        assert_eq!(
+            targets,
+            vec!["morphCompany".to_string(), "morphPerson".to_string()]
+        );
+
+        let person_edge = connection["edges"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .find(|edge| edge["node"]["id"] == json!(person_target_id.to_string()))
+            .expect("the morph target object edge");
+        let backlink = person_edge["node"]["fieldsList"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .find(|field| field["name"] == json!("morphHolders"))
+            .expect("the relation field pointing at the morph holder object");
+        assert_eq!(backlink["relation"]["__typename"], json!("Relation"));
+        assert_eq!(backlink["relation"]["type"], json!("ONE_TO_MANY"));
+        assert_eq!(
+            backlink["relation"]["targetFieldMetadata"]["__typename"],
+            json!("Field")
+        );
+        assert_eq!(
+            backlink["relation"]["targetFieldMetadata"]["id"],
+            json!(aggregate_id.to_string())
+        );
+        assert_eq!(
+            backlink["relation"]["targetFieldMetadata"]["name"],
+            json!("target")
+        );
     }
 
     #[tokio::test]
@@ -3628,7 +4074,7 @@ mod db_tests {
                 "operand": "CONTAINS",
                 "value": "Ada",
                 "viewId": view_id.to_string(),
-                "positionInViewFilterGroup": 1.0,
+                "positionInViewFilterGroup": 1,
                 "subFieldName": Value::Null,
             })
         );
@@ -4061,7 +4507,7 @@ mod db_tests {
                     "engineComponentKey": "FRONT_COMPONENT_RENDERER",
                     "hotKeys": ["mod+j", "mod+shift+j"],
                     "payload": null,
-                    "position": 0.0,
+                    "position": 0,
                     "isActive": false,
                     "frontComponentId": front_component_id.to_string(),
                     "workflowVersionId": null,
@@ -4083,7 +4529,7 @@ mod db_tests {
                     "engineComponentKey": "NAVIGATION",
                     "hotKeys": [],
                     "payload": { "recordId": "record-1", "nested": { "value": 2 } },
-                    "position": 1.0,
+                    "position": 1,
                     "isActive": true,
                     "frontComponentId": null,
                     "workflowVersionId": null,
@@ -4105,7 +4551,7 @@ mod db_tests {
                     "engineComponentKey": "NAVIGATION",
                     "hotKeys": [],
                     "payload": null,
-                    "position": 2.0,
+                    "position": 2,
                     "isActive": true,
                     "frontComponentId": null,
                     "workflowVersionId": null,
@@ -4401,7 +4847,7 @@ mod db_tests {
         assert_eq!(edges.len(), 500);
         assert_eq!(connection["totalCount"], json!(500));
         assert_eq!(connection["pageInfo"]["hasNextPage"], json!(true));
-        assert_eq!(edges[499]["node"]["position"], json!(499.0));
+        assert_eq!(edges[499]["node"]["position"], json!(499));
 
         let rejected = run_query(
             &state,
@@ -5264,7 +5710,7 @@ mod db_tests {
         assert_eq!(view["type"], "TABLE");
         assert_eq!(view["icon"], "IconFilter");
         assert_eq!(view["visibility"], "WORKSPACE");
-        assert_eq!(view["position"], json!(3.0));
+        assert_eq!(view["position"], json!(3));
         assert_eq!(view["groupLoadLimit"], json!(8));
         assert_eq!(view["isCompact"], json!(false));
         assert_eq!(view["openRecordIn"], "SIDE_PANEL");
@@ -5351,7 +5797,7 @@ mod db_tests {
         let filter_node = node(&filter, "createViewFilter");
         assert_eq!(filter_node["operand"], "IS");
         assert_eq!(filter_node["value"], json!("NEW"));
-        assert_eq!(filter_node["positionInViewFilterGroup"], json!(0.0));
+        assert_eq!(filter_node["positionInViewFilterGroup"], json!(0));
         let filter_id = filter_node["id"].as_str().unwrap_or_default().to_string();
 
         let second_filter = run_operation(
@@ -5368,7 +5814,7 @@ mod db_tests {
         .await;
         assert_eq!(
             node(&second_filter, "createViewFilter")["positionInViewFilterGroup"],
-            json!(1.0)
+            json!(1)
         );
 
         let sort = run_operation(
@@ -6106,6 +6552,24 @@ mod db_tests {
                 .unwrap_or(false),
             "the FIELDS_WIDGET batch must stay empty without widget views"
         );
+
+        let rejected = run_query_with_variables(
+            &state,
+            workspace_id,
+            "query FindUnknownViewTypes($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id type } }",
+            json!({ "viewTypes": ["NOT_A_TYPE"] }),
+        )
+        .await;
+        assert_eq!(
+            rejected.errors[0].code,
+            "BAD_USER_INPUT",
+            "an unknown view type must fail like the reference: {}",
+            rejected.to_json()
+        );
+        assert_eq!(
+            rejected.errors[0].message,
+            "Value \"NOT_A_TYPE\" does not exist in \"ViewType\" enum."
+        );
     }
 
     #[tokio::test]
@@ -6652,7 +7116,7 @@ mod db_tests {
                 "id": group_id,
                 "viewId": view_id.to_string(),
                 "fieldValue": "Lost",
-                "position": 2.0,
+                "position": 2,
                 "isVisible": true,
             })
         );
