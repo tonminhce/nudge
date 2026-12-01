@@ -14,7 +14,7 @@
     "display": "flex",
     "flexDirection": "column",
     "maxWidth": "760px",
-    "margin": "0px 112.5px",
+    "margin": "0px 112px",
     "textAlign": "start",
     "justifyContent": "normal",
     "alignItems": "normal",
@@ -24,78 +24,12 @@
   },
   "headerBand": [
     {
-      "text": "N",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 127,
-        "y": 12,
-        "w": 24,
-        "h": 24
-      },
-      "style": {
-        "fontSize": "11px",
-        "fontWeight": "600",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "50%",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "center",
-        "justifyContent": "center",
-        "alignItems": "center",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "24px"
-      }
-    },
-    {
-      "text": "Nudge workspace",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 159,
-        "y": 16,
-        "w": 113,
-        "h": 16
-      },
-      "style": {
-        "fontSize": "13px",
-        "fontWeight": "500",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "block",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "center",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "16px"
-      }
-    },
-    {
       "text": "Search",
       "tag": "span",
       "href": null,
       "aria": null,
       "rect": {
-        "x": 595,
+        "x": 705,
         "y": 16,
         "w": 233,
         "h": 16
@@ -128,7 +62,7 @@
       "href": null,
       "aria": null,
       "rect": {
-        "x": 836,
+        "x": 946,
         "y": 15,
         "w": 33,
         "h": 18
@@ -156,12 +90,111 @@
       }
     },
     {
+      "text": "N",
+      "tag": "span",
+      "href": null,
+      "aria": null,
+      "rect": {
+        "x": 12,
+        "y": 16,
+        "w": 16,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "11.96px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
+      "text": "Nudge workspace",
+      "tag": "span",
+      "href": null,
+      "aria": null,
+      "rect": {
+        "x": 36,
+        "y": 16,
+        "w": 113,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
+      "text": "Settings",
+      "tag": "span",
+      "href": null,
+      "aria": "Settings",
+      "rect": {
+        "x": 64,
+        "y": 60,
+        "w": 51,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
       "text": "User",
       "tag": "a",
       "href": "/settings/profile",
       "aria": "Breadcrumb",
       "rect": {
-        "x": 452,
+        "x": 453,
         "y": 64,
         "w": 29,
         "h": 16
@@ -194,7 +227,7 @@
       "href": null,
       "aria": "Breadcrumb",
       "rect": {
-        "x": 485,
+        "x": 486,
         "y": 64,
         "w": 5,
         "h": 16
@@ -227,7 +260,7 @@
       "href": null,
       "aria": "Breadcrumb",
       "rect": {
-        "x": 494,
+        "x": 495,
         "y": 64,
         "w": 70,
         "h": 16
@@ -260,7 +293,7 @@
       "href": null,
       "aria": null,
       "rect": {
-        "x": 897,
+        "x": 898,
         "y": 64,
         "w": 71,
         "h": 16
@@ -292,9 +325,9 @@
     {
       "cls": "app-header",
       "rect": {
-        "x": 0,
+        "x": 220,
         "y": 0,
-        "w": 1440,
+        "w": 1220,
         "h": 48
       },
       "style": {
@@ -322,9 +355,9 @@
     {
       "cls": "settings-page-header",
       "rect": {
-        "x": 440,
+        "x": 441,
         "y": 48,
-        "w": 985,
+        "w": 984,
         "h": 48
       },
       "style": {
@@ -970,7 +1003,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 1184,
+        "x": 1185,
         "y": 156,
         "w": 92,
         "h": 20
@@ -2239,7 +2272,7 @@
         "display": "flex",
         "flexDirection": "column",
         "maxWidth": "760px",
-        "margin": "0px 112.5px",
+        "margin": "0px 112px",
         "textAlign": "start",
         "justifyContent": "normal",
         "alignItems": "normal",
@@ -2617,7 +2650,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 724,
+        "x": 725,
         "y": 211,
         "w": 9,
         "h": 6
@@ -2947,7 +2980,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 902,
+        "x": 903,
         "y": 211,
         "w": 9,
         "h": 6
@@ -3343,7 +3376,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 1080,
+        "x": 1081,
         "y": 211,
         "w": 9,
         "h": 6
@@ -3607,7 +3640,7 @@
       "cls": "appearance-badge",
       "text": "Enterprise only",
       "rect": {
-        "x": 1184,
+        "x": 1185,
         "y": 156,
         "w": 92,
         "h": 20
@@ -6914,5 +6947,5 @@
     "--t-background-secondary": "color(display-p3 0.988 0.988 0.988)",
     "--t-border-color-medium": "color(display-p3 0.922 0.922 0.922)"
   },
-  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nHome\nSettings\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nUser\n/\nExperience\nExperience\nAppearance\nAa\nLight\nAa\nDark\nAa\nAa\nSystem settings\nAa\nEnterprise only\nSalesfarce\nInterface\n\nSelect your language and adjust the size of the interface\n\nLanguage\nEnglish\nScale\nDefault · 100%\nNavigation\n\nChoose where records open by default. Some objects may use a workspace setting\n\nSide panel\nOpen records alongside the current page\nFull page\nOpen records on a dedicated page\nFormats\n\nConfigure date, time, number, timezone, and calendar start day\n\nTime zone\nSystem settings · (GMT+07:00) Indochina Time - Saigon\nDate format\nSystem settings · Mar 12, 2024\nTime format\nSystem settings · 4:30 PM\nNumber format\nSystem settings · 1,234.56\nCalendar start day\nMonday"
+  "bodyText": "Search\n⌘ K\nN\nNudge workspace\nHome\nSettings\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nUser\n/\nExperience\nExperience\nAppearance\nAa\nLight\nAa\nDark\nAa\nAa\nSystem settings\nAa\nEnterprise only\nSalesfarce\nInterface\n\nSelect your language and adjust the size of the interface\n\nLanguage\nEnglish\nScale\nDefault · 100%\nNavigation\n\nChoose where records open by default. Some objects may use a workspace setting\n\nSide panel\nOpen records alongside the current page\nFull page\nOpen records on a dedicated page\nFormats\n\nConfigure date, time, number, timezone, and calendar start day\n\nTime zone\nSystem settings · (GMT+07:00) Indochina Time - Saigon\nDate format\nSystem settings · Mar 12, 2024\nTime format\nSystem settings · 4:30 PM\nNumber format\nSystem settings · 1,234.56\nCalendar start day\nMonday"
 }
