@@ -1,0 +1,1696 @@
+[
+  {
+    "route": "settings-layout",
+    "leaves": {
+      "reference": 17,
+      "nudge": 17
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "auto",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 229.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "483.203px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "visible",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 119.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "481.5px"
+      },
+      "delta": {
+        "color": {
+          "reference": "color(display-p3 0.922 0.922 0.922)",
+          "nudge": "color(display-p3 0.2 0.2 0.2)"
+        }
+      }
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 999,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "1",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "28",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "2",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [
+      {
+        "node": "113",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "13",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "48",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "59",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 0.09 0.09 0.09)",
+            "nudge": "color(display-p3 1 1 1)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Customize layout",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Customize how your workspace looks.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Overview",
+        "kind": "heading",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "All the layout items declared on your workspace",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Commands",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 164,
+            "nudge": 151
+          }
+        }
+      },
+      {
+        "text": "Sidebar items",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 164,
+            "nudge": 157
+          }
+        }
+      },
+      {
+        "text": "Views",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 153,
+            "nudge": 154
+          }
+        }
+      },
+      {
+        "text": "Pages",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 161,
+            "nudge": 154
+          }
+        }
+      },
+      {
+        "text": "Widgets",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 161,
+            "nudge": 162
+          }
+        }
+      },
+      {
+        "text": "0",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      }
+    ]
+  },
+  {
+    "route": "settings-ai",
+    "leaves": {
+      "reference": 99,
+      "nudge": 99
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 222px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1674.5px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "visible",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 112px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1676.5px"
+      },
+      "delta": {
+        "color": {
+          "reference": "color(display-p3 0.922 0.922 0.922)",
+          "nudge": "color(display-p3 0.2 0.2 0.2)"
+        }
+      }
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sozpxo5",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s1piqqza",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sow4vvn",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s12besq4",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 984,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        },
+        {
+          "cls": "settings-tabs",
+          "rect": {
+            "x": 441,
+            "y": 48,
+            "w": 984,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"Bearer <YOUR_API_KEY>\"",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [
+      {
+        "node": "http://127.0.0.1:3122",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"Bearer <YOUR_API_KEY>\"",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "Quick install",
+        "kind": "heading",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Open a maintained integration or prefill clients that accept MCP install links.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "ChatGPT",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Official app",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Open",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Open Twenty's official ChatGPT integration for your workspace.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Claude",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Preset link",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Open Claude with the Twenty connector name and MCP URL prefilled.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Manual configuration",
+        "kind": "heading",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Access your workspace data from your favorite MCP client like Claude, Codex or Cursor.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "MCP client configuration",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          },
+          "left": {
+            "reference": 132,
+            "nudge": 125
+          }
+        }
+      },
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          },
+          "left": {
+            "reference": 118,
+            "nudge": 111
+          }
+        }
+      },
+      {
+        "text": "{",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "\"mcpServers\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "w": {
+            "reference": 86,
+            "nudge": 87
+          },
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": ":",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": ":",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": ":",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": ":",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": ":",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "\"twenty\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "\"url\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          },
+          "left": {
+            "reference": 111,
+            "nudge": 104
+          }
+        }
+      },
+      {
+        "text": "\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          },
+          "left": {
+            "reference": 507,
+            "nudge": 292
+          }
+        }
+      },
+      {
+        "text": "/mcp",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          },
+          "left": {
+            "reference": 478,
+            "nudge": 263
+          }
+        }
+      },
+      {
+        "text": ",",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          },
+          "left": {
+            "reference": 514,
+            "nudge": 299
+          }
+        }
+      },
+      {
+        "text": "\"headers\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "\"Authorization\"",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "}",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "}",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "}",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "}",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "h": {
+            "reference": 16,
+            "nudge": 14
+          }
+        }
+      },
+      {
+        "text": "Other clients",
+        "kind": "heading",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Connect additional MCP clients using install links or client docs.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Cursor",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install link",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install link",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install link",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install link",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install link",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Open Cursor's MCP installer with the Twenty remote server config.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "VS Code",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install the remote MCP server into a VS Code profile.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Goose",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add Twenty as a Streamable HTTP extension in Goose.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Replit Agent",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Open Replit with the Twenty remote server config.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "LM Studio",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Install",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add the Twenty remote server with LM Studio's install link.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Cline",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Manual",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Manual",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Manual",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Configure the Twenty MCP server manually in Cline.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Zed",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add the Twenty MCP server as a remote context server in Zed.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Windsurf / Cascade",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Configure the Twenty MCP server manually in Cascade.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Raycast",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Settings",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Settings",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Settings",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Settings",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add the Twenty MCP server from Raycast's MCP commands or settings.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Warp",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Configure the remote MCP server through Warp's agent settings.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "JetBrains AI / Junie",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Import or add the MCP configuration from JetBrains settings.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Gemini CLI",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "CLI config",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "CLI config",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add the Twenty MCP server in Gemini CLI settings.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Amazon Q Developer CLI",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Configure the remote server in Amazon Q Developer's MCP settings.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "LibreChat",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "YAML config",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.059)",
+            "nudge": "color(display-p3 0 0 0 / 0.039)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add the Twenty MCP server to your LibreChat configuration file.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Augment Code",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Docs",
+        "kind": "link",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 1 1 1 / 0.031)",
+            "nudge": "color(display-p3 0 0 0 / 0.02)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Add the Twenty MCP server from Augment Code settings.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      }
+    ]
+  }
+]

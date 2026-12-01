@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "settings-layout",
+    "operations": [
+      "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { obje",
+      "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3123\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote i",
+      "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { obje",
+      "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3123\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags obje",
+      "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGrou",
+      "{\"query\":\"query { commandMenuItems(paging: { first: 500 }) { totalCount } }\",\"variables\":{}}",
+      "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHide",
+      "{\"query\":\"query { navigationMenuItems(paging: { first: 500 }) { totalCount } }\",\"variables\":{}}",
+      "{\"query\":\"query { getViews(paging: { first: 500 }) { totalCount } }\",\"variables\":{}}",
+      "{\"query\":\"query { getPageLayouts { id } }\",\"variables\":{}}",
+      "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideE",
+      "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKey"
+    ]
+  },
+  {
+    "slug": "settings-ai",
+    "operations": [
+      "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { obje",
+      "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3123\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote i",
+      "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { obje",
+      "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3123\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags obje",
+      "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3123\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "{\"query\":\"query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }\",\"variables\":{}}",
+      "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGrou",
+      "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHide",
+      "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideE",
+      "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKey"
+    ]
+  }
+]

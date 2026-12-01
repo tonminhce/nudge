@@ -6,8 +6,10 @@ import { join } from 'node:path';
 
 const side = process.env.LEAF_SIDE ?? 'reference';
 const routes = (process.env.LEAF_ROUTES ?? '/settings/profile').split(',');
-const outDir = new URL('../parity/settings/leaf/', import.meta.url).pathname;
+const outDir = new URL(process.env.LEAF_OUT_DIR ?? '../parity/settings/leaf/', import.meta.url)
+  .pathname;
 mkdirSync(outDir, { recursive: true });
+const prefix = process.env.LEAF_PREFIX ?? side;
 
 const chromePath = [
   process.env.CHROME_BIN,
@@ -192,9 +194,9 @@ try {
     }
     const data = await evaluate(EXTRACT);
     const slug = route.replace(/^\/+|\/+$/g, '').replace(/\//g, '-') + (tab ? '-' + tab.toLowerCase() : '');
-    await writeFile(join(outDir, `${side}-${slug}.json`), JSON.stringify(data, null, 2));
+    await writeFile(join(outDir, `${prefix}-${slug}.json`), JSON.stringify(data, null, 2));
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    await writeFile(join(outDir, `${side}-${slug}.png`), Buffer.from(shot.data, 'base64'));
+    await writeFile(join(outDir, `${prefix}-${slug}.png`), Buffer.from(shot.data, 'base64'));
     process.stdout.write(`${side} ${route} -> ${data.url} (${data.leafModel.length} leaf nodes)\n`);
   }
 } finally {

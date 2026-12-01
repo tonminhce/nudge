@@ -38,6 +38,10 @@ const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastN
 const CURRENT_USER_SESSIONS_QUERY: &str = "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }";
 const WORKSPACE_MEMBERS_QUERY: &str = "query FindManyWorkspaceMembers($filter: WorkspaceMemberFilterInput, $orderBy: [WorkspaceMemberOrderByInput], $lastCursor: String, $limit: Int) { workspaceMembers(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor) { edges { node { id name { firstName lastName } userEmail avatarUrl position } } pageInfo { hasNextPage } totalCount } }";
 const ROLES_QUERY: &str = "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }";
+const FRONT_COMPONENTS_QUERY: &str = "query { frontComponents { id } }";
+const LAYOUT_NAVIGATION_MENU_ITEMS_QUERY: &str = "query { navigationMenuItems { id } }";
+const LAYOUT_VIEWS_QUERY: &str = "query { getViews { id } }";
+const LAYOUT_PAGE_LAYOUTS_QUERY: &str = "query { getPageLayouts { id } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {
@@ -1949,14 +1953,20 @@ async fn load_layout_collection_length(token: &str, query: &str, root: &str) -> 
         .map_or(0, Vec::len) as u32
 }
 
-async fn load_layout_counts(token: &str) -> (u32, u32, u32, u32) {
+async fn load_layout_counts(token: &str) -> (u32, u32, u32, u32, u32) {
     let commands = load_collection_count(token, "commandMenuItems").await;
-    let sidebar = load_collection_count(token, "navigationMenuItems").await;
-    let views = load_collection_count(token, "getViews").await;
+    let sidebar = load_layout_collection_length(
+        token,
+        LAYOUT_NAVIGATION_MENU_ITEMS_QUERY,
+        "navigationMenuItems",
+    )
+    .await;
+    let views = load_layout_collection_length(token, LAYOUT_VIEWS_QUERY, "getViews").await;
     let pages =
-        load_layout_collection_length(token, "query { getPageLayouts { id } }", "getPageLayouts")
-            .await;
-    (commands, sidebar, views, pages)
+        load_layout_collection_length(token, LAYOUT_PAGE_LAYOUTS_QUERY, "getPageLayouts").await;
+    let widgets =
+        load_layout_collection_length(token, FRONT_COMPONENTS_QUERY, "frontComponents").await;
+    (commands, sidebar, views, pages, widgets)
 }
 
 #[component]
@@ -2800,7 +2810,7 @@ const AI_QUICK_INSTALL: [(&str, &str, &str, &str, &str, &str); 2] = [
         "Open",
         "external-link",
         "Open Twenty's official ChatGPT integration for your workspace.",
-        "https://chatgpt.com/apps/twenty",
+        "https://chatgpt.com/apps/twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c",
     ),
     (
         "Claude",
@@ -3175,7 +3185,7 @@ fn LayoutStatRow(
 #[component]
 fn LayoutOverviewCounts() -> impl IntoView {
     let token = expect_context::<AuthState>().token;
-    let counts = RwSignal::new((0_u32, 0_u32, 0_u32, 0_u32));
+    let counts = RwSignal::new((0_u32, 0_u32, 0_u32, 0_u32, 0_u32));
     Effect::new(move |_| {
         let Some(token) = token.get() else {
             return;
@@ -3189,7 +3199,7 @@ fn LayoutOverviewCounts() -> impl IntoView {
     let sidebar = Signal::derive(move || counts.get().1.to_string());
     let views = Signal::derive(move || counts.get().2.to_string());
     let pages = Signal::derive(move || counts.get().3.to_string());
-    let widgets = Signal::derive(move || String::from("0"));
+    let widgets = Signal::derive(move || counts.get().4.to_string());
     view! {
         <div class="layout-stats">
             <div class="layout-stat-col">
@@ -3581,7 +3591,7 @@ mod tests {
             (SettingsSection::General, "WORKSPACE"),
             (SettingsSection::Layout, "LAYOUTS"),
             (SettingsSection::Apps, "APPLICATIONS"),
-            (SettingsSection::Ai, "AI"),
+            (SettingsSection::Ai, "AI_SETTINGS"),
             (SettingsSection::Communication, "CONNECTED_ACCOUNTS"),
         ];
         for (section, flag) in cases {
@@ -3622,7 +3632,7 @@ mod tests {
             "WORKSPACE_MEMBERS",
             "API_KEYS_AND_WEBHOOKS",
             "APPLICATIONS",
-            "AI",
+            "AI_SETTINGS",
             "CONNECTED_ACCOUNTS",
         ]);
         let groups = settings_nav_groups(Some(&admin), &config);
@@ -4245,6 +4255,80 @@ mod tests {
                 && media.contains("height: 16px")
                 && image.contains("border-radius: var(--t-border-radius-xs)"),
             "app chip geometry wrong: {media} / {image}"
+        );
+    }
+
+    #[test]
+    fn ai_chatgpt_open_link_carries_the_reference_app_segment() {
+        let (name, badge, action, icon, description, href) = AI_QUICK_INSTALL[0];
+        assert_eq!(
+            (name, badge, action, icon),
+            ("ChatGPT", "Official app", "Open", "external-link")
+        );
+        assert_eq!(
+            description,
+            "Open Twenty's official ChatGPT integration for your workspace."
+        );
+        assert_eq!(
+            href, "https://chatgpt.com/apps/twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c",
+            "reference ships this literal as MCP_SETUP.chatGptTwentyAppUrl"
+        );
+    }
+
+    #[test]
+    fn layout_stats_read_the_reference_verified_roots() {
+        let rows = [
+            (
+                LAYOUT_NAVIGATION_MENU_ITEMS_QUERY,
+                "query { navigationMenuItems { id } }",
+                "\"navigationMenuItems\"",
+            ),
+            (
+                LAYOUT_VIEWS_QUERY,
+                "query { getViews { id } }",
+                "\"getViews\"",
+            ),
+            (
+                LAYOUT_PAGE_LAYOUTS_QUERY,
+                "query { getPageLayouts { id } }",
+                "\"getPageLayouts\"",
+            ),
+            (
+                FRONT_COMPONENTS_QUERY,
+                "query { frontComponents { id } }",
+                "\"frontComponents\"",
+            ),
+        ];
+        let source = include_str!("settings.rs");
+        let loaders = source
+            .split("async fn load_layout_counts")
+            .nth(1)
+            .and_then(|rest| rest.split("fn LayoutOverviewCounts").next())
+            .unwrap_or_default();
+        for (query, reference_shape, root) in rows {
+            assert_eq!(query, reference_shape);
+            assert!(
+                !query.contains("paging") && !query.contains("totalCount"),
+                "the reference declares {root} as an argument-less array root"
+            );
+            assert!(loaders.contains(root), "missing {root} in {loaders}");
+        }
+        assert!(
+            loaders.contains("load_collection_count(token, \"commandMenuItems\")"),
+            "the arg-less command list is capped by the server default page size: {loaders}"
+        );
+        let stats = source
+            .split("fn LayoutOverviewCounts")
+            .nth(1)
+            .and_then(|rest| rest.split("fn LayoutSettings").next())
+            .unwrap_or_default();
+        assert!(
+            stats.contains("counts.get().4"),
+            "widgets must render the queried count: {stats}"
+        );
+        assert!(
+            !stats.contains("String::from(\"0\")"),
+            "no layout stat may stay a literal: {stats}"
         );
     }
 }

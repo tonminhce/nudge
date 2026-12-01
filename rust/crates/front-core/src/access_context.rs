@@ -309,7 +309,7 @@ impl SettingsSection {
             Self::Members => Some(PermissionFlag::WorkspaceMembers),
             Self::Developers => Some(PermissionFlag::ApiKeysAndWebhooks),
             Self::Apps => Some(PermissionFlag::Applications),
-            Self::Ai => Some(PermissionFlag::Ai),
+            Self::Ai => Some(PermissionFlag::AiSettings),
             Self::Communication => Some(PermissionFlag::ConnectedAccounts),
             Self::Community => None,
             Self::Roles => Some(PermissionFlag::Roles),
@@ -636,7 +636,7 @@ mod tests {
             (SettingsSection::General, PermissionFlag::Workspace),
             (SettingsSection::Layout, PermissionFlag::Layouts),
             (SettingsSection::Apps, PermissionFlag::Applications),
-            (SettingsSection::Ai, PermissionFlag::Ai),
+            (SettingsSection::Ai, PermissionFlag::AiSettings),
             (
                 SettingsSection::Communication,
                 PermissionFlag::ConnectedAccounts,
@@ -649,6 +649,10 @@ mod tests {
             assert!(!rule.allows(&PermissionContext::default(), &config));
             assert!(rule.allows(&permissions(&[rule.permission.as_str()]), &config));
         }
+        assert!(!SettingsSection::Ai
+            .access_rule()
+            .unwrap()
+            .allows(&permissions(&[PermissionFlag::Ai.as_str()]), &config));
         assert!(SettingsSection::Profile.access_rule().is_none());
         assert!(SettingsSection::Experience.access_rule().is_none());
         assert!(SettingsSection::Community.access_rule().is_none());

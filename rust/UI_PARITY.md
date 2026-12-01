@@ -4546,15 +4546,94 @@ Open tasks (not this lane's files, listed with file:line):
    `inter-400/500/600.woff2`. `@font-face` belongs in `assets/style.css:1-3` (not this
    lane's file). Effect: AI editor tokens measure h 14 vs 16 with ~1px per-token advance;
    font-family declarations and 12px/18px metrics already match.
-4. `crates/front-app/src/settings.rs:2804` - the AI "Open" link hardcodes
-   `https://chatgpt.com/apps/twenty`; the reference appends the workspace app id
-   (`/asdk_app_<id>`, live-verified). Requires the server to serve the workspace
-   application registration id.
-5. `crates/front-app/src/settings.rs:3193` - Layout Widgets is a literal `"0"`; the
-   reference shows the live widget count. The other four stats are real queries that
-   correctly return 0 in the parity workspace (no records/sidebar views/pages exist there).
+4. CLOSED by the settings-server-data lane - `crates/front-app/src/settings.rs:2804`. The
+   premise that the app id comes from workspace application registration data is falsified:
+   the reference ships it as a static literal
+   (`packages/twenty-front/src/modules/settings/mcp/constants/McpSetup.ts:3`
+   `chatGptTwentyAppUrl`, read directly at `.../settings/mcp/utils/buildMcpSetupCategories.tsx:53`,
+   and mirrored server-side at
+   `packages/twenty-server/src/engine/core-modules/application/application-marketplace/constants/marketplace-connect-listings.constant.ts:37`).
+   No request on the reference `/settings/ai` carries the `asdk_app_` segment
+   (`rust/parity/settings/wire/reference-settings-ai-wire.json`), so the port needs no new
+   server data; it now carries the same literal and matches the reference href byte for byte
+   (`rust/parity/settings/server-data/lane-dark-settings-ai.json`).
+5. CLOSED by the settings-server-data lane - `crates/front-app/src/settings.rs:3193` reads
+   `query { frontComponents { id } }`, the arg-less root the reference declares
+   (`[FrontComponent!]!`). The stat tracks rows: two seeded `core."frontComponent"` rows
+   rendered `2`, removing them rendered `0`
+   (`rust/parity/settings/server-data/seeded-settings-layout.json`). The claim that the
+   other four stats "correctly return 0" was false too - on the base build
+   `navigationMenuItems` and `getViews` were sent a `paging` argument the schema rejects, so
+   both fell back to `0` (`rust/parity/settings/server-data/base-settings-layout-wire.json`)
+   while the lane database holds 13 sidebar items and 48 views. All five stats now read
+   113 / 13 / 48 / 59 / 0 against the SQL counts 113 / 13 / 48 / 59 / 0.
+
+Remaining rows this lane measured (not this lane's files, listed with file:line):
+
+- `crates/server/src/metadata/api/handlers.rs:3185` applies
+  `DEFAULT_METADATA_PAGE_SIZE` (10) to an arg-less list, so `commandMenuItems` keeps the
+  `paging: { first: 500 }` + `totalCount` form (`crates/front-app/src/settings.rs:1920`);
+  an arg-less read reports 10 of the 113 commands the lane database holds. The reference
+  counts from its metadata store instead of issuing a root query.
+- `crates/front-core/src/access_context.rs:313` gates Communication on
+  `CONNECTED_ACCOUNTS`; the reference route guard and the nav item both use `WORKSPACE`
+  (`packages/twenty-front/src/modules/app/components/SettingsRoutes.tsx:886`,
+  `.../settings/hooks/useSettingsNavigationItems.tsx:158`).
+- The AI manual-configuration block is a Monaco `CodeEditor` in the reference
+  (`packages/twenty-front/src/modules/settings/mcp/components/SettingsMcpSetup.tsx:92`):
+  its DOM string for the Authorization header carries U+00A0
+  (`"Bearer\u00a0<YOUR_API_KEY>"`) where the port emits a plain space, and its token lines
+  measure h 16 vs 14. Same family as row 3 (DM Mono not vendored).
 
 Gate on this lane's tip: `cargo fmt --all` clean, 0 warnings, `nudge-front-app` 256/0
 (`cargo test -j 2`); `settings::tests::members_and_roles_tables_carry_the_measured_reference_geometry`
 asserts the split app-chip geometry (16px media box + `--t-border-radius-xs` image radius)
 in `crates/front-app/src/settings.rs:4234`.
+
+## settings-server-data lane (layout stats + AI app segment)
+
+Measured against a lane-private database (`nudge_settings_data`, workspace seeded by
+`rust/tools/seed-parity-fixture.py`), base bundle built from `4869e87` and lane bundle from
+this branch, both served by the same server binary so only the bundle differs. Artifacts:
+`rust/parity/settings/server-data/` (`base-*`, `lane-*`, `seeded-*`, `diff-*`), reference
+evidence: `rust/parity/settings/wire/`.
+
+Layout overview stats (Commands / Sidebar items / Views / Pages / Widgets):
+
+| build | DOM | SQL ground truth |
+| --- | --- | --- |
+| base `4869e87` | 113 / 0 / 0 / 59 / 0 | 113 / 13 / 48 / 59 / 0 |
+| this lane | 113 / 13 / 48 / 59 / 0 | 113 / 13 / 48 / 59 / 0 |
+| this lane + 2 seeded `core."frontComponent"` rows | 113 / 13 / 48 / 59 / **2** | 113 / 13 / 48 / 59 / 2 |
+
+The two zeros on the base build are not data: `base-settings-layout-wire.json` records
+`navigationMenuItems(paging: { first: 500 })` and `getViews(paging: { first: 500 })` both
+answering `Unknown argument "paging" on field "Query.<root>"`, and the client then falls back
+to `0`. `lane-settings-layout-wire.json` records the reference-shaped arg-less roots returning
+200 (`navigationMenuItems { id }` 632 bytes, `getViews { id }` 2231 bytes,
+`frontComponents { id }` 31 bytes = empty array). The seeded rows were inserted for the
+capture and deleted again (`select count(*) from core."frontComponent"` back to 0).
+
+AI leaf reachability (found while measuring row 4 above):
+
+| build | `/settings/ai` lands on | leaves | ChatGPT Open href |
+| --- | --- | --- | --- |
+| base | `/settings/profile` | 51 | not rendered |
+| this lane | `/settings/ai` | 99 (reference 99) | `.../twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c` |
+
+The gate change is `crates/front-core/src/access_context.rs:312` (`PermissionFlag::Ai` ->
+`PermissionFlag::AiSettings`), pinned by `front_core::access_context::tests` (the Ai section
+rule rejects the tool flag) and by `settings::tests::section_gating_uses_each_permission_flag`
+/ `settings_nav_groups_render_in_reference_order`, whose admin fixture now carries the flag
+list the reference actually serves (`AI_SETTINGS`, no `AI` -
+`rust/parity/settings/wire/reference-settings-ai-wire.json`).
+
+`rust/parity/settings/server-data/diff-lane-dark.md`: settings-layout 17/17 leaves with an
+empty container delta, the remaining node pairs are the stat values (different workspaces) and
+their label widths; settings-ai 99/99 leaves, empty container delta, no `link "Open"` pair
+missing or extra, the remaining pairs are the origin-derived strings and the Monaco code-block
+rows listed above.
+
+Gate on this lane's tip: `cargo fmt --all` clean, `cargo clippy -j 2 -p nudge-front-app -p
+nudge-front-core --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app -p
+nudge-front-core` 281/0 and 138/0.
