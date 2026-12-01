@@ -51,7 +51,6 @@ use front_ui::icons::icon_def;
 use front_ui::icons::object_icon;
 use front_ui::icons::render_icon;
 use front_ui::icons::Icon;
-use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconDotsVertical;
 use front_ui::icons::IconPlus;
@@ -150,7 +149,7 @@ struct LoadedRecordPage {
     group_pages: Vec<KanbanGroupPage>,
 }
 
-pub const ROW_HEIGHT: usize = 32;
+pub const ROW_HEIGHT: usize = 33;
 pub const CREATE_RECORD_MENU_VALUE: &str = "__create_record__";
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const OVERSCAN_ROWS: usize = 160;
@@ -1847,13 +1846,16 @@ pub fn RecordIndexPage() -> impl IntoView {
             .get()
             .and_then(|metadata| metadata.objects.first().cloned())
         else {
-            return view! { <IconUsers size=20 /> }.into_any();
+            return view! { <IconUsers size=16 /> }.into_any();
         };
-        let Some(name) = object.icon.as_deref().and_then(object_icon) else {
-            return view! { <IconBuildingSkyscraper size=20 /> }.into_any();
-        };
-        let Some(def) = icon_def(name) else {
-            return view! { <IconUsers size=20 /> }.into_any();
+        let name = object
+            .icon
+            .as_deref()
+            .filter(|icon| !icon.is_empty())
+            .or_else(|| object_icon(&object.name_singular))
+            .unwrap_or("file");
+        let Some(def) = icon_def(name).or_else(|| icon_def("file")) else {
+            return view! { <IconUsers size=16 /> }.into_any();
         };
         let color = object_icon_color(&object.name_singular, None, object.is_system);
         let markup = render_icon(def, 16, IconStroke::Md, &color);
@@ -2726,10 +2728,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </For>
                 </div>
                 <div class="record-index-toolbar-actions">
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || (!applied_filters.get().is_empty()).then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } on:click=move |_| show_filters.set(!show_filters.get())>
                         "Filter"
                     </button>
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } data-active=move || applied_order.get().is_some().then_some("") on:click=move |_| show_sorts.set(!show_sorts.get())>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } on:click=move |_| show_sorts.set(!show_sorts.get())>
                         "Sort"
                     </button>
                     <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-label="Options" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
@@ -3304,7 +3306,7 @@ mod tests {
 
     #[test]
     fn virtual_table_reuses_at_most_two_hundred_forty_slots() {
-        let (start, end) = virtual_range(32_000, 600, 10_000);
+        let (start, end) = virtual_range(1_000 * ROW_HEIGHT, 600, 10_000);
         assert_eq!(start, 840);
         assert_eq!(end - start, ROW_SLOT_COUNT);
     }
@@ -3612,7 +3614,7 @@ mod tests {
 
     #[test]
     fn virtual_table_clamps_the_last_window_to_the_record_count() {
-        let (start, end) = virtual_range(319_968, 600, 10_000);
+        let (start, end) = virtual_range(9_999 * ROW_HEIGHT, 600, 10_000);
         assert_eq!(start, 9_839);
         assert_eq!(end, 10_000);
     }
