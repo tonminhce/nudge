@@ -2950,3 +2950,99 @@ Environment notes: the port after-capture uses a private second server on `:3127
 shared `nudge_ui_parity` DB (same APP_SECRET as `/tmp/nudge-server.env`), stopped by PID after
 capture; `:3000` was left running and untouched. Reference auth is the live welcome-form flow
 (`capture-filters-sort.mjs`), token re-minted with `/tmp/ref-login.py`.
+## Live create-record panel measurement (2026-12-01)
+
+Evidence: `parity/ui/create-dialog-reference-2026-12-01.{json,png}` (Twenty 2.61.0, workspace
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, 1440x900, opened from the grid's "Add New" row and
+closed without submitting — the reference DB was never written) and
+`parity/ui/create-dialog-nudge-{before,after}-2026-12-01.{json,png}` (`before` = main ae5b3cc
+served on :3000, `after` = this branch's Trunk dist served on :3006 through
+`NUDGE_FRONTEND_DIST` against a private cluster). Tools: `tools/capture-create-dialog.mjs` walks
+the open panel and records every descendant's tag/class/aria/testid/text/rect plus sixteen
+computed properties, the resolved design tokens, the field and label lists, the button labels and
+the `::before`/`::after` of the shortcut hint; `tools/diff-create-dialog.mjs` pairs the two trees
+through named geometry/class probes and reports per-pair deltas.
+
+Node pairs (reference 49 nodes / port before 28 / port after 73):
+
+| | reference | port before | port after |
+| --- | --- | --- | --- |
+| pairs / clean / deltas / unpaired | — | 3 / 0 / 3 / 29 | 31 / 27 / 4 / 1 |
+| panel | `aside` 400x900, flex column, bg p3 1 1, border-left 1px p3 .922 | `div` 500x900, `--t-side-panel-width` 500px, strong shadow | `div` 400x900 at x 1040, border-left p3 .922, shadow cleared |
+| body layer | `div` position absolute, inset 0, z-index 1, 399x900 | `.t-dialog-body` static, padding `0 24px 24px` | absolute inset 0 z-index 1, 399x900 |
+| shell | `div` flex column, overflow visible | absent | `.record-create-shell` flex column height 100% |
+| header | 48 px, gap 16 px, padding `0 8px`, bg p3 .988, font-size 15.99 px | 48 px row, gap 4 px, no header shell wrapper | 48 px, gap 16 px, `0 8px`, bg .988, 15.99 px |
+| title chain | four nested flex rows (375x24 → 117x24), 13 px / 600, gap 4 px, `h3` + `div` | `h3` + `span` in two wrappers, 15.99 px inherited | five-node chain, `h3.record-create-title-heading > div.record-create-title`, 13 px / 600 |
+| chip | 24x24, bg p3 0 0 / .039, radius 8 px, glyph `tabler-icon-user` 16 px | 24x24 chip, glyph `tabler-icon-building-skyscraper` | glyph `tabler-icon-user` 16 px |
+| header actions | 28x24, gap 4 px, empty leading child + close button | 24x24, close button only | 28x24 with `padding-inline-start: 4px` |
+| body / scroll | 399x852 overflow auto → flex column, visible | single scrolling `.t-dialog-body` | `.record-create-content` 399x852 → `.record-create-scroll` |
+| form | `div` 399x811, column, gap 16 px, padding 16 px, overflow auto | `form` with gap/padding on the panel body | `form` 399x811, gap 16 px, padding 16 px, overflow auto |
+| fields list | `div` 367 wide, column, gap 12 px, height 0 (no configured fields) | 8 rows | 8 rows, 367x384, gap 12 px |
+| footer | `div` 399x41, padding `8px 12px`, bg .988, border-top 1px .945 | `.t-dialog-footer` flex, gap 8 px, padding `0 24px 24px` | 399x41, `8px 12px`, bg .988, border-top .945 |
+| actions | 375x24, gap 8 px, flex-end | same box | 375x24, gap 8 px, flex-end |
+| kebab | 24x24, bg p3 0 0 / .02, border p3 0 0 / .039, glyph 16 px | 24x24 | MATCH |
+| create button | 118.69x24, bg p3 .276 .384 .837, border p3 0 0 / .039, padding `0 8px` | 59.41x24 (icon/label/hint stacked), pale accent | 118.69x24, accent9 background from `style.css:38` |
+| button content | 100.69x16, gap 4 px | no `.t-button-content` rule at all | 100.69x16, gap 4 px |
+| shortcut hint | 33.28x16, gap 6 px, margin-inline-start 4 px, opacity .5, `::before` 1x8 currentColor, content 26.28x16 | 26.28x16, no separator slot | 33.28x16 with the 1x8 separator |
+
+Shape lives in `crates/front-app/src/record_index.rs:2978` (shell), `:2979` (header shell),
+`:3018` (body layer), `:3019` (scroll), `:3103` (hint `data-variant="button"`),
+`crates/front-app/assets/create-form.css` (new file, imported at
+`crates/front-app/index.html:95`) and the glyph resolution in
+`crates/front-app/src/record_index.rs:3221`, which now reads the object's `icon` id first and
+falls back to `object_icon(name_singular)` — the same idiom `layout.rs:40` uses.
+
+Validation behaviour measured on the port only (the reference form has no fields and its DB is
+read-only, so no reference submission was attempted):
+
+1. Empty submit through the Create button: accepted. The panel closes and rows appear (the grid
+   count went 5 → 7 across two empty submits); no required-field error exists because
+   `record_field_editor.rs:179` emits no `required`.
+2. `not-an-email` in Primary email, Create button: blocked. `input.validity.typeMismatch` is
+   true, the form is not `novalidate`, `button.willValidate` is true and
+   `form.checkValidity()` fails, so the submit event never fires — the count stays and the panel
+   stays open with no in-panel message (only the browser's native bubble).
+3. `not-an-email`, ⌘⏎: reaches the server. The form's keydown handler
+   (`record_index.rs:3023`) calls `submit_create` directly, bypassing constraint validation, and
+   the panel-level alert (`record_index.rs:3034`) renders
+   `graphql returned 1 error(s): Invalid string value 'not-an-email' for email field`.
+
+Gates: `cargo fmt --all` clean, `cargo test -j 2 -p nudge-front-app` 239 passed / 0 failed
+warning-free, `cargo clippy -j 2 -p nudge-front-app --all-targets` clean.
+
+Residuals, with the file:line that owns them:
+
+1. `panel root` pair: the reference's root node is the 400 px side-panel wrapper (it writes the
+   live width into `--side-panel-width` on the document element, which the grid reflows by); the
+   port's root is the fixed `.t-dialog-viewport` (1440x900, `align-items: stretch`,
+   `justify-content: flex-end`, `overflow: auto`) and `--side-panel-width` is undefined in the
+   port. Owned by `crates/front-app/src/side_panel.rs` / `layout.rs` /
+   `crates/front-app/assets/style.css:588`, none of them in this lane.
+2. `panel shell` pair: tag `aside` → `div`. The reference renders a semantic `aside`; the port's
+   `Modal` (`crates/front-ui/src/components/dialog.rs`) emits `div[role=dialog]`. Geometry,
+   background and border already match.
+3. `header actions` pair: `padding-inline-start: 4px` (`create-form.css:139`) versus the
+   reference's empty leading `div` plus 4 px gap. The 28x24 box is identical; the port does not
+   emit dead markup for it.
+4. `fields list` pair: 367x0 (reference) versus 367x384 (port) — the reference workspace's People
+   create form has zero configured fields (`inputs 0`, `labels 0` in its captured HTML), so
+   field-row typography, labels and editor geometry cannot be node-paired against this instance.
+   A reference workspace with a configured record-creation form is provisioning the reference DB
+   and needs approval.
+5. Keyboard/click paths disagree on validation (`record_index.rs:3023`): the ⌘⏎ handler submits
+   without `form.requestSubmit()`, so it skips the constraint check that blocks the button.
+6. The transport error Display prefix in `crates/front-core/src/client.rs:73`
+   (`graphql returned {} error(s)`) reaches the panel verbatim through `record_index.rs:3034`;
+   the reference shows a per-field message instead of a panel-level alert. `client.rs` is not
+   owned by this lane.
+7. Token comparison is identical except `--side-panel-width` (see 1) and leading-zero formatting
+   (`0.92rem` vs `.92rem`), which is serialization, not value.
+
+Environment notes for the next reader: the port capture needs `prefers-color-scheme` emulated as
+`light` — a re-authenticated reference session falls back to the system appearance and renders
+the dark token set otherwise, which invalidates every colour comparison (`capture-create-dialog.mjs`
+now pins it for both sides). The lane server runs on `NODE_PORT=3006` with
+`NUDGE_FRONTEND_DIST` pointed at the worktree dist, a private cluster at
+`/tmp/nudge-pg-create-form` (127.0.0.1:5447, db `nudge_create_form`) and redis 6380; a scratch DB
+left over from a different `APP_SECRET` fails sign-up with `no encryption key matches the
+envelope key id` and has to be recreated.

@@ -42,6 +42,7 @@ use front_ui::components::ChipSize;
 use front_ui::components::ChipVariant;
 use front_ui::components::Menu;
 use front_ui::components::MenuItemDef;
+use front_ui::components::MenuPlacement;
 use front_ui::components::Modal;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
@@ -58,7 +59,6 @@ use front_ui::icons::IconSearch;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
-use leptos::children::ToChildren;
 use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
@@ -152,6 +152,8 @@ struct LoadedRecordPage {
 
 pub const ROW_HEIGHT: usize = 33;
 pub const CREATE_RECORD_MENU_VALUE: &str = "__create_record__";
+pub const CREATE_ANOTHER_MENU_VALUE: &str = "__create_another__";
+pub const EDIT_FORM_MENU_VALUE: &str = "__edit_form__";
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const OVERSCAN_ROWS: usize = 160;
 
@@ -773,6 +775,9 @@ pub fn RecordIndexPage() -> impl IntoView {
     let selected_view_id = RwSignal::new(None::<String>);
     let loaded_plural = RwSignal::new(None::<String>);
     let show_create = RwSignal::new(false);
+    let create_another = RwSignal::new(false);
+    let show_create_options = RwSignal::new(false);
+    let create_options_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let revision = RwSignal::new(0_usize);
     let load_generation = RwSignal::new(0_usize);
     let active_scan = RwSignal::new_local(None::<RecordScanCancellation>);
@@ -1453,14 +1458,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             create_draft.set(Map::new());
             return;
         };
-        let mut draft = Map::new();
-        for field in editable_fields(&object) {
-            draft.insert(
-                field.name.clone(),
-                create_default_value(field).unwrap_or(Value::Null),
-            );
-        }
-        create_draft.set(draft);
+        create_draft.set(default_create_draft(&object));
         let Some(token) = auth.token.get() else {
             return;
         };
@@ -1504,11 +1502,16 @@ pub fn RecordIndexPage() -> impl IntoView {
             match create_record(&token, &object, Value::Object(data)).await {
                 Ok(_) => {
                     creating.set(false);
-                    show_create.set(false);
-                    create_draft.set(Map::new());
-                    relation_options.set(HashMap::new());
                     unattached_files.set(Vec::new());
                     revision.update(|revision| *revision += 1);
+                    if create_another.get_untracked() {
+                        create_draft.set(default_create_draft(&object));
+                    } else {
+                        show_create.set(false);
+                        show_create_options.set(false);
+                        create_draft.set(Map::new());
+                        relation_options.set(HashMap::new());
+                    }
                 }
                 Err(message) => {
                     creating.set(false);
@@ -1837,19 +1840,13 @@ pub fn RecordIndexPage() -> impl IntoView {
             .filter(|label| !label.is_empty())
             .unwrap_or_else(plural)
     };
-    let create_label = move || {
-        metadata
-            .get()
-            .and_then(|metadata| {
-                metadata
-                    .objects
-                    .first()
-                    .map(|object| object.label_singular.clone())
-            })
-            .filter(|label| !label.is_empty())
-            .map(|label| format!("Add {}", label.to_lowercase()))
-            .unwrap_or_else(|| String::from("Add record"))
-    };
+    let label_metadata = Signal::derive(move || metadata.get());
+    let create_label = Signal::derive(move || {
+        format!(
+            "Create {}",
+            capitalize_first(&first_object_label(label_metadata, "record"))
+        )
+    });
     let label_name = move || {
         metadata
             .get()
@@ -1863,21 +1860,22 @@ pub fn RecordIndexPage() -> impl IntoView {
             .unwrap_or_else(|| String::from("Record"))
     };
     let icon = move || -> AnyView {
-        let Some(object) = metadata
-            .get()
-            .and_then(|metadata| metadata.objects.first().cloned())
-        else {
-            return view! { <IconUsers size=20 /> }.into_any();
-        };
-        let Some(name) = object.icon.as_deref().and_then(object_icon) else {
-            return view! { <IconBuildingSkyscraper size=20 /> }.into_any();
-        };
-        let Some(def) = icon_def(name) else {
-            return view! { <IconUsers size=20 /> }.into_any();
-        };
-        let color = object_icon_color(&object.name_singular, None, object.is_system);
-        let markup = render_icon(def, 16, IconStroke::Md, &color);
-        view! { <span class="record-title-icon" inner_html=markup /> }.into_any()
+        object_glyph_view(
+            metadata
+                .get()
+                .and_then(|metadata| metadata.objects.first().cloned()),
+            IconStroke::Md,
+            20,
+        )
+    };
+    let create_header_icon = move || -> AnyView {
+        object_glyph_view(
+            metadata
+                .get()
+                .and_then(|metadata| metadata.objects.first().cloned()),
+            IconStroke::Sm,
+            16,
+        )
     };
     let rows = move || {
         records.with(|records| virtual_rows(records, scroll_top.get(), viewport_height.get()))
@@ -2793,7 +2791,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                             on_select=toggle_column
                             items={
                                 let mut items = vec![MenuItemDef::with_value(
-                                    &create_label(),
+                                    &create_label.get(),
                                     CREATE_RECORD_MENU_VALUE,
                                 )];
                                 items.extend(
@@ -2964,36 +2962,154 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </Show>
             </Show>
             <Modal
-                title=move || create_label()
+                title=move || create_label.get()
+                class="record-create-panel"
+                backdrop=false
                 open=show_create
                 on_open_change=move |next| {
                     if next || pending_uploads.get_untracked() == 0 {
                         show_create.set(next);
+                        if !next {
+                            show_create_options.set(false);
+                        }
                     }
                 }
-                footer=ChildrenFn::to_children(move || view! {
-                    <button type="button" form="record-create-form" class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                        disabled=move || pending_uploads.get().gt(&0) on:click=move |_| show_create.set(false)>"Cancel"</button>
-                    <button type="submit" form="record-create-form" class="t-button" data-variant="solid" data-color="accent" data-size="md"
-                        disabled=move || creating.get() || (pending_uploads.get() > 0)>
-                        {move || if creating.get() { "Creating..." } else if pending_uploads.get() > 0 { "Uploading..." } else { "Create" }}
-                    </button>
-                })
             >
-                <form id="record-create-form" class="create-form" on:submit=move |event| {
-                    event.prevent_default();
-                    submit_create.run(());
-                } on:keydown=move |event| {
-                    if create_submit.with_value(|spec| spec.matches_event(&event)) {
-                        event.prevent_default();
-                        submit_create.run(());
-                    }
-                }>
-                    <For each=move || create_fields.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
-                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
-                    </For>
-                    {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
-                </form>
+                <div class="record-create-shell">
+                    <div class="record-create-header-shell">
+                        <div class="record-create-header">
+                            <div class="record-create-title-block">
+                                <div class="record-create-title-inner">
+                                    <div class="record-create-title-content">
+                                        <div class="record-create-title-label">
+                                            <div class="record-create-title-identity">
+                                                <div class="record-create-icon-chip">{create_header_icon()}</div>
+                                                <div class="record-create-title-text">
+                                                    <h3 class="record-create-title-heading">
+                                                        <div class="record-create-title">{move || create_label.get()}</div>
+                                                    </h3>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="record-create-header-actions">
+                                <button
+                                    type="button"
+                                    class="t-button"
+                                    data-variant="outline"
+                                    data-color="neutral"
+                                    data-size="sm"
+                                    data-icon-size="sm"
+                                    data-shape="square"
+                                    aria-label="Close side panel"
+                                    on:click=move |_| show_create.set(false)
+                                >
+                                    <span class="t-button-content">
+                                        <span class="t-button-icon" aria-hidden="true">
+                                            <span class="record-create-button-icon"><IconX size=16 /></span>
+                                        </span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="record-create-content" tabindex="-1">
+                        <div class="record-create-scroll">
+                            <form id="record-create-form" class="record-create-form" on:submit=move |event| {
+                                event.prevent_default();
+                                submit_create.run(());
+                            } on:keydown=move |event| {
+                                if create_submit.with_value(|spec| spec.matches_event(&event)) {
+                                    event.prevent_default();
+                                    submit_create.run(());
+                                }
+                            }>
+                                <div class="record-create-fields">
+                                    <For each=move || create_fields.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
+                                        <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
+                                    </For>
+                                </div>
+                                {move || create_error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
+                            </form>
+                            <div class="record-create-footer">
+                                <div class="record-create-actions">
+                                    <button
+                                        node_ref=create_options_trigger_ref
+                                        type="button"
+                                        class="t-button"
+                                        data-variant="outline"
+                                        data-color="neutral"
+                                        data-size="sm"
+                                        data-icon-size="sm"
+                                        data-shape="square"
+                                        aria-label="Options"
+                                        aria-haspopup="menu"
+                                        aria-expanded=move || if show_create_options.get() { "true" } else { "false" }
+                                        on:click=move |_| show_create_options.set(!show_create_options.get())
+                                    >
+                                        <span class="t-button-content">
+                                            <span class="t-button-icon" aria-hidden="true">
+                                                <span class="record-create-button-icon"><IconDotsVertical size=16 /></span>
+                                            </span>
+                                        </span>
+                                    </button>
+                                    <For each=move || [create_another.get()] key=|enabled| *enabled let(enabled)>
+                                        <Menu
+                                            open=show_create_options
+                                            trigger_ref=create_options_trigger_ref
+                                            placement=MenuPlacement::TopEnd
+                                            aria_label="Options"
+                                            on_close=move |_| show_create_options.set(false)
+                                            on_select=move |value| {
+                                                if value == CREATE_ANOTHER_MENU_VALUE {
+                                                    create_another.set(!create_another.get_untracked());
+                                                }
+                                            }
+                                            items={
+                                                vec![
+                                                    MenuItemDef {
+                                                        selected: enabled,
+                                                        icon: Some("plus"),
+                                                        ..MenuItemDef::with_value(
+                                                            "Create another",
+                                                            CREATE_ANOTHER_MENU_VALUE,
+                                                        )
+                                                    },
+                                                    MenuItemDef {
+                                                        icon: Some("edit"),
+                                                        ..MenuItemDef::with_value("Edit form", EDIT_FORM_MENU_VALUE)
+                                                    },
+                                                ]
+                                            }
+                                        />
+                                    </For>
+                                    <button
+                                        type="submit"
+                                        form="record-create-form"
+                                        class="t-button"
+                                        data-variant="solid"
+                                        data-color="accent"
+                                        data-size="sm"
+                                        data-testid="record-creation-form-create-button"
+                                        disabled=move || creating.get() || (pending_uploads.get() > 0)
+                                    >
+                                        <span class="t-button-content">
+                                            <span class="t-button-icon" aria-hidden="true"><IconPlus size=14 /></span>
+                                            <span class="t-button-label">
+                                                {move || if creating.get() { "Creating..." } else if pending_uploads.get() > 0 { "Uploading..." } else { "Create" }}
+                                            </span>
+                                            <span class="record-create-kbd" data-variant="button" aria-hidden="true" role="img" aria-label="Command + Enter">
+                                                <span class="record-create-kbd-content">{"⌘⏎"}</span>
+                                            </span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </Modal>
             <RecordMergeDialog
                 object=merge_object
@@ -3071,6 +3187,63 @@ fn push_text_filter(
     } else {
         predicates.push(value);
     }
+}
+
+fn first_object_label(metadata: Signal<Option<RecordMetadata>>, fallback: &str) -> String {
+    metadata
+        .get()
+        .and_then(|metadata| {
+            metadata
+                .objects
+                .first()
+                .map(|object| object.label_singular.clone())
+        })
+        .filter(|label| !label.is_empty())
+        .unwrap_or_else(|| fallback.to_string())
+}
+
+fn capitalize_first(label: &str) -> String {
+    let mut chars = label.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+fn object_glyph_view(
+    object: Option<ObjectMetadata>,
+    stroke: IconStroke,
+    fallback_size: u16,
+) -> AnyView {
+    let Some(object) = object else {
+        return view! { <IconUsers size=fallback_size /> }.into_any();
+    };
+    let Some(name) = object
+        .icon
+        .as_deref()
+        .filter(|icon| !icon.is_empty())
+        .or_else(|| object_icon(&object.name_singular))
+    else {
+        return view! { <IconBuildingSkyscraper size=fallback_size /> }.into_any();
+    };
+    let Some(def) = icon_def(name) else {
+        return view! { <IconUsers size=fallback_size /> }.into_any();
+    };
+    let color = object_icon_color(&object.name_singular, None, object.is_system);
+    let markup = render_icon(def, 16, stroke, &color);
+    view! { <span class="record-title-icon" inner_html=markup /> }.into_any()
+}
+
+fn default_create_draft(object: &ObjectMetadata) -> Map<String, Value> {
+    editable_fields(object)
+        .into_iter()
+        .map(|field| {
+            (
+                field.name.clone(),
+                create_default_value(field).unwrap_or(Value::Null),
+            )
+        })
+        .collect()
 }
 
 fn create_payload(fields: &[FieldMetadata], draft: &Map<String, Value>) -> Map<String, Value> {
