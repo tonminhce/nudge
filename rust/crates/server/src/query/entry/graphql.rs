@@ -3321,6 +3321,20 @@ async fn core_operation(
     }
 }
 
+const OAUTH_ONLY_APPLICATION_SOURCE_TYPE: &str = "oauth-only";
+
+async fn calling_application_is_scoped(state: &AppState, application_id: Uuid) -> bool {
+    let source_type = sqlx::query_scalar::<_, String>(
+        r#"SELECT "sourceType" FROM core.application WHERE id = $1"#,
+    )
+    .bind(application_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .unwrap_or_default();
+
+    source_type.as_deref() != Some(OAUTH_ONLY_APPLICATION_SOURCE_TYPE)
+}
+
 fn permission_flag_denied() -> GraphQlError {
     GraphQlError::forbidden("Entity performing the request does not have permission")
         .with_extensions(json!({
@@ -3336,6 +3350,13 @@ async fn require_file_upload_permission(
     folder: Option<FileFolder>,
     allow_workspace_activation: bool,
 ) -> Result<(), GraphQlError> {
+    if folder == Some(FileFolder::AppTarball) {
+        if let Some(application) = &auth.application {
+            if calling_application_is_scoped(state, application.application_id).await {
+                return Err(permission_flag_denied());
+            }
+        }
+    }
     if allow_workspace_activation {
         let activation_status = sqlx::query_scalar::<_, String>(
             "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
@@ -4912,6 +4933,211 @@ mod tests {
         .await
         .expect("file count after denied requests");
         assert_eq!(after, before);
+    }
+
+    async fn source_type_application(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        role_id: Uuid,
+        name: &str,
+        source_type: &str,
+    ) -> Uuid {
+        let application_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.application \
+             (id, \"universalIdentifier\", name, \"sourcePath\", \"workspaceId\", \"sourceType\", \
+              \"requestedRoleId\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(application_id)
+        .bind(application_id)
+        .bind(name)
+        .bind(name)
+        .bind(workspace_id)
+        .bind(source_type)
+        .bind(role_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("application row");
+        application_id
+    }
+
+    fn upload_field(folder: &str, filename: &str) -> FieldSelection {
+        core_field_with_selection(
+            "createFileUpload",
+            &[
+                ("filename", json!(filename)),
+                ("size", json!(12.0)),
+                ("fileFolder", json!(folder)),
+            ],
+            &["fileId"],
+        )
+    }
+
+    async fn tarball_caller(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        role_id: Uuid,
+        source_type: &str,
+    ) -> AuthContext {
+        let application_id = source_type_application(
+            state,
+            workspace_id,
+            role_id,
+            &format!("tarball-{source_type}"),
+            source_type,
+        )
+        .await;
+        let mut auth = upload_member(
+            state,
+            workspace_id,
+            role_id,
+            application_id,
+            "app-tarball-caller",
+        )
+        .await;
+        auth.application = Some(crate::auth::middleware::ApplicationIdentity {
+            application_id,
+            application_authorization_id: None,
+            universal_identifier: Some(format!("api-token-{application_id}")),
+            name: None,
+        });
+        auth
+    }
+
+    #[tokio::test]
+    async fn the_app_tarball_upload_denies_a_scoped_calling_application() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let mut seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded app tarball workspace");
+        let storage_root =
+            std::env::temp_dir().join(format!("nudge-upload-tarball-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = storage_root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let flag_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the upload flag to the role");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+        let scoped = tarball_caller(&seeded.state, seeded.workspace_id, role_id, "local").await;
+        let oauth_only =
+            tarball_caller(&seeded.state, seeded.workspace_id, role_id, "oauth-only").await;
+        let denied = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &scoped,
+            &upload_field("app-tarball", "bundle.tar.gz"),
+        )
+        .await
+        .expect_err("a scoped calling application may not upload an application tarball");
+        assert_eq!(denied.code, crate::metadata::api::errors::FORBIDDEN);
+        assert_eq!(denied.extensions["subCode"], "PERMISSION_DENIED");
+        assert_eq!(
+            denied.message, "Entity performing the request does not have permission",
+            "expected the tarball upload rule to deny, not the application role lookup"
+        );
+        let picture = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &scoped,
+            &upload_field("core-picture", "avatar.png"),
+        )
+        .await
+        .expect("the same scoped application keeps every other file folder");
+        assert!(picture["fileId"].is_string());
+        let allowed = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &oauth_only,
+            &upload_field("app-tarball", "bundle.tar.gz"),
+        )
+        .await
+        .expect("an oauth-only calling application uploads like the member it acts for");
+        assert!(allowed["fileId"].is_string());
+        let tarball_rows = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1 AND path LIKE 'app-tarball/%'",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("app-tarball rows");
+        assert_eq!(
+            tarball_rows, 1,
+            "only the request that passes the guard may store a row"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.file WHERE \"workspaceId\" = $1 AND path LIKE 'app-tarball/%'",
+        )
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("clearing app-tarball rows");
+        sqlx::query("DELETE FROM core.application WHERE \"workspaceId\" = $1 AND id != $2")
+            .bind(seeded.workspace_id)
+            .bind(
+                sqlx::query_scalar::<_, Uuid>(
+                    "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+                )
+                .bind(seeded.workspace_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("workspace application"),
+            )
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("clearing test applications");
+        let _ = std::fs::remove_dir_all(&storage_root);
+        test_support::drop_workspace(&seeded).await;
     }
 
     async fn files_field_row(
