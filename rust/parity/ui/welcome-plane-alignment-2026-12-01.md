@@ -65,3 +65,36 @@ Gates: `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings`
 clean; `cargo test` 187 + 158 passed. New assertions:
 `front-app/src/main.rs:193` (welcome plane rules) and
 `front-ui/src/components/avatar.rs:271-272` (span root, no div).
+
+## Re-measurement and seed rule (2026-12-01, welcome-plane-2 lane)
+
+Re-captured both sides from a fresh trunk build served on :3023 against the read-only
+`twenty-ref` on :3001. Baseline `parity/ui/welcome-baseline-*` and final
+`parity/ui/welcome-after-2026-12-01-*` both report 57 differences, and the final capture matches
+the working-copy `parity/ui/welcome-*` set byte for byte, so the group breakdown above still holds.
+
+Container chain measured in `parity/ui/welcome-shell-probe-2026-12-01.json`:
+
+| element | reference | port |
+| --- | --- | --- |
+| page container | `.swdi819` DIV 1440x900, static, pad 40, flex 1 1 0%, min-h auto | `.auth-layout` DIV 1440x900, relative, pad 40, flex 0 1 auto, min-h 0 |
+| content column | `.swdi819 > div` | `.auth-card` SECTION 440x363 at x=500 y=268.484375 |
+| brand outer | `.f5jqen4` 48x80, static, mar 0 | `.auth-brand` 48x80, static, mar 0 (x=696 y=268.484375 both) |
+| brand inner | `.si03ohs` 48x48, relative, mar 16px 0, min-h 0 | `.auth-brand-inner` identical |
+| badge wrap | `.sztoge` 28x28, absolute (x=728 y=316.484375) | `.auth-workspace-badge-wrap` identical |
+
+The `position`/`min-height` delta therefore sits on the page container, not the brand, and the
+footer margin is `0px` on both sides.
+
+Port change in this lane: the badge now passes the workspace display name and a separate colour
+seed, mirroring upstream `getWorkspaceAvatarColorSeed` = `getAvatarInitial`
+(`front-app/src/auth.rs:58`, `:166-167`), instead of handing the initial to `name`. The visible
+hue is unchanged (`N` hashes to tomato either way); the rule is what tracks a real workspace name.
+Locked by `front-app/src/auth.rs:480` and `front-app/src/main.rs:193`. This lane's gates:
+`cargo fmt --check`, `cargo check -p nudge-front-app` and `cargo clippy -p nudge-front-app
+--all-targets` clean, `cargo test -p nudge-front-app --bin nudge-front-app` 190 passed.
+
+Open items with file:line are recorded in `rust/UI_PARITY.md`, section "Welcome plane difference
+profile (2026-12-01)": hardcoded workspace name (`auth.rs:174`, `auth.rs:330`), harness `layout`
+mapping versus `.auth-layout`, and the two footer links (`auth.rs:287`, `auth.rs:289`) that hit the
+wildcard route (`app.rs:310`) and render `NotFoundPage` (`pages.rs:736`).

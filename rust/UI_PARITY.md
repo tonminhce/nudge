@@ -660,21 +660,51 @@ differed. The remaining pixel delta is the toolbar, the title area and the grid 
 
 ### Welcome plane difference profile (2026-12-01)
 
-The welcome capture diff (rust/parity/ui/welcome-diff.json, 136 differences) breaks down by
-property into a concrete worklist:
+The welcome capture diff (rust/parity/ui/welcome-diff.json, 57 differences) breaks down by
+property into a concrete worklist. An earlier profile recorded 136 differences and blamed three
+items that no longer reproduce - brand container `position: static` against `relative`, footer
+`margin: 0` against `56px 0 0`, and form `min-height` - those were closed with the brand wrapper,
+`.auth-heading-*`, `.auth-form-wrap`/`.auth-form-inner` and footer rules (see
+rust/parity/ui/welcome-plane-alignment-2026-12-01.md), and a fresh capture of both sides confirms
+it. The remaining 57 fall into four groups, only one of which is a code gap:
 
-- badge geometry: bottom 15, y 15, width 13 (reference 11.875 against Nudge 9.84375), right 11,
-  x 9, and **tag 7** (the reference badge root is a SPAN, the port renders a DIV);
-- badge text 12 (branding: the reference shows `M`, the port `N` - expected for a rebrand);
-- badge text-align 4 (reference `start`, port `center`);
-- badge color tokens 3 each for border, color and outline: the reference uses
-  `color(display-p3 0.966 0.834 0.906)`, the port `color(display-p3 0.959 0.833 0.802)` - a token
-  value that is off, not a theme difference;
-- brand container: position 2 (reference `static`, port `relative`), inset/left/top 2 each
-  (reference `auto`, port `0px`), and the reference has no second child while the port renders a
-  28px child inside the brand link;
-- footer margin 4 (reference `0px`, port `56px 0px 0px`);
-- form min-height 3 (reference `0px`, port `auto`).
+1. Badge letter, width and hue - 23 items. The reference badge shows `M` (workspace `My
+   Workspace`), the port shows `N` (`Nudge`). The width delta (reference 11.875px against port
+   9.84375px) is the glyph advance, not a box rule: the same span measured live on both origins
+   gives `M=11.875`, `N=9.84375`, `A=9.21875`, `W=13.046875` on both sides
+   (rust/parity/ui/welcome-glyph-probe-2026-12-01.json). The hue delta (reference
+   `color(display-p3 0.352 0.111 0.221)` against port `0.335 0.165 0.132`) is the seed string, not
+   a token: upstream `getWorkspaceAvatarColorSeed` re-exports `getAvatarInitial`, so the JS hash
+   runs over the workspace initial (`M` -> crimson, `N` -> tomato) and the sheets are byte-identical
+   (rust/parity/ui/welcome-theme-probe-2026-12-01.json). The port now derives the seed the same way
+   - `workspace_badge_seed` in rust/crates/front-app/src/auth.rs:58 feeding
+   `color_seed=badge_seed` at auth.rs:167 - so a real workspace name will pick the same hue
+   upstream would, and the unit test at auth.rs:480 pins the crimson and tomato values.
+2. Heading text - 12 items. `Welcome, My Workspace.` against `Welcome, Nudge.` drives the width
+   (253.015625 against 171.921875) and x of the heading wrap and text. Source: the port hardcodes
+   the name at auth.rs:174 and in the sign-up payload at auth.rs:330, where upstream reads public
+   workspace data (`SignInUpStandardContent.tsx`). Open task: fetch the workspace display name on
+   the unauthenticated welcome surface instead of hardcoding it.
+3. Layout element mapping - 14 items. The harness compares the reference page container
+   (`.swdi819`: 1440x900 DIV, `position: static`, `padding: 40px`, `flex: 1 1 0%`, `min-height: auto`)
+   against the port's `.auth-card` (440x363 SECTION). The port keeps one extra container level, and
+   `.auth-layout` carries the reference geometry (1440x900, padding 40, centered column) with
+   `position: relative`, `min-height: 0`, `flex: 0 1 auto` instead of the reference's
+   `static`/`auto`/`1 1 0%` - measured in rust/parity/ui/welcome-shell-probe-2026-12-01.json,
+   where every downstream rectangle matches to 0.0156px (brand x=696 y=268.484375, badge wrap
+   28x28 at x=728 y=316.484375, footer x=620.921875 y=616.5). Open task: either map the harness
+   `layout` selector to `.auth-layout` on the port side or flatten the container, and align the
+   three page-container properties.
+4. Footer link targets - 2 items. The reference hrefs are `https://twenty.com/privacy-policy` and
+   `https://twenty.com/terms`; the port has `/privacy-policy` (auth.rs:287) and `/terms`
+   (auth.rs:289), which are not routed - they fall through to the wildcard at
+   rust/crates/front-app/src/app.rs:310 and render `NotFoundPage` (pages.rs:736), so both links are
+   dead. Open task: either point them at the real Nudge legal pages or drop the footer links.
+
+Captures for this pass: baseline rust/parity/ui/welcome-baseline-{diff,nudge,reference}.{json,png}
+and post-change rust/parity/ui/welcome-after-2026-12-01-{diff,nudge,reference}.{json,png}, both
+against the read-only `twenty-ref` container on :3001 with the port bundle on :3023
+(`NUDGE_PARITY_ORIGIN=http://127.0.0.1:3023 node tools/ui-parity-scenarios.mjs --scenario welcome`).
 
 ### Empty state module present but not wired (2026-12-01)
 

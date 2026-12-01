@@ -1,0 +1,34 @@
+{
+  "reference": {
+    "tokens": {
+      "--t-color-crimson4": "color(display-p3 .975 .866 .904)",
+      "--t-color-crimson12": "color(display-p3 .352 .111 .221)",
+      "--t-color-tomato4": "color(display-p3 .996 .868 .835)",
+      "--t-color-tomato12": "color(display-p3 .335 .165 .132)",
+      "--t-background-secondary": "color(display-p3 .988 .988 .988)",
+      "--t-background-tertiary": "color(display-p3 .945 .945 .945)",
+      "--t-background-primary": "color(display-p3 1 1 1)"
+    },
+    "htmlClass": "light",
+    "bodyClass": "",
+    "wrapperClass": "light",
+    "bodyBackground": "color(display-p3 0.945 0.945 0.945)",
+    "themeStorage": "[]"
+  },
+  "nudge": {
+    "tokens": {
+      "--t-color-crimson4": "color(display-p3 0.975 0.866 0.904)",
+      "--t-color-crimson12": "color(display-p3 0.352 0.111 0.221)",
+      "--t-color-tomato4": "color(display-p3 0.996 0.868 0.835)",
+      "--t-color-tomato12": "color(display-p3 0.335 0.165 0.132)",
+      "--t-background-secondary": "color(display-p3 0.988 0.988 0.988)",
+      "--t-background-tertiary": "color(display-p3 0.945 0.945 0.945)",
+      "--t-background-primary": "color(display-p3 1 1 1)"
+    },
+    "htmlClass": "light",
+    "bodyClass": "",
+    "wrapperClass": "light",
+    "bodyBackground": "color(display-p3 0.945 0.945 0.945)",
+    "themeStorage": "[]"
+  }
+}
