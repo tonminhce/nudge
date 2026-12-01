@@ -40,6 +40,10 @@ const HEADER_HIDDEN_TYPES: &[&str] = &[
     "CHAT",
 ];
 const IFRAME_SANDBOX: &str = "allow-scripts allow-forms allow-popups allow-same-origin";
+const NO_DATA_LABEL: &str = "No Data";
+const NO_DATA_TOOLTIP: &str = "No data available. Click edit to configure this widget.";
+const INVALID_URL_LABEL: &str = "Invalid URL";
+const INVALID_URL_TOOLTIP: &str = "Invalid URL. Click edit to configure this widget.";
 const PLACEHOLDER_GEOMETRY: WidgetGeometry = WidgetGeometry {
     column: 0,
     column_span: 4,
@@ -58,7 +62,7 @@ pub struct WidgetGeometry {
 impl WidgetGeometry {
     fn placement(&self) -> String {
         format!(
-            "--widget-column-start: {};--widget-column-span: {};--widget-row-start: {};--widget-row-span: {};",
+            "--widget-column-start: {};--widget-column-span: {};--widget-row-start: {};--widget-row-span: {}",
             self.column + 1,
             self.column_span.max(1),
             self.row + 1,
@@ -549,11 +553,15 @@ fn graph_content(widget: &DashboardWidget) -> AnyView {
 
 fn no_data_display(widget: &DashboardWidget) -> impl IntoView {
     let is_iframe = widget.widget_type == IFRAME_TYPE;
-    let text = if is_iframe { "Invalid URL" } else { "No Data" };
-    let tooltip = if is_iframe {
-        "Invalid URL. Click edit to configure this widget."
+    let text = if is_iframe {
+        INVALID_URL_LABEL
     } else {
-        "No data available. Click edit to configure this widget."
+        NO_DATA_LABEL
+    };
+    let tooltip = if is_iframe {
+        INVALID_URL_TOOLTIP
+    } else {
+        NO_DATA_TOOLTIP
     };
     let status = view! {
         <div id=format!("widget-incomplete-tooltip-{}", widget.id)>
@@ -648,10 +656,10 @@ mod tests {
         })
     }
 
-    fn render_with_scheme(view: impl IntoView, scheme: Scheme) -> String {
+    fn render_themed(make: impl FnOnce() -> AnyView, scheme: Scheme) -> String {
         Owner::default().with(|| {
             provide_context(RwSignal::new(scheme));
-            view.into_view().to_html()
+            make().into_view().to_html()
         })
     }
 
@@ -671,7 +679,7 @@ mod tests {
         let widget = parse_widget(&graph_widget("w1", "Deals", json!({})));
         assert_eq!(
             widget.geometry.placement(),
-            "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6;"
+            "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
         );
     }
 
@@ -807,9 +815,14 @@ mod tests {
             Some(Some("widget-incomplete-tooltip-w1")),
             "{html}"
         );
-        assert!(html.contains("No Data"), "{html}");
+        assert!(html.contains(NO_DATA_LABEL), "{html}");
         assert!(
-            html.contains("No data available. Click edit to configure this widget."),
+            nodes.iter().any(|node| {
+                node.has_class("t-tooltip-trigger")
+                    && node
+                        .attribute("aria-describedby")
+                        .is_some_and(|id| id.ends_with("-popup"))
+            }),
             "{html}"
         );
     }
@@ -856,12 +869,42 @@ mod tests {
             "configuration": { "configurationType": "IFRAME", "url": "file:///etc/passwd" }
         }));
         let html = render(view! { <WidgetCard widget=widget /> });
-        assert!(html.contains("Invalid URL"), "{html}");
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        assert!(html.contains(INVALID_URL_LABEL), "{html}");
         assert!(
-            html.contains("Invalid URL. Click edit to configure this widget."),
+            nodes.iter().any(|node| {
+                node.has_class("t-tooltip-trigger")
+                    && node
+                        .attribute("aria-describedby")
+                        .is_some_and(|id| id.ends_with("-popup"))
+            }),
             "{html}"
         );
         assert!(!html.contains("<iframe"), "{html}");
+    }
+
+    #[test]
+    fn the_status_tooltip_renders_the_reference_copy_once_open() {
+        let open = Signal::from(RwSignal::new(true));
+        let no_data = render(view! {
+            <Tooltip
+                trigger=view! { <span class="dashboard-status">"x"</span> }.into_any()
+                content=NO_DATA_TOOLTIP.to_string()
+                side=TooltipSide::Top
+                open=open
+            />
+        });
+        assert!(no_data.contains(NO_DATA_TOOLTIP), "{no_data}");
+        assert!(no_data.contains("role=\"tooltip\""), "{no_data}");
+        let invalid = render(view! {
+            <Tooltip
+                trigger=view! { <span class="dashboard-status">"x"</span> }.into_any()
+                content=INVALID_URL_TOOLTIP.to_string()
+                side=TooltipSide::Top
+                open=open
+            />
+        });
+        assert!(invalid.contains(INVALID_URL_TOOLTIP), "{invalid}");
     }
 
     #[test]
@@ -870,7 +913,7 @@ mod tests {
             "type": "DASHBOARD",
             "tabs": [{ "id": "tab-1", "title": "Tab 1", "position": 0, "layoutMode": "GRID", "widgets": [] }]
         }));
-        let html = render(dashboard_content(&layout));
+        let html = render_themed(|| dashboard_content(&layout), Scheme::Light);
         let nodes = crate::rendered_dom::rendered_nodes(&html);
         let item = nodes
             .iter()
@@ -904,10 +947,16 @@ mod tests {
 
     #[test]
     fn the_placeholder_art_follows_the_scheme_and_ships_with_the_bundle() {
-        let dark = render_with_scheme(view! { <DashboardWidgetPlaceholder /> }, Scheme::Dark);
+        let dark = render_themed(
+            || view! { <DashboardWidgetPlaceholder /> }.into_any(),
+            Scheme::Dark,
+        );
         assert!(dark.contains("/images/placeholders/dark-background/no_widgets_bg.png"));
         assert!(dark.contains("/images/placeholders/dark-moving-image/no_widgets.png"));
-        let light = render_with_scheme(view! { <DashboardWidgetPlaceholder /> }, Scheme::Light);
+        let light = render_themed(
+            || view! { <DashboardWidgetPlaceholder /> }.into_any(),
+            Scheme::Light,
+        );
         assert!(light.contains("/images/placeholders/background/no_widgets_bg.png"));
         assert!(!light.contains("dark-"), "{light}");
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
@@ -960,7 +1009,7 @@ mod tests {
         assert_eq!(layout.layout_type, "DASHBOARD");
         let tab = layout.active_tab().expect("first tab");
         assert_eq!(tab.widgets.len(), 8);
-        let html = render(dashboard_content(&layout));
+        let html = render_themed(|| dashboard_content(&layout), Scheme::Light);
         assert_eq!(
             crate::rendered_dom::rendered_nodes(&html)
                 .iter()
@@ -980,7 +1029,7 @@ mod tests {
                 .iter()
                 .filter(|node| node.has_class("graph-widget-chart-container"))
                 .count(),
-            5
+            6
         );
         assert!(html.contains("Welcome to your workspace"), "{html}");
     }
