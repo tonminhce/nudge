@@ -65,12 +65,14 @@ const measure = await session.evaluate(`(() => {
       box: box(el),
       font: { size: s.fontSize, weight: s.fontWeight, color: s.color },
       boxStyle: { bg: s.backgroundColor, border: s.border, radius: s.borderRadius, pad: s.padding, gap: s.gap, display: s.display },
+      metrics: { maxWidth: s.maxWidth, boxSizing: s.boxSizing, borderTopWidth: s.borderTopWidth, borderStyle: s.borderStyle },
       children: [...el.children].slice(0, 8).map((c) => tree(c, depth + 1)).filter(Boolean),
     };
   };
   const cardProps = ['display', 'gap', 'padding', 'background-color', 'border', 'border-radius', 'color', 'cursor', 'box-shadow', 'align-items', 'flex-direction', 'min-height', 'width'];
   const laneProps = ['display', 'flex-direction', 'padding', 'background-color', 'border-left', 'border-right', 'min-width', 'max-width', 'width', 'position', 'overflow'];
   const headerProps = ['display', 'height', 'align-items', 'justify-content', 'padding', 'gap', 'font-size', 'font-weight', 'color', 'background-color'];
+  const chipProps = ['box-sizing', 'block-size', 'height', 'padding', 'gap', 'border-radius', 'border-width', 'border-style', 'border-color', 'background-color', 'color', 'font-size', 'font-weight', 'overflow'];
   const board = document.querySelector('.record-kanban') || document.querySelector('[data-record-board-column-id]')?.parentElement?.parentElement || null;
   if (!board) return { error: 'no board node found', url: location.href };
   const lanes = [...board.querySelectorAll(':scope > section, [data-record-board-column-id]')].slice(0, ${MAX_LANES});
@@ -99,6 +101,10 @@ const measure = await session.evaluate(`(() => {
           const el = lane.querySelector('.record-kanban-count');
           return el ? { text: el.textContent.trim(), box: box(el), style: styleOf(el, ['font-size', 'font-weight', 'color', 'background-color', 'border', 'border-radius', 'padding']) } : null;
         })(),
+        laneChip: (() => {
+          const el = lane.querySelector('.record-kanban-header-option');
+          return el ? { text: el.textContent.trim(), attr: el.getAttribute('style'), dataTag: el.getAttribute('data-tag'), box: box(el), style: styleOf(el, chipProps) } : null;
+        })(),
         cardsNode: cards ? { box: box(cards), style: styleOf(cards, ['display', 'flex', 'flex-direction', 'gap', 'padding-bottom']) } : null,
         cardCount: cardNodes.length,
         card: cardNodes[0] ? { box: box(cardNodes[0]), style: styleOf(cardNodes[0], cardProps), tree: tree(cardNodes[0], 0) } : null,
@@ -119,8 +125,43 @@ if (measure.error) {
   throw new Error(measure.error + ' at ' + measure.url + ' ready=' + ready);
 }
 
-writeFileSync(OUT, JSON.stringify({ target: TARGET, origin: ORIGIN, ready, capturedAt: new Date().toISOString(), measure }, null, 2));
-const png = await session.screenshot();
+const cardAppear = await session.evaluate(`(() => new Promise((resolve) => {
+  const lane = [...document.querySelectorAll('.record-kanban-column, [data-record-board-column-id]')]
+    .find((candidate) => candidate.querySelector('.record-kanban-load-more'));
+  if (!lane) { resolve({ error: 'no lane offers load-more, so the appear-on-fetch path is not exercised' }); return; }
+  const button = lane.querySelector('.record-kanban-load-more');
+  const laneKey = lane.getAttribute('data-kanban-value') ?? lane.getAttribute('data-record-board-column-id');
+  const laneAt = () => document.querySelector('.record-kanban-column[data-kanban-value="' + laneKey + '"]') ?? lane;
+  const before = lane.querySelectorAll('.record-kanban-card').length;
+  button.click();
+  const startedAt = performance.now();
+  const frames = [];
+  const step = () => {
+    const card = laneAt().querySelectorAll('.record-kanban-card')[before];
+    const elapsed = Math.round(performance.now() - startedAt);
+    if (card) {
+      const cs = getComputedStyle(card);
+      frames.push({ t: elapsed, opacity: cs.opacity, transform: cs.transform, animationName: cs.animationName, animationDuration: cs.animationDuration, transitionDuration: cs.transitionDuration });
+    }
+    if (elapsed < 1200) { requestAnimationFrame(step); return; }
+    const settled = frames.find((frame) => frame.opacity === '1' && frame.transform === 'none');
+    resolve({
+      cardsBefore: before,
+      framesSampled: frames.length,
+      firstCardDelayMs: frames.length ? frames[0].t : null,
+      settledAfterMs: settled ? settled.t : null,
+      opacityRamp: [0, 60, 120, 200, 400].map((target) => {
+        const frame = frames.find((candidate) => candidate.t >= target);
+        return frame ? { t: frame.t, opacity: frame.opacity, transform: frame.transform } : null;
+      }),
+      style: frames.length ? { animationName: frames[0].animationName, animationDuration: frames[0].animationDuration, transitionDuration: frames[0].transitionDuration } : null,
+    });
+  };
+  requestAnimationFrame(step);
+}))()`);
+
+writeFileSync(OUT, JSON.stringify({ target: TARGET, origin: ORIGIN, ready, capturedAt: new Date().toISOString(), measure, cardAppear }, null, 2));
+const png = await session.tab.screenshot();
 if (png) writeFileSync(OUT.replace(/\.json$/, '.png'), png);
 await session.close();
 

@@ -1,0 +1,1077 @@
+{
+  "generatedFrom": "/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-front/src/modules",
+  "components": {
+    "header": {
+      "path": "object-record/record-board/components/RecordBoardHeader.tsx",
+      "blocks": [
+        {
+          "name": "StyledHeaderContainer",
+          "lines": [
+            "  display: flex;",
+            "  flex-direction: row;",
+            "  height: 40px;",
+            "  overflow: visible;",
+            "",
+            "  width: 100%;",
+            "  z-index: 10;",
+            "",
+            "  &.header-sticky {",
+            "    position: sticky;",
+            "    top: 0;",
+            "  }"
+          ],
+          "start": 8,
+          "end": 20,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 9
+            },
+            {
+              "text": "flex-direction: row;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 10
+            },
+            {
+              "text": "height: 40px;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 11
+            },
+            {
+              "text": "overflow: visible;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 12
+            },
+            {
+              "text": "width: 100%;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 14
+            },
+            {
+              "text": "z-index: 10;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 15
+            },
+            {
+              "text": "&.header-sticky {",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 17
+            },
+            {
+              "text": "position: sticky;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 18
+            },
+            {
+              "text": "top: 0;",
+              "file": "object-record/record-board/components/RecordBoardHeader.tsx",
+              "line": 19
+            }
+          ]
+        }
+      ]
+    },
+    "columns": {
+      "path": "object-record/record-board/components/RecordBoardColumns.tsx",
+      "blocks": [
+        {
+          "name": "StyledColumnContainer",
+          "lines": [
+            "  display: flex;",
+            "  flex: 1;",
+            "",
+            "  & > *:not(:first-of-type) {",
+            "    border-left: 1px solid ${themeCssVariables.border.color.light};",
+            "  }"
+          ],
+          "start": 11,
+          "end": 17,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/components/RecordBoardColumns.tsx",
+              "line": 12
+            },
+            {
+              "text": "flex: 1;",
+              "file": "object-record/record-board/components/RecordBoardColumns.tsx",
+              "line": 13
+            },
+            {
+              "text": "& > *:not(:first-of-type) {",
+              "file": "object-record/record-board/components/RecordBoardColumns.tsx",
+              "line": 15
+            },
+            {
+              "text": "border-left: 1px solid ${themeCssVariables.border.color.light};",
+              "file": "object-record/record-board/components/RecordBoardColumns.tsx",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "name": "StyledAddGroupColumnDivider",
+          "lines": [
+            "  width: 0;"
+          ],
+          "start": 20,
+          "end": 21,
+          "rules": [
+            {
+              "text": "width: 0;",
+              "file": "object-record/record-board/components/RecordBoardColumns.tsx",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    "column": {
+      "path": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+      "blocks": [
+        {
+          "name": "StyledColumn",
+          "lines": [
+            "  background-color: ${themeCssVariables.background.primary};",
+            "  display: flex;",
+            "  flex-direction: column;",
+            "  max-width: var(",
+            "    ${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+            "    ${RECORD_BOARD_COLUMN_WIDTH}px",
+            "  );",
+            "  min-width: var(",
+            "    ${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+            "    ${RECORD_BOARD_COLUMN_WIDTH}px",
+            "  );",
+            "  padding: ${themeCssVariables.spacing[2]};",
+            "  padding-top: 0px;",
+            "  position: relative;"
+          ],
+          "start": 20,
+          "end": 34,
+          "rules": [
+            {
+              "text": "background-color: ${themeCssVariables.background.primary};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 21
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 22
+            },
+            {
+              "text": "flex-direction: column;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 23
+            },
+            {
+              "text": "max-width: var(",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 24
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 25
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH}px",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 26
+            },
+            {
+              "text": "min-width: var(",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 28
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 29
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH}px",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 30
+            },
+            {
+              "text": "padding: ${themeCssVariables.spacing[2]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 32
+            },
+            {
+              "text": "padding-top: 0px;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 33
+            },
+            {
+              "text": "position: relative;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumn.tsx",
+              "line": 34
+            }
+          ]
+        }
+      ]
+    },
+    "columnHeader": {
+      "path": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+      "blocks": [
+        {
+          "name": "StyledHeader",
+          "lines": [
+            "  align-items: center;",
+            "  cursor: ${({ isReadOnly }) => (isReadOnly ? 'default' : 'pointer')};",
+            "  display: flex;",
+            "  flex-direction: row;",
+            "  height: 100%;",
+            "  justify-content: left;",
+            "  width: 100%;"
+          ],
+          "start": 39,
+          "end": 46,
+          "rules": [
+            {
+              "text": "align-items: center;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 40
+            },
+            {
+              "text": "cursor: ${({ isReadOnly }) => (isReadOnly ? 'default' : 'pointer')};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 41
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 42
+            },
+            {
+              "text": "flex-direction: row;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 43
+            },
+            {
+              "text": "height: 100%;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 44
+            },
+            {
+              "text": "justify-content: left;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 45
+            },
+            {
+              "text": "width: 100%;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 46
+            }
+          ]
+        },
+        {
+          "name": "StyledHeaderActions",
+          "lines": [
+            "  align-items: center;",
+            "  display: flex;",
+            "  flex-shrink: 0;",
+            "  // Padding and negative margin cancel out in layout; they only let overflow:hidden keep LightIconButton's 3px focus ring.",
+            "  margin: calc(-1 * ${themeCssVariables.spacing[1]});",
+            "  max-width: 0;",
+            "  min-width: 0;",
+            "  opacity: 0;",
+            "  overflow: hidden;",
+            "  padding: ${themeCssVariables.spacing[1]};",
+            "  pointer-events: none;",
+            "  transition:",
+            "    max-width ease-in-out",
+            "      calc(${themeCssVariables.animation.duration.fast} * 1s),",
+            "    opacity ease-in-out calc(${themeCssVariables.animation.duration.fast} * 1s);",
+            "",
+            "  &[data-dropdown-open='true'],",
+            "  ${StyledHeader}:hover &,",
+            "  ${StyledHeader}:focus-within & {",
+            "    max-width: ${themeCssVariables.spacing[14]};",
+            "    opacity: 1;",
+            "    pointer-events: auto;",
+            "  }"
+          ],
+          "start": 49,
+          "end": 72,
+          "rules": [
+            {
+              "text": "align-items: center;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 50
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 51
+            },
+            {
+              "text": "flex-shrink: 0;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 52
+            },
+            {
+              "text": "margin: calc(-1 * ${themeCssVariables.spacing[1]});",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 54
+            },
+            {
+              "text": "max-width: 0;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 55
+            },
+            {
+              "text": "min-width: 0;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 56
+            },
+            {
+              "text": "opacity: 0;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 57
+            },
+            {
+              "text": "overflow: hidden;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 58
+            },
+            {
+              "text": "padding: ${themeCssVariables.spacing[1]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 59
+            },
+            {
+              "text": "pointer-events: none;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 60
+            },
+            {
+              "text": "transition:",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 61
+            },
+            {
+              "text": "calc(${themeCssVariables.animation.duration.fast} * 1s),",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 63
+            },
+            {
+              "text": "opacity ease-in-out calc(${themeCssVariables.animation.duration.fast} * 1s);",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 64
+            },
+            {
+              "text": "${StyledHeader}:hover &,",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 67
+            },
+            {
+              "text": "${StyledHeader}:focus-within & {",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 68
+            },
+            {
+              "text": "max-width: ${themeCssVariables.spacing[14]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 69
+            },
+            {
+              "text": "opacity: 1;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 70
+            },
+            {
+              "text": "pointer-events: auto;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 71
+            }
+          ]
+        },
+        {
+          "name": "StyledHeaderContainer",
+          "lines": [
+            "  background: ${themeCssVariables.background.primary};",
+            "  display: flex;",
+            "  justify-content: space-between;",
+            "  width: 100%;"
+          ],
+          "start": 75,
+          "end": 79,
+          "rules": [
+            {
+              "text": "background: ${themeCssVariables.background.primary};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 76
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 77
+            },
+            {
+              "text": "justify-content: space-between;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 78
+            },
+            {
+              "text": "width: 100%;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 79
+            }
+          ]
+        },
+        {
+          "name": "StyledLeftContainer",
+          "lines": [
+            "  align-items: center;",
+            "  display: flex;",
+            "  gap: ${themeCssVariables.spacing[1]};",
+            "  overflow: hidden;"
+          ],
+          "start": 81,
+          "end": 85,
+          "rules": [
+            {
+              "text": "align-items: center;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 82
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 83
+            },
+            {
+              "text": "gap: ${themeCssVariables.spacing[1]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 84
+            },
+            {
+              "text": "overflow: hidden;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 85
+            }
+          ]
+        },
+        {
+          "name": "StyledColumn",
+          "lines": [
+            "  background-color: ${themeCssVariables.background.primary};",
+            "  display: flex;",
+            "  flex-direction: column;",
+            "  max-width: var(",
+            "    ${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+            "    ${RECORD_BOARD_COLUMN_WIDTH}px",
+            "  );",
+            "  min-width: var(",
+            "    ${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+            "    ${RECORD_BOARD_COLUMN_WIDTH}px",
+            "  );",
+            "",
+            "  padding: ${themeCssVariables.spacing[2]};",
+            "",
+            "  position: relative;",
+            "",
+            "  &[data-has-left-border='true'] {",
+            "    border-left: 1px solid ${themeCssVariables.border.color.light};",
+            "  }"
+          ],
+          "start": 88,
+          "end": 107,
+          "rules": [
+            {
+              "text": "background-color: ${themeCssVariables.background.primary};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 89
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 90
+            },
+            {
+              "text": "flex-direction: column;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 91
+            },
+            {
+              "text": "max-width: var(",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 92
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 93
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH}px",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 94
+            },
+            {
+              "text": "min-width: var(",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 96
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 97
+            },
+            {
+              "text": "${RECORD_BOARD_COLUMN_WIDTH}px",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 98
+            },
+            {
+              "text": "padding: ${themeCssVariables.spacing[2]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 101
+            },
+            {
+              "text": "position: relative;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 103
+            },
+            {
+              "text": "&[data-has-left-border='true'] {",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 105
+            },
+            {
+              "text": "border-left: 1px solid ${themeCssVariables.border.color.light};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 106
+            }
+          ]
+        },
+        {
+          "name": "StyledTagContainer",
+          "lines": [
+            "  max-width: 100%;",
+            "  min-width: 0;",
+            "  overflow: hidden;"
+          ],
+          "start": 110,
+          "end": 113,
+          "rules": [
+            {
+              "text": "max-width: 100%;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 111
+            },
+            {
+              "text": "min-width: 0;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 112
+            },
+            {
+              "text": "overflow: hidden;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 113
+            }
+          ]
+        },
+        {
+          "name": "StyledDropdownContainer",
+          "lines": [
+            "  min-width: 0;",
+            "  overflow: hidden;"
+          ],
+          "start": 124,
+          "end": 126,
+          "rules": [
+            {
+              "text": "min-width: 0;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 125
+            },
+            {
+              "text": "overflow: hidden;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnHeader.tsx",
+              "line": 126
+            }
+          ]
+        }
+      ]
+    },
+    "cardsContainer": {
+      "path": "object-record/record-board/record-board-column/components/RecordBoardColumnCardsContainer.tsx",
+      "blocks": [
+        {
+          "name": "StyledColumnCardsContainer",
+          "lines": [
+            "  display: flex;",
+            "  flex: 1;",
+            "  flex-direction: column;"
+          ],
+          "start": 13,
+          "end": 16,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardsContainer.tsx",
+              "line": 14
+            },
+            {
+              "text": "flex: 1;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardsContainer.tsx",
+              "line": 15
+            },
+            {
+              "text": "flex-direction: column;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardsContainer.tsx",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "name": "StyledNewButtonContainer",
+          "lines": [
+            "  padding-bottom: ${themeCssVariables.spacing[4]};"
+          ],
+          "start": 19,
+          "end": 20,
+          "rules": [
+            {
+              "text": "padding-bottom: ${themeCssVariables.spacing[4]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardsContainer.tsx",
+              "line": 20
+            }
+          ]
+        }
+      ]
+    },
+    "skeletonCards": {
+      "path": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+      "blocks": [
+        {
+          "name": "StyledSkeletonCardContainer",
+          "lines": [
+            "  background-color: ${themeCssVariables.background.secondary};",
+            "  border: 1px solid ${themeCssVariables.background.quaternary};",
+            "  border-radius: ${themeCssVariables.border.radius.sm};",
+            "  box-shadow:",
+            "    0px 4px 8px 0px ${themeCssVariables.color.gray2},",
+            "    0px 0px 4px 0px ${themeCssVariables.color.gray2};",
+            "  color: ${themeCssVariables.font.color.primary};",
+            "  margin-bottom: ${themeCssVariables.spacing[2]};"
+          ],
+          "start": 6,
+          "end": 14,
+          "rules": [
+            {
+              "text": "background-color: ${themeCssVariables.background.secondary};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 7
+            },
+            {
+              "text": "border: 1px solid ${themeCssVariables.background.quaternary};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 8
+            },
+            {
+              "text": "border-radius: ${themeCssVariables.border.radius.sm};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 9
+            },
+            {
+              "text": "box-shadow:",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 10
+            },
+            {
+              "text": "0px 4px 8px 0px ${themeCssVariables.color.gray2},",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 11
+            },
+            {
+              "text": "0px 0px 4px 0px ${themeCssVariables.color.gray2};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 12
+            },
+            {
+              "text": "color: ${themeCssVariables.font.color.primary};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 13
+            },
+            {
+              "text": "margin-bottom: ${themeCssVariables.spacing[2]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnLoadingSkeletonCards.tsx",
+              "line": 14
+            }
+          ]
+        }
+      ]
+    },
+    "skeletonCard": {
+      "path": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+      "blocks": [
+        {
+          "name": "StyledSkeletonIconAndText",
+          "lines": [
+            "  display: flex;",
+            "  gap: ${themeCssVariables.spacing[1]};"
+          ],
+          "start": 11,
+          "end": 13,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 12
+            },
+            {
+              "text": "gap: ${themeCssVariables.spacing[1]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "name": "StyledSkeletonTitle",
+          "lines": [
+            "  padding-left: ${themeCssVariables.spacing[1]};"
+          ],
+          "start": 16,
+          "end": 17,
+          "rules": [
+            {
+              "text": "padding-left: ${themeCssVariables.spacing[1]};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "name": "StyledBodyContainer",
+          "lines": [
+            "  display: flex;",
+            "  flex-direction: column;",
+            "  gap: ${themeCssVariables.spacing['0.5']};",
+            "  padding-bottom: 4px;",
+            "  padding-top: 4px;"
+          ],
+          "start": 20,
+          "end": 25,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 21
+            },
+            {
+              "text": "flex-direction: column;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 22
+            },
+            {
+              "text": "gap: ${themeCssVariables.spacing['0.5']};",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 23
+            },
+            {
+              "text": "padding-bottom: 4px;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 24
+            },
+            {
+              "text": "padding-top: 4px;",
+              "file": "object-record/record-board/record-board-column/components/RecordBoardColumnCardContainerSkeletonLoader.tsx",
+              "line": 25
+            }
+          ]
+        }
+      ]
+    },
+    "newRecordButton": {
+      "path": "object-record/record-board/record-board-column/components/RecordBoardColumnNewRecordButton.tsx",
+      "blocks": []
+    },
+    "card": {
+      "path": "object-record/record-card/components/RecordCard.tsx",
+      "blocks": []
+    },
+    "cardHeader": {
+      "path": "object-record/record-card/components/RecordCardHeaderContainer.tsx",
+      "blocks": []
+    },
+    "cardBody": {
+      "path": "object-record/record-card/components/RecordCardBodyContainer.tsx",
+      "blocks": [
+        {
+          "name": "StyledCardBodyContainer",
+          "lines": [
+            "  display: flex;",
+            "  flex-direction: column;",
+            "  gap: ${themeCssVariables.spacing['0.5']};",
+            "  padding: ${({ padding }) =>",
+            "    padding ??",
+            "    `0 ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]} 10px`};"
+          ],
+          "start": 4,
+          "end": 10,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-card/components/RecordCardBodyContainer.tsx",
+              "line": 5
+            },
+            {
+              "text": "flex-direction: column;",
+              "file": "object-record/record-card/components/RecordCardBodyContainer.tsx",
+              "line": 6
+            },
+            {
+              "text": "gap: ${themeCssVariables.spacing['0.5']};",
+              "file": "object-record/record-card/components/RecordCardBodyContainer.tsx",
+              "line": 7
+            },
+            {
+              "text": "padding: ${({ padding }) =>",
+              "file": "object-record/record-card/components/RecordCardBodyContainer.tsx",
+              "line": 8
+            },
+            {
+              "text": "`0 ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]} 10px`};",
+              "file": "object-record/record-card/components/RecordCardBodyContainer.tsx",
+              "line": 10
+            }
+          ]
+        }
+      ]
+    },
+    "cardHeaderText": {
+      "path": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+      "blocks": [
+        {
+          "name": "StyledCompactIconContainer",
+          "lines": [
+            "  align-items: center;",
+            "  display: flex;",
+            "  justify-content: center;",
+            "  margin-left: ${themeCssVariables.spacing[1]};"
+          ],
+          "start": 29,
+          "end": 33,
+          "rules": [
+            {
+              "text": "align-items: center;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 30
+            },
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 31
+            },
+            {
+              "text": "justify-content: center;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 32
+            },
+            {
+              "text": "margin-left: ${themeCssVariables.spacing[1]};",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 33
+            }
+          ]
+        },
+        {
+          "name": "StyledCheckboxContainer",
+          "lines": [
+            "  margin-left: auto;"
+          ],
+          "start": 36,
+          "end": 37,
+          "rules": [
+            {
+              "text": "margin-left: auto;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 37
+            }
+          ]
+        },
+        {
+          "name": "StyledRecordChipContainer",
+          "lines": [
+            "  display: flex;",
+            "  flex: 1 1 auto;",
+            "  overflow: hidden;"
+          ],
+          "start": 40,
+          "end": 43,
+          "rules": [
+            {
+              "text": "display: flex;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 41
+            },
+            {
+              "text": "flex: 1 1 auto;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 42
+            },
+            {
+              "text": "overflow: hidden;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx",
+              "line": 43
+            }
+          ]
+        }
+      ]
+    },
+    "cardBodyFields": {
+      "path": "object-record/record-board/record-board-card/components/RecordBoardCardBody.tsx",
+      "blocks": []
+    },
+    "boardCard": {
+      "path": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+      "blocks": [
+        {
+          "name": "StyledCardContainer",
+          "lines": [
+            "  position: relative;",
+            "  transform: ${({ isPrimaryMultiDrag }) =>",
+            "    isPrimaryMultiDrag ? 'scale(1.02)' : 'none'};",
+            "  z-index: ${({ isPrimaryMultiDrag }) => (isPrimaryMultiDrag ? '10' : 'auto')};"
+          ],
+          "start": 33,
+          "end": 37,
+          "rules": [
+            {
+              "text": "position: relative;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+              "line": 34
+            },
+            {
+              "text": "transform: ${({ isPrimaryMultiDrag }) =>",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+              "line": 35
+            },
+            {
+              "text": "isPrimaryMultiDrag ? 'scale(1.02)' : 'none'};",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+              "line": 36
+            },
+            {
+              "text": "z-index: ${({ isPrimaryMultiDrag }) => (isPrimaryMultiDrag ? '10' : 'auto')};",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+              "line": 37
+            }
+          ]
+        },
+        {
+          "name": "StyledBoardCardWrapper",
+          "lines": [
+            "  padding-bottom: ${themeCssVariables.spacing[2]};",
+            "  width: 100%;"
+          ],
+          "start": 40,
+          "end": 42,
+          "rules": [
+            {
+              "text": "padding-bottom: ${themeCssVariables.spacing[2]};",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+              "line": 41
+            },
+            {
+              "text": "width: 100%;",
+              "file": "object-record/record-board/record-board-card/components/RecordBoardCard.tsx",
+              "line": 42
+            }
+          ]
+        }
+      ]
+    },
+    "laneChip": {
+      "path": "object-record/record-group/components/RecordGroupChip.tsx",
+      "blocks": []
+    },
+    "fetchMore": {
+      "path": "object-record/record-board/components/RecordBoardFetchMoreInViewTriggerComponent.tsx",
+      "blocks": [
+        {
+          "name": "StyledFetchMoreTriggerDiv",
+          "lines": [
+            "  max-width: ${({ width }) => width}px;",
+            "  min-width: ${({ width }) => width}px;"
+          ],
+          "start": 22,
+          "end": 24,
+          "rules": [
+            {
+              "text": "max-width: ${({ width }) => width}px;",
+              "file": "object-record/record-board/components/RecordBoardFetchMoreInViewTriggerComponent.tsx",
+              "line": 23
+            },
+            {
+              "text": "min-width: ${({ width }) => width}px;",
+              "file": "object-record/record-board/components/RecordBoardFetchMoreInViewTriggerComponent.tsx",
+              "line": 24
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "constants": {
+    "RECORD_BOARD_COLUMN_WIDTH": {
+      "value": "200",
+      "file": "object-record/record-board/constants/RecordBoardColumnWidth.ts",
+      "line": 1
+    },
+    "RECORD_BOARD_COLUMN_MIN_WIDTH": {
+      "value": "150",
+      "file": "object-record/record-board/constants/RecordBoardColumnMinWidth.ts",
+      "line": 1
+    },
+    "RECORD_BOARD_COLUMN_MAX_WIDTH": {
+      "value": "400",
+      "file": "object-record/record-board/constants/RecordBoardColumnMaxWidth.ts",
+      "line": 1
+    },
+    "RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH": {
+      "value": "17",
+      "file": "object-record/record-board/constants/RecordBoardColumnPaddingAndBorderWidth.ts",
+      "line": 1
+    },
+    "RECORD_BOARD_QUERY_PAGE_SIZE": {
+      "value": "10",
+      "file": "object-record/record-board/constants/RecordBoardQueryPageSize.ts",
+      "line": 1
+    },
+    "RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME": {
+      "value": "'--record-board-column-width'",
+      "file": "object-record/record-board/constants/RecordBoardColumnWidthCssVariableName.ts",
+      "line": 1
+    },
+    "SKELETON_HEIGHT_SIZES": {
+      "value": "{ xs: 13, s: 16, m: 24, l: 32, xl: 40, } as const",
+      "file": "twenty-ui:primitives/feedback/Skeleton/constants/SKELETON_HEIGHT_SIZES.ts",
+      "line": 1
+    }
+  },
+  "boardCardHeights": [
+    {
+      "text": "const BOARD_CARD_HEADER_HEIGHT = 32 + 8 + 4;",
+      "file": "object-record/record-board/components/RecordBoardFetchMoreInViewTriggerComponent.tsx",
+      "line": 28
+    },
+    {
+      "text": "const BOARD_CARD_FIELD_ROW_HEIGHT = SKELETON_HEIGHT_SIZES.s + 8 + 2;",
+      "file": "object-record/record-board/components/RecordBoardFetchMoreInViewTriggerComponent.tsx",
+      "line": 31
+    },
+    {
+      "text": "const BOARD_CARD_CHROME_HEIGHT = 8 + 2 + 8;",
+      "file": "object-record/record-board/components/RecordBoardFetchMoreInViewTriggerComponent.tsx",
+      "line": 34
+    }
+  ]
+}
