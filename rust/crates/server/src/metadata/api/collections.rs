@@ -729,16 +729,47 @@ mod collection_tests {
             .bind(agent)
             .bind(now + chrono::Duration::days(1))
             .bind(now - back)
-            .bind(if revoked { Some(now) } else { None::<chrono::DateTime<chrono::Utc>> })
+            .bind(if revoked {
+                Some(now)
+            } else {
+                None::<chrono::DateTime<chrono::Utc>>
+            })
             .execute(pool)
             .await
             .expect("insert session");
         }
 
         let pool = &fx.state.core_pool;
-        seed_session(pool, user_id, fx.workspace_id, "UA-old", chrono::Duration::hours(2), false, now).await;
-        seed_session(pool, user_id, fx.workspace_id, "UA-new", chrono::Duration::zero(), false, now).await;
-        seed_session(pool, user_id, fx.workspace_id, "UA-gone", chrono::Duration::zero(), true, now).await;
+        seed_session(
+            pool,
+            user_id,
+            fx.workspace_id,
+            "UA-old",
+            chrono::Duration::hours(2),
+            false,
+            now,
+        )
+        .await;
+        seed_session(
+            pool,
+            user_id,
+            fx.workspace_id,
+            "UA-new",
+            chrono::Duration::zero(),
+            false,
+            now,
+        )
+        .await;
+        seed_session(
+            pool,
+            user_id,
+            fx.workspace_id,
+            "UA-gone",
+            chrono::Duration::zero(),
+            true,
+            now,
+        )
+        .await;
 
         let other_user = Uuid::new_v4();
         sqlx::query("INSERT INTO core.user (id, email, \"passwordHash\", \"isEmailVerified\") VALUES ($1, $2, 'x', true)")
@@ -747,7 +778,16 @@ mod collection_tests {
             .execute(pool)
             .await
             .expect("insert other user");
-        seed_session(pool, other_user, fx.workspace_id, "UA-other", chrono::Duration::zero(), false, now).await;
+        seed_session(
+            pool,
+            other_user,
+            fx.workspace_id,
+            "UA-other",
+            chrono::Duration::zero(),
+            false,
+            now,
+        )
+        .await;
 
         let (data, codes) = run(
             &fx,
@@ -756,8 +796,14 @@ mod collection_tests {
         )
         .await;
         assert!(codes.is_empty(), "{codes:?}");
-        let sessions = data["currentUserSessions"].as_array().expect("sessions array");
-        assert_eq!(sessions.len(), 2, "revoked and other-user rows are filtered out");
+        let sessions = data["currentUserSessions"]
+            .as_array()
+            .expect("sessions array");
+        assert_eq!(
+            sessions.len(),
+            2,
+            "revoked and other-user rows are filtered out"
+        );
 
         assert_eq!(sessions[0]["__typename"], "UserSession");
         assert_eq!(sessions[0]["userAgent"], "UA-new");
