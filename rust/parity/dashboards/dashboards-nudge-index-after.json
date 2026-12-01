@@ -1,0 +1,8 @@
+[
+  {
+    "route": "show",
+    "path": "/object/dashboard/21e5571b-36e2-431f-99f1-8d0ab3fedb4f",
+    "json": "parity/dashboards/dashboards-nudge-show-after.json",
+    "png": "parity/dashboards/dashboards-nudge-show-after.png"
+  }
+]

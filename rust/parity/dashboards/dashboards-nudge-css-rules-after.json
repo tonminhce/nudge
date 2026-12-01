@@ -1,0 +1,31 @@
+[
+  {
+    "selector": "*",
+    "decls": {
+      "box-sizing": "border-box"
+    }
+  },
+  {
+    "selector": ".widget-card-content",
+    "decls": {
+      "box-sizing": "border-box",
+      "display": "grid",
+      "grid-template-columns": "minmax(0px, 1fr)",
+      "height": "100%",
+      "margin-top": "var(--t-spacing-2)",
+      "min-height": "0px",
+      "overflow-x": "hidden",
+      "overflow-y": "hidden",
+      "padding-block-start": "",
+      "padding-block-end": "",
+      "padding-inline-start": "",
+      "padding-inline-end": ""
+    }
+  },
+  {
+    "selector": ".widget-header-less .widget-card-content",
+    "decls": {
+      "margin-top": "var(--t-spacing-0)"
+    }
+  }
+]

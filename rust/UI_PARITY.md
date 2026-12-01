@@ -3415,3 +3415,151 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+## Live dashboards-plane measurement (2026-12-01, dashboards-plane lane)
+
+Evidence in `parity/dashboards/`: reference
+`dashboards-reference-records-2026-12-01.json` (`/objects/dashboards`, 295 nodes,
+authenticated session) and `dashboards-reference-dashboards-route-2026-12-01.json`
+(`/dashboards`, the reference's own 404). Port before:
+`dashboards-nudge-show-before.json`, `dashboards-nudge-records-before.json`,
+`dashboards-nudge-dashboards-route-before.json`. Port after:
+`dashboards-nudge-show-light-after.json` (light, 1440x900) and
+`dashboards-nudge-show-after.json` (same route, dark),
+`dashboards-nudge-empty-light-after.json` (first-widget placeholder, full shell) and
+`dashboards-nudge-empty-grid-after.json` (same placeholder, `.react-grid-item` root),
+`dashboards-nudge-css-rules-light-after.json` (rules matched by `.page-layout-grid`),
+and `port-layout-2026-12-01.json` (the wire payload the parser test reads).
+`dashboards-reference-list-2026-12-01.json` is a pre-auth `/welcome` redirect and is
+not evidence. Capture: `tools/capture-dashboards.mjs` with `PARITY_MODE`,
+`PARITY_THEME`, `PARITY_ROOT`, `PARITY_SUFFIX`, `PARITY_ROUTES`, `PARITY_CSS_TARGET`
+(a JS expression, not a selector).
+
+Route truth was measured, not assumed. `/dashboards` is not a route in 2.61.0 - the
+reference serves its 404 there ("The page you're seeking is either gone or never was.
+Let's get you back on track"); the list lives at `/objects/dashboards` ("All
+Dashboards · 0", columns Title / Created by / Creation date / Last update, empty state
+"Add your first Dashboard" / "Use our API or add your first Dashboard manually" / "Add
+a Dashboard"); the detail is `/object/dashboard/:id`. The port fires the operations
+the reference list fired (`FindManyDashboards`, `AggregateDashboards`) plus
+`FindOnePageLayout` on the detail page.
+
+Measurement boundary: the live reference workspace holds zero DASHBOARD page layouts and
+its database is read-only, so no reference widget grid could be screenshotted.
+Everything structural is therefore taken from Twenty 2.61.0 source
+(`PageLayoutGridLayout.tsx:60-88`, `constants/PageLayoutGridMargin.ts`,
+`constants/PageLayoutGridRowHeight.ts`, `constants/PageLayoutGridItemZIndex.ts`,
+`WidgetCard.tsx:38-112`, `WidgetCardHeader.tsx`, `useWidgetRendererState.ts:50-66`,
+`NoDataLayer.tsx:22-32`, `PageLayoutWidgetNoDataDisplay.tsx:8-14`,
+`DashboardWidgetPlaceholder.tsx`) and then confirmed against the port's own wire
+capture and live pixels.
+
+Built: `crates/front-app/src/dashboard.rs` (route page, layout parser, grid, card
+shells, per-type content, placeholder, 12 tests) and
+`crates/front-app/assets/dashboard.css`, with one route line at
+`crates/front-app/src/app.rs:299`. The grid is CSS grid driven by `--widget-*` custom
+properties (`dashboard.rs:63`) rather than react-grid-layout: 12 columns of `minmax(0,
+1fr)`, `grid-auto-rows: 55px`, 8px gaps.
+
+Node diff on `/object/dashboard/21e5571b-36e2-431f-99f1-8d0ab3fedb4f` (8 widgets in the
+lane database: 6 GRAPH, 1 IFRAME, 1 STANDALONE_RICH_TEXT): 176 → 241 nodes. Grid
+containers 0 → 1, `.react-grid-item` 0 → 8, cards 0 → 8, headers 0 → 7 (the rich-text
+card is header-less), chart surfaces 0 → 6, iframe 0 → 1, rich-text document 0 → 1, titles
+0 → 7.
+
+Measured on the port, light, 1440x900:
+
+- `.page-layout-grid`: `grid-template-columns` 12 x 87.6562px, `grid-auto-rows` 55px,
+  row/column gap 8px, padding 8px, `box-sizing: border-box`, `user-select: none`,
+  `position: relative` (`PageLayoutGridLayout.tsx:60-67`; margin 8, rowHeight 55 and
+  z-index 2 come from the constants above).
+- `.react-grid-item`: 566.0 x 370.0, which is 6 columns (6 x 87.6562 + 5 x 8) by 6 rows
+  (6 x 55 + 5 x 8); `z-index: 2`, `user-select: auto`
+  (`PageLayoutGridLayout.tsx:76-78`).
+- framed card: radius 16px, `border-top: 1px solid color(display-p3 0.945 0.945 0.945)`
+  (= `border.color.light`), background `color(display-p3 0.988 0.988 0.988)` (=
+  `background.secondary`), `padding: 8px`, `cursor: auto` in view mode. The
+  header-less rich-text card measures `padding: 0px`, the `headerLess !== true` branch
+  of `WidgetCard.tsx:91-94`.
+- the 16px radius is not the 8px of `border.radius.md`: `--t-border-radius-md` is
+  re-declared inside `@supports (corner-shape: squircle)` at `tokens-light.css:1027`,
+  mirroring `twenty-ui/src/theme/theme-light.css:1046`. Both sides resolve the same
+  token, so this is parity, not drift.
+- card header: 24px tall (`spacing[6]`), `flex-shrink: 0`, `box-sizing: border-box`;
+  title 13px, weight 500, `font.color.primary`.
+- header-less types: `dashboard.rs:32-41` lists STANDALONE_RICH_TEXT, EMAIL_THREAD,
+  MESSAGE_CAMPAIGN_BODY, MESSAGE_CAMPAIGN_DETAILS, WORKFLOW, WORKFLOW_VERSION,
+  WORKFLOW_RUN and CHAT - set-equal to `useWidgetRendererState.ts:50-57`, hidden only
+  in view mode, which is all the port renders.
+- configured graph with no rows: `<text class="graph-widget-no-data">No data</text>` at
+  13px (`font.size.md`) filled with `--t-font-color-tertiary`, per
+  `NoDataLayer.tsx:26-31`.
+- the incomplete-config pill (No Data / Invalid URL, `dashboard.rs:43-46`) is
+  unreachable on this fixture because every graph carries a configuration and the
+  iframe a live URL; `dashboard.rs:798` and `:863` cover both labels and `:887`
+  asserts the tooltip copy only enters the DOM once the popup is open, which is also
+  how the reference behaves (`PageLayoutWidgetStatusDisplay.tsx:26-37` renders the
+  status inside the `Tooltip` portal).
+- first-widget placeholder (empty layout seeded in the lane database): item 379.7 x 244
+  = 4 columns x 4 rows, the `{x: 0, y: 0, w: 4, h: 4}` desktop geometry of
+  `DashboardWidgetPlaceholder.tsx`; card radius 16px, `cursor: pointer`; header slot
+  24px reading "Add Widget"; animated art 160 x 105.5 with a 130 x 82.4 moving layer;
+  copy "Add widget" at 16px/600 and "Click to add your first widget" at 12px,
+  line-height 17.94px, `font.color.tertiary`. Both themes were captured and all four
+  PNG paths return HTTP 200 from the bundle.
+
+Deviation from the lane's write scope, additive only and touching no other lane's file:
+four reference placeholder PNGs copied to
+`crates/front-app/assets/images/placeholders/`
+(`{background,dark-background}/no_widgets_bg.png`,
+`{moving-image,dark-moving-image}/no_widgets.png`), the `mod dashboard` line at
+`crates/front-app/src/main.rs:13`, and the stylesheet link at
+`crates/front-app/index.html:98`. `record_empty_state.rs` was not modified:
+`PlaceholderType` has no `NoWidgets` variant (`record_empty_state.rs:25-41`), so
+`dashboard.rs:612` builds the placeholder against the shared `.record-grid-empty*`
+classes in `empty-states.css` instead of the private
+`AnimatedPlaceholder`/`bind_placeholder_parallax` pair
+(`record_empty_state.rs:219-241`, `:266`).
+
+Gate: `cargo fmt --all` clean, `cargo test -j 2 -p nudge-front-app` 268/0 with 0
+warnings, `cargo clippy -j 2 -p nudge-front-app --all-targets` clean, `trunk build`
+re-hashed to `dashboard-808363ca56a000ae.css` with the new rules confirmed in `dist/`.
+
+Open tasks (outside this lane's files, each with the reference behaviour it must reach):
+
+1. No chart-data transport. The reference resolves widget data server-side
+   (`twenty-server/src/modules/dashboard/chart-data/services/{bar,pie,line}-chart-data.service.ts`)
+   from `query BarChartData($input: BarChartDataInput!)`
+   (`page-layout/widgets/graph/graphql/queries/barChartData.ts:3-6`); the port has
+   zero hits for `barChartData`, so every graph renders the `No data` layer. Landing
+   point: a dispatch arm beside
+   `crates/server/src/metadata/api/page_layouts.rs:95-106`.
+2. No way to add a widget. `page_layouts.rs:93-107` exposes queries plus update only -
+   nothing creates or deletes a tab or widget - and
+   `update_page_layout_with_tabs_and_widgets` (`:604`) requires every widget to
+   already exist: `require_uuid(widget_object.get("id"), "tabs[].widgets[].id")` at
+   `:707-710`, `fetch_widget(...).ok_or_else(widget_not_found)` at `:711-712`.
+3. `createDashboard` provisions no layout. Measured live on the port: the mutation
+   returns `pageLayoutId: null`, so a dashboard created through the product cannot
+   reach the empty state captured above (the capture needed a seeded `core.pageLayout`
+   + `core.pageLayoutTab`). The reference seeds its default dashboard with a
+   STANDALONE_RICH_TEXT welcome widget
+   (`page-layout/utils/createDefaultStandaloneRichTextWidget.ts:33-35`). Landing
+   point: a side effect in `crates/server/src/query/runner/create.rs:366`; the
+   mutation is advertised from `crates/server/src/query/entry/graphql.rs:4069-4073`
+   and `crates/server/src/metadata/api/schema.rs:414`.
+4. Wrong drawer target. `crates/front-app/src/command_menu.rs:262` maps
+   `GO_TO_DASHBOARDS` to `/dashboards`, which the reference serves as a 404; the
+   surface is `/objects/dashboards`.
+5. 404 copy differs. `crates/front-app/src/pages.rs:736-740` renders "Page not found" /
+   "Return to workspace"; on the same path the reference renders "The page you're
+   seeking is either gone or never was. Let's get you back on track" / "Back to
+   content".
+6. `PlaceholderType` (`crates/front-app/src/record_empty_state.rs:25-41`) has no
+   `NoWidgets` slug, so the dashboard placeholder duplicates two `<img>` elements
+   instead of reusing `AnimatedPlaceholder` (`:219-241`) and its parallax binder
+   (`:266`); the url helpers at `:205`/`:212` already take a slug.
+7. Edit-mode surface not ported (widget picker, drag, resize, tab bar, remove), pending
+   tasks 2 and 3 and an `isEditable` path into the card; the hover and border rules it
+   must reach are recorded above from `WidgetCard.tsx:100-112`.
+

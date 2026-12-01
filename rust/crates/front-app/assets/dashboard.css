@@ -43,7 +43,12 @@
   grid-row-start: var(--widget-row-start);
   min-height: 0;
   min-width: 0;
+  user-select: auto;
   z-index: 2;
+}
+
+.react-grid-item.react-draggable-dragging {
+  user-select: none;
 }
 
 .widget {
