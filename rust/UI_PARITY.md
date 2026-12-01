@@ -703,3 +703,22 @@ colour token and the toolbar surfaces, tracked by the icon-colors and animation-
 Build note: the front bundle must be built with its own CARGO_TARGET_DIR while other lanes build
 the same crates from their own worktrees; the shared target directory serves stale front-ui
 artifacts and produces `could not find color in icons` errors that do not exist in the source.
+
+### Objects plane wire diff after the backend surface merge (2026-12-01)
+
+`rust/tools/compare-objects-plane-wire.py` between the fresh captures
+(reference-people-wire-final-2026-12-01.json against nudge-people-wire-objects-parity-2026-12-01.json)
+shows 10 shared operations, and the reference-only list is the remaining backend surface:
+
+- analytics (TrackAnalytics)
+- applications (FindManyApplications)
+- connected-accounts (MyConnectedAccounts)
+- front-components (FindManyFrontComponents)
+- logic-functions (FindManyLogicFunctions)
+- navigation-menu-items (FindManyNavigationMenuItems)
+- object-metadata (ObjectMetadataItems / findMinimalMetadata shape)
+- record-created-by-member (FindOneWorkspaceMember)
+- record-form-page-layouts and record-page-layouts (the reference sends both through
+  `getPageLayouts(pageLayoutType:)`, Nudge must match that root field)
+- record-total-count (AggregatePeople)
+- user-exists (CheckUserExists)
