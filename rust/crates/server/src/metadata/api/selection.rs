@@ -4473,4 +4473,66 @@ mod tests {
         );
         assert!(variable.is_empty(), "{variable:?}");
     }
+
+    #[test]
+    fn chart_data_input_matches_the_reference_shape() {
+        let valid = messages(
+            "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } hasTooManyGroups formattedToRawLookup } }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{"configurationType":"PIE_CHART"}
+            }}),
+        );
+        assert!(valid.is_empty(), "{valid:?}");
+    }
+
+    #[test]
+    fn chart_data_missing_configuration_is_the_reference_message() {
+        let document = "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } } }";
+        let variables =
+            json!({"input": {"objectMetadataId": "00000000-0000-4000-8000-000000000001"}});
+        let (codes, coerce) = codes_and_coercion(document, variables.clone());
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(document, variables),
+            vec!["Field \"configuration\" of required type \"JSON!\" was not provided."]
+        );
+    }
+
+    #[test]
+    fn chart_data_missing_input_argument_is_required() {
+        assert_eq!(
+            messages("query{ barChartData{ data } }", json!({})),
+            vec![
+                "Field \"barChartData\" argument \"input\" of type \"BarChartDataInput!\" is required, but it was not provided."
+            ]
+        );
+    }
+
+    #[test]
+    fn chart_data_requires_a_selection_and_rejects_unknown_output_fields() {
+        let missing = messages(
+            "query C($input: BarChartDataInput!){ barChartData(input:$input) }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{}
+            }}),
+        );
+        assert!(
+            missing[0]
+                .starts_with("Field \"barChartData\" of type \"BarChartData!\" must have a selection"),
+            "{missing:?}"
+        );
+        let unknown = hidden_messages(
+            "query C($input: BarChartDataInput!){ barChartData(input:$input){ bogusZzz } }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{}
+            }}),
+        );
+        assert!(unknown
+            .iter()
+            .any(|message| message.contains("Cannot query field \"bogusZzz\" on type \"BarChartData\"")));
+    }
 }
