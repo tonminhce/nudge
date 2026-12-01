@@ -329,7 +329,10 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .view-tab { height: 28px; padding: 0 10px; border: 0; border-radius: 4px; color: var(--t-font-color-secondary); background: transparent; }
 .view-tab.active { color: var(--t-font-color-primary); background: var(--t-background-tertiary); font-weight: 500; }
 .record-table { width: 100%; min-width: var(--record-min-width, 0); border-collapse: collapse; table-layout: fixed; }
-.record-table-head, .record-table-row, .record-table-add-new, .record-table-aggregates { display: grid; height: 32px; grid-template-columns: var(--record-columns, 32px 210px 150px 32px); align-items: center; border-bottom: 1px solid var(--t-color-gray5); }
+.record-table-head, .record-table-row, .record-table-add-new, .record-table-aggregates { display: grid; height: 32px; grid-template-columns: var(--record-columns, 32px 210px 150px 32px); align-items: center; }
+.record-table-row, .record-table-add-new, .record-table-aggregates { border-bottom: 1px solid var(--t-border-color-light); }
+.record-table-head { align-items: start; }
+.record-table-head > [role=columnheader] { box-sizing: border-box; height: 32px; border-bottom: 1px solid var(--t-border-color-light); }
 .record-table-body { position: relative; max-height: calc(100vh - 250px); overflow: auto; }
 .record-table-row { position: absolute; left: 0; right: 0; cursor: pointer; }
 .record-table-row { background: transparent; }

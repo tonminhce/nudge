@@ -260,6 +260,26 @@ mod tests {
     }
 
     #[test]
+    fn the_reference_bob_diaz_id_seeds_the_pale_cyan_chip() {
+        assert_eq!(
+            string_to_theme_color("bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"),
+            "cyan"
+        );
+        assert_eq!(
+            string_to_theme_color_p3("bc41a498-9c3b-44b7-a7b4-29d3b31af2ed", 4, Scheme::Light),
+            color(Scheme::Light, "cyan", 4)
+        );
+        assert_eq!(
+            string_to_theme_color_p3("bc41a498-9c3b-44b7-a7b4-29d3b31af2ed", 12, Scheme::Light),
+            color(Scheme::Light, "cyan", 12)
+        );
+        assert_eq!(
+            string_to_theme_color("3334c409-eb3a-4d49-b367-dc926b621f1f"),
+            "red"
+        );
+    }
+
+    #[test]
     fn avatar_size_metrics_match_upstream() {
         let expected = [
             (AvatarSize::Xxl, "40px", "16px"),
