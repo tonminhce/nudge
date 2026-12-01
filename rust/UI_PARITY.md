@@ -3415,3 +3415,106 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+## Live workspace-switcher menu measurement (2026-12-01, workspace-switcher lane)
+
+Origins: reference `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, port
+`http://127.0.0.1:3119` (lane bundle served through `NUDGE_FRONTEND_DIST`), both 1440x900,
+theme System, route `/objects/people`. Evidence:
+`parity/drawer/workspace-switcher-reference.json`,
+`parity/drawer/workspace-switcher-nudge-before.json` and
+`parity/drawer/workspace-switcher-nudge-after.json`, each with `-open`/`-closed` screenshots,
+plus `parity/drawer/workspace-switcher-diff-before-after.json` (50 entries) and
+`parity/drawer/workspace-switcher-diff-after.json` (12 entries). Each capture now carries a
+`pages` block with the Themes, Open-records-in and More states, written by
+`tools/capture-workspace-switcher.mjs` under `CAPTURE_PAGES=1`; the item sweep is scoped to the
+popover root, so a closed port menu no longer contributes the shell's View-type menu items.
+
+### Reference behaviour
+
+The chip is a `div[role=button][tabindex=0][aria-haspopup=menu]` wrapper (154x28 at 8,9.5)
+around a 149.33x28 pill (radius 16, padding 3, gap 8, font-weight 500). One click opens a
+single portal at (13,6.5) 200x143, `[role=menu]`, radius 16, one border, box-shadow
+`2px 4px 16px` + `0 2px 4px`: header 198x33 (avatar, workspace name, 24x24 More button at
+180,12), then three 190x32 rows at x=18, y=44.5/78.5/112.5, radius 12, `role=menuitem`, roving
+tabindex 0/-1/-1 - `Theme . System`, `Open in . Side panel`, `Invite user`. The Invite row is an
+anchor to `/settings/members#invite` with `data-discover="true"`.
+
+| state | reference | port before | port after |
+| --- | --- | --- | --- |
+| chip click | opens the menu | dead button, no popover of its own | opens the menu |
+| popup | (13,6.5) 200x143 | extractor fell back to the View-type menu: (0,0,0,0), 30 items | (13,6.5) 200x143, 3 items |
+| rows | as above | - | same text, rects, radius, tabindex |
+| Themes page | same popup 200x143, no header, full-bleed back row 198x33, System/Dark/Light 190x32 with `aria-pressed`, `data-indicator="check"`, `data-selected` on the current choice, current choice focused | - | popup 200x143, back row 198x33, choices with the same attributes, focus `System` |
+| Open-records page | same popup 200x109, back row `Open records in`, Side panel/Full page | - | 200x109, focus `Side panel` |
+| More | second `[role=menu]` portal at (180,35.5) 200x42, `data-instant="click"`, More button flips `aria-expanded="true"`, focus `Log out` | - | in-surface panel at (18,45.5) 190x50, focus `Log out` |
+| Escape | closes, focus returns to the chip (`isChip: true`) | - | closes, focus on `.t-popover-trigger` |
+| outside click | closes | - | closes |
+| ArrowDown from open | focus `Open in . Side panel` | - | focus `Open in . Side panel` |
+| choosing a theme | `persistedColorSchemeState="System"`, zero new requests, no navigation | - | `nudge.theme=system`, `newRequests: []`, no navigation |
+
+The 50-entry before/after file is qualitative, not a node count: the before capture predates
+the scoped extractor, so its recorded "popover" is the pre-existing View-type menu and its chip
+text is the older fixture workspace (`NNudge workspace` against `MMy Workspace`).
+
+### Remaining reference/after diffs (12)
+
+All sit at the `front-ui` Popover layer rather than in the menu markup:
+`chip.attr.aria-haspopup` `menu` vs `dialog`; `chip.attr.role` `button` vs absent;
+`chip.attr.tabindex` `0` vs absent; `chip.style.display` `block` vs `flex`, with `alignItems`,
+`minWidth` and `cursor` following from that; `chip.style.width`/`chip.rect.w` 154 vs 149.33 -
+the port's trigger is the pill's parent with zero padding, so the wrapper level collapses;
+`popover.role` `menu` vs `dialog`; `popover.style.position` `static` vs `fixed`;
+`popover.style.zIndex` `auto` vs `2147483647`.
+
+### Open tasks
+
+1. Multi-workspace list and switching. `crates/front-app/src/layout.rs:522` gates the
+   `Create Workspace` row on `access.config.is_multi_workspace_enabled`, which
+   `crates/front-core/src/client_config.rs:59` hardcodes to `false` and
+   `crates/front-core/src/client_config.rs:141` asserts. There is no workspace-list query in
+   the port (`crates/front-app/src/auth.rs:461` selects `currentUserWorkspace { id ... }` only)
+   and no `switchWorkspace`/`switch_workspace` symbol anywhere in `crates/server/src`, so the
+   list-plus-switch state cannot be rendered until a server operation exists. Locally the
+   reference is in the same single-workspace state and shows no workspace list, which is what
+   the port now reproduces.
+2. Menu choices are not persisted to the member record.
+   `crates/server/src/metadata/api/roles.rs:1503` whitelists `locale`, `defaultAvatarUrl` and
+   `inboxNotificationLevel` for the update path; upstream writes `colorScheme` from
+   `packages/twenty-front/src/modules/workspace-member/hooks/useColorScheme.ts:31` and
+   `openRecordIn` from
+   `packages/twenty-front/src/modules/settings/experience/hooks/useOpenRecordInPreference.ts:10`.
+   The port's Theme and Open-in rows therefore reach `localStorage` only.
+3. `openRecordIn` is absent from the shell query (`crates/front-app/src/auth.rs:461`) and is
+   read through `setting_text(user, "openRecordIn")` at
+   `crates/front-app/src/settings.rs:1715`, so the menu and the Experience leaf share one local
+   value with no server round-trip.
+4. Boot theme fallback. `crates/front-app/src/app.rs:177` seeds the theme signal from
+   `read_storage("nudge.theme")` only, so a member who picks Dark in the menu elsewhere boots
+   into System here.
+5. More panel delivery. It renders in-surface (`.workspace-menu-nested`,
+   `crates/front-app/assets/drawer-tabs.css:441`, absolutely positioned inside the popover)
+   while the reference opens a second portal at (180,35.5) 200x42; the flyout needs
+   nested-popover/portal support in `crates/front-ui/src/components/popover.rs`.
+6. Trigger attributes. `crates/front-ui/src/components/popover.rs:526` emits
+   `aria-haspopup="dialog"` and offers no `role`/`tabindex` passthrough, and
+   `crates/front-ui/src/components/popover.rs:561` asserts that exact string, so closing the
+   chip diffs means editing front-ui plus its test - outside this lane's write scope.
+7. Popup role. `crates/front-ui/src/components/popover.rs:489` renders `role="dialog"` where
+   the reference popup is `role="menu"`.
+8. Popup positioning. The inline `position: fixed` set by the popover positioning code plus
+   `crates/front-app/assets/primitives.css:127-128` (`position: absolute`,
+   `z-index: var(--t-last-layer-z-index)`) produce `fixed`/`2147483647` against the reference's
+   `static`/`auto` inside its own positioner.
+9. Submenu DOM retention. The reference keeps the root rows mounted but hidden while a page is
+   open (their rects read 0,0,0,0 in the `pages` block), so a page-level sweep counts 3 items;
+   the port unmounts them and counts 0. The port additionally keeps three closed
+   `[role=menu]` popover roots at (0,0,0,0) from the shell chrome, which the reference does not
+   expose.
+10. Invite row. It is an anchor with `prevent_default()` plus the router action, matching the
+    reference's `data-discover` anchor, but the port has no client-router prefetch behind it, so
+    the destination loads on click rather than from a warmed cache.
+
+Gate on this lane's tree: `cargo fmt --all` clean, `cargo test -j 2 -p nudge-front-app`
+263 passed / 0 failed with no warnings, `cargo clippy -j 2 -p nudge-front-app --all-targets`
+with no warnings.

@@ -149,13 +149,14 @@ const POPOVER_EXTRACT = `(() => {
     };
   };
   const roles = ['menu', 'listbox', 'dialog', 'presentation'];
-  const chips = [...document.querySelectorAll('[role=menuitem], [role=menuitemradio], [role=option]')];
+  const allChips = [...document.querySelectorAll('[role=menuitem], [role=menuitemradio], [role=option]')];
   const roleRoots = [...document.querySelectorAll('[role=menu], [role=listbox], [role=dialog]')];
   let root = roleRoots.sort((a, b) => {
     const ra = a.getBoundingClientRect(); const rb = b.getBoundingClientRect();
     return rb.width * rb.height - ra.width * ra.height;
   })[0] ?? null;
-  if (!root && chips.length) root = chips[0].closest('[class]') ?? chips[0].parentElement;
+  if (!root && allChips.length) root = allChips[0].closest('[class]') ?? allChips[0].parentElement;
+  const chips = root ? allChips.filter((el) => root.contains(el)) : allChips;
   const active = document.activeElement;
   return JSON.stringify({
     popoverFound: Boolean(root),
@@ -387,6 +388,56 @@ try {
     }
   }
 
+  const pages = {};
+  if (process.env.CAPTURE_PAGES === '1') {
+    await pressKey('Escape', 'Escape', 27);
+    await session.settle(600);
+    const navigate = (kind, value) => `(() => {
+      const byLabel = ${JSON.stringify(kind === 'label')};
+      const roots = [...document.querySelectorAll('[role=menu], [role=listbox], [role=dialog]')].filter((el) => !el.hasAttribute('data-parity-pre') && el.getBoundingClientRect().width > 0);
+      const root = roots.sort((a, b) => {
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        return rb.width * rb.height - ra.width * ra.height;
+      })[0];
+      if (!root) return JSON.stringify({ found: false, reason: 'no-root' });
+      const wanted = ${JSON.stringify(String(value).toLowerCase())};
+      const list = byLabel
+        ? [...root.querySelectorAll('button[aria-label]')]
+        : [...root.querySelectorAll('[role=menuitem], [role=menuitemradio]')];
+      const match = byLabel
+        ? list.find((el) => (el.getAttribute('aria-label') ?? '').trim().toLowerCase() === wanted)
+        : list.find((el) => (el.textContent ?? '').trim().toLowerCase().startsWith(wanted));
+      if (!match) return JSON.stringify({ found: false, reason: 'no-match', options: list.map((el) => (el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 40)) });
+      const r = match.getBoundingClientRect();
+      match.click();
+      return JSON.stringify({ found: true, tag: match.tagName.toLowerCase(), text: (match.textContent ?? match.getAttribute('aria-label') ?? '').trim().slice(0, 60), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } });
+    })()`;
+    const steps = [
+      ['themes', 'text', 'theme'],
+      ['openIn', 'text', 'open in'],
+      ['more', 'label', 'More options'],
+    ];
+    for (const [name, kind, value] of steps) {
+      const reopenedPage = await openPopover();
+      if (!reopenedPage.found) {
+        pages[name] = { opened: false };
+        continue;
+      }
+      await session.settle(500);
+      const step = JSON.parse(await session.evaluate(navigate(kind, value)));
+      await session.settle(900);
+      const pagePopover = step.found ? JSON.parse(await session.evaluate(POPOVER_EXTRACT)) : { popoverFound: false };
+      const pageFocus = JSON.parse(await session.evaluate(`(() => {
+        const a = document.activeElement;
+        return JSON.stringify({ tag: a?.tagName.toLowerCase(), role: a?.getAttribute?.('role') ?? null, cls: a ? (a.getAttribute('class') ?? '').split(' ').filter(Boolean).slice(0, 3).join('.') : null, text: (a?.textContent ?? '').trim().slice(0, 40) });
+      })()`));
+      pages[name] = { opened: reopenedPage.found, navigate: step, focus: pageFocus, popover: pagePopover };
+      await pressKey('Escape', 'Escape', 27);
+      await session.settle(600);
+    }
+  }
+
   const result = {
     label: LABEL,
     href: before.href,
@@ -406,6 +457,7 @@ try {
     afterOutside,
     keyboard,
     selection,
+    pages,
     requests: requests.slice(0, 40),
   };
   writeFileSync(OUT, JSON.stringify(result, null, 2));
@@ -419,6 +471,7 @@ try {
     afterEscape,
     afterOutside,
     selection: { attempted: selection.attempted, picked: selection.picked?.text ?? null, newRequests: (selection.newRequests ?? []).map((r) => r.method + ' ' + r.url.slice(0, 70)), after: selection.after ?? null },
+    pages: Object.entries(pages).map(([name, page]) => ({ name, navigated: page.navigate?.found ?? false, to: page.navigate?.text ?? null, items: (page.popover?.items ?? []).map((i) => ({ t: i.text, role: i.role, h: i.rect.h, ti: i.attrs.tabindex ?? null })) })),
   }, null, 2));
 } catch (error) {
   if (error === PROBE_DONE) {

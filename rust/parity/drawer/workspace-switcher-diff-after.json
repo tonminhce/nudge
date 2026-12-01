@@ -1,0 +1,86 @@
+{
+  "left": "reference",
+  "right": "nudge",
+  "leftOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "rightOrigin": "http://127.0.0.1:3119",
+  "total": 12,
+  "byKind": {
+    "structure": 4,
+    "style": 7,
+    "size": 1
+  },
+  "diffs": [
+    {
+      "path": "chip.attr.aria-haspopup",
+      "kind": "structure",
+      "reference": "menu",
+      "nudge": "dialog"
+    },
+    {
+      "path": "chip.attr.role",
+      "kind": "structure",
+      "reference": "button",
+      "nudge": null
+    },
+    {
+      "path": "chip.attr.tabindex",
+      "kind": "structure",
+      "reference": "0",
+      "nudge": null
+    },
+    {
+      "path": "chip.style.display",
+      "kind": "style",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "path": "chip.style.alignItems",
+      "kind": "style",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "chip.style.width",
+      "kind": "style",
+      "reference": "154px",
+      "nudge": "149.328px"
+    },
+    {
+      "path": "chip.style.minWidth",
+      "kind": "style",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "chip.style.cursor",
+      "kind": "style",
+      "reference": "auto",
+      "nudge": "pointer"
+    },
+    {
+      "path": "chip.rect.w",
+      "kind": "size",
+      "reference": 154,
+      "nudge": 149.33
+    },
+    {
+      "path": "popover.role",
+      "kind": "structure",
+      "reference": "menu",
+      "nudge": "dialog"
+    },
+    {
+      "path": "popover.style.zIndex",
+      "kind": "style",
+      "reference": "auto",
+      "nudge": "2147483647"
+    },
+    {
+      "path": "popover.style.position",
+      "kind": "style",
+      "reference": "static",
+      "nudge": "fixed"
+    }
+  ]
+}

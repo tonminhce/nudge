@@ -1,0 +1,315 @@
+{
+  "left": "nudge-before",
+  "right": "nudge-after",
+  "leftOrigin": "http://127.0.0.1:3119",
+  "rightOrigin": "http://127.0.0.1:3119",
+  "total": 50,
+  "byKind": {
+    "content": 1,
+    "structure": 37,
+    "style": 11,
+    "size": 1
+  },
+  "diffs": [
+    {
+      "path": "chip.text",
+      "kind": "content",
+      "nudge-before": "NNudge workspace",
+      "nudge-after": "MMy Workspace"
+    },
+    {
+      "path": "chip.attr.aria-haspopup",
+      "kind": "structure",
+      "nudge-before": null,
+      "nudge-after": "dialog"
+    },
+    {
+      "path": "chip.attr.aria-expanded",
+      "kind": "structure",
+      "nudge-before": null,
+      "nudge-after": "false"
+    },
+    {
+      "path": "chip.style.gap",
+      "kind": "style",
+      "nudge-before": "8px",
+      "nudge-after": "normal"
+    },
+    {
+      "path": "chip.style.width",
+      "kind": "style",
+      "nudge-before": "154px",
+      "nudge-after": "149.328px"
+    },
+    {
+      "path": "chip.style.padding",
+      "kind": "style",
+      "nudge-before": "3px",
+      "nudge-after": "0px"
+    },
+    {
+      "path": "chip.style.borderRadius",
+      "kind": "style",
+      "nudge-before": "16px",
+      "nudge-after": "0px"
+    },
+    {
+      "path": "chip.style.border",
+      "kind": "style",
+      "nudge-before": "1px solid rgba(0, 0, 0, 0)",
+      "nudge-after": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "chip.style.fontWeight",
+      "kind": "style",
+      "nudge-before": "500",
+      "nudge-after": "400"
+    },
+    {
+      "path": "chip.rect.w",
+      "kind": "size",
+      "nudge-before": 154,
+      "nudge-after": 149.33
+    },
+    {
+      "path": "chip.avatar.found",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "popover.role",
+      "kind": "structure",
+      "nudge-before": "menu",
+      "nudge-after": "dialog"
+    },
+    {
+      "path": "popover.style.width",
+      "kind": "style",
+      "nudge-before": "208px",
+      "nudge-after": "200px"
+    },
+    {
+      "path": "popover.style.maxWidth",
+      "kind": "style",
+      "nudge-before": "none",
+      "nudge-after": "1430px"
+    },
+    {
+      "path": "popover.style.gap",
+      "kind": "style",
+      "nudge-before": "normal",
+      "nudge-after": "0px"
+    },
+    {
+      "path": "popover.style.overflow",
+      "kind": "style",
+      "nudge-before": "hidden",
+      "nudge-after": "auto"
+    },
+    {
+      "path": "popover.style.position",
+      "kind": "style",
+      "nudge-before": "absolute",
+      "nudge-after": "fixed"
+    },
+    {
+      "path": "popover.itemCount",
+      "kind": "structure",
+      "nudge-before": 30,
+      "nudge-after": 3
+    },
+    {
+      "path": "item.all people.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.table.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.kanban.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.calendar.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.list.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.create person.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.lists.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.emails.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.phones.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.created by.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.opportunities.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.message participants.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.company.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.tasks.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.updated by.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.notes.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.job title.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.chats.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.avatar file.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.events.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.last update.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.avatar.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.calendar event participants.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.calendar events.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.deleted at.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.name.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.linkedin.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.attachments.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.creation date.present",
+      "kind": "structure",
+      "nudge-before": true,
+      "nudge-after": false
+    },
+    {
+      "path": "item.themesystem.extra",
+      "kind": "structure",
+      "nudge-before": false,
+      "nudge-after": true
+    },
+    {
+      "path": "item.open inside panel.extra",
+      "kind": "structure",
+      "nudge-before": false,
+      "nudge-after": true
+    },
+    {
+      "path": "item.invite user.extra",
+      "kind": "structure",
+      "nudge-before": false,
+      "nudge-after": true
+    }
+  ]
+}
