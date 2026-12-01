@@ -1030,7 +1030,7 @@ fn record_table_drag_clone(drag: ColumnDragState, field: FieldMetadata, index: u
                 drag.drag
                     .get()
                     .filter(|state| state.index == index)
-                    .map(|state| format!("left: {}px; top: {}px; width: {}px; height: {}px; transform: translate({}px, 0px)",
+                    .map(|state| format!("left: {}px; top: {}px; width: {}px; height: {}px; translate: {}px 0px",
                         state.left.round(), state.top.round(), state.width.round(), state.height.round(), state.translate_x.round()))
             }
         >
