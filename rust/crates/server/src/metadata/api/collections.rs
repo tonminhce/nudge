@@ -670,6 +670,31 @@ mod collection_tests {
         .await;
         assert_eq!(codes, vec!["BAD_USER_INPUT".to_string()]);
 
+        let (data, codes) = run(
+            &fx,
+            "mutation { trackAnalytics(type: TRACK, event: \"record-drawer-opened\") { success } }",
+            json!({}),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["trackAnalytics"]["success"], true);
+
+        let (_, codes) = run(
+            &fx,
+            "mutation { trackAnalytics(type: TRACK, name: \"drawer\") { success } }",
+            json!({}),
+        )
+        .await;
+        assert_eq!(codes, vec!["BAD_USER_INPUT".to_string()]);
+
+        let (_, codes) = run(
+            &fx,
+            "mutation { trackAnalytics(type: PAGEVIEW, name: \"\") { success } }",
+            json!({}),
+        )
+        .await;
+        assert_eq!(codes, vec!["BAD_USER_INPUT".to_string()]);
+
         let (_, codes) = run(
             &fx,
             "mutation($email: String!, $password: String!, $origin: String!) { getLoginTokenFromCredentials(email: $email, password: $password, origin: $origin) { loginToken { token expiresAt } } }",

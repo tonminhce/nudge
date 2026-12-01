@@ -206,13 +206,17 @@ async fn execute_metadata_request(
         );
     }
     if selection::is_validated_root(&selected.field.name) {
-        let outcome = selection::validate(
+        let mut outcome = selection::validate(
             &selected.field,
             selected.kind,
             &raw_query,
             &execution_request.variables,
         );
         if !outcome.errors.is_empty() {
+            if !outcome.coerce && !has_bearer_token(&parts.headers) {
+                selection::hide_suggestions(&mut outcome.errors);
+            }
+
             return graphql_json_response(
                 selection::response_status(outcome.coerce),
                 &parts.headers,
@@ -649,6 +653,14 @@ fn negotiated_content_type(headers: &HeaderMap) -> &'static str {
     JSON_CONTENT_TYPE
 }
 
+fn has_bearer_token(headers: &HeaderMap) -> bool {
+    headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.strip_prefix("Bearer "))
+        .is_some_and(|token| !token.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -701,6 +713,23 @@ mod tests {
         assert!(!is_metadata_root_field("viewField"));
         assert!(!is_metadata_root_field("recordViews"));
         assert!(!is_metadata_root_field("unknownMetadataRoot"));
+    }
+
+    #[test]
+    fn an_empty_bearer_scheme_leaves_the_metadata_request_credential_less() {
+        let mut anonymous = HeaderMap::new();
+        anonymous.insert(
+            axum::http::header::AUTHORIZATION,
+            "Bearer ".parse().unwrap(),
+        );
+        assert!(!has_bearer_token(&anonymous));
+
+        let mut signed = HeaderMap::new();
+        signed.insert(
+            axum::http::header::AUTHORIZATION,
+            "Bearer token".parse().unwrap(),
+        );
+        assert!(has_bearer_token(&signed));
     }
 
     #[test]

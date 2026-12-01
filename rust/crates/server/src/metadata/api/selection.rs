@@ -410,7 +410,13 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "universalIdentifier",
             "updatedAt",
         ],
-        &[],
+        &[
+            ("fields", "ObjectFieldsConnection"),
+            ("fieldsList", "Field"),
+            ("indexMetadatas", "ObjectIndexMetadatasConnection"),
+            ("indexMetadataList", "Index"),
+            ("searchFieldMetadataList", "SearchField"),
+        ],
     ),
     (
         "ObjectConnection",
@@ -864,6 +870,24 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("getViewSorts", "ViewSort"),
     ("getViews", "View"),
     ("object", "Object"),
+    ("createManyViewFields", "ViewField"),
+    ("createOneField", "Field"),
+    ("createOneIndex", "Index"),
+    ("createOneObject", "Object"),
+    ("createView", "View"),
+    ("createViewField", "ViewField"),
+    ("createViewFilter", "ViewFilter"),
+    ("createViewSort", "ViewSort"),
+    ("deleteOneField", "Field"),
+    ("deleteOneIndex", "Index"),
+    ("deleteOneObject", "Object"),
+    ("deleteViewField", "ViewField"),
+    ("updateOneField", "Field"),
+    ("updateOneObject", "Object"),
+    ("updateView", "View"),
+    ("updateViewField", "ViewField"),
+    ("updateViewFilter", "ViewFilter"),
+    ("updateViewSort", "ViewSort"),
 ];
 
 const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
@@ -916,6 +940,16 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("getViews", "[View!]!"),
     ("object", "Object!"),
     ("objects", "ObjectConnection!"),
+    ("checkUserExists", "CheckUserExist!"),
+    ("currentUser", "User!"),
+    ("currentUserSessions", "[UserSession!]!"),
+    ("findManyApplications", "[Application!]!"),
+    ("findManyLogicFunctions", "[LogicFunction!]!"),
+    ("frontComponents", "[FrontComponent!]!"),
+    ("getPageLayouts", "[PageLayout!]!"),
+    ("minimalMetadata", "MinimalMetadata!"),
+    ("myConnectedAccounts", "[ConnectedAccountPublicDTO!]!"),
+    ("navigationMenuItems", "[NavigationMenuItem!]!"),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
@@ -954,6 +988,7 @@ const ARG_SPECS: &[ArgSet] = &[
             ("properties", "JSON", false, ""),
         ],
     ),
+    ("currentUser", &[]),
     ("currentUserSessions", &[]),
     ("myConnectedAccounts", &[]),
     ("frontComponents", &[]),
@@ -1456,6 +1491,9 @@ const INPUT_TYPES: &[InputEntry] = &[
         "CreateViewInput",
         &[
             ("id", "UUID", false, ""),
+            ("isPrivate", "Boolean", false, ""),
+            ("isSystemSideEffect", "Boolean", false, ""),
+            ("universalIdentifier", "UUID", false, ""),
             ("name", "String!", true, ""),
             ("objectMetadataId", "UUID!", true, ""),
             ("type", "ViewType", false, "E:ViewType"),
@@ -1843,6 +1881,7 @@ const INPUT_TYPES: &[InputEntry] = &[
         "UpdateViewInput",
         &[
             ("id", "UUID", false, ""),
+            ("isPrivate", "Boolean", false, ""),
             ("name", "String", false, ""),
             ("type", "ViewType", false, "E:ViewType"),
             ("icon", "String", false, ""),
@@ -2003,6 +2042,18 @@ fn element_type(type_ref: &str) -> &str {
     }
 }
 
+fn list_item_type(type_ref: &str) -> &str {
+    let inner = bare_type(type_ref);
+
+    match inner
+        .strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(']'))
+    {
+        Some(item) => item,
+        None => inner,
+    }
+}
+
 fn is_list_type(type_ref: &str) -> bool {
     bare_type(type_ref).starts_with('[')
 }
@@ -2145,6 +2196,55 @@ fn edit_distance(word: &str, option: &str, limit: usize) -> usize {
     previous[right.len()]
 }
 
+fn enum_values_of(enum_name: &str) -> &'static [&'static str] {
+    ENUM_VALUES
+        .iter()
+        .find(|(name, _)| *name == enum_name)
+        .map(|(_, values)| *values)
+        .unwrap_or_default()
+}
+
+fn enum_suggestion(word: &str, enum_name: &str) -> String {
+    let threshold = word.chars().count() / 2 + 1;
+    let mut matches: Vec<(usize, &str)> = enum_values_of(enum_name)
+        .iter()
+        .map(|option| (edit_distance(word, option, threshold), *option))
+        .filter(|(distance, _)| *distance <= threshold)
+        .collect();
+
+    matches.sort_by(|left, right| {
+        left.0
+            .cmp(&right.0)
+            .then(right.1.chars().count().cmp(&left.1.chars().count()))
+            .then(left.1.cmp(right.1))
+    });
+    matches.truncate(5);
+
+    let quoted: Vec<String> = matches
+        .iter()
+        .map(|(_, option)| format!("\"{option}\""))
+        .collect();
+    let joined = or_list(&quoted);
+
+    if joined.is_empty() {
+        return String::new();
+    }
+
+    format!(" Did you mean the enum value {joined}?")
+}
+
+fn or_list(items: &[String]) -> String {
+    let Some((last, head)) = items.split_last() else {
+        return String::new();
+    };
+
+    match head {
+        [] => last.clone(),
+        [only] => format!("{only} or {last}"),
+        _ => format!("{}, or {}", head.join(", "), last),
+    }
+}
+
 fn did_you_mean(word: &str, options: &[&str]) -> String {
     let threshold = word.chars().count() / 2 + 1;
     let mut matches: Vec<(usize, &str)> = options
@@ -2166,14 +2266,11 @@ fn did_you_mean(word: &str, options: &[&str]) -> String {
         .iter()
         .map(|(_, option)| format!("\"{option}\""))
         .collect();
-    let Some((last, head)) = quoted.split_last() else {
+    let joined = or_list(&quoted);
+
+    if joined.is_empty() {
         return String::new();
-    };
-    let joined = match head {
-        [] => last.clone(),
-        [only] => format!("{only} or {last}"),
-        _ => format!("{}, or {}", head.join(", "), last),
-    };
+    }
 
     format!(" Did you mean {joined}?")
 }
@@ -2196,6 +2293,32 @@ fn scalar_message(type_name: &str, value: &Value) -> Option<String> {
             "ID cannot represent a non-string and non-integer value: {value}"
         )),
         _ => None,
+    }
+}
+
+fn without_suggestion(message: &str) -> String {
+    let mut out = String::with_capacity(message.len());
+    let mut rest = message;
+
+    while let Some(index) = rest.find(" Did you mean") {
+        out.push_str(&rest[..index]);
+
+        let Some(tail) = rest[index..].find('?') else {
+            out.push_str(&rest[index..]);
+            rest = "";
+            break;
+        };
+
+        rest = &rest[index + tail + 1..];
+    }
+
+    out.push_str(rest);
+    out
+}
+
+pub fn hide_suggestions(errors: &mut [GraphQlError]) {
+    for error in errors {
+        error.message = without_suggestion(&error.message);
     }
 }
 
@@ -2248,6 +2371,18 @@ fn validate_input_value(
     outcome: &mut ValidationOutcome,
 ) {
     if value.is_null() {
+        if is_required(type_ref) {
+            push(
+                outcome,
+                from_var,
+                if from_var {
+                    format!("Expected non-nullable type \"{type_ref}\" not to be null.")
+                } else {
+                    format!("Expected value of type \"{type_ref}\", found null.")
+                },
+            );
+        }
+
         return;
     }
 
@@ -2255,10 +2390,10 @@ fn validate_input_value(
         match value {
             Value::Array(items) => {
                 for item in items {
-                    validate_input_value(item, element_type(type_ref), kind, from_var, outcome);
+                    validate_input_value(item, list_item_type(type_ref), kind, from_var, outcome);
                 }
             }
-            other => validate_input_value(other, element_type(type_ref), kind, from_var, outcome),
+            other => validate_input_value(other, list_item_type(type_ref), kind, from_var, outcome),
         }
 
         return;
@@ -2270,14 +2405,23 @@ fn validate_input_value(
                 push(
                     outcome,
                     from_var,
-                    format!("Value \"{text}\" does not exist in \"{enum_name}\" enum."),
+                    format!(
+                        "Value \"{text}\" does not exist in \"{enum_name}\" enum.{}",
+                        enum_suggestion(text, enum_name)
+                    ),
                 );
             }
+        } else if from_var {
+            push(
+                outcome,
+                true,
+                format!("Enum \"{enum_name}\" cannot represent non-string value: {value}."),
+            );
         } else {
             push(
                 outcome,
-                from_var,
-                format!("Expected value of type \"{type_ref}\", found {value}."),
+                false,
+                format!("Enum \"{enum_name}\" cannot represent non-enum value: {value}."),
             );
         }
 
@@ -2447,6 +2591,27 @@ pub fn validate(
         coerce: false,
         coercion: Vec::new(),
     };
+    if let Some((_, type_ref)) = ROOT_TYPE_TEXTS.iter().find(|(name, _)| *name == field.name) {
+        let leaf = SCALAR_TYPES.contains(&named_type(type_ref))
+            || ENUM_VALUES
+                .iter()
+                .any(|(name, _)| *name == named_type(type_ref));
+
+        if field.selection.is_empty() && !leaf {
+            outcome.errors.push(GraphQlError::validation(format!(
+                "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
+                field.name, field.name
+            )));
+        }
+
+        if !field.selection.is_empty() && leaf {
+            outcome.errors.push(GraphQlError::validation(format!(
+                "Field \"{}\" must not have a selection since type \"{type_ref}\" has no subfields.",
+                field.name
+            )));
+        }
+    }
+
     validate_arguments(
         field,
         kind == OperationKind::Mutation,
@@ -2455,17 +2620,10 @@ pub fn validate(
         &mut outcome,
     );
 
-    if field.selection.is_empty() {
-        if let Some((_, type_ref)) = ROOT_TYPE_TEXTS.iter().find(|(name, _)| *name == field.name) {
-            if !SCALAR_TYPES.contains(&named_type(type_ref)) {
-                outcome.errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
-                    field.name, field.name
-                )));
-            }
+    if !field.selection.is_empty() {
+        if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
+            validate_selection(&field.selection, type_name, &mut outcome.errors);
         }
-    } else if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
-        validate_selection(&field.selection, type_name, &mut outcome.errors);
     }
 
     if outcome.errors.is_empty() {
@@ -2639,5 +2797,854 @@ mod tests {
 
         let (codes, _) = probe("query{ currentUserSessions{ tokenHash } }", json!({}));
         assert_eq!(codes[0].0, GRAPHQL_VALIDATION_FAILED);
+    }
+
+    fn outcome_of(query: &str, variables: Value) -> ValidationOutcome {
+        let body = GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        };
+        let raw = query.to_string();
+        let request = parse_request(body).expect("parse");
+        let selected = select_operation(&request).expect("select");
+        validate(&selected.field, selected.kind, &raw, &request.variables)
+    }
+
+    fn messages(query: &str, variables: Value) -> Vec<String> {
+        outcome_of(query, variables)
+            .errors
+            .iter()
+            .map(|error| error.message.clone())
+            .collect()
+    }
+
+    fn codes_and_coercion(query: &str, variables: Value) -> (Vec<&'static str>, bool) {
+        let outcome = outcome_of(query, variables);
+        let codes: Vec<&'static str> = outcome.errors.iter().map(|error| error.code).collect();
+        (codes, outcome.coerce)
+    }
+
+    fn hidden_messages(query: &str, variables: Value) -> Vec<String> {
+        let mut outcome = outcome_of(query, variables);
+        hide_suggestions(&mut outcome.errors);
+
+        outcome
+            .errors
+            .iter()
+            .map(|error| error.message.clone())
+            .collect()
+    }
+
+    #[test]
+    fn requests_without_a_credential_lose_every_validation_suggestion() {
+        assert_eq!(
+            hidden_messages("query{ getViews(viewTypes:[KANBA]){ id } }", json!({})),
+            vec!["Value \"KANBA\" does not exist in \"ViewType\" enum."]
+        );
+        assert_eq!(
+            hidden_messages("query{ getViews(viewType:1){ id } }", json!({})),
+            vec!["Unknown argument \"viewType\" on field \"Query.getViews\"."]
+        );
+        assert_eq!(
+            hidden_messages("query{ getViews }", json!({})),
+            vec!["Field \"getViews\" of type \"[View!]!\" must have a selection of subfields."]
+        );
+        assert_eq!(
+            hidden_messages(
+                "mutation{ createView(input:{namx:\"a\"}){ id } }",
+                json!({})
+            ),
+            vec![
+                "Field \"CreateViewInput.name\" of required type \"String!\" was not provided.",
+                "Field \"CreateViewInput.objectMetadataId\" of required type \"UUID!\" was not provided.",
+                "Field \"CreateViewInput.icon\" of required type \"String!\" was not provided.",
+                "Field \"namx\" is not defined by type \"CreateViewInput\"."
+            ]
+        );
+    }
+
+    #[test]
+    fn variable_coercion_errors_keep_their_suggestions() {
+        let outcome = outcome_of(
+            "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }",
+            json!({"viewTypes": ["KANBA"]}),
+        );
+        assert!(outcome.coerce);
+        assert_eq!(
+            outcome
+                .errors
+                .iter()
+                .map(|error| error.message.clone())
+                .collect::<Vec<String>>(),
+            vec![
+                "Value \"KANBA\" does not exist in \"ViewType\" enum. Did you mean the enum value \"KANBAN\"?"
+            ]
+        );
+    }
+
+    #[test]
+    fn only_the_suggestion_clause_between_spaces_and_a_question_mark_is_cut() {
+        let mut errors = vec![
+            GraphQlError::validation("Field \"x\" Did you mean \"y\""),
+            GraphQlError::validation("a Did you mean b? c Did you mean d? e"),
+        ];
+        hide_suggestions(&mut errors);
+        assert_eq!(errors[0].message, "Field \"x\" Did you mean \"y\"");
+        assert_eq!(errors[1].message, "a c e");
+    }
+
+    #[test]
+    fn view_roots_reject_subfields_the_reference_does_not_expose() {
+        assert_eq!(
+            messages("query{ getViews{ edges{ node{ id } } } }", json!({})),
+            vec!["Cannot query field \"edges\" on type \"View\"."]
+        );
+        assert_eq!(
+            messages("query{ getViews{ bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"View\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getViewFields(viewId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewField\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getViewFilters(viewId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewFilter\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getViewSorts(viewId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewSort\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getViewGroups(viewId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewGroup\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getViewFilterGroups(viewId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewFilterGroup\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getViewFieldGroups(viewId:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewFieldGroup\"."]
+        );
+    }
+
+    #[test]
+    fn view_family_selections_the_reference_accepts_stay_clean() {
+        for query in [
+            "query{ getViews{ id name key objectMetadataId viewFields{ id } } }",
+            "query{ getViewFields(viewId:\"00000000-0000-4000-8000-000000000001\"){ id fieldMetadataId viewId position } }",
+            "query{ getViewFilters(viewId:\"00000000-0000-4000-8000-000000000001\"){ id viewFilterGroupId } }",
+            "query{ getViewSorts(viewId:\"00000000-0000-4000-8000-000000000001\"){ id fieldMetadataId direction } }",
+            "query{ getViewGroups(viewId:\"00000000-0000-4000-8000-000000000001\"){ id fieldValue position isVisible } }",
+        ] {
+            let (codes, coerce) = codes_and_coercion(query, json!({}));
+            assert!(codes.is_empty(), "{query} -> {codes:?}");
+            assert!(!coerce, "{query}");
+        }
+    }
+
+    #[test]
+    fn missing_view_family_arguments_report_the_reference_contract() {
+        assert_eq!(
+            messages("query{ getViewFields{ id } }", json!({})),
+            vec![
+                "Field \"getViewFields\" argument \"viewId\" of type \"String!\" is required, but it was not provided."
+            ]
+        );
+        assert!(
+            messages("query{ getViewFilters{ id } }", json!({})).is_empty(),
+            "the reference declares getViewFilters(viewId: String)"
+        );
+        assert_eq!(
+            messages("query{ getViewFilterGroup{ id } }", json!({})),
+            vec![
+                "Field \"getViewFilterGroup\" argument \"id\" of type \"String!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages("query{ getPageLayoutTabs{ id } }", json!({})),
+            vec![
+                "Field \"getPageLayoutTabs\" argument \"pageLayoutId\" of type \"String!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages("query{ getPageLayoutWidgets{ id } }", json!({})),
+            vec![
+                "Field \"getPageLayoutWidgets\" argument \"pageLayoutTabId\" of type \"String!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutWidgets(pageLayoutId:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+                json!({})
+            ),
+            vec![
+                "Unknown argument \"pageLayoutId\" on field \"Query.getPageLayoutWidgets\". Did you mean \"pageLayoutTabId\"?",
+                "Field \"getPageLayoutWidgets\" argument \"pageLayoutTabId\" of type \"String!\" is required, but it was not provided."
+            ]
+        );
+    }
+
+    #[test]
+    fn enum_argument_literals_are_static_and_variables_coerce() {
+        let literal = "query{ getViews(viewTypes:[BOGUS_VIEW_TYPE]){ id } }";
+        let (codes, coerce) = codes_and_coercion(literal, json!({}));
+        assert_eq!(codes, vec![GRAPHQL_VALIDATION_FAILED]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(literal, json!({})),
+            vec!["Value \"BOGUS_VIEW_TYPE\" does not exist in \"ViewType\" enum."]
+        );
+
+        let variable = "query G($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }";
+        let (codes, coerce) =
+            codes_and_coercion(variable, json!({"viewTypes": ["BOGUS_VIEW_TYPE"]}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(variable, json!({"viewTypes": ["BOGUS_VIEW_TYPE"]})),
+            vec!["Value \"BOGUS_VIEW_TYPE\" does not exist in \"ViewType\" enum."]
+        );
+    }
+
+    #[test]
+    fn a_declared_variable_type_mismatch_is_static_and_hides_coercion() {
+        let query = "query V($viewTypes: String){ getViews(viewTypes:$viewTypes){ id } }";
+        let (codes, coerce) = codes_and_coercion(query, json!({"viewTypes": "TABLE"}));
+        assert_eq!(codes, vec![GRAPHQL_VALIDATION_FAILED]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(query, json!({"viewTypes": "TABLE"})),
+            vec![
+                "Variable \"$viewTypes\" of type \"String\" used in position expecting type \"[ViewType!]\"."
+            ]
+        );
+
+        let input =
+            "mutation I($input: CreateOneObjectInput){ createOneObject(input:$input){ id } }";
+        let (codes, coerce) = codes_and_coercion(input, json!({"input": {"object": {}}}));
+        assert_eq!(codes, vec![GRAPHQL_VALIDATION_FAILED]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(input, json!({"input": {"object": {}}})),
+            vec![
+                "Variable \"$input\" of type \"CreateOneObjectInput\" used in position expecting type \"CreateOneObjectInput!\"."
+            ]
+        );
+    }
+
+    #[test]
+    fn a_scalar_overflow_variable_coercion_reports_the_scalar_name() {
+        let query = "query O($objectMetadataId: String){ getViews(objectMetadataId:$objectMetadataId){ id } }";
+        let (codes, coerce) = codes_and_coercion(query, json!({"objectMetadataId": 12345}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(query, json!({"objectMetadataId": 12345})),
+            vec!["String cannot represent a non string value: 12345"]
+        );
+    }
+
+    #[test]
+    fn objects_arguments_stay_optional_like_the_reference() {
+        for query in [
+            "query{ objects{ edges{ node{ id } } } }",
+            "query{ objects(paging:{first:1}){ edges{ node{ id } } } }",
+            "query{ objects(paging:{first:1}, filter:{}){ edges{ node{ id } } } }",
+            "query{ objects(filter:{isActive:{is:true}}){ edges{ node{ id } } } }",
+        ] {
+            let (codes, coerce) = codes_and_coercion(query, json!({}));
+            assert!(codes.is_empty(), "{query} -> {codes:?}");
+            assert!(!coerce, "{query}");
+        }
+    }
+
+    #[test]
+    fn input_object_field_errors_name_the_defining_type() {
+        assert_eq!(
+            messages(
+                "query{ objects(paging:{bogusProp:1}, filter:{}){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Field \"bogusProp\" is not defined by type \"CursorPaging\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ objects(paging:{first:1}, filter:{bogusProp:1}){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Field \"bogusProp\" is not defined by type \"ObjectFilter\"."]
+        );
+        assert_eq!(
+            messages("query{ objects(paging:{limit:10}){ edges{ node{ id } } } }", json!({})),
+            vec![
+                "Field \"limit\" is not defined by type \"CursorPaging\". Did you mean \"first\" or \"last\"?"
+            ]
+        );
+        assert_eq!(
+            messages(
+                "query{ objects(filter:{isActive:{bogusZzz:true}}){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Field \"bogusZzz\" is not defined by type \"BooleanFieldComparison\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ objects(filter:{and:[{bogusZzz:true}]}){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Field \"bogusZzz\" is not defined by type \"ObjectFilter\"."]
+        );
+    }
+
+    #[test]
+    fn bare_scalars_in_a_comparison_position_keep_the_literal_and_variable_wordings() {
+        let literal = "query{ objects(filter:{isActive:true}){ edges{ node{ id } } } }";
+        let (codes, coerce) = codes_and_coercion(literal, json!({}));
+        assert_eq!(codes, vec![GRAPHQL_VALIDATION_FAILED]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(literal, json!({})),
+            vec!["Expected value of type \"BooleanFieldComparison\", found true."]
+        );
+
+        let variable =
+            "query F($filter: ObjectFilter){ objects(filter:$filter){ edges{ node{ id } } } }";
+        let (codes, coerce) = codes_and_coercion(variable, json!({"filter": {"isActive": true}}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(variable, json!({"filter": {"isActive": true}})),
+            vec!["Expected type \"BooleanFieldComparison\" to be an object."]
+        );
+    }
+
+    #[test]
+    fn variable_supplied_input_objects_recurse_like_literals() {
+        let query =
+            "query P($paging: CursorPaging){ objects(paging:$paging){ edges{ node{ id } } } }";
+        let (codes, coerce) = codes_and_coercion(query, json!({"paging": {"bogusProp": 5}}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(query, json!({"paging": {"bogusProp": 5}})),
+            vec!["Field \"bogusProp\" is not defined by type \"CursorPaging\"."]
+        );
+
+        let nested =
+            "query F($filter: ObjectFilter){ objects(filter:$filter){ edges{ node{ id } } } }";
+        let (codes, _) =
+            codes_and_coercion(nested, json!({"filter": {"isActive": {"bogusZzz": true}}}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert_eq!(
+            messages(nested, json!({"filter": {"isActive": {"bogusZzz": true}}})),
+            vec!["Field \"bogusZzz\" is not defined by type \"BooleanFieldComparison\"."]
+        );
+    }
+
+    #[test]
+    fn required_input_fields_are_reported_in_schema_order() {
+        let found = messages(
+            "mutation{ createOneObject(input:{object:{nameSingular:\"probe\"}}){ id } }",
+            json!({}),
+        );
+        assert_eq!(
+            found[0],
+            "Field \"CreateObjectInput.namePlural\" of required type \"String!\" was not provided."
+        );
+        assert_eq!(
+            found[1],
+            "Field \"CreateObjectInput.labelSingular\" of required type \"String!\" was not provided."
+        );
+        assert_eq!(
+            found[2],
+            "Field \"CreateObjectInput.labelPlural\" of required type \"String!\" was not provided."
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createOneObject(input:{object:{id:1}}){ id } }",
+                json!({})
+            )[0],
+            "Field \"CreateObjectInput.nameSingular\" of required type \"String!\" was not provided."
+        );
+        assert_eq!(
+            messages("mutation{ createOneObject(input:{bogusProp:1}){ id } }", json!({})),
+            vec![
+                "Field \"CreateOneObjectInput.object\" of required type \"CreateObjectInput!\" was not provided.",
+                "Field \"bogusProp\" is not defined by type \"CreateOneObjectInput\"."
+            ]
+        );
+    }
+
+    #[test]
+    fn mutation_arguments_keep_their_required_contract() {
+        assert_eq!(
+            messages("mutation{ createOneObject{ id } }", json!({})),
+            vec![
+                "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages("mutation{ updateOneObject{ id } }", json!({})),
+            vec![
+                "Field \"updateOneObject\" argument \"input\" of type \"UpdateOneObjectInput!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages("mutation{ createWebhook(input:{}){ id } }", json!({})),
+            vec![
+                "Field \"CreateWebhookInput.targetUrl\" of required type \"String!\" was not provided.",
+                "Field \"CreateWebhookInput.operations\" of required type \"[String!]!\" was not provided.",
+                "Field \"CreateWebhookInput.roleId\" of required type \"UUID!\" was not provided."
+            ]
+        );
+        assert_eq!(
+            messages("mutation{ createView(input:{}){ id } }", json!({})),
+            vec![
+                "Field \"CreateViewInput.name\" of required type \"String!\" was not provided.",
+                "Field \"CreateViewInput.objectMetadataId\" of required type \"UUID!\" was not provided.",
+                "Field \"CreateViewInput.icon\" of required type \"String!\" was not provided."
+            ]
+        );
+        let (codes, coerce) = codes_and_coercion("mutation{ signIn{ accessToken } }", json!({}));
+        assert_eq!(
+            codes,
+            vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
+        );
+        assert!(!coerce);
+        assert_eq!(
+            messages("mutation{ signIn{ accessToken } }", json!({})),
+            vec![
+                "Field \"signIn\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+                "Field \"signIn\" argument \"password\" of type \"String!\" is required, but it was not provided."
+            ]
+        );
+    }
+
+    #[test]
+    fn argument_carrying_roots_reject_arguments_the_reference_does_not_declare() {
+        assert_eq!(
+            messages("query{ currentUser(bogusArg:1){ id } }", json!({})),
+            vec!["Unknown argument \"bogusArg\" on field \"Query.currentUser\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ minimalMetadata(bogusArg:1){ collectionHashes{ collectionName } } }",
+                json!({})
+            ),
+            vec!["Unknown argument \"bogusArg\" on field \"Query.minimalMetadata\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ objects(bogusArg:1){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Unknown argument \"bogusArg\" on field \"Query.objects\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ object(universalIdentifier:\"x\"){ id } }",
+                json!({})
+            ),
+            vec![
+                "Unknown argument \"universalIdentifier\" on field \"Query.object\".",
+                "Field \"object\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+            ]
+        );
+    }
+
+    #[test]
+    fn a_root_without_a_selection_is_rejected_with_the_full_type_text() {
+        assert_eq!(
+            messages("query{ getViews }", json!({})),
+            vec![
+                "Field \"getViews\" of type \"[View!]!\" must have a selection of subfields. Did you mean \"getViews { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages("query{ minimalMetadata }", json!({})),
+            vec![
+                "Field \"minimalMetadata\" of type \"MinimalMetadata!\" must have a selection of subfields. Did you mean \"minimalMetadata { ... }\"?"
+            ]
+        );
+        for (root, type_text, extras) in [
+            ("findManyApplications", "[Application!]!", &[][..]),
+            ("findManyLogicFunctions", "[LogicFunction!]!", &[][..]),
+            ("frontComponents", "[FrontComponent!]!", &[][..]),
+            ("getPageLayouts", "[PageLayout!]!", &[][..]),
+            (
+                "myConnectedAccounts",
+                "[ConnectedAccountPublicDTO!]!",
+                &[][..],
+            ),
+            ("navigationMenuItems", "[NavigationMenuItem!]!", &[][..]),
+            ("currentUserSessions", "[UserSession!]!", &[][..]),
+            (
+                "checkUserExists",
+                "CheckUserExist!",
+                &[
+                    "Field \"checkUserExists\" argument \"email\" of type \"String!\" is required, but it was not provided."
+                ][..],
+            ),
+        ] {
+            let mut expected = vec![format!(
+                "Field \"{root}\" of type \"{type_text}\" must have a selection of subfields. Did you mean \"{root} {{ ... }}\"?"
+            )];
+            expected.extend(extras.iter().map(|text| text.to_string()));
+            assert_eq!(
+                messages(&format!("query{{ {root} }}"), json!({})),
+                expected,
+                "{root}"
+            );
+        }
+    }
+
+    #[test]
+    fn boolean_roots_reject_a_selection_before_their_arguments() {
+        assert_eq!(
+            messages("mutation{ removeQueryFromEventStream{ success } }", json!({})),
+            vec![
+                "Field \"removeQueryFromEventStream\" must not have a selection since type \"Boolean!\" has no subfields.",
+                "Field \"removeQueryFromEventStream\" argument \"input\" of type \"RemoveQueryFromEventStreamInput!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ addQueryToEventStream(input:{eventStreamId:\"s\", queryId:\"q\"}){ success } }",
+                json!({})
+            ),
+            vec![
+                "Field \"addQueryToEventStream\" must not have a selection since type \"Boolean!\" has no subfields.",
+                "Field \"AddQuerySubscriptionInput.operationSignature\" of required type \"JSON!\" was not provided."
+            ]
+        );
+        assert_eq!(
+            messages("mutation{ addQueryToEventStream{ success } }", json!({})),
+            vec![
+                "Field \"addQueryToEventStream\" must not have a selection since type \"Boolean!\" has no subfields.",
+                "Field \"addQueryToEventStream\" argument \"input\" of type \"AddQuerySubscriptionInput!\" is required, but it was not provided."
+            ]
+        );
+    }
+
+    #[test]
+    fn the_newly_tabled_roots_reject_fields_the_reference_does_not_expose() {
+        assert_eq!(
+            messages("query{ findManyApplications{ bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"Application\"."]
+        );
+        assert_eq!(
+            messages("query{ frontComponents{ bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"FrontComponent\"."]
+        );
+        assert_eq!(
+            messages("query{ getPageLayouts{ bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"PageLayout\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayouts(pageLayoutType:NOT_A_TYPE){ id } }",
+                json!({})
+            ),
+            vec!["Value \"NOT_A_TYPE\" does not exist in \"PageLayoutType\" enum."]
+        );
+        let coercion =
+            "query P($pageLayoutType: PageLayoutType){ getPageLayouts(pageLayoutType:$pageLayoutType){ id } }";
+        let (codes, coerce) = codes_and_coercion(coercion, json!({"pageLayoutType": 12345}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(coercion, json!({"pageLayoutType": 12345})),
+            vec!["Enum \"PageLayoutType\" cannot represent non-string value: 12345."]
+        );
+        assert!(
+            messages("query{ navigationMenuItems{ id } }", json!({})).is_empty(),
+            "{:?}",
+            messages("query{ navigationMenuItems{ id } }", json!({}))
+        );
+    }
+
+    #[test]
+    fn enum_positions_separate_undefined_names_from_non_name_values() {
+        assert_eq!(
+            messages("query{ getViews(viewTypes:1){ id } }", json!({})),
+            vec!["Enum \"ViewType\" cannot represent non-enum value: 1."]
+        );
+        assert_eq!(
+            messages("query{ getViews(viewTypes:[true]){ id } }", json!({})),
+            vec!["Enum \"ViewType\" cannot represent non-enum value: true."]
+        );
+        assert_eq!(
+            messages("query{ getViews(viewTypes:TABLEE){ id } }", json!({})),
+            vec![
+                "Value \"TABLEE\" does not exist in \"ViewType\" enum. Did you mean the enum value \"TABLE\"?"
+            ]
+        );
+
+        let variable = "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }";
+        let (codes, coerce) = codes_and_coercion(variable, json!({"viewTypes": [1]}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(variable, json!({"viewTypes": [1]})),
+            vec!["Enum \"ViewType\" cannot represent non-string value: 1."]
+        );
+        assert_eq!(
+            messages(variable, json!({"viewTypes": ["TABLEE"]})),
+            vec![
+                "Value \"TABLEE\" does not exist in \"ViewType\" enum. Did you mean the enum value \"TABLE\"?"
+            ]
+        );
+    }
+
+    #[test]
+    fn nulls_in_non_null_list_positions_keep_both_wordings() {
+        let (codes, coerce) =
+            codes_and_coercion("query{ getViews(viewTypes:[null]){ id } }", json!({}));
+        assert_eq!(codes, vec![GRAPHQL_VALIDATION_FAILED]);
+        assert!(!coerce);
+        assert_eq!(
+            messages("query{ getViews(viewTypes:[null]){ id } }", json!({})),
+            vec!["Expected value of type \"ViewType!\", found null."]
+        );
+        assert!(messages("query{ getViews(viewTypes:null){ id } }", json!({})).is_empty());
+
+        let variable = "query V($viewTypes: [ViewType!]){ getViews(viewTypes:$viewTypes){ id } }";
+        let (codes, coerce) =
+            codes_and_coercion(variable, json!({"viewTypes": ["TABLE", Value::Null]}));
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(variable, json!({"viewTypes": ["TABLE", Value::Null]})),
+            vec!["Expected non-nullable type \"ViewType!\" not to be null."]
+        );
+    }
+
+    #[test]
+    fn object_children_validate_through_their_reference_connection_types() {
+        let id = "00000000-0000-4000-8000-000000000001";
+        let cases = [
+            ("fields", "ObjectFieldsConnection"),
+            ("fieldsList", "Field"),
+            ("indexMetadatas", "ObjectIndexMetadatasConnection"),
+            ("indexMetadataList", "Index"),
+            ("searchFieldMetadataList", "SearchField"),
+        ];
+        for (child, type_name) in cases {
+            assert_eq!(
+                messages(
+                    &format!("query{{ object(id:\"{id}\"){{ {child}{{ bogusZzz }} }} }}"),
+                    json!({})
+                ),
+                vec![format!(
+                    "Cannot query field \"bogusZzz\" on type \"{type_name}\"."
+                )]
+            );
+        }
+
+        assert_eq!(
+            messages(
+                &format!("query{{ object(id:\"{id}\"){{ fields{{ edges{{ bogusZzz }} }} }} }}"),
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"FieldEdge\"."]
+        );
+        assert_eq!(
+            messages(
+                &format!(
+                    "query{{ object(id:\"{id}\"){{ indexMetadatas{{ edges{{ bogusZzz }} }} }} }}"
+                ),
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"IndexEdge\"."]
+        );
+        assert_eq!(
+            messages(
+                &format!(
+                    "query{{ object(id:\"{id}\"){{ fields{{ edges{{ node{{ bogusZzz }} }} }} }} }}"
+                ),
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"Field\"."]
+        );
+        assert_eq!(
+            messages(
+                &format!("query{{ object(id:\"{id}\"){{ fields{{ totalCount }} }} }}"),
+                json!({})
+            ),
+            vec!["Cannot query field \"totalCount\" on type \"ObjectFieldsConnection\"."]
+        );
+        assert!(
+            messages(
+                &format!(
+                    "query{{ object(id:\"{id}\"){{ fields{{ edges{{ node{{ id name }} }} pageInfo{{ hasNextPage }} }} }} }}"
+                ),
+                json!({})
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn mutation_payload_selections_are_validated_against_the_result_type() {
+        assert_eq!(
+            messages(
+                "mutation{ createOneObject(input:{object:{nameSingular:\"p\",namePlural:\"Ps\",labelSingular:\"P\",labelPlural:\"Ps\",icon:\"x\"}}){ object{ id } } }",
+                json!({}),
+            ),
+            vec!["Cannot query field \"object\" on type \"Object\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ updateOneObject(input:{id:\"00000000-0000-4000-8000-000000000001\",update:{labelSingular:\"P\"}}){ object{ id } } }",
+                json!({}),
+            ),
+            vec!["Cannot query field \"object\" on type \"Object\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ updateOneObject(input:{id:\"00000000-0000-4000-8000-000000000001\",update:{labelSingular:\"P\"}}){ bogusZzz } }",
+                json!({}),
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"Object\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ deleteOneObject(input:{id:\"00000000-0000-4000-8000-000000000001\"}){ bogusZzz } }",
+                json!({}),
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"Object\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createManyViewFields(inputs:[]){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ViewField\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ updateOneField(input:{id:\"00000000-0000-4000-8000-000000000001\"}){ bogusZzz } }",
+                json!({}),
+            ),
+            vec![
+                "Field \"UpdateOneFieldMetadataInput.update\" of required type \"UpdateFieldInput!\" was not provided.",
+                "Cannot query field \"bogusZzz\" on type \"Field\"."
+            ]
+        );
+        assert_eq!(
+            messages("mutation{ createView(input:{}){ viewGroups{ bogusZzz } } }", json!({})),
+            vec![
+                "Field \"CreateViewInput.name\" of required type \"String!\" was not provided.",
+                "Field \"CreateViewInput.objectMetadataId\" of required type \"UUID!\" was not provided.",
+                "Field \"CreateViewInput.icon\" of required type \"String!\" was not provided.",
+                "Cannot query field \"bogusZzz\" on type \"ViewGroup\"."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createOneIndex(input:{objectMetadataId:\"00000000-0000-4000-8000-000000000001\",name:\"i\"}){ bogusZzz } }",
+                json!({}),
+            ),
+            vec![
+                "Field \"CreateOneIndexInput.index\" of required type \"CreateIndexInput!\" was not provided.",
+                "Field \"objectMetadataId\" is not defined by type \"CreateOneIndexInput\".",
+                "Field \"name\" is not defined by type \"CreateOneIndexInput\".",
+                "Cannot query field \"bogusZzz\" on type \"Index\"."
+            ]
+        );
+        assert!(
+            messages(
+                "mutation{ createView(input:{name:\"p\",objectMetadataId:\"00000000-0000-4000-8000-000000000001\",icon:\"List\",type:TABLE}){ id viewGroups{ id } } }",
+                json!({}),
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn metadata_id_roots_validate_selections_before_dispatch() {
+        assert_eq!(
+            messages(
+                "query{ object(id:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"Object\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ field(id:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"Field\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayout(id:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"PageLayout\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutWidget(id:\"00000000-0000-4000-8000-000000000001\"){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"PageLayoutWidget\"."]
+        );
+    }
+
+    #[test]
+    fn view_input_fields_the_port_handlers_read_stay_valid() {
+        let document = "mutation{ createView(input:{name:\"p\",objectMetadataId:\"00000000-0000-4000-8000-000000000001\",icon:\"List\",type:TABLE,isPrivate:true,isSystemSideEffect:false,universalIdentifier:\"00000000-0000-4000-8000-000000000009\"}){ id } }";
+        assert!(
+            messages(document, json!({})).is_empty(),
+            "{:?}",
+            messages(document, json!({}))
+        );
+        let variable = messages(
+            "mutation C($input: CreateViewInput!){ createView(input:$input){ id } }",
+            json!({"input":{
+                "name":"p",
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "icon":"List",
+                "type":"TABLE",
+                "isPrivate":true
+            }}),
+        );
+        assert!(variable.is_empty(), "{variable:?}");
+        let update = messages(
+            "mutation U($id: String!, $input: UpdateViewInput!){ updateView(id:$id,input:$input){ id } }",
+            json!({"id":"00000000-0000-4000-8000-000000000001","input":{"isPrivate":false}}),
+        );
+        assert!(update.is_empty(), "{update:?}");
+        assert_eq!(
+            messages(
+                "mutation{ createView(input:{name:\"p\",objectMetadataId:\"00000000-0000-4000-8000-000000000001\",icon:\"List\",bogusZzz:true}){ id } }",
+                json!({})
+            ),
+            vec!["Field \"bogusZzz\" is not defined by type \"CreateViewInput\"."]
+        );
     }
 }
