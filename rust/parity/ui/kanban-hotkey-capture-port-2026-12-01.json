@@ -1,0 +1,635 @@
+{
+  "capturedAt": "2026-12-01T03:07:53.300Z",
+  "base": "http://127.0.0.1:3079",
+  "view": {
+    "id": "ea2a8b4e-17b7-448b-864f-556ad00abd6c",
+    "groupField": "stage",
+    "columns": [
+      "NEW",
+      "SCREENING",
+      "MEETING"
+    ]
+  },
+  "seeded": [
+    {
+      "stage": "NEW",
+      "id": null
+    },
+    {
+      "stage": "NEW",
+      "id": null
+    },
+    {
+      "stage": "NEW",
+      "id": null
+    },
+    {
+      "stage": "SCREENING",
+      "id": null
+    },
+    {
+      "stage": "SCREENING",
+      "id": null
+    },
+    {
+      "stage": "MEETING",
+      "id": null
+    },
+    {
+      "stage": "MEETING",
+      "id": null
+    }
+  ],
+  "steps": [
+    {
+      "action": "initial",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": null,
+        "focusedRecord": null,
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": false,
+        "activeCardPosition": null
+      }
+    },
+    {
+      "action": "reset-escape",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": null,
+        "focusedRecord": null,
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": false,
+        "activeCardPosition": null
+      }
+    },
+    {
+      "action": "page-arrow-down-first",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "page-arrow-down-second",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "page-arrow-right-is-down",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "1-1",
+        "focusedRecord": "e3d12671-a1ac-4905-a329-948adbfd3ee9",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "1-1"
+      }
+    },
+    {
+      "action": "escape-clears",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": null,
+        "focusedRecord": null,
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": false,
+        "activeCardPosition": null
+      }
+    },
+    {
+      "action": "refocus-first-card",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "card-arrow-down",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "card-arrow-down-clamp",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-2",
+        "focusedRecord": "3799116e-f546-402d-8bd4-c284bbc02d32",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-2"
+      }
+    },
+    {
+      "action": "card-arrow-up",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "card-arrow-up-clamp",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "card-arrow-right",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "1-0",
+        "focusedRecord": "6ae00205-3a73-423c-80e8-5342d19640b9",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "1-0"
+      }
+    },
+    {
+      "action": "card-next-column-down",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "1-1",
+        "focusedRecord": "e3d12671-a1ac-4905-a329-948adbfd3ee9",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "1-1"
+      }
+    },
+    {
+      "action": "card-arrow-left",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "card-x-select",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 1,
+        "selectedRecords": [
+          "90aec1bb-9048-4a29-a0fb-26d6544cd988"
+        ],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "card-up-before-select",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 1,
+        "selectedRecords": [
+          "90aec1bb-9048-4a29-a0fb-26d6544cd988"
+        ],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "card-shift-x-extend",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 2,
+        "selectedRecords": [
+          "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+          "90aec1bb-9048-4a29-a0fb-26d6544cd988"
+        ],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "card-x-toggle-off",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 1,
+        "selectedRecords": [
+          "90aec1bb-9048-4a29-a0fb-26d6544cd988"
+        ],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "card-x-toggle-on",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 2,
+        "selectedRecords": [
+          "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+          "90aec1bb-9048-4a29-a0fb-26d6544cd988"
+        ],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "ctrl-a-select-all",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 7,
+        "selectedRecords": [
+          "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+          "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+          "3799116e-f546-402d-8bd4-c284bbc02d32",
+          "6ae00205-3a73-423c-80e8-5342d19640b9",
+          "e3d12671-a1ac-4905-a329-948adbfd3ee9",
+          "4b4292ce-67f1-4065-9941-bf2b82a48608",
+          "5804b250-1272-4c76-8302-96ea908df73f"
+        ],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "ctrl-a-toggle-off",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "page-arrow-down-unfocused",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "final-escape",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": null,
+        "focusedRecord": null,
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": false,
+        "activeCardPosition": null
+      }
+    },
+    {
+      "action": "page-arrow-right-while-unfocused",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    },
+    {
+      "action": "to-second-row",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-1",
+        "focusedRecord": "90aec1bb-9048-4a29-a0fb-26d6544cd988",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-1"
+      }
+    },
+    {
+      "action": "skip-into-screening",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "1-1",
+        "focusedRecord": "e3d12671-a1ac-4905-a329-948adbfd3ee9",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "1-1"
+      }
+    },
+    {
+      "action": "skip-empty-proposal-column",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "2-1",
+        "focusedRecord": "5804b250-1272-4c76-8302-96ea908df73f",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "2-1"
+      }
+    },
+    {
+      "action": "clamp-at-meeting-bottom",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "2-1",
+        "focusedRecord": "5804b250-1272-4c76-8302-96ea908df73f",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "2-1"
+      }
+    },
+    {
+      "action": "back-to-meeting-top",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "2-0",
+        "focusedRecord": "4b4292ce-67f1-4065-9941-bf2b82a48608",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "2-0"
+      }
+    },
+    {
+      "action": "walk-off-edge-returns-first",
+      "result": {
+        "cardCount": 7,
+        "columns": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+        ],
+        "focusedCard": "0-0",
+        "focusedRecord": "b25b46b3-b404-4013-acd1-f1db0f3f5fb0",
+        "selectedCount": 0,
+        "selectedRecords": [],
+        "activeIsCard": true,
+        "activeCardPosition": "0-0"
+      }
+    }
+  ]
+}

@@ -9,6 +9,8 @@ use front_core::projection::ObjectMetadata;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
+#[cfg(target_arch = "wasm32")]
+use front_ui::components::overlay_support::has_open_overlay;
 use front_ui::icons::IconCalendar;
 use front_ui::icons::IconChevronLeft;
 use front_ui::icons::IconChevronRight;
@@ -20,11 +22,21 @@ use leptos::prelude::*;
 use leptos_router::components::A;
 use serde_json::json;
 use serde_json::Value;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use web_sys::DragEvent;
 use web_sys::KeyboardEvent;
 
 use crate::app::AuthState;
+#[cfg(target_arch = "wasm32")]
+use crate::command_menu::is_editable_event_target;
+#[cfg(target_arch = "wasm32")]
+use crate::hotkeys::focus_board_card;
+#[cfg(target_arch = "wasm32")]
+use crate::hotkeys::HotkeySpec;
+#[cfg(target_arch = "wasm32")]
+use crate::hotkeys::Modifiers;
 use crate::records::update_record;
 use crate::records::KanbanGroupPage;
 
@@ -274,6 +286,233 @@ fn keyboard_move_failure_announcement(record: &str, target: &str, error: &str) -
 
 fn keyboard_move_cancel_announcement(record: &str) -> String {
     format!("Cancelled moving {record}.")
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BoardNavigation {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct BoardCardIndex {
+    column: usize,
+    row: usize,
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn first_available_board_card(columns: &[KanbanColumn]) -> Option<BoardCardIndex> {
+    columns
+        .iter()
+        .enumerate()
+        .find(|(_, column)| !column.records.is_empty())
+        .map(|(column, _)| BoardCardIndex { column, row: 0 })
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn move_board_card_horizontally(
+    columns: &[KanbanColumn],
+    current: BoardCardIndex,
+    direction: BoardNavigation,
+) -> Option<BoardCardIndex> {
+    if columns.is_empty() {
+        return None;
+    }
+    let limit = columns.len();
+    let offset: isize = if direction == BoardNavigation::Right {
+        1
+    } else {
+        -1
+    };
+    let mut column = current.column as isize + offset;
+    if column < 0 {
+        column = 0;
+    }
+    if column as usize >= limit {
+        column = limit as isize - 1;
+    }
+    let mut column = column as usize;
+    if column == current.column {
+        return Some(current);
+    }
+    let initial = column;
+    loop {
+        if let Some(target) = columns.get(column) {
+            if !target.records.is_empty() {
+                return Some(BoardCardIndex {
+                    column,
+                    row: current.row.min(target.records.len() - 1),
+                });
+            }
+        }
+        let advanced = column as isize + offset;
+        if advanced < 0 || advanced as usize >= limit {
+            return first_available_board_card(columns);
+        }
+        column = advanced as usize;
+        if (offset > 0 && column <= initial) || (offset < 0 && column >= initial) {
+            return Some(current);
+        }
+    }
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn move_board_card_vertically(
+    columns: &[KanbanColumn],
+    current: BoardCardIndex,
+    direction: BoardNavigation,
+) -> Option<BoardCardIndex> {
+    let Some(column) = columns.get(current.column) else {
+        return first_available_board_card(columns);
+    };
+    if column.records.is_empty() {
+        return first_available_board_card(columns);
+    }
+    let offset: isize = if direction == BoardNavigation::Down {
+        1
+    } else {
+        -1
+    };
+    let mut row = current.row as isize + offset;
+    if row < 0 {
+        row = 0;
+    }
+    if row as usize >= column.records.len() {
+        row = column.records.len() as isize - 1;
+    }
+    let row = row as usize;
+    if row == current.row {
+        return Some(current);
+    }
+    Some(BoardCardIndex {
+        column: current.column,
+        row,
+    })
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn move_board_card_focus(
+    columns: &[KanbanColumn],
+    current: Option<BoardCardIndex>,
+    direction: BoardNavigation,
+) -> Option<BoardCardIndex> {
+    if columns.is_empty() {
+        return None;
+    }
+    let Some(current) = current else {
+        return first_available_board_card(columns);
+    };
+    match direction {
+        BoardNavigation::Left | BoardNavigation::Right => {
+            move_board_card_horizontally(columns, current, direction)
+        }
+        BoardNavigation::Up | BoardNavigation::Down => {
+            move_board_card_vertically(columns, current, direction)
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct BoardSelectionRange {
+    anchor: String,
+    head: String,
+    added: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct BoardSelection {
+    selected: Vec<String>,
+    range: Option<BoardSelectionRange>,
+}
+
+impl BoardSelection {
+    fn contains(&self, record_id: &str) -> bool {
+        self.selected.iter().any(|selected| selected == record_id)
+    }
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn board_displayed_record_ids(columns: &[KanbanColumn]) -> Vec<String> {
+    columns
+        .iter()
+        .flat_map(|column| column.records.iter())
+        .filter_map(|record| record["id"].as_str().map(str::to_string))
+        .collect()
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn toggle_board_record_selection(
+    selection: &mut BoardSelection,
+    displayed: &[String],
+    record_id: &str,
+    should_select_range: bool,
+) {
+    if should_select_range {
+        if let Some(range) = selection.range.clone() {
+            let anchor_index = displayed.iter().position(|id| *id == range.anchor);
+            let target_index = displayed.iter().position(|id| id == record_id);
+            if let (Some(anchor_index), Some(target_index)) = (anchor_index, target_index) {
+                let (lo, hi) = if anchor_index <= target_index {
+                    (anchor_index, target_index)
+                } else {
+                    (target_index, anchor_index)
+                };
+                let range_ids = &displayed[lo..=hi];
+                let previously_added = range.added.clone();
+                let added = range_ids
+                    .iter()
+                    .filter(|id| {
+                        previously_added.iter().any(|previous| previous == *id)
+                            || !selection.contains(id)
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
+                selection.selected.retain(|id| {
+                    !previously_added.iter().any(|previous| previous == id)
+                        || range_ids.iter().any(|range_id| range_id == id)
+                });
+                for id in range_ids {
+                    if !selection.contains(id) {
+                        selection.selected.push(id.clone());
+                    }
+                }
+                selection.range = Some(BoardSelectionRange {
+                    anchor: range.anchor,
+                    head: record_id.to_string(),
+                    added,
+                });
+                return;
+            }
+        }
+    }
+    if selection.contains(record_id) {
+        selection.selected.retain(|id| id != record_id);
+        selection.range = None;
+    } else {
+        selection.selected.push(record_id.to_string());
+        selection.range = Some(BoardSelectionRange {
+            anchor: record_id.to_string(),
+            head: record_id.to_string(),
+            added: Vec::new(),
+        });
+    }
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn select_all_board_records(selection: &mut BoardSelection, selectable: &[String]) {
+    if !selection.selected.is_empty() && selection.selected.len() == selectable.len() {
+        *selection = BoardSelection::default();
+        return;
+    }
+    for id in selectable {
+        if !selection.contains(id) {
+            selection.selected.push(id.clone());
+        }
+    }
+    selection.range = None;
 }
 
 fn select_option(field: &FieldMetadata, value: &str) -> Option<(String, Option<String>)> {
@@ -620,12 +859,14 @@ pub fn RecordKanbanView(
         &group_counts,
         &relation_group_labels,
     ));
-    let columns_for_render = Arc::clone(&columns);
+    let enumerated_columns = columns.iter().cloned().enumerate().collect::<Vec<_>>();
     let columns_for_cards = Arc::clone(&columns);
     let pending = RwSignal::new(false);
     let drop_error = RwSignal::new(None::<String>);
     let keyboard_move = RwSignal::new(None::<KeyboardCardMove>);
     let keyboard_status = RwSignal::new(String::new());
+    let focused_board_card = RwSignal::new(None::<BoardCardIndex>);
+    let board_selection = RwSignal::new(BoardSelection::default());
     let move_record_to_group = Callback::new({
         let records = records.clone();
         let object = object.clone();
@@ -691,6 +932,161 @@ pub fn RecordKanbanView(
             });
         }
     });
+    #[cfg(target_arch = "wasm32")]
+    if let Some(window) = web_sys::window() {
+        let displayed_record_ids = Arc::new(board_displayed_record_ids(&columns));
+        let board_select = StoredValue::new_local(HotkeySpec::parse("x"));
+        let board_select_range = StoredValue::new_local(HotkeySpec::parse("shift+x"));
+        let board_select_all = StoredValue::new_local(HotkeySpec::parse("ctrl+a, meta+a"));
+        let board_escape = StoredValue::new_local(HotkeySpec::parse("Escape"));
+        let board_hotkeys = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
+            move |event: &KeyboardEvent| {
+                if has_open_overlay() || is_editable_event_target(event) {
+                    return;
+                }
+                if keyboard_move.get_untracked().is_some() {
+                    return;
+                }
+                let card_target = event
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                    .and_then(|element| element.closest(".record-kanban-card").ok().flatten())
+                    .and_then(|card| card.dyn_into::<web_sys::HtmlElement>().ok());
+                let modifiers = Modifiers::from_event(event);
+                let card_index = card_target.as_ref().and_then(|card| {
+                    let raw = card.get_attribute("data-kanban-card")?;
+                    let (column, row) = raw.split_once('-')?;
+                    Some(BoardCardIndex {
+                        column: column.parse().ok()?,
+                        row: row.parse().ok()?,
+                    })
+                });
+                let direction = match event.key().as_str() {
+                    "ArrowLeft" => Some(BoardNavigation::Left),
+                    "ArrowRight" => Some(BoardNavigation::Right),
+                    "ArrowUp" => Some(BoardNavigation::Up),
+                    "ArrowDown" => Some(BoardNavigation::Down),
+                    _ => None,
+                };
+                if card_target.is_some() {
+                    let Some(card_index) = card_index else {
+                        return;
+                    };
+                    if let Some(direction) = direction.filter(|_| modifiers == Modifiers::NONE) {
+                        let next = move_board_card_focus(&columns, Some(card_index), direction);
+                        if next == Some(card_index) || next.is_none() {
+                            return;
+                        }
+                        event.prevent_default();
+                        event.stop_immediate_propagation();
+                        if let Some(next) = next {
+                            focused_board_card.set(Some(next));
+                            focus_board_card(next.column, next.row);
+                        }
+                        return;
+                    }
+                    if board_escape.with_value(|spec| spec.matches_event(event)) {
+                        event.prevent_default();
+                        event.stop_immediate_propagation();
+                        focused_board_card.set(None);
+                        board_selection.set(BoardSelection::default());
+                        if let Some(card) = card_target.as_ref() {
+                            let _ = card.blur();
+                        }
+                        return;
+                    }
+                    if let Some(record_id) = card_target
+                        .as_ref()
+                        .and_then(|card| card.get_attribute("data-record-id"))
+                    {
+                        if board_select.with_value(|spec| spec.matches_event(event)) {
+                            event.prevent_default();
+                            event.stop_immediate_propagation();
+                            board_selection.update(|selection| {
+                                toggle_board_record_selection(
+                                    selection,
+                                    &displayed_record_ids,
+                                    &record_id,
+                                    false,
+                                )
+                            });
+                            return;
+                        }
+                        if board_select_range.with_value(|spec| spec.matches_event(event)) {
+                            event.prevent_default();
+                            event.stop_immediate_propagation();
+                            board_selection.update(|selection| {
+                                toggle_board_record_selection(
+                                    selection,
+                                    &displayed_record_ids,
+                                    &record_id,
+                                    true,
+                                )
+                            });
+                            return;
+                        }
+                    }
+                    if board_select_all.with_value(|spec| spec.matches_event(event)) {
+                        event.prevent_default();
+                        event.stop_immediate_propagation();
+                        board_selection.update(|selection| {
+                            select_all_board_records(selection, &displayed_record_ids)
+                        });
+                        return;
+                    }
+                    return;
+                }
+                if let Some(_direction) = direction.filter(|_| modifiers == Modifiers::NONE) {
+                    event.prevent_default();
+                    event.stop_immediate_propagation();
+                    let next = move_board_card_focus(
+                        &columns,
+                        focused_board_card.get_untracked(),
+                        BoardNavigation::Down,
+                    );
+                    if let Some(next) = next {
+                        focused_board_card.set(Some(next));
+                        focus_board_card(next.column, next.row);
+                    }
+                    return;
+                }
+                if board_escape.with_value(|spec| spec.matches_event(event)) {
+                    event.prevent_default();
+                    event.stop_immediate_propagation();
+                    focused_board_card.set(None);
+                    board_selection.set(BoardSelection::default());
+                    return;
+                }
+                if board_select_all.with_value(|spec| spec.matches_event(event)) {
+                    event.prevent_default();
+                    event.stop_immediate_propagation();
+                    board_selection.update(|selection| {
+                        select_all_board_records(selection, &displayed_record_ids)
+                    });
+                }
+            },
+        ));
+        board_hotkeys.with_value(|callback| {
+            let _ = window.add_event_listener_with_callback_and_bool(
+                "keydown",
+                callback.as_ref().unchecked_ref(),
+                true,
+            );
+        });
+        let board_hotkeys_for_cleanup = board_hotkeys;
+        on_cleanup(move || {
+            let Some(window) = web_sys::window() else {
+                return;
+            };
+            board_hotkeys_for_cleanup.with_value(|callback| {
+                let _ = window.remove_event_listener_with_callback_and_bool(
+                    "keydown",
+                    callback.as_ref().unchecked_ref(),
+                    true,
+                );
+            });
+        });
+    }
     view! {
         <div class="record-kanban" role="region" aria-label="Kanban board">
             <span class="record-kanban-sr-only" role="status" aria-live="polite">
@@ -699,10 +1095,15 @@ pub fn RecordKanbanView(
             <Show when=move || drop_error.get().is_some()>
                 <p class="record-kanban-error" role="alert">{move || drop_error.get().unwrap_or_default()}</p>
             </Show>
-            <For each=move || columns_for_render.as_ref().clone() key=|column| column.value.clone().unwrap_or_default() let(column)>
+            <For each=move || enumerated_columns.clone() key=|(_, column)| column.value.clone().unwrap_or_default() let((column_index, column))>
                 {
                     let target_value = column.value.clone();
                     let target_records = column.records.clone();
+                    let enumerated_records = target_records
+                        .clone()
+                        .into_iter()
+                        .enumerate()
+                        .collect::<Vec<_>>();
                     let target_count = column.count;
                     let target_title = column.title.clone();
                     let target_key = target_value.clone();
@@ -754,11 +1155,17 @@ pub fn RecordKanbanView(
                                 <span class="record-kanban-count">{target_count}</span>
                             </header>
                             <div class="record-kanban-cards">
-                                <For each=move || target_records.clone() key=|record| record["id"].as_str().unwrap_or_default().to_string() let(record)>
+                                <For each=move || enumerated_records.clone() key=|(_, record)| record["id"].as_str().unwrap_or_default().to_string() let((row_index, record))>
                                     {
                                         let record_id = record["id"].as_str().unwrap_or_default().to_string();
                                         let keyboard_record_id = record_id.clone();
                                         let href_id = record_id.clone();
+                                        let card_position = format!("{column_index}-{row_index}");
+                                        let selected_record_id = record_id.clone();
+                                        let focus_index = BoardCardIndex {
+                                            column: column_index,
+                                            row: row_index,
+                                        };
                                         let title = display_record_field(&record, &label_for_cards);
                                         let group_field_for_card = group_field_for_cards.clone();
                                         let record_group_value =
@@ -769,6 +1176,8 @@ pub fn RecordKanbanView(
                                         let keyboard_record_id_for_keydown = keyboard_record_id.clone();
                                         let keyboard_move_for_card = keyboard_move;
                                         let keyboard_status_for_card = keyboard_status;
+                                        let board_selection_for_card = board_selection;
+                                        let focused_board_card_for_card = focused_board_card;
                                         let move_record_for_card = move_record_to_group;
                                         let keyboard_title = title.clone();
                                         let values = fields_for_cards
@@ -785,8 +1194,13 @@ pub fn RecordKanbanView(
                                                 attr:class=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_class) { "record-kanban-card record-kanban-card-keyboard-active" } else { "record-kanban-card" }
                                                 attr:draggable=can_move_records
                                                 attr:tabindex="0"
-                                                attr:aria-keyshortcuts="Space ArrowLeft ArrowRight Enter Escape"
+                                                attr:data-kanban-card=card_position
+                                                attr:data-record-id=selected_record_id.clone()
+                                                attr:data-selected=move || if board_selection_for_card.with(|selection| selection.contains(&selected_record_id)) { "true" } else { "false" }
+                                                attr:data-focused=move || if focused_board_card_for_card.get() == Some(focus_index) { "true" } else { "false" }
+                                                attr:aria-keyshortcuts="Space Enter Escape ArrowLeft ArrowRight ArrowUp ArrowDown x shift+x ctrl+a meta+a"
                                                 attr:aria-grabbed=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_grabbed) { "true" } else { "false" }
+                                                on:focus=move |_| focused_board_card_for_card.set(Some(focus_index))
                                                 on:dragstart=move |event: DragEvent| {
                                                     if !can_move_records {
                                                         event.prevent_default();
@@ -1261,6 +1675,236 @@ mod tests {
             next_keyboard_group_value(&columns, &Some(String::from("B")), 1),
             None
         );
+    }
+
+    fn board_columns(groups: &[(&str, &[&str])]) -> Vec<KanbanColumn> {
+        groups
+            .iter()
+            .map(|(value, ids)| KanbanColumn {
+                value: (!value.is_empty()).then(|| value.to_string()),
+                title: value.to_string(),
+                count: ids.len(),
+                records: ids
+                    .iter()
+                    .map(|id| serde_json::json!({ "id": id }))
+                    .collect(),
+            })
+            .collect()
+    }
+
+    fn card(column: usize, row: usize) -> BoardCardIndex {
+        BoardCardIndex { column, row }
+    }
+
+    #[test]
+    fn board_card_ids_flatten_columns_before_rows() {
+        let columns = board_columns(&[("A", &["a1", "a2"]), ("", &[]), ("B", &["b1"])]);
+        assert_eq!(
+            board_displayed_record_ids(&columns),
+            vec![String::from("a1"), String::from("a2"), String::from("b1")]
+        );
+    }
+
+    #[test]
+    fn board_vertical_navigation_clamps_inside_the_column() {
+        let columns = board_columns(&[("A", &["a1", "a2", "a3"]), ("B", &["b1"])]);
+
+        assert_eq!(
+            move_board_card_focus(&columns, None, BoardNavigation::Down),
+            Some(card(0, 0))
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(0, 0)), BoardNavigation::Down),
+            Some(card(0, 1))
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(0, 2)), BoardNavigation::Down),
+            Some(card(0, 2)),
+            "the row focus clamps at the last card, it does not wrap"
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(0, 0)), BoardNavigation::Up),
+            Some(card(0, 0)),
+            "the row focus clamps at the first card"
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(1, 5)), BoardNavigation::Up),
+            Some(card(1, 0))
+        );
+    }
+
+    #[test]
+    fn board_horizontal_navigation_skips_empty_columns() {
+        let columns = board_columns(&[("A", &["a1"]), ("B", &[]), ("C", &["c1", "c2"])]);
+
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(0, 0)), BoardNavigation::Right),
+            Some(card(2, 0)),
+            "empty middle columns are skipped"
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(2, 1)), BoardNavigation::Left),
+            Some(card(0, 0)),
+            "the row index clamps to the shorter target column"
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(0, 0)), BoardNavigation::Left),
+            Some(card(0, 0)),
+            "the column focus clamps at the first column"
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(2, 0)), BoardNavigation::Right),
+            Some(card(2, 0)),
+            "the column focus clamps at the last column"
+        );
+    }
+
+    #[test]
+    fn board_navigation_falls_back_to_the_first_column_when_only_edges_are_empty() {
+        let columns = board_columns(&[("A", &["a1"]), ("B", &[])]);
+
+        assert_eq!(
+            move_board_card_focus(&columns, Some(card(0, 0)), BoardNavigation::Right),
+            Some(card(0, 0)),
+            "an empty target column walks out of range and refocuses the first record"
+        );
+        assert_eq!(
+            move_board_card_focus(&columns, None, BoardNavigation::Left),
+            Some(card(0, 0)),
+            "with no focused card the first available record receives focus"
+        );
+        assert_eq!(
+            move_board_card_focus(&board_columns(&[("A", &[])]), None, BoardNavigation::Down),
+            None,
+            "an empty board has no card to focus"
+        );
+        assert_eq!(
+            move_board_card_focus(&[], Some(card(3, 0)), BoardNavigation::Up),
+            None
+        );
+    }
+
+    #[test]
+    fn board_x_selects_and_anchors_the_card_record() {
+        let displayed = board_displayed_record_ids(&board_columns(&[("A", &["a1", "a2", "a3"])]));
+        let mut selection = BoardSelection::default();
+
+        toggle_board_record_selection(&mut selection, &displayed, "a1", false);
+        assert_eq!(selection.selected, vec![String::from("a1")]);
+        assert_eq!(
+            selection.range,
+            Some(BoardSelectionRange {
+                anchor: String::from("a1"),
+                head: String::from("a1"),
+                added: Vec::new(),
+            })
+        );
+
+        toggle_board_record_selection(&mut selection, &displayed, "a1", false);
+        assert!(selection.selected.is_empty());
+        assert_eq!(selection.range, None);
+    }
+
+    #[test]
+    fn board_shift_x_extends_from_the_anchor_across_columns() {
+        let columns = board_columns(&[("A", &["a1", "a2"]), ("B", &["b1"])]);
+        let displayed = board_displayed_record_ids(&columns);
+        let mut selection = BoardSelection::default();
+
+        toggle_board_record_selection(&mut selection, &displayed, "a1", false);
+        toggle_board_record_selection(&mut selection, &displayed, "b1", true);
+        assert_eq!(
+            selection.selected,
+            vec![String::from("a1"), String::from("a2"), String::from("b1")],
+            "the range spans the flattened column order"
+        );
+        assert_eq!(
+            selection.range,
+            Some(BoardSelectionRange {
+                anchor: String::from("a1"),
+                head: String::from("b1"),
+                added: vec![String::from("a2"), String::from("b1")],
+            }),
+            "the anchor survives and the range tracks the head"
+        );
+    }
+
+    #[test]
+    fn board_shift_x_retracts_and_deselects_ids_outside_the_new_range() {
+        let displayed =
+            board_displayed_record_ids(&board_columns(&[("A", &["a1", "a2", "a3", "a4"])]));
+        let mut selection = BoardSelection::default();
+
+        toggle_board_record_selection(&mut selection, &displayed, "a1", false);
+        toggle_board_record_selection(&mut selection, &displayed, "a4", true);
+        assert_eq!(selection.selected.len(), 4);
+
+        toggle_board_record_selection(&mut selection, &displayed, "a2", true);
+        assert_eq!(
+            selection.selected,
+            vec![String::from("a1"), String::from("a2")],
+            "ids the range had added outside the new span are deselected"
+        );
+        assert_eq!(
+            selection.range,
+            Some(BoardSelectionRange {
+                anchor: String::from("a1"),
+                head: String::from("a2"),
+                added: vec![String::from("a2")],
+            })
+        );
+    }
+
+    #[test]
+    fn board_shift_x_without_a_visible_anchor_falls_back_to_a_single_toggle() {
+        let displayed = board_displayed_record_ids(&board_columns(&[("A", &["a1", "a2"])]));
+        let mut selection = BoardSelection::default();
+
+        toggle_board_record_selection(&mut selection, &displayed, "a2", true);
+        assert_eq!(selection.selected, vec![String::from("a2")]);
+
+        selection.selected.push(String::from("gone"));
+        selection.range = Some(BoardSelectionRange {
+            anchor: String::from("gone"),
+            head: String::from("gone"),
+            added: Vec::new(),
+        });
+        toggle_board_record_selection(&mut selection, &displayed, "a1", true);
+        assert!(
+            selection.contains("a1"),
+            "the target is selected by the toggle"
+        );
+        assert!(
+            selection.contains("a2"),
+            "a plain toggle never rewrites the other selections"
+        );
+        assert_eq!(
+            selection.range.map(|range| range.anchor),
+            Some(String::from("a1"))
+        );
+    }
+
+    #[test]
+    fn board_select_all_toggles_between_every_record_and_none() {
+        let displayed =
+            board_displayed_record_ids(&board_columns(&[("A", &["a1", "a2"]), ("B", &["b1"])]));
+        let mut selection = BoardSelection::default();
+
+        select_all_board_records(&mut selection, &displayed);
+        assert_eq!(selection.selected, displayed);
+        assert_eq!(selection.range, None);
+
+        select_all_board_records(&mut selection, &displayed);
+        assert!(selection.selected.is_empty());
+
+        toggle_board_record_selection(&mut selection, &displayed, "a1", false);
+        select_all_board_records(&mut selection, &displayed);
+        assert_eq!(selection.selected.len(), 3);
+        assert_eq!(selection.range, None);
+
+        let mut empty = BoardSelection::default();
+        select_all_board_records(&mut empty, &[]);
+        assert!(empty.selected.is_empty());
     }
 
     #[test]
