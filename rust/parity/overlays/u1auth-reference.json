@@ -1,0 +1,992 @@
+{
+  "side": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "mode": "ref",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 2
+  },
+  "capturedAt": "2026-12-01T17:31:37.944Z",
+  "surfaces": {
+    "menu-workspace": {
+      "found": false,
+      "selector": "[role=\"menu\"]",
+      "trigger": "MMy WorkspaceHomeSettingsOpenedPeopleWor",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "menu-options": {
+      "found": true,
+      "url": "/objects/people",
+      "counts": {
+        "matched": 4,
+        "visible": 4
+      },
+      "chainDepth": 2,
+      "surface": {
+        "tag": "DIV",
+        "role": "listbox",
+        "cls": "s1tp9jof",
+        "data": {},
+        "text": "Copy link to viewCreate custom view",
+        "rect": {
+          "x": 1231,
+          "y": 170.5,
+          "w": 200,
+          "h": 74
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "4px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "74px",
+          "width": "200px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "positioner": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "s1207e8j",
+        "data": {
+          "data-select-disable": "false"
+        },
+        "text": "Default ViewFields8 selectedCopy link to viewCreate custom v",
+        "rect": {
+          "x": 1231,
+          "y": 88.5,
+          "w": 200,
+          "h": 156
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "156px",
+          "width": "200px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "outer": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "s1207e8j",
+        "data": {
+          "data-select-disable": "false"
+        },
+        "text": "Default ViewFields8 selectedCopy link to viewCreate custom v",
+        "rect": {
+          "x": 1231,
+          "y": 88.5,
+          "w": 200,
+          "h": 156
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "156px",
+          "width": "200px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "items": [],
+      "itemCount": 0,
+      "headings": [
+        {
+          "tag": "SPAN",
+          "text": "Copy link to view",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Create custom view",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        }
+      ],
+      "backdrop": [],
+      "hiddenBackground": {
+        "inert": 0,
+        "ariaHidden": 10,
+        "bodyOverflow": "visible"
+      },
+      "focus": {
+        "tag": "BUTTON",
+        "inside": false,
+        "cls": "_button_1tycy_1 _button_k3e4y_1"
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 2
+      },
+      "trigger": "Options",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "menu-column-header": {
+      "found": true,
+      "url": "/objects/people",
+      "counts": {
+        "matched": 1,
+        "visible": 1
+      },
+      "chainDepth": 3,
+      "surface": {
+        "tag": "DIV",
+        "role": "menu",
+        "cls": "_popup_zlrze_5 _content_wvat8_1",
+        "data": {
+          "data-open": "",
+          "data-side": "bottom",
+          "data-align": "start",
+          "data-base-ui-focusable": "",
+          "data-dropdown-content": "",
+          "data-type": "menu"
+        },
+        "text": "FilterSort",
+        "rect": {
+          "x": 260,
+          "y": 120,
+          "w": 200,
+          "h": 76
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "16px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0 0 0 / 0.5)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "padding": "0px",
+          "gap": "0px",
+          "min-height": "0px",
+          "max-height": "775px",
+          "height": "76px",
+          "width": "200px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "auto",
+          "transform": "none",
+          "transition-property": "opacity",
+          "transition-duration": "0.15s",
+          "transition-timing-function": "ease-out"
+        }
+      },
+      "positioner": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "",
+        "data": {
+          "data-base-ui-portal": ""
+        },
+        "text": "FilterSort",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "position": "absolute",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "0px",
+          "width": "0px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "outer": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "",
+        "data": {
+          "data-base-ui-portal": ""
+        },
+        "text": "FilterSort",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "position": "absolute",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "0px",
+          "width": "0px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "items": [
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "cls": "_root_fylp5_2",
+          "data": {
+            "data-color": "neutral",
+            "data-indicator": "none",
+            "data-dropdown-item": "",
+            "data-actions-visibility": "hover",
+            "data-actions-placement": "auto",
+            "data-description-placement": "inline",
+            "data-selection-appearance": "default"
+          },
+          "text": "Filter",
+          "rect": {
+            "x": 265,
+            "y": 125,
+            "w": 190,
+            "h": 32
+          },
+          "style": {
+            "position": "relative",
+            "z-index": "auto",
+            "border-radius": "12px",
+            "corner-shape": "superellipse(2.2)",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.702 0.702 0.702)",
+            "background-color": "color(display-p3 1 1 1 / 0.059)",
+            "box-shadow": "none",
+            "backdrop-filter": "none",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "min-height": "32px",
+            "max-height": "none",
+            "height": "32px",
+            "width": "190px",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "overflow-y": "visible",
+            "transform": "none",
+            "transition-property": "background",
+            "transition-duration": "0.075s",
+            "transition-timing-function": "ease"
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "cls": "_root_fylp5_2",
+          "data": {
+            "data-color": "neutral",
+            "data-indicator": "none",
+            "data-dropdown-item": "",
+            "data-actions-visibility": "hover",
+            "data-actions-placement": "auto",
+            "data-description-placement": "inline",
+            "data-selection-appearance": "default"
+          },
+          "text": "Sort",
+          "rect": {
+            "x": 265,
+            "y": 159,
+            "w": 190,
+            "h": 32
+          },
+          "style": {
+            "position": "relative",
+            "z-index": "auto",
+            "border-radius": "12px",
+            "corner-shape": "superellipse(2.2)",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.702 0.702 0.702)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "box-shadow": "none",
+            "backdrop-filter": "none",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "min-height": "32px",
+            "max-height": "none",
+            "height": "32px",
+            "width": "190px",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "overflow-y": "visible",
+            "transform": "none",
+            "transition-property": "background",
+            "transition-duration": "0.075s",
+            "transition-timing-function": "ease"
+          }
+        }
+      ],
+      "itemCount": 2,
+      "headings": [
+        {
+          "tag": "DIV",
+          "text": "FilterSort",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "4px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Filter",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Sort",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        }
+      ],
+      "backdrop": [],
+      "hiddenBackground": {
+        "inert": 0,
+        "ariaHidden": 16,
+        "bodyOverflow": "visible"
+      },
+      "focus": {
+        "tag": "BUTTON",
+        "inside": true,
+        "cls": "_root_fylp5_2"
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 2
+      },
+      "trigger": "NameContact's name",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 10,
+        "bodyOverflow": "visible"
+      }
+    },
+    "popover-sort": {
+      "found": true,
+      "url": "/objects/people",
+      "counts": {
+        "matched": 1,
+        "visible": 1
+      },
+      "chainDepth": 3,
+      "surface": {
+        "tag": "DIV",
+        "role": "dialog",
+        "cls": "_popup_zlrze_5 _content_wvat8_1",
+        "data": {
+          "data-open": "",
+          "data-side": "bottom",
+          "data-align": "end",
+          "data-base-ui-focusable": "",
+          "data-dropdown-content": "",
+          "data-type": "picker"
+        },
+        "text": "SortAscendingVisible fieldsNameEmailsCreated byCompanyPhones",
+        "rect": {
+          "x": 1044.5,
+          "y": 87.5,
+          "w": 320,
+          "h": 566.28
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "16px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0 0 0 / 0.5)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "padding": "0px",
+          "gap": "0px",
+          "min-height": "0px",
+          "max-height": "807.5px",
+          "height": "566.281px",
+          "width": "320px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "auto",
+          "transform": "none",
+          "transition-property": "opacity",
+          "transition-duration": "0.15s",
+          "transition-timing-function": "ease-out"
+        }
+      },
+      "positioner": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "",
+        "data": {
+          "data-base-ui-portal": ""
+        },
+        "text": "SortAscendingVisible fieldsNameEmailsCreated byCompanyPhones",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "position": "absolute",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "0px",
+          "width": "0px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "outer": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "",
+        "data": {
+          "data-base-ui-portal": ""
+        },
+        "text": "SortAscendingVisible fieldsNameEmailsCreated byCompanyPhones",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "position": "absolute",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "0px",
+          "width": "0px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "items": [],
+      "itemCount": 0,
+      "headings": [
+        {
+          "tag": "DIV",
+          "text": "Visible fieldsNameEmailsCreated byCompan",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "4px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "Visible fields",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.506 0.506 0.506)",
+            "padding": "4px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Name",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        }
+      ],
+      "backdrop": [],
+      "hiddenBackground": {
+        "inert": 0,
+        "ariaHidden": 18,
+        "bodyOverflow": "visible"
+      },
+      "focus": {
+        "tag": "INPUT",
+        "inside": true,
+        "cls": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100"
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 2
+      },
+      "trigger": "Sort",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "popover-filter": {
+      "found": true,
+      "url": "/objects/people",
+      "counts": {
+        "matched": 3,
+        "visible": 3
+      },
+      "chainDepth": 2,
+      "surface": {
+        "tag": "DIV",
+        "role": "listbox",
+        "cls": "s1tp9jof",
+        "data": {},
+        "text": "AvatarAvatar FileDeleted atIDLast updateUpdated by",
+        "rect": {
+          "x": 998,
+          "y": 477.78,
+          "w": 320,
+          "h": 210
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "4px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "210px",
+          "width": "320px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "positioner": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "s1e6bfi3 scroll-wrapper-x-enabled scroll-wrapper-y-enabled",
+        "data": {},
+        "text": "Visible fieldsNameEmailsCreated byCompanyPhonesCreation date",
+        "rect": {
+          "x": 998,
+          "y": 121.5,
+          "w": 320,
+          "h": 639.28
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "639.281px",
+          "width": "320px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "auto",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "outer": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "s1e6bfi3 scroll-wrapper-x-enabled scroll-wrapper-y-enabled",
+        "data": {},
+        "text": "Visible fieldsNameEmailsCreated byCompanyPhonesCreation date",
+        "rect": {
+          "x": 998,
+          "y": 121.5,
+          "w": 320,
+          "h": 639.28
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "639.281px",
+          "width": "320px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "auto",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "items": [],
+      "itemCount": 0,
+      "headings": [
+        {
+          "tag": "SPAN",
+          "text": "Avatar",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Avatar File",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Deleted at",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        }
+      ],
+      "backdrop": [],
+      "hiddenBackground": {
+        "inert": 0,
+        "ariaHidden": 10,
+        "bodyOverflow": "visible"
+      },
+      "focus": {
+        "tag": "INPUT",
+        "inside": false,
+        "cls": "sfcmfho"
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 2
+      },
+      "trigger": "Filter",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "dialog-create": {
+      "found": false,
+      "selector": "[role=\"dialog\"]",
+      "trigger": "Add New",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "panel-command-menu": {
+      "found": false,
+      "selector": "[class*=\"ommand\"]",
+      "trigger": "Search",
+      "query": [],
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    },
+    "panel-side-panel": {
+      "found": false,
+      "selector": "[class*=\"floating\"], [data-floating-ui-portal]",
+      "trigger": "BBob Diaz- 4 days agoAdd New",
+      "afterDismiss": {
+        "visible": 0,
+        "inert": 0,
+        "ariaHidden": 9,
+        "bodyOverflow": "visible"
+      }
+    }
+  },
+  "authedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+  "theme": "dark|color(display-p3 0.114 0.114 0.114)"
+}
