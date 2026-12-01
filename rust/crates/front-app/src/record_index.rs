@@ -40,6 +40,7 @@ use front_ui::components::MenuItemDef;
 use front_ui::components::Modal;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
+use front_ui::icons::color::FONT_TERTIARY;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconBuildingSkyscraper;
@@ -2359,7 +2360,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     {move || view_type_icon(view_type.get())}
                     <span>{move || selected_view_label.get()}</span>
                     <span class="view-picker-count">{"· "}{move || total_count.get()}</span>
-                    <IconChevronDown size=14 />
+                    <IconChevronDown size=14 color=FONT_TERTIARY />
                 </button>
                 <For
                     each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len(), revision.get())]
@@ -2435,10 +2436,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </For>
                 </div>
                 <div class="record-index-toolbar-actions">
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } on:click=move |_| show_filters.set(!show_filters.get())>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || (!applied_filters.get().is_empty()).then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
                         "Filter"
                     </button>
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } on:click=move |_| show_sorts.set(!show_sorts.get())>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } data-active=move || applied_order.get().is_some().then_some("") on:click=move |_| show_sorts.set(!show_sorts.get())>
                         "Sort"
                     </button>
                     <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-label="Options" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>

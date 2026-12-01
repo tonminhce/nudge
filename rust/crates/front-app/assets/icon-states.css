@@ -1,0 +1,23 @@
+.t-iconButton-button {
+  color: var(--t-font-color-secondary);
+}
+.t-iconButton-button:hover:not(:disabled) { background: var(--t-background-tertiary); }
+.t-iconButton-button:active:not(:disabled) { background: var(--t-background-quaternary); }
+.t-iconButton-button[data-variant="ghost"]:hover:not(:disabled) { background: var(--t-background-transparent-light); }
+.t-iconButton-button[data-variant="ghost"]:active:not(:disabled) { background: var(--t-background-transparent-medium); }
+.t-iconButton-button[data-variant="soft"]:hover:not(:disabled) { background: var(--t-background-transparent-medium); }
+.t-iconButton-button[data-variant="soft"]:active:not(:disabled) { background: var(--t-background-transparent-strong); }
+.t-iconButton-button[data-color="accent"]:not([data-variant="solid"]) { color: var(--t-color-blue); }
+.t-iconButton-button[data-color="accent"]:not([data-variant="solid"]):hover:not(:disabled) { background: var(--t-accent-tertiary); }
+.t-iconButton-button[data-color="accent"]:not([data-variant="solid"]):active:not(:disabled) { background: var(--t-accent-secondary); }
+.t-iconButton-button[data-color="danger"]:not([data-variant="solid"]) { color: var(--t-color-red11); }
+.t-iconButton-button[data-color="danger"]:not([data-variant="solid"]):hover:not(:disabled) { background: var(--t-color-red3); }
+.t-iconButton-button[data-color="success"]:not([data-variant="solid"]) { color: var(--t-color-green9); }
+.t-iconButton-button[data-variant="solid"] { color: var(--t-font-color-inverted); }
+.t-iconButton-button:disabled { opacity: .5; cursor: not-allowed; }
+
+.app-icon-button:active:not(:disabled) { background: var(--t-background-quaternary); }
+.app-icon-button:disabled { opacity: .5; }
+
+.record-index-toolbar-button[data-active] { color: var(--t-color-blue); background: var(--t-accent-tertiary); }
+.record-index-toolbar-button[data-active]:hover:not(:disabled) { background: var(--t-accent-secondary); }

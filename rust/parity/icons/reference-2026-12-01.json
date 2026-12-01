@@ -1,0 +1,35 @@
+{
+  "label": "twenty-ref-3001",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "theme": "light",
+  "authed": false,
+  "preAuth": {
+    "tokens": {
+      "--t-font-color-primary": "color(display-p3 .2 .2 .2)",
+      "--t-font-color-secondary": "color(display-p3 .4 .4 .4)",
+      "--t-font-color-tertiary": "color(display-p3 .6 .6 .6)",
+      "--t-font-color-light": "color(display-p3 .702 .702 .702)",
+      "--t-font-color-extra-light": "color(display-p3 .8 .8 .8)",
+      "--t-color-blue": "color(display-p3 .276 .384 .837)",
+      "--t-color-red11": "color(display-p3 .744 .234 .222)"
+    },
+    "icon": {
+      "login_icon": {
+        "found": false
+      }
+    }
+  },
+  "route_capture": {
+    "tokens": {
+      "--t-font-color-primary": "color(display-p3 .2 .2 .2)",
+      "--t-font-color-secondary": "color(display-p3 .4 .4 .4)",
+      "--t-font-color-tertiary": "color(display-p3 .6 .6 .6)",
+      "--t-font-color-light": "color(display-p3 .702 .702 .702)",
+      "--t-font-color-extra-light": "color(display-p3 .8 .8 .8)",
+      "--t-color-blue": "color(display-p3 .276 .384 .837)",
+      "--t-color-red11": "color(display-p3 .744 .234 .222)"
+    },
+    "icon": {}
+  }
+}
