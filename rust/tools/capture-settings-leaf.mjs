@@ -70,7 +70,7 @@ const EXTRACT = `(() => {
   const leafModel = [...container.querySelectorAll('*')].filter((el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && kindOf(el) !== null;
-  }).slice(0, 300).map((el) => {
+  }).slice(0, ${Number(process.env.LEAF_MAX_NODES ?? 300)}).map((el) => {
     const s = styleOf(el);
     return {
       kind: kindOf(el), text: ownText(el) || (el.value ?? '').toString().slice(0, 60) || null,

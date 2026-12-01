@@ -29,6 +29,7 @@ use crate::app::WorkspaceAccess;
 use crate::records::WorkspaceMetadata;
 
 const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
+const CURRENT_USER_SESSIONS_QUERY: &str = "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {
@@ -131,6 +132,24 @@ async fn load_current_user(token: &str) -> Result<(Value, PermissionContext), St
         .ok_or_else(|| String::from("Current user was not returned"))?;
     let permissions = PermissionContext::from_current_user(&user);
     Ok((user, permissions))
+}
+
+async fn load_current_user_sessions(token: &str) -> Vec<Value> {
+    let Ok(response) = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            CURRENT_USER_SESSIONS_QUERY,
+            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+        )
+        .await
+    else {
+        return Vec::new();
+    };
+    response
+        .get("currentUserSessions")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
 }
 
 #[component]
@@ -319,6 +338,145 @@ fn profile_field(user: &Value, key: &str) -> String {
         .to_string()
 }
 
+const DEVICE_BROWSERS: [(&str, &[&str]); 6] = [
+    ("Edge", &["Edg/", "EdgA/", "EdgiOS/"]),
+    ("Opera", &["OPR/", "Opera/"]),
+    ("Samsung Internet", &["SamsungBrowser/"]),
+    ("Firefox", &["Firefox/", "FxiOS/"]),
+    ("Chrome", &["Chrome/", "CriOS/"]),
+    ("Safari", &["Safari/"]),
+];
+
+const DEVICE_OPERATING_SYSTEMS: [(&str, &[&str]); 6] = [
+    ("Android", &["Android"]),
+    ("iOS", &["iPhone", "iPad", "iPod"]),
+    ("Windows", &["Windows"]),
+    ("macOS", &["Mac OS X", "Macintosh"]),
+    ("Chrome OS", &["CrOS"]),
+    ("Linux", &["Linux"]),
+];
+
+fn matched_device_label(
+    catalog: &'static [(&'static str, &'static [&'static str])],
+    user_agent: &str,
+) -> Option<&'static str> {
+    catalog
+        .iter()
+        .find(|(_, needles)| needles.iter().any(|needle| user_agent.contains(needle)))
+        .map(|(label, _)| *label)
+}
+
+fn device_session_label(user_agent: &str) -> String {
+    match (
+        matched_device_label(&DEVICE_BROWSERS, user_agent),
+        matched_device_label(&DEVICE_OPERATING_SYSTEMS, user_agent),
+    ) {
+        (Some(browser), Some(operating_system)) => {
+            format!("{browser} on {operating_system}")
+        }
+        (Some(browser), None) => browser.to_string(),
+        (None, Some(operating_system)) => operating_system.to_string(),
+        (None, None) => String::from("Unknown device"),
+    }
+}
+
+fn device_session_relative(seconds_since_active: i64) -> String {
+    let seconds = seconds_since_active.max(0);
+    if seconds < 30 {
+        return String::from("now");
+    }
+    if seconds < 45 {
+        return String::from("half a minute ago");
+    }
+    let minutes = ((seconds + 30) / 60).max(1);
+    if minutes < 45 {
+        return format!("{minutes} minute{} ago", plural_suffix(minutes));
+    }
+    let hours = (minutes + 30) / 60;
+    if hours < 24 {
+        return format!("about {hours} hour{} ago", plural_suffix(hours));
+    }
+    let days = (hours + 12) / 24;
+    if days < 30 {
+        return format!("{days} day{} ago", plural_suffix(days));
+    }
+    let months = (days + 15) / 30;
+    if months < 12 {
+        return format!("about {months} month{} ago", plural_suffix(months));
+    }
+    let years = (days + 182) / 365;
+    format!("about {years} year{} ago", plural_suffix(years))
+}
+
+fn plural_suffix(count: i64) -> &'static str {
+    if count == 1 {
+        ""
+    } else {
+        "s"
+    }
+}
+
+fn device_session_location(place: &str, country: &str) -> String {
+    match (place.is_empty(), country.is_empty()) {
+        (true, true) => String::new(),
+        (true, false) => country.to_string(),
+        (false, true) => place.to_string(),
+        (false, false) => format!("{place}, {country}"),
+    }
+}
+
+fn device_session_description(relative: &str, location: &str, ip_address: &str) -> String {
+    let head = format!("Last active {relative}");
+    let details = [location, ip_address]
+        .into_iter()
+        .filter(|detail| !detail.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ");
+    if details.is_empty() {
+        head
+    } else {
+        join_option(&head, &details)
+    }
+}
+
+fn session_field_text(session: &Value, key: &str) -> String {
+    session
+        .get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string()
+}
+
+fn session_field_flag(session: &Value, key: &str) -> bool {
+    session.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+fn session_seconds_since_active(session: &Value, now_millis: i64) -> i64 {
+    let last_active = session.get("lastActiveAt").and_then(Value::as_str);
+    let Some(timestamp) = last_active else {
+        return 0;
+    };
+    let parsed = chrono::DateTime::parse_from_rfc3339(timestamp)
+        .map(|timestamp| timestamp.timestamp_millis())
+        .or_else(|_| {
+            chrono::NaiveDateTime::parse_from_str(timestamp, "%Y-%m-%dT%H:%M:%S")
+                .map(|timestamp| timestamp.and_utc().timestamp_millis())
+        });
+    match parsed {
+        Ok(millis) => ((now_millis - millis) / 1000).max(0),
+        Err(_) => 0,
+    }
+}
+
+fn has_other_device_sessions(sessions: &[Value]) -> bool {
+    sessions
+        .iter()
+        .any(|session| session_field_flag(session, "isCurrent"))
+        && sessions
+            .iter()
+            .any(|session| !session_field_flag(session, "isCurrent"))
+}
+
 #[component]
 fn ProfileSection(
     title: &'static str,
@@ -336,14 +494,153 @@ fn ProfileSection(
     }
 }
 
+fn region_name(code: &str, locale: &str) -> String {
+    if code.is_empty() {
+        return String::new();
+    }
+    let tag = if locale.is_empty() {
+        String::from("en")
+    } else {
+        locale.replace('_', "-")
+    };
+    let locale = JsValue::from_str(&tag);
+    let formatter = construct(
+        "Intl",
+        "DisplayNames",
+        &[
+            js_sys::Array::of(std::slice::from_ref(&locale)).into(),
+            js_options(&[("type", JsValue::from_str("region"))]),
+        ],
+    );
+    formatter
+        .as_ref()
+        .and_then(|formatter| call_method(formatter, "of", Some(JsValue::from_str(code))))
+        .and_then(|value| value.as_string())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| code.to_string())
+}
+
+#[component]
+fn DeviceSessionRow(
+    session: Value,
+    locale: String,
+    now_millis: i64,
+    #[prop(optional)] last: bool,
+) -> impl IntoView {
+    let city = session_field_text(&session, "city");
+    let place = if city.is_empty() {
+        session_field_text(&session, "region")
+    } else {
+        city
+    };
+    let location = device_session_location(
+        &place,
+        &region_name(&session_field_text(&session, "country"), &locale),
+    );
+    let relative = device_session_relative(session_seconds_since_active(&session, now_millis));
+    let label = device_session_label(&session_field_text(&session, "userAgent"));
+    let description = device_session_description(
+        &relative,
+        &location,
+        &session_field_text(&session, "ipAddress"),
+    );
+    let is_current = session_field_flag(&session, "isCurrent");
+    let is_impersonating = session_field_flag(&session, "isImpersonating");
+    view! {
+        <div class="device-session-row" data-divider=(!last).then_some("true")>
+            <Icon name="device-desktop" size=16 />
+            <div class="device-session-content">
+                <span class="device-session-label">{label}</span>
+                <span class="device-session-description">{description}</span>
+            </div>
+            <div class="device-session-control">
+                {is_impersonating.then(|| {
+                    view! {
+                        <span class="device-session-status device-session-status-orange">
+                            <span class="device-session-status-content">"Impersonation"</span>
+                        </span>
+                    }
+                })}
+                {is_current.then(|| {
+                    view! {
+                        <span class="device-session-status device-session-status-turquoise">
+                            <span class="device-session-status-content">"This device"</span>
+                        </span>
+                    }
+                })}
+                {(!is_current).then(|| {
+                    view! {
+                        <button
+                            class="device-session-menu"
+                            type="button"
+                            aria-label="More options"
+                        >
+                            <Icon name="dots-vertical" size=14 />
+                        </button>
+                    }
+                })}
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn DeviceSessionsCard(sessions: Vec<Value>, locale: String) -> impl IntoView {
+    let now_millis = js_sys::Date::now() as i64;
+    let show_logout = has_other_device_sessions(&sessions);
+    let total = sessions.len();
+    view! {
+        <div class="device-sessions">
+            <div class="device-sessions-card">
+                {sessions
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, session)| {
+                        let locale = locale.clone();
+                        view! {
+                            <DeviceSessionRow
+                                session=session
+                                locale=locale
+                                now_millis=now_millis
+                                last=index + 1 == total
+                            />
+                        }
+                    })
+                    .collect_view()}
+            </div>
+            {show_logout.then(|| {
+                view! {
+                    <div class="device-sessions-actions">
+                        <button class="t-button" type="button">
+                            <Icon name="logout" size=16 />
+                            <span class="t-button-label">"Log out all other devices"</span>
+                        </button>
+                    </div>
+                }
+            })}
+        </div>
+    }
+}
+
 #[component]
 fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
+    let token = expect_context::<AuthState>().token;
+    let sessions = RwSignal::new(Vec::<Value>::new());
+    Effect::new(move |_| {
+        let Some(token) = token.get() else {
+            return;
+        };
+        crate::app::spawn_scoped(async move {
+            sessions.set(load_current_user_sessions(&token).await);
+        });
+    });
     view! {
         {move || match user.get() {
             Some(user) => {
                 let first_name = profile_field(&user, "firstName");
                 let last_name = profile_field(&user, "lastName");
                 let email = profile_field(&user, "email");
+                let locale = profile_field(&user, "locale");
                 view! {
                 <>
                     <ProfileSection title="Picture">
@@ -359,11 +656,11 @@ fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
                                 <div class="profile-picture-actions">
                                     <button class="t-button" type="button">
                                         <Icon name="upload" size=16 />
-                                        "Upload"
+                                        <span class="t-button-label">"Upload"</span>
                                     </button>
                                     <button class="t-button" type="button">
                                         <Icon name="trash" size=16 />
-                                        "Remove"
+                                        <span class="t-button-label">"Remove"</span>
                                     </button>
                                 </div>
                                 <p class="profile-helper">
@@ -435,19 +732,32 @@ fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
                         title="Change Password"
                         description="Receive an email containing password update link"
                     >
-                        <button class="t-button" type="button">"Change Password"</button>
+                        <button class="t-button" type="button">
+                            <span class="t-button-label">"Change Password"</span>
+                        </button>
                     </ProfileSection>
                     <ProfileSection
                         title="Devices"
                         description="Devices with an active session on your account"
-                    />
+                    >
+                        {move || {
+                            let rows = sessions.get();
+                            if rows.is_empty() {
+                                return view! { <></> }.into_any();
+                            }
+                            view! {
+                                <DeviceSessionsCard sessions=rows locale=locale.clone() />
+                            }
+                            .into_any()
+                        }}
+                    </ProfileSection>
                     <ProfileSection
                         title="Danger zone"
                         description="Delete account and all the associated data"
                     >
                         <div class="profile-danger-actions">
                             <button class="t-button t-button-danger" type="button">
-                                "Delete account"
+                                <span class="t-button-label">"Delete account"</span>
                             </button>
                         </div>
                     </ProfileSection>
@@ -693,11 +1003,20 @@ fn calendar_day_name(first_day: u32) -> &'static str {
     }
 }
 
-fn calendar_wire_day(value: &str) -> Option<&'static str> {
+fn calendar_wire_day(value: &Value) -> Option<&'static str> {
     match value {
-        "SUNDAY" => Some("Sunday"),
-        "MONDAY" => Some("Monday"),
-        "SATURDAY" => Some("Saturday"),
+        Value::Number(day) => match day.as_u64() {
+            Some(0) => Some("Sunday"),
+            Some(1) => Some("Monday"),
+            Some(6) => Some("Saturday"),
+            _ => None,
+        },
+        Value::String(day) => match day.as_str() {
+            "SUNDAY" => Some("Sunday"),
+            "MONDAY" => Some("Monday"),
+            "SATURDAY" => Some("Saturday"),
+            _ => None,
+        },
         _ => None,
     }
 }
@@ -786,7 +1105,7 @@ fn number_format_text(stored: &str, preview: &SystemPreferences) -> String {
     }
 }
 
-fn calendar_start_day_text(stored: &str, preview: &SystemPreferences) -> String {
+fn calendar_start_day_text(stored: &Value, preview: &SystemPreferences) -> String {
     match calendar_wire_day(stored) {
         Some(day) => day.to_string(),
         None => join_option(SYSTEM_SETTINGS_LABEL, preview.calendar_start_day),
@@ -1037,15 +1356,40 @@ fn detect_number_format() -> NumberFormatKind {
     }
 }
 
+const MONDAY_LOCALES: [&str; 15] = [
+    "de", "fr", "es", "it", "pt", "nl", "sv", "no", "da", "fi", "pl", "ru", "en-gb", "en-au",
+    "en-nz",
+];
+const SATURDAY_LOCALES: [&str; 3] = ["ar", "he", "fa"];
+
+fn locale_calendar_start_day(language: &str) -> &'static str {
+    let language = language.to_lowercase();
+    if MONDAY_LOCALES
+        .iter()
+        .any(|prefix| language.starts_with(prefix))
+    {
+        "Monday"
+    } else if SATURDAY_LOCALES
+        .iter()
+        .any(|prefix| language.starts_with(prefix))
+    {
+        "Saturday"
+    } else {
+        "Sunday"
+    }
+}
+
 fn detect_calendar_start_day() -> &'static str {
-    let locale = construct("Intl", "Locale", &[JsValue::from_str(&browser_locale())]);
+    let language = browser_locale();
+    let locale = construct("Intl", "Locale", &[JsValue::from_str(&language)]);
     locale
         .as_ref()
         .and_then(|locale| js_sys::Reflect::get(locale, &JsValue::from_str("weekInfo")).ok())
+        .filter(|week| !week.is_undefined() && !week.is_null())
         .and_then(|week| js_sys::Reflect::get(&week, &JsValue::from_str("firstDay")).ok())
         .and_then(|first_day| first_day.as_f64())
         .map(|first_day| calendar_day_name(first_day as u32))
-        .unwrap_or("Sunday")
+        .unwrap_or_else(|| locale_calendar_start_day(&language))
 }
 
 fn detect_system_preferences() -> SystemPreferences {
@@ -1075,6 +1419,12 @@ fn setting_text(user: RwSignal<Option<Value>>, key: &str) -> String {
     user.get()
         .map(|value| profile_field(&value, key))
         .unwrap_or_default()
+}
+
+fn setting_value(user: RwSignal<Option<Value>>, key: &str) -> Value {
+    user.get()
+        .and_then(|value| value.get(key).cloned())
+        .unwrap_or(Value::Null)
 }
 
 #[component]
@@ -1268,7 +1618,7 @@ fn FormatFields(user: RwSignal<Option<Value>>) -> impl IntoView {
                     ("Date format", date_format_text(&setting_text(user, "dateFormat"), &preview)),
                     ("Time format", time_format_text(&setting_text(user, "timeFormat"), &preview)),
                     ("Number format", number_format_text(&setting_text(user, "numberFormat"), &preview)),
-                    ("Calendar start day", calendar_start_day_text(&setting_text(user, "calendarStartDay"), &preview)),
+                    ("Calendar start day", calendar_start_day_text(&setting_value(user, "calendarStartDay"), &preview)),
                 ];
                 rows.into_iter()
                     .map(|(label, value)| view! { <ExperienceField label=label value=value /> })
@@ -1617,7 +1967,7 @@ fn DevelopersSettings() -> impl IntoView {
                         data-variant="solid"
                         data-color="accent"
                     >
-                        "Launch"
+                        <span class="t-button-label">"Launch"</span>
                     </button>
                 </div>
             </ProfileSection>
@@ -2018,8 +2368,16 @@ mod tests {
         assert_eq!(calendar_day_name(1), "Monday");
         assert_eq!(calendar_day_name(6), "Saturday");
         assert_eq!(calendar_day_name(0), "Sunday");
-        assert_eq!(calendar_wire_day("MONDAY"), Some("Monday"));
-        assert_eq!(calendar_wire_day("SYSTEM"), None);
+        assert_eq!(
+            calendar_wire_day(&serde_json::json!("MONDAY")),
+            Some("Monday")
+        );
+        assert_eq!(calendar_wire_day(&serde_json::json!("SYSTEM")), None);
+        assert_eq!(calendar_wire_day(&serde_json::json!(7)), None);
+        assert_eq!(calendar_wire_day(&serde_json::json!(0)), Some("Sunday"));
+        assert_eq!(calendar_wire_day(&serde_json::json!(1)), Some("Monday"));
+        assert_eq!(calendar_wire_day(&serde_json::json!(6)), Some("Saturday"));
+        assert_eq!(calendar_wire_day(&Value::Null), None);
         assert!(is_system_setting("system") && is_system_setting("SYSTEM"));
         assert!(is_system_setting(""));
         assert!(!is_system_setting("MONDAY"));
@@ -2070,9 +2428,258 @@ mod tests {
             "Dots and comma · 1.234,56"
         );
         assert_eq!(
-            calendar_start_day_text("SYSTEM", &preview),
+            calendar_start_day_text(&serde_json::json!("SYSTEM"), &preview),
             "System settings · Sunday"
         );
-        assert_eq!(calendar_start_day_text("MONDAY", &preview), "Monday");
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!("MONDAY"), &preview),
+            "Monday"
+        );
+    }
+
+    #[test]
+    fn calendar_start_day_follows_the_reference_int_contract() {
+        let sunday = SystemPreferences {
+            zone: "America/New_York".to_string(),
+            snapshot: ZoneSnapshot::default(),
+            hour12: true,
+            date_format: "MONTH_FIRST",
+            number_format: NumberFormatKind::CommasAndDot,
+            calendar_start_day: "Sunday",
+        };
+        let monday = SystemPreferences {
+            calendar_start_day: "Monday",
+            ..sunday.clone()
+        };
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(7), &sunday),
+            "System settings · Sunday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(0), &sunday),
+            "Sunday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(1), &sunday),
+            "Monday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(6), &sunday),
+            "Saturday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(1), &monday),
+            "Monday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(7), &monday),
+            "System settings · Monday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&Value::Null, &monday),
+            "System settings · Monday"
+        );
+        assert_eq!(
+            calendar_start_day_text(&serde_json::json!(""), &monday),
+            "System settings · Monday"
+        );
+    }
+
+    #[test]
+    fn system_calendar_start_day_falls_back_to_the_language_prefix() {
+        assert_eq!(locale_calendar_start_day("de-DE"), "Monday");
+        assert_eq!(locale_calendar_start_day("fi"), "Monday");
+        assert_eq!(locale_calendar_start_day("en-GB"), "Monday");
+        assert_eq!(locale_calendar_start_day("en-AU"), "Monday");
+        assert_eq!(locale_calendar_start_day("ar"), "Saturday");
+        assert_eq!(locale_calendar_start_day("he-IL"), "Saturday");
+        assert_eq!(locale_calendar_start_day("en-US"), "Sunday");
+        assert_eq!(locale_calendar_start_day("ja"), "Sunday");
+        assert_eq!(locale_calendar_start_day(""), "Sunday");
+    }
+
+    #[test]
+    fn device_label_prefers_the_earliest_browser_and_system_matchers() {
+        assert_eq!(
+            device_session_label(
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+            ),
+            "Chrome on macOS"
+        );
+        assert_eq!(
+            device_session_label(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0"
+            ),
+            "Edge on Windows"
+        );
+        assert_eq!(
+            device_session_label(
+                "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/24.0 Chrome/115.0.0.0 Mobile Safari/537.36"
+            ),
+            "Samsung Internet on Android"
+        );
+        assert_eq!(
+            device_session_label(
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+            ),
+            "Safari on iOS"
+        );
+        assert_eq!(device_session_label("Python-urllib/3.15"), "Unknown device");
+        assert_eq!(device_session_label(""), "Unknown device");
+    }
+
+    #[test]
+    fn last_active_label_matches_the_reference_capture() {
+        assert_eq!(device_session_relative(0), "now");
+        assert_eq!(device_session_relative(29), "now");
+        assert_eq!(device_session_relative(30), "half a minute ago");
+        assert_eq!(device_session_relative(44), "half a minute ago");
+        assert_eq!(device_session_relative(45), "1 minute ago");
+        assert_eq!(device_session_relative(89), "1 minute ago");
+        assert_eq!(device_session_relative(90), "2 minutes ago");
+        assert_eq!(device_session_relative(2_640), "44 minutes ago");
+        assert_eq!(device_session_relative(2_700), "about 1 hour ago");
+        assert_eq!(device_session_relative(5_340), "about 1 hour ago");
+        assert_eq!(device_session_relative(5_400), "about 2 hours ago");
+        assert_eq!(device_session_relative(18_000), "about 5 hours ago");
+        assert_eq!(device_session_relative(90_000), "1 day ago");
+        assert_eq!(device_session_relative(172_800), "2 days ago");
+        assert_eq!(device_session_relative(-5), "now");
+    }
+
+    #[test]
+    fn device_session_description_joins_the_measured_parts() {
+        assert_eq!(
+            device_session_description("now", "", "::ffff:192.168.65.1"),
+            "Last active now · ::ffff:192.168.65.1"
+        );
+        assert_eq!(
+            device_session_description(
+                "about 1 hour ago",
+                "Mountain View, United States",
+                "203.0.113.9"
+            ),
+            "Last active about 1 hour ago · Mountain View, United States · 203.0.113.9"
+        );
+        assert_eq!(
+            device_session_description("1 minute ago", "Hanoi, Vietnam", ""),
+            "Last active 1 minute ago · Hanoi, Vietnam"
+        );
+        assert_eq!(
+            device_session_description("2 minutes ago", "", ""),
+            "Last active 2 minutes ago"
+        );
+        assert_eq!(
+            device_session_location("Hanoi", "Vietnam"),
+            "Hanoi, Vietnam"
+        );
+        assert_eq!(device_session_location("Hanoi", ""), "Hanoi");
+        assert_eq!(device_session_location("", "Vietnam"), "Vietnam");
+        assert_eq!(device_session_location("", ""), "");
+    }
+
+    #[test]
+    fn session_age_and_logout_gate_follow_the_wire() {
+        let session = serde_json::json!({
+            "id": "b1",
+            "isCurrent": true,
+            "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+            "ipAddress": "::ffff:192.168.65.1",
+            "lastActiveAt": "2026-12-01T08:10:56.829Z",
+        });
+        let now = 1_796_116_256_829;
+        assert_eq!(session_seconds_since_active(&session, now), 3_600);
+        assert_eq!(
+            session_seconds_since_active(&serde_json::json!({ "lastActiveAt": null }), now),
+            0
+        );
+        assert_eq!(
+            session_seconds_since_active(&serde_json::json!({ "lastActiveAt": "nope" }), now),
+            0
+        );
+        let other = serde_json::json!({ "id": "b2", "isCurrent": false });
+        assert!(!has_other_device_sessions(&[session.clone()]));
+        assert!(!has_other_device_sessions(&[other.clone()]));
+        assert!(has_other_device_sessions(&[session, other]));
+    }
+
+    #[test]
+    fn device_rows_carry_the_measured_reference_geometry() {
+        let css = include_str!("../assets/settings-leaf.css");
+        let row = css
+            .split(".device-session-row {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        for measured in [
+            "height: 40px",
+            "gap: var(--t-spacing-2)",
+            "var(--t-spacing-2) var(--t-spacing-2) var(--t-spacing-2) var(--t-spacing-3)",
+            "background: var(--t-background-secondary)",
+        ] {
+            assert!(row.contains(measured), "row rule missing {measured}: {row}");
+        }
+        let card = css
+            .split(".device-sessions-card {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        assert!(
+            card.contains("border-radius: var(--t-border-radius-md)")
+                && card.contains("overflow: hidden"),
+            "{card}"
+        );
+        assert!(
+            css.contains(".device-session-row[data-divider] {\n  border-bottom: 1px solid var(--t-border-color-medium);"),
+            "divider rule missing"
+        );
+        let description = css
+            .split(".device-session-description {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        for measured in [
+            "color: var(--t-font-color-light)",
+            "font-weight: var(--t-font-weight-regular)",
+            "line-height: var(--t-text-line-height-lg)",
+            "padding-left: var(--t-spacing-1)",
+        ] {
+            assert!(
+                description.contains(measured),
+                "description rule missing {measured}: {description}"
+            );
+        }
+        let status = css
+            .split(".device-session-status {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        for measured in [
+            "border-radius: var(--t-border-radius-pill)",
+            "height: var(--t-spacing-5)",
+            "gap: var(--t-spacing-1)",
+            "padding: 0 var(--t-spacing-2)",
+        ] {
+            assert!(
+                status.contains(measured),
+                "status rule missing {measured}: {status}"
+            );
+        }
+        assert!(
+            css.contains("background: var(--t-tag-background-turquoise)")
+                && css.contains("color: var(--t-tag-text-turquoise)"),
+            "turquoise status tokens missing"
+        );
+        let menu = css
+            .split(".device-session-menu {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        for measured in ["height: 24px", "width: 24px", "padding: 0"] {
+            assert!(
+                menu.contains(measured),
+                "menu rule missing {measured}: {menu}"
+            );
+        }
     }
 }
