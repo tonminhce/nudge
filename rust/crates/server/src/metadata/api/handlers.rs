@@ -204,6 +204,28 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "findAllRecordFormPageLayouts" if ctx.is_query => {
             find_page_layouts_with_implied_type(ctx, "RECORD_FORM").await
         }
+        "getPageLayout"
+        | "getPageLayoutTabs"
+        | "getPageLayoutTab"
+        | "getPageLayoutWidgets"
+        | "getPageLayoutWidget"
+        | "updatePageLayout"
+        | "updatePageLayoutTab"
+        | "updatePageLayoutWidget"
+        | "updatePageLayoutWithTabsAndWidgets" => super::page_layouts::dispatch(ctx).await,
+        "commandMenuItem"
+        | "createCommandMenuItem"
+        | "updateCommandMenuItem"
+        | "deleteCommandMenuItem"
+        | "resetCommandMenuItem"
+        | "navigationMenuItems"
+        | "navigationMenuItem"
+        | "createNavigationMenuItem"
+        | "createManyNavigationMenuItems"
+        | "updateNavigationMenuItem"
+        | "updateManyNavigationMenuItems"
+        | "deleteNavigationMenuItem"
+        | "deleteManyNavigationMenuItems" => super::menus::dispatch(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,
@@ -2950,7 +2972,7 @@ where
         .await
 }
 
-async fn list_ordered_page_with_options<R>(
+pub(crate) async fn list_ordered_page_with_options<R>(
     ctx: &OperationContext<'_>,
     table: &'static str,
     columns: &'static str,

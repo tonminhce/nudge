@@ -5,6 +5,8 @@ pub mod events;
 pub mod graphql;
 pub mod handlers;
 pub mod input;
+pub mod menus;
+pub mod page_layouts;
 pub mod service;
 pub mod validation_rules;
 pub mod views;
@@ -445,6 +447,41 @@ fn is_metadata_root_field(name: &str) -> bool {
             | "viewSorts"
             | "commandMenuItems"
             | "getPageLayouts"
+            | "getPageLayout"
+            | "getPageLayoutTabs"
+            | "getPageLayoutTab"
+            | "getPageLayoutWidgets"
+            | "getPageLayoutWidget"
+            | "updatePageLayout"
+            | "updatePageLayoutTab"
+            | "updatePageLayoutWidget"
+            | "updatePageLayoutWithTabsAndWidgets"
+            | "commandMenuItem"
+            | "createCommandMenuItem"
+            | "updateCommandMenuItem"
+            | "deleteCommandMenuItem"
+            | "resetCommandMenuItem"
+            | "navigationMenuItems"
+            | "navigationMenuItem"
+            | "createNavigationMenuItem"
+            | "createManyNavigationMenuItems"
+            | "updateNavigationMenuItem"
+            | "updateManyNavigationMenuItems"
+            | "deleteNavigationMenuItem"
+            | "deleteManyNavigationMenuItems"
+            | "getRoles"
+            | "getRole"
+            | "accessGroupPropagationProgress"
+            | "getPermissionFlags"
+            | "createOneRole"
+            | "updateOneRole"
+            | "deleteOneRole"
+            | "updateWorkspaceMemberRole"
+            | "upsertObjectPermissions"
+            | "upsertFieldPermissions"
+            | "upsertPermissionFlags"
+            | "upsertRowLevelPermissionRules"
+            | "updateWorkspaceMemberSettings"
             | "findAllRecordPageLayouts"
             | "findAllRecordFormPageLayouts"
             | "object"
