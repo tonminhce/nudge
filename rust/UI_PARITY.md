@@ -4768,3 +4768,73 @@ rows listed above.
 Gate on this lane's tip: `cargo fmt --all` clean, `cargo clippy -j 2 -p nudge-front-app -p
 nudge-front-core --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app -p
 nudge-front-core` 281/0 and 138/0.
+
+## Record-index row chrome + scrollbar render (2026-12-02, record-visual-diff lane)
+
+Authenticated people and companies grids captured on both sides (same viewport 1440x900,
+theme light, clip `221,88,1218,812` css at scale 4, fresh token per run):
+
+| clip pair | first capture | after row-chrome rules | current |
+| --- | --- | --- | --- |
+| people | 1.66% | 1.212% (99% of residue = scrollbar strip band) | 0.0132% (2,094 / 15,824,256 px) |
+| companies | 2.42% | — | 0.6605% (field-1 width residue) |
+
+Changes (lane files only):
+
+- `crates/front-app/assets/parity-cells.css:278` head checkbox padding `1px 0 0`;
+  `:289-301` checkbox inputs drawn as a 14x14 1px `--t-color-gray12` ring with radius 4px
+  (`appearance: none`), `:checked` restores `appearance: auto`;
+  `:329-358` at `min-width: 769px` the row border moves off the row element onto each cell
+  (`1px solid --t-border-color-light`), the add-new row carries a `::after` separator inset
+  `left: 12px`, aggregates row loses its own border.
+- `crates/front-app/assets/record-table.css:269-275` `html { scrollbar-color: #ebebeb
+  transparent }` / `html.dark { scrollbar-color: #222 transparent }`.
+- `rust/tools/capture-record-index.mjs:332-336` clip capture taken before the full-page
+  screenshot.
+
+Scrollbar render facts measured this lane:
+
+- The reference rule lives on the app-root container `.sxgdxmx`
+  (`index-CU0Df6zP.css`: `scrollbar-color: var(--t-border-color-medium) transparent`,
+  `scrollbar-width: 4px` — the width is inert there because the container is
+  `overflow: clip`); the color inherits down to the scroll wrapper. Thumb measured
+  8px tall centered in a 15px band, `#ebebeb` light / `#222` dark = `--t-border-color-medium`
+  (`tokens-light.css:132` P3 0.922 / `tokens-dark.css:132` P3 0.133).
+- The port scroller is `main.workspace-main` (`.record-table-body` does not scroll:
+  clientW == scrollW); the `html` rule inherits to it, computed value equal to the
+  reference chain. Live viewport, full-page and clip captures all render the stylized
+  thumb (235) on both sides with the rule present.
+- Chromium 158 drops `::-webkit-scrollbar` rules at parse time (loaded sheet shows
+  `cssRules: []` for `/scrollbar/i`), so the webkit path is dead; `scrollbar-color`
+  is the only working lever.
+- Capture-tool quirk: `Page.captureScreenshot` clip re-raster occasionally paints the
+  legacy classic scrollbar (193 thumb / 243 track) — 5 of ~25 runs today, independent of
+  screenshot order, `Emulation.setEmulatedMedia`, rule placement (html / body / scroller)
+  and hex-vs-P3 color format. When it flips, the strip band adds ~1.2% of clip area to the
+  diff. Full-page captures can also paint the horizontal thumb collapsed to the band's left
+  edge, so full-page pngs are supporting evidence only; the clip pair is the artifact of
+  record.
+
+Companies column source: the reference workspace stores field sizes
+(180 / 104 / 150 / 150 / 150 / 170 / 170, 7 fields); the port serves
+180 / 100 / 150 / 150 / 150 / 170 / 170 — field-1 is 100 vs 104 (`core."viewField".size`
+matches the port's stored 100; the reference workspace state differs). Both companies grids
+show no horizontal scrollbar (span 1074 < client width 1219); people grids show the stylized
+thumb both sides.
+
+Open rows:
+
+- companies field-1 size 100 vs 104 — reference workspace state, port serves the stored
+  value; changing it means writing view metadata, out of lane scope.
+- chip avatar tile hue — fixture UUID hash, not a port rule.
+- `gridShell` width Δ1 (DOM-shape pair, pixel-equal).
+- reference show-page empty panel — reference live-state degradation; wire capture
+  (`rust/parity/record-show/reference-people-show-net-wire.json`) records FindOnePerson 200
+  with full data.
+- port-only ARIA roles (intentional), title h1 DOM shape (pixel-equal), addNewCell box
+  shape (pixel-equal).
+- aggregate menu label width 134 vs 158 — `command_menu.rs`/menu surface outside lane files.
+- checkbox checked-state visuals unmeasurable against the reference (synthetic clicks do
+  not produce a reference render to diff; `:checked { appearance: auto }` keeps the native
+  check).
+- vertical scrollbar geometry not measured (only the horizontal band).
