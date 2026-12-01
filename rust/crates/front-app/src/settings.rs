@@ -2431,7 +2431,7 @@ fn MembersSettings(tab: RwSignal<MembersTab>) -> impl IntoView {
         });
     });
     view! {
-        <DevelopersHero />
+        <LeafHero demo=None />
         <div class="settings-tab-content settings-tab-content-members">
             {move || match tab.get() {
                 MembersTab::Team => view! { <MembersTeam members=members /> }.into_any(),
