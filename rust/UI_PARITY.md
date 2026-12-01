@@ -5401,7 +5401,9 @@ Capture set after the last fix: `nudge-2026-12-01-port-kbd2-capture.json` (the k
 contract, pre-seam-anchor build, kept as the before), `nudge-2026-12-01-port-dark-capture.json`
 (`PARITY_MODE=nudge PARITY_THEME=dark`) and `nudge-2026-12-01-port-final-capture.json`
 (`PARITY_SKIP_COMMIT=0`, the persistence leg), each with its PNG set. Lane server on
-`:3111` against a lane-private database.
+`:3111` against a lane-private database. `nudge-2026-12-01-tip-capture.json` re-runs the same
+legs against a trunk build of this section's tip, after the token restore, and reproduces every
+clone/seam x in the tables below.
 
 | aspect | reference | port | note |
 | --- | --- | --- | --- |
@@ -5478,20 +5480,30 @@ its cell wrapper (`record-table.css:276-278`, chain node `div.s5e6ds0` 150x33 in
 easing curve was introduced and no duration token from the animation-tokens lane was reused,
 because the reference drag CSS does not use one. `[data-dnd-dragging='true']` carries the
 `opacity: 0.6` feedback token plus the zoom inversion (`record-table.css:246-258`,
-`viewport-zoom.css:7-15`); the source-opacity token that used to sit next to it was dropped
-after measurement showed the reference leaves the source at `opacity: 1`.
+`viewport-zoom.css:7-15`); the `--dnd-drag-source-opacity: 0.3` token declared next to it
+(`record-table.css:249`, mirrored from `index.css:55-58`) is intentionally unused by this
+surface - the reference gates the source fade on `$isDragSourceFaded`
+(`DragDropItemSortableCell.tsx:48`) and the header dnd never passes it, which is why the
+measured source cell keeps `opacity: 1`. The consumers of that token are the surfaces still
+unported (kanban card `RecordCard.tsx:15`, row `RecordTableDraggableTr.tsx:57`, list row
+`RecordListDraggableRow.tsx:19`), so the declaration stays for them rather than being invented
+per lane.
 
 ### Open tasks for this surface
 
 - Row drag-and-drop reorder exists in the reference and is not ported:
-  `RecordTableRowSortable.tsx:47-76`, `RecordTableDraggableTr.tsx:42-85`,
-  `useProcessRecordWithoutGroupDrop.ts:40-63`, `RecordTableCellDragAndDrop.tsx`. Not invented
-  here; needs its own lane plus the `viewFields`-independent position column.
-- Column resize is not ported: `RecordColumnResizeHandle.tsx:5-32`,
-  `useResizeTableHeader.ts`, `isRecordTableColumnResizableComponentState.ts`. Consequence in
-  the drag: the reference hides the handle inside the clone with
-  `[data-dnd-dragging] .s9e6t59 { display: none }` (`index.css:55-64`); the port clone has no
-  handle to hide, so that rule has no counterpart.
+  `record-table-row/components/RecordTableRowSortable.tsx:47-76`,
+  `record-table-row/components/RecordTableDraggableTr.tsx:42-85`,
+  `object-record/record-drag/hooks/useProcessRecordWithoutGroupDrop.ts:40-63`,
+  `record-table-cell/components/RecordTableCellDragAndDrop.tsx`. Not invented here; needs its
+  own lane plus the row position column the drop handler writes.
+- Column resize is not ported: `record-index/components/RecordColumnResizeHandle.tsx:5-32`,
+  `record-table-header/hooks/useResizeTableHeader.ts`,
+  `states/isRecordTableColumnResizableComponentState.ts`. Consequence in
+  the drag: the reference's served stylesheet hides the handle inside the clone with
+  `[data-dnd-dragging] .s9e6t59 { display: none }` (a linaria hash, present in the
+  `cssRules` array of `reference-2026-12-01-ref4-kbd-capture.json`, not a source line); the
+  port clone has no handle to hide, so that rule has no counterpart.
 - Widget/read-only header context is not ported. The reference disables the sortable handle
   through `isRecordTableColumnHeadersReadOnlyComponentState` (default false,
   `isRecordTableColumnHeadersReadOnlyComponentState.ts:4-9`) which
@@ -5499,9 +5511,13 @@ after measurement showed the reference leaves the source at `opacity: 1`.
   add-column button for an empty column (`RecordTableHeaderDnd.tsx:60-64`). The port has no
   widget host, so the handle is always enabled - which is the reference behaviour on the
   records page.
-- Touch/pointer activation constraints differ: the reference builds dnd-kit activation
-  constraints and a touch delay in `getDragActivationConstraints.ts:8,15-30`; the port uses a
-  flat 8 px mouse threshold (`record_index.rs:531`) and has no touch gesture.
+- The touch activation constraint is not ported. The reference switches by pointer type
+  (`getDragActivationConstraints.ts:15-25`): touch waits 250 ms with a 5 px tolerance (`:5-6`)
+  so a scroll gesture never becomes a drag, while mouse/pen only needs the 8 px distance
+  (`:10`). The port listens for pointer events without checking `pointerType`
+  (`record_index.rs:1098`, `record_index.rs:996-1027`) and applies the 8 px distance to every
+  pointer (`record_index.rs:531`), so a touch swipe past 8 px on a header handle starts a
+  column drag where the reference keeps scrolling.
 - Drop-slot layout at idle: the reference slots are in the head flex row already at rest
   (`DragDropItemDropTargetSlot.tsx:6-14`, measured 470...1520 with no drag in progress); the
   port positions its overlay slots in `layout_seams` on the first drag event, so an idle probe
@@ -5521,6 +5537,11 @@ after measurement showed the reference leaves the source at `opacity: 1`.
   with `Operation "query" has more than one root field.`
   (`server/src/metadata/api/graphql.rs:196`); the reference accepts it. Same probe, both
   sides, in `permission-shape-2026-12-02.txt`. Out of this lane's file scope.
+- The drop-confirmed sentence is the only announced string without a two-sided capture: the
+  reference legs all ran with `PARITY_SKIP_COMMIT=1`, so a keyboard drop was never exercised
+  there (the read-only rule), and the port's `announce_dropped`
+  (`record_index.rs:708-714`) carries dnd-kit's default wording. The three reference-measured
+  templates (pickup, moved-over, cancelled) do match byte for byte.
 - The remaining sub-pixel-class differences are all 1 px: the +1 seam/clone x inherited from
   the desktop grid margin (`record-table.css:155`) and the 1 px shorter reference handle
   (149x31 vs 149x32). Every other value in the tables above matched the measured strings
