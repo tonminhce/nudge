@@ -43,7 +43,8 @@ prose claim.
 | Release-frame-time measurement of the overlay animations | UI_PARITY.md "U1" Remaining | lane `6278bf4f` (shell-e2e) |
 | Introspection error contract: the reference answers `GraphQL introspection has been disabled, but the requested query contained the field "__schema"` for `__schema`/`__type` and ACCEPTS `__typename`; the port rejected `__typename` as an unknown field | `rust/parity/backend/introspection-contract-2026-12-01.json`, `crates/server/src/metadata/api/selection.rs` | lane `77ddd143` (introspection-contract) |
 | Authenticated metadata / search / conditional-command behaviour + routed-panel record E2E + side-by-side visual diff of the shell | UI_PARITY.md "Shell" Remaining | unassigned |
-| Dashboard chart transport and widget mutations (server side) | UI_PARITY.md dashboards open tasks 1–3 follow-ups | unassigned |
+| Dashboard chart transport and widget mutations (server side) | UI_PARITY.md dashboards open tasks 1–3 follow-ups | lane `986558f8` (chart-data-transport) |
+| AI leaf missing its integrations section: the measured `settings-ai` route has 99 reference leaves and 51 port leaves — the whole "Quick install / ChatGPT / Claude / Manual configuration / Other clients" block (48 nodes) is absent | `rust/parity/settings/server-data/diff-base.json`, `base-settings-ai.json` | lane `615e40b4` (ai-leaf-integrations) |
 | Remaining auth-wording rows (probe 65/80) | UI_PARITY.md auth-wording section | unassigned |
 
 ## Rule for the next auditor
