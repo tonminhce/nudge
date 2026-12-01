@@ -1,0 +1,71 @@
+{
+  "size": [
+    756,
+    356
+  ],
+  "tolerance": 8,
+  "differentPixels": 2315,
+  "differentRatio": 0.008602,
+  "bands": {
+    "grid-head-row": {
+      "pixels": 1471,
+      "share": 0.6354
+    },
+    "view-toolbar-band": {
+      "pixels": 338,
+      "share": 0.146
+    },
+    "data-row": {
+      "pixels": 271,
+      "share": 0.1171
+    },
+    "header-band": {
+      "pixels": 155,
+      "share": 0.067
+    },
+    "add-new-row": {
+      "pixels": 67,
+      "share": 0.0289
+    },
+    "grid-body-empty": {
+      "pixels": 13,
+      "share": 0.0056
+    },
+    "mobile-nav-pill": {
+      "pixels": 0,
+      "share": 0.0
+    },
+    "bottom-strip": {
+      "pixels": 0,
+      "share": 0.0
+    }
+  },
+  "columns": {
+    "content": {
+      "pixels": 1772,
+      "share": 0.7654
+    },
+    "left-rail": {
+      "pixels": 529,
+      "share": 0.2285
+    },
+    "right-edge": {
+      "pixels": 14,
+      "share": 0.006
+    }
+  },
+  "regions": {
+    "grid-head-row/content": 1422,
+    "view-toolbar-band/content": 259,
+    "data-row/left-rail": 251,
+    "header-band/left-rail": 92,
+    "view-toolbar-band/left-rail": 79,
+    "header-band/content": 49,
+    "grid-head-row/left-rail": 49,
+    "add-new-row/left-rail": 45,
+    "add-new-row/content": 22,
+    "data-row/content": 20,
+    "header-band/right-edge": 14,
+    "grid-body-empty/left-rail": 13
+  }
+}
