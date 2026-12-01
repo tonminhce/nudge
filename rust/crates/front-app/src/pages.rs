@@ -737,8 +737,9 @@ pub fn NotFoundPage() -> impl IntoView {
     view! {
         <PageTitle title="Page Not Found | Nudge" />
         <div class="not-found">
-            <h1>"Page not found"</h1>
-            <A href="/" attr:class="">"Return to workspace"</A>
+            <h1>"Off the beaten path"</h1>
+            <p>"The page you're seeking is either gone or never was. Let's get you back on track"</p>
+            <A href="/" attr:class="">"Back to content"</A>
         </div>
     }
 }

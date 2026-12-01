@@ -1,0 +1,199 @@
+{
+ "source": "http://127.0.0.1:3001/metadata",
+ "cases": [
+  {
+   "case": "createPageLayout missing input",
+   "query": "mutation{ createPageLayout{ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"createPageLayout\" argument \"input\" of type \"CreatePageLayoutInput!\" is required, but it was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout empty input",
+   "query": "mutation{ createPageLayout(input: {}){ id name type isFirstTabPinned } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"CreatePageLayoutInput.name\" of required type \"String!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout bad enum",
+   "query": "mutation{ createPageLayout(input: {name: \"x\", type: NOT_A_TYPE}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Value \"NOT_A_TYPE\" does not exist in \"PageLayoutType\" enum.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "destroyPageLayout missing id",
+   "query": "mutation{ destroyPageLayout }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"destroyPageLayout\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "destroyPageLayout bad uuid",
+   "query": "mutation{ destroyPageLayout(id: \"nope\") }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "path": null
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "case": "createPageLayoutTab empty input",
+   "query": "mutation{ createPageLayoutTab(input: {}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"CreatePageLayoutTabInput.title\" of required type \"String!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    },
+    {
+     "message": "Field \"CreatePageLayoutTabInput.pageLayoutId\" of required type \"UUID!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayoutWidget empty input",
+   "query": "mutation{ createPageLayoutWidget(input: {}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"CreatePageLayoutWidgetInput.pageLayoutTabId\" of required type \"UUID!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    },
+    {
+     "message": "Field \"CreatePageLayoutWidgetInput.title\" of required type \"String!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    },
+    {
+     "message": "Field \"CreatePageLayoutWidgetInput.type\" of required type \"WidgetType!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    },
+    {
+     "message": "Field \"CreatePageLayoutWidgetInput.configuration\" of required type \"JSON!\" was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayoutWidget bad type",
+   "query": "mutation{ createPageLayoutWidget(input: {pageLayoutTabId: \"00000000-0000-4000-8000-000000000001\", title: \"t\", type: NOT_A_TYPE, configuration: {}}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Value \"NOT_A_TYPE\" does not exist in \"WidgetType\" enum.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "destroyPageLayoutWidget selection",
+   "query": "mutation{ destroyPageLayoutWidget(id: \"00000000-0000-4000-8000-000000000000\"){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"destroyPageLayoutWidget\" must not have a selection since type \"Boolean!\" has no subfields.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "updatePageLayoutWithTabsAndWidgets missing args",
+   "query": "mutation{ updatePageLayoutWithTabsAndWidgets{ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"updatePageLayoutWithTabsAndWidgets\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    },
+    {
+     "message": "Field \"updatePageLayoutWithTabsAndWidgets\" argument \"input\" of type \"UpdatePageLayoutWithTabsInput!\" is required, but it was not provided.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout unknown field",
+   "query": "mutation{ createPageLayout(input: {name: \"x\", bogusZzz: 1}){ id } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"bogusZzz\" is not defined by type \"CreatePageLayoutInput\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout bad selection",
+   "query": "mutation{ createPageLayout(input: {name: \"x\"}){ bogusZzz } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Cannot query field \"bogusZzz\" on type \"PageLayout\".",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "case": "createPageLayout scalar selection",
+   "query": "mutation{ destroyPageLayout(id: \"00000000-0000-4000-8000-000000000000\"){ bogus } }",
+   "status": 200,
+   "errors": [
+    {
+     "message": "Field \"destroyPageLayout\" must not have a selection since type \"Boolean!\" has no subfields.",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "path": null
+    }
+   ],
+   "hasData": false
+  }
+ ]
+}
