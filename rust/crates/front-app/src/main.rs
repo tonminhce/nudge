@@ -17,6 +17,7 @@ mod layout;
 mod pages;
 #[allow(dead_code)]
 mod record_aggregates;
+#[allow(dead_code)]
 mod record_empty_state;
 mod record_field_editor;
 mod record_filters;
@@ -170,6 +171,7 @@ mod tests {
         assert!(shared.contains("transition: width calc(var(--t-animation-duration-normal) * 1s)"));
         assert!(shared.contains("transition: transform calc(var(--t-animation-duration-normal) * 1s) cubic-bezier(0.42, 0, 0.58, 1)"));
         assert!(shared.contains(".t-table-row { transition: background-color calc(var(--t-animation-duration-normal) * 1s); }"));
+        assert!(shared.contains(".record-table-row { background: transparent; }"));
         assert!(
             shared.contains(".t-toast-countdown[data-paused] { animation-play-state: paused; }")
         );

@@ -1,5 +1,6 @@
 use front_core::access_context::PermissionContext;
 use front_core::projection::ObjectMetadata;
+use front_ui::icons::color::FONT_TERTIARY;
 use front_ui::icons::icon_def;
 use front_ui::icons::object_icon;
 use front_ui::icons::render_icon;
@@ -155,7 +156,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         <button class="workspace-switcher">
                             <span class="workspace-avatar">"N"</span>
                             <span>"Nudge workspace"</span>
-                            <IconChevronDown size=14 />
+                            <IconChevronDown size=14 color=FONT_TERTIARY />
                         </button>
                     </div>
                     <button class="global-search" on:click=move |_| command_menu_open.set(true)>

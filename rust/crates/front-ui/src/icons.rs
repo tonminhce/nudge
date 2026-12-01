@@ -6,6 +6,8 @@ mod tests;
 mod custom;
 pub use custom::*;
 
+pub mod color;
+
 include!("icons/generated.rs");
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
