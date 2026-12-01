@@ -45,7 +45,7 @@ const chrome = spawn(chromePath, [
 const EXTRACT = `(() => {
   const px = (n) => Math.round(n);
   const box = (el) => { const r = el.getBoundingClientRect(); return { x: px(r.x), y: px(r.y), w: px(r.width), h: px(r.height) }; };
-  const KEYS = ['fontSize','fontWeight','color','backgroundColor','padding','gap','borderRadius','border','lineHeight','display','flexDirection','maxWidth','margin','textAlign','justifyContent','alignItems','textTransform','letterSpacing','height'];
+  const KEYS = ['fontSize','fontFamily','fontWeight','color','backgroundColor','padding','gap','borderRadius','border','lineHeight','transform','whiteSpace','textOverflow','overflow','flexShrink','display','flexDirection','maxWidth','margin','textAlign','justifyContent','alignItems','textTransform','letterSpacing','height'];
   const styleOf = (el) => { const s = getComputedStyle(el); const o = {}; for (const k of KEYS) o[k] = s[k]; return o; };
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
   const cls = (el) => (typeof el.className === 'string' ? el.className : el.getAttribute('class') ?? '').split(/\\s+/).filter(Boolean).slice(0, 2).join(' ').slice(0, 48);
