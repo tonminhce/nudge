@@ -9,7 +9,6 @@
   overflow: visible;
   border-right: 1px solid var(--t-background-primary);
   background: var(--t-background-primary);
-  font-weight: var(--t-font-weight-regular);
   cursor: pointer;
 }
 
@@ -27,28 +26,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--t-font-color-tertiary);
+  font-weight: var(--t-font-weight-medium);
   line-height: 20px;
 }
 
 .record-table-aggregates .record-aggregate-value {
-  color: var(--t-font-color-tertiary);
+  color: var(--t-font-color-primary);
+  font-weight: var(--t-font-weight-medium);
   line-height: 20px;
 }
 
 .record-table-aggregates .record-aggregate-computed {
   flex: 1;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--t-spacing-1);
   padding-inline: var(--t-spacing-2);
 }
 
 .record-table-aggregates .record-aggregate-computed .record-aggregate-label {
   padding-left: 0;
+  line-height: 16px;
 }
 
 .record-table-aggregates .record-aggregate-computed .record-aggregate-value {
   padding-right: 0;
-  text-align: right;
+  line-height: 16px;
 }
 
 .record-aggregate-menu {
@@ -62,11 +64,21 @@
 .record-aggregate-menu .t-menu-root {
   width: 200px;
   border-radius: 16px;
-  padding: 4px;
+  padding: 0;
 }
 
 .record-aggregate-menu .t-menu-content {
   gap: 2px;
+  padding: 4px 0;
+}
+
+.record-aggregate-menu-drilled .t-menu-content {
+  padding-top: 0;
+}
+
+.record-aggregate-menu .t-menu-item {
+  width: calc(100% - 8px);
+  margin-inline: 4px;
 }
 
 .record-aggregate-menu .t-menu-separator {
@@ -74,10 +86,11 @@
 }
 
 .record-aggregate-menu .t-menu-item[data-accent="group-header"] {
-  width: calc(100% + 8px);
+  width: 100%;
   min-height: 33px;
-  margin-inline: -4px;
+  margin-inline: 0;
   margin-bottom: 2px;
+  padding-inline: 8px;
 }
 
 .record-aggregate-menu .t-menu-item[data-accent="submenu"] .t-menu-itemEnd::after {
