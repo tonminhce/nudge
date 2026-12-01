@@ -1,5 +1,6 @@
 use crate::date_format::format_date;
-use crate::date_format::format_date_time;
+use crate::date_format::format_date_time_at;
+use crate::date_format::GridTimezone;
 use crate::metadata_store::RecordViewField;
 use crate::metadata_store::RecordViewMetadata;
 use crate::projection::FieldMetadata;
@@ -309,6 +310,15 @@ pub fn display_field_value_with_member(
 }
 
 fn display_field_value_at(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
+    display_field_value_in(field, value, now_millis, &GridTimezone::viewer())
+}
+
+pub fn display_field_value_in(
+    field: &FieldMetadata,
+    value: &Value,
+    now_millis: i64,
+    timezone: &GridTimezone,
+) -> String {
     if value.is_null() {
         return String::new();
     }
@@ -327,7 +337,7 @@ fn display_field_value_at(field: &FieldMetadata, value: &Value, now_millis: i64)
         "SELECT" => display_select(field, value),
         "RELATION" => display_many_to_one(field, value),
         "MORPH_RELATION" => String::new(),
-        "DATE_TIME" => display_date_time(field, value, now_millis),
+        "DATE_TIME" => display_date_time(field, value, now_millis, timezone),
         "DATE" => display_date(field, value, now_millis),
         _ => match value {
             Value::String(text) => text.clone(),
@@ -336,11 +346,16 @@ fn display_field_value_at(field: &FieldMetadata, value: &Value, now_millis: i64)
     }
 }
 
-fn display_date_time(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
+fn display_date_time(
+    field: &FieldMetadata,
+    value: &Value,
+    now_millis: i64,
+    timezone: &GridTimezone,
+) -> String {
     let Some(text) = value.as_str() else {
         return String::new();
     };
-    format_date_time(field.settings.as_ref(), text, now_millis)
+    format_date_time_at(field.settings.as_ref(), text, now_millis, timezone)
 }
 
 fn display_date(field: &FieldMetadata, value: &Value, now_millis: i64) -> String {
@@ -1240,6 +1255,53 @@ mod tests {
         assert_eq!(
             display_field_value_at(&date, &json!("2026-11-30"), now),
             "Today"
+        );
+    }
+
+    #[test]
+    fn date_time_cells_follow_the_explicit_timezone() {
+        let now = 1_796_054_326_641_i64;
+        let viewer = GridTimezone::OffsetMinutes(420);
+        let mut relative = active_field("createdAt", "createdAt", "DATE_TIME");
+        relative.settings = Some(json!({"displayFormat": "RELATIVE"}));
+        let absolute = active_field("createdAt", "createdAt", "DATE_TIME");
+        let mut date = active_field("closeDate", "closeDate", "DATE");
+        date.settings = Some(json!({"displayFormat": "RELATIVE"}));
+
+        assert_eq!(
+            display_field_value_in(&absolute, &json!("2026-11-30T15:58:46.641Z"), now, &viewer),
+            "Nov 30, 2026 22:58"
+        );
+        assert_eq!(
+            display_field_value_in(
+                &absolute,
+                &json!("2026-11-30T20:00:00Z"),
+                now + 3_600_000,
+                &viewer
+            ),
+            "Dec 1, 2026 03:00"
+        );
+        assert_eq!(
+            display_field_value_in(
+                &relative,
+                &json!("2026-11-28T16:44:12.635Z"),
+                1_796_060_641_000_i64,
+                &GridTimezone::Utc
+            ),
+            "2 days ago"
+        );
+        assert_eq!(
+            display_field_value_in(
+                &relative,
+                &json!("2026-11-28T16:44:12.635Z"),
+                1_796_060_641_000_i64,
+                &viewer
+            ),
+            "3 days ago"
+        );
+        assert_eq!(
+            display_field_value_in(&date, &json!("2026-11-30"), now, &viewer),
+            display_field_value_in(&date, &json!("2026-11-30"), now, &GridTimezone::Utc)
         );
     }
 
