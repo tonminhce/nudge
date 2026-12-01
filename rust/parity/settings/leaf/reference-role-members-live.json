@@ -1,0 +1,100 @@
+{
+  "capturedAt": "2026-12-01T15:46:58Z",
+  "roleEndpoint": "/metadata",
+  "roleQuery": "query GetRoles { getRoles { id label isEditable workspaceMembers { id userId userEmail name { firstName lastName } avatarUrl } } }",
+  "memberEndpoint": "/graphql",
+  "memberQuery": "query FindMany { workspaceMembers(first: 20) { edges { node { id userId userEmail name { firstName lastName } avatarUrl position } } totalCount } }",
+  "roles": {
+    "getRoles": [
+      {
+        "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+        "label": "Admin",
+        "isEditable": true,
+        "workspaceMembers": [
+          {
+            "id": "6e5b7f0a-8832-4b66-8452-e7f3309ba7d1",
+            "userId": "3e5f045f-5166-4c5d-afd8-5f87807f52a5",
+            "userEmail": "parity-aa6ab911bc28@nudge.test",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": ""
+          },
+          {
+            "id": "f0c2b4f2-4a55-407d-ae1f-df8dbeff6edf",
+            "userId": "460a6fba-e22e-4b70-882b-1429a5a3140d",
+            "userEmail": "parity-probe-61fe4a62@refhq.test",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": ""
+          },
+          {
+            "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+            "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+            "userEmail": "parity-probe-55ec671a@refhq.test",
+            "name": {
+              "firstName": "Parity",
+              "lastName": "Probe"
+            },
+            "avatarUrl": ""
+          }
+        ]
+      },
+      {
+        "id": "b4bfc9ac-c78a-45f3-a398-542cec0da203",
+        "label": "Member",
+        "isEditable": true,
+        "workspaceMembers": []
+      }
+    ]
+  },
+  "members": {
+    "workspaceMembers": {
+      "edges": [
+        {
+          "node": {
+            "id": "6e5b7f0a-8832-4b66-8452-e7f3309ba7d1",
+            "userId": "3e5f045f-5166-4c5d-afd8-5f87807f52a5",
+            "userEmail": "parity-aa6ab911bc28@nudge.test",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": "",
+            "position": 0
+          }
+        },
+        {
+          "node": {
+            "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+            "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+            "userEmail": "parity-probe-55ec671a@refhq.test",
+            "name": {
+              "firstName": "Parity",
+              "lastName": "Probe"
+            },
+            "avatarUrl": "",
+            "position": 0
+          }
+        },
+        {
+          "node": {
+            "id": "f0c2b4f2-4a55-407d-ae1f-df8dbeff6edf",
+            "userId": "460a6fba-e22e-4b70-882b-1429a5a3140d",
+            "userEmail": "parity-probe-61fe4a62@refhq.test",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": "",
+            "position": 0
+          }
+        }
+      ],
+      "totalCount": 3
+    }
+  }
+}
