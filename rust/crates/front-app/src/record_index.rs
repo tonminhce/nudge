@@ -71,6 +71,8 @@ use crate::file_field::abort_all_uploads;
 use crate::file_field::abort_uploads_missing_from_draft;
 use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
+use crate::hotkeys::focus_adjacent_row;
+use crate::hotkeys::HotkeySpec;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
@@ -600,12 +602,15 @@ fn record_table_row(
     let keyboard_plural = plural;
     let row_keyboard_id = record_id.clone();
     let checkbox_id = StoredValue::new_local(record_id.clone());
+    let row_dataset_id = record_id.clone();
     let selection_record = StoredValue::new_local(record.clone());
     view! {
         <div
             class="record-table-row record-row-link"
             role="row"
             tabindex="0"
+            data-record-id=row_dataset_id
+            data-row-index=index
             style=format!("top: {}px", index * ROW_HEIGHT)
             on:click=move |_| {
                 let path = format!("/objects/{click_plural}/{row_route_id}");
@@ -1376,7 +1381,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         }
     });
 
-    let submit_create = move || {
+    let submit_create = Callback::new(move |_: ()| {
         if pending_uploads.get_untracked() > 0 {
             create_error.set(Some(String::from(
                 "Wait for file uploads to finish before creating this record.",
@@ -1418,7 +1423,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 }
             }
         });
-    };
+    });
 
     let plural = move || params.get().get("plural").unwrap_or_default();
     let merge_object = Signal::derive(move || {
@@ -1552,6 +1557,70 @@ pub fn RecordIndexPage() -> impl IntoView {
     let on_row_activate = UnsyncCallback::new(move |path: String| {
         navigate.with_value(|navigate| navigate(&path, Default::default()));
     });
+    let on_reset_selection = UnsyncCallback::new(move |_: ()| {
+        if selected_records.get_untracked().is_empty() {
+            return;
+        }
+        refresh_selection.with_value(|refresh| refresh(Vec::new()));
+    });
+    let on_select_range = UnsyncCallback::new(move |to_index: usize| {
+        let visible = records.get_untracked();
+        let selected = selected_records.get_untracked();
+        let selected_ids: HashSet<&str> = selected
+            .iter()
+            .filter_map(|record| record["id"].as_str())
+            .collect();
+        let anchor = visible
+            .iter()
+            .enumerate()
+            .find(|(_, record)| {
+                record["id"]
+                    .as_str()
+                    .is_some_and(|id| selected_ids.contains(id))
+            })
+            .map(|(index, _)| index);
+        let Some(anchor) = anchor else {
+            let Some(record) = visible.get(to_index).cloned() else {
+                return;
+            };
+            if selected.len() < MAX_MERGE_RECORDS {
+                let mut next = selected.clone();
+                next.push(record);
+                refresh_selection.with_value(|refresh| refresh(next));
+            }
+            return;
+        };
+        let (lo, hi) = if anchor <= to_index {
+            (anchor, to_index)
+        } else {
+            (to_index, anchor)
+        };
+        let mut next = selected.clone();
+        let next_ids: HashSet<String> = next
+            .iter()
+            .filter_map(|record| record["id"].as_str().map(str::to_string))
+            .collect();
+        for record in visible.iter().take(hi + 1).skip(lo) {
+            if next.len() >= MAX_MERGE_RECORDS {
+                break;
+            }
+            let Some(id) = record["id"].as_str() else {
+                continue;
+            };
+            if next_ids.contains(id) {
+                continue;
+            }
+            next.push(record.clone());
+        }
+        refresh_selection.with_value(|refresh| refresh(next));
+    });
+    let grid_select = StoredValue::new_local(HotkeySpec::parse("x"));
+    let grid_select_range = StoredValue::new_local(HotkeySpec::parse("shift+x"));
+    let grid_select_all = StoredValue::new_local(HotkeySpec::parse("ctrl+a, meta+a"));
+    let grid_escape = StoredValue::new_local(HotkeySpec::parse("Escape"));
+    let grid_row_up = StoredValue::new_local(HotkeySpec::parse("ArrowUp, k"));
+    let grid_row_down = StoredValue::new_local(HotkeySpec::parse("ArrowDown, j"));
+    let create_submit = StoredValue::new_local(HotkeySpec::parse("ctrl+Enter, meta+Enter"));
     let on_merge_success = Callback::new(move |_: String| {
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
@@ -2502,7 +2571,64 @@ pub fn RecordIndexPage() -> impl IntoView {
                             if target.scroll_top() + target.client_height() >= target.scroll_height() - 600 {
                                 load_more_scroll();
                             }
-                        }>
+                        }
+                        on:keydown=move |event| {
+                            let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
+                                return;
+                            };
+                            let can_select = table_state.can_merge.get_untracked();
+                            if grid_escape.with_value(|spec| spec.matches_event(&event)) {
+                                on_reset_selection.run(());
+                                return;
+                            }
+                            let Some(row) = target.closest(".record-table-row").ok().flatten() else {
+                                return;
+                            };
+                            if target.closest("input,button,a").ok().flatten().is_some() {
+                                return;
+                            }
+                            let Some(id) = row.get_attribute("data-record-id") else {
+                                return;
+                            };
+                            if can_select && grid_select.with_value(|spec| spec.matches_event(&event)) {
+                                let selected_ids: HashSet<String> = table_state
+                                    .selected_records
+                                    .get_untracked()
+                                    .iter()
+                                    .filter_map(|record| record["id"].as_str().map(str::to_string))
+                                    .collect();
+                                if let Some(record) = records
+                                    .get_untracked()
+                                    .iter()
+                                    .find(|record| record["id"].as_str() == Some(id.as_str()))
+                                {
+                                    on_row_toggle.run((record.clone(), !selected_ids.contains(&id)));
+                                    event.prevent_default();
+                                }
+                            } else if can_select
+                                && grid_select_range.with_value(|spec| spec.matches_event(&event))
+                            {
+                                if let Some(index) = row
+                                    .get_attribute("data-row-index")
+                                    .and_then(|value| value.parse::<usize>().ok())
+                                {
+                                    on_select_range.run(index);
+                                    event.prevent_default();
+                                }
+                            } else if can_select
+                                && grid_select_all.with_value(|spec| spec.matches_event(&event))
+                            {
+                                on_select_all.run(true);
+                                event.prevent_default();
+                            } else if grid_row_up.with_value(|spec| spec.matches_event(&event)) {
+                                event.prevent_default();
+                                focus_adjacent_row(&row, -1);
+                            } else if grid_row_down.with_value(|spec| spec.matches_event(&event)) {
+                                event.prevent_default();
+                                focus_adjacent_row(&row, 1);
+                            }
+                        }
+                        >
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
                                 let row_plural = plural();
@@ -2539,7 +2665,12 @@ pub fn RecordIndexPage() -> impl IntoView {
             >
                 <form id="record-create-form" class="create-form" on:submit=move |event| {
                     event.prevent_default();
-                    submit_create();
+                    submit_create.run(());
+                } on:keydown=move |event| {
+                    if create_submit.with_value(|spec| spec.matches_event(&event)) {
+                        event.prevent_default();
+                        submit_create.run(());
+                    }
                 }>
                     <For each=move || create_fields.get() key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() } let(field)>
                         <RecordFieldEditor field=field draft=create_draft relation_options=relation_options.get() pending_uploads=pending_uploads unattached_files=unattached_files />
