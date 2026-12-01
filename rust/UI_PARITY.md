@@ -638,3 +638,18 @@ Nudge parity workspace for a meaningful pixel comparison: `name` Bob Diaz, `emai
 Open task: seed the Nudge parity workspace with exactly that record (one row, same values, same
 timestamps), re-capture both sides and re-run the pixel diff; until then the objects plane has no
 pixel-level verdict, only the structural one recorded above.
+
+### Fixture-matched grid comparison (2026-12-01)
+
+The Nudge parity workspace was seeded with exactly the reference record (`Bob Diaz`, created
+2026-11-28T16:44:12.635Z, every other field empty, position 0) so both grids show one row, and
+both sides were re-captured: `rust/parity/reference/reference-people-wire-final-2026-12-01.json`
+against `rust/parity/ui/nudge-people-wire-fixture-matched-2026-12-01.json`.
+
+With identical data the text diff narrows to five items, and those are the remaining rendering
+gaps of the objects plane:
+- missing in Nudge: `Add New` (the add-record row under the last row);
+- extra in Nudge: `P` (the workspace avatar next to the People title), `1` (the record count
+  rendered again next to the title, the reference keeps it only inside the view chip
+  `All People · 1`), `→` (the multi-value separator Nudge renders in empty cells), `Showing 1 of 1`
+  and `Load more` (the footer stays visible although every row is loaded).
