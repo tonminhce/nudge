@@ -2104,12 +2104,18 @@ async fn upstream_view_id(ctx: &OperationContext<'_>, name: &str) -> Result<Uuid
 async fn upstream_view_children_id(
     ctx: &OperationContext<'_>,
     name: &str,
-) -> Result<Uuid, GraphQlError> {
-    let raw = argument_text(ctx, "viewId")
-        .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    required: bool,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let Some(raw) = argument_text(ctx, "viewId") else {
+        if required {
+            return Err(GraphQlError::user_input("viewId is required"));
+        }
+        return Ok(None);
+    };
 
     Uuid::parse_str(raw.trim())
         .map_err(|_| GraphQlError::validation(format!("{name} viewId must be a UUID")))
+        .map(Some)
 }
 
 async fn upstream_view_children<R>(
@@ -2117,24 +2123,26 @@ async fn upstream_view_children<R>(
     table: &str,
     columns: &str,
     order: &str,
-    view_id: Uuid,
+    view_id: Option<Uuid>,
     dto: impl Fn(&R) -> Value,
 ) -> Result<Value, GraphQlError>
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    views::assert_view_visible(ctx, view_id).await?;
-    let rows: Vec<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
-         AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
-    )))
-    .bind(ctx.workspace_id)
-    .bind(view_id)
-    .fetch_all(&ctx.state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let mut sql = format!(
+        "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL"
+    );
+    let mut params: Vec<ViewParam> = Vec::new();
 
-    Ok(Value::Array(rows.iter().map(dto).collect()))
+    if let Some(view_id) = view_id {
+        views::assert_view_visible(ctx, view_id).await?;
+        sql.push_str(" AND \"viewId\" = $2");
+        params.push(ViewParam::Uuid(view_id));
+    }
+
+    sql.push_str(&format!(" ORDER BY {order}, id"));
+
+    upstream_view_rows(ctx, &sql, &params, dto).await
 }
 
 async fn upstream_view_single<R>(
@@ -2577,7 +2585,7 @@ async fn include_view_children(
 }
 
 async fn get_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view field").await?;
+    let view_id = upstream_view_children_id(ctx, "view field", true).await?;
 
     upstream_view_children(
         ctx,
@@ -2597,7 +2605,7 @@ async fn get_view_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
 }
 
 async fn get_view_filters(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view filter").await?;
+    let view_id = upstream_view_children_id(ctx, "view filter", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2617,7 +2625,7 @@ async fn get_view_filter(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 }
 
 async fn get_view_filter_groups(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view filter group").await?;
+    let view_id = upstream_view_children_id(ctx, "view filter group", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2644,7 +2652,7 @@ async fn get_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, Grap
 }
 
 async fn get_view_sorts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view sort").await?;
+    let view_id = upstream_view_children_id(ctx, "view sort", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2664,7 +2672,7 @@ async fn get_view_sort(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError
 }
 
 async fn get_view_groups(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view group").await?;
+    let view_id = upstream_view_children_id(ctx, "view group", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2684,7 +2692,7 @@ async fn get_view_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
 }
 
 async fn get_view_field_groups(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view field group").await?;
+    let view_id = upstream_view_children_id(ctx, "view field group", true).await?;
 
     upstream_view_children(
         ctx,

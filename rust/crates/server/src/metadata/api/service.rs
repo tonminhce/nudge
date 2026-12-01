@@ -3564,7 +3564,9 @@ mod db_tests {
         let fields = run_query(
             &state,
             workspace_id,
-            r#"query { getViewFields { id fieldMetadataId viewId isVisible position size isActive } }"#,
+            &format!(
+                r#"query {{ getViewFields(viewId:"{view_id}") {{ id fieldMetadataId viewId isVisible position size isActive }} }}"#,
+            ),
         )
         .await;
         assert!(
@@ -4271,7 +4273,9 @@ mod db_tests {
         let payload = run_query(
             &state,
             workspace_id,
-            r#"query { getViewFields { id position } }"#,
+            &format!(
+                r#"query {{ getViewFields(viewId:"{view_id}") {{ id position }} }}"#,
+            ),
         )
         .await;
 
