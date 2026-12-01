@@ -200,6 +200,11 @@ if (MODE === 'nudge') {
     'nudge.workspaceId': creds.workspaceId ?? '',
     ...(process.env.PARITY_THEME ? { 'nudge.theme': process.env.PARITY_THEME } : {}),
   }).catch(() => {});
+} else if (process.env.PARITY_THEME === 'dark') {
+  await session.storage({
+    theme: JSON.stringify({ lightOrDarkMode: 'DARK', primaryMode: 'DARK' }),
+    colorScheme: 'DARK',
+  }).catch(() => {});
 }
 await session.goto(`${base}${route}`);
 await session.settle(MODE === 'nudge' ? 30000 : 9000);

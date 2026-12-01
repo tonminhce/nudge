@@ -268,7 +268,6 @@ html {
 
 :root {
   --dnd-drag-feedback-opacity: 0.6;
-  --dnd-drag-source-opacity: 0.3;
 }
 
 [data-dnd-dragging='true'] {
