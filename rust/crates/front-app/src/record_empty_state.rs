@@ -1,6 +1,7 @@
 use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
+use leptos::prelude::*;
 use serde_json::Value;
 
 use crate::record_filters::FilterOperator;
@@ -16,6 +17,25 @@ pub enum EmptyStateAction {
     RemoveDeletedFilter,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum PlaceholderType {
+    NoRecord,
+    NoMatchRecord,
+    NoDeletedRecord,
+    ErrorIndex,
+}
+
+impl PlaceholderType {
+    pub fn slug(self) -> &'static str {
+        match self {
+            Self::NoRecord => "no_record",
+            Self::NoMatchRecord => "no_match_record",
+            Self::NoDeletedRecord => "no_deleted_record",
+            Self::ErrorIndex => "error_index",
+        }
+    }
+}
+
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct EmptyStateButton {
     pub action: EmptyStateAction,
@@ -26,6 +46,7 @@ pub struct EmptyStateButton {
 pub struct GridEmptyState {
     pub title: String,
     pub subtitle: String,
+    pub placeholder: PlaceholderType,
     pub button: Option<EmptyStateButton>,
 }
 
@@ -50,6 +71,7 @@ pub fn resolve_grid_empty_state(input: &GridEmptyStateInput) -> GridEmptyState {
                 "We could not load your {}. Please try again later.",
                 input.label_plural
             ),
+            placeholder: PlaceholderType::ErrorIndex,
             button: None,
         };
     }
@@ -57,6 +79,7 @@ pub fn resolve_grid_empty_state(input: &GridEmptyStateInput) -> GridEmptyState {
         return GridEmptyState {
             title: String::from("No records found"),
             subtitle: String::from("You are not allowed to create records for this object"),
+            placeholder: PlaceholderType::NoRecord,
             button: None,
         };
     }
@@ -64,6 +87,7 @@ pub fn resolve_grid_empty_state(input: &GridEmptyStateInput) -> GridEmptyState {
         return GridEmptyState {
             title: String::from("No Data Available for Remote Table"),
             subtitle: String::from("If this is unexpected, please verify your settings."),
+            placeholder: PlaceholderType::NoRecord,
             button: Some(EmptyStateButton {
                 action: EmptyStateAction::GoToSettings,
                 label: String::from("Go to Settings"),
@@ -74,6 +98,7 @@ pub fn resolve_grid_empty_state(input: &GridEmptyStateInput) -> GridEmptyState {
         return GridEmptyState {
             title: format!("No Deleted {} found", input.label_singular),
             subtitle: String::from("No deleted records matching the filter criteria were found."),
+            placeholder: PlaceholderType::NoDeletedRecord,
             button: Some(EmptyStateButton {
                 action: EmptyStateAction::RemoveDeletedFilter,
                 label: String::from("Remove Deleted filter"),
@@ -98,12 +123,14 @@ pub fn resolve_grid_empty_state(input: &GridEmptyStateInput) -> GridEmptyState {
         return GridEmptyState {
             title,
             subtitle,
+            placeholder: PlaceholderType::NoRecord,
             button: add_record_button(input),
         };
     }
     GridEmptyState {
         title: format!("No {} found", input.label_singular),
         subtitle: String::from("No records matching the filter criteria were found."),
+        placeholder: PlaceholderType::NoMatchRecord,
         button: add_record_button(input),
     }
 }
@@ -169,6 +196,36 @@ pub fn is_soft_delete_rule(object: &ObjectMetadata, rule: &FilterRule) -> bool {
 
 pub fn rules_have_soft_delete_filter(object: &ObjectMetadata, rules: &[FilterRule]) -> bool {
     rules.iter().any(|rule| is_soft_delete_rule(object, rule))
+}
+
+#[component]
+pub fn AnimatedPlaceholder(placeholder: PlaceholderType) -> impl IntoView {
+    let slug = placeholder.slug();
+
+    view! {
+        <div class="record-grid-empty-placeholder">
+            <img
+                class="record-grid-empty-placeholder-bg"
+                src=format!("/placeholders/background/{slug}_bg.png")
+                alt=""
+            />
+            <img
+                class="record-grid-empty-placeholder-bg record-grid-empty-placeholder-dark"
+                src=format!("/placeholders/dark-background/{slug}_bg.png")
+                alt=""
+            />
+            <img
+                class="record-grid-empty-placeholder-moving"
+                src=format!("/placeholders/moving-image/{slug}.png")
+                alt=""
+            />
+            <img
+                class="record-grid-empty-placeholder-moving record-grid-empty-placeholder-dark"
+                src=format!("/placeholders/dark-moving-image/{slug}.png")
+                alt=""
+            />
+        </div>
+    }
 }
 
 #[cfg(test)]

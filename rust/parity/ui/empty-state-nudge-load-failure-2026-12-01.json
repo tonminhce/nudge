@@ -1,0 +1,7 @@
+{
+  "source": "nudge front at http://127.0.0.1:3057",
+  "state": "load-failure",
+  "path": "/objects/doesnotexist",
+  "emptyText": "Something went wrong\nWe could not load your doesnotexist. Please try again later.",
+  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nE\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nSettings\nCreate new\ndoesnotexist\n0\nAll doesnotexist\n· 0\nFilter\nSort\nOptions\nObject 'doesnotexist' was not found\nSomething went wrong\nWe could not load your doesnotexist. Please try again later."
+}

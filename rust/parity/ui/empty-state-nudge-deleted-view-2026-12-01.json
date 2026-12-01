@@ -1,0 +1,7 @@
+{
+  "source": "nudge front at http://127.0.0.1:3057",
+  "state": "deleted-view",
+  "path": "/objects/opportunities",
+  "emptyText": "No Deleted Opportunity found\nNo deleted records matching the filter criteria were found.\nRemove Deleted filter",
+  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nE\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nSettings\nCreate new\nOpportunities\n0\nPoint of Contact\nUpdated by\nAmount\nCreation date\nName\nPosition\nDeleted at\nLast update\nID\nStage\nCompany\nCreated by\nOwner\nClose date\neq\nneq\ngt\ngte\nlt\nlte\nisEmpty\nisNotEmpty\nAdd filter\nApply\nAll Opportunities\n· 0\nFilter\nSort\nOptions\nNo Deleted Opportunity found\nNo deleted records matching the filter criteria were found.\nRemove Deleted filter"
+}
