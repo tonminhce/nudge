@@ -871,15 +871,21 @@ Every local branch not reachable from main was audited against `git cherry` plus
   `slice_admitted_events`, `admit_webhook_event`, `QueuedWebhookJob::with_rate_limit_admission` in
   rust/crates/server/src/webhook/{service,queue}.rs). Do not merge; the branch stays on origin as
   history.
-- `feature/file-attachment-hardening-gpt` (`a7b2ccb`): REAL unmerged work - file deletion
+- `feature/file-attachment-hardening-gpt` (`a7b2ccb`, a finished Qoder session; the name carries the old
+  gpt suffix only): unmerged work - file deletion
   lifecycle (`record_files_for_deletion`, `soft_delete_record_files`, `files_for_record` in
   query/runner/files_field_sync.rs), upload hardening (file/upload.rs +685), auth middleware (+215)
   and graphql entry (+194). A merge against current main conflicts across 10+ files (auth,
   permissions, graphql entry all evolved); a replay lane must rebase it commit by commit
   (`6f7a7fa`, `a7b2ccb`) and gate each step.
-- `feature/kanban-hardening-gpt` (`4deec9a`): REAL unmerged work - write guards for uneditable
+- `feature/kanban-hardening-gpt` (`4deec9a`, a finished Qoder session; the name carries the old gpt
+  suffix only): parallel older implementation - write guards for uneditable
   fields (`reject_uneditable_field_rows`, `row_uneditable_field_access_filter` in
   query/runner/{mutation,rls}.rs), bulk private-view mutation guards and the
-  `verify-kanban-browser.mjs` tool. The merge attempt meets 44 conflict hunks across 7 files
-  (record_index/record_views/records evolved with the kanban-hotkeys port meanwhile); replay lane
-  required, do not hand-merge blind.
+  `verify-kanban-browser.mjs` tool. Merge attempt re-run 2026-12-01 evening: 44 conflict hunks; the
+  server half duplicates guards main already implements under newer names
+  (`row_locked_field_filter`/`assert_locked_fields_were_unlocked`), and the frontend half is the
+  older kanban/records architecture (`RecordGroupPageState` map, `load_record_group_page_cancellable`,
+  REPLACE_VIEW_* mutations) that main replaced with the upstream-contract version
+  (`KanbanGroupPage`/`load_kanban_group_pages`, run_view_child_swap). Merging would revert verified
+  newer code; the specific behaviors need a replay lane, not a merge.
