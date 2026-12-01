@@ -245,7 +245,7 @@ try {
   for (const route of routes) {
     await send('Page.navigate', { url: `${origin}${route}` });
     await waitFor(async () => (await ev('document.readyState')) === 'complete', route);
-    await delay(mode === 'nudge' ? 4000 : 5000);
+    await delay(Number(args.settle ?? (mode === 'nudge' ? 4000 : 5000)));
     results.surfaces[route] = JSON.parse(await ev(SCAN));
     results.probes[route] = JSON.parse(await ev(PROBE(PROBE_PAIRS)));
     if (route.startsWith('/objects')) {

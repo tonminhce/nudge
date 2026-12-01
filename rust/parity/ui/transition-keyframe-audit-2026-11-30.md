@@ -4,6 +4,12 @@ Method: scan every upstream .ts/.tsx/.css under packages/ and every Nudge .css/.
 rust/crates for `transition:`/`animation:`/`@keyframes`; Nudge CSS-module names are
 normalized by stripping the trailing hash before comparing.
 
+> Correction (2026-12-01, `feature/animation-tokens`): the upstream scan below included
+> `packages/twenty-website`. Over the app packages only, the "0.14s-0.2s plain `ease`" cluster
+> does not exist (`0.2s`/`0.14s` occur 0 times) and all 53 names in the "Genuinely missing"
+> keyframe block are `twenty-website`/`twenty-docs` definitions. See
+> `animations-token-inventory-2026-12-01.md` for the app-side inventory and live measurements.
+
 ## Transition tokens
 
 Upstream interaction transitions cluster at **0.14s-0.2s with plain `ease`**
