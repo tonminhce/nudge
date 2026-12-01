@@ -10,12 +10,12 @@ use front_ui::icons::object_icon;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconBell;
 use front_ui::icons::IconChevronDown;
-use front_ui::icons::IconDots;
+use front_ui::icons::IconChevronRight;
+use front_ui::icons::IconChevronsLeft;
 use front_ui::icons::IconHome;
-use front_ui::icons::IconPlus;
+use front_ui::icons::IconPencil;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
-use front_ui::icons::IconStar;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUser;
 use front_ui::tokens::Scheme;
@@ -154,15 +154,6 @@ pub fn WorkspaceLayout() -> impl IntoView {
     let is_home_tab = Memo::new(move |_| !is_settings_tab.get());
     let active_nav_path = Memo::new(move |_| url.with(|url| url.path().to_string()));
     let drawer_collapsed = drawer_is_collapsed_signal();
-    let nav_row_class = move |path: &'static str| {
-        move || {
-            if active_nav_path.get() == path {
-                "drawer-item is-active"
-            } else {
-                "drawer-item"
-            }
-        }
-    };
     let navigate_for_home = navigate.clone();
     let select_home = Callback::new(move |_: ()| {
         if !is_settings_tab.get_untracked() {
@@ -180,6 +171,14 @@ pub fn WorkspaceLayout() -> impl IntoView {
     let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
     let metadata_generation = RwSignal::new(0_usize);
     let navigation_objects = Memo::new(move |_| visible_navigation_objects(objects.get()));
+    let opened_objects = Memo::new(move |_| {
+        let path = active_nav_path.get();
+        navigation_objects
+            .get()
+            .into_iter()
+            .filter(|object| format!("/objects/{}", object.name_plural) == path)
+            .collect::<Vec<_>>()
+    });
     let user_name = Memo::new(move |_| {
         let user = auth.user.get();
         let first = user
@@ -253,7 +252,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
             when=move || auth_for_show.is_authenticated()
             fallback=|| view! { <div class="app-loading">Loading workspace...</div> }
         >
-            <div class="workspace-shell">
+            <div class="workspace-shell" class:is-rail=move || drawer_collapsed.get()>
                 <header class="app-header">
                     <div class="header-brand">
                         <A href="/objects/people" attr:class="header-logo">
@@ -285,6 +284,18 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             <button class="drawer-header-button" aria-label="Search" on:click=move |_| command_menu_open.set(true)>
                                 <IconSearch size=14 color=FONT_SECONDARY />
                             </button>
+                            <button
+                                class="drawer-header-button"
+                                aria-label=move || if drawer_collapsed.get() { "Expand sidebar" } else { "Collapse sidebar" }
+                                title=move || if drawer_collapsed.get() { "Expand sidebar" } else { "Collapse sidebar" }
+                                on:click=move |_| drawer_collapsed.update(|collapsed| *collapsed = !*collapsed)
+                            >
+                                {move || if drawer_collapsed.get() {
+                                    view! { <IconChevronRight size=14 color=FONT_SECONDARY /> }.into_any()
+                                } else {
+                                    view! { <IconChevronsLeft size=14 color=FONT_SECONDARY /> }.into_any()
+                                }}
+                            </button>
                         </div>
                     </div>
                     <div class="drawer-tab-switcher" role="group" aria-label="Navigation modes">
@@ -296,11 +307,40 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         </DrawerTab>
                     </div>
                     <nav class="drawer-nav">
+                        <Show when=move || !opened_objects.get().is_empty()>
+                            <div class="drawer-section">
+                                <div class="drawer-section-label">"Opened"</div>
+                                <For each=move || opened_objects.get() key=|object| object.id.clone() let(object)>
+                                    {
+                                        let href = format!("/objects/{}", object.name_plural);
+                                        let active_href = href.clone();
+                                        let icon = navigation_icon(&object);
+                                        view! {
+                                            <A href=href attr:class=move || {
+                                                if active_nav_path
+                                                    .get()
+                                                    .eq_ignore_ascii_case(&active_href)
+                                                {
+                                                    "drawer-item is-active"
+                                                } else {
+                                                    "drawer-item"
+                                                }
+                                            }>
+                                                <span class="drawer-item-icon" inner_html=icon></span>
+                                                <span>{object.label_plural.clone()}</span>
+                                            </A>
+                                        }
+                                    }
+                                </For>
+                            </div>
+                        </Show>
                         <div class="drawer-section">
-                            <A href="/getting-started" attr:class=nav_row_class("/getting-started")><IconHome size=16 color=FONT_TERTIARY /><span>"Getting started"</span></A>
-                        </div>
-                        <div class="drawer-section">
-                            <div class="drawer-section-label">"Workspace"</div>
+                            <div class="drawer-section-label">
+                                <span>"Workspace"</span>
+                                <button class="drawer-section-action" aria-label="Edit navigation" title="Edit navigation">
+                                    <IconPencil size=14 color=FONT_TERTIARY />
+                                </button>
+                            </div>
                             <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
                                 {
                                     let href = format!("/objects/{}", object.name_plural);
@@ -324,15 +364,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                                 }
                             </For>
                         </div>
-                        <div class="drawer-section">
-                            <div class="drawer-section-label">"Automations"</div>
-                            <A href="/workflows" attr:class=nav_row_class("/workflows")><IconDots size=16 color=FONT_TERTIARY /><span>"Workflows"</span></A>
-                            <A href="/agents" attr:class=nav_row_class("/agents")><IconStar size=16 color=FONT_TERTIARY /><span>"Agents"</span></A>
-                        </div>
                     </nav>
-                    <div class="drawer-bottom">
-                        <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=16 /><span>"Create new"</span></button>
-                    </div>
                 </aside>
                 <main class="workspace-main"><Outlet /></main>
                 <RoutedRecordSidePanel />
