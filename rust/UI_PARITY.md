@@ -2066,3 +2066,90 @@ Residuals, with the file:line that owns them:
 5. `Opened` tracks only the currently-open route object (`layout.rs:174`), not a persisted recent
    history; a fresh load reproduces the reference's single `People` row but multi-item recency across
    navigation is not ported.
+### Backend selection/argument validation + currentUserSessions (server-validation lane, 2026-12-01)
+
+Closes the two open items the backend-ops-shape lane left on the `/metadata` surface: the HTTP
+status + selection/argument validation that the reference enforces through graphql-js, and the
+session list the settings "Devices" leaf needs. Every verdict below is pinned against the live
+reference at `http://127.0.0.1:3001/metadata` (read-only); wire evidence in
+`parity/backend/validation-probe-2026-12-01.json` plus the status matrix recorded here.
+
+**deviceSessions premise is wrong.** The mission asked to add `deviceSessions` to `currentUser`.
+Live probe rejects it: `currentUser { deviceSessions }` → HTTP 200 `Cannot query field
+"deviceSessions" on type "User".` (GRAPHQL_VALIDATION_FAILED). The real surface is the root query
+`currentUserSessions` → `[UserSession!]!`, backed by `core."userSession"`. Implemented that
+instead; the settings "Devices" row list (UI_PARITY `:1317`, the settings-leaves lane) can now be
+wired client-side against this root.
+
+**UserSession reference shape** (introspected live): `id UUID`, `workspaceId UUID`, `authProvider
+String`, `isImpersonating Boolean`, `userAgent String`, `ipAddress String`, `country String`,
+`region String`, `city String`, `createdAt DateTime`, `lastActiveAt DateTime`, `expiresAt DateTime`,
+`isCurrent Boolean`. `tokenHash` is a DB column the reference does NOT expose — selection of it is
+rejected.
+
+**Live status matrix** (this session's probe of the reference):
+
+| call | reference HTTP | reference code |
+| --- | --- | --- |
+| `getPageLayouts(pageLayoutType: NOT_A_TYPE)` literal | 200 | GRAPHQL_VALIDATION_FAILED |
+| `getPageLayouts(pageLayoutType:$t)` var="NOT_A_TYPE" | 400 | BAD_USER_INPUT |
+| `checkUserExists(email:$e)` var=12345 | 400 | BAD_USER_INPUT |
+| `checkUserExists` missing required `email` | 200 | GRAPHQL_VALIDATION_FAILED |
+| `objects { bogusZzz }` unknown subfield | 200 | GRAPHQL_VALIDATION_FAILED |
+| `findManyApplications(bogusArg:1)` unknown arg | 200 | GRAPHQL_VALIDATION_FAILED |
+| `objects` unauthenticated (valid shape) | 200 | UNAUTHENTICATED |
+| `currentUserSessions` unauthenticated | 200 | UNAUTHENTICATED |
+
+The rule the implementation encodes: variable-value coercion failures → HTTP 400 + BAD_USER_INPUT;
+literal / field / unknown-arg validation → HTTP 200 + GRAPHQL_VALIDATION_FAILED; validation runs
+before authentication and before the public-op dispatch.
+
+**Per-op verdict** for the 10 metadata roots this lane owns (all now go through
+`metadata::api::selection::validate`):
+
+| root | args spec | unknown subfield | unknown/missing arg | variable coercion |
+| --- | --- | --- | --- | --- |
+| `objects` | `paging!`, `filter!` | reject S1 fields | reject + required | n/a (composite) |
+| `getPageLayouts` | `objectMetadataId`, `pageLayoutType:PageLayoutType` | reject | reject + enum | BAD_USER_INPUT |
+| `checkUserExists` | `email!`, `captchaToken` | reject | reject + required | BAD_USER_INPUT |
+| `trackAnalytics` (mutation) | `type!:AnalyticsType`, `name`, `event`, `properties` | reject | reject + enum | BAD_USER_INPUT |
+| `currentUserSessions` | none | reject (UserSession set) | reject any arg | n/a |
+| `findManyApplications` | none | reject (Application set) | reject any arg | n/a |
+| `myConnectedAccounts` | none | reject | reject any arg | n/a |
+| `frontComponents` | none | reject | reject any arg | n/a |
+| `findManyLogicFunctions` | none | reject | reject any arg | n/a |
+| `navigationMenuItems` | none | reject (plain list, rejects `edges`) | reject any arg | n/a |
+| `minimalMetadata` | none | reject | reject any arg | n/a |
+
+`aggregatePeople` and `findOneWorkspaceMember` are NOT `/metadata` roots — live probe: both return
+`Cannot query field "..." on type "Query".` They belong to the `/graphql` query engine
+(`query/runner`), outside this lane's owned files; left open there.
+
+**Code pointers.**
+- Validation hook (before auth + public dispatch): `crates/server/src/metadata/api.rs:208`.
+- Registry + validator: `crates/server/src/metadata/api/selection.rs` — `TYPE_REGISTRY` `:14`,
+  `ROOT_FIELDS` `:47`, `ARG_SPECS` `:60`, variable detector `from_variable` `:142`,
+  `is_validated_root` `:271`, `validate` `:275`, `response_status` `:289`.
+- `currentUserSessions` resolver: `crates/server/src/metadata/api/collections.rs:149`
+  (row type `UserSessionRow` `:134`); dispatch arm `:35`; routed in
+  `crates/server/src/metadata/api/handlers.rs:242`; accepted as metadata root in
+  `crates/server/src/metadata/api.rs:506`.
+
+**Tests.** 13 selection unit tests (parse+select+validate, no DB) in the `selection::tests`
+module; the `current_user_sessions` DB test at `collections.rs:701` seeds live/revoked/other-user
+rows and asserts filtering, `lastActiveAt DESC` order, `isCurrent`, and the `UserSession` shape.
+`cargo test -p nudge-server metadata::api` → 128 passed; `cargo clippy --bins --tests --
+-D warnings` → clean.
+
+**Residuals (open, not done here).**
+1. `isCurrent` is approximated as "most-recently-active row" (`collections.rs:190`); the reference
+   marks the session tied to the presenting token. Needs a token binding on `AuthContext` — auth is
+   not owned in this lane.
+2. Composite input args (`objects.paging/filter`, `trackAnalytics.properties`) are validated for
+   presence, not deep type-checked field-by-field the way graphql-js checks object literals
+   (`selection.rs:60` ARG_SPECS carry no nested input-object field sets).
+3. Selection recursion covers S1 fields plus the child types explicitly mapped in `TYPE_REGISTRY`
+   children tuples; a child type not registered is left permissive (`selection.rs:132`).
+4. `aggregatePeople` / `findOneWorkspaceMember` validation lives on `/graphql`, unaddressed here.
+5. The settings "Devices" leaf (`:1317`) still renders the section shell only — consuming
+   `currentUserSessions` is a frontend change in another lane.

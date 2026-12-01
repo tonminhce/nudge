@@ -238,7 +238,8 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         | "findManyApplications"
         | "frontComponents"
         | "findManyLogicFunctions"
-        | "myConnectedAccounts" => super::collections::dispatch(ctx).await,
+        | "myConnectedAccounts"
+        | "currentUserSessions" => super::collections::dispatch(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,

@@ -1,0 +1,562 @@
+{
+  "trackAnalytics": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Invalid analytics input",
+          "code": "BAD_USER_INPUT",
+          "subCode": "INVALID_TYPE"
+        }
+      ]
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"Analytics\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "missing_required_arg": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Field \"trackAnalytics\" argument \"type\" of type \"AnalyticsType!\" is required, but it was not provided.",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "invalid_enum_literal": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Value \"NOT_A_REAL_TYPE\" does not exist in \"AnalyticsType\" enum.",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "variable_coercion": {
+      "http": 400,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Value \"NOT_A_REAL_TYPE\" does not exist in \"AnalyticsType\" enum.",
+          "code": "BAD_USER_INPUT",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Invalid analytics input",
+          "code": "BAD_USER_INPUT",
+          "subCode": "INVALID_TYPE"
+        }
+      ]
+    }
+  },
+  "findManyApplications": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"Application\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unknown_root_arg": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Unknown argument \"bogusArg\" on field \"Query.findManyApplications\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "myConnectedAccounts": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"ConnectedAccountPublicDTO\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "frontComponents": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"FrontComponent\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "findManyLogicFunctions": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"LogicFunction\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "navigationMenuItems": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"NavigationMenuItem\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "root_total_count": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"totalCount\" on type \"NavigationMenuItem\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "minimalMetadata": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"CollectionHash\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unknown_root_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"MinimalMetadata\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "objects": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"ObjectConnection\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "missing_required_arg": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "invalid_arg_literal": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Expected value of type \"CursorPaging!\", found 5.",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        },
+        {
+          "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unknown_total_count": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "getPageLayouts": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"PageLayout\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "invalid_enum_literal": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Value \"NOT_A_TYPE\" does not exist in \"PageLayoutType\" enum.",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "variable_coercion": {
+      "http": 400,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Value \"NOT_A_TYPE\" does not exist in \"PageLayoutType\" enum.",
+          "code": "BAD_USER_INPUT",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "checkUserExists": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"CheckUserExist\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "missing_required_arg": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Field \"checkUserExists\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "variable_coercion": {
+      "http": 400,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "String cannot represent a non string value: 12345",
+          "code": "BAD_USER_INPUT",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    }
+  },
+  "aggregatePeople": {
+    "endpoint": "/graphql",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "missing_required_arg": {
+      "http": 200,
+      "hasData": true,
+      "errors": []
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Authentication required",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "findOneWorkspaceMember": {
+    "endpoint": "/graphql",
+    "valid": {
+      "http": 200,
+      "hasData": true,
+      "errors": [
+        {
+          "message": "Invalid UUID value '00000000-0000-0000-0000-000000000000' for field \"id\"",
+          "code": "BAD_USER_INPUT",
+          "subCode": "INVALID_ARGS_FILTER"
+        }
+      ]
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": true,
+      "errors": [
+        {
+          "message": "Invalid UUID value '00000000-0000-0000-0000-000000000000' for field \"id\"",
+          "code": "BAD_USER_INPUT",
+          "subCode": "INVALID_ARGS_FILTER"
+        }
+      ]
+    },
+    "missing_required_arg": {
+      "http": 200,
+      "hasData": true,
+      "errors": [
+        {
+          "message": "Missing filter argument",
+          "code": "BAD_USER_INPUT",
+          "subCode": "INVALID_QUERY_INPUT"
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Authentication required",
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED"
+        }
+      ]
+    }
+  },
+  "currentUser": {
+    "endpoint": "/metadata",
+    "valid": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"deviceSessions\" on type \"User\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unknown_subfield": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    },
+    "unauthenticated_no_header": {
+      "http": 200,
+      "hasData": false,
+      "errors": [
+        {
+          "message": "Cannot query field \"deviceSessions\" on type \"User\".",
+          "code": "GRAPHQL_VALIDATION_FAILED",
+          "subCode": null
+        }
+      ]
+    }
+  }
+}
