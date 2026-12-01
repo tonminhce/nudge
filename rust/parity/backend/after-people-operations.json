@@ -1,0 +1,665 @@
+{
+  "source": "nudge metadata api (in-process dispatch)",
+  "referenceOperations": "2.61.0",
+  "operations": [
+    {
+      "operationName": "GetPublicWorkspaceDataByDomain",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo displayName workspaceUrls { ...WorkspaceUrlsFragment __typename } authProviders { sso { id name type status issuer __typename } google magicLink password microsoft __typename } authBypassProviders { google password microsoft __typename } __typename } } fragment WorkspaceUrlsFragment on WorkspaceUrls { subdomainUrl customUrl __typename }",
+      "variables": {
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "responseShape": "null",
+      "errorCodes": [
+        "NOT_FOUND"
+      ],
+      "localVariant": {
+        "variables": {
+          "origin": "http://ws-20787dda.localhost:3000"
+        },
+        "responseShape": {
+          "getPublicWorkspaceDataByDomain": {
+            "id": "string",
+            "logo": "string",
+            "displayName": "string",
+            "workspaceUrls": "null",
+            "authProviders": "null",
+            "authBypassProviders": "null",
+            "__typename": "null"
+          }
+        },
+        "errorCodes": []
+      }
+    },
+    {
+      "operationName": "TrackAnalytics",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) { success __typename } }",
+      "variables": {
+        "type": "PAGEVIEW",
+        "name": "Sign in or Create an account",
+        "properties": {
+          "pathname": "/welcome",
+          "locale": "en-US",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+          "referrer": "",
+          "timeZone": "Asia/Saigon",
+          "sessionId": "52b96227-2925-4471-a0e8-7261b06acc60"
+        }
+      },
+      "responseShape": {
+        "trackAnalytics": {
+          "success": "boolean",
+          "__typename": "string"
+        }
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "CheckUserExists",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query CheckUserExists($email: String!, $captchaToken: String) { checkUserExists(email: $email, captchaToken: $captchaToken) { exists availableWorkspacesCount isEmailVerified __typename } }",
+      "variables": {
+        "email": "parity-probe-55ec671a@refhq.test"
+      },
+      "responseShape": {
+        "checkUserExists": {
+          "exists": "boolean",
+          "availableWorkspacesCount": "number",
+          "isEmailVerified": "boolean",
+          "__typename": "string"
+        }
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "GetLoginTokenFromCredentials",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) { getLoginTokenFromCredentials( email: $email password: $password captchaToken: $captchaToken origin: $origin ) { loginToken { ...AuthTokenFragment __typename } __typename } } fragment AuthTokenFragment on AuthToken { token expiresAt __typename }",
+      "variables": {
+        "email": "<redacted>",
+        "password": "<redacted>",
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "responseShape": "null",
+      "errorCodes": [
+        "BAD_USER_INPUT"
+      ],
+      "localVariant": {
+        "variables": {
+          "email": "bs-a10dbbec64e241b8949887a38a8b558e@example.test",
+          "password": "fixture-password",
+          "origin": "http://ws-20787dda.localhost:3000"
+        },
+        "responseShape": {
+          "getLoginTokenFromCredentials": {
+            "loginToken": {
+              "__typename": "null",
+              "token": "string",
+              "expiresAt": "string"
+            },
+            "__typename": "string"
+          }
+        },
+        "errorCodes": []
+      }
+    },
+    {
+      "operationName": "getAuthTokensFromLoginToken",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { ...AuthTokenPairFragment __typename } __typename } } fragment AuthTokenFragment on AuthToken { token expiresAt __typename } fragment AuthTokenPairFragment on AuthTokenPair { accessOrWorkspaceAgnosticToken { ...AuthTokenFragment __typename } refreshToken { ...AuthTokenFragment __typename } __typename }",
+      "variables": {
+        "loginToken": "<redacted>",
+        "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+      },
+      "responseShape": "null",
+      "errorCodes": [
+        "UNAUTHENTICATED"
+      ]
+    },
+    {
+      "operationName": "GetCurrentUser",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query GetCurrentUser { currentUser { ...UserQueryFragment __typename } } fragment WorkspaceMemberQueryFragment on WorkspaceMember { id name { firstName lastName __typename } colorScheme uiScale openRecordIn avatarUrl locale userEmail userId userWorkspaceId timeZone dateFormat timeFormat calendarStartDay numberFormat __typename } fragment PartialWorkspaceMemberQueryFragment on WorkspaceMember { id name { firstName lastName __typename } avatarUrl userEmail userId userWorkspaceId __typename } fragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember { id name { firstName lastName __typename } avatarUrl userEmail __typename } fragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate { id fieldMetadataId relationFieldMetadataId objectMetadataId operand subFieldName workspaceMemberFieldMetadataId workspaceMemberSubFieldName rowLevelPermissionPredicateGroupId positionInRowLevelPermissionPredicateGroup rowLevelPermissionRuleId roleId value __typename } fragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup { id parentRowLevelPermissionPredicateGroupId logicalOperator positionInRowLevelPermissionPredicateGroup rowLevelPermissionRuleId canReadRecords canUpdateRecords canSoftDeleteRecords canDestroyRecords roleId objectMetadataId __typename } fragment WorkspaceUrlsFragment on WorkspaceUrls { subdomainUrl customUrl __typename } fragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem { price quantity __typename } fragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase { start_date end_date items { ...BillingSubscriptionSchedulePhaseItemFragment __typename } __typename } fragment CurrentBillingSubscriptionFragment on BillingSubscription { id status interval metadata currentPeriodEnd cancelAt collectionMethod hasUserCredits phases { ...BillingSubscriptionSchedulePhaseFragment __typename } billingSubscriptionItems { id hasReachedCurrentPeriodCap quantity stripePriceId unitAmount creditAmount billingProduct { name description images metadata { productKey planKey isLegacy __typename } __typename } __typename } __typename } fragment BillingSubscriptionFragment on BillingSubscription { id status metadata cancelAt phases { ...BillingSubscriptionSchedulePhaseFragment __typename } __typename } fragment RoleFragment on Role { id label description icon canUpdateAllSettings canAccessAllTools canAccessAllAgentChatChannels isEditable canReadAllObjectRecords canUpdateAllObjectRecords canSoftDeleteAllObjectRecords canDestroyAllObjectRecords canBeAssignedToUsers canBeAssignedToAgents canBeAssignedToApiKeys applicationId universalIdentifier __typename } fragment AvailableWorkspaceFragment on AvailableWorkspace { id displayName loginToken inviteHash personalInviteToken workspaceUrls { subdomainUrl customUrl __typename } logo sso { type id issuer name status __typename } __typename } fragment AvailableWorkspacesFragment on AvailableWorkspaces { availableWorkspacesForSignIn { ...AvailableWorkspaceFragment __typename } availableWorkspacesForSignUp { ...AvailableWorkspaceFragment __typename } __typename } fragment UserQueryFragment on User { id firstName lastName email hasPassword canAccessFullAdminPanel canImpersonate supportUserHash onboardingStatus previousOnboardingStatus isWorkspaceCreator workspaceMember { ...WorkspaceMemberQueryFragment __typename } workspaceMembers { ...PartialWorkspaceMemberQueryFragment __typename } deletedWorkspaceMembers { ...DeletedWorkspaceMemberQueryFragment __typename } currentUserWorkspace { id permissionFlags isImpersonating inboxNotificationLevel isInboxNotificationPreviewEnabled objectRecordsPermissions { objectMetadataId canCreateAllRecords canReadAllRecords canUpdateAllRecords canSoftDeleteAllRecords canDestroyAllRecords unreadableFields uneditableFields canReadSomeRecords rowLevelRecordsPermissions { ruleId canCreateRecords canReadRecords canUpdateRecords canSoftDeleteRecords canDestroyRecords predicates { ...RowLevelPermissionPredicateFragment __typename } predicateGroups { ...RowLevelPermissionPredicateGroupFragment __typename } unreadableFields uneditableFields __typename } __typename } twoFactorAuthenticationMethodSummary { twoFactorAuthenticationMethodId status strategy __typename } __typename } currentWorkspace { id displayName logo inviteHash allowImpersonation activationStatus isPublicInviteLinkEnabled isCampaignClickTrackingEnabled isCampaignOpenTrackingEnabled workspaceDiscoverability isGoogleAuthEnabled isMicrosoftAuthEnabled isPasswordAuthEnabled isGoogleAuthBypassEnabled isMicrosoftAuthBypassEnabled isPasswordAuthBypassEnabled subdomain customDomain hasValidSignedEnterpriseKey hasValidEnterpriseValidityToken workspaceCustomApplication { id __typename } installedApplications { runHealthCheckOnUserPreferences id name description universalIdentifier logoUrl createdAt __typename } isCustomDomainEnabled iframeMediaPermissions { origin microphone camera __typename } workspaceUrls { ...WorkspaceUrlsFragment __typename } featureFlags { key value __typename } currentBillingSubscription { ...CurrentBillingSubscriptionFragment __typename } billingCustomer { id hasPaymentMethod userCreditsFallback __typename } billingSubscriptions { ...BillingSubscriptionFragment __typename } billingEntitlements { key value __typename } isTrialAvailable workspaceMembersCount defaultRole { ...RoleFragment __typename } aiChatModelTier aiChatAssistantProfile { displayName avatarShape avatarColor avatarFace isAvatarAnimated __typename } aiChatDirectMessageAssistantMode aiChatInboxAssistantMode aiAgentModelTier isAutoModelSelectionEnabled aiModelIdByTier aiAdditionalInstructions aiDataPolicy { requiredDataResidencyRegion isZeroDataRetentionRequired isProductImprovementDataSharingEnabled __typename } isTwoFactorAuthenticationEnforced trashRetentionDays eventLogRetentionDays editableProfileFields isInternalImportEnabled __typename } availableWorkspaces { ...AvailableWorkspacesFragment __typename } userVars __typename }",
+      "variables": {},
+      "responseShape": {
+        "currentUser": {
+          "__typename": "string",
+          "id": "string",
+          "firstName": "string",
+          "lastName": "string",
+          "email": "string",
+          "hasPassword": "null",
+          "canAccessFullAdminPanel": "null",
+          "canImpersonate": "null",
+          "supportUserHash": "null",
+          "onboardingStatus": "string",
+          "previousOnboardingStatus": "null",
+          "isWorkspaceCreator": "null",
+          "workspaceMember": "null",
+          "workspaceMembers": "null",
+          "deletedWorkspaceMembers": "null",
+          "currentUserWorkspace": {
+            "id": "string",
+            "permissionFlags": [
+              "string"
+            ],
+            "isImpersonating": "null",
+            "inboxNotificationLevel": "null",
+            "isInboxNotificationPreviewEnabled": "null",
+            "objectRecordsPermissions": [
+              {
+                "objectMetadataId": "string",
+                "canCreateAllRecords": "boolean",
+                "canReadAllRecords": "boolean",
+                "canUpdateAllRecords": "boolean",
+                "canSoftDeleteAllRecords": "boolean",
+                "canDestroyAllRecords": "boolean",
+                "unreadableFields": [],
+                "uneditableFields": [],
+                "canReadSomeRecords": "boolean",
+                "rowLevelRecordsPermissions": "null",
+                "__typename": "null"
+              }
+            ],
+            "twoFactorAuthenticationMethodSummary": "null",
+            "__typename": "null"
+          },
+          "currentWorkspace": "null",
+          "availableWorkspaces": "null",
+          "userVars": "null"
+        }
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "MyConnectedAccounts",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query MyConnectedAccounts { myConnectedAccounts { id handle provider authFailedAt authFailedReason archivedAt scopes handleAliases lastSignedInAt userWorkspaceId connectionProviderId applicationId name scope lastCredentialsRefreshedAt connectionParameters { IMAP { host port connectionSecurity username __typename } SMTP { host port connectionSecurity username __typename } CALDAV { host username __typename } __typename } createdAt updatedAt __typename } }",
+      "variables": {},
+      "responseShape": {
+        "myConnectedAccounts": []
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindMinimalMetadata",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindMinimalMetadata { minimalMetadata { objectMetadataItems { id nameSingular namePlural labelSingular labelPlural icon isActive isSystem isRemote __typename } views { id type key objectMetadataId __typename } collectionHashes { collectionName hash __typename } __typename } }",
+      "variables": {},
+      "responseShape": {
+        "minimalMetadata": {
+          "objectMetadataItems": [
+            {
+              "id": "string",
+              "nameSingular": "string",
+              "namePlural": "string",
+              "labelSingular": "string",
+              "labelPlural": "string",
+              "icon": "string",
+              "isActive": "boolean",
+              "isSystem": "boolean",
+              "isRemote": "boolean",
+              "__typename": "string"
+            }
+          ],
+          "views": [
+            {
+              "id": "string",
+              "type": "string",
+              "key": "null",
+              "objectMetadataId": "string",
+              "__typename": "string"
+            }
+          ],
+          "collectionHashes": [],
+          "__typename": "string"
+        }
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindManyApplications",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindManyApplications { findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration { id latestAvailableVersion sourceType __typename } requestedRoleId grantRoleId __typename } }",
+      "variables": {},
+      "responseShape": {
+        "findManyApplications": [
+          {
+            "id": "string",
+            "name": "string",
+            "description": "null",
+            "logoUrl": "null",
+            "version": "null",
+            "universalIdentifier": "string",
+            "applicationRegistrationId": "null",
+            "applicationRegistration": "null",
+            "requestedRoleId": "null",
+            "grantRoleId": "null",
+            "__typename": "string"
+          }
+        ]
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "ObjectMetadataItems",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "fragment ObjectMetadataFields on Object { id universalIdentifier nameSingular namePlural labelSingular labelPlural color description icon isRemote isActive isSystem isAuditLogged isUIEditable isUICreatable createdAt updatedAt labelIdentifierFieldMetadataId imageIdentifierFieldMetadataId applicationId shortcut isLabelSyncedWithName isSearchable openRecordIn duplicateCriteria disabledObjectPermissionActions searchFieldMetadataList { id fieldMetadataId tsVectorFieldMetadataId position createdAt updatedAt __typename } indexMetadataList { id createdAt updatedAt name indexWhereClause indexType isUnique applicationId isSystemSideEffect indexFieldMetadataList { id fieldMetadataId subFieldName createdAt updatedAt order __typename } __typename } fieldsList { id universalIdentifier type name label description icon isActive isSystem isUIEditable isSystemSideEffect isNullable isUnique isSearchable createdAt updatedAt defaultValue options settings isLabelSyncedWithName morphId applicationId relation { type sourceObjectMetadata { id nameSingular namePlural __typename } targetObjectMetadata { id nameSingular namePlural __typename } sourceFieldMetadata { id name __typename } targetFieldMetadata { id name __typename } __typename } morphRelations { type sourceObjectMetadata { id nameSingular namePlural __typename } targetObjectMetadata { id nameSingular namePlural __typename } sourceFieldMetadata { id name __typename } targetFieldMetadata { id name __typename } __typename } __typename } __typename } query ObjectMetadataItems { objects(paging: {first: 1000}) { edges { node { ...ObjectMetadataFields __typename } __typename } pageInfo { hasNextPage hasPreviousPage startCursor endCursor __typename } __typename } }",
+      "variables": {},
+      "responseShape": {
+        "objects": {
+          "edges": [
+            {
+              "node": {
+                "__typename": "string",
+                "id": "string",
+                "universalIdentifier": "string",
+                "nameSingular": "string",
+                "namePlural": "string",
+                "labelSingular": "string",
+                "labelPlural": "string",
+                "color": "string",
+                "description": "string",
+                "icon": "string",
+                "isRemote": "boolean",
+                "isActive": "boolean",
+                "isSystem": "boolean",
+                "isAuditLogged": "boolean",
+                "isUIEditable": "boolean",
+                "isUICreatable": "boolean",
+                "createdAt": "string",
+                "updatedAt": "string",
+                "labelIdentifierFieldMetadataId": "string",
+                "imageIdentifierFieldMetadataId": "null",
+                "applicationId": "string",
+                "shortcut": "string",
+                "isLabelSyncedWithName": "boolean",
+                "isSearchable": "boolean",
+                "openRecordIn": "string",
+                "duplicateCriteria": "null",
+                "disabledObjectPermissionActions": "null",
+                "searchFieldMetadataList": [
+                  {
+                    "id": "string",
+                    "fieldMetadataId": "string",
+                    "tsVectorFieldMetadataId": "string",
+                    "position": "number",
+                    "createdAt": "string",
+                    "updatedAt": "string",
+                    "__typename": "null"
+                  }
+                ],
+                "indexMetadataList": [
+                  {
+                    "id": "string",
+                    "createdAt": "string",
+                    "updatedAt": "string",
+                    "name": "string",
+                    "indexWhereClause": "null",
+                    "indexType": "string",
+                    "isUnique": "boolean",
+                    "applicationId": "string",
+                    "isSystemSideEffect": "boolean",
+                    "indexFieldMetadataList": [
+                      {
+                        "id": "string",
+                        "fieldMetadataId": "string",
+                        "subFieldName": "null",
+                        "createdAt": "string",
+                        "updatedAt": "string",
+                        "order": "number",
+                        "__typename": "null"
+                      }
+                    ],
+                    "__typename": "null"
+                  }
+                ],
+                "fieldsList": [
+                  {
+                    "id": "string",
+                    "universalIdentifier": "string",
+                    "type": "string",
+                    "name": "string",
+                    "label": "string",
+                    "description": "string",
+                    "icon": "string",
+                    "isActive": "boolean",
+                    "isSystem": "boolean",
+                    "isUIEditable": "boolean",
+                    "isSystemSideEffect": "boolean",
+                    "isNullable": "boolean",
+                    "isUnique": "boolean",
+                    "isSearchable": "boolean",
+                    "createdAt": "string",
+                    "updatedAt": "string",
+                    "defaultValue": "null",
+                    "options": "null",
+                    "settings": "null",
+                    "isLabelSyncedWithName": "boolean",
+                    "morphId": "null",
+                    "applicationId": "string",
+                    "relation": "null",
+                    "morphRelations": "null",
+                    "__typename": "null"
+                  }
+                ]
+              },
+              "__typename": "null"
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": "boolean",
+            "hasPreviousPage": "boolean",
+            "startCursor": "string",
+            "endCursor": "string",
+            "__typename": "null"
+          },
+          "__typename": "null"
+        }
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindAllRecordPageLayouts",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindAllRecordPageLayouts { getPageLayouts(pageLayoutType: RECORD_PAGE) { ...PageLayoutFragment __typename } } fragment PageLayoutWidgetFragment on PageLayoutWidget { id applicationId universalIdentifier isSystemSideEffect title type objectMetadataId createdAt updatedAt isActive deletedAt conditionalDisplay conditionalAvailabilityExpression gridPosition { column columnSpan row rowSpan __typename } position { ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan __typename } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior __typename } ... on PageLayoutWidgetCanvasPosition { layoutMode __typename } __typename } configuration { ... on BarChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisGroupBySubFieldName primaryAxisDateGranularity primaryAxisOrderBy primaryAxisManualSortOrder secondaryAxisGroupByFieldMetadataId secondaryAxisGroupBySubFieldName secondaryAxisGroupByDateGranularity secondaryAxisOrderBy secondaryAxisManualSortOrder omitNullValues axisNameDisplay displayDataLabel displayLegend numberFormat rangeMin rangeMax color description filter groupMode layout isCumulative splitMultiValueFields timezone firstDayOfTheWeek __typename } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisGroupBySubFieldName primaryAxisDateGranularity primaryAxisOrderBy primaryAxisManualSortOrder secondaryAxisGroupByFieldMetadataId secondaryAxisGroupBySubFieldName secondaryAxisGroupByDateGranularity secondaryAxisOrderBy secondaryAxisManualSortOrder omitNullValues axisNameDisplay displayDataLabel displayLegend numberFormat rangeMin rangeMax color description filter isStacked isCumulative splitMultiValueFields timezone firstDayOfTheWeek __typename } ... on PieChartConfiguration { configurationType groupByFieldMetadataId aggregateFieldMetadataId aggregateOperation groupBySubFieldName dateGranularity orderBy manualSortOrder displayDataLabel showCenterMetric displayLegend numberFormat hideEmptyCategory splitMultiValueFields color description filter timezone firstDayOfTheWeek __typename } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation label displayDataLabel numberFormat description filter prefix suffix timezone firstDayOfTheWeek ratioAggregateConfig { fieldMetadataId optionValue __typename } __typename } ... on IframeConfiguration { configurationType url __typename } ... on StandaloneRichTextConfiguration { configurationType body { blocknote markdown tiptap __typename } __typename } ... on CalendarConfiguration { configurationType __typename } ... on EmailsConfiguration { configurationType __typename } ... on EmailThreadConfiguration { configurationType __typename } ... on CallRecordingSummaryConfiguration { configurationType __typename } ... on CallRecordingTranscriptConfiguration { configurationType __typename } ... on ChatThreadsConfiguration { configurationType __typename } ... on ChatConfiguration { configurationType __typename } ... on MessageCampaignBodyConfiguration { configurationType __typename } ... on MessageCampaignDetailsConfiguration { configurationType __typename } ... on FieldConfiguration { configurationType fieldDisplayMode fieldMetadataId viewId nestedRelationFieldMetadataId isUIEditable __typename } ... on FieldRichTextConfiguration { configurationType __typename } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields __typename } ... on FormFieldConfiguration { configurationType fieldMetadataId __typename } ... on FilesConfiguration { configurationType __typename } ... on NotesConfiguration { configurationType __typename } ... on TasksConfiguration { configurationType __typename } ... on TimelineConfiguration { configurationType __typename } ... on ViewConfiguration { configurationType __typename } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable __typename } ... on WorkflowConfiguration { configurationType __typename } ... on WorkflowRunConfiguration { configurationType __typename } ... on WorkflowVersionConfiguration { configurationType __typename } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers __typename } __typename } pageLayoutTabId __typename } fragment PageLayoutTabFragment on PageLayoutTab { id applicationId universalIdentifier isSystemSideEffect title icon position layoutMode widgets { ...PageLayoutWidgetFragment __typename } pageLayoutId isActive createdAt updatedAt __typename } fragment PageLayoutFragment on PageLayout { id applicationId name objectMetadataId type universalIdentifier isSystemSideEffect isFirstTabPinned defaultTabToFocusOnMobileAndSidePanelId createdAt updatedAt tabs { ...PageLayoutTabFragment __typename } __typename }",
+      "variables": {},
+      "responseShape": {
+        "getPageLayouts": [
+          {
+            "__typename": "string",
+            "id": "string",
+            "applicationId": "string",
+            "name": "string",
+            "objectMetadataId": "string",
+            "type": "string",
+            "universalIdentifier": "string",
+            "isSystemSideEffect": "boolean",
+            "isFirstTabPinned": "boolean",
+            "defaultTabToFocusOnMobileAndSidePanelId": "null",
+            "createdAt": "string",
+            "updatedAt": "string",
+            "tabs": [
+              {
+                "__typename": "string",
+                "id": "string",
+                "applicationId": "string",
+                "universalIdentifier": "string",
+                "isSystemSideEffect": "boolean",
+                "title": "string",
+                "icon": "string",
+                "position": "number",
+                "layoutMode": "string",
+                "widgets": [
+                  {
+                    "__typename": "string",
+                    "id": "string",
+                    "applicationId": "string",
+                    "universalIdentifier": "string",
+                    "isSystemSideEffect": "boolean",
+                    "title": "string",
+                    "type": "string",
+                    "objectMetadataId": "string",
+                    "createdAt": "string",
+                    "updatedAt": "string",
+                    "isActive": "boolean",
+                    "deletedAt": "null",
+                    "conditionalDisplay": "null",
+                    "conditionalAvailabilityExpression": "null",
+                    "gridPosition": {
+                      "column": "number",
+                      "columnSpan": "number",
+                      "row": "number",
+                      "rowSpan": "number",
+                      "__typename": "null"
+                    },
+                    "position": {
+                      "layoutMode": "string",
+                      "row": "null",
+                      "column": "null",
+                      "rowSpan": "null",
+                      "columnSpan": "null",
+                      "__typename": "null",
+                      "index": "number",
+                      "heightBehavior": "null"
+                    },
+                    "configuration": {
+                      "configurationType": "string",
+                      "aggregateFieldMetadataId": "null",
+                      "aggregateOperation": "null",
+                      "primaryAxisGroupByFieldMetadataId": "null",
+                      "primaryAxisGroupBySubFieldName": "null",
+                      "primaryAxisDateGranularity": "null",
+                      "primaryAxisOrderBy": "null",
+                      "primaryAxisManualSortOrder": "null",
+                      "secondaryAxisGroupByFieldMetadataId": "null",
+                      "secondaryAxisGroupBySubFieldName": "null",
+                      "secondaryAxisGroupByDateGranularity": "null",
+                      "secondaryAxisOrderBy": "null",
+                      "secondaryAxisManualSortOrder": "null",
+                      "omitNullValues": "null",
+                      "axisNameDisplay": "null",
+                      "displayDataLabel": "null",
+                      "displayLegend": "null",
+                      "numberFormat": "null",
+                      "rangeMin": "null",
+                      "rangeMax": "null",
+                      "color": "null",
+                      "description": "null",
+                      "filter": "null",
+                      "groupMode": "null",
+                      "layout": "null",
+                      "isCumulative": "null",
+                      "splitMultiValueFields": "null",
+                      "timezone": "null",
+                      "firstDayOfTheWeek": "null",
+                      "__typename": "null",
+                      "isStacked": "null",
+                      "groupByFieldMetadataId": "null",
+                      "groupBySubFieldName": "null",
+                      "dateGranularity": "null",
+                      "orderBy": "null",
+                      "manualSortOrder": "null",
+                      "showCenterMetric": "null",
+                      "hideEmptyCategory": "null",
+                      "label": "null",
+                      "prefix": "null",
+                      "suffix": "null",
+                      "ratioAggregateConfig": "null",
+                      "url": "null",
+                      "body": "null",
+                      "fieldDisplayMode": "null",
+                      "fieldMetadataId": "null",
+                      "viewId": "string",
+                      "nestedRelationFieldMetadataId": "null",
+                      "isUIEditable": "null",
+                      "newFieldDefaultVisibility": "boolean",
+                      "shouldAllowUserToSeeHiddenFields": "null",
+                      "recordLimit": "null",
+                      "frontComponentId": "null",
+                      "headerCommandMenuItemUniversalIdentifiers": "null"
+                    },
+                    "pageLayoutTabId": "string"
+                  }
+                ],
+                "pageLayoutId": "string",
+                "isActive": "boolean",
+                "createdAt": "string",
+                "updatedAt": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindAllRecordFormPageLayouts",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindAllRecordFormPageLayouts { getPageLayouts(pageLayoutType: RECORD_FORM) { ...PageLayoutFragment __typename } } fragment PageLayoutWidgetFragment on PageLayoutWidget { id applicationId universalIdentifier isSystemSideEffect title type objectMetadataId createdAt updatedAt isActive deletedAt conditionalDisplay conditionalAvailabilityExpression gridPosition { column columnSpan row rowSpan __typename } position { ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan __typename } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior __typename } ... on PageLayoutWidgetCanvasPosition { layoutMode __typename } __typename } configuration { ... on BarChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisGroupBySubFieldName primaryAxisDateGranularity primaryAxisOrderBy primaryAxisManualSortOrder secondaryAxisGroupByFieldMetadataId secondaryAxisGroupBySubFieldName secondaryAxisGroupByDateGranularity secondaryAxisOrderBy secondaryAxisManualSortOrder omitNullValues axisNameDisplay displayDataLabel displayLegend numberFormat rangeMin rangeMax color description filter groupMode layout isCumulative splitMultiValueFields timezone firstDayOfTheWeek __typename } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisGroupBySubFieldName primaryAxisDateGranularity primaryAxisOrderBy primaryAxisManualSortOrder secondaryAxisGroupByFieldMetadataId secondaryAxisGroupBySubFieldName secondaryAxisGroupByDateGranularity secondaryAxisOrderBy secondaryAxisManualSortOrder omitNullValues axisNameDisplay displayDataLabel displayLegend numberFormat rangeMin rangeMax color description filter isStacked isCumulative splitMultiValueFields timezone firstDayOfTheWeek __typename } ... on PieChartConfiguration { configurationType groupByFieldMetadataId aggregateFieldMetadataId aggregateOperation groupBySubFieldName dateGranularity orderBy manualSortOrder displayDataLabel showCenterMetric displayLegend numberFormat hideEmptyCategory splitMultiValueFields color description filter timezone firstDayOfTheWeek __typename } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation label displayDataLabel numberFormat description filter prefix suffix timezone firstDayOfTheWeek ratioAggregateConfig { fieldMetadataId optionValue __typename } __typename } ... on IframeConfiguration { configurationType url __typename } ... on StandaloneRichTextConfiguration { configurationType body { blocknote markdown tiptap __typename } __typename } ... on CalendarConfiguration { configurationType __typename } ... on EmailsConfiguration { configurationType __typename } ... on EmailThreadConfiguration { configurationType __typename } ... on CallRecordingSummaryConfiguration { configurationType __typename } ... on CallRecordingTranscriptConfiguration { configurationType __typename } ... on ChatThreadsConfiguration { configurationType __typename } ... on ChatConfiguration { configurationType __typename } ... on MessageCampaignBodyConfiguration { configurationType __typename } ... on MessageCampaignDetailsConfiguration { configurationType __typename } ... on FieldConfiguration { configurationType fieldDisplayMode fieldMetadataId viewId nestedRelationFieldMetadataId isUIEditable __typename } ... on FieldRichTextConfiguration { configurationType __typename } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields __typename } ... on FormFieldConfiguration { configurationType fieldMetadataId __typename } ... on FilesConfiguration { configurationType __typename } ... on NotesConfiguration { configurationType __typename } ... on TasksConfiguration { configurationType __typename } ... on TimelineConfiguration { configurationType __typename } ... on ViewConfiguration { configurationType __typename } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable __typename } ... on WorkflowConfiguration { configurationType __typename } ... on WorkflowRunConfiguration { configurationType __typename } ... on WorkflowVersionConfiguration { configurationType __typename } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers __typename } __typename } pageLayoutTabId __typename } fragment PageLayoutTabFragment on PageLayoutTab { id applicationId universalIdentifier isSystemSideEffect title icon position layoutMode widgets { ...PageLayoutWidgetFragment __typename } pageLayoutId isActive createdAt updatedAt __typename } fragment PageLayoutFragment on PageLayout { id applicationId name objectMetadataId type universalIdentifier isSystemSideEffect isFirstTabPinned defaultTabToFocusOnMobileAndSidePanelId createdAt updatedAt tabs { ...PageLayoutTabFragment __typename } __typename }",
+      "variables": {},
+      "responseShape": {
+        "getPageLayouts": [
+          {
+            "__typename": "string",
+            "id": "string",
+            "applicationId": "string",
+            "name": "string",
+            "objectMetadataId": "string",
+            "type": "string",
+            "universalIdentifier": "string",
+            "isSystemSideEffect": "boolean",
+            "isFirstTabPinned": "boolean",
+            "defaultTabToFocusOnMobileAndSidePanelId": "null",
+            "createdAt": "string",
+            "updatedAt": "string",
+            "tabs": [
+              {
+                "__typename": "string",
+                "id": "string",
+                "applicationId": "string",
+                "universalIdentifier": "string",
+                "isSystemSideEffect": "boolean",
+                "title": "string",
+                "icon": "string",
+                "position": "number",
+                "layoutMode": "string",
+                "widgets": [],
+                "pageLayoutId": "string",
+                "isActive": "boolean",
+                "createdAt": "string",
+                "updatedAt": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindManyLogicFunctions",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindManyLogicFunctions { findManyLogicFunctions { ...LogicFunctionFields __typename } } fragment LogicFunctionFields on LogicFunction { id name description runtime timeoutSeconds executionMode sourceHandlerPath handlerName cronTriggerSettings databaseEventTriggerSettings httpRouteTriggerSettings toolTriggerSettings workflowActionTriggerSettings applicationId universalIdentifier createdAt updatedAt __typename }",
+      "variables": {},
+      "responseShape": {
+        "findManyLogicFunctions": []
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindManyNavigationMenuItems",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindManyNavigationMenuItems { navigationMenuItems { ...NavigationMenuItemQueryFields __typename } } fragment NavigationMenuItemFields on NavigationMenuItem { id type userWorkspaceId targetRecordId targetObjectMetadataId viewId parentId name link nativePageKey builtInSectionKey icon color pageLayoutId agentChatChannelId workflowId agentId position applicationId isActive createdAt updatedAt __typename } fragment NavigationMenuItemQueryFields on NavigationMenuItem { ...NavigationMenuItemFields targetRecordIdentifier { id labelIdentifier imageIdentifier __typename } __typename }",
+      "variables": {},
+      "responseShape": {
+        "navigationMenuItems": [
+          {
+            "__typename": "string",
+            "targetRecordIdentifier": "null",
+            "id": "string",
+            "type": "string",
+            "userWorkspaceId": "null",
+            "targetRecordId": "null",
+            "targetObjectMetadataId": "null",
+            "viewId": "null",
+            "parentId": "null",
+            "name": "string",
+            "link": "null",
+            "nativePageKey": "null",
+            "builtInSectionKey": "null",
+            "icon": "null",
+            "color": "null",
+            "pageLayoutId": "null",
+            "agentChatChannelId": "null",
+            "workflowId": "null",
+            "agentId": "null",
+            "position": "number",
+            "applicationId": "string",
+            "isActive": "boolean",
+            "createdAt": "string",
+            "updatedAt": "string"
+          }
+        ]
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindManyCommandMenuItems",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+      "variables": {},
+      "responseShape": {
+        "commandMenuItems": [
+          {
+            "__typename": "string",
+            "id": "string",
+            "universalIdentifier": "string",
+            "applicationId": "null",
+            "coreWorkflowVersionId": "null",
+            "workflowVersionId": "null",
+            "frontComponentId": "null",
+            "frontComponent": "null",
+            "engineComponentKey": "string",
+            "label": "string",
+            "icon": "string",
+            "shortLabel": "null",
+            "position": "number",
+            "isPinned": "boolean",
+            "payload": "null",
+            "hotKeys": [],
+            "conditionalAvailabilityExpression": "string",
+            "conditionalPinnedExpression": "null",
+            "availabilityType": "string",
+            "availabilityObjectMetadataId": "null",
+            "availabilityCoreObjectName": "null",
+            "navigationTargetObjectMetadataId": "null",
+            "pageLayoutId": "null",
+            "isActive": "boolean"
+          }
+        ]
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindManyFrontComponents",
+      "referenceEndpoint": "metadata",
+      "nudgeEndpoint": "/metadata",
+      "query": "query FindManyFrontComponents { frontComponents { id name applicationId builtComponentChecksum builtComponentPath componentName createdAt description isHeadless widgetAvailability { pageLayoutType objectMetadataId __typename } sourceComponentPath universalIdentifier updatedAt usesSdkClient frontComponentSharedDependenciesChecksum __typename } }",
+      "variables": {},
+      "responseShape": {
+        "frontComponents": []
+      },
+      "errorCodes": []
+    },
+    {
+      "operationName": "FindOneWorkspaceMember",
+      "referenceEndpoint": "graphql",
+      "nudgeEndpoint": "/graphql (record entry, singular find-one root)",
+      "query": "query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { __typename accountOwnerForCompanies { edges { node { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } __typename } __typename } agentChatThreadParticipants { edges { node { __typename id } __typename } __typename } agentMessageReactions { edges { node { __typename id } __typename } __typename } agentMessages { edges { node { __typename id } __typename } __typename } assignedTasks { edges { node { __typename id title } __typename } __typename } avatarUrl blocklist { edges { node { __typename handle id } __typename } __typename } calendarStartDay colorScheme createdAt createdBy { source workspaceMemberId name context { provider applicationId __typename } __typename } dateFormat deletedAt id jobTitle locale name { firstName lastName __typename } numberFormat openRecordIn ownedOpportunities { edges { node { __typename id name } __typename } __typename } position timeFormat timelineActivities { edges { node { __typename id linkedRecordCachedName } __typename } __typename } timeZone uiScale updatedAt updatedBy { source workspaceMemberId name context { provider applicationId __typename } __typename } userEmail userId } }",
+      "variables": {
+        "objectRecordId": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+      },
+      "responseShape": "null",
+      "errorCodes": [
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    }
+  ]
+}

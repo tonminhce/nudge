@@ -7,15 +7,15 @@ use uuid::Uuid;
 
 use super::errors::GraphQlError;
 use super::events::publish_metadata_event;
+use super::service::assert_permission_flag;
 use super::service::command_menu_item_dto;
 use super::service::format_timestamp;
 use super::service::CommandMenuItemRow;
 use super::service::OperationContext;
 use crate::events::gate::MetadataEventType;
-use crate::permissions::current_user_workspace_permissions_for_auth;
 
 const COMMAND_MENU_ITEM_COLUMNS: &str = concat!(
-    "id, label, \"shortLabel\" AS short_label, icon, \"isPinned\" AS is_pinned, ",
+    "id, \"universalIdentifier\" AS universal_identifier, label, \"shortLabel\" AS short_label, icon, \"isPinned\" AS is_pinned, ",
     "\"availabilityType\"::text AS availability_type, ",
     "\"availabilityObjectMetadataId\" AS availability_object_metadata_id, ",
     "\"availabilityCoreObjectName\" AS availability_core_object_name, ",
@@ -27,6 +27,7 @@ const COMMAND_MENU_ITEM_COLUMNS: &str = concat!(
     "\"navigationTargetObjectMetadataId\" AS navigation_target_object_metadata_id, ",
     "\"pageLayoutId\" AS page_layout_id, ",
     "\"conditionalAvailabilityExpression\" AS conditional_availability_expression, ",
+    "\"conditionalPinnedExpression\" AS conditional_pinned_expression, ",
     "\"isSystemSideEffect\" AS is_system_side_effect"
 );
 
@@ -102,6 +103,7 @@ struct NavigationMenuItemRow {
 
 fn navigation_menu_item_dto(item: &NavigationMenuItemRow) -> Value {
     json!({
+        "__typename": "NavigationMenuItem",
         "id": item.id.to_string(),
         "userWorkspaceId": item.user_workspace_id.map(|id| id.to_string()),
         "targetRecordId": item.target_record_id.map(|id| id.to_string()),
@@ -286,29 +288,6 @@ async fn workspace_application_id(pool: &PgPool, workspace_id: Uuid) -> Result<U
     .ok_or_else(|| GraphQlError::internal("Workspace custom application not found"))
 }
 
-async fn assert_layouts_write(ctx: &OperationContext<'_>) -> Result<(), GraphQlError> {
-    let auth = ctx
-        .auth
-        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
-    let permissions = current_user_workspace_permissions_for_auth(ctx.state, auth)
-        .await
-        .map_err(GraphQlError::from)?;
-    let allowed = permissions
-        .as_ref()
-        .and_then(|permissions| permissions.get("permissionFlags"))
-        .and_then(Value::as_array)
-        .is_some_and(|flags| flags.iter().any(|flag| flag.as_str() == Some("LAYOUTS")));
-    if !allowed {
-        return Err(
-            GraphQlError::forbidden("User does not have permission.").with_extensions(json!({
-                "subCode": "PERMISSION_DENIED",
-                "userFriendlyMessage": "User does not have permission.",
-            })),
-        );
-    }
-    Ok(())
-}
-
 async fn fetch_command_menu_item(
     pool: &PgPool,
     workspace_id: Uuid,
@@ -341,7 +320,7 @@ async fn get_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, Grap
 }
 
 async fn create_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_layouts_write(ctx).await?;
+    assert_permission_flag(ctx, "LAYOUTS").await?;
     let input = input_of(ctx);
     let input = input
         .as_object()
@@ -478,7 +457,7 @@ async fn create_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, G
 }
 
 async fn update_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_layouts_write(ctx).await?;
+    assert_permission_flag(ctx, "LAYOUTS").await?;
     let input = input_of(ctx);
     let input = input
         .as_object()
@@ -594,7 +573,7 @@ async fn update_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, G
 }
 
 async fn delete_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_layouts_write(ctx).await?;
+    assert_permission_flag(ctx, "LAYOUTS").await?;
     let id = require_uuid(Some(&argument(ctx, "id")), "id")?;
     let pool = &ctx.state.core_pool;
     let existing = fetch_command_menu_item(pool, ctx.workspace_id, id)
@@ -623,7 +602,7 @@ async fn delete_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, G
 }
 
 async fn reset_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    assert_layouts_write(ctx).await?;
+    assert_permission_flag(ctx, "LAYOUTS").await?;
     let id = require_uuid(Some(&argument(ctx, "id")), "id")?;
     let pool = &ctx.state.core_pool;
     fetch_command_menu_item(pool, ctx.workspace_id, id)
@@ -662,9 +641,29 @@ async fn list_navigation_menu_items(ctx: &OperationContext<'_>) -> Result<Value,
     .fetch_all(&ctx.state.core_pool)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
-    Ok(Value::Array(
-        rows.iter().map(navigation_menu_item_dto).collect(),
-    ))
+    let nodes: Vec<Value> = rows.iter().map(navigation_menu_item_dto).collect();
+    if !super::service::wants_connection(&ctx.selection.selection) {
+        return Ok(Value::Array(nodes));
+    }
+    let edges: Vec<Value> = nodes
+        .iter()
+        .map(|node| {
+            json!({
+                "node": node,
+                "cursor": node.get("id").cloned().unwrap_or(Value::Null),
+            })
+        })
+        .collect();
+    Ok(json!({
+        "edges": edges,
+        "pageInfo": {
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": edges.first().and_then(|edge| edge.get("cursor")).cloned().unwrap_or(Value::Null),
+            "endCursor": edges.last().and_then(|edge| edge.get("cursor")).cloned().unwrap_or(Value::Null),
+        },
+        "totalCount": nodes.len(),
+    }))
 }
 
 async fn fetch_navigation_menu_item(

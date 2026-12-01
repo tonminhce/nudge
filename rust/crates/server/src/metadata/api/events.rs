@@ -109,6 +109,35 @@ async fn rotate_updated_collection_hash(
     Ok(Some(token))
 }
 
+pub async fn current_collection_hashes(
+    redis: &redis::Client,
+    workspace_id: Uuid,
+    metadata_names: &[&str],
+) -> Vec<Value> {
+    let Ok(mut connection) = redis.get_multiplexed_async_connection().await else {
+        return Vec::new();
+    };
+    let mut hashes = Vec::new();
+    for metadata_name in metadata_names {
+        let Some(key) = metadata_collection_hash_key(workspace_id, metadata_name) else {
+            continue;
+        };
+        let hash: Option<String> = redis::cmd("GET")
+            .arg(&key)
+            .query_async(&mut connection)
+            .await
+            .unwrap_or(None);
+        if let Some(hash) = hash {
+            hashes.push(json!({
+                "__typename": "CollectionHash",
+                "collectionName": metadata_name,
+                "hash": hash,
+            }));
+        }
+    }
+    hashes
+}
+
 pub async fn publish_metadata_event(
     ctx: &OperationContext<'_>,
     metadata_name: &str,

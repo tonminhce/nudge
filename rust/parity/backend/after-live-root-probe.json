@@ -1,0 +1,128 @@
+[
+ {
+  "root": "getViews",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "getPageLayouts",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "currentUser",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "commandMenuItems",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "navigationMenuItems",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "minimalMetadata",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "objects",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "findManyApplications",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "frontComponents",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "findManyLogicFunctions",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "myConnectedAccounts",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "checkUserExists",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "getAuthTokensFromLoginToken",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": "Token invalid."
+ },
+ {
+  "root": "getPublicWorkspaceDataByDomain",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "trackAnalytics",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "addQueryToEventStream",
+  "endpoint": "/metadata",
+  "http": 200,
+  "answered": true,
+  "sampleError": null
+ },
+ {
+  "root": "people",
+  "endpoint": "/graphql",
+  "http": 200,
+  "answered": true,
+  "sampleError": "Entity performing the request does not have permission"
+ },
+ {
+  "root": "workspaceMember",
+  "endpoint": "/graphql",
+  "http": 200,
+  "answered": true,
+  "sampleError": "Record not found"
+ }
+]

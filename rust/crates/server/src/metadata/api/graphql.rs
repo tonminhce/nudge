@@ -57,9 +57,15 @@ pub struct ParsedOperation {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct FragmentDefinition {
+    pub fields: Vec<FieldSelection>,
+    pub spreads: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct ParsedDocument {
     pub operations: Vec<ParsedOperation>,
-    pub fragments: HashMap<String, Vec<FieldSelection>>,
+    pub fragments: HashMap<String, FragmentDefinition>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -287,7 +293,7 @@ impl<'a> Parser<'a> {
 
     fn parse_definitions(&mut self, variables: &Value) -> Result<ParsedDocument, GraphQlError> {
         let mut operations: Vec<ParsedOperation> = Vec::new();
-        let mut fragments: HashMap<String, Vec<FieldSelection>> = HashMap::new();
+        let mut fragments: HashMap<String, FragmentDefinition> = HashMap::new();
 
         loop {
             self.skip_insignificant();
@@ -349,7 +355,7 @@ impl<'a> Parser<'a> {
 
     fn parse_fragment_definition(
         &mut self,
-        fragments: &mut HashMap<String, Vec<FieldSelection>>,
+        fragments: &mut HashMap<String, FragmentDefinition>,
         variables: &Value,
     ) -> Result<(), GraphQlError> {
         for _ in 0.."fragment".len() {
@@ -377,7 +383,13 @@ impl<'a> Parser<'a> {
 
         self.selection_set(&mut scope, variables)?;
 
-        fragments.insert(name, scope.fields);
+        fragments.insert(
+            name,
+            FragmentDefinition {
+                fields: scope.fields,
+                spreads: scope.spreads,
+            },
+        );
 
         Ok(())
     }
@@ -454,6 +466,8 @@ impl<'a> Parser<'a> {
                 let default = self.parse_value(variables, true, &scope.variables)?;
 
                 scope.variables.push((name, default));
+            } else {
+                scope.variables.push((name, Value::Null));
             }
         }
     }
@@ -652,6 +666,10 @@ impl<'a> Parser<'a> {
 
                 let name = self.read_name()?;
 
+                if let Some(value) = variables.get(&name).cloned() {
+                    return Ok(value);
+                }
+
                 if let Some((_, value)) = scope_variables
                     .iter()
                     .find(|(candidate, _)| *candidate == name)
@@ -659,15 +677,13 @@ impl<'a> Parser<'a> {
                     return Ok(value.clone());
                 }
 
-                let resolved = variables.get(&name).cloned();
-
-                match resolved {
-                    Some(value) => Ok(value),
-                    None if allow_unresolved => Ok(Value::Null),
-                    None => Err(GraphQlError::validation(format!(
-                        "Variable \"${name}\" is not defined."
-                    ))),
+                if allow_unresolved {
+                    return Ok(Value::Null);
                 }
+
+                Err(GraphQlError::validation(format!(
+                    "Variable \"${name}\" is not defined."
+                )))
             }
             Some(b'[') => {
                 self.advance();
@@ -861,7 +877,7 @@ impl<'a> Parser<'a> {
 
 fn resolve_spreads(
     fields: &[FieldSelection],
-    fragments: &HashMap<String, Vec<FieldSelection>>,
+    fragments: &HashMap<String, FragmentDefinition>,
     depth: usize,
 ) -> Result<Vec<FieldSelection>, GraphQlError> {
     if depth > 8 {
@@ -878,15 +894,7 @@ fn resolve_spreads(
         clone.selection = resolve_spreads(&field.selection, fragments, depth + 1)?;
 
         for spread in &field.spreads {
-            let Some(fragment_fields) = fragments.get(spread) else {
-                return Err(GraphQlError::validation(format!(
-                    "Unknown fragment \"{spread}\"."
-                )));
-            };
-
-            let expanded = resolve_spreads(fragment_fields, fragments, depth + 1)?;
-
-            for fragment_field in expanded {
+            for fragment_field in expand_fragment(spread, fragments, depth + 1)? {
                 if !clone
                     .selection
                     .iter()
@@ -901,6 +909,33 @@ fn resolve_spreads(
     }
 
     Ok(resolved)
+}
+
+fn expand_fragment(
+    spread: &str,
+    fragments: &HashMap<String, FragmentDefinition>,
+    depth: usize,
+) -> Result<Vec<FieldSelection>, GraphQlError> {
+    let Some(fragment) = fragments.get(spread) else {
+        return Err(GraphQlError::validation(format!(
+            "Unknown fragment \"{spread}\"."
+        )));
+    };
+
+    let mut expanded = resolve_spreads(&fragment.fields, fragments, depth)?;
+
+    for spread in &fragment.spreads {
+        for fragment_field in expand_fragment(spread, fragments, depth + 1)? {
+            if !expanded
+                .iter()
+                .any(|existing| existing.response_key() == fragment_field.response_key())
+            {
+                expanded.push(fragment_field);
+            }
+        }
+    }
+
+    Ok(expanded)
 }
 
 fn utf8_sequence_length(first_byte: u8) -> usize {
