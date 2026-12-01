@@ -182,6 +182,16 @@ try {
   );
   await session.settle(1200);
 
+  if (process.env.CAPTURE_OPEN_VIEW_PICKER === '1') {
+    await session.evaluate(`(() => {
+      const trigger = [...document.querySelectorAll('button')]
+        .find((node) => /tabler-icon-chevron-down/.test(node.innerHTML ?? '') && node.className.includes('view-picker'));
+      trigger?.click();
+      return Boolean(trigger);
+    })();`);
+    await session.settle(1500);
+  }
+
   if (process.env.CAPTURE_OPEN_COMMAND_MENU === '1') {
     await session.evaluate(`(() => {
       const trigger = [...document.querySelectorAll('button, [role=button], a')]
