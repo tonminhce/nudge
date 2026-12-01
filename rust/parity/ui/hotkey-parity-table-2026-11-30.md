@@ -54,7 +54,7 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 | 23 | `Escape` → (RecordTitleDoubleTextInput) | N/A | Same. |
 | 24 | `tab` → (RecordTitleDoubleTextInput) | N/A | Same. |
 | 25 | `shift+tab` → (RecordTitleDoubleTextInput) | N/A | Same. |
-| 26 | `x` → handleSelectRow (useRecordTableRowHotkeys) | **Ported** | record_index.rs grid body keydown → `on_row_toggle` toggles the focused row. |
+| 26 | `x` → handleSelectRow (useRecordTableRowHotkeys) | **Ported** | record_index.rs grid body keydown → `on_row_toggle` toggles the focused row; not gated on merge permission, per the measured upstream rule. |
 | 27 | `Shift+x` → handleSelectRowWithShift | **Ported** | record_index.rs body keydown → `on_select_range` selects from the first selected row to this row. |
 | 28 | `ctrl/meta+Enter` → handleOpenRecordInSidePanel | **Ported** | record_index.rs row Enter activation opens the record route `/objects/{plural}/{id}` (side panel); ctrl/meta+Enter maps to the same destination. |
 | 29 | `Enter` → handleEnterRow | Covered | record_index.rs:624 `row_keydown_activates`. |
@@ -69,7 +69,7 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 | 38 | `ArrowRight` → (useRecordTableCellFocusHotkeys) | N/A | Same. |
 | 39 | `ArrowUp, shift+Enter, k` → (useRecordTableRowFocusHotkeys) | **Ported** | record_index.rs body keydown `grid_row_up` → `focus_adjacent_row(-1)`. |
 | 40 | `ArrowDown, j` → (useRecordTableRowFocusHotkeys) | **Ported** | `grid_row_down` → `focus_adjacent_row(+1)`. |
-| 41 | `ctrl+a, meta+a` → selectAllRows (useRecordTableSelectAllHotkeys) | **Ported** | `grid_select_all` → `on_select_all(true)` (gated on `can_merge`, like the checkbox). |
+| 41 | `ctrl+a, meta+a` → selectAllRows (useRecordTableSelectAllHotkeys) | **Ported** | `grid_select_all` → `on_select_all(!all_selected)`: a toggle, matching the measured upstream rule. |
 | 42 | `Escape` → resetRecordSelection (RecordSelectionEscapeHotkeyEffect) | **Ported** | `on_reset_selection` clears `selected_records`. |
 | 43 | `Enter` → (useDebouncedSetAndPersistViewName) | Covered | View forms submit on Enter (record_index.rs:2185, 2480). |
 | 44 | `Escape` → (ObjectFilterDropdownOptionSelect) | N/A | Filters are an inline bar (record_index.rs:2286 filter form), no option-select dropdown. |
@@ -116,10 +116,58 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
   (`input,button,a`) are excluded so typing in the checkbox/search is not stolen.
 - Row focus movement (`j`/`k`/arrow up/down) walks the mounted `.record-table-row` siblings with
   `focus_adjacent_row`, which works across the virtualised window that is currently in the DOM.
-- `x`, `Shift+x`, `ctrl/meta+a` are gated on `table_state.can_merge`, mirroring the checkbox that
-  is only rendered when merge is available.
+- `x`, `Shift+x`, `ctrl/meta+a` are **not** gated on `table_state.can_merge`: the upstream
+  measurement shows `x` selecting a record in a workspace where merge is unavailable, so the port
+  keeps selection independent from the merge permission. The merge action itself stays gated.
+- The selection count is shown in the grid pagination (`Showing 1 of 1 · 1 selected`) because the
+  selection checkbox column only renders when merge is available; upstream surfaces the same state
+  as `→ 1 selected` in the page header.
+- `ctrl/meta+a` toggles: when every visible row is selected it clears the selection, matching the
+  upstream `useSelectAllRows` behaviour measured above.
+
+### Known divergence (open)
+
+Upstream keeps the focused row in a **logical** focus stack, so `x` still applies to the focused
+row after the user clicks somewhere else on the page. Nudge uses DOM focus on the row (the rows
+carry `tabindex="0"`), so the row shortcuts require the row to hold DOM focus: after `j`/`k`/arrow
+or a row click they do, and after `Escape` (which blurs the row, mirroring upstream's dropped row
+focus) they do not until the row is focused again. Closing it needs a logical row-focus state in
+Nudge plus a grid-scoped document listener; it is not part of this batch.
 - `shift+x` uses the first selected visible row as the range anchor (Nudge does not track a
   last-focused row); the cap is `MAX_MERGE_RECORDS`.
+
+## Measured upstream behaviour (reference, Twenty 2.61.0)
+
+Captured live against `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (read-only) with
+`tools/hotkey-capture.mjs --mode reference` on the `People` view (`All People`, one row
+`Bob Diaz`, columns Name/Emails/Created by/Company/Phones/Creation date/Job Title/Linkedin).
+Evidence: `rust/parity/ui/hotkey-capture-reference-2026-12-01.json`.
+
+Upstream focus scopes that this measurement exercises: `j` / `k` / `ArrowUp` / `ArrowDown` are
+registered at `PageFocusId.RecordIndex` (`RecordTableBodyFocusKeyboardEffect`), and `x` /
+`shift+x` / `ctrl+meta+Enter` / `Enter` / `Escape` are registered per row with the row focus id
+`${recordTableId}-row-${rowIndex}` (`RecordTableRowHotkeyEffect` → `useRecordTableRowHotkeys`).
+The row focus is **logical**, not DOM focus: the browser's `activeElement` stays on `BODY` while
+the focused row is marked with `data-focused="true"`.
+
+| Step | Upstream result |
+| --- | --- |
+| load | no focused row, no selection (`All People · 1`) |
+| `j` | row focus moves to index 0 (`data-focused="true"`); DOM focus unchanged |
+| `x` | row selected — page header switches to `→ 1 selected` |
+| `shift+x` | selection unchanged at 1 selected (range over a single record) |
+| `ctrl+a` | selection **cleared** — select-all is a toggle: with every visible row selected it deselects them |
+| `Escape` | row focus dropped (`data-focused` gone) and selection reset |
+| `ArrowDown` | with no focused row, focus jumps to row 0 |
+| `ArrowUp` | stays on row 0 — the row focus clamps, it does not wrap |
+| `k` | stays on row 0 — same clamp |
+| `x` | selection back to `→ 1 selected` (row focus survived the `Escape`/`ctrl+a` sequence) |
+
+Two upstream rules this measurement settles, both applied to the port:
+
+- Record selection is **not** gated on merge permission; `x` selects a record in a workspace where
+  merge is unavailable.
+- `ctrl+a` is a **toggle**, not "select all".
 
 ## Verification (browser) — status
 

@@ -2576,9 +2576,22 @@ pub fn RecordIndexPage() -> impl IntoView {
                             let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
                                 return;
                             };
-                            let can_select = table_state.can_merge.get_untracked();
                             if grid_escape.with_value(|spec| spec.matches_event(&event)) {
                                 on_reset_selection.run(());
+                                if let Some(active) = web_sys::window()
+                                    .and_then(|window| window.document())
+                                    .and_then(|document| document.active_element())
+                                    .and_then(|active| active.dyn_into::<web_sys::HtmlElement>().ok())
+                                {
+                                    if active
+                                        .closest(".record-table-row")
+                                        .ok()
+                                        .flatten()
+                                        .is_some()
+                                    {
+                                        let _ = active.blur();
+                                    }
+                                }
                                 return;
                             }
                             let Some(row) = target.closest(".record-table-row").ok().flatten() else {
@@ -2590,7 +2603,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                             let Some(id) = row.get_attribute("data-record-id") else {
                                 return;
                             };
-                            if can_select && grid_select.with_value(|spec| spec.matches_event(&event)) {
+                            if grid_select.with_value(|spec| spec.matches_event(&event)) {
                                 let selected_ids: HashSet<String> = table_state
                                     .selected_records
                                     .get_untracked()
@@ -2605,9 +2618,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                                     on_row_toggle.run((record.clone(), !selected_ids.contains(&id)));
                                     event.prevent_default();
                                 }
-                            } else if can_select
-                                && grid_select_range.with_value(|spec| spec.matches_event(&event))
-                            {
+                            } else if grid_select_range.with_value(|spec| spec.matches_event(&event)) {
                                 if let Some(index) = row
                                     .get_attribute("data-row-index")
                                     .and_then(|value| value.parse::<usize>().ok())
@@ -2615,10 +2626,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                                     on_select_range.run(index);
                                     event.prevent_default();
                                 }
-                            } else if can_select
-                                && grid_select_all.with_value(|spec| spec.matches_event(&event))
-                            {
-                                on_select_all.run(true);
+                            } else if grid_select_all.with_value(|spec| spec.matches_event(&event)) {
+                                let visible = records.get_untracked();
+                                let selected_ids: HashSet<String> = table_state
+                                    .selected_records
+                                    .get_untracked()
+                                    .iter()
+                                    .filter_map(|record| record["id"].as_str().map(str::to_string))
+                                    .collect();
+                                let all_selected = !visible.is_empty()
+                                    && visible.iter().all(|record| {
+                                        record["id"]
+                                            .as_str()
+                                            .is_some_and(|id| selected_ids.contains(id))
+                                    });
+                                on_select_all.run(!all_selected);
                                 event.prevent_default();
                             } else if grid_row_up.with_value(|spec| spec.matches_event(&event)) {
                                 event.prevent_default();
@@ -2638,7 +2660,19 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </div>
                 </div>
                 <div class="record-pagination">
-                    <span>{move || format!("Showing {} of {}", records.with(|records| records.len()), total_count.get())}</span>
+                    <span>{move || {
+                        let summary = format!(
+                            "Showing {} of {}",
+                            records.with(|records| records.len()),
+                            total_count.get()
+                        );
+                        let selected = table_state.selected_records.get_untracked().len();
+                        if selected == 0 {
+                            summary
+                        } else {
+                            format!("{summary} · {selected} selected")
+                        }
+                    }}</span>
                     <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
                         disabled=move || loading.get() || cursor.get().is_none() on:click=move |_| load_more()>
                         {move || if loading.get() { "Loading..." } else { "Load more" }}
