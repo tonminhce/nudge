@@ -704,7 +704,9 @@ it. The remaining 57 fall into four groups, only one of which is a code gap:
    nothing reached the database: `POST /auth/sign-up` body carries
    `{"email":...,"workspaceDisplayName":"My Workspace",...}` matching the rendered heading
    (rust/parity/ui/welcome-signup-payload-2026-12-01.json, captured with CDP `Fetch.requestPaused`).
-3. Layout element mapping - 14 items. The harness compares the reference page container
+3. Layout element mapping - 14 items (14 of the 20 `layout` entries; the other six - the two text
+   nodes and the four child rectangles - were name-propagated and went with group 2). The harness
+   compares the reference page container
    (`.swdi819`: 1440x900 DIV, `position: static`, `padding: 40px`, `flex: 1 1 0%`, `min-height: auto`)
    against the port's `.auth-card` (440x363 SECTION). The port keeps one extra container level, and
    `.auth-layout` carries the reference geometry (1440x900, padding 40, centered column) with
@@ -713,17 +715,72 @@ it. The remaining 57 fall into four groups, only one of which is a code gap:
    where every downstream rectangle matches to 0.0156px (brand x=696 y=268.484375, badge wrap
    28x28 at x=728 y=316.484375, footer x=620.921875 y=616.5). Open task: either map the harness
    `layout` selector to `.auth-layout` on the port side or flatten the container, and align the
-   three page-container properties.
+   three page-container properties. The remaining item outside this group is
+   `selectors.brand.matchCount` (reference 2 nodes against port 1): the reference repeats the
+   `.f5jqen4` fade-in class on two wrappers, so this is a harness selector-map question in
+   rust/tools/ui-parity-scenarios.mjs:53, not a rendered-geometry delta.
 4. Footer link targets - 2 items. The reference hrefs are `https://twenty.com/privacy-policy` and
-   `https://twenty.com/terms`; the port has `/privacy-policy` (auth.rs:287) and `/terms`
-   (auth.rs:289), which are not routed - they fall through to the wildcard at
-   rust/crates/front-app/src/app.rs:310 and render `NotFoundPage` (pages.rs:736), so both links are
-   dead. Open task: either point them at the real Nudge legal pages or drop the footer links.
+   `https://twenty.com/terms`; the port had `/privacy-policy` (auth.rs:287) and `/terms`
+   (auth.rs:289). This profile described those as falling through to the wildcard at app.rs:310 and
+   rendering `NotFoundPage` (pages.rs:736); that is not what happens on an unauthenticated session -
+   navigating to `http://127.0.0.1:3000/privacy-policy` lands back on `/welcome` because the layout
+   guard at rust/crates/front-app/src/layout.rs:230 redirects to the auth page before the router
+   resolves the wildcard, measured in
+   rust/parity/ui/welcome-footer-links-before-2026-12-01.json. Either way the links resolved to
+   nothing real, so the port now carries the reference targets verbatim:
+   `PRIVACY_POLICY_HREF`/`TERMS_OF_SERVICE_HREF` (auth.rs:63-64) used at auth.rs:315 and
+   auth.rs:317 with `target="_blank" rel="noopener noreferrer"`, which the reference also sets
+   (rust/parity/ui/welcome-footer-links-after-2026-12-01.json, where both sides match on
+   text/href/resolved/target/rel/sameOrigin). Decision record: dropping the two anchors was measured
+   at roughly 140 extra flattened-key entries (the whole `footer`/`privacy`/`terms` selector set has
+   no counterpart), and the Nudge-branded legal pages do not exist - `nudgecrm.com` answers HTTP 200
+   with a 114-byte parking script (`window.location.href="/lander"`) and `docs.nudgecrm.com` is
+   NXDOMAIN, so a branded href would be a dead link wearing a real domain. twenty.com is the only
+   live legal text, and it is what the reference itself shows. Open task: swap the two consts once a
+   self-hosted product page exists; the only Nudge-branded external link in the app is
+   `https://docs.nudgecrm.com` at rust/crates/front-app/src/settings.rs:230, which is also unreachable.
 
-Captures for this pass: baseline rust/parity/ui/welcome-baseline-{diff,nudge,reference}.{json,png}
-and post-change rust/parity/ui/welcome-after-2026-12-01-{diff,nudge,reference}.{json,png}, both
-against the read-only `twenty-ref` container on :3001 with the port bundle on :3023
-(`NUDGE_PARITY_ORIGIN=http://127.0.0.1:3023 node tools/ui-parity-scenarios.mjs --scenario welcome`).
+Counts after this pass, both sides captured live (reference `twenty-ref` on :3001 read-only, port on
+:3027 serving `rust/crates/front-app/dist` from this branch):
+
+| capture | origin | diffs |
+| --- | --- | --- |
+| baseline (port bundle before the change) | :3023 default name | 57 |
+| footer-only re-measure (port bundle, fallback name) | :3027 `127.0.0.1` | 55 |
+| name-matched (port bundle, fixture workspace `My Workspace`) | `ws-5dccbgbeh17we2ny6h32xc2lc.localhost:3027` | 15 |
+| control (main's bundle, same fixture origin) | `ws-5dccbgbeh17we2ny6h32xc2lc.localhost:3027` | 57 |
+
+Per group, baseline against the name-matched capture: badge letter/width/hue 19 -> 0 (plus brand text
+2 -> 0), heading 13 -> 0, layout 20 -> 14, footer href 2 -> 0, brand `matchCount` 1 -> 1. The
+group-2 collapse is attributable to the code change and not to the origin: the control run put main's
+bundle on the same fixture origin and still measured 57. The 15 residuals are group 3 plus
+`matchCount`, i.e. the harness container mapping and no client copy.
+
+Files: baseline rust/parity/ui/welcome-diff.json (untouched, 57), post-change
+rust/parity/ui/welcome-name-matched-2026-12-01-{diff,nudge,reference}.{json,png}, fallback-name
+capture rust/parity/ui/welcome-public-name-default-2026-12-01-{diff,nudge,reference}.{json,png},
+main-bundle control rust/parity/ui/welcome-main-bundle-fixture-origin-2026-12-01-diff.json, footer
+before/after rust/parity/ui/welcome-footer-links-{before,after}-2026-12-01.json, per-origin name probe
+rust/parity/ui/welcome-workspace-name-probe-2026-12-01.json (three origins rendered Nudge / Drawer
+Parity / My Workspace with glyphs N/D/M, and the `M` badge measured
+`color(display-p3 0.352 0.111 0.221)` - the reference's own crimson), aborted sign-up payload
+rust/parity/ui/welcome-signup-payload-2026-12-01.json. Capture tools:
+rust/tools/capture-welcome-footer-links.mjs, rust/tools/capture-welcome-workspace-name.mjs,
+rust/tools/capture-welcome-signup-payload.mjs (CDP Fetch interception, password redacted). The
+`welcome` scenario still needs `NUDGE_PARITY_ORIGIN` pointed at the port build:
+`NUDGE_PARITY_ORIGIN=http://127.0.0.1:3027 node tools/ui-parity-scenarios.mjs --scenario welcome`.
+
+Two open items from this pass. The public-data response also carries `logo`; the port selects
+`displayName` only (rust/crates/front-app/src/auth.rs:70) so a workspace with a logo image still gets
+the letter badge. And an earlier revision of the sign-up capture failed to intercept the request, so
+two real sign-ups landed in the shared parity database: workspaces `0e2cd143-5058-490f-ab12-59feb7dc3a84`
+and `09cc6cb9-cc25-4c65-ba14-40b4e7cda9e4`, both named `My Workspace` (users
+`parity-footer-1796103795905@nudge.test`, `dbg-1796103833160@nudge.test`), created 2026-12-01
+12:43:20 and 12:43:55. They out-rank the previous newest workspace
+(`550fdf6b-c140-4663-b427-bc9cfdbe1f29`, `Nudge`, 12:28:06), so the `127.0.0.1` newest-workspace
+fallback other lanes use for welcome captures now answers `My Workspace`. Left in place because
+deleting shared state is not this lane's call; the rows are also the only proof that the payload name
+follows public data, and the aborted-capture file above reproduces that without writing.
 
 ### Empty state and aggregates row wired (2026-12-01)
 
