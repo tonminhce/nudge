@@ -4951,7 +4951,10 @@ Closes open task 1 of `UI_PARITY.md:4180-4186` ("No chart-data transport"): the 
 answers `barChartData` / `pieChartData` / `lineChartData` on `/metadata`. The operation names,
 input types, argument contract and DTO shapes were captured live against the authenticated
 reference before any code changed; the capture is `rust/parity/dashboards/chart-data-reference-2026-12-01.json`
-produced by `rust/tools/capture-chart-data-reference.py`.
+produced by `rust/tools/capture-chart-data-reference.py`, and the second reference pass that settled
+the bar axis rules is `rust/parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json`.
+The port side was then measured live against the lane build - `rust/parity/dashboards/chart-data-port-2026-12-02.json`
+carries the paired table (`comparison`) and the residual differences (`liveDivergences`).
 
 ### Reference contract measured (read-only, authenticated, 2026-12-01)
 
@@ -4986,35 +4989,68 @@ produced by `rust/tools/capture-chart-data-reference.py`.
   wording while a literal yields `BarChartDataInput.configuration` (`selection.rs:3007-3020`),
   matching the reference.
 - Handler `crates/server/src/metadata/api/chart_data.rs`: `dispatch` `:83`, input/uuid gate
-  `uuid_argument` `:94`, class-validator replication `parse_configuration` `:115`, aggregate-op
-  mapping `aggregate_operation` `:211`, line prefix `series_prefix` `:241`, the group-by reuse
-  `build` `:250`, row->label transform `group_entry` `:380` / `format_dimension` `:412`, DTO render
-  `render` `:498`. It calls the existing `query::runner::group_by` (no second aggregation engine);
-  the DATE_TRUNC buckets already match the reference raw `YYYY-MM-DD`.
+  `uuid_argument` `:94`, class-validator replication `parse_configuration` `:163` (messages collected in
+  the reference DTO order, then joined), `bar_axes` `:141` + `listed` `:121` for the two bar-only axis
+  fields, aggregate-op mapping `aggregate_operation` `:266`, line prefix `series_prefix` `:296`, the
+  group-by reuse `build` `:305`, row->label transform `group_entry` `:435` / `format_dimension` `:467`,
+  DTO render `render` `:553`. It calls the existing `query::runner::group_by` (no second aggregation
+  engine); the DATE_TRUNC buckets already match the reference raw `YYYY-MM-DD`.
+- Bar axis rules measured on the reference and reproduced (all four messages byte-equal, live, port vs
+  stored reference capture): missing/`null` layout -> `layout should not be empty, layout must be one of
+  the following values: VERTICAL, HORIZONTAL`; out-of-set layout -> only the second message; out-of-set
+  groupMode -> `groupMode must be one of the following values: STACKED, GROUPED`; both invalid -> the
+  groupMode message first. Absent/`null` groupMode renders `GROUPED`, absent layout is the error case.
+  `groupMode`/`layout` are unvalidated on pie/line and absent from those DTOs - the port matches, and a
+  pie configuration carrying `layout:"STACKED"` still returns data.
+- When `aggregateFieldMetadataId` equals the primary-axis field, the reference keys the measure as
+  `"<field>-aggregate"` in `data`, `keys` and `series[].key`; the port now does the same (measured
+  structurally against `probes2.count_same_field`, which groups a different fixture field).
+- Error identity: `Invalid UUID: 'not-a-uuid'` / GRAPHQL_VALIDATION_FAILED, `Object metadata not found:
+  <id>` and `Field metadata not found: <id>` / NOT_FOUND all match the reference message and code live.
 
 ### Divergences recorded as open tasks (not implemented, single-axis MVP only)
 
 1. Secondary axis / two-dimensional grouping (`secondaryAxisAggregateFieldMetadataId`,
    `seriesMetadataIds`, cumulative) is ignored; only the primary axis and one aggregate render.
 2. Relation dimensions (`company`) and Select option labels fall back to the raw id/value in
-   `format_dimension` `chart_data.rs:412-425` / `option_or_text` `:427`; the reference resolves the
+   `format_dimension` `chart_data.rs:467-479` / `option_or_text` `:482`; the reference resolves the
    related record label and the option `label` from `field.options`, and neither lookup is live-captured.
-3. Ordering uses an ascending raw-value key with nulls last (`sort_key` `chart_data.rs:405`); the
+3. Ordering uses an ascending raw-value key with nulls last (`sort_key` `chart_data.rs:460`); the
    reference `GraphOrderBy` set (FIELD/FIELD_POSITION/VALUE/MANUAL, direction) and numeric-aware
    sort are not reproduced.
-4. No date gap-filling / zero-filling of empty buckets and no `hasTooManyGroups` beyond the
-   (`MAX_GROUPS+1` cap at `chart_data.rs:328`); `Granularity::Week` falls through the catch-all arm
-   of `date_label` (`chart_data.rs:472`) and renders the short-day form, unverified.
-5. Timezone defaults to `UTC` unless `configuration.dateGroupingTz` is set (`chart_data.rs:166`);
+4. No date gap-filling / zero-filling of empty buckets; `hasTooManyGroups` only reports the
+   `MAX_GROUPS` ceiling (`chart_data.rs:27`, `MAX_GROUPS+1` fetch cap `:383`, truncate `:407`);
+   `Granularity::Week` falls through the catch-all arm of `date_label` (`chart_data.rs:527`) and renders
+   the short-day form, unverified.
+5. Timezone defaults to `UTC` unless `configuration.dateGroupingTz` is set (`chart_data.rs:218-222`);
    the reference uses the viewer timezone.
 6. Every `group_by` failure - including a permission denial from the runner - is reported as
-   INTERNAL (`chart_data.rs:332`); the reference's masked-field behaviour for chart dimensions is
+   INTERNAL (`chart_data.rs:357`, `:387`); the reference's masked-field behaviour for chart dimensions is
    unmeasured.
-7. Client wiring (other lane, out of write scope): `crates/front-app/src/dashboard.rs` reads widget
+7. HTTP status of a scalar-argument rejection: the reference answers **400** for
+   `objectMetadataId: "not-a-uuid"` (capture `errors.bad_uuid`, extensions carry `http.status: 400`), the
+   port answers **200** with the same message and code. `selection.rs:3200-3206` (`response_status`) only
+   escalates coercion-stage failures, and this rejection is raised by the handler.
+8. Error extensions: reference chart errors also carry `userFriendlyMessage: "An error occurred."` and the
+   `http: {status}` object; `GraphQlError` renders only `code` (+`value` for the UUID case), so every chart
+   error on the port is missing both keys.
+9. Non-numeric aggregates: on the reference `SUM` over a text field answers `0` per group and `MAX` over a
+   DATE_TIME field answers epoch milliseconds; on the port `SUM` over text dies with
+   `INTERNAL_SERVER_ERROR: function sum(text) does not exist at line 636` and `MAX` over DATE_TIME returns
+   the raw ISO string (`liveDivergences` in `chart-data-port-2026-12-02.json`). Cast/coercion lives in the
+   runner, not this module.
+10. `configurationType` on the line root: the port validates against `LINE_CHART` (measured with
+    `WRONG`, absent and `BAR_CHART` - all three answer
+    `configurationType must be one of the following values: LINE_CHART`), but the reference capture
+    `probes2.line_same_field` shows a line query once answered
+    `configurationType must be one of the following values: BAR_CHART, layout should not be empty, …`.
+    That probe's exact input was not recorded and the token expired before it could be repeated, so the
+    reference's line/pie enum sets are unresolved - re-measure before claiming parity here.
+11. Client wiring (other lane, out of write scope): `crates/front-app/src/dashboard.rs` reads widget
    `configuration` (`:26`, `has_chart_configuration` `:101`) but never issues the three chart
    queries, so `WidgetCard` (`:386`) reaches the `NO_DATA_TOOLTIP` branch at `:534` and renders the
    text at `:565`. Needs the fetch plus the DTO->chart mapping; `createDashboard` still provisions no
-   layout (open task 3 above).
+   layout (open task 3 of the dashboards section above).
 
 Gate (measured on this branch): `cargo test -j 2 -p nudge-server --bins chart_` -> 7 passed,
 0 failed, 1521 filtered out; `cargo clippy -j 2 -p nudge-server --bins` -> 0 warnings after removing
@@ -5246,3 +5282,20 @@ Source of the contract: `RecordTableHeaderDnd.tsx`, `useRecordTableHeaderDndKit.
 `useReorderVisibleRecordFields.ts:27-36`, `useSaveCurrentViewFields.ts:30-137`,
 `usePerformViewEntityApiPersistOperation.ts:100-130`, `DragDropItemSortableCell.tsx`,
 `DragDropItemDropTarget.tsx`, `index.css:55-64`, `viewport-zoom.css:7-15`.
+### Live port capture and gate (2026-12-02)
+
+The transport was driven against the lane build: a second `nudge-server` (`target/debug/nudge-server`,
+port 3121) on a lane-private DB created by `python3 rust/tools/seed-parity-fixture.py`, querying the
+lane's own people object and `name`/`jobTitle`/`createdAt` fields (ids under the `ids` key of
+`chart-data-port-2026-12-02.json`; the reference ids are in the reference artifact). Sixteen cases are
+recorded; the bar axis messages, the groupMode/layout defaults, the `-aggregate` key rule and the three
+error identities match the stored reference capture; the remaining differences are items 7-9 above. The
+reference access token expired during this pass and no mint path on `/metadata` or `/graphql` worked from
+the lane (`getLoginTokenFromCredentials` returns a `LoginToken` whose field names are not guessable with
+introspection disabled), so the reference leg of the table is the earlier live capture rather than a
+simultaneous request - noted in the artifact.
+
+Gate (measured on this branch): `cargo test -j 2 -p nudge-server --bins chart_` -> 11 passed, 0 failed,
+1521 filtered out (7 in `chart_data.rs`, 4 registry/wording tests in `selection.rs`);
+`cargo clippy -j 2 -p nudge-server --bins` -> 0 warnings; `cargo fmt --all` clean. No pixel/dashboard
+rendering parity is claimed here - the client still never issues these queries (item 11).

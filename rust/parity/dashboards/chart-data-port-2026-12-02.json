@@ -1,0 +1,569 @@
+{
+  "capturedAt": "2026-12-02T00:55:00Z",
+  "caseCount": 16,
+  "comparison": {
+    "all_invalid_bar": {
+      "messageMatch": true,
+      "portCode": "BAD_USER_INPUT",
+      "portData": {},
+      "portHttp": 200,
+      "portMessage": "configurationType must be one of the following values: BAR_CHART, aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY, primaryAxisGroupByFieldMetadataId must be a UUID, groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceHttp": 200,
+      "referenceMessage": "configurationType must be one of the following values: BAR_CHART, aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY, primaryAxisGroupByFieldMetadataId must be a UUID, groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_bad_groupmode": {
+      "messageMatch": false,
+      "portCode": "BAD_USER_INPUT",
+      "portData": {},
+      "portHttp": 200,
+      "portMessage": "groupMode must be one of the following values: STACKED, GROUPED, layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceHttp": 200,
+      "referenceMessage": "groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_bad_groupmode_and_bad_layout": {
+      "messageMatch": true,
+      "portHttp": 200,
+      "portMessage": "groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceHttp": 200,
+      "referenceMessage": "groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_bad_layout": {
+      "messageMatch": true,
+      "portCode": "BAD_USER_INPUT",
+      "portData": {},
+      "portHttp": 200,
+      "portMessage": "layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceHttp": 200,
+      "referenceMessage": "layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_groupmode_null": {
+      "messageMatch": true,
+      "portCode": null,
+      "portData": {
+        "barChartData": {
+          "data": [
+            {
+              "jobTitle": "Not Set",
+              "name": 1
+            }
+          ],
+          "formattedToRawLookup": {},
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "jobTitle",
+          "keys": [
+            "name"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Job Title",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "portHttp": 200,
+      "portMessage": null,
+      "referenceGroupMode": "GROUPED",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_groupmode_only_bad": {
+      "messageMatch": true,
+      "portCode": "BAD_USER_INPUT",
+      "portData": {},
+      "portHttp": 200,
+      "portMessage": "groupMode must be one of the following values: STACKED, GROUPED",
+      "referenceHttp": 200,
+      "referenceMessage": "groupMode must be one of the following values: STACKED, GROUPED",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_horizontal_stacked": {
+      "portCode": null,
+      "portData": {
+        "barChartData": {
+          "data": [
+            {
+              "jobTitle": "Not Set",
+              "name": 1
+            }
+          ],
+          "formattedToRawLookup": {},
+          "groupMode": "STACKED",
+          "hasTooManyGroups": false,
+          "indexBy": "jobTitle",
+          "keys": [
+            "name"
+          ],
+          "layout": "HORIZONTAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Job Title",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "portHttp": 200,
+      "portMessage": null,
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_no_layout": {
+      "messageMatch": true,
+      "portCode": "BAD_USER_INPUT",
+      "portData": {},
+      "portHttp": 200,
+      "portMessage": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceHttp": 200,
+      "referenceMessage": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_null_layout": {
+      "messageMatch": true,
+      "portCode": "BAD_USER_INPUT",
+      "portData": {},
+      "portHttp": 200,
+      "portMessage": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceHttp": 200,
+      "referenceMessage": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_ok": {
+      "portCode": null,
+      "portData": {
+        "barChartData": {
+          "data": [
+            {
+              "jobTitle": "Not Set",
+              "name": 1
+            }
+          ],
+          "formattedToRawLookup": {},
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "jobTitle",
+          "keys": [
+            "name"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Job Title",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "portHttp": 200,
+      "portMessage": null,
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "bar_same_field": {
+      "note": "reference fixture grouped createdAt, port fixture grouped jobTitle; compared structurally: keys == [indexBy + \"-aggregate\"] and every row carries both columns on both sides",
+      "portIndexBy": "jobTitle",
+      "portKeys": [
+        "jobTitle-aggregate"
+      ],
+      "portRowKeys": [
+        "jobTitle",
+        "jobTitle-aggregate"
+      ],
+      "portSeries": [
+        {
+          "key": "jobTitle-aggregate",
+          "label": "Job Title"
+        }
+      ],
+      "referenceIndexBy": "createdAt",
+      "referenceKeys": [
+        "createdAt-aggregate"
+      ],
+      "referenceRowKeys": [
+        "createdAt",
+        "createdAt-aggregate"
+      ],
+      "referenceSeries": [
+        {
+          "key": "createdAt-aggregate",
+          "label": "Creation date"
+        }
+      ],
+      "structuralMatch": true
+    },
+    "line_configurationType_BAR_CHART": {
+      "portHttp": 200,
+      "portMessage": "configurationType must be one of the following values: LINE_CHART"
+    },
+    "line_configurationType_None": {
+      "portHttp": 200,
+      "portMessage": "configurationType must be one of the following values: LINE_CHART"
+    },
+    "line_configurationType_WRONG": {
+      "portHttp": 200,
+      "portMessage": "configurationType must be one of the following values: LINE_CHART"
+    },
+    "line_month_ok": {
+      "portCode": null,
+      "portData": {
+        "lineChartData": {
+          "formattedToRawLookup": {
+            "November 2026": "2026-11-01"
+          },
+          "hasTooManyGroups": false,
+          "series": [
+            {
+              "data": [
+                {
+                  "x": "November 2026",
+                  "y": 1
+                }
+              ],
+              "key": "lc_67331f9d73037a7e:name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "portHttp": 200,
+      "portMessage": null,
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    },
+    "pie_with_layout": {
+      "messageMatch": true,
+      "portCode": null,
+      "portData": {
+        "pieChartData": {
+          "data": [
+            {
+              "key": "Not Set",
+              "value": 1
+            }
+          ],
+          "formattedToRawLookup": {},
+          "hasTooManyGroups": false,
+          "showCenterMetric": true,
+          "showDataLabels": false,
+          "showLegend": true
+        }
+      },
+      "portHttp": 200,
+      "portMessage": null,
+      "referenceMessage": null,
+      "referenceSource": "parity/dashboards/chart-data-reference-bar-rules-2026-12-02.json"
+    }
+  },
+  "errors": {
+    "authenticated_empty_configuration": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "configurationType must be one of the following values: PIE_CHART, aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY, aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, groupByFieldMetadataId should not be empty, groupByFieldMetadataId must be a UUID"
+        }
+      ]
+    },
+    "bad_aggregate_operation": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY"
+        }
+      ]
+    },
+    "configuration_is_string": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "nested property configuration must be either object or array"
+        }
+      ]
+    },
+    "empty_ids": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          },
+          "message": "aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY, aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, groupByFieldMetadataId should not be empty, groupByFieldMetadataId must be a UUID"
+        }
+      ]
+    },
+    "invalid_uuid": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED",
+            "value": "not-a-uuid"
+          },
+          "message": "Invalid UUID: 'not-a-uuid'"
+        }
+      ]
+    },
+    "missing_configuration": {
+      "body": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT"
+            },
+            "message": "Field \"configuration\" of required type \"JSON!\" was not provided."
+          }
+        ]
+      },
+      "httpStatus": 400
+    },
+    "no_token_invalid_configuration": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ]
+    },
+    "port_http_status_notes": {
+      "note": "port answers HTTP 400 for missing_configuration; reference answers 400 too"
+    },
+    "port_no_token_valid_configuration": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "UNAUTHENTICATED",
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": "You must be authenticated to perform this action."
+            },
+            "message": "Missing authentication token"
+          }
+        ]
+      },
+      "httpStatus": 200
+    },
+    "reference_bad_uuid": {
+      "body": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED",
+              "http": {
+                "status": 400
+              },
+              "userFriendlyMessage": "An error occurred.",
+              "value": "not-a-uuid"
+            },
+            "message": "Invalid UUID: 'not-a-uuid'"
+          }
+        ]
+      },
+      "httpStatus": 400
+    },
+    "reference_missing_configuration": {
+      "body": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT",
+              "http": {
+                "status": 400
+              },
+              "userFriendlyMessage": "An error occurred."
+            },
+            "message": "Field \"configuration\" of required type \"JSON!\" was not provided."
+          }
+        ]
+      },
+      "httpStatus": 400
+    },
+    "reference_no_token_invalid_configuration": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "UNAUTHENTICATED",
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action."
+          },
+          "message": "Missing authentication token"
+        }
+      ]
+    },
+    "reference_no_token_valid_configuration": {
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "UNAUTHENTICATED",
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": "You must be authenticated to perform this action."
+            },
+            "message": "Missing authentication token"
+          }
+        ]
+      },
+      "httpStatus": 200
+    },
+    "unknown_field": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "NOT_FOUND"
+          },
+          "message": "Field metadata not found: 00000000-0000-0000-0000-000000000000"
+        }
+      ]
+    },
+    "unknown_object": {
+      "data": null,
+      "errors": [
+        {
+          "extensions": {
+            "code": "NOT_FOUND"
+          },
+          "message": "Object metadata not found: 00000000-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  "ids": {
+    "createdAt": "b9206e1d-addd-41cd-9646-4085d8b3d311",
+    "jobTitle": "9ff93d5c-b67e-4267-9a84-a38e6ec52f34",
+    "name": "bfc7a4de-e52f-457a-8813-832a075e661a",
+    "person": "5d21fcc6-6f55-46f7-a017-d5321679e9ca"
+  },
+  "liveDivergences": {
+    "handlerErrorExtensions": {
+      "port": "no userFriendlyMessage, no http.status on any chart error",
+      "reference": "userFriendlyMessage=\"An error occurred.\" plus http.status"
+    },
+    "maxOnDateTimeField": {
+      "port": "HTTP 200 raw ISO string in the measure column (\"2026-11-28T16:44:12.635Z\")",
+      "reference": "HTTP 200 epoch milliseconds in the measure column"
+    },
+    "scalarUuid": {
+      "port": "HTTP 200, extensions {code,value}",
+      "reference": "HTTP 400, extensions {code,value,http,userFriendlyMessage}",
+      "referenceArtifact": "chart-data-reference-2026-12-01.json errors.bad_uuid"
+    },
+    "sumOnTextField": {
+      "port": "HTTP 200 INTERNAL_SERVER_ERROR \"function sum(text) does not exist at line 636\"",
+      "reference": "HTTP 200 data rows with 0 per group"
+    }
+  },
+  "method": "port probed live against the lane build on 127.0.0.1:3121 (lane-private DB seeded with the reference person fixture); reference leg read from chart-data-reference-bar-rules-2026-12-02.json, captured live while the reference access token was still valid. The reference token expired before this re-run, so the reference column is the stored capture rather than a fresh request.",
+  "openDivergences": {
+    "horizontalStacked": "reference layout=HORIZONTAL groupMode=STACKED echo not re-measured this run; port echoes the DTO defaults"
+  },
+  "results": {
+    "bar": {
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "jobTitle": "Not Set",
+              "name": 1
+            }
+          ],
+          "formattedToRawLookup": {},
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "jobTitle",
+          "keys": [
+            "name"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Job Title",
+          "yAxisLabel": "Count all of Name"
+        }
+      }
+    },
+    "line": {
+      "data": {
+        "lineChartData": {
+          "formattedToRawLookup": {
+            "November 2026": "2026-11-01"
+          },
+          "hasTooManyGroups": false,
+          "series": [
+            {
+              "data": [
+                {
+                  "x": "November 2026",
+                  "y": 1
+                }
+              ],
+              "key": "lc_2fbb1670a0693c40:name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Name"
+        }
+      }
+    },
+    "pie": {
+      "data": {
+        "pieChartData": {
+          "data": [
+            {
+              "key": "Not Set",
+              "value": 1
+            }
+          ],
+          "formattedToRawLookup": {},
+          "hasTooManyGroups": false,
+          "showCenterMetric": true,
+          "showDataLabels": false,
+          "showLegend": true
+        }
+      }
+    }
+  },
+  "target": "port feature/chart-data-transport on 127.0.0.1:3121",
+  "workspaceId": "6396b39a-47dd-4387-981c-86be9ba95d4b"
+}
