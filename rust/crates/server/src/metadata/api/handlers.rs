@@ -226,6 +226,19 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         | "updateManyNavigationMenuItems"
         | "deleteNavigationMenuItem"
         | "deleteManyNavigationMenuItems" => super::menus::dispatch(ctx).await,
+        "getRoles"
+        | "getRole"
+        | "getPermissionFlags"
+        | "accessGroupPropagationProgress"
+        | "createOneRole"
+        | "updateOneRole"
+        | "deleteOneRole"
+        | "updateWorkspaceMemberRole"
+        | "upsertObjectPermissions"
+        | "upsertFieldPermissions"
+        | "upsertPermissionFlags"
+        | "upsertRowLevelPermissionRules"
+        | "updateWorkspaceMemberSettings" => super::roles::dispatch(ctx).await,
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,

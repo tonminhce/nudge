@@ -7,6 +7,7 @@ pub mod handlers;
 pub mod input;
 pub mod menus;
 pub mod page_layouts;
+pub mod roles;
 pub mod service;
 pub mod validation_rules;
 pub mod views;
