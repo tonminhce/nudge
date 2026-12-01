@@ -202,18 +202,26 @@ pub fn rules_have_soft_delete_filter(object: &ObjectMetadata, rules: &[FilterRul
     rules.iter().any(|rule| is_soft_delete_rule(object, rule))
 }
 
+fn background_url(slug: &str, scheme: Scheme) -> String {
+    match scheme {
+        Scheme::Dark => format!("/images/placeholders/dark-background/{slug}_bg.png"),
+        Scheme::Light => format!("/images/placeholders/background/{slug}_bg.png"),
+    }
+}
+
+fn moving_url(slug: &str, scheme: Scheme) -> String {
+    match scheme {
+        Scheme::Dark => format!("/images/placeholders/dark-moving-image/{slug}.png"),
+        Scheme::Light => format!("/images/placeholders/moving-image/{slug}.png"),
+    }
+}
+
 #[component]
 pub fn AnimatedPlaceholder(placeholder: PlaceholderType) -> impl IntoView {
     let slug = placeholder.slug();
     let theme = expect_context::<RwSignal<Scheme>>();
-    let background = move || match theme.get() {
-        Scheme::Dark => format!("/placeholders/dark-background/{slug}_bg.png"),
-        Scheme::Light => format!("/placeholders/background/{slug}_bg.png"),
-    };
-    let moving = move || match theme.get() {
-        Scheme::Dark => format!("/placeholders/dark-moving-image/{slug}.png"),
-        Scheme::Light => format!("/placeholders/moving-image/{slug}.png"),
-    };
+    let background = move || background_url(slug, theme.get());
+    let moving = move || moving_url(slug, theme.get());
     let moving_image_ref = NodeRef::<leptos::html::Img>::new();
 
     let render = view! {
@@ -705,13 +713,38 @@ mod tests {
     #[test]
     fn the_placeholder_swaps_both_images_with_the_active_scheme() {
         let light = render_empty_state(&input(), Scheme::Light);
-        assert!(light.contains("/placeholders/background/no_record_bg.png"));
-        assert!(light.contains("/placeholders/moving-image/no_record.png"));
+        assert!(light.contains("/images/placeholders/background/no_record_bg.png"));
+        assert!(light.contains("/images/placeholders/moving-image/no_record.png"));
         assert!(!light.contains("dark-background"));
 
         let dark = render_empty_state(&input(), Scheme::Dark);
-        assert!(dark.contains("/placeholders/dark-background/no_record_bg.png"));
-        assert!(dark.contains("/placeholders/dark-moving-image/no_record.png"));
+        assert!(dark.contains("/images/placeholders/dark-background/no_record_bg.png"));
+        assert!(dark.contains("/images/placeholders/dark-moving-image/no_record.png"));
+    }
+
+    #[test]
+    fn every_placeholder_url_has_a_bundled_asset_under_the_images_mount() {
+        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let index = std::fs::read_to_string(manifest.join("index.html")).expect("index.html");
+        assert!(
+            index.contains(r#"<link data-trunk rel="copy-dir" href="assets/images" />"#),
+            "the /images mount is not bundled by trunk"
+        );
+        let assets = manifest.join("assets");
+        for placeholder in [
+            PlaceholderType::NoRecord,
+            PlaceholderType::NoMatchRecord,
+            PlaceholderType::NoDeletedRecord,
+            PlaceholderType::ErrorIndex,
+        ] {
+            let slug = placeholder.slug();
+            for scheme in [Scheme::Light, Scheme::Dark] {
+                for url in [background_url(slug, scheme), moving_url(slug, scheme)] {
+                    let file = assets.join(url.trim_start_matches('/'));
+                    assert!(file.is_file(), "no bundled asset answers {url}");
+                }
+            }
+        }
     }
 
     #[test]
@@ -720,6 +753,6 @@ mod tests {
         filtered.has_applied_filters = true;
         let html = render_empty_state(&filtered, Scheme::Light);
         assert!(html.contains("No Person found"));
-        assert!(html.contains("/placeholders/background/no_match_record_bg.png"));
+        assert!(html.contains("/images/placeholders/background/no_match_record_bg.png"));
     }
 }

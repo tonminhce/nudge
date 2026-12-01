@@ -2419,3 +2419,96 @@ load-failure variant because the fresh admin workspace has no permission denial 
 configured `remoteProbe` — workspace content, not markup (the other four sweep states match
 their 2026-12-01 text byte-for-byte). The reference server binary was verified byte-equal on
 all server crates between b843521 and local main b9aa31e9 before reuse.
+
+### Empty-state placeholder mount closed, four bullets located (2026-12-01, feature/empty-state-bullets)
+
+Lane worktree off main `ae5b3cc`. Owned: `crates/front-app/src/record_empty_state.rs`,
+`crates/front-app/assets/empty-states.css` (untouched — no style was involved) and the capture
+tools. One file outside that list changed: the trunk mount line in `crates/front-app/index.html:9`,
+which the residual list above already named as "owned elsewhere". It is unavoidable here — the
+reference `src` is a URL the browser resolves against the front origin, so parity needs the bytes
+mounted under that URL, and no other owned file can put them there.
+
+Node pairs: before **12/14** (committed pair, `tools/compare-empty-state-pairs.py` on
+`parity/ui/empty-state-reference-empty-2026-12-01.json` vs `…-nudge-empty-…-after.json`, pairs
+02/03 `attr[src]`), after **14/14** with zero diffs. Fresh captures, both sides, same route
+`/objects/opportunities`, 1440x900:
+
+- `parity/ui/empty-state-reference-empty-2026-12-01-esb.json`/`.png` (reference
+  `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, token re-minted, real form sign-in);
+- `parity/ui/empty-state-nudge-empty-2026-12-01-esb.json`/`.png` (lane server on :3070, cwd the
+  lane's `rust`, `NUDGE_FRONTEND_DIST` the lane's release bundle, workspace
+  `109510e3-eb21-4d89-8300-dd01ebcafee8` — the same workspace as the 2026-12-01 after-capture).
+
+Why the URL is the port's problem and not the harness's: `/images/placeholders/…` is the reference
+DOM, not a bundler side effect — `AnimatedPlaceholder` builds `src` from the constant maps
+(`ui/feedback/empty-state/components/AnimatedPlaceholder/constants/Background.ts:2-18`,
+`DarkMovingImage.ts:2-19`), which are literal paths under Twenty's `public/`. The port had copied
+the same bytes to `assets/placeholders` and mounted them at `/placeholders`. The harness selector
+was already correct (it walks `img → parent → parent` to `EmptyState.Root` on the reference and
+takes `.record-grid-empty` on the port, so both roots are the same node).
+
+Change: `assets/placeholders` → `assets/images/placeholders` (git-tracked rename, 16 files),
+`index.html` `copy-dir href="assets/placeholders"` → `href="assets/images"`, and
+`record_empty_state.rs` now builds the URLs in `background_url`/`moving_url` with the reference
+`/images/placeholders/…` prefix. The move rather than a second copy-dir keeps one mount, and the
+port then serves the same path the reference serves.
+
+Measured proof it is a real mount, not an attribute edit: `GET /images/placeholders/background/no_record_bg.png`
+on the lane server answers 200 `image/png` 5489 bytes whose sha256 (`b9629c5f975b800808012ffba322b2197989389ec0e569ca7cb5adc6ff269822`)
+equals the reference server's answer for the same URL and the upstream `public/` file; the old
+`/placeholders/…` URL answers 404. Both `img` nodes report a resolved `currentSrc` in the port
+capture, and the parallax probe still reports byte-identical strings on both sides
+(`0.7777777777777777px`/`-0.6666666666666667px` after a synthetic mousemove at (1000, 300),
+`0px`/`0px` after mouseleave), so the capture tool's `/moving-image/` selector was unaffected.
+
+New regression test `every_placeholder_url_has_a_bundled_asset_under_the_images_mount`
+(`record_empty_state.rs`) walks all four `PlaceholderType`s × both schemes, asserts each emitted URL
+has a file under `assets/`, and asserts `index.html` still carries the `assets/images` copy-dir —
+URL, asset tree and mount can no longer drift apart independently.
+
+The four bullets from the residual list were re-checked against the upstream sources. None of them
+is empty-state copy: the copy in `resolve_grid_empty_state` matches upstream string for string for
+all six reachable states (`getEmptyStateTitle.ts:7-16`, `getEmptyStateSubTitle.ts:7-16`,
+`RecordIndexEmptyState.tsx:71-141`), and the four items live in files this lane may not edit:
+
+1. branch key — `record_index.rs:2454` sets `has_applied_filters` from `applied_filter.get().is_some()`;
+   upstream `RecordIndexEmptyState.tsx:43-46` fetches `useFindManyRecords({objectNameSingular, limit: 1})`
+   with no `filter` argument (`useFindManyRecords.ts:41`, `:73`) and branches on `totalCount === 0`
+   at `:114`, so the count is unfiltered. Divergence: filtered view over an object with zero rows →
+   reference "Add your first X", port "No X found". Patch shape: `GridEmptyStateInput` gains
+   `total_count`, `resolve_grid_empty_state` branches on `input.total_count == 0`, and
+   `record_index.rs:2454` passes `total_count.get()` (the signal exists at `record_index.rs:746` and
+   is in scope inside the `grid_empty_state` closure at `:2410`).
+2. page-scope aggregates — `record_aggregates.rs:338` reduces over the current page; upstream
+   `record-table-footer/hooks/useAggregateRecordsForRecordTableColumnFooter.tsx:38` recomputes
+   `requestFilters` from the active filter groups/filters and asks the server. Needs a per-column
+   aggregate query (server surface plus `record_aggregates.rs`).
+3. static caret — `record_aggregates.rs:397` renders `span.record-aggregate-caret` with no menu;
+   upstream has `RecordTableColumnAggregateFooterAggregateOperationMenuItems.tsx` plus
+   `useViewFieldAggregateOperation.tsx` for per-view persistence. Needs a dropdown in the footer.
+4. loading label — `record_index.rs:2892` renders the text `Loading records...` inside a
+   `.record-grid-empty` node. Upstream renders nothing while the table is initially loading
+   (`RecordTable.tsx:102-105` returns `null`) and shows skeleton row slots once the columns exist
+   (`RecordTableRowSlot.tsx:29` → `RecordTableRowVirtualizedSkeleton`); the page-level
+   `RecordIndexSkeletonLoader.tsx` is a route fallback, not this branch. Porting means deleting the
+   label and adding the row slots plus their CSS.
+
+Found while auditing, previously unlisted: the port has no counterpart for the not-shared empty
+state. Upstream `RecordIndexEmptyStateNotShared.tsx` is gated above the grid — `RecordIndexContainer.tsx:46-51`
+when the view has non-readable fields, `RecordIndexContainerGater.tsx:81` when the object is not
+shared. Its DOM is `EmptyState.Root` **without** the `width` prop (so no inline `width` attribute,
+unlike the six states compared here), `AnimatedPlaceholder type="notShared"`, no button. Copy:
+title `View not shared` / `Object not shared`; description
+`This view uses sorting|filtering on field "<label>" on "<object>" which is not accessible.` /
+`This view uses sorting|filtering on object "<object>" which is not accessible.` /
+`You don't have access to this object.` (`getNonReadableViewFieldSubTitle.ts:6-21`). The
+`not_shared` placeholders are not bundled either — the port ships 16 of the reference's 64
+placeholder files (the four record-index types × four theme directories), so this item needs both
+the assets and a gate in `record_index.rs`.
+
+Environment notes for the next reader: a DEBUG `trunk build` emits a 177 MB wasm that the browser
+never mounts under headless CDP — `tools/build-frontend.sh` (release, 4.2 MB) is what answers the
+capture; the lane server env is `/tmp/esb-server.env` (port 3070) and the port token was minted
+with `POST /auth/login-token` + `POST /auth/tokens` (`/tmp/esb-mint.py`), which needs the
+`workspaceId` in both bodies; the reference DB was not written.
