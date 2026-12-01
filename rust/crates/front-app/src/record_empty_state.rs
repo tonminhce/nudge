@@ -245,7 +245,7 @@ pub fn AnimatedPlaceholder(placeholder: PlaceholderType) -> impl IntoView {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn bind_dom_listener(
+pub(crate) fn bind_dom_listener(
     target: &web_sys::EventTarget,
     event_name: &'static str,
     callback: Box<dyn FnMut(web_sys::Event)>,

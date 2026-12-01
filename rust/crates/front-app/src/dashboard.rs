@@ -4,19 +4,34 @@ use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::page_title::record_show_title;
 use front_core::projection::ObjectMetadata;
+use front_ui::components::join_classes;
+use front_ui::components::Button;
+use front_ui::components::ButtonColor;
+use front_ui::components::ButtonSize;
+use front_ui::components::ButtonVariant;
 use front_ui::components::Skeleton;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
+use front_ui::components::BUTTON_CLASS;
+use front_ui::components::BUTTON_CONTENT_CLASS;
+use front_ui::components::BUTTON_LABEL_CLASS;
+use front_ui::components::ICON_BUTTON_CLASS;
+use front_ui::components::ICON_BUTTON_ICON_CLASS;
+use front_ui::icons::Icon;
+use front_ui::icons::IconStroke;
 use leptos::prelude::*;
 use leptos_router::components::A;
 use leptos_router::hooks::use_params_map;
 use serde_json::json;
 use serde_json::Value;
+use std::collections::HashMap;
 
 use crate::app::server_url;
 use crate::app::spawn_scoped;
 use crate::app::AuthState;
 use crate::head::PageTitle;
+#[cfg(target_arch = "wasm32")]
+use crate::record_empty_state::bind_dom_listener;
 use crate::record_empty_state::AnimatedPlaceholder;
 use crate::record_empty_state::PlaceholderType;
 use crate::records::WorkspaceMetadata;
@@ -51,6 +66,141 @@ const PLACEHOLDER_GEOMETRY: WidgetGeometry = WidgetGeometry {
     row: 0,
     row_span: 4,
 };
+const GRID_COLUMNS: i64 = 12;
+const GRID_MIN_ROWS: i64 = 25;
+const GRID_BUFFER_ROWS: i64 = 10;
+const GRID_MARGIN_PX: f64 = 8.0;
+const GRID_ROW_HEIGHT_PX: f64 = 55.0;
+const GRID_PADDING_PX: f64 = 8.0;
+const DRAFT_ID_PREFIX: &str = "draft-";
+const CELL_ID_PREFIX: &str = "cell-";
+const ACTION_EDIT_LABEL: &str = "Edit";
+const ACTION_EDIT_TOOLTIP: &str = "Edit Dashboard";
+const ACTION_SAVE_LABEL: &str = "Save";
+const ACTION_SAVE_TOOLTIP: &str = "Save Dashboard";
+const ACTION_CANCEL_LABEL: &str = "Cancel";
+const ACTION_CANCEL_TOOLTIP: &str = "Cancel Edition";
+const REMOVE_WIDGET_LABEL: &str = "Remove widget";
+const NEW_TAB_LABEL: &str = "New Tab";
+const UNTITLED_TAB_LABEL: &str = "Untitled";
+const PICKER_TITLE: &str = "New widget";
+const PICKER_CHARTS_GROUP: &str = "Charts";
+const PICKER_OTHER_GROUP: &str = "Other";
+const SAVE_ERROR_LABEL: &str = "Could not save the dashboard layout.";
+const IFRAME_PICKER_LABEL: &str = "iFrame";
+const IFRAME_PICKER_TITLE: &str = "Untitled iFrame";
+const RICH_TEXT_PICKER_LABEL: &str = "Rich Text";
+const RICH_TEXT_PICKER_TITLE: &str = "Untitled Rich Text";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WidgetSize {
+    pub columns: i64,
+    pub rows: i64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct WidgetPickerItem {
+    pub label: &'static str,
+    pub title: &'static str,
+    pub group: &'static str,
+    pub widget_type: &'static str,
+    pub configuration_type: &'static str,
+    pub graph_key: &'static str,
+    pub bar_layout: &'static str,
+    pub icon: &'static str,
+    pub rotate_icon: bool,
+}
+
+const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
+    WidgetPickerItem {
+        label: "Vertical Bar Chart",
+        title: "Vertical Bar Chart",
+        group: PICKER_CHARTS_GROUP,
+        widget_type: GRAPH_TYPE,
+        configuration_type: "BAR_CHART",
+        graph_key: "VERTICAL_BAR",
+        bar_layout: "VERTICAL",
+        icon: "chart-bar",
+        rotate_icon: false,
+    },
+    WidgetPickerItem {
+        label: "Horizontal Bar Chart",
+        title: "Horizontal Bar Chart",
+        group: PICKER_CHARTS_GROUP,
+        widget_type: GRAPH_TYPE,
+        configuration_type: "BAR_CHART",
+        graph_key: "HORIZONTAL_BAR",
+        bar_layout: "HORIZONTAL",
+        icon: "chart-bar",
+        rotate_icon: true,
+    },
+    WidgetPickerItem {
+        label: "Line Chart",
+        title: "Line Chart",
+        group: PICKER_CHARTS_GROUP,
+        widget_type: GRAPH_TYPE,
+        configuration_type: "LINE_CHART",
+        graph_key: "LINE_CHART",
+        bar_layout: "VERTICAL",
+        icon: "chart-line",
+        rotate_icon: false,
+    },
+    WidgetPickerItem {
+        label: "Pie Chart",
+        title: "Pie Chart",
+        group: PICKER_CHARTS_GROUP,
+        widget_type: GRAPH_TYPE,
+        configuration_type: "PIE_CHART",
+        graph_key: "PIE_CHART",
+        bar_layout: "VERTICAL",
+        icon: "chart-pie",
+        rotate_icon: false,
+    },
+    WidgetPickerItem {
+        label: "Aggregate Chart",
+        title: "Aggregate Chart",
+        group: PICKER_CHARTS_GROUP,
+        widget_type: GRAPH_TYPE,
+        configuration_type: "AGGREGATE_CHART",
+        graph_key: "AGGREGATE_CHART",
+        bar_layout: "VERTICAL",
+        icon: "sum",
+        rotate_icon: false,
+    },
+    WidgetPickerItem {
+        label: IFRAME_PICKER_LABEL,
+        title: IFRAME_PICKER_TITLE,
+        group: PICKER_OTHER_GROUP,
+        widget_type: IFRAME_TYPE,
+        configuration_type: "IFRAME",
+        graph_key: "",
+        bar_layout: "",
+        icon: "frame",
+        rotate_icon: false,
+    },
+    WidgetPickerItem {
+        label: RICH_TEXT_PICKER_LABEL,
+        title: RICH_TEXT_PICKER_TITLE,
+        group: PICKER_OTHER_GROUP,
+        widget_type: RICH_TEXT_TYPE,
+        configuration_type: RICH_TEXT_TYPE,
+        graph_key: "",
+        bar_layout: "",
+        icon: "align-box-left-top",
+        rotate_icon: false,
+    },
+];
+
+const RESIZE_HANDLE_AXES: [ResizeAxis; 8] = [
+    ResizeAxis::N,
+    ResizeAxis::S,
+    ResizeAxis::E,
+    ResizeAxis::W,
+    ResizeAxis::NE,
+    ResizeAxis::NW,
+    ResizeAxis::SE,
+    ResizeAxis::SW,
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WidgetGeometry {
@@ -70,6 +220,1143 @@ impl WidgetGeometry {
             self.row_span.max(1)
         )
     }
+
+    pub fn clamped_to_grid(self) -> WidgetGeometry {
+        let columns = self.column_span.clamp(1, GRID_COLUMNS);
+        WidgetGeometry {
+            column: self.column.clamp(0, GRID_COLUMNS - columns),
+            column_span: columns,
+            row: self.row.max(0),
+            row_span: self.row_span.max(1),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResizeAxis {
+    N,
+    S,
+    E,
+    W,
+    NE,
+    NW,
+    SE,
+    SW,
+}
+
+impl ResizeAxis {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ResizeAxis::N => "n",
+            ResizeAxis::S => "s",
+            ResizeAxis::E => "e",
+            ResizeAxis::W => "w",
+            ResizeAxis::NE => "ne",
+            ResizeAxis::NW => "nw",
+            ResizeAxis::SE => "se",
+            ResizeAxis::SW => "sw",
+        }
+    }
+
+    fn moves_west(self) -> bool {
+        matches!(self, ResizeAxis::W | ResizeAxis::NW | ResizeAxis::SW)
+    }
+
+    fn moves_east(self) -> bool {
+        matches!(self, ResizeAxis::E | ResizeAxis::NE | ResizeAxis::SE)
+    }
+
+    fn moves_north(self) -> bool {
+        matches!(self, ResizeAxis::N | ResizeAxis::NW | ResizeAxis::NE)
+    }
+
+    fn moves_south(self) -> bool {
+        matches!(self, ResizeAxis::S | ResizeAxis::SW | ResizeAxis::SE)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct GridInteraction {
+    pub widget_id: String,
+    pub axis: Option<ResizeAxis>,
+    pub origin: WidgetGeometry,
+    pub pointer_x: f64,
+    pub pointer_y: f64,
+    pub column_step: f64,
+    pub row_step: f64,
+    pub minimum: WidgetSize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GridStep {
+    pub column_step: f64,
+    pub row_step: f64,
+}
+
+pub fn grid_step(container_width: f64) -> GridStep {
+    let inner = (container_width - 2.0 * GRID_PADDING_PX).max(0.0);
+    let columns = GRID_COLUMNS as f64;
+    GridStep {
+        column_step: (inner - GRID_MARGIN_PX * (columns + 1.0)) / columns,
+        row_step: GRID_ROW_HEIGHT_PX + GRID_MARGIN_PX,
+    }
+}
+
+pub fn configuration_type_of(configuration: &Value) -> &str {
+    configuration["configurationType"]
+        .as_str()
+        .unwrap_or_default()
+}
+
+pub fn widget_size(widget_type: &str, configuration_type: &str) -> (WidgetSize, WidgetSize) {
+    let by_type = match widget_type {
+        IFRAME_TYPE => Some(((6, 6), (4, 5))),
+        RICH_TEXT_TYPE => Some(((4, 4), (2, 2))),
+        _ => None,
+    };
+    let by_configuration = match configuration_type {
+        "PIE_CHART" => Some(((4, 4), (3, 4))),
+        "LINE_CHART" => Some(((6, 10), (4, 4))),
+        "AGGREGATE_CHART" => Some(((2, 2), (2, 2))),
+        "BAR_CHART" => Some(((6, 6), (4, 4))),
+        _ => None,
+    };
+    let ((default_columns, default_rows), (minimum_columns, minimum_rows)) =
+        by_type.or(by_configuration).unwrap_or(((4, 4), (2, 2)));
+    (
+        WidgetSize {
+            columns: default_columns,
+            rows: default_rows,
+        },
+        WidgetSize {
+            columns: minimum_columns,
+            rows: minimum_rows,
+        },
+    )
+}
+
+pub fn default_widget_position(
+    dragged_area: Option<WidgetGeometry>,
+    default: WidgetSize,
+    minimum: WidgetSize,
+) -> WidgetGeometry {
+    match dragged_area {
+        Some(area) => WidgetGeometry {
+            column: area.column,
+            row: area.row.max(0),
+            column_span: area.column_span.max(minimum.columns),
+            row_span: area.row_span.max(minimum.rows),
+        }
+        .clamped_to_grid(),
+        None => WidgetGeometry {
+            column: 0,
+            row: 0,
+            column_span: default.columns,
+            row_span: default.rows,
+        },
+    }
+}
+
+pub fn pending_placeholder_geometry(area: WidgetGeometry) -> WidgetGeometry {
+    let (default, _) = widget_size("", "");
+    WidgetGeometry {
+        column: area.column,
+        row: area.row,
+        column_span: area.column_span.max(default.columns),
+        row_span: area.row_span.max(default.rows),
+    }
+}
+
+pub fn total_grid_rows(widgets: &[DashboardWidget]) -> i64 {
+    let content_rows = widgets
+        .iter()
+        .map(|widget| widget.geometry.row + widget.geometry.row_span.max(1))
+        .max()
+        .unwrap_or(0);
+    GRID_MIN_ROWS.max(content_rows + GRID_BUFFER_ROWS)
+}
+
+pub fn overlay_cell_count(rows: i64, columns: i64) -> usize {
+    (rows.max(0) * columns.max(1)) as usize
+}
+
+pub fn cell_geometry(index: usize, columns: i64) -> WidgetGeometry {
+    let index = index as i64;
+    let columns = columns.max(1);
+    WidgetGeometry {
+        column: index % columns,
+        row: index / columns,
+        column_span: 1,
+        row_span: 1,
+    }
+}
+
+pub fn cell_id(column: i64, row: i64) -> String {
+    format!("{CELL_ID_PREFIX}{column}-{row}")
+}
+
+fn clamp_span(value: i64, minimum: i64, maximum: i64) -> i64 {
+    value.clamp(minimum, minimum.max(maximum))
+}
+
+pub fn interacted_geometry(
+    interaction: &GridInteraction,
+    pointer_x: f64,
+    pointer_y: f64,
+) -> WidgetGeometry {
+    let origin = interaction.origin;
+    let width = origin.column_span.max(1);
+    let height = origin.row_span.max(1);
+    let minimum = interaction.minimum;
+    let delta_column =
+        ((pointer_x - interaction.pointer_x) / interaction.column_step.max(1.0)).round() as i64;
+    let delta_row =
+        ((pointer_y - interaction.pointer_y) / interaction.row_step.max(1.0)).round() as i64;
+    if interaction.axis.is_none() {
+        return WidgetGeometry {
+            column: clamp_span(origin.column + delta_column, 0, GRID_COLUMNS - width),
+            row: (origin.row + delta_row).max(0),
+            column_span: width,
+            row_span: height,
+        };
+    }
+    let axis = interaction.axis.unwrap_or(ResizeAxis::SE);
+    let mut column = origin.column;
+    let mut row = origin.row;
+    let mut columns = width;
+    let mut rows = height;
+    if axis.moves_west() {
+        let moved = clamp_span(
+            origin.column + delta_column,
+            0,
+            origin.column + width - minimum.columns.max(1),
+        );
+        columns = width + (origin.column - moved);
+        column = moved;
+    }
+    if axis.moves_east() {
+        columns = clamp_span(
+            width + delta_column,
+            minimum.columns.max(1),
+            GRID_COLUMNS - column,
+        );
+    }
+    if axis.moves_north() {
+        let moved = clamp_span(
+            origin.row + delta_row,
+            0,
+            origin.row + height - minimum.rows.max(1),
+        );
+        rows = height + (origin.row - moved);
+        row = moved;
+    }
+    if axis.moves_south() {
+        rows = (height + delta_row).max(minimum.rows.max(1));
+    }
+    WidgetGeometry {
+        column,
+        row,
+        column_span: columns,
+        row_span: rows,
+    }
+}
+
+pub fn draft_id(kind: &str, counter: i64) -> String {
+    format!("{DRAFT_ID_PREFIX}{kind}-{counter}")
+}
+
+pub fn is_draft_id(id: &str) -> bool {
+    id.starts_with(DRAFT_ID_PREFIX)
+}
+
+pub fn apply_geometries(
+    mut tabs: Vec<DashboardTab>,
+    overrides: &HashMap<String, WidgetGeometry>,
+) -> Vec<DashboardTab> {
+    if overrides.is_empty() {
+        return tabs;
+    }
+    for tab in &mut tabs {
+        for widget in &mut tab.widgets {
+            if let Some(geometry) = overrides.get(&widget.id) {
+                widget.geometry = *geometry;
+            }
+        }
+    }
+    tabs
+}
+
+pub fn widget_title_for_item(item: &WidgetPickerItem, tabs: &[DashboardTab]) -> String {
+    if item.graph_key.is_empty() {
+        return item.title.to_string();
+    }
+    let existing = tabs
+        .iter()
+        .flat_map(|tab| tab.widgets.iter())
+        .filter(|widget| current_graph_key(&widget.configuration) == Some(item.graph_key))
+        .count();
+    format!("{} {}", item.label, existing + 1)
+}
+
+pub fn current_graph_key(configuration: &Value) -> Option<&str> {
+    let kind = configuration_type_of(configuration);
+    match kind {
+        "PIE_CHART" | "LINE_CHART" | "AGGREGATE_CHART" => Some(kind),
+        "BAR_CHART" if configuration["layout"].as_str() == Some("HORIZONTAL") => {
+            Some("HORIZONTAL_BAR")
+        }
+        "BAR_CHART" => Some("VERTICAL_BAR"),
+        _ => None,
+    }
+}
+
+pub fn default_widget_configuration(item: &WidgetPickerItem) -> Value {
+    if item.widget_type == IFRAME_TYPE {
+        return json!({
+            "__typename": "IframeConfiguration",
+            "configurationType": "IFRAME",
+            "url": null
+        });
+    }
+    if item.widget_type == RICH_TEXT_TYPE {
+        return json!({
+            "__typename": "StandaloneRichTextConfiguration",
+            "configurationType": RICH_TEXT_TYPE,
+            "body": { "tiptap": "", "markdown": null }
+        });
+    }
+    let mut configuration = json!({
+        "__typename": "BarChartConfiguration",
+        "configurationType": "BAR_CHART",
+        "layout": item.bar_layout,
+        "displayDataLabel": true,
+        "displayLegend": true,
+        "color": "auto",
+        "primaryAxisGroupByFieldMetadataId": "",
+        "aggregateFieldMetadataId": "",
+        "aggregateOperation": "SUM",
+        "primaryAxisOrderBy": "FIELD_POSITION_ASC",
+        "axisNameDisplay": "NONE"
+    });
+    let typename = match item.configuration_type {
+        "PIE_CHART" => "PieChartConfiguration",
+        "LINE_CHART" => "LineChartConfiguration",
+        "AGGREGATE_CHART" => "AggregateChartConfiguration",
+        _ => "BarChartConfiguration",
+    };
+    let body = configuration.as_object_mut();
+    let Some(body) = body else {
+        return configuration;
+    };
+    body.insert("__typename".to_string(), json!(typename));
+    body.insert(
+        "configurationType".to_string(),
+        json!(item.configuration_type),
+    );
+    if item.configuration_type == "PIE_CHART" {
+        body.insert("groupByFieldMetadataId".to_string(), json!(""));
+        body.insert("orderBy".to_string(), json!("FIELD_POSITION_ASC"));
+    }
+    configuration
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum LayoutOp {
+    DestroyWidget {
+        id: String,
+    },
+    DestroyTab {
+        id: String,
+    },
+    CreateTab {
+        id: String,
+        title: String,
+        position: i64,
+    },
+    UpdateTab {
+        id: String,
+        title: String,
+        position: i64,
+    },
+    CreateWidget {
+        tab_id: String,
+        widget: DashboardWidget,
+    },
+    UpdateWidget {
+        tab_id: String,
+        widget: DashboardWidget,
+    },
+}
+
+pub fn widget_position_input(geometry: WidgetGeometry) -> Value {
+    json!({
+        "layoutMode": GRID_TYPE,
+        "row": geometry.row,
+        "column": geometry.column,
+        "rowSpan": geometry.row_span,
+        "columnSpan": geometry.column_span
+    })
+}
+
+pub fn widget_input_body(widget: &DashboardWidget, tab_id: &str) -> Value {
+    let mut body = json!({
+        "pageLayoutTabId": tab_id,
+        "title": widget.title,
+        "type": widget.widget_type,
+        "configuration": widget.configuration,
+        "position": widget_position_input(widget.geometry)
+    });
+    if !widget.object_metadata_id.is_empty() {
+        body["objectMetadataId"] = json!(widget.object_metadata_id);
+    }
+    body
+}
+
+pub fn diff_layout_ops(persisted: &[DashboardTab], draft: &[DashboardTab]) -> Vec<LayoutOp> {
+    let mut ops = Vec::new();
+    let draft_widget_ids: Vec<&str> = draft
+        .iter()
+        .flat_map(|tab| tab.widgets.iter())
+        .map(|widget| widget.id.as_str())
+        .collect();
+    for tab in persisted {
+        for widget in &tab.widgets {
+            if !draft_widget_ids.contains(&widget.id.as_str()) {
+                ops.push(LayoutOp::DestroyWidget {
+                    id: widget.id.clone(),
+                });
+            }
+        }
+    }
+    let draft_tab_ids: Vec<&str> = draft.iter().map(|tab| tab.id.as_str()).collect();
+    for tab in persisted {
+        if !draft_tab_ids.contains(&tab.id.as_str()) {
+            ops.push(LayoutOp::DestroyTab { id: tab.id.clone() });
+        }
+    }
+    for (index, tab) in draft.iter().enumerate() {
+        let position = index as i64;
+        let before = persisted.iter().find(|candidate| candidate.id == tab.id);
+        match before {
+            Some(before)
+                if before.title != tab.title
+                    || persisted
+                        .iter()
+                        .position(|candidate| candidate.id == tab.id)
+                        != Some(index) =>
+            {
+                ops.push(LayoutOp::UpdateTab {
+                    id: tab.id.clone(),
+                    title: tab.title.clone(),
+                    position,
+                });
+            }
+            None => {
+                ops.push(LayoutOp::CreateTab {
+                    id: tab.id.clone(),
+                    title: tab.title.clone(),
+                    position,
+                });
+            }
+            _ => {}
+        }
+        for widget in &tab.widgets {
+            let original = before.and_then(|before| {
+                before
+                    .widgets
+                    .iter()
+                    .find(|candidate| candidate.id == widget.id)
+            });
+            match original {
+                Some(original)
+                    if original.geometry != widget.geometry
+                        || original.title != widget.title
+                        || original.widget_type != widget.widget_type
+                        || original.configuration != widget.configuration
+                        || before.map(|before| before.id.as_str()) != Some(tab.id.as_str()) =>
+                {
+                    ops.push(LayoutOp::UpdateWidget {
+                        tab_id: tab.id.clone(),
+                        widget: widget.clone(),
+                    });
+                }
+                None if is_draft_id(&widget.id) => {
+                    ops.push(LayoutOp::CreateWidget {
+                        tab_id: tab.id.clone(),
+                        widget: widget.clone(),
+                    });
+                }
+                None => {
+                    ops.push(LayoutOp::UpdateWidget {
+                        tab_id: tab.id.clone(),
+                        widget: widget.clone(),
+                    });
+                }
+                _ => {}
+            }
+        }
+    }
+    ops
+}
+
+pub fn widget_from_picker(
+    item: &WidgetPickerItem,
+    tabs: &[DashboardTab],
+    dragged_area: Option<WidgetGeometry>,
+    id: String,
+) -> DashboardWidget {
+    let (default_size, minimum) = widget_size(item.widget_type, item.configuration_type);
+    DashboardWidget {
+        id,
+        title: widget_title_for_item(item, tabs),
+        widget_type: item.widget_type.to_string(),
+        object_metadata_id: String::new(),
+        configuration: default_widget_configuration(item),
+        geometry: default_widget_position(dragged_area, default_size, minimum),
+    }
+}
+
+pub fn parse_cell_id(id: &str) -> Option<WidgetGeometry> {
+    let (column, row) = id.strip_prefix(CELL_ID_PREFIX)?.split_once('-')?;
+    Some(WidgetGeometry {
+        column: column.parse().ok()?,
+        row: row.parse().ok()?,
+        column_span: 1,
+        row_span: 1,
+    })
+}
+
+pub fn resolve_draft_ids(
+    tabs: &[DashboardTab],
+    tab_ids: &HashMap<String, String>,
+    widget_ids: &HashMap<String, String>,
+) -> Vec<DashboardTab> {
+    tabs.iter()
+        .map(|tab| DashboardTab {
+            id: tab_ids
+                .get(&tab.id)
+                .cloned()
+                .unwrap_or_else(|| tab.id.clone()),
+            title: tab.title.clone(),
+            layout_mode: tab.layout_mode.clone(),
+            widgets: tab
+                .widgets
+                .iter()
+                .map(|widget| DashboardWidget {
+                    id: widget_ids
+                        .get(&widget.id)
+                        .cloned()
+                        .unwrap_or_else(|| widget.id.clone()),
+                    title: widget.title.clone(),
+                    widget_type: widget.widget_type.clone(),
+                    object_metadata_id: widget.object_metadata_id.clone(),
+                    configuration: widget.configuration.clone(),
+                    geometry: widget.geometry,
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+const CREATE_TAB_MUTATION: &str = "mutation CreatePageLayoutTab($input: CreatePageLayoutTabInput!) { createPageLayoutTab(input: $input) { id } }";
+const UPDATE_TAB_MUTATION: &str = "mutation UpdatePageLayoutTab($id: String!, $input: UpdatePageLayoutTabInput!) { updatePageLayoutTab(id: $id, input: $input) { id } }";
+const DESTROY_TAB_MUTATION: &str =
+    "mutation DestroyPageLayoutTab($id: String!) { destroyPageLayoutTab(id: $id) }";
+const CREATE_WIDGET_MUTATION: &str = "mutation CreatePageLayoutWidget($input: CreatePageLayoutWidgetInput!) { createPageLayoutWidget(input: $input) { id } }";
+const UPDATE_WIDGET_MUTATION: &str = "mutation UpdatePageLayoutWidget($id: String!, $input: UpdatePageLayoutWidgetInput!) { updatePageLayoutWidget(id: $id, input: $input) { id } }";
+const DESTROY_WIDGET_MUTATION: &str =
+    "mutation DestroyPageLayoutWidget($id: String!) { destroyPageLayoutWidget(id: $id) }";
+
+#[derive(Clone, Copy)]
+pub struct DashboardEditState {
+    tabs: RwSignal<Vec<DashboardTab>>,
+    persisted: RwSignal<Vec<DashboardTab>>,
+    active_tab_id: RwSignal<String>,
+    editing: RwSignal<bool>,
+    geometries: RwSignal<HashMap<String, WidgetGeometry>>,
+    dragging_id: RwSignal<Option<String>>,
+    resizing_id: RwSignal<Option<String>>,
+    hovered_id: RwSignal<Option<String>>,
+    interaction: RwSignal<Option<GridInteraction>>,
+    dragged_area: RwSignal<Option<WidgetGeometry>>,
+    selected_cell: RwSignal<Option<String>>,
+    picker_open: RwSignal<bool>,
+    saving: RwSignal<bool>,
+    message: RwSignal<Option<String>>,
+    counter: RwSignal<i64>,
+    layout_id: RwSignal<String>,
+    token: RwSignal<String>,
+    viewed_tab: RwSignal<String>,
+    grid_ref: NodeRef<leptos::html::Div>,
+}
+
+impl Default for DashboardEditState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl DashboardEditState {
+    pub fn new() -> Self {
+        Self {
+            tabs: RwSignal::new(Vec::new()),
+            persisted: RwSignal::new(Vec::new()),
+            active_tab_id: RwSignal::new(String::new()),
+            editing: RwSignal::new(false),
+            geometries: RwSignal::new(HashMap::new()),
+            dragging_id: RwSignal::new(None),
+            resizing_id: RwSignal::new(None),
+            hovered_id: RwSignal::new(None),
+            interaction: RwSignal::new(None),
+            dragged_area: RwSignal::new(None),
+            selected_cell: RwSignal::new(None),
+            picker_open: RwSignal::new(false),
+            saving: RwSignal::new(false),
+            message: RwSignal::new(None),
+            counter: RwSignal::new(0),
+            layout_id: RwSignal::new(String::new()),
+            token: RwSignal::new(String::new()),
+            viewed_tab: RwSignal::new(String::new()),
+            grid_ref: NodeRef::new(),
+        }
+    }
+
+    pub fn set_credentials(self, token: &str, layout_id: &str) {
+        self.token.set(token.to_string());
+        self.layout_id.set(layout_id.to_string());
+    }
+
+    pub fn sync(self, layout: &DashboardLayout) {
+        let tabs = layout.tabs.clone();
+        let active = tabs
+            .iter()
+            .find(|tab| tab.layout_mode == GRID_TYPE)
+            .or_else(|| tabs.first())
+            .map(|tab| tab.id.clone())
+            .unwrap_or_default();
+        self.editing.set(false);
+        self.picker_open.set(false);
+        self.viewed_tab.set(String::new());
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+        self.interaction.set(None);
+        self.dragging_id.set(None);
+        self.resizing_id.set(None);
+        self.hovered_id.set(None);
+        self.geometries.set(HashMap::new());
+        self.counter.set(0);
+        self.message.set(None);
+        self.active_tab_id.set(active);
+        self.persisted.set(tabs.clone());
+        self.tabs.set(tabs);
+    }
+
+    fn next_id(self, kind: &str) -> String {
+        self.counter.update(|value| *value += 1);
+        draft_id(kind, self.counter.get_untracked())
+    }
+
+    pub fn active_tab(self) -> Option<DashboardTab> {
+        let id = self.active_tab_id.get();
+        self.tabs
+            .get()
+            .into_iter()
+            .find(|tab| tab.id == id)
+            .or_else(|| self.tabs.get().first().cloned())
+    }
+
+    fn update_active_tab<F>(self, mutate: F)
+    where
+        F: FnOnce(&mut DashboardTab),
+    {
+        let active = self.active_tab_id.get_untracked();
+        self.tabs.update(|tabs| {
+            if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == active) {
+                mutate(tab);
+            } else if let Some(tab) = tabs.first_mut() {
+                mutate(tab);
+            }
+        });
+    }
+
+    pub fn enter(self) {
+        let viewed = self.viewed_tab.get_untracked();
+        if !viewed.is_empty() {
+            self.active_tab_id.set(viewed);
+        }
+        self.viewed_tab.set(String::new());
+        self.persisted.set(self.tabs.get_untracked());
+        self.editing.set(true);
+    }
+
+    pub fn cancel(self) {
+        let restored = self.persisted.get_untracked();
+        let active = restored
+            .iter()
+            .find(|tab| tab.id == self.active_tab_id.get_untracked())
+            .or_else(|| restored.first())
+            .map(|tab| tab.id.clone())
+            .unwrap_or_default();
+        self.editing.set(false);
+        self.picker_open.set(false);
+        self.viewed_tab.set(String::new());
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+        self.interaction.set(None);
+        self.dragging_id.set(None);
+        self.resizing_id.set(None);
+        self.hovered_id.set(None);
+        self.geometries.set(HashMap::new());
+        self.counter.set(0);
+        self.message.set(None);
+        self.active_tab_id.set(active);
+        self.tabs.set(restored);
+    }
+
+    pub fn select_tab(self, id: &str) {
+        self.active_tab_id.set(id.to_string());
+        if !self.editing.get_untracked() {
+            self.viewed_tab.set(id.to_string());
+        }
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+    }
+
+    pub fn show_picker(self) {
+        self.picker_open.set(true);
+    }
+
+    pub fn start_editing(self) {
+        if !self.editing.get_untracked() {
+            self.enter();
+        }
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+        self.picker_open.set(true);
+    }
+
+    pub fn add_tab(self) {
+        let id = self.next_id("tab");
+        self.tabs.update(|tabs| {
+            tabs.push(DashboardTab {
+                id: id.clone(),
+                title: UNTITLED_TAB_LABEL.to_string(),
+                layout_mode: GRID_TYPE.to_string(),
+                widgets: Vec::new(),
+            })
+        });
+        self.active_tab_id.set(id);
+    }
+
+    pub fn pick(self, item: &'static WidgetPickerItem) {
+        let id = self.next_id("widget");
+        let dragged = self.dragged_area.get_untracked();
+        let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id);
+        self.update_active_tab(|tab| tab.widgets.push(widget));
+        self.picker_open.set(false);
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+    }
+
+    pub fn remove_widget(self, id: &str) {
+        self.tabs.update(|tabs| {
+            for tab in tabs {
+                tab.widgets.retain(|widget| widget.id != id);
+            }
+        });
+        self.geometries.update(|map| {
+            map.remove(id);
+        });
+        if self.dragging_id.get_untracked().as_deref() == Some(id) {
+            self.dragging_id.set(None);
+        }
+        if self.resizing_id.get_untracked().as_deref() == Some(id) {
+            self.resizing_id.set(None);
+        }
+        if self.hovered_id.get_untracked().as_deref() == Some(id) {
+            self.hovered_id.set(None);
+        }
+    }
+
+    pub fn open_picker_at(self, cell_id: &str) {
+        let area = parse_cell_id(cell_id);
+        self.selected_cell.set(Some(cell_id.to_string()));
+        self.dragged_area.set(area);
+        self.picker_open.set(true);
+    }
+
+    pub fn close_picker(self) {
+        self.picker_open.set(false);
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+    }
+
+    pub fn geometry_of(self, widget: &DashboardWidget) -> WidgetGeometry {
+        self.geometries
+            .get()
+            .get(&widget.id)
+            .copied()
+            .unwrap_or(widget.geometry)
+    }
+
+    pub fn begin_interaction(
+        self,
+        widget: &DashboardWidget,
+        axis: Option<ResizeAxis>,
+        pointer_x: f64,
+        pointer_y: f64,
+        container_width: f64,
+    ) {
+        let step = grid_step(container_width);
+        let origin = self.geometry_of(widget);
+        let (_, minimum) = widget_size(
+            &widget.widget_type,
+            configuration_type_of(&widget.configuration),
+        );
+        let interaction = GridInteraction {
+            widget_id: widget.id.clone(),
+            axis,
+            origin,
+            pointer_x,
+            pointer_y,
+            column_step: step.column_step,
+            row_step: step.row_step,
+            minimum,
+        };
+        let start = interacted_geometry(&interaction, pointer_x, pointer_y);
+        self.geometries.update(|map| {
+            map.insert(widget.id.clone(), start);
+        });
+        self.interaction.set(Some(interaction));
+        match axis {
+            None => self.dragging_id.set(Some(widget.id.clone())),
+            Some(_) => self.resizing_id.set(Some(widget.id.clone())),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn move_interaction(self, pointer_x: f64, pointer_y: f64) {
+        let Some(interaction) = self.interaction.get_untracked() else {
+            return;
+        };
+        let geometry = interacted_geometry(&interaction, pointer_x, pointer_y);
+        self.geometries.update(|map| {
+            map.insert(interaction.widget_id.clone(), geometry);
+        });
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn end_interaction(self) {
+        let Some(interaction) = self.interaction.get_untracked() else {
+            return;
+        };
+        let geometry = self
+            .geometries
+            .get_untracked()
+            .get(&interaction.widget_id)
+            .copied()
+            .unwrap_or(interaction.origin);
+        let id = interaction.widget_id.clone();
+        self.tabs.update(|tabs| {
+            for tab in tabs {
+                for widget in &mut tab.widgets {
+                    if widget.id == id {
+                        widget.geometry = geometry;
+                    }
+                }
+            }
+        });
+        self.geometries.update(|map| {
+            map.remove(&id);
+        });
+        self.interaction.set(None);
+        self.dragging_id.set(None);
+        self.resizing_id.set(None);
+    }
+
+    pub fn hover_widget(self, id: &str) {
+        self.hovered_id.set(Some(id.to_string()));
+    }
+
+    pub fn leave_widget(self, id: &str) {
+        if self.hovered_id.get_untracked().as_deref() == Some(id) {
+            self.hovered_id.set(None);
+        }
+    }
+
+    pub fn widget_by_id(self, id: &str) -> Option<DashboardWidget> {
+        self.tab_widgets()
+            .into_iter()
+            .find(|widget| widget.id == id)
+    }
+
+    pub fn tab_widgets(self) -> Vec<DashboardWidget> {
+        self.active_tab().map(|tab| tab.widgets).unwrap_or_default()
+    }
+
+    pub fn has_widgets(self) -> Signal<bool> {
+        let tabs = self.tabs;
+        let active = self.active_tab_id;
+        Signal::derive(move || {
+            let all = tabs.get();
+            let active_id = active.get();
+            let tab = all
+                .iter()
+                .find(|tab| tab.id == active_id)
+                .or_else(|| all.first());
+            tab.is_some_and(|tab| !tab.widgets.is_empty())
+        })
+    }
+
+    pub fn tabs_count(self) -> Signal<usize> {
+        let tabs = self.tabs;
+        Signal::derive(move || tabs.get().len())
+    }
+
+    fn flag_signal(self, id: &str, flag: WidgetFlag) -> Signal<bool> {
+        let key = id.to_string();
+        let dragging = self.dragging_id;
+        let resizing = self.resizing_id;
+        let hovered = self.hovered_id;
+        Signal::derive(move || match flag {
+            WidgetFlag::Dragging => dragging.get().as_deref() == Some(key.as_str()),
+            WidgetFlag::Resizing => resizing.get().as_deref() == Some(key.as_str()),
+            WidgetFlag::Hovered => hovered.get().as_deref() == Some(key.as_str()),
+        })
+    }
+
+    pub fn is_dragging(self, id: &str) -> Signal<bool> {
+        self.flag_signal(id, WidgetFlag::Dragging)
+    }
+
+    pub fn is_resizing(self, id: &str) -> Signal<bool> {
+        self.flag_signal(id, WidgetFlag::Resizing)
+    }
+
+    pub fn is_hovered(self, id: &str) -> Signal<bool> {
+        self.flag_signal(id, WidgetFlag::Hovered)
+    }
+
+    pub fn live_geometry(self, widget: &DashboardWidget) -> Signal<WidgetGeometry> {
+        let stored = widget.geometry;
+        let key = widget.id.clone();
+        let geometries = self.geometries;
+        let resizing = self.resizing_id;
+        Signal::derive(move || {
+            if resizing.get().as_deref() == Some(key.as_str()) {
+                return stored;
+            }
+            geometries.get().get(&key).copied().unwrap_or(stored)
+        })
+    }
+
+    pub fn pending_geometry(self, widget: &DashboardWidget) -> Signal<WidgetGeometry> {
+        let stored = widget.geometry;
+        let key = widget.id.clone();
+        let geometries = self.geometries;
+        Signal::derive(move || geometries.get().get(&key).copied().unwrap_or(stored))
+    }
+
+    pub fn overlay_rows(self) -> Signal<i64> {
+        let tabs = self.tabs;
+        let active = self.active_tab_id;
+        Signal::derive(move || {
+            let active = active.get();
+            let widgets = tabs
+                .get()
+                .into_iter()
+                .find(|tab| tab.id == active)
+                .or_else(|| tabs.get().first().cloned())
+                .map(|tab| tab.widgets)
+                .unwrap_or_default();
+            total_grid_rows(&widgets)
+        })
+    }
+
+    pub fn pending_ops(self) -> Vec<LayoutOp> {
+        let draft = apply_geometries(self.tabs.get_untracked(), &self.geometries.get_untracked());
+        diff_layout_ops(&self.persisted.get_untracked(), &draft)
+    }
+
+    pub fn save(self) {
+        let token = self.token.get_untracked();
+        let layout_id = self.layout_id.get_untracked();
+        if self.saving.get_untracked() || token.is_empty() || layout_id.is_empty() {
+            return;
+        }
+        let ops = self.pending_ops();
+        if ops.is_empty() {
+            self.cancel();
+            return;
+        }
+        self.picker_open.set(false);
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+        self.saving.set(true);
+        self.message.set(None);
+        let state = self;
+        spawn_scoped(async move {
+            match run_layout_ops(&token, &layout_id, &ops).await {
+                Ok((tab_ids, widget_ids)) => {
+                    let draft = apply_geometries(
+                        state.tabs.get_untracked(),
+                        &state.geometries.get_untracked(),
+                    );
+                    let resolved = resolve_draft_ids(&draft, &tab_ids, &widget_ids);
+                    state.persisted.set(resolved.clone());
+                    state.tabs.set(resolved);
+                    state.geometries.set(HashMap::new());
+                    state.editing.set(false);
+                    state.saving.set(false);
+                }
+                Err(message) => {
+                    state.message.set(Some(message));
+                    state.saving.set(false);
+                }
+            }
+        });
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WidgetFlag {
+    Dragging,
+    Resizing,
+    Hovered,
+}
+
+#[derive(Clone)]
+pub struct WidgetCardContext {
+    pub state: DashboardEditState,
+    pub widget: DashboardWidget,
+}
+
+impl WidgetCardContext {
+    fn begin(&self, axis: Option<ResizeAxis>, event: &leptos::web_sys::PointerEvent) {
+        event.prevent_default();
+        let width = self
+            .state
+            .grid_ref
+            .get_untracked()
+            .map(|grid| grid.offset_width() as f64)
+            .unwrap_or_default();
+        self.state.begin_interaction(
+            &self.widget,
+            axis,
+            event.client_x() as f64,
+            event.client_y() as f64,
+            width,
+        );
+    }
+
+    fn remove(&self) {
+        self.state.remove_widget(&self.widget.id);
+    }
+}
+
+pub async fn run_layout_ops(
+    token: &str,
+    layout_id: &str,
+    ops: &[LayoutOp],
+) -> Result<(HashMap<String, String>, HashMap<String, String>), String> {
+    let client = BrowserGraphQLClient::new();
+    let mut tab_ids = HashMap::new();
+    let mut widget_ids = HashMap::new();
+    for op in ops {
+        let (query, variables, created_id) = match op {
+            LayoutOp::DestroyWidget { id } if is_draft_id(id) => continue,
+            LayoutOp::DestroyTab { id } if is_draft_id(id) => continue,
+            LayoutOp::DestroyWidget { id } => (DESTROY_WIDGET_MUTATION, json!({ "id": id }), None),
+            LayoutOp::DestroyTab { id } => (DESTROY_TAB_MUTATION, json!({ "id": id }), None),
+            LayoutOp::CreateTab {
+                id,
+                title,
+                position,
+            } => (
+                CREATE_TAB_MUTATION,
+                json!({
+                    "input": {
+                        "pageLayoutId": layout_id,
+                        "title": title,
+                        "position": position,
+                        "layoutMode": GRID_TYPE
+                    }
+                }),
+                Some((id.clone(), "createPageLayoutTab")),
+            ),
+            LayoutOp::UpdateTab {
+                id,
+                title,
+                position,
+            } => (
+                UPDATE_TAB_MUTATION,
+                json!({ "id": id, "input": { "title": title, "position": position } }),
+                None,
+            ),
+            LayoutOp::CreateWidget { tab_id, widget } => {
+                let resolved_tab = tab_ids
+                    .get(tab_id)
+                    .cloned()
+                    .unwrap_or_else(|| tab_id.clone());
+                (
+                    CREATE_WIDGET_MUTATION,
+                    json!({ "input": widget_input_body(widget, &resolved_tab) }),
+                    Some((widget.id.clone(), "createPageLayoutWidget")),
+                )
+            }
+            LayoutOp::UpdateWidget { tab_id, widget } => {
+                let resolved_tab = tab_ids
+                    .get(tab_id)
+                    .cloned()
+                    .unwrap_or_else(|| tab_id.clone());
+                let resolved_widget = widget_ids
+                    .get(&widget.id)
+                    .cloned()
+                    .unwrap_or_else(|| widget.id.clone());
+                (
+                    UPDATE_WIDGET_MUTATION,
+                    json!({
+                        "id": resolved_widget,
+                        "input": widget_input_body(widget, &resolved_tab)
+                    }),
+                    None,
+                )
+            }
+        };
+        let response = client
+            .execute_data(
+                &server_url(),
+                query,
+                RequestOptions::new(Endpoint::Metadata)
+                    .operation_name(operation_name(query))
+                    .variables(variables)
+                    .bearer_token(token.to_string()),
+            )
+            .await
+            .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
+        if let Some((draft_id, root)) = created_id {
+            let Some(server_id) = response[root]["id"].as_str().map(str::to_string) else {
+                return Err(SAVE_ERROR_LABEL.to_string());
+            };
+            match root {
+                "createPageLayoutTab" => {
+                    tab_ids.insert(draft_id, server_id);
+                }
+                _ => {
+                    widget_ids.insert(draft_id, server_id);
+                }
+            }
+        }
+    }
+    Ok((tab_ids, widget_ids))
+}
+
+fn operation_name(query: &str) -> String {
+    query
+        .split_whitespace()
+        .nth(1)
+        .unwrap_or_default()
+        .to_string()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -115,6 +1402,7 @@ pub struct DashboardTab {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct DashboardLayout {
+    pub id: String,
     pub layout_type: String,
     pub tabs: Vec<DashboardTab>,
 }
@@ -186,6 +1474,7 @@ pub fn parse_layout(value: &Value) -> DashboardLayout {
         .unwrap_or_default();
     tabs.sort_by_key(|(position, _)| *position);
     DashboardLayout {
+        id: text_field(value, "id"),
         layout_type: text_field(value, "type"),
         tabs: tabs.into_iter().map(|(_, tab)| tab).collect(),
     }
@@ -193,6 +1482,587 @@ pub fn parse_layout(value: &Value) -> DashboardLayout {
 
 fn is_http_url(url: &str) -> bool {
     url.starts_with("http://") || url.starts_with("https://")
+}
+
+const PICKER_CLOSE_LABEL: &str = "Close side panel";
+
+fn flag_attr(value: bool) -> Option<&'static str> {
+    if value {
+        Some("true")
+    } else {
+        None
+    }
+}
+
+fn corner_icon(axis: ResizeAxis) -> &'static str {
+    match axis {
+        ResizeAxis::NE => "radius-top-right",
+        ResizeAxis::NW => "radius-top-left",
+        ResizeAxis::SE => "radius-bottom-right",
+        ResizeAxis::SW => "radius-bottom-left",
+        ResizeAxis::N | ResizeAxis::S | ResizeAxis::E | ResizeAxis::W => "radius-bottom-right",
+    }
+}
+
+fn picker_groups() -> Vec<(&'static str, Vec<&'static WidgetPickerItem>)> {
+    let mut groups: Vec<(&'static str, Vec<&'static WidgetPickerItem>)> = Vec::new();
+    for item in WIDGET_PICKER_ITEMS {
+        match groups.iter_mut().find(|(name, _)| *name == item.group) {
+            Some((_, items)) => items.push(item),
+            None => groups.push((item.group, vec![item])),
+        }
+    }
+    groups
+}
+
+fn resize_handles(context: WidgetCardContext) -> Vec<AnyView> {
+    RESIZE_HANDLE_AXES
+        .iter()
+        .map(|axis| {
+            let axis = *axis;
+            let start = context.clone();
+            let inner = match axis {
+                ResizeAxis::N | ResizeAxis::S | ResizeAxis::E | ResizeAxis::W => {
+                    view! { <div class="widget-card-resize-handle-bar"></div> }.into_any()
+                }
+                _ => view! {
+                    <div class="widget-card-resize-handle-corner">
+                        <Icon
+                            name=corner_icon(axis)
+                            size=20
+                            stroke=IconStroke::Lg
+                            aria_hidden=true
+                        />
+                    </div>
+                }
+                .into_any(),
+            };
+            view! {
+                <div
+                    class="widget-card-resize-handle"
+                    data-axis=axis.as_str()
+                    on:pointerdown=move |event| start.begin(Some(axis), &event)
+                >
+                    {inner}
+                </div>
+            }
+            .into_any()
+        })
+        .collect()
+}
+
+#[component]
+fn WidgetGrip(context: WidgetCardContext) -> impl IntoView {
+    let expanded = RwSignal::new(false);
+    let start = context.clone();
+    let render = view! {
+        <div
+            class="drag-handle"
+            data-state=move || if expanded.get() { "expanded" } else { "collapsed" }
+            on:pointerdown=move |event| start.begin(None, &event)
+        >
+            <Icon name="grip-vertical" size=14 color="var(--t-font-color-extra-light)" />
+        </div>
+    };
+
+    #[cfg(target_arch = "wasm32")]
+    request_animation_frame(move || expanded.set(true));
+
+    render
+}
+
+#[component]
+fn WidgetCardRemove(context: WidgetCardContext) -> impl IntoView {
+    let hovered = context.state.is_hovered(&context.widget.id);
+    let resizing = context.state.is_resizing(&context.widget.id);
+    let remove = context.clone();
+    view! {
+        <div
+            class="widget-card-remove"
+            data-visible=move || (hovered.get() && !resizing.get()).then_some("true")
+        >
+            <button
+                type="button"
+                class=join_classes(&[Some(BUTTON_CLASS), Some(ICON_BUTTON_CLASS)])
+                data-variant="ghost"
+                data-color="neutral"
+                data-size="sm"
+                data-icon-size="sm"
+                data-shape="square"
+                aria-label=REMOVE_WIDGET_LABEL
+                on:click=move |_| remove.remove()
+            >
+                <span class=BUTTON_CONTENT_CLASS>
+                    <span class=ICON_BUTTON_ICON_CLASS aria-hidden="true">
+                        <Icon name="trash" size=16 />
+                    </span>
+                    <span class=BUTTON_LABEL_CLASS>{""}</span>
+                </span>
+            </button>
+        </div>
+    }
+}
+
+#[component]
+fn EditGridItem(context: WidgetCardContext) -> impl IntoView {
+    let dragging = context.state.is_dragging(&context.widget.id);
+    let geometry = context.state.live_geometry(&context.widget);
+    let card_widget = context.widget.clone();
+    let card_context = context.clone();
+    let handles = context;
+    view! {
+        <div
+            class=move || {
+                if dragging.get() {
+                    "react-grid-item react-draggable-dragging"
+                } else {
+                    "react-grid-item"
+                }
+            }
+            data-select-disable="true"
+            style=move || geometry.get().placement()
+        >
+            <WidgetCard widget=card_widget context=card_context />
+            {resize_handles(handles)}
+        </div>
+    }
+}
+
+fn pending_placeholder_item(state: DashboardEditState) -> AnyView {
+    let Some(area) = state.dragged_area.get_untracked() else {
+        return view! { <span /> }.into_any();
+    };
+    let geometry = pending_placeholder_geometry(area);
+    let show = state;
+    view! {
+        <div
+            class="react-grid-item dashboard-placeholder-item"
+            data-select-disable="true"
+            style=geometry.placement()
+        >
+            <DashboardWidgetPlaceholder on_click=Callback::new(move |_: ()| show.show_picker()) />
+        </div>
+    }
+    .into_any()
+}
+
+fn empty_placeholder_item(state: DashboardEditState) -> AnyView {
+    let start = state;
+    view! {
+        <div
+            class="react-grid-item dashboard-placeholder-item"
+            data-select-disable="true"
+            style=PLACEHOLDER_GEOMETRY.placement()
+        >
+            <DashboardWidgetPlaceholder on_click=Callback::new(move |_: ()| start.start_editing()) />
+        </div>
+    }
+    .into_any()
+}
+
+fn resize_placeholder(state: DashboardEditState) -> AnyView {
+    let Some(id) = state.resizing_id.get_untracked() else {
+        return view! { <span /> }.into_any();
+    };
+    let Some(widget) = state.widget_by_id(&id) else {
+        return view! { <span /> }.into_any();
+    };
+    let geometry = state.pending_geometry(&widget);
+    view! {
+        <div class="react-grid-placeholder" style=move || geometry.get().placement()></div>
+    }
+    .into_any()
+}
+
+fn edit_overlay(state: DashboardEditState) -> AnyView {
+    let rows = state.overlay_rows();
+    let selected = state.selected_cell;
+    let cells = move || {
+        let active_cell = selected.get();
+        (0..overlay_cell_count(rows.get(), GRID_COLUMNS))
+            .map(|index| {
+                let geometry = cell_geometry(index, GRID_COLUMNS);
+                let id = cell_id(geometry.column, geometry.row);
+                let open = state;
+                let click_id = id.clone();
+                view! {
+                    <div
+                        class="page-layout-grid-cell"
+                        data-selectable-id=id
+                        data-selected=if active_cell.as_deref() == Some(click_id.as_str()) {
+                            Some("true")
+                        } else {
+                            None
+                        }
+                        on:click=move |_| open.open_picker_at(&click_id)
+                    ></div>
+                }
+                .into_any()
+            })
+            .collect::<Vec<AnyView>>()
+    };
+    view! { <div class="page-layout-grid-overlay">{cells}</div> }.into_any()
+}
+
+#[component]
+fn EditGridBody(state: DashboardEditState) -> impl IntoView {
+    let grid_ref = state.grid_ref;
+    let has_widgets = state.has_widgets();
+    let dragging_area = state.dragged_area;
+    let empty_source = state;
+    let pending_source = state;
+    let resize_source = state;
+    view! {
+        <div class="page-layout-grid" data-editing="true" node_ref=grid_ref>
+            <For
+                each=move || state.tab_widgets()
+                key=|widget| widget.id.clone()
+                let(widget)
+            >
+                <EditGridItem context=WidgetCardContext { state, widget } />
+            </For>
+            {move || {
+                dragging_area
+                    .get()
+                    .map(|_| pending_placeholder_item(pending_source))
+                    .unwrap_or_else(|| view! { <span /> }.into_any())
+            }}
+            {move || {
+                if !has_widgets.get() && dragging_area.get().is_none() {
+                    empty_placeholder_item(empty_source)
+                } else {
+                    view! { <span /> }.into_any()
+                }
+            }}
+            {move || {
+                resize_source
+                    .resizing_id
+                    .get()
+                    .map(|_| resize_placeholder(resize_source))
+                    .unwrap_or_else(|| view! { <span /> }.into_any())
+            }}
+            {edit_overlay(state)}
+        </div>
+    }
+}
+
+#[component]
+fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
+    let tabs = state.tabs;
+    let active = state.active_tab_id;
+    let editing = state.editing;
+    let list_state = state;
+    let new_tab_state = state;
+    view! {
+        <div class="page-layout-tab-list" role="tablist">
+            {move || {
+                let active_id = active.get();
+                tabs.get()
+                    .into_iter()
+                    .map(|tab| {
+                        let id = tab.id.clone();
+                        let select = list_state;
+                        let is_active = active_id == tab.id;
+                        view! {
+                            <button
+                                type="button"
+                                class="page-layout-tab"
+                                role="tab"
+                                aria-selected=if is_active { "true" } else { "false" }
+                                data-active=is_active.then_some("")
+                                on:click=move |_| select.select_tab(&id)
+                            >
+                                <span class="page-layout-tab-content">{tab.title}</span>
+                            </button>
+                        }
+                        .into_any()
+                    })
+                    .collect::<Vec<AnyView>>()
+            }}
+            <Show when=move || editing.get() fallback=|| view! { <span /> }>
+                <div class="page-layout-tab-new">
+                    <button
+                        type="button"
+                        class="page-layout-tab"
+                        on:click=move |_| new_tab_state.add_tab()
+                    >
+                        <span class="page-layout-tab-content">
+                            <Icon name="plus" size=16 stroke=IconStroke::Sm />
+                            {NEW_TAB_LABEL}
+                        </span>
+                    </button>
+                </div>
+            </Show>
+        </div>
+    }
+}
+
+#[component]
+fn DashboardEditActions(state: DashboardEditState) -> impl IntoView {
+    let editing = state.editing;
+    let saving = state.saving;
+    let enter = state;
+    let save = state;
+    let cancel = state;
+    view! {
+        <div class="dashboard-layout-actions">
+            <Show
+                when=move || !editing.get()
+                fallback=move || {
+                    let disabled = saving.get();
+                    view! {
+                        <Tooltip
+                            trigger=view! {
+                                <Button
+                                    variant=ButtonVariant::Ghost
+                                    color=ButtonColor::Neutral
+                                    size=ButtonSize::Sm
+                                    disabled=disabled
+                                    start_icon=view! {
+                                        <Icon name="device-floppy" size=16 />
+                                    }
+                                    .into_any()
+                                    on_click=move |_: leptos::web_sys::MouseEvent| {
+                                        save.save();
+                                    }
+                                >
+                                    {ACTION_SAVE_LABEL}
+                                </Button>
+                            }
+                            .into_any()
+                            content=ACTION_SAVE_TOOLTIP
+                            side=TooltipSide::Bottom
+                        />
+                        <Tooltip
+                            trigger=view! {
+                                <Button
+                                    variant=ButtonVariant::Ghost
+                                    color=ButtonColor::Neutral
+                                    size=ButtonSize::Sm
+                                    disabled=disabled
+                                    start_icon=view! {
+                                        <Icon name="circle-x" size=16 />
+                                    }
+                                    .into_any()
+                                    on_click=move |_: leptos::web_sys::MouseEvent| {
+                                        cancel.cancel();
+                                    }
+                                >
+                                    {ACTION_CANCEL_LABEL}
+                                </Button>
+                            }
+                            .into_any()
+                            content=ACTION_CANCEL_TOOLTIP
+                            side=TooltipSide::Bottom
+                        />
+                    }
+                }
+            >
+                {move || {
+                    view! {
+                        <Tooltip
+                            trigger=view! {
+                                <Button
+                                    variant=ButtonVariant::Ghost
+                                    color=ButtonColor::Neutral
+                                    size=ButtonSize::Sm
+                                    start_icon=view! { <Icon name="pencil" size=16 /> }.into_any()
+                                    on_click=move |_: leptos::web_sys::MouseEvent| {
+                                        enter.start_editing();
+                                    }
+                                >
+                                    {ACTION_EDIT_LABEL}
+                                </Button>
+                            }
+                            .into_any()
+                            content=ACTION_EDIT_TOOLTIP
+                            side=TooltipSide::Bottom
+                        />
+                    }
+                }}
+            </Show>
+        </div>
+    }
+}
+
+#[component]
+fn DashboardWidgetPicker(state: DashboardEditState) -> impl IntoView {
+    let close = state;
+    let groups = picker_groups();
+    view! {
+        <div class="dashboard-widget-picker">
+            <div class="dashboard-widget-picker-header">
+                <div class="dashboard-widget-picker-header-content">
+                    <div class="dashboard-widget-picker-tile">
+                        <Icon name="plus" size=16 stroke=IconStroke::Sm />
+                    </div>
+                    <h3 class="dashboard-widget-picker-title">{PICKER_TITLE}</h3>
+                </div>
+                <div class="dashboard-widget-picker-header-actions">
+                    <Tooltip
+                        trigger=view! {
+                            <button
+                                type="button"
+                                class=join_classes(&[
+                                    Some(BUTTON_CLASS),
+                                    Some(ICON_BUTTON_CLASS),
+                                ])
+                                data-variant="outline"
+                                data-color="neutral"
+                                data-size="sm"
+                                data-icon-size="sm"
+                                data-shape="square"
+                                aria-label=PICKER_CLOSE_LABEL
+                                on:click=move |_| close.close_picker()
+                            >
+                                <span class=BUTTON_CONTENT_CLASS>
+                                    <span class=ICON_BUTTON_ICON_CLASS aria-hidden="true">
+                                        <Icon name="x" size=16 />
+                                    </span>
+                                    <span class=BUTTON_LABEL_CLASS>{""}</span>
+                                </span>
+                            </button>
+                        }
+                        .into_any()
+                        content=PICKER_CLOSE_LABEL
+                        side=TooltipSide::Bottom
+                    />
+                </div>
+            </div>
+            <div class="dashboard-widget-picker-body">
+                <div class="dashboard-widget-picker-list">
+                    {groups
+                        .into_iter()
+                        .map(|(heading, items)| view! {
+                            <div class="dashboard-widget-picker-heading">{heading}</div>
+                            <div class="dashboard-widget-picker-group">
+                                {items
+                                    .into_iter()
+                                    .map(|item| picker_item(state, item))
+                                    .collect::<Vec<AnyView>>()}
+                            </div>
+                        }
+                        .into_any())
+                        .collect::<Vec<AnyView>>()}
+                </div>
+            </div>
+        </div>
+    }
+}
+
+fn picker_item(state: DashboardEditState, item: &'static WidgetPickerItem) -> AnyView {
+    let pick_state = state;
+    let icon = item.icon;
+    let label = item.label;
+    let start = if item.rotate_icon {
+        view! {
+            <span class="dashboard-widget-picker-icon">
+                <Icon name=icon size=16 stroke=IconStroke::Sm />
+            </span>
+        }
+        .into_any()
+    } else {
+        view! { <Icon name=icon size=16 stroke=IconStroke::Sm /> }.into_any()
+    };
+    view! {
+        <button type="button" class="command-menu-item" on:click=move |_| pick_state.pick(item)>
+            <span class="command-menu-item-start">{start}</span>
+            <span class="command-menu-item-label">
+                <span class="command-menu-item-text">{label}</span>
+            </span>
+        </button>
+    }
+    .into_any()
+}
+
+#[component]
+pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> impl IntoView {
+    #[cfg(target_arch = "wasm32")]
+    bind_grid_listeners(state);
+    let editing = state.editing;
+    let picker_open = state.picker_open;
+    let tab_count = state.tabs_count();
+    let message = state.message;
+    let body_state = state;
+    let picker_state = state;
+    let view_layout = layout;
+    let show_tabs = Signal::derive(move || tab_count.get() > 1 || editing.get());
+    let viewed = state.viewed_tab;
+    let placeholder_click = {
+        let start = state;
+        Callback::new(move |_: ()| start.start_editing())
+    };
+    view! {
+        <Show when=move || show_tabs.get() fallback=|| view! { <span /> }>
+            <DashboardTabBar state=body_state />
+        </Show>
+        <Show
+            when=move || editing.get()
+            fallback=move || {
+                let layout = view_layout.clone();
+                render_dashboard(
+                    &layout,
+                    Some(viewed.get().as_str()),
+                    Some(placeholder_click),
+                )
+            }
+        >
+            <div class="page-layout-scroll-wrapper">
+                <div class="dashboard-tab-panel" role="tabpanel">
+                    <EditGridBody state=body_state />
+                </div>
+            </div>
+        </Show>
+        {move || {
+            message
+                .get()
+                .map(|text| view! { <div class="record-error" role="alert">{text}</div> }.into_any())
+                .unwrap_or_else(|| view! { <span /> }.into_any())
+        }}
+        {move || {
+            if picker_open.get() {
+                view! { <DashboardWidgetPicker state=picker_state /> }.into_any()
+            } else {
+                view! { <span /> }.into_any()
+            }
+        }}
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn bind_grid_listeners(state: DashboardEditState) {
+    use wasm_bindgen::JsCast;
+
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let move_state = state;
+    let end_state = state;
+    let cancel_state = state;
+    bind_dom_listener(
+        &window,
+        "pointermove",
+        Box::new(move |event: web_sys::Event| {
+            let Some(pointer) = event.dyn_ref::<web_sys::PointerEvent>() else {
+                return;
+            };
+            move_state.move_interaction(pointer.client_x() as f64, pointer.client_y() as f64);
+        }),
+    );
+    bind_dom_listener(
+        &window,
+        "pointerup",
+        Box::new(move |_: web_sys::Event| {
+            end_state.end_interaction();
+        }),
+    );
+    bind_dom_listener(
+        &window,
+        "pointercancel",
+        Box::new(move |_: web_sys::Event| {
+            cancel_state.end_interaction();
+        }),
+    );
 }
 
 #[component]
@@ -207,6 +2077,7 @@ pub fn DashboardPage() -> impl IntoView {
     let loading = RwSignal::new(true);
     let error = RwSignal::new(None::<String>);
     let generation = RwSignal::new(0_usize);
+    let edit_state = DashboardEditState::new();
 
     Effect::new(move |_| {
         let Some(token) = auth.token.get() else {
@@ -221,6 +2092,7 @@ pub fn DashboardPage() -> impl IntoView {
         loading.set(true);
         error.set(None);
         let cache = metadata_cache.clone();
+        let state = edit_state;
         spawn_scoped(async move {
             let result = fetch_dashboard(&token, &record_id, &cache).await;
             if generation.get_untracked() != current {
@@ -232,6 +2104,8 @@ pub fn DashboardPage() -> impl IntoView {
                     breadcrumb.set(object.label_plural.clone());
                     title.set(record_title.clone());
                     page_title.set(record_show_title(&record_title, &object.label_singular));
+                    state.set_credentials(&token, &parsed.id);
+                    state.sync(&parsed);
                     layout.set(Some(parsed));
                     loading.set(false);
                 }
@@ -252,6 +2126,12 @@ pub fn DashboardPage() -> impl IntoView {
                 </A>
                 <span>" / "</span>
                 <h1>{move || title.get()}</h1>
+                {move || {
+                    let editable = layout
+                        .get()
+                        .is_some_and(|layout| layout.layout_type == DASHBOARD_TYPE);
+                    editable.then(|| view! { <DashboardEditActions state=edit_state /> }.into_any())
+                }}
             </header>
             {move || {
                 error
@@ -268,7 +2148,11 @@ pub fn DashboardPage() -> impl IntoView {
                     }
                 }
             >
-                {move || layout.get().map(|layout| dashboard_content(&layout))}
+                {move || {
+                    layout
+                        .get()
+                        .map(|layout| view! { <DashboardSurface state=edit_state layout=layout /> }.into_any())
+                }}
             </Show>
         </div>
     }
@@ -333,20 +2217,28 @@ async fn fetch_dashboard(
     ))
 }
 
-pub fn dashboard_content(layout: &DashboardLayout) -> AnyView {
-    let Some(tab) = layout
-        .tabs
-        .iter()
-        .find(|tab| tab.layout_mode == GRID_TYPE && !tab.widgets.is_empty())
-        .or_else(|| layout.active_tab())
-    else {
+pub fn render_dashboard(
+    layout: &DashboardLayout,
+    preferred_tab_id: Option<&str>,
+    on_placeholder_click: Option<Callback<()>>,
+) -> AnyView {
+    let preferred = preferred_tab_id
+        .filter(|id| !id.is_empty())
+        .and_then(|id| layout.tabs.iter().find(|tab| tab.id == id));
+    let Some(tab) = preferred.or_else(|| {
+        layout
+            .tabs
+            .iter()
+            .find(|tab| tab.layout_mode == GRID_TYPE && !tab.widgets.is_empty())
+            .or_else(|| layout.active_tab())
+    }) else {
         return view! { <span /> }.into_any();
     };
     if layout.layout_type != DASHBOARD_TYPE || tab.layout_mode != GRID_TYPE {
         return view! { <span /> }.into_any();
     }
     let items = if tab.widgets.is_empty() {
-        vec![placeholder_item()]
+        vec![placeholder_item(on_placeholder_click)]
     } else {
         tab.widgets.iter().map(grid_item).collect::<Vec<AnyView>>()
     };
@@ -369,32 +2261,67 @@ fn grid_item(widget: &DashboardWidget) -> AnyView {
     .into_any()
 }
 
-fn placeholder_item() -> AnyView {
+fn placeholder_item(on_click: Option<Callback<()>>) -> AnyView {
+    let placeholder = match on_click {
+        Some(callback) => view! { <DashboardWidgetPlaceholder on_click=callback /> }.into_any(),
+        None => view! { <DashboardWidgetPlaceholder /> }.into_any(),
+    };
     view! {
         <div
             class="react-grid-item dashboard-placeholder-item"
             data-select-disable="true"
             style=PLACEHOLDER_GEOMETRY.placement()
         >
-            <DashboardWidgetPlaceholder />
+            {placeholder}
         </div>
     }
     .into_any()
 }
 
 #[component]
-pub fn WidgetCard(widget: DashboardWidget) -> impl IntoView {
+pub fn WidgetCard(
+    widget: DashboardWidget,
+    #[prop(optional)] context: Option<WidgetCardContext>,
+) -> impl IntoView {
     let class = if widget.shows_header() {
         "widget"
     } else {
         "widget widget-header-less"
     };
-    let header = widget
-        .shows_header()
-        .then(|| view! { <WidgetCardHeader title=widget.title.clone() /> }.into_any());
+    let hover_in = context.clone();
+    let hover_out = context.clone();
+    let header_context = context;
+    let dragging = header_context
+        .as_ref()
+        .map(|card| card.state.is_dragging(&card.widget.id));
+    let resizing = header_context
+        .as_ref()
+        .map(|card| card.state.is_resizing(&card.widget.id));
+    let header = widget.shows_header().then(|| match header_context.clone() {
+        Some(card) => {
+            view! { <WidgetCardHeader title=widget.title.clone() context=card /> }.into_any()
+        }
+        None => view! { <WidgetCardHeader title=widget.title.clone() /> }.into_any(),
+    });
     let content = widget_content(&widget);
     view! {
-        <div class=class data-widget-id=widget.id data-secondary-background="true">
+        <div
+            class=class
+            data-widget-id=widget.id
+            data-secondary-background="true"
+            data-dragging=move || dragging.map(|flag| flag_attr(flag.get()))
+            data-resizing=move || resizing.map(|flag| flag_attr(flag.get()))
+            on:mouseenter=move |_| {
+                if let Some(card) = hover_in.clone() {
+                    card.state.hover_widget(&card.widget.id);
+                }
+            }
+            on:mouseleave=move |_| {
+                if let Some(card) = hover_out.clone() {
+                    card.state.leave_widget(&card.widget.id);
+                }
+            }
+        >
             {header}
             <div class="widget-card-content">{content}</div>
         </div>
@@ -402,13 +2329,25 @@ pub fn WidgetCard(widget: DashboardWidget) -> impl IntoView {
 }
 
 #[component]
-pub fn WidgetCardHeader(title: String) -> impl IntoView {
+pub fn WidgetCardHeader(
+    title: String,
+    #[prop(optional)] context: Option<WidgetCardContext>,
+    #[prop(optional)] empty: bool,
+) -> impl IntoView {
+    let grip = context
+        .clone()
+        .filter(|_| !empty)
+        .map(|card| view! { <WidgetGrip context=card /> }.into_any());
+    let remove = context
+        .filter(|_| !empty)
+        .map(|card| view! { <WidgetCardRemove context=card /> }.into_any());
     view! {
         <div class="widget-card-header">
+            {grip}
             <div class="widget-card-title">
                 <div class="widget-card-title-text">{title}</div>
             </div>
-            <div class="widget-card-header-actions"></div>
+            <div class="widget-card-header-actions">{remove}</div>
         </div>
     }
 }
@@ -610,10 +2549,21 @@ fn iframe_content(widget: &DashboardWidget) -> AnyView {
 }
 
 #[component]
-pub fn DashboardWidgetPlaceholder() -> impl IntoView {
+pub fn DashboardWidgetPlaceholder(
+    #[prop(optional)] on_click: Option<Callback<()>>,
+) -> impl IntoView {
+    let click = on_click;
     view! {
-        <div class="widget dashboard-widget-placeholder" data-secondary-background="true">
-            <WidgetCardHeader title=String::from("Add Widget") />
+        <div
+            class="widget dashboard-widget-placeholder"
+            data-secondary-background="true"
+            on:click=move |_| {
+                if let Some(callback) = &click {
+                    callback.run(());
+                }
+            }
+        >
+            <WidgetCardHeader title=String::from("Add Widget") empty=true />
             <div class="record-grid-empty">
                 <AnimatedPlaceholder placeholder=PlaceholderType::NoWidgets />
                 <div class="record-grid-empty-content">
@@ -691,7 +2641,7 @@ mod tests {
                 ]
             }]
         }));
-        let html = render(dashboard_content(&layout));
+        let html = render(render_dashboard(&layout, None, None));
         let nodes = crate::rendered_dom::rendered_nodes(&html);
         assert_eq!(
             nodes
@@ -897,7 +2847,7 @@ mod tests {
             "type": "DASHBOARD",
             "tabs": [{ "id": "tab-1", "title": "Tab 1", "position": 0, "layoutMode": "GRID", "widgets": [] }]
         }));
-        let html = render_themed(|| dashboard_content(&layout), Scheme::Light);
+        let html = render_themed(|| render_dashboard(&layout, None, None), Scheme::Light);
         let nodes = crate::rendered_dom::rendered_nodes(&html);
         let item = nodes
             .iter()
@@ -959,7 +2909,7 @@ mod tests {
             "type": "RECORD_PAGE",
             "tabs": [{ "id": "tab-1", "title": "About", "position": 0, "layoutMode": "VERTICAL_LIST", "widgets": [] }]
         }));
-        let html = render(dashboard_content(&layout));
+        let html = render(render_dashboard(&layout, None, None));
         assert!(!html.contains("page-layout-grid"), "{html}");
         assert!(!html.contains("widget-card"), "{html}");
     }
@@ -981,7 +2931,7 @@ mod tests {
             layout.active_tab().map(|tab| tab.id.as_str()),
             Some("tab-1")
         );
-        let html = render(dashboard_content(&layout));
+        let html = render(render_dashboard(&layout, None, None));
         assert!(html.contains("Earlier"), "{html}");
         assert!(!html.contains("Later"), "{html}");
     }
@@ -994,7 +2944,7 @@ mod tests {
         assert_eq!(layout.layout_type, "DASHBOARD");
         let tab = layout.active_tab().expect("first tab");
         assert_eq!(tab.widgets.len(), 8);
-        let html = render_themed(|| dashboard_content(&layout), Scheme::Light);
+        let html = render_themed(|| render_dashboard(&layout, None, None), Scheme::Light);
         assert_eq!(
             crate::rendered_dom::rendered_nodes(&html)
                 .iter()
@@ -1017,5 +2967,734 @@ mod tests {
             6
         );
         assert!(html.contains("Welcome to your workspace"), "{html}");
+    }
+
+    fn widget(id: &str, title: &str, geometry: WidgetGeometry) -> DashboardWidget {
+        DashboardWidget {
+            id: id.to_string(),
+            title: title.to_string(),
+            widget_type: GRAPH_TYPE.to_string(),
+            object_metadata_id: "object-1".to_string(),
+            configuration: json!({ "configurationType": "BAR_CHART" }),
+            geometry,
+        }
+    }
+
+    fn tab(id: &str, title: &str, widgets: Vec<DashboardWidget>) -> DashboardTab {
+        DashboardTab {
+            id: id.to_string(),
+            title: title.to_string(),
+            layout_mode: GRID_TYPE.to_string(),
+            widgets,
+        }
+    }
+
+    fn cell(column: i64, row: i64) -> WidgetGeometry {
+        WidgetGeometry {
+            column,
+            column_span: 1,
+            row,
+            row_span: 1,
+        }
+    }
+
+    #[test]
+    fn diff_layout_ops_destroys_before_it_creates() {
+        let persisted = vec![
+            tab("tab-1", "One", vec![widget("w1", "Chart", cell(0, 0))]),
+            tab("tab-2", "Two", Vec::new()),
+        ];
+        let mut draft = persisted.clone();
+        draft[0].title = "Renamed".to_string();
+        draft[0].widgets[0].geometry.row = 4;
+        draft.remove(1);
+        draft.push(tab(
+            "draft-tab-1",
+            "Untitled",
+            vec![widget("draft-widget-1", "New", cell(6, 0))],
+        ));
+        assert_eq!(
+            diff_layout_ops(&persisted, &draft),
+            vec![
+                LayoutOp::DestroyTab {
+                    id: "tab-2".to_string()
+                },
+                LayoutOp::UpdateTab {
+                    id: "tab-1".to_string(),
+                    title: "Renamed".to_string(),
+                    position: 0,
+                },
+                LayoutOp::UpdateWidget {
+                    tab_id: "tab-1".to_string(),
+                    widget: draft[0].widgets[0].clone(),
+                },
+                LayoutOp::CreateTab {
+                    id: "draft-tab-1".to_string(),
+                    title: "Untitled".to_string(),
+                    position: 1,
+                },
+                LayoutOp::CreateWidget {
+                    tab_id: "draft-tab-1".to_string(),
+                    widget: draft[1].widgets[0].clone(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn destroying_the_last_widget_of_a_tab_destroys_it_first() {
+        let persisted = vec![tab("tab-1", "One", vec![widget("w1", "Chart", cell(0, 0))])];
+        let draft = vec![tab("tab-1", "One", Vec::new())];
+        assert_eq!(
+            diff_layout_ops(&persisted, &draft),
+            vec![LayoutOp::DestroyWidget {
+                id: "w1".to_string()
+            }]
+        );
+    }
+
+    #[test]
+    fn the_overlay_rows_keep_the_minimum_and_follow_the_content() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [{
+                "id": "tab-1",
+                "title": "Tab 1",
+                "position": 0,
+                "layoutMode": "GRID",
+                "widgets": [graph_widget("w1", "Chart", json!({ "configurationType": "BAR_CHART" }))]
+            }]
+        }));
+        let widgets = layout.active_tab().expect("tab").widgets.clone();
+        assert_eq!(total_grid_rows(&widgets), GRID_MIN_ROWS);
+        assert_eq!(
+            overlay_cell_count(GRID_MIN_ROWS, GRID_COLUMNS),
+            (GRID_MIN_ROWS * GRID_COLUMNS) as usize
+        );
+        let mut taller = widgets.clone();
+        taller[0].geometry.row = 40;
+        assert_eq!(total_grid_rows(&taller), 40 + 6 + GRID_BUFFER_ROWS);
+        assert_eq!(total_grid_rows(&[]), GRID_MIN_ROWS);
+    }
+
+    #[test]
+    fn overlay_cells_map_onto_grid_positions() {
+        assert_eq!(cell_geometry(0, GRID_COLUMNS), cell(0, 0));
+        assert_eq!(cell_geometry(13, GRID_COLUMNS), cell(1, 1));
+        let id = cell_id(3, 7);
+        assert_eq!(id, "cell-3-7");
+        assert_eq!(parse_cell_id(&id), Some(cell(3, 7)));
+        assert_eq!(parse_cell_id("widget-3"), None);
+        assert_eq!(parse_cell_id("cell-x-7"), None);
+    }
+
+    #[test]
+    fn the_grid_step_follows_the_reference_grid_metrics() {
+        let step = grid_step(1000.0);
+        assert_eq!(step.row_step, GRID_ROW_HEIGHT_PX + GRID_MARGIN_PX);
+        let inner = 1000.0 - 2.0 * GRID_PADDING_PX;
+        let expected = (inner - GRID_MARGIN_PX * (GRID_COLUMNS as f64 + 1.0)) / GRID_COLUMNS as f64;
+        assert!(
+            (step.column_step - expected).abs() < 0.001,
+            "{} vs {}",
+            step.column_step,
+            expected
+        );
+        assert!(grid_step(0.0).column_step < 0.0);
+    }
+
+    #[test]
+    fn the_widget_size_prefers_the_type_then_the_chart() {
+        let (default, minimum) = widget_size(IFRAME_TYPE, "");
+        assert_eq!((default.columns, default.rows), (6, 6));
+        assert_eq!((minimum.columns, minimum.rows), (4, 5));
+        let (default, minimum) = widget_size(GRAPH_TYPE, "PIE_CHART");
+        assert_eq!((default.columns, default.rows), (4, 4));
+        assert_eq!((minimum.columns, minimum.rows), (3, 4));
+        let (default, minimum) = widget_size(GRAPH_TYPE, "");
+        assert_eq!((default.columns, default.rows), (4, 4));
+        assert_eq!((minimum.columns, minimum.rows), (2, 2));
+    }
+
+    #[test]
+    fn a_picked_widget_lands_on_the_selected_cell() {
+        let (default, minimum) = widget_size(GRAPH_TYPE, "PIE_CHART");
+        assert_eq!(
+            default_widget_position(Some(cell(9, 20)), default, minimum),
+            WidgetGeometry {
+                column: 9,
+                column_span: 3,
+                row: 20,
+                row_span: 4
+            }
+        );
+        let (iframe_default, iframe_minimum) = widget_size(IFRAME_TYPE, "");
+        assert_eq!(
+            default_widget_position(Some(cell(9, 20)), iframe_default, iframe_minimum),
+            WidgetGeometry {
+                column: 8,
+                column_span: 4,
+                row: 20,
+                row_span: 5
+            }
+        );
+        assert_eq!(
+            default_widget_position(None, default, minimum),
+            WidgetGeometry {
+                column: 0,
+                column_span: 4,
+                row: 0,
+                row_span: 4
+            }
+        );
+    }
+
+    #[test]
+    fn dragging_snaps_to_the_grid_and_stays_inside_it() {
+        let interaction = GridInteraction {
+            widget_id: "w1".to_string(),
+            axis: None,
+            origin: WidgetGeometry {
+                column: 4,
+                column_span: 6,
+                row: 0,
+                row_span: 6,
+            },
+            pointer_x: 0.0,
+            pointer_y: 0.0,
+            column_step: 73.333_333_333_333_33,
+            row_step: 63.0,
+            minimum: WidgetSize {
+                columns: 2,
+                rows: 2,
+            },
+        };
+        assert_eq!(
+            interacted_geometry(&interaction, 73.4, 126.0),
+            WidgetGeometry {
+                column: 5,
+                column_span: 6,
+                row: 2,
+                row_span: 6
+            }
+        );
+        assert_eq!(
+            interacted_geometry(&interaction, 733.4, -100.0).column,
+            GRID_COLUMNS - 6
+        );
+        assert_eq!(interacted_geometry(&interaction, -733.4, 0.0).column, 0);
+        assert_eq!(interacted_geometry(&interaction, 0.0, -100.0).row, 0);
+        assert_eq!(
+            interacted_geometry(&interaction, 0.0, 0.0),
+            interaction.origin
+        );
+    }
+
+    #[test]
+    fn each_resize_axis_moves_its_own_edges() {
+        let origin = WidgetGeometry {
+            column: 2,
+            column_span: 6,
+            row: 3,
+            row_span: 4,
+        };
+        let minimum = WidgetSize {
+            columns: 2,
+            rows: 2,
+        };
+        let for_axis = |axis: ResizeAxis| GridInteraction {
+            widget_id: "w1".to_string(),
+            axis: Some(axis),
+            origin,
+            pointer_x: 0.0,
+            pointer_y: 0.0,
+            column_step: 73.333_333_333_333_33,
+            row_step: 63.0,
+            minimum,
+        };
+        let west = interacted_geometry(&for_axis(ResizeAxis::W), -73.34, 0.0);
+        assert_eq!(
+            west,
+            WidgetGeometry {
+                column: 1,
+                column_span: 7,
+                row: 3,
+                row_span: 4
+            }
+        );
+        let east = interacted_geometry(&for_axis(ResizeAxis::E), 73.34, 0.0);
+        assert_eq!(east.column, 2);
+        assert_eq!(east.column_span, 7);
+        let north = interacted_geometry(&for_axis(ResizeAxis::N), 0.0, -63.0);
+        assert_eq!(
+            north,
+            WidgetGeometry {
+                column: 2,
+                column_span: 6,
+                row: 2,
+                row_span: 5
+            }
+        );
+        let south = interacted_geometry(&for_axis(ResizeAxis::S), 0.0, 63.0);
+        assert_eq!(south.row, 3);
+        assert_eq!(south.row_span, 5);
+        let corner = interacted_geometry(&for_axis(ResizeAxis::SW), -73.34, 63.0);
+        assert_eq!(
+            corner,
+            WidgetGeometry {
+                column: 1,
+                column_span: 7,
+                row: 3,
+                row_span: 5
+            }
+        );
+        let shrunk = interacted_geometry(&for_axis(ResizeAxis::E), -366.67, 0.0);
+        assert_eq!(shrunk.column_span, minimum.columns);
+        let clamped = interacted_geometry(&for_axis(ResizeAxis::SE), 733.34, 0.0);
+        assert_eq!(clamped.column, origin.column);
+        assert_eq!(clamped.column + clamped.column_span, GRID_COLUMNS);
+        let above = interacted_geometry(&for_axis(ResizeAxis::NW), -1000.0, -1000.0);
+        assert_eq!(above.column, 0);
+        assert_eq!(above.row, 0);
+    }
+
+    #[test]
+    fn the_picker_titles_number_repeated_charts() {
+        let item = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.configuration_type == "BAR_CHART" && item.bar_layout != "HORIZONTAL")
+            .expect("vertical bar picker item");
+        let tabs = vec![tab(
+            "tab-1",
+            "One",
+            vec![widget("w1", "Vertical Bar Chart 1", cell(0, 0))],
+        )];
+        assert_eq!(widget_title_for_item(item, &tabs), "Vertical Bar Chart 2");
+        assert_eq!(widget_title_for_item(item, &[]), "Vertical Bar Chart 1");
+        let rich_text = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.widget_type == RICH_TEXT_TYPE)
+            .expect("rich text picker item");
+        assert_eq!(
+            widget_title_for_item(rich_text, &tabs),
+            "Untitled Rich Text"
+        );
+    }
+
+    #[test]
+    fn the_default_configurations_match_the_reference_shapes() {
+        let iframe = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.widget_type == IFRAME_TYPE)
+            .expect("iframe picker item");
+        assert_eq!(
+            default_widget_configuration(iframe),
+            json!({
+                "__typename": "IframeConfiguration",
+                "configurationType": "IFRAME",
+                "url": null
+            })
+        );
+        let bar = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.configuration_type == "BAR_CHART" && item.bar_layout == "HORIZONTAL")
+            .expect("horizontal bar picker item");
+        let configuration = default_widget_configuration(bar);
+        assert_eq!(configuration["configurationType"], "BAR_CHART");
+        assert_eq!(configuration["layout"], "HORIZONTAL");
+        assert_eq!(current_graph_key(&configuration), Some("HORIZONTAL_BAR"));
+        assert_eq!(current_graph_key(&json!({})), None);
+    }
+
+    #[test]
+    fn a_picked_card_carries_the_reference_defaults() {
+        let item = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.widget_type == IFRAME_TYPE)
+            .expect("iframe picker item");
+        let widget = widget_from_picker(item, &[], Some(cell(4, 12)), "draft-widget-1".to_string());
+        assert_eq!(widget.id, "draft-widget-1");
+        assert_eq!(widget.widget_type, IFRAME_TYPE);
+        assert_eq!(widget.title, "Untitled iFrame");
+        assert_eq!(widget.geometry.column, 4);
+        assert_eq!(widget.geometry.row, 12);
+        assert_eq!(widget.geometry.column_span, 4);
+        assert_eq!(widget.geometry.row_span, 5);
+        assert!(is_draft_id(&widget.id));
+    }
+
+    #[test]
+    fn draft_ids_become_the_server_ids_after_saving() {
+        let tabs = vec![tab(
+            "draft-tab-1",
+            "Untitled",
+            vec![widget("draft-widget-1", "Chart", cell(0, 0))],
+        )];
+        let tab_ids = HashMap::from([("draft-tab-1".to_string(), "real-tab".to_string())]);
+        let widget_ids = HashMap::from([("draft-widget-1".to_string(), "real-widget".to_string())]);
+        let resolved = resolve_draft_ids(&tabs, &tab_ids, &widget_ids);
+        assert_eq!(resolved[0].id, "real-tab");
+        assert_eq!(resolved[0].widgets[0].id, "real-widget");
+        let untouched = resolve_draft_ids(&tabs, &HashMap::new(), &HashMap::new());
+        assert_eq!(untouched, tabs);
+    }
+
+    #[test]
+    fn the_widget_positions_serialize_as_the_reference_input() {
+        let widget = widget(
+            "w1",
+            "Chart",
+            WidgetGeometry {
+                column: 3,
+                column_span: 4,
+                row: 6,
+                row_span: 5,
+            },
+        );
+        assert_eq!(
+            widget_position_input(widget.geometry),
+            json!({
+                "layoutMode": "GRID",
+                "row": 6,
+                "column": 3,
+                "rowSpan": 5,
+                "columnSpan": 4
+            })
+        );
+        let body = widget_input_body(&widget, "tab-1");
+        assert_eq!(body["pageLayoutTabId"], "tab-1");
+        assert_eq!(body["type"], GRAPH_TYPE);
+        assert_eq!(body["objectMetadataId"], "object-1");
+        assert_eq!(body["position"]["columnSpan"], 4);
+    }
+
+    #[test]
+    fn the_rendered_grid_prefers_the_viewed_tab() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "First", "position": 0, "layoutMode": "GRID", "widgets": [
+                    graph_widget("w1", "Alpha", json!({ "configurationType": "BAR_CHART" }))
+                ] },
+                { "id": "tab-2", "title": "Second", "position": 1, "layoutMode": "GRID", "widgets": [
+                    graph_widget("w2", "Beta", json!({ "configurationType": "PIE_CHART" }))
+                ] }
+            ]
+        }));
+        let html = render(render_dashboard(&layout, Some("tab-2"), None));
+        assert!(html.contains("Beta"), "{html}");
+        assert!(!html.contains("Alpha"), "{html}");
+        let fallback = render(render_dashboard(&layout, Some(""), None));
+        assert!(fallback.contains("Alpha"), "{fallback}");
+    }
+
+    #[test]
+    fn edit_mode_renders_the_drag_and_resize_affordances() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [{
+                "id": "tab-1",
+                "title": "Tab 1",
+                "position": 0,
+                "layoutMode": "GRID",
+                "widgets": [graph_widget("w1", "Chart", json!({ "configurationType": "BAR_CHART" }))]
+            }]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.sync(&layout);
+                state.enter();
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        assert!(
+            nodes.iter().any(|node| node.has_class("page-layout-grid")
+                && node.attribute("data-editing") == Some("true")),
+            "{html}"
+        );
+        assert!(
+            nodes.iter().any(|node| node.has_class("drag-handle")),
+            "{html}"
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("widget-card-resize-handle"))
+                .count(),
+            RESIZE_HANDLE_AXES.len()
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("page-layout-grid-cell"))
+                .count(),
+            overlay_cell_count(GRID_MIN_ROWS, GRID_COLUMNS)
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.attribute("aria-label") == Some(REMOVE_WIDGET_LABEL))
+                .count(),
+            1
+        );
+        let card = nodes
+            .iter()
+            .find(|node| node.attribute("data-widget-id") == Some("w1"))
+            .expect("widget card");
+        assert_eq!(card.attribute("data-dragging"), None, "{html}");
+        assert_eq!(card.attribute("data-resizing"), None, "{html}");
+    }
+
+    #[test]
+    fn the_header_actions_follow_the_editing_flag() {
+        let idle = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                view! { <DashboardEditActions state=state /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(idle.contains(ACTION_EDIT_LABEL), "{idle}");
+        assert_eq!(idle.matches("t-tooltip-trigger").count(), 1, "{idle}");
+        assert!(!idle.contains(ACTION_SAVE_LABEL), "{idle}");
+        let editing = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.enter();
+                view! { <DashboardEditActions state=state /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(editing.contains(ACTION_SAVE_LABEL), "{editing}");
+        assert_eq!(editing.matches("t-tooltip-trigger").count(), 2, "{editing}");
+        assert!(editing.contains(ACTION_CANCEL_LABEL), "{editing}");
+        let saving = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.enter();
+                state.saving.set(true);
+                view! { <DashboardEditActions state=state /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(saving.contains("disabled"), "{saving}");
+    }
+
+    #[test]
+    fn view_mode_hides_the_editing_affordances() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [{
+                "id": "tab-1",
+                "title": "Tab 1",
+                "position": 0,
+                "layoutMode": "GRID",
+                "widgets": [graph_widget("w1", "Chart", json!({ "configurationType": "BAR_CHART" }))]
+            }]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.sync(&layout);
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        assert!(
+            !nodes.iter().any(|node| node.has_class("drag-handle")),
+            "{html}"
+        );
+        assert!(
+            !nodes
+                .iter()
+                .any(|node| node.has_class("widget-card-resize-handle")),
+            "{html}"
+        );
+        assert!(
+            !nodes
+                .iter()
+                .any(|node| node.has_class("page-layout-tab-list")),
+            "{html}"
+        );
+    }
+
+    #[test]
+    fn the_tab_strip_lists_every_tab_and_the_new_tab_action() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "Overview", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Pipeline", "position": 1, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.sync(&layout);
+                state.enter();
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        let tabs = nodes
+            .iter()
+            .filter(|node| node.attribute("role") == Some("tab"))
+            .collect::<Vec<_>>();
+        assert_eq!(tabs.len(), 2, "{html}");
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("page-layout-tab"))
+                .count(),
+            3,
+            "{html}"
+        );
+        assert!(
+            nodes
+                .iter()
+                .any(|node| node.has_class("page-layout-tab-new")),
+            "{html}"
+        );
+        assert_eq!(
+            tabs.iter()
+                .filter(|node| node.attribute("aria-selected") == Some("true"))
+                .count(),
+            1
+        );
+        assert!(html.contains("Overview"), "{html}");
+        assert!(html.contains("Pipeline"), "{html}");
+        assert!(html.contains(NEW_TAB_LABEL), "{html}");
+    }
+
+    #[test]
+    fn the_widget_picker_lists_the_reference_groups() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [{ "id": "tab-1", "title": "Tab 1", "position": 0, "layoutMode": "GRID", "widgets": [] }]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.sync(&layout);
+                state.start_editing();
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(html.contains(PICKER_TITLE), "{html}");
+        assert!(html.contains(PICKER_CHARTS_GROUP), "{html}");
+        assert!(html.contains(PICKER_OTHER_GROUP), "{html}");
+        for item in WIDGET_PICKER_ITEMS {
+            assert!(
+                html.contains(item.label),
+                "{} missing from {html}",
+                item.label
+            );
+        }
+        assert!(html.contains("Close side panel"), "{html}");
+    }
+
+    #[test]
+    fn the_empty_dashboard_offers_the_reference_placeholder() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [{ "id": "tab-1", "title": "Tab 1", "position": 0, "layoutMode": "GRID", "widgets": [] }]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.sync(&layout);
+                state.enter();
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(html.contains("dashboard-widget-placeholder"), "{html}");
+        assert!(html.contains("Add widget"), "{html}");
+        assert!(html.contains("Click to add your first widget"), "{html}");
+    }
+
+    #[test]
+    fn the_remove_action_only_shows_for_the_hovered_widget() {
+        Owner::default().with(|| {
+            let layout = parse_layout(&json!({
+                "type": "DASHBOARD",
+                "tabs": [{
+                    "id": "tab-1",
+                    "title": "Tab 1",
+                    "position": 0,
+                    "layoutMode": "GRID",
+                    "widgets": [
+                        graph_widget("w1", "First", json!({ "configurationType": "BAR_CHART" })),
+                        graph_widget("w2", "Second", json!({ "configurationType": "PIE_CHART" }))
+                    ]
+                }]
+            }));
+            let state = DashboardEditState::new();
+            state.sync(&layout);
+            state.enter();
+            assert!(!state.is_hovered("w1").get());
+            state.hover_widget("w1");
+            assert!(state.is_hovered("w1").get());
+            assert!(!state.is_hovered("w2").get());
+            state.leave_widget("w1");
+            assert!(!state.is_hovered("w1").get());
+            state.hover_widget("w2");
+            state.remove_widget("w2");
+            assert_eq!(state.tab_widgets().len(), 1);
+            assert!(!state.is_hovered("w2").get());
+            state.leave_widget("w1");
+            assert!(state.has_widgets().get());
+            state.remove_widget("w1");
+            assert!(!state.has_widgets().get());
+        });
+    }
+
+    #[test]
+    fn a_drag_updates_the_draft_before_it_is_committed() {
+        Owner::default().with(|| {
+            let layout = parse_layout(&json!({
+                "type": "DASHBOARD",
+                "tabs": [{
+                    "id": "tab-1",
+                    "title": "Tab 1",
+                    "position": 0,
+                    "layoutMode": "GRID",
+                    "widgets": [graph_widget("w1", "Chart", json!({ "configurationType": "BAR_CHART" }))]
+                }]
+            }));
+            let state = DashboardEditState::new();
+            state.sync(&layout);
+            state.enter();
+            let widget = state.tab_widgets().remove(0);
+            state.begin_interaction(&widget, None, 0.0, 0.0, 1000.0);
+            assert!(state.is_dragging("w1").get());
+            assert_eq!(state.geometry_of(&widget), widget.geometry);
+            state.geometries.update(|map| {
+                map.insert(
+                    "w1".to_string(),
+                    WidgetGeometry {
+                        column: 4,
+                        column_span: 6,
+                        row: 8,
+                        row_span: 6,
+                    },
+                );
+            });
+            let ops = state.pending_ops();
+            assert_eq!(ops.len(), 1, "{ops:?}");
+            let LayoutOp::UpdateWidget { tab_id, widget } = &ops[0] else {
+                panic!("expected a widget update, got {ops:?}");
+            };
+            assert_eq!(tab_id, "tab-1");
+            assert_eq!(widget.geometry.row, 8);
+            state.cancel();
+            assert!(state.pending_ops().is_empty());
+        });
     }
 }
