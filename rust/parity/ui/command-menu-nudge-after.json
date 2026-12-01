@@ -488,27 +488,10 @@
             "pad": "0px"
           },
           {
-            "tag": "img",
-            "cls": "t-avatar-image",
-            "rect": {
-              "x": 1051.36,
-              "y": 124,
-              "w": 16,
-              "h": 16
-            },
-            "bg": "rgba(0, 0, 0, 0)",
-            "radius": "0px",
-            "fs": "12px",
-            "fw": "400",
-            "color": "color(display-p3 0.236 0.202 0",
-            "pos": "static",
-            "pad": "0px"
-          },
-          {
             "tag": "span",
             "cls": "t-avatar-fallback",
             "rect": {
-              "x": 1067.36,
+              "x": 1059.36,
               "y": 124.5,
               "w": 3.28,
               "h": 15
@@ -573,12 +556,12 @@
             "pad": "0px"
           }
         ],
-        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:50b7d448-edf4-4007-aa86-5e4d6766a4a2\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-brown12); --tw-avatar-background: var(--t-color-brown4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><img class=\"t-avatar-image\" alt=\"Initech\" src=\"https://twenty-icons.com/initech.com\"><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">I</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Initech</span><span class=\"command-menu-item-description\">Company</span></span><!----></",
+        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:50b7d448-edf4-4007-aa86-5e4d6766a4a2\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-brown12); --tw-avatar-background: var(--t-color-brown4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">I</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Initech</span><span class=\"command-menu-item-description\">Company</span></span><!----></button>",
         "avatar": {
-          "kind": "img",
-          "src": "https://twenty-icons.com/initech.com",
+          "kind": "letter",
+          "letter": "I",
           "rect": {
-            "x": 1051.36,
+            "x": 1053,
             "y": 124,
             "w": 16,
             "h": 16
@@ -586,18 +569,28 @@
           "style": {
             "width": "16px",
             "height": "16px",
-            "borderRadius": "0px",
-            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "4px",
+            "backgroundColor": "color(display-p3 0.934 0.897 0.855)",
             "fontSize": "12px",
             "fontWeight": "400",
-            "color": "color(display-p3 0.236 0.202 0.183)"
-          }
+            "color": "color(display-p3 0.236 0.202 0.183)",
+            "padding": "0px",
+            "margin": "0px",
+            "textAlign": "start",
+            "lineHeight": "normal"
+          },
+          "glyphStyle": {
+            "fs": "12px",
+            "fw": "500",
+            "color": "color(display-p3 0.236 0.2"
+          },
+          "svg": null
         },
         "leafs": [
           {
             "t": "I",
             "rect": {
-              "x": 1067.36,
+              "x": 1059.36,
               "y": 124.5,
               "w": 3.28,
               "h": 15
@@ -694,27 +687,10 @@
             "pad": "0px"
           },
           {
-            "tag": "img",
-            "cls": "t-avatar-image",
-            "rect": {
-              "x": 1048.75,
-              "y": 158,
-              "w": 16,
-              "h": 16
-            },
-            "bg": "rgba(0, 0, 0, 0)",
-            "radius": "0px",
-            "fs": "12px",
-            "fw": "400",
-            "color": "color(display-p3 0.234 0.132 0",
-            "pos": "static",
-            "pad": "0px"
-          },
-          {
             "tag": "span",
             "cls": "t-avatar-fallback",
             "rect": {
-              "x": 1064.75,
+              "x": 1056.73,
               "y": 158.5,
               "w": 8.52,
               "h": 15
@@ -779,12 +755,12 @@
             "pad": "0px"
           }
         ],
-        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:7115bb69-163b-48d3-a442-2c8ad82cf9c7\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-purple12); --tw-avatar-background: var(--t-color-purple4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><img class=\"t-avatar-image\" alt=\"Acme Corp\" src=\"https://twenty-icons.com/acme.com\"><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">A</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Acme Corp</span><span class=\"command-menu-item-description\">Company</span></span><!----",
+        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:7115bb69-163b-48d3-a442-2c8ad82cf9c7\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-purple12); --tw-avatar-background: var(--t-color-purple4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">A</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Acme Corp</span><span class=\"command-menu-item-description\">Company</span></span><!----></button>",
         "avatar": {
-          "kind": "img",
-          "src": "https://twenty-icons.com/acme.com",
+          "kind": "letter",
+          "letter": "A",
           "rect": {
-            "x": 1048.75,
+            "x": 1053,
             "y": 158,
             "w": 16,
             "h": 16
@@ -792,18 +768,28 @@
           "style": {
             "width": "16px",
             "height": "16px",
-            "borderRadius": "0px",
-            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "4px",
+            "backgroundColor": "color(display-p3 0.937 0.888 0.981)",
             "fontSize": "12px",
             "fontWeight": "400",
-            "color": "color(display-p3 0.234 0.132 0.363)"
-          }
+            "color": "color(display-p3 0.234 0.132 0.363)",
+            "padding": "0px",
+            "margin": "0px",
+            "textAlign": "start",
+            "lineHeight": "normal"
+          },
+          "glyphStyle": {
+            "fs": "12px",
+            "fw": "500",
+            "color": "color(display-p3 0.234 0.1"
+          },
+          "svg": null
         },
         "leafs": [
           {
             "t": "A",
             "rect": {
-              "x": 1064.75,
+              "x": 1056.73,
               "y": 158.5,
               "w": 8.52,
               "h": 15
@@ -6306,27 +6292,10 @@
             "pad": "0px"
           },
           {
-            "tag": "img",
-            "cls": "t-avatar-image",
-            "rect": {
-              "x": 1051.36,
-              "y": 124,
-              "w": 16,
-              "h": 16
-            },
-            "bg": "rgba(0, 0, 0, 0)",
-            "radius": "0px",
-            "fs": "12px",
-            "fw": "400",
-            "color": "color(display-p3 0.236 0.202 0",
-            "pos": "static",
-            "pad": "0px"
-          },
-          {
             "tag": "span",
             "cls": "t-avatar-fallback",
             "rect": {
-              "x": 1067.36,
+              "x": 1059.36,
               "y": 124.5,
               "w": 3.28,
               "h": 15
@@ -6391,12 +6360,12 @@
             "pad": "0px"
           }
         ],
-        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:50b7d448-edf4-4007-aa86-5e4d6766a4a2\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-brown12); --tw-avatar-background: var(--t-color-brown4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><img class=\"t-avatar-image\" alt=\"Initech\" src=\"https://twenty-icons.com/initech.com\"><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">I</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Initech</span><span class=\"command-menu-item-description\">Company</span></span><!----></",
+        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:50b7d448-edf4-4007-aa86-5e4d6766a4a2\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-brown12); --tw-avatar-background: var(--t-color-brown4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">I</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Initech</span><span class=\"command-menu-item-description\">Company</span></span><!----></button>",
         "avatar": {
-          "kind": "img",
-          "src": "https://twenty-icons.com/initech.com",
+          "kind": "letter",
+          "letter": "I",
           "rect": {
-            "x": 1051.36,
+            "x": 1053,
             "y": 124,
             "w": 16,
             "h": 16
@@ -6404,18 +6373,28 @@
           "style": {
             "width": "16px",
             "height": "16px",
-            "borderRadius": "0px",
-            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "4px",
+            "backgroundColor": "color(display-p3 0.934 0.897 0.855)",
             "fontSize": "12px",
             "fontWeight": "400",
-            "color": "color(display-p3 0.236 0.202 0.183)"
-          }
+            "color": "color(display-p3 0.236 0.202 0.183)",
+            "padding": "0px",
+            "margin": "0px",
+            "textAlign": "start",
+            "lineHeight": "normal"
+          },
+          "glyphStyle": {
+            "fs": "12px",
+            "fw": "500",
+            "color": "color(display-p3 0.236 0.2"
+          },
+          "svg": null
         },
         "leafs": [
           {
             "t": "I",
             "rect": {
-              "x": 1067.36,
+              "x": 1059.36,
               "y": 124.5,
               "w": 3.28,
               "h": 15
@@ -6512,27 +6491,10 @@
             "pad": "0px"
           },
           {
-            "tag": "img",
-            "cls": "t-avatar-image",
-            "rect": {
-              "x": 1048.75,
-              "y": 158,
-              "w": 16,
-              "h": 16
-            },
-            "bg": "rgba(0, 0, 0, 0)",
-            "radius": "0px",
-            "fs": "12px",
-            "fw": "400",
-            "color": "color(display-p3 0.234 0.132 0",
-            "pos": "static",
-            "pad": "0px"
-          },
-          {
             "tag": "span",
             "cls": "t-avatar-fallback",
             "rect": {
-              "x": 1064.75,
+              "x": 1056.73,
               "y": 158.5,
               "w": 8.52,
               "h": 15
@@ -6597,12 +6559,12 @@
             "pad": "0px"
           }
         ],
-        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:7115bb69-163b-48d3-a442-2c8ad82cf9c7\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-purple12); --tw-avatar-background: var(--t-color-purple4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><img class=\"t-avatar-image\" alt=\"Acme Corp\" src=\"https://twenty-icons.com/acme.com\"><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">A</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Acme Corp</span><span class=\"command-menu-item-description\">Company</span></span><!----",
+        "html": "<button class=\"command-menu-item\" type=\"button\" id=\"record:company:7115bb69-163b-48d3-a442-2c8ad82cf9c7\" role=\"option\" aria-selected=\"false\"><span class=\"command-menu-item-start\"><span style=\"display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; block-size: 16px; inline-size: 16px; font-size: 12px; --tw-avatar-color: var(--t-color-purple12); --tw-avatar-background: var(--t-color-purple4); --tw-avatar-border: none;\" class=\"t-avatar-root\" data-size=\"md\" data-shape=\"square\"><!----><span style=\"display: flex; font-weight: var(--t-font-weight-medium)\" class=\"t-avatar-fallback\" aria-hidden=\"true\">A</span></span></span><span class=\"command-menu-item-label\"><span class=\"command-menu-item-text\">Acme Corp</span><span class=\"command-menu-item-description\">Company</span></span><!----></button>",
         "avatar": {
-          "kind": "img",
-          "src": "https://twenty-icons.com/acme.com",
+          "kind": "letter",
+          "letter": "A",
           "rect": {
-            "x": 1048.75,
+            "x": 1053,
             "y": 158,
             "w": 16,
             "h": 16
@@ -6610,18 +6572,28 @@
           "style": {
             "width": "16px",
             "height": "16px",
-            "borderRadius": "0px",
-            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "4px",
+            "backgroundColor": "color(display-p3 0.937 0.888 0.981)",
             "fontSize": "12px",
             "fontWeight": "400",
-            "color": "color(display-p3 0.234 0.132 0.363)"
-          }
+            "color": "color(display-p3 0.234 0.132 0.363)",
+            "padding": "0px",
+            "margin": "0px",
+            "textAlign": "start",
+            "lineHeight": "normal"
+          },
+          "glyphStyle": {
+            "fs": "12px",
+            "fw": "500",
+            "color": "color(display-p3 0.234 0.1"
+          },
+          "svg": null
         },
         "leafs": [
           {
             "t": "A",
             "rect": {
-              "x": 1064.75,
+              "x": 1056.73,
               "y": 158.5,
               "w": 8.52,
               "h": 15

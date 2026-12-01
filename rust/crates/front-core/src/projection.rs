@@ -20,6 +20,8 @@ pub struct ObjectMetadata {
     #[serde(default)]
     pub icon: Option<String>,
     #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
     pub is_active: bool,
     #[serde(default)]
     pub is_system: bool,

@@ -29,6 +29,7 @@ use front_ui::components::overlay_support::release_scroll_lock;
 use front_ui::components::overlay_support::remove_overlay;
 #[cfg(target_arch = "wasm32")]
 use front_ui::components::overlay_support::restore_modal_background;
+use front_ui::icons::color::object_icon_color;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconFilter;
@@ -452,6 +453,59 @@ fn searchable_objects(objects: &[ObjectMetadata]) -> Vec<ObjectMetadata> {
     searchable
 }
 
+const CHANNEL_VISIBILITY_CONSTRAINED_OBJECTS: [&str; 10] = [
+    "blocklist",
+    "message",
+    "messageThread",
+    "messageParticipant",
+    "messageChannelMessageAssociation",
+    "messageChannelMessageAssociationMessageFolder",
+    "messageThreadSubscriber",
+    "calendarEvent",
+    "calendarChannelEventAssociation",
+    "calendarEventParticipant",
+];
+
+const ALL_OBJECTS_LABEL: &str = "All objects";
+
+fn object_filter_options(objects: &[ObjectMetadata], show_hidden: bool) -> Vec<ObjectMetadata> {
+    let mut options = objects
+        .iter()
+        .filter(|object| object.is_active)
+        .filter(|object| show_hidden || object.is_searchable)
+        .filter(|object| {
+            !CHANNEL_VISIBILITY_CONSTRAINED_OBJECTS.contains(&object.name_singular.as_str())
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    options.sort_by(|left, right| left.label_singular.cmp(&right.label_singular));
+    options
+}
+
+fn object_filter_icon(object: &ObjectMetadata) -> String {
+    let color = object_icon_color(
+        &object.name_singular,
+        object.color.as_deref(),
+        object.is_system,
+    );
+    icon_def(&object.icon.clone().unwrap_or_default())
+        .or_else(|| icon_def("file"))
+        .map(|def| render_icon(def, 16, IconStroke::Sm, &color))
+        .unwrap_or_default()
+}
+
+fn all_objects_icon() -> String {
+    icon_def("cube")
+        .map(|def| render_icon(def, 16, IconStroke::Sm, "var(--t-color-gray10)"))
+        .unwrap_or_default()
+}
+
+fn check_icon() -> String {
+    icon_def("check")
+        .map(|def| render_icon(def, 16, IconStroke::Md, "currentColor"))
+        .unwrap_or_default()
+}
+
 fn avatar_shape_for_object(singular: &str) -> AvatarShape {
     match singular {
         "person" | "workspaceMember" | "workspace_member" => AvatarShape::Circle,
@@ -613,6 +667,7 @@ pub fn CommandMenu() -> impl IntoView {
     let navigate = StoredValue::new_local(use_navigate());
     let input_ref = NodeRef::<leptos::html::Input>::new();
     let panel_ref = NodeRef::<leptos::html::Aside>::new();
+    let filter_search_ref = NodeRef::<leptos::html::Input>::new();
     let query = RwSignal::new(String::new());
     let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
     let metadata_items = RwSignal::new(Vec::<CommandMenuItem>::new());
@@ -626,6 +681,7 @@ pub fn CommandMenu() -> impl IntoView {
     let filter_object = RwSignal::new(None::<String>);
     let filter_search = RwSignal::new(String::new());
     let filter_open = RwSignal::new(false);
+    let filter_show_hidden = RwSignal::new(false);
     let navigate_for_hotkeys = navigate;
     let access_for_hotkeys = access.clone();
     #[cfg(target_arch = "wasm32")]
@@ -730,6 +786,59 @@ pub fn CommandMenu() -> impl IntoView {
                     .ok()
                     .map(|element| element.focus());
             }
+        }
+    });
+
+    let popup_close_store = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::Event)>::new(
+        move |event: &web_sys::Event| {
+            if !filter_open.get_untracked() {
+                return;
+            }
+            let Some(target) = event.target() else {
+                return;
+            };
+            let Ok(element) = target.dyn_into::<web_sys::Element>() else {
+                return;
+            };
+            let inside_popup = element
+                .closest("#command-menu-filter-popup")
+                .map(|found| found.is_some())
+                .unwrap_or(false);
+            let inside_anchor = element
+                .closest("button[aria-label=\"Filter by object type\"]")
+                .map(|found| found.is_some())
+                .unwrap_or(false);
+            if !inside_popup && !inside_anchor {
+                filter_open.set(false);
+            }
+        },
+    ));
+    if let Some(document) = window.as_ref().and_then(|window| window.document()) {
+        popup_close_store.with_value(|callback| {
+            let _ = document
+                .add_event_listener_with_callback("mousedown", callback.as_ref().unchecked_ref());
+        });
+    }
+    on_cleanup(move || {
+        if let Some(document) = web_sys::window().and_then(|window| window.document()) {
+            popup_close_store.with_value(|callback| {
+                let _ = document.remove_event_listener_with_callback(
+                    "mousedown",
+                    callback.as_ref().unchecked_ref(),
+                );
+            });
+        }
+    });
+    Effect::new(move |_| {
+        if filter_open.get() {
+            crate::app::spawn_scoped(async move {
+                TimeoutFuture::new(0).await;
+                if filter_open.get_untracked() {
+                    if let Some(input) = filter_search_ref.get() {
+                        let _ = input.focus();
+                    }
+                }
+            });
         }
     });
 
@@ -918,14 +1027,16 @@ pub fn CommandMenu() -> impl IntoView {
     let sections = Memo::new(move |_| section_items(items.get()));
     let filter_options = Memo::new(move |_| {
         let needle = filter_search.get().to_lowercase();
-        searchable_objects(&objects.get())
+        object_filter_options(&objects.get(), filter_show_hidden.get())
             .into_iter()
-            .filter(|object| {
-                needle.is_empty()
-                    || object.label_plural.to_lowercase().contains(&needle)
-                    || object.name_singular.to_lowercase().contains(&needle)
+            .filter(|object| object.label_plural.to_lowercase().contains(&needle))
+            .map(|object| {
+                (
+                    object.name_singular.clone(),
+                    object.label_plural.clone(),
+                    object_filter_icon(&object),
+                )
             })
-            .map(|object| (object.name_singular, object.label_plural))
             .collect::<Vec<_>>()
     });
     let indexed_items = Memo::new(move |_| {
@@ -1015,49 +1126,93 @@ pub fn CommandMenu() -> impl IntoView {
                         </button>
                         {move || if filter_open.get() {
                             view! {
-                                <div class="command-menu-filter-popup" role="menu" aria-label="Object">
+                                <div class="command-menu-filter-popup" role="dialog" aria-label="Object" id="command-menu-filter-popup">
                                     <div class="command-menu-filter-header">"Object"</div>
-                                    <input
-                                        class="command-menu-filter-search"
-                                        type="search"
-                                        placeholder="Search"
-                                        aria-label="Search"
-                                        bind:value=filter_search
-                                    />
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        class=move || if filter_object.get().is_none() { "command-menu-filter-option selected" } else { "command-menu-filter-option" }
-                                        on:click=move |_| {
-                                            filter_object.set(None);
-                                            filter_open.set(false);
-                                        }
-                                    >
-                                        "All objects"
-                                    </button>
-                                    <For
-                                        each=move || filter_options.get()
-                                        key=|(singular, _)| singular.clone()
-                                        let((singular, label))
-                                    >
-                                        {
-                                            let class_value = singular.clone();
-                                            let click_value = singular;
+                                    <div class="command-menu-filter-search-container">
+                                        <input
+                                            class="command-menu-filter-search"
+                                            type="search"
+                                            placeholder="Search"
+                                            aria-label="Search"
+                                            node_ref=filter_search_ref
+                                            bind:value=filter_search
+                                        />
+                                    </div>
+                                    <div class="command-menu-filter-separator" role="separator" aria-orientation="horizontal"></div>
+                                    <div class="command-menu-filter-section" role="group">
+                                        {move || if ALL_OBJECTS_LABEL.to_lowercase().contains(&filter_search.get().to_lowercase()) {
                                             view! {
                                                 <button
                                                     type="button"
-                                                    role="menuitem"
-                                                    class=move || if filter_object.get().as_deref() == Some(class_value.as_str()) { "command-menu-filter-option selected" } else { "command-menu-filter-option" }
+                                                    class="command-menu-filter-option"
+                                                    data-selected=move || filter_object.get().is_none().then_some("")
                                                     on:click=move |_| {
-                                                        filter_object.set(Some(click_value.clone()));
+                                                        filter_object.set(None);
                                                         filter_open.set(false);
                                                     }
                                                 >
-                                                    {label}
+                                                    <span class="command-menu-filter-tile">
+                                                        <span class="command-menu-dynamic-icon" inner_html=all_objects_icon()></span>
+                                                    </span>
+                                                    <span class="command-menu-filter-label">{ALL_OBJECTS_LABEL}</span>
+                                                    {move || if filter_object.get().is_none() {
+                                                        view! { <span class="command-menu-filter-check" inner_html=check_icon()></span> }.into_any()
+                                                    } else {
+                                                        view! { <span /> }.into_any()
+                                                    }}
                                                 </button>
+                                            }.into_any()
+                                        } else {
+                                            view! { <span /> }.into_any()
+                                        }}
+                                        <For
+                                            each=move || filter_options.get()
+                                            key=|(singular, _, _)| singular.clone()
+                                            let((singular, label, icon))
+                                        >
+                                            {
+                                                let selected_value = singular.clone();
+                                                let check_value = singular.clone();
+                                                let click_value = singular;
+                                                view! {
+                                                    <button
+                                                        type="button"
+                                                        class="command-menu-filter-option"
+                                                        data-selected=move || (filter_object.get().as_deref() == Some(selected_value.as_str())).then_some("")
+                                                        on:click=move |_| {
+                                                            filter_object.set(Some(click_value.clone()));
+                                                            filter_open.set(false);
+                                                        }
+                                                    >
+                                                        <span class="command-menu-dynamic-icon" inner_html=icon></span>
+                                                        <span class="command-menu-filter-label">{label}</span>
+                                                        {move || if filter_object.get().as_deref() == Some(check_value.as_str()) {
+                                                            view! { <span class="command-menu-filter-check" inner_html=check_icon()></span> }.into_any()
+                                                        } else {
+                                                            view! { <span /> }.into_any()
+                                                        }}
+                                                    </button>
+                                                }
                                             }
-                                        }
-                                    </For>
+                                        </For>
+                                    </div>
+                                    <div class="command-menu-filter-separator" role="separator" aria-orientation="horizontal"></div>
+                                    <div class="command-menu-filter-section">
+                                        <label class="command-menu-filter-row">
+                                            <span class="command-menu-dynamic-icon" inner_html=show_hidden_icon()></span>
+                                            <span class="command-menu-filter-row-label">"Show hidden objects"</span>
+                                            <button
+                                                class="command-menu-filter-switch"
+                                                type="button"
+                                                role="switch"
+                                                aria-label="Show hidden objects"
+                                                aria-checked=move || filter_show_hidden.get().to_string()
+                                                on:click=move |_| filter_show_hidden.update(|shown| *shown = !*shown)
+                                            >
+                                                <span class="command-menu-filter-switch-thumb" aria-hidden="true"></span>
+                                            </button>
+                                        </label>
+                                    </div>
                                 </div>
                             }
                             .into_any()
@@ -1406,6 +1561,49 @@ mod tests {
             avatar_shape_for_object("note"),
             AvatarShape::Square
         ));
+    }
+
+    #[test]
+    fn object_filter_options_reveal_hidden_only_on_demand() {
+        let with_flags = |name: &str, label: &str, searchable: bool| {
+            serde_json::from_value::<ObjectMetadata>(json!({
+                "id": format!("{name}-id"),
+                "nameSingular": name,
+                "namePlural": format!("{name}s"),
+                "labelSingular": label,
+                "labelPlural": format!("{label}s"),
+                "icon": "file",
+                "isActive": true,
+                "isSystem": false,
+                "isRemote": false,
+                "isSearchable": searchable,
+                "isUICreatable": false,
+                "fieldsList": []
+            }))
+            .unwrap()
+        };
+        let objects = vec![
+            with_flags("company", "Company", true),
+            with_flags("note", "Note", false),
+            with_flags("message", "Message", true),
+        ];
+
+        let visible = object_filter_options(&objects, false);
+        assert_eq!(
+            visible
+                .iter()
+                .map(|object| object.name_singular.as_str())
+                .collect::<Vec<_>>(),
+            vec!["company"]
+        );
+        let shown = object_filter_options(&objects, true);
+        assert_eq!(
+            shown
+                .iter()
+                .map(|object| object.name_singular.as_str())
+                .collect::<Vec<_>>(),
+            vec!["company", "note"]
+        );
     }
 
     #[test]
