@@ -2,10 +2,10 @@
   "counts": {
     "reference": 50,
     "port": 133,
-    "matched": 7,
-    "mismatched": 14,
-    "referenceOnly": 29,
-    "portOnly": 112
+    "matched": 12,
+    "mismatched": 17,
+    "referenceOnly": 21,
+    "portOnly": 104
   },
   "referenceRoot": {
     "x": 1040,
@@ -66,7 +66,7 @@
       "ref": "div.sg7cuz1 \"\"",
       "port": "header.record-side-panel-header \"\"",
       "rect": "dx0 dy0 dw0 dh0",
-      "styles": "position: ref relative / port static"
+      "styles": ""
     },
     {
       "kind": "match",
@@ -85,12 +85,12 @@
       "styles": ""
     },
     {
-      "kind": "diff",
+      "kind": "match",
       "chain": "p.1.0.0.1",
       "ref": "div.svmes4p \"\"",
       "port": "div.side-panel-actions \"\"",
       "rect": "dx0 dy0 dw0 dh0",
-      "styles": "padding: ref 0px / port 0px 0px 0px 4px"
+      "styles": ""
     },
     {
       "kind": "diff",
@@ -120,24 +120,24 @@
       "kind": "port-only",
       "chain": "p.1.0.0.1.0",
       "ref": "",
-      "port": "a.side-panel-icon-button[Expand record]",
-      "rect": "x1380 y11.5 24x24",
+      "port": "span.side-panel-page-info",
+      "rect": "x1376 y11.5 0x24",
       "styles": ""
     },
     {
       "kind": "diff",
       "chain": "p.1.0.0.1.1",
       "ref": "button._button_1tycy_1[Expand record] \"\"",
-      "port": "button.side-panel-icon-button[Close side panel] \"\"",
-      "rect": "dx28 dy0 dw0 dh0",
-      "styles": "position: ref relative / port static; backgroundColor: ref rgba(0, 0, 0, 0) / port color(display-p3 0 0 0 / 0.02)"
+      "port": "a.side-panel-icon-button[Expand record] \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
     },
     {
-      "kind": "ref-only",
+      "kind": "match",
       "chain": "p.1.0.0.1.2",
-      "ref": "button._button_1tycy_1[Close side panel]",
-      "port": "",
-      "rect": "x1408 y11.5 24x24",
+      "ref": "button._button_1tycy_1[Close side panel] \"\"",
+      "port": "button.side-panel-icon-button[Close side panel] \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": ""
     },
     {
@@ -173,28 +173,20 @@
       "styles": ""
     },
     {
-      "kind": "port-only",
-      "chain": "p.1.0.0.1.0.0",
-      "ref": "",
-      "port": "span.side-panel-icon-slot",
-      "rect": "x1384 y15.5 16x16",
-      "styles": ""
-    },
-    {
       "kind": "diff",
       "chain": "p.1.0.0.1.1.0",
       "ref": "span._content_1tycy_208 \"\"",
       "port": "span.side-panel-icon-slot \"\"",
-      "rect": "dx28 dy0 dw0 dh0",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": "gap: ref 4px / port normal"
     },
     {
-      "kind": "ref-only",
+      "kind": "diff",
       "chain": "p.1.0.0.1.2.0",
-      "ref": "span._content_1tycy_208",
-      "port": "",
-      "rect": "x1412 y15.5 16x16",
-      "styles": ""
+      "ref": "span._content_1tycy_208 \"\"",
+      "port": "span.side-panel-icon-slot \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "gap: ref 4px / port normal"
     },
     {
       "kind": "port-only",
@@ -237,28 +229,20 @@
       "styles": "overflow: ref hidden / port visible"
     },
     {
-      "kind": "port-only",
-      "chain": "p.1.0.0.1.0.0.0",
-      "ref": "",
-      "port": "svg.tabler-icon",
-      "rect": "x1384 y15.5 16x16",
-      "styles": ""
-    },
-    {
       "kind": "diff",
       "chain": "p.1.0.0.1.1.0.0",
       "ref": "span._icon_1tycy_223 \"\"",
       "port": "svg.tabler-icon \"\"",
-      "rect": "dx28 dy0 dw0 dh0",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": "display: ref flex / port block; overflow: ref visible / port hidden; alignItems: ref center / port normal"
     },
     {
-      "kind": "ref-only",
+      "kind": "diff",
       "chain": "p.1.0.0.1.2.0.0",
-      "ref": "span._icon_1tycy_223",
-      "port": "",
-      "rect": "x1412 y15.5 16x16",
-      "styles": ""
+      "ref": "span._icon_1tycy_223 \"\"",
+      "port": "svg.tabler-icon \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "display: ref flex / port block; overflow: ref visible / port hidden; alignItems: ref center / port normal"
     },
     {
       "kind": "port-only",
@@ -352,48 +336,16 @@
       "kind": "diff",
       "chain": "p.1.0.0.0.0.0.0.0",
       "ref": "div.s1eqqk87 \"\"",
-      "port": "div.side-panel-title-identity \"\"",
-      "rect": "dx0 dy0 dw217.5 dh0",
+      "port": "div.side-panel-identity-group \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": "overflow: ref visible / port hidden"
-    },
-    {
-      "kind": "port-only",
-      "chain": "p.1.0.0.1.0.0.0.0",
-      "ref": "",
-      "port": "path",
-      "rect": "x1386.7 y18.2 2.7x2.7",
-      "styles": ""
-    },
-    {
-      "kind": "port-only",
-      "chain": "p.1.0.0.1.0.0.0.1",
-      "ref": "",
-      "port": "path",
-      "rect": "x1386.7 y26.2 2.7x2.7",
-      "styles": ""
-    },
-    {
-      "kind": "port-only",
-      "chain": "p.1.0.0.1.0.0.0.2",
-      "ref": "",
-      "port": "path",
-      "rect": "x1394.7 y18.2 2.7x2.7",
-      "styles": ""
-    },
-    {
-      "kind": "port-only",
-      "chain": "p.1.0.0.1.0.0.0.3",
-      "ref": "",
-      "port": "path",
-      "rect": "x1394.7 y26.2 2.7x2.7",
-      "styles": ""
     },
     {
       "kind": "diff",
       "chain": "p.1.0.0.1.1.0.0.0",
       "ref": "span._icon_1qwl0_33 \"\"",
       "port": "path \"\"",
-      "rect": "dx32 dy4 dw-8 dh-8",
+      "rect": "dx2.7 dy2.7 dw-13.3 dh-13.3",
       "styles": "display: ref flex / port inline; height: ref 16px / port auto; justifyContent: ref center / port normal; alignItems: ref center / port normal"
     },
     {
@@ -401,15 +353,39 @@
       "chain": "p.1.0.0.1.1.0.0.1",
       "ref": "",
       "port": "path",
-      "rect": "x1416 y19.5 8x8",
+      "rect": "x1386.7 y26.2 2.7x2.7",
       "styles": ""
     },
     {
-      "kind": "ref-only",
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.1.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1394.7 y18.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.1.0.0.3",
+      "ref": "",
+      "port": "path",
+      "rect": "x1394.7 y26.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
       "chain": "p.1.0.0.1.2.0.0.0",
-      "ref": "span._icon_1qwl0_33",
-      "port": "",
-      "rect": "x1412 y15.5 16x16",
+      "ref": "span._icon_1qwl0_33 \"\"",
+      "port": "path \"\"",
+      "rect": "dx4 dy4 dw-8 dh-8",
+      "styles": "display: ref flex / port inline; height: ref 16px / port auto; justifyContent: ref center / port normal; alignItems: ref center / port normal"
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.2.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1416 y19.5 8x8",
       "styles": ""
     },
     {
@@ -573,19 +549,19 @@
       "styles": ""
     },
     {
-      "kind": "diff",
+      "kind": "match",
       "chain": "p.1.0.0.0.0.0.0.0.0",
       "ref": "div.s1dpib2r \"\"",
-      "port": "div.side-panel-identity-group \"\"",
-      "rect": "dx0 dy0 dw69.5 dh0",
-      "styles": "gap: ref normal / port 4px; backgroundColor: ref color(display-p3 0 0 0 / 0.039) / port rgba(0, 0, 0, 0); borderRadius: ref 8px / port 0px; justifyContent: ref center / port normal"
+      "port": "div.side-panel-avatar-slot \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
     },
     {
-      "kind": "ref-only",
+      "kind": "match",
       "chain": "p.1.0.0.0.0.0.0.0.1",
-      "ref": "div.srwdme1",
-      "port": "",
-      "rect": "x1077 y11.5 65.5x24",
+      "ref": "div.srwdme1 \"\"",
+      "port": "div.side-panel-title-text-container \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": ""
     },
     {
@@ -784,24 +760,16 @@
       "kind": "diff",
       "chain": "p.1.0.0.0.0.0.0.0.0.0",
       "ref": "button._root_1bbob_1[Bob Diaz] \"\"",
-      "port": "div.side-panel-avatar-slot \"\"",
-      "rect": "dx-4 dy-4 dw8 dh8",
-      "styles": "position: ref relative / port static; height: ref 16px / port 24px; fontSize: ref 12px / port 13px; color: ref color(display-p3 0.108 0.232 0.277) / port color(display-p3 0.2 0.2 0.2); backgroundColor: ref color(display-p3 0.821 0.941 0.959) / port color(display-p3 0 0 0 / 0.039); borderRadius: ref 50% / port 8px; overflow: ref hidden / port visible"
+      "port": "span.t-avatar-root \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "color: ref color(display-p3 0.108 0.232 0.277) / port color(display-p3 0.36 0.115 0.143); backgroundColor: ref color(display-p3 0.821 0.941 0.959) / port color(display-p3 0.999 0.866 0.866)"
     },
     {
-      "kind": "port-only",
-      "chain": "p.1.0.0.0.0.0.0.0.0.1",
-      "ref": "",
-      "port": "div.side-panel-title-text-container",
-      "rect": "x1077 y11.5 65.5x24",
-      "styles": ""
-    },
-    {
-      "kind": "ref-only",
+      "kind": "match",
       "chain": "p.1.0.0.0.0.0.0.0.1.0",
-      "ref": "h3.shap17u",
-      "port": "",
-      "rect": "x1077 y11.5 65.5x24",
+      "ref": "h3.shap17u \"\"",
+      "port": "h3.side-panel-title-text \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": ""
     },
     {
@@ -960,25 +928,17 @@
       "kind": "diff",
       "chain": "p.1.0.0.0.0.0.0.0.0.0.0",
       "ref": "span._fallback_1bbob_107 \"B\"",
-      "port": "span.t-avatar-root \"\"",
-      "rect": "dx-4 dy-0.5 dw8.1 dh1",
-      "styles": "position: ref static / port relative; height: ref 15px / port 16px; fontWeight: ref 500 / port 600; color: ref color(display-p3 0.108 0.232 0.277) / port color(display-p3 0.36 0.115 0.143); backgroundColor: ref rgba(0, 0, 0, 0) / port color(display-p3 0.999 0.866 0.866); borderRadius: ref 0px / port 50%; overflow: ref visible / port hidden; justifyContent: ref normal / port center; alignItems: ref normal / port center"
+      "port": "span.t-avatar-fallback \"B\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "color: ref color(display-p3 0.108 0.232 0.277) / port color(display-p3 0.36 0.115 0.143)"
     },
     {
-      "kind": "port-only",
-      "chain": "p.1.0.0.0.0.0.0.0.0.1.0",
-      "ref": "",
-      "port": "h3.side-panel-title-text",
-      "rect": "x1077 y11.5 65.5x24",
-      "styles": ""
-    },
-    {
-      "kind": "ref-only",
+      "kind": "diff",
       "chain": "p.1.0.0.0.0.0.0.0.1.0.0",
-      "ref": "div.s1gcxrdc",
-      "port": "",
-      "rect": "x1077 y11.5 65.5x24",
-      "styles": ""
+      "ref": "div.s1gcxrdc \"\"",
+      "port": "div.side-panel-title-label \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "overflow: ref hidden / port visible; justifyContent: ref center / port normal"
     },
     {
       "kind": "port-only",
@@ -1253,27 +1213,11 @@
       "styles": ""
     },
     {
-      "kind": "port-only",
-      "chain": "p.1.0.0.0.0.0.0.0.0.0.0.0",
-      "ref": "",
-      "port": "span.t-avatar-fallback",
-      "rect": "x1057.1 y16 7.9x15",
-      "styles": ""
-    },
-    {
-      "kind": "port-only",
-      "chain": "p.1.0.0.0.0.0.0.0.0.1.0.0",
-      "ref": "",
-      "port": "div.side-panel-title-label",
-      "rect": "x1077 y11.5 65.5x24",
-      "styles": ""
-    },
-    {
-      "kind": "ref-only",
+      "kind": "diff",
       "chain": "p.1.0.0.0.0.0.0.0.1.0.0.0",
-      "ref": "div._typography_qms7s_1",
-      "port": "",
-      "rect": "x1082 y15.5 55.5x16",
+      "ref": "div._typography_qms7s_1 \"Bob Diaz\"",
+      "port": "span.side-panel-title-value \"Bob Diaz\"",
+      "rect": "dx0 dy0 dw0 dh0",
       "styles": ""
     },
     {
@@ -1282,14 +1226,6 @@
       "ref": "svg.tabler-icon",
       "port": "",
       "rect": "x1400 y872 16x16",
-      "styles": ""
-    },
-    {
-      "kind": "port-only",
-      "chain": "p.1.0.0.0.0.0.0.0.0.1.0.0.0",
-      "ref": "",
-      "port": "span.side-panel-title-value",
-      "rect": "x1082 y15.5 55.5x16",
       "styles": ""
     },
     {

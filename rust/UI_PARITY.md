@@ -1310,11 +1310,26 @@ Harnesses owned in this lane:
 - `rust/tools/probe-show-page-avatar.mjs` — synthetic pointer/mouse click on the row and an avatar
   dump (tag / class / aria / style / rect / fontWeight / fallback) on either origin.
 
+- `rust/tools/show-page-diff.mjs` — re-keys the reference subtree onto the port chain (`aside` =
+  `p`), then reports per-chain tag / text / rect / 15 computed-style deltas as `match`, `diff`,
+  `ref-only` or `port-only`. Run against both captures it gives the counts below.
+
 Artifacts: `rust/parity/ui/show-page-reference-2026-12-01.{json,png}` (51 nodes),
 `show-page-nudge-before-2026-12-01.json` (57 nodes), and
 `show-page-nudge-after-2026-12-01.{json,png}` (133 nodes), plus
 `show-page-reference-pagelayouts-2026-12-01.json` (live proof that the reference probe workspace
 answers `getPageLayouts == []`).
+
+`show-page-reference-check-2026-12-01.{json,png}` is a second, independent reference capture taken
+after the porting work (fresh UI sign-in, network log on). It reproduces the first capture node for
+node — 51 nodes, header band `sg7cuz1`, and a zero-child scroll container `s1n20cjt` — so the empty
+reference body is a property of the probe workspace, not a stale capture.
+
+Chain-aligned counts (`show-page-diff.mjs`, reference 50 nodes): before `0` matched / `2` diff /
+`48` reference-only / `55` port-only; after `12` matched / `17` diff / `21` reference-only /
+`104` port-only. The `port-only` surplus is the field-row subtree, which the reference does not
+render here; the surviving `diff` rows are the panel-root drag layer, `record-side-panel-content`
+and `side-panel-show-body` (residuals 1 and 5 below).
 
 Node-by-node header/footer bands (reference `linaria` hash → semantic class, measured):
 
