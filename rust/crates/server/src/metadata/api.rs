@@ -210,6 +210,29 @@ async fn execute_metadata_request(
             return graphql_json_response(StatusCode::OK, &parts.headers, error_payload(&[error]))
         }
     };
+    if selection::is_root_typename(&selected.field, selected.kind) {
+        return graphql_json_response(
+            StatusCode::OK,
+            &parts.headers,
+            json!({
+                "data": {
+                    selected.field.response_key(): selection::root_type_name(selected.kind)
+                }
+            }),
+        );
+    }
+    let mut introspection_errors = selection::introspection_errors(&selected.field, selected.kind);
+    if !introspection_errors.is_empty() {
+        if !has_bearer_token(&parts.headers) {
+            selection::hide_suggestions(&mut introspection_errors);
+        }
+
+        return graphql_json_response(
+            StatusCode::OK,
+            &parts.headers,
+            error_payload(&introspection_errors),
+        );
+    }
     if selected.kind != OperationKind::Subscription && !is_metadata_root_field(&selected.field.name)
     {
         return graphql_json_response(
@@ -803,6 +826,14 @@ mod tests {
         assert_eq!(
             rejected_root_message("createFieldMetadata", OperationKind::Mutation),
             "Cannot query field \"createFieldMetadata\" on type \"Mutation\"."
+        );
+        assert_eq!(
+            rejected_root_message("bogusZzz", OperationKind::Query),
+            "Cannot query field \"bogusZzz\" on type \"Query\"."
+        );
+        assert_eq!(
+            rejected_root_message("__schema", OperationKind::Mutation),
+            "Cannot query field \"__schema\" on type \"Mutation\"."
         );
     }
 
