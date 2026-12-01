@@ -1,0 +1,1205 @@
+{
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-12-01T00:11:47.286Z",
+  "source": "live reference front at http://127.0.0.1:3000",
+  "browser": "Chrome for Testing",
+  "action": "view label not found",
+  "viewport": {
+    "width": 756,
+    "height": 356,
+    "devicePixelRatio": 1
+  },
+  "requests": [
+    {
+      "at": 1796083885438,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796083886506,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation signIn { signIn(email: \\\"probe@local.test\\\", password: \\\"<redacted>\\\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }\",\"variables\":{},\"operationName\":\"signIn\"}",
+      "operationName": "signIn",
+      "operation": "signIn",
+      "variables": {},
+      "selectionSet": "mutation signIn { signIn(email: \"probe@local.test\", password: \"<redacted>\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"
+    },
+    {
+      "at": 1796083886700,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation ex { getAuthTokensFromLoginToken(loginToken: \\\"<redacted-jwt>\\\", origin: \\\"http://127.0.0.1:3000\\\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }\",\"variables\":{},\"operationName\":\"ex\"}",
+      "operationName": "ex",
+      "operation": "ex",
+      "variables": {},
+      "selectionSet": "mutation ex { getAuthTokensFromLoginToken(loginToken: \"<redacted-jwt>\", origin: \"http://127.0.0.1:3000\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+    },
+    {
+      "at": 1796083886722,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796083886722,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796083886722,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796083886796,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796083886796,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796083887136,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"operationName\":\"FindAllViews\"}",
+      "operationName": "FindAllViews",
+      "operation": "FindAllViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE",
+          "KANBAN",
+          "CALENDAR",
+          "LIST"
+        ]
+      },
+      "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796083887177,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"operationName\":\"FindFieldsWidgetViews\"}",
+      "operationName": "FindFieldsWidgetViews",
+      "operation": "FindFieldsWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "FIELDS_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796083887222,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"operationName\":\"FindTableWidgetViews\"}",
+      "operationName": "FindTableWidgetViews",
+      "operation": "FindTableWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE_WIDGET",
+          "KANBAN_WIDGET",
+          "LIST_WIDGET",
+          "CALENDAR_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796083887262,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796083887268,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"filter\":{},\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"lastCursor\":null,\"limit\":60,\"offset\":null},\"operationName\":\"FindManyPeople\"}",
+      "operationName": "FindManyPeople",
+      "operation": "FindManyPeople",
+      "variables": {
+        "filter": {},
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "lastCursor": null,
+        "limit": 60,
+        "offset": null
+      },
+      "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796083887302,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
+      "operationName": "AggregatePeople",
+      "operation": "AggregatePeople",
+      "variables": {
+        "filter": {}
+      },
+      "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+    },
+    {
+      "at": 1796083887349,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796083887334-0.5411960862890897\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "nudge-1796083887334-0.5411960862890897"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+    },
+    {
+      "at": 1796083887361,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796083887334-0.5411960862890897\",\"queryId\":\"person-nudge-1796083887334-0.5411960862890897\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "nudge-1796083887334-0.5411960862890897",
+          "queryId": "person-nudge-1796083887334-0.5411960862890897",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": null,
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "limit": 200,
+              "cursorFilter": null
+            },
+            "fields": {
+              "id": true
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
+    },
+    {
+      "at": 1796083887375,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"filter\":{},\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"lastCursor\":null,\"limit\":60,\"offset\":null},\"operationName\":\"FindManyPeople\"}",
+      "operationName": "FindManyPeople",
+      "operation": "FindManyPeople",
+      "variables": {
+        "filter": {},
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "lastCursor": null,
+        "limit": 60,
+        "offset": null
+      },
+      "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796083887399,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
+      "operationName": "AggregatePeople",
+      "operation": "AggregatePeople",
+      "variables": {
+        "filter": {}
+      },
+      "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+    },
+    {
+      "at": 1796083895484,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796083895484,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3000\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3000"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796083895484,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+    },
+    {
+      "at": 1796083895484,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796083895876,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"operationName\":\"FindAllViews\"}",
+      "operationName": "FindAllViews",
+      "operation": "FindAllViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE",
+          "KANBAN",
+          "CALENDAR",
+          "LIST"
+        ]
+      },
+      "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796083895914,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"operationName\":\"FindFieldsWidgetViews\"}",
+      "operationName": "FindFieldsWidgetViews",
+      "operation": "FindFieldsWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "FIELDS_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796083895959,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"operationName\":\"FindTableWidgetViews\"}",
+      "operationName": "FindTableWidgetViews",
+      "operation": "FindTableWidgetViews",
+      "variables": {
+        "viewTypes": [
+          "TABLE_WIDGET",
+          "KANBAN_WIDGET",
+          "LIST_WIDGET",
+          "CALENDAR_WIDGET"
+        ]
+      },
+      "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
+    },
+    {
+      "at": 1796083895992,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
+    },
+    {
+      "at": 1796083895993,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"filter\":{},\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"lastCursor\":null,\"limit\":60,\"offset\":null},\"operationName\":\"FindManyPeople\"}",
+      "operationName": "FindManyPeople",
+      "operation": "FindManyPeople",
+      "variables": {
+        "filter": {},
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "lastCursor": null,
+        "limit": 60,
+        "offset": null
+      },
+      "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796083896030,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
+      "operationName": "AggregatePeople",
+      "operation": "AggregatePeople",
+      "variables": {
+        "filter": {}
+      },
+      "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+    },
+    {
+      "at": 1796083896061,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796083896057-0.5997364355898781\"}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {
+        "eventStreamId": "nudge-1796083896057-0.5997364355898781"
+      },
+      "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+    },
+    {
+      "at": 1796083896066,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796083896057-0.5997364355898781\",\"queryId\":\"person-nudge-1796083896057-0.5997364355898781\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "operationName": "AddQueryToEventStream",
+      "operation": "AddQueryToEventStream",
+      "variables": {
+        "input": {
+          "eventStreamId": "nudge-1796083896057-0.5997364355898781",
+          "queryId": "person-nudge-1796083896057-0.5997364355898781",
+          "operationSignature": {
+            "objectNameSingular": "person",
+            "variables": {
+              "filter": null,
+              "orderBy": [
+                {
+                  "name": {
+                    "firstName": "AscNullsLast"
+                  }
+                },
+                {
+                  "name": {
+                    "lastName": "AscNullsLast"
+                  }
+                },
+                {
+                  "position": "AscNullsFirst"
+                }
+              ],
+              "limit": 200,
+              "cursorFilter": null
+            },
+            "fields": {
+              "id": true
+            }
+          }
+        }
+      },
+      "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
+    },
+    {
+      "at": 1796083896077,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }\",\"variables\":{\"filter\":{},\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"lastCursor\":null,\"limit\":60,\"offset\":null},\"operationName\":\"FindManyPeople\"}",
+      "operationName": "FindManyPeople",
+      "operation": "FindManyPeople",
+      "variables": {
+        "filter": {},
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ],
+        "lastCursor": null,
+        "limit": 60,
+        "offset": null
+      },
+      "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
+    },
+    {
+      "at": 1796083896104,
+      "method": "POST",
+      "url": "http://127.0.0.1:3000/graphql",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
+      "operationName": "AggregatePeople",
+      "operation": "AggregatePeople",
+      "variables": {
+        "filter": {}
+      },
+      "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
+    }
+  ],
+  "requestsAfterViewOpen": [],
+  "dom": {
+    "url": "http://127.0.0.1:3000/objects/people",
+    "viewport": {
+      "width": 756,
+      "height": 356,
+      "devicePixelRatio": 1
+    },
+    "title": "People",
+    "icons": [],
+    "panels": [],
+    "bodyText": "P\nPeople\n1\nAll People\n\u00b7 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n\u2192\nShowing 1 of 1\nLoad more"
+  },
+  "table": {
+    "headers": [
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "cell-checkbox",
+        "text": "",
+        "rect": {
+          "x": 48,
+          "y": 160,
+          "width": 32,
+          "height": 14
+        },
+        "style": {
+          "display": "flex",
+          "position": "relative",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "NameContact's name",
+        "rect": {
+          "x": 80,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "EmailsContact's Emails",
+        "rect": {
+          "x": 240,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "Created byThe creator of the record",
+        "rect": {
+          "x": 400,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "CompanyContact's company",
+        "rect": {
+          "x": 560,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "PhonesContact's phone numbers",
+        "rect": {
+          "x": 720,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "Creation dateCreation date",
+        "rect": {
+          "x": 880,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "Job TitleContact's job title",
+        "rect": {
+          "x": 1040,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "record-header-cell",
+        "text": "LinkedinContact's Linkedin account",
+        "rect": {
+          "x": 1200,
+          "y": 151,
+          "width": 160,
+          "height": 32
+        },
+        "style": {
+          "display": "block",
+          "position": "relative",
+          "backgroundColor": "color(display-p3 1 1 1)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      },
+      {
+        "tag": "span",
+        "role": "columnheader",
+        "className": "",
+        "text": "",
+        "rect": {
+          "x": 1360,
+          "y": 167,
+          "width": 32,
+          "height": 0
+        },
+        "style": {
+          "display": "flex",
+          "position": "relative",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "0px none color(display-p3 0.6 0.6 0.6)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "4px",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "tag": "div",
+        "role": "row",
+        "className": "record-table-head",
+        "text": "NameContact's nameEmailsContact's EmailsCreated byThe creato",
+        "rect": {
+          "x": 48,
+          "y": 151,
+          "width": 1344,
+          "height": 32
+        },
+        "style": {
+          "display": "grid",
+          "position": "static",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "normal",
+          "transition": "all",
+          "animation": "none",
+          "zIndex": "auto"
+        },
+        "cells": []
+      },
+      {
+        "tag": "div",
+        "role": "row",
+        "className": "record-table-row record-row-link",
+        "text": "BBob Diaz- 3 days ago\u2192",
+        "rect": {
+          "x": 48,
+          "y": 183,
+          "width": 1344,
+          "height": 32
+        },
+        "style": {
+          "display": "grid",
+          "position": "absolute",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "borderBottom": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "borderRadius": "0px",
+          "padding": "0px",
+          "gap": "normal",
+          "transition": "background-color 0.3s",
+          "animation": "none",
+          "zIndex": "auto"
+        },
+        "cells": [
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "cell-checkbox",
+            "text": "",
+            "rect": {
+              "x": 48,
+              "y": 192,
+              "width": 32,
+              "height": 14
+            },
+            "style": {
+              "display": "flex",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "BBob Diaz",
+            "rect": {
+              "x": 80,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "",
+            "rect": {
+              "x": 240,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "-",
+            "rect": {
+              "x": 400,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "",
+            "rect": {
+              "x": 560,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "",
+            "rect": {
+              "x": 720,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "3 days ago",
+            "rect": {
+              "x": 880,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "",
+            "rect": {
+              "x": 1040,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "record-table-cell",
+            "text": "",
+            "rect": {
+              "x": 1200,
+              "y": 183,
+              "width": 160,
+              "height": 32
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          },
+          {
+            "tag": "span",
+            "role": "cell",
+            "className": "",
+            "text": "\u2192",
+            "rect": {
+              "x": 1360,
+              "y": 191,
+              "width": 32,
+              "height": 16
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderBottom": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "padding": "0px 8px",
+              "gap": "normal",
+              "transition": "all",
+              "animation": "none",
+              "zIndex": "auto"
+            }
+          }
+        ]
+      }
+    ],
+    "buttons": [
+      "NNudge workspace",
+      "Search\u2318 K",
+      "P",
+      "Create new",
+      "All People\u00b7 1",
+      "All People",
+      "Person Record Page Fields",
+      "List Members Table",
+      "Table",
+      "Kanban",
+      "Calendar",
+      "List",
+      "Filter",
+      "Sort",
+      "Options",
+      "Add person",
+      "Attachments",
+      "Opportunities",
+      "Linkedin",
+      "Calendar events",
+      "Deleted at",
+      "Avatar File",
+      "Events",
+      "Chats"
+    ]
+  },
+  "screenshot": null
+}

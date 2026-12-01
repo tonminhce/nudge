@@ -442,6 +442,14 @@ pub fn record_cell_content(
     CellContent::Text(display_field_value(field, value))
 }
 
+pub fn view_picker_count_label(total: i64) -> String {
+    format!("· {total}")
+}
+
+pub fn shows_record_table_footer(loaded: usize, total: i64) -> bool {
+    loaded < total.max(0) as usize
+}
+
 pub fn searchable_fields(object: &ObjectMetadata) -> Vec<&FieldMetadata> {
     object
         .fields_list
@@ -1445,5 +1453,20 @@ mod tests {
             )),
             Some(json!([]))
         );
+    }
+
+    #[test]
+    fn the_view_chip_carries_the_only_record_count() {
+        assert_eq!(view_picker_count_label(1), "· 1");
+        assert_eq!(view_picker_count_label(42), "· 42");
+    }
+
+    #[test]
+    fn the_footer_disappears_once_every_row_is_loaded() {
+        assert!(!shows_record_table_footer(1, 1));
+        assert!(!shows_record_table_footer(20, 20));
+        assert!(!shows_record_table_footer(0, 0));
+        assert!(shows_record_table_footer(20, 21));
+        assert!(shows_record_table_footer(0, 1));
     }
 }
