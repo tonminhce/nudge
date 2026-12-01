@@ -2182,6 +2182,141 @@ Open items (not closed in this lane):
 7. Non-routed `RecordSidePanel` (`side_panel.rs:489-580`) renders header + details only — no footer,
    no `side-panel-page-surface` / `side-panel-show-body` wrappers — so it does not match the routed
    panel the reference corresponds to.
+### Show-page residuals port (feature/show-page-residuals lane, 2026-12-01)
+
+Works the seven open items above. Reference is the read-only Twenty 2.61.0 at
+`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, route `/objects/people`, Bob Diaz row.
+Nudge side is a second read-only `nudge-server` on `:3012` (`NODE_PORT` + `NUDGE_FRONTEND_DIST`
+pointed at this worktree's `crates/front-app/dist`), workspace seeded by
+`rust/tools/seed-show-page-port.mjs` (creds `/tmp/sp-res-port-creds.json`). The lane server uses its
+own database `nudge_show_page_res` on `127.0.0.1:5433`, so the `5444` parity-DB rebuild (new workspace
+`225e7928-607e-438c-b6c2-950a7b675206`) leaves these captures valid; that row's UUID was nevertheless
+set to the reference fixture id `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed` to test item 3, which is what
+`rust/tools/seed-parity-fixture.py` inserts on the shared parity DB.
+
+Harness changes in this lane: `tools/capture-show-page.mjs` emulates
+`prefers-color-scheme` through `Emulation.setEmulatedMedia` (`CAPTURE_MEDIA_SCHEME`) because the
+headless browser reports dark, which made every `color`/`backgroundColor` pair of the earlier
+reference capture (`/tmp/sp-res-ref-2.json`, dark) compare against a light port capture.
+`tools/show-page-diff.mjs` takes `SHOW_PAGE_ALIGN=aside|root` and normalises whichever capture is
+rooted at the `aside`, so a shell-rooted capture is comparable with an aside-rooted one.
+`tools/probe-show-page-actions.mjs` imported `ui-parity-cdp.mjs` from a deleted worktree path, and its
+second-row finder only matched `[role=gridcell]`; the port grid emits `role="cell"`
+(`src/record_index.rs:569`, `src/record_index.rs:689`), so the finder now accepts either and the
+nav/Escape paths became reachable.
+
+Counts are chain-aligned pairs against `/tmp/sp-res-ref-light.json` (50 aside / 51 shell reference
+nodes) with `matched / mismatched / ref-only / port-only`. Before is
+`/tmp/sp-res-port-before.json` (134 nodes, aside-rooted), after is `/tmp/sp-res-port-fixture.json`
+(122/123 nodes, shell-rooted, the reference fixture UUID):
+
+| alignment | before | after |
+| --- | --- | --- |
+| aside | 12 / 17 / 21 / 105 | 14 / 15 / 21 / 93 |
+| root | 12 / 17 / 22 / 105 | 14 / 16 / 21 / 93 |
+
+The intermediate capture with the lane-minted UUID (`/tmp/sp-res-port-after-recovered.json`) scored
+13 / 16 / 21 / 93 aside — the extra mismatch was the avatar tile, which item 3 explains.
+
+Item verdicts:
+
+1. Panel root wrapper — closed for structure, open for positioning. Both frames now mark the shell
+   (`side_panel.rs:637`, `side_panel.rs:983`) with `data-side-panel=""`,
+   `data-click-outside-id="side-panel"` and `data-shrink-from-full-width="false"`, the aside lost
+   the attribute, and the aside's first child is the full-panel drag layer
+   (`side_panel.rs:640`, `side_panel.rs:1001`, CSS `show-page.css:12-19`: absolute, `z-index: 1`,
+   100%x100%, `pointer-events: none`). Measured pairs: shell `400x900` at `x1040 y0` on both sides,
+   drag layer `399x900` at `x1041 y0` on both sides (`dx0 dy0 dw0 dh0`). Remaining delta on `p`:
+   `position: ref static / port fixed`, `zIndex: ref auto / port 21` — the reference root is a
+   static flex child of the page layout that animates `width 0.3s`; ours is an overlay. The port
+   also keeps the 8 px `side-panel-resizer` (`z-index: 2`, last aside child) which the reference does
+   not have; it is the drag affordance the routed panel exposes.
+2. Avatar affordance — open, blocked outside this lane's files. The reference button comes from
+   `RecordIdentifierBarTitle.tsx:89` (`onClick: isAvatarEditable ? () => inputFileRef.current?.click()`)
+   through `HeaderIdentifier.tsx:78` → `getAvatarButtonRender.tsx:23`, and `isAvatarEditable` is
+   `onUploadPicture` from `useRecordImageIdentifierUpload.ts:37`, which requires
+   `imageIdentifierFieldMetadataId` to resolve to a FILES field (person: `avatarFile`,
+   `/tmp/sp-res-ref-person-fields.json`). The port's `ObjectMetadata`
+   (`crates/front-core/src/projection.rs:7-38`) has `label_identifier_field_metadata_id` but no
+   image-identifier id, so the panel cannot pick the upload target; `crates/front-ui` also renders
+   the avatar root as `<span>` (`crates/front-ui/src/components/avatar.rs:205`). Geometry and tile
+   colour already match: tile `24x24` `color(display-p3 0 0 0 / 0.039)` both sides, avatar
+   `16x16` at `x1053 y15.5` both sides.
+3. Avatar hue — closed, was fixture identity. Both sides seed from the record id
+   (`side_panel.rs:432` vs `RecordIdentifierBarTitle.tsx:93`). With the lane row carrying the
+   reference UUID `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, the pair is byte-identical:
+   tile/background `color(display-p3 0.821 0.941 0.959)` and glyph `color(display-p3 0.108 0.232 0.277)`
+   at the same `16x16` box `x1053 y15.5` in `/tmp/sp-res-port-fixture.json` and
+   `/tmp/sp-res-ref-light.json`. The glyph chain `p.0.1.0.0.0.0.0.0.0.0.0.0` scores `match` with zero
+   rect and style delta, and the tile chain `p.0.1.0.0.0.0.0.0.0.0.0` keeps an empty `styles` field
+   with only the `ref button / port span` tag difference from item 2. With the lane-minted UUID the
+   same tile pair differs in both colours (`p3 0.842/0.937/0.977` over `p3 0.108/0.232/0.277`), which
+   is the expected consequence of a different id, not a different mechanism. `side_panel.rs:1202`
+   pins the seed to the record identifier.
+4. Empty-value rendering — closed. `RecordDetails` (`side_panel.rs:365-373`) renders
+   `<div class="side-panel-field-empty">{label}</div>` when the formatted value is blank, per
+   `RecordInlineCellDisplayMode.tsx:95` (`label ?? t\`Empty\``) and `:58-63`
+   (`font.color.light`, `height: 20px`). CSS `show-page.css:282-291`. Live: 5 of 7 rows are empty and
+   each shows its label at `20px`, `color(display-p3 0.702 0.702 0.702)`.
+5. Field order — closed. `is_widget_field` (`side_panel.rs:275`) implements
+   `isFieldMetadataEligibleForFieldsWidget.ts:12-30` (deletedAt, TS_VECTOR, POSITION, non-label `id`,
+   always the label identifier) plus the AVATAR type and the `avatar*` names; `widget_fields`
+   (`side_panel.rs:295`) orders by the object's `FIELDS_WIDGET` view `viewFields.position` over
+   visible+active rows and falls back to metadata declaration order, matching
+   `buildDefaultFieldsWidgetGroups.ts:17-24`. Live DOM order: Company, Linkedin, Emails, Creation
+   date, Job Title, Phones, Created by — not alphabetical. `side_panel.rs:1225` asserts both paths.
+   The reference body itself renders no rows (`s1n20cjt` 399x811 with 0 children in
+   `/tmp/sp-res-ref-light.json`), so this stays source-derived rather than pixel-diffable.
+6. Options menu content — structure closed, content open. The popup
+   (`side_panel.rs:506-518`) carries `role="menu"`, `tabindex="-1"`, `data-side="top"`,
+   `data-align="end"`, `data-click-outside-id="side-panel"`, `data-dropdown-content=""` and nests a
+   `div role="group"`, matching the reference popup outer HTML in `/tmp/sp-res-ref-popup.json`
+   (`<div data-side="top" data-align="end" role="menu" tabindex="-1" … data-dropdown-content>` >
+   `<div role="group">`). Geometry: port popup `200x70`, right edge 1428, bottom 860, i.e. 8 px above
+   the 868 Options button; the reference popup is `200` wide and `850..860` at the same anchor, but
+   its group is empty (`198x8`, 0 children) because the record command actions are not rendered for
+   this record. The port shows Previous/Next record (panel history), so those two items stay the
+   divergence — the command subsystem is not ported. The reference popup's Base UI bookkeeping
+   (`data-open`, `data-instant`, `data-type`, `data-base-ui-focusable`, `aria-labelledby`) is not
+   mimicked: those are library internals with no styling or behaviour here. Radius is still ours
+   (`--t-border-radius-sm`) vs the reference `16px`, owned by the overlays lane.
+7. Non-routed `RecordSidePanel` — closed for wrappers and Escape. It now emits the same shell
+   attributes, the drag layer, `side-panel-page-surface[data-page-surface="side-panel"]`,
+   `side-panel-show-body[data-record-show-page-body]`, the scroller and `PanelFooter`
+   (`side_panel.rs:640-660`), and its Escape handler skips the panel while the popup is open
+   (`side_panel.rs:587`, `side_panel.rs:603-609`) like the routed frame
+   (`side_panel.rs:761-767`). `side_panel.rs:1317` asserts both frames.
+
+Behaviour kept, from `tools/probe-show-page-actions.mjs` against `:3012`. First pass on the seeded
+row (`/tmp/sp-res-port-actions.log`): header title `Bob Diaz`, `Expand record` href
+`/object/person/2c848746-3f25-4d9d-a73f-a33ca9b15694` and the click lands on that route; Close
+restores `/objects/people` and the shell unmounts; the popup opens with both record-nav items
+disabled because that row is the only one the probe could see. Second pass after the `[role=cell]`
+fix (`/tmp/sp-res-port-actions-2.log`), with the fixture row plus two more people: opening a row
+sets the title, clicking `Ada Lovelace` re-titles the panel to `Ada Lovelace`, the popup then
+reports `[["Previous record",false,true],["Next record",true,true]]` — Previous enabled, Next disabled
+because the newly-opened row is the newest entry in the panel history, both with their icons — and
+opens at `200x70` with `right: 1428`, `bottom: 860` against an Options button at `top: 868`
+(8 px gap). Activating `Previous record`
+returns the title to `Bob Diaz` and unmounts the popup; reopening it and pressing Escape reports
+`menuClosedOnEscape: true`, and the panel is still there for the next step to use — clicking
+`Expand record` right after routes to `/object/person/bc41a498-…`. So Escape dismisses the popup
+first and only then the panel (`side_panel.rs:603-609`, `side_panel.rs:761-767`), and the fresh
+fixture row also shows the deep link carrying the reference UUID. `side_panel.rs:1360` asserts the
+popup structure.
+
+Gates: `cargo fmt --all`, `cargo test -j 2 -p nudge-front-app --bins` 245 passed
+(`/tmp/sp-res-gate2-test.log`), `cargo clippy -j 2 -p nudge-front-app --bins --all-targets` exit 0
+with zero warning lines (`/tmp/sp-res-gate2-clippy.log`, first full compile
+`/tmp/sp-res-clippy-recovered.log`).
+
+Still open after this lane: the overlay-vs-static shell position and the extra resizer strip (1),
+the avatar upload affordance (2, needs `imageIdentifierFieldMetadataId` in
+`crates/front-core/src/projection.rs` and a `<button>` root option in `crates/front-ui`), the
+record command-menu items inside the popup (6), the popup radius (6, overlays lane), and the icon
+wrapper spans (`span._content` > `span._icon` > `span._icon_1qwl0` vs our inline `svg.tabler-icon`),
+which keep ~6 header chains misaligned.
+
 ### Drawer column geometry port (feature/drawer-pixel lane, 2026-12-01)
 
 Closes the "App-bar content … drawer nav list" open item of the desktop-grid section for the

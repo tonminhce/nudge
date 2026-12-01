@@ -28,7 +28,7 @@ try {
   await read('expandHref', `(${PANEL}.querySelector('[aria-label="Expand record"]')?.getAttribute("href")) ?? null`);
 
   const other = await session.evaluate(`(() => {
-    const rows = [...document.querySelectorAll('[role=row]')].filter((r) => r.querySelector('[role=gridcell]')).map((r) => (r.innerText ?? "").split(String.fromCharCode(10))[0].trim()).filter((t) => t && t !== "Bob Diaz");
+    const rows = [...document.querySelectorAll('[role=row]')].filter((r) => r.querySelector('[role=gridcell], [role=cell]')).map((r) => (r.innerText ?? "").split(String.fromCharCode(10))[0].trim()).filter((t) => t && t !== "Bob Diaz");
     return rows[0] ?? null;
   })()`);
   await read('secondRow', JSON.stringify(other));

@@ -64,6 +64,12 @@ const session = await openSession({
   height: Number(process.env.CAPTURE_HEIGHT ?? 900),
 });
 
+if (process.env.CAPTURE_MEDIA_SCHEME) {
+  await session.cdp('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-color-scheme', value: process.env.CAPTURE_MEDIA_SCHEME }],
+  });
+}
+
 const wire = [];
 if (process.env.CAPTURE_NETWORK === '1') {
   const seen = new Map();
