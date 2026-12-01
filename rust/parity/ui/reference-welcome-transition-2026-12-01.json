@@ -1,0 +1,39 @@
+{
+  "tokens": {
+    "instant": ".075",
+    "fast": ".15",
+    "normal": ".3",
+    "slow": "1.5"
+  },
+  "email": {
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease"
+  },
+  "emailFocused": {
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease"
+  },
+  "anyInput": {
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease"
+  },
+  "submit": {
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease"
+  },
+  "submitHover": {
+    "transitionProperty": "background",
+    "transitionDuration": "0.1s",
+    "transitionTimingFunction": "ease"
+  },
+  "logoHover": {
+    "transitionProperty": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease"
+  },
+  "url": "http://127.0.0.1:3001/welcome"
+}
