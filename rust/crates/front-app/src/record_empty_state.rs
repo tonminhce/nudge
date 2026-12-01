@@ -61,7 +61,7 @@ pub struct GridEmptyStateInput {
     pub can_add_record: bool,
     pub is_remote: bool,
     pub is_soft_delete_active: bool,
-    pub has_applied_filters: bool,
+    pub total_count: i64,
     pub object_name_singular: String,
     pub label_singular: String,
     pub label_plural: String,
@@ -109,7 +109,7 @@ pub fn resolve_grid_empty_state(input: &GridEmptyStateInput) -> GridEmptyState {
             }),
         };
     }
-    if !input.has_applied_filters {
+    if input.total_count == 0 {
         let (title, subtitle) = if input.object_name_singular == WORKFLOW_RUN_OBJECT_NAME {
             (
                 String::from("No workflow runs yet"),
@@ -431,7 +431,7 @@ mod tests {
             can_add_record: true,
             is_remote: false,
             is_soft_delete_active: false,
-            has_applied_filters: false,
+            total_count: 0,
             object_name_singular: String::from("person"),
             label_singular: String::from("Person"),
             label_plural: String::from("People"),
@@ -542,14 +542,26 @@ mod tests {
     }
 
     #[test]
-    fn applied_filters_switch_to_no_match_copy() {
+    fn an_object_with_records_switches_to_no_match_copy() {
         let mut value = input();
-        value.has_applied_filters = true;
+        value.total_count = 7;
         let state = resolve_grid_empty_state(&value);
         assert_eq!(state.title, "No Person found");
         assert_eq!(
             state.subtitle,
             "No records matching the filter criteria were found."
+        );
+    }
+
+    #[test]
+    fn a_filter_over_an_empty_object_still_prompts_the_first_record() {
+        let mut value = input();
+        value.total_count = 0;
+        let state = resolve_grid_empty_state(&value);
+        assert_eq!(state.title, "Add your first Person");
+        assert_eq!(
+            state.subtitle,
+            "Use our API or add your first Person manually"
         );
     }
 
@@ -750,7 +762,7 @@ mod tests {
     #[test]
     fn a_filtered_empty_state_keeps_the_no_match_placeholder() {
         let mut filtered = input();
-        filtered.has_applied_filters = true;
+        filtered.total_count = 5;
         let html = render_empty_state(&filtered, Scheme::Light);
         assert!(html.contains("No Person found"));
         assert!(html.contains("/images/placeholders/background/no_match_record_bg.png"));

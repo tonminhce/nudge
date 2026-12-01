@@ -151,6 +151,7 @@ struct LoadedRecordPage {
 }
 
 pub const ROW_HEIGHT: usize = 33;
+pub const RECORD_TABLE_SKELETON_ROW_COUNT: usize = 20;
 pub const CREATE_RECORD_MENU_VALUE: &str = "__create_record__";
 pub const CREATE_ANOTHER_MENU_VALUE: &str = "__create_another__";
 pub const EDIT_FORM_MENU_VALUE: &str = "__edit_form__";
@@ -720,6 +721,36 @@ fn record_table_row(
     .into_any()
 }
 
+fn record_table_skeleton_row(state: RecordTableState, index: usize) -> AnyView {
+    view! {
+        <div
+            class="record-table-row record-table-skeleton-row"
+            role="row"
+            aria-hidden="true"
+            style=format!("top: {}px", index * ROW_HEIGHT)
+        >
+            <span class="cell-drag" aria-hidden="true"></span>
+            <span class="cell-checkbox" role="cell"></span>
+            <For
+                each=move || state.columns.get()
+                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
+                let(_field)
+            >
+                {view! {
+                    <span role="cell" class="record-table-cell">
+                        <div class="record-table-cell-display">
+                            <span class="record-skeleton-block"></span>
+                        </div>
+                    </span>
+                }
+                .into_any()}
+            </For>
+            <span role="cell"></span>
+        </div>
+    }
+    .into_any()
+}
+
 #[component]
 pub fn RecordIndexPage() -> impl IntoView {
     let params = use_params_map();
@@ -746,6 +777,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let kanban_more_group = RwSignal::new(None::<Option<String>>);
     let kanban_relation_group_labels = RwSignal::new(HashMap::<String, String>::new());
     let total_count = RwSignal::new(0_i64);
+    let object_total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
     let load_failed = RwSignal::new(false);
@@ -1055,10 +1087,16 @@ pub fn RecordIndexPage() -> impl IntoView {
                 } else {
                     HashMap::new()
                 };
+                let object_total = if page.records.is_empty() {
+                    load_record_total_count(&token, &object, None, &cancellation).await?
+                } else {
+                    page.total_count
+                };
                 Ok::<_, String>((
                     object,
                     record_metadata.view_metadata,
                     page,
+                    object_total,
                     order_by,
                     fields,
                     field_widths,
@@ -1079,6 +1117,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     object,
                     view_metadata,
                     page,
+                    object_total,
                     order_by,
                     fields,
                     field_widths,
@@ -1100,6 +1139,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         loaded_order.set(Some(next_order));
                     }
                     total_count.set(page.total_count);
+                    object_total_count.set(object_total);
                     records.set(page.records);
                     cursor.set(page.cursor);
                     kanban_group_pages.set(page.group_pages);
@@ -2449,14 +2489,13 @@ pub fn RecordIndexPage() -> impl IntoView {
         }) || object
             .as_ref()
             .is_some_and(|object| rules_have_soft_delete_filter(object, &rules));
-        let has_applied_filters = applied_filter.get().is_some();
         resolve_grid_empty_state(&GridEmptyStateInput {
             load_failed: load_failed.get(),
             can_create,
             can_add_record,
             is_remote,
             is_soft_delete_active,
-            has_applied_filters,
+            total_count: object_total_count.get(),
             object_name_singular,
             label_singular,
             label_plural,
@@ -2885,9 +2924,20 @@ pub fn RecordIndexPage() -> impl IntoView {
                 when=move || !loading.get() && (!records.with(|records| records.is_empty()) || view_type.get() == RecordViewType::Kanban)
                 fallback=move || {
                     if loading.get() {
+                        if table_state.columns.get().is_empty() {
+                            return view! { <div class="record-loading" /> }.into_any();
+                        }
                         return view! {
-                            <div class="record-loading">
-                                <div class="record-grid-empty" data-animation="empty-state" data-empty-state="">"Loading records..."</div>
+                            <div class="record-loading record-table-skeleton-host">
+                                <div class="record-table record-table-skeleton" role="table" aria-label="Records" aria-busy="true" style=table_style>
+                                    {record_table_head(table_state, all_visible_selected, on_select_all)}
+                                    <div class="record-table-body record-table-skeleton-body" role="rowgroup"
+                                        style=format!("height: {}px", RECORD_TABLE_SKELETON_ROW_COUNT * ROW_HEIGHT)>
+                                        {move || (0..RECORD_TABLE_SKELETON_ROW_COUNT)
+                                            .map(|index| record_table_skeleton_row(table_state, index))
+                                            .collect_view()}
+                                    </div>
+                                </div>
                             </div>
                         }
                         .into_any();

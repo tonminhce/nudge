@@ -1,0 +1,46 @@
+.record-kanban {
+  display: block;
+}
+
+.record-kanban-board {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 176px);
+  overflow-x: auto;
+}
+
+.record-kanban-header-row {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  height: 40px;
+  background: var(--t-background-primary);
+}
+
+.record-kanban-body {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  width: max-content;
+}
+
+.record-kanban-header-cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: var(--record-board-column-width, 200px);
+  min-width: var(--record-board-column-width, 200px);
+  padding-inline: calc((var(--record-board-column-inset, 17px) - 1px) / 2);
+  border-left: 1px solid var(--t-border-color-light);
+  background: var(--t-background-primary);
+}
+
+.record-kanban-header-cell:first-child {
+  border-left: 0;
+}

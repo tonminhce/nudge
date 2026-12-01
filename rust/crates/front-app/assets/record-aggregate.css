@@ -1,0 +1,21 @@
+.record-table-aggregates .record-aggregate-cell {
+  position: relative;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.record-table-aggregates .record-aggregate-cell:hover {
+  background: var(--t-background-secondary);
+}
+
+.record-aggregate-menu {
+  position: absolute;
+  left: var(--t-spacing-2);
+  bottom: calc(100% + var(--t-spacing-1));
+  z-index: var(--t-last-layer-z-index);
+  overflow: visible;
+}
+
+.record-aggregate-menu .t-menu-root {
+  width: 200px;
+}
