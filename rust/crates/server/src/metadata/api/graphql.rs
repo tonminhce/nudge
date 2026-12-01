@@ -635,7 +635,10 @@ impl<'a> Parser<'a> {
         if self.peek_byte_after_skipping() == Some(b'(') {
             let lits = self.parse_arguments(variables, false, &scope.variables)?;
             self.field_lits.push((name.clone(), lits.clone()));
-            arguments = lits.into_iter().map(|(arg, lit)| (arg, lit.value)).collect();
+            arguments = lits
+                .into_iter()
+                .map(|(arg, lit)| (arg, lit.value))
+                .collect();
         }
 
         self.skip_directives()?;

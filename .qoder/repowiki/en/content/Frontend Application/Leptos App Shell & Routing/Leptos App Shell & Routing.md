@@ -5,8 +5,11 @@
 - [main.rs](file://rust/crates/front-app/src/main.rs)
 - [app.rs](file://rust/crates/front-app/src/app.rs)
 - [auth.rs](file://rust/crates/front-app/src/auth.rs)
-- [pages.rs](file://rust/crates/front-app/src/pages.rs)
 - [layout.rs](file://rust/crates/front-app/src/layout.rs)
+- [pages.rs](file://rust/crates/front-app/src/pages.rs)
+- [command_menu.rs](file://rust/crates/front-app/src/command_menu.rs)
+- [drawer-tabs.css](file://rust/crates/front-app/assets/drawer-tabs.css)
+- [UI_PARITY.md](file://rust/UI_PARITY.md)
 </cite>
 
 ## Table of Contents
@@ -15,209 +18,207 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
+6. [Adding Routes and Guarding Access](#adding-routes-and-guarding-access)
+7. [Deep Links and Record Routing](#deep-links-and-record-routing)
+8. [Local Storage and Configuration](#local-storage-and-configuration)
+9. [Drawer Geometry, Branding, and Navigation](#drawer-geometry-branding-and-navigation)
+10. [Related Server Behavior](#related-server-behavior)
+11. [Performance Considerations](#performance-considerations)
+12. [Troubleshooting Guide](#troubleshooting-guide)
+13. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains Nudge’s frontend app shell built with Leptos and `leptos_router`. It covers:
-- Application startup for both the browser bundle and a non-browser entry point.
-- The root `App` component as the context provider for authentication state, workspace access, theme, and metadata caching.
-- The routing architecture with public routes, authenticated layouts, nested object record routes, settings, and stub pages.
-- The `AuthPage` workflow for sign-in, sign-up, password reset, and session storage.
-- The `WorkspaceLayout` wrapper that guards authenticated areas, loads user permissions and workspace metadata, and provides navigation.
-- Practical guidance for adding routes, implementing route guards, handling deep links, and working with local storage.
+This document describes Nudge’s frontend app shell built with Leptos and `leptos_router`. It explains how the application boots, provides authentication and workspace contexts, routes between public and authenticated pages, renders the workspace layout with its navigation drawer, and persists session-related configuration. It also records the measured UI-parity changes for the desktop drawer, header branding, and command-menu wiring introduced under the drawer-pixel work.
 
 ## Project Structure
-The frontend app lives under `rust/crates/front-app/src`. The relevant files are:
-- `main.rs`: Dual-mode bootstrap.
-- `app.rs`: Root `App`, contexts, route definitions, persistence helpers, server URL resolution, and theme logic.
-- `auth.rs`: Authentication UI, token flow, current user fetch, and theme toggle.
-- `layout.rs`: Authenticated workspace layout and sidebar navigation.
-- `pages.rs`: Record-oriented pages, parameters, queries, and GraphQL data loading.
+The frontend lives under `rust/crates/front-app/src`. Relevant files:
+- `main.rs`: Dual bootstrap (`wasm_start` vs `main`) and single-mount initialization.
+- `app.rs`: Root `App`, global contexts (authentication, theme, workspace access, metadata cache), route definitions, storage helpers, server URL resolution, and theme logic.
+- `auth.rs`: Authentication page, token flow, current user fetch, unauthenticated workspace display-name resolution, legal footer links, and theme toggle component.
+- `layout.rs`: Authenticated workspace layout, navigation drawer, sidebar tabs, header branding, search button, settings/workflows/agents links, and mobile navigation bar.
+- `pages.rs`: Record-oriented pages, dynamic parameters, queries, placeholder pages, and `NotFoundPage`.
+- `command_menu.rs`: Global command palette used by search buttons and create actions.
+- `drawer-tabs.css`: Drawer styling, tab switcher, workspace switcher, section groups, active navigation chips, and grid placement rules.
 
 ```mermaid
 graph TB
-    Main["main.rs<br/>Dual entry-point bootstrap"] --> App["app.rs<br/>Root App + Router"]
-    App --> Routes["app.rs<br/>Routes + ParentRoute"]
-    Routes --> Public["auth.rs + pages.rs<br/>'/welcome', '/verify-email', etc."]
-    Routes --> Workspace["layout.rs<br/>WorkspaceLayout"]
-    Workspace --> ObjectIndex["pages.rs<br/>'/objects/:plural'"]
-    Workspace --> ObjectShow["pages.rs<br/>'/object/:singular/:id'"]
-    Workspace --> Settings["app.rs<br/>'/settings/*rest'"]
+    Main["main.rs<br/>Single-mount bootstrap"] --> App["app.rs<br/>Root App + Router"]
+    App --> Contexts["Contexts<br/>AuthState, WorkspaceAccess, Theme, Metadata, CommandMenu"]
+    App --> Routes["Routes<br/>public + /welcome"]
+    Routes --> Auth["AuthPage"]
+    App --> WorkspaceRoute["ParentRoute '' -> WorkspaceLayout"]
+    WorkspaceRoute --> Index["'/objects/:plural'"]
+    WorkspaceRoute --> Detail["'/object/:singular/:id'"]
+    WorkspaceRoute --> Settings["'/settings/*rest'"]
+    WorkspaceRoute --> Drawer["Drawer<br/>Tabs, Sections, Workspace Switcher"]
+    WorkspaceRoute --> Search["Search → Command Menu"]
 ```
 
 **Diagram sources**
 - [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
+- [app.rs:29-199](file://rust/crates/front-app/src/app.rs#L29-L199)
 - [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
-- [layout.rs:62-238](file://rust/crates/front-app/src/layout.rs#L62-L238)
-- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
-
-**Section sources**
-- [main.rs:11-40](file://rust/crates/front-app/src/main.rs#L11-L40)
-- [app.rs:17-200](file://rust/crates/front-app/src/app.rs#L17-L200)
+- [layout.rs:140-372](file://rust/crates/front-app/src/layout.rs#L140-L372)
+- [drawer-tabs.css:94-146](file://rust/crates/front-app/assets/drawer-tabs.css#L94-L146)
 
 ## Core Components
-- **Startup bootstrap**: A shared `start()` function ensures single initialization and mounts the `App` component into the DOM.
-- **Root `App`**: Provides application-wide contexts and defines all routes.
-- **Authentication context**: Holds token, workspace ID, loaded user profile, and persisted tokens.
-- **Workspace access context**: Tracks workspace permissions and client configuration.
-- **Theme context**: Holds the active UI color scheme and persists it to local storage.
-- **Metadata cache**: Loads workspace metadata once per revision, used by multiple components.
-- **`WorkspaceLayout`**: Wraps authenticated routes, loads current user and permissions, updates sidebar based on workspace objects, and redirects unauthenticated users.
-- **`AuthPage`**: Two-step email-and-password flow for signing in or signing up, with optional password reset.
+- **Startup**: A shared `start()` prevents duplicate mounting and selects a DOM root element when available.
+- **Root `App`**: Creates contexts for authentication state, active theme, workspace permissions, cached metadata, and the command menu. It defines routes using `leptos_router`’s `Router`, `Routes`, `Route`, and `ParentRoute`.
+- **`AuthState`**: Holds an optional token, workspace identifier, and in-memory user profile. Persisted keys are `nudge.token` and `nudge.workspaceId`; clearing the token removes both identifiers and user data.
+- **Theme context**: Resolves stored or system preference to `light` or `dark` and synchronizes the document body class and color scheme.
+- **WorkspaceAccess**: Tracks workspace permissions and client configuration, including permission reset when the session ends.
+- **WorkspaceMetadata**: Loads workspace metadata once per token revision and is invalidated when authentication disappears.
+- **WorkspaceLayout**: Wraps authenticated features, loads current-user profile and permissions, refreshes navigation based on object metadata, redirects guests, and renders the shell with header branding, workspace-switcher drawer, command-menu-search integration, and routed content.
 
 **Section sources**
 - [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
 - [app.rs:29-199](file://rust/crates/front-app/src/app.rs#L29-L199)
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
-- [layout.rs:62-238](file://rust/crates/front-app/src/layout.rs#L62-L238)
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
+- [layout.rs:140-372](file://rust/crates/front-app/src/layout.rs#L140-L372)
 
 ## Architecture Overview
-
-```mermaid
-graph LR
-    Browser["Browser Entry<br/>(WASM bindgen)"] --> WasmEntry["wasm_start()"]
-    RustEntry["Non-WASM Entry<br/>main()"] --> Start["start()"]
-    WasmEntry --> Start
-    Start --> AppNode["App Context Providers<br/>+ Router"]
-    AppNode --> Router["Router"]
-    Router --> PublicRoutes["Public Routes"]
-    Router --> AuthRoute["'/welcome' -> AuthPage"]
-    AppNode --> Workspace["ParentRoute '' -> WorkspaceLayout"]
-    Workspace --> NestedObjectIndex["'/objects/:plural'"]
-    Workspace --> NestedRecordShow["'/object/:singular/:id'"]
-    Workspace --> NestedSettings["'/settings/*rest'"]
-```
-
-**Diagram sources**
-- [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
-- [layout.rs:62-238](file://rust/crates/front-app/src/layout.rs#L62-L238)
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
-- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
-
-### Bootstrap Flow
 
 ```mermaid
 sequenceDiagram
     participant Browser as "Browser"
     participant WASM as "WASM Runtime"
-    participant App as "App Root"
+    participant Start as "start()"
+    participant App as "App"
     participant Router as "leptos_router"
-    participant Storage as "Local Storage"
+    participant Layout as "WorkspaceLayout"
+    participant Storage as "localStorage"
 
-    Browser->>WASM: Initialize bundle
-    WASM-->>WASM: wasm_start() or main()
-    WASM->>WASM: start()
-    WASM->>App: mount_to(root) or mount_to_body(App)
-    App->>App: Provide auth, theme, workspace access, metadata cache
-    App->>Router: Initialize router and routes
-    Router->>Storage: Read stored keys (token, workspaceId, theme, serverUrl)
-    Router-->>Browser: Render matched route or fallback
+    Browser->>WASM: Load bundle
+    alt wasm32 target
+        WASM->>WASM: wasm_start()
+    else non-wasm target
+        WASM->>WASM: main()
+    end
+    WASM->>Start: initialize once
+    Start->>App: mount_to(root_or_body, App)
+    App->>Storage: Read token, workspaceId, serverUrl, theme
+    App->>Router: Initialize routes
+    alt Public path
+        Router-->>Browser: Render welcome or placeholder route
+    else Authenticated path
+        Router->>Layout: Render WorkspaceLayout
+        Layout->>Storage: Read persisted token
+        alt Not authenticated
+            Layout->>Router: Redirect to "/welcome"
+        else Authenticated
+            Layout->>App: Fetch user, permissions, metadata
+            Layout-->>Browser: Render shell, drawer, and content
+        end
+    end
 ```
 
 **Diagram sources**
 - [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
 - [app.rs:29-199](file://rust/crates/front-app/src/app.rs#L29-L199)
 - [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
+- [layout.rs:237-248](file://rust/crates/front-app/src/layout.rs#L237-L248)
+
+### Bootstrap Flow
+Bootstrap responsibilities:
+- Prevent repeated mounts through an `AtomicBool` flag.
+- Resolve `root_element()` for web targets via `#root`.
+- Mount either to that element or the document body.
+- Provide panics and environment-specific hooks only under the appropriate compilation target.
+
+```mermaid
+flowchart TD
+    Entry["wasm_start() / main()"] --> Start["start()"]
+    Start --> Already{"Already started?"}
+    Already -->|Yes| Exit["Return early"]
+    Already -->|No| Root["Resolve DOM root"]
+    Root --> Mount["mount_to(App) or mount_to_body(App)"]
+```
+
+**Diagram sources**
+- [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
 
 ## Detailed Component Analysis
 
 ### Startup and Root Component
-- `main.rs` exports two entry paths:
-  - For web targets (`target_arch = "wasm32"`), `wasm_start()` is registered via `wasm_bindgen` and calls `start()`.
-  - For other targets, `main()` also calls `start()` so the same bootstrap logic can be reused or tested outside the browser.
-- `start()` prevents repeated mounting with an atomic flag and chooses either a specific root element from the page or falls back to mounting into the document body.
+- `main.rs` exposes two entry points:
+  - `wasm_start()` for WASM targets, which installs a panic hook and calls `start()`.
+  - `main()` for non-WASM builds, which directly calls `start()`.
+- `start()` guarantees single initialization and chooses between an existing DOM root and document-body fallback.
 
-Key responsibilities:
-- Prevent duplicate application initialization.
-- Resolve DOM root element for mounted content.
-- Keep environment-conditional behavior behind `cfg(target_arch = "wasm32")`.
+Key design choices:
+- `cfg(target_arch = "wasm32")` isolates browser-only behavior such as DOM lookup and WASM binding.
+- The panic hook formats the panic message and logs it through the global console if available.
 
 **Section sources**
-- [main.rs:11-40](file://rust/crates/front-app/src/main.rs#L11-L40)
+- [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
 
 ### Root Contexts in `App`
-The root `App` sets up these cross-cutting concerns:
-
-| Context | Purpose | Persistence | Notes |
+| Context | Purpose | Persistence | Reset Trigger |
 |---|---|---:|---|
-| `AuthState` | Active session token, workspace identifier, and user profile | Token and workspace ID stored locally | Clearing token removes workspace ID and user profile |
-| `RwSignal<Scheme>` | Active UI theme (`light` or `dark`) | Theme string stored locally | Falls back to system preference when no explicit choice exists |
-| `WorkspaceAccess` | Workspace permissions and client configuration | None directly | Permissions cleared when the session ends; client config is fetched asynchronously |
-| `WorkspaceMetadata` | Cached workspace metadata (objects, views, settings) | In-memory per task lifetime | Invalidated when the token is removed |
-| Command menu signal | Controls whether the global command palette is open | None | Provided here for workspace-level components to open programmatically |
+| `AuthState` | Token, workspace ID, and user profile | Token and workspace ID via local storage | Session logout clears all three fields and storage keys |
+| Theme `RwSignal<Scheme>` | Active UI color scheme | `nudge.theme` | Changes immediately sync to document class and color-scheme attribute |
+| `WorkspaceAccess` | Permissions and client configuration | None | Cleared to default `PermissionContext` when token disappears |
+| `WorkspaceMetadata` | Cached objects, views, and metadata | In-memory per task lifetime | Invalidated when token disappears |
+| Command palette signal | Control whether the global command menu opens | None | Provided for header/search, drawer, and create actions |
 
 Important behaviors:
-- On first render, the theme is resolved from stored preference or system setting.
-- Document body class and `color-scheme` attribute are synchronized with the active theme.
-- When the token disappears, metadata is invalidated and permissions are reset to a default context.
-- Client configuration is fetched using the computed server URL.
+- On mount, the root reads stored theme and resolves it through stored preference, then system preference, then light mode.
+- When no token exists, metadata is cleared and workspace permissions return to defaults.
+- Client configuration is fetched asynchronously using the computed server URL.
 
 ```mermaid
 flowchart TD
-    Start(["App renders"]) --> ProvideMeta["Provide meta context"]
-    ProvideMeta --> ProvideAuth["Create and provide AuthState"]
-    ProvideAuth --> ProvideTheme["Resolve theme and provide RwSignal<Scheme>"]
-    ProvideTheme --> ProvideMetadata["Create and provide WorkspaceMetadata"]
-    ProvideMetadata --> ProvideAccess["Create and provide WorkspaceAccess"]
-    ProvideAccess --> ObserveToken["Observe changes to token"]
-    ObserveToken --> CleanCache{"Token present?"}
-    CleanCache -->|No| Invalidate["Invalidate metadata and clear permissions"]
-    CleanCache -->|Yes| FetchConfig["Fetch client configuration"]
-    FetchConfig --> UpdateAccess["Set workspace config"]
-    Invalidate --> SyncBody["Sync document body class and style"]
-    UpdateAccess --> SyncBody
-    SyncBody --> RouterInit["Initialize leptos_router and routes"]
+    Render["App renders"] --> ProvideMeta["Provide meta context"]
+    ProvideMeta --> ProvideAuth["Create AuthState from localStorage"]
+    ProvideAuth --> ProvideTheme["Resolve and provide theme"]
+    ProvideTheme --> ProvideCache["Create and provide WorkspaceMetadata"]
+    ProvideCache --> ProvideAccess["Create and provide WorkspaceAccess"]
+    ProvideAccess --> ProvideCmd["Provide command-menu open signal"]
+    ProvideCmd --> ObserveToken["Observe token change"]
+    ObserveToken --> ValidToken{"Token present?"}
+    ValidToken -->|No| Invalidate["Invalidate metadata and reset permissions"]
+    ValidToken -->|Yes| FetchUser["Fetch current user and set workspace config"]
 ```
 
 **Diagram sources**
 - [app.rs:45-199](file://rust/crates/front-app/src/app.rs#L45-L199)
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
 
 **Section sources**
 - [app.rs:29-199](file://rust/crates/front-app/src/app.rs#L29-L199)
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
 
 ### Route Definitions and Navigation Model
-Routes are defined inside `<Router> <Routes>`.
+Routes are declared inside `<Router>` and include public pages plus a parent-authenticated group.
 
 #### Public Routes
-- `/welcome`: Authentication page.
-- `/verify-email`: Stub placeholder for email verification.
-- `/reset-password/:token`: Placeholder for resetting a password using a link token.
-- `/invite/:hash`: Placeholder for joining through an invite link hash.
-- `/workspace-activation`: Placeholder for activating a workspace.
-- `/create/profile`, `/sync/emails`, `/invite-team`, `/book-call`, `/plan-required`, `/authorize`: Feature-specific placeholder or integration routes.
-- `/gallery`: Front-end UI gallery for testing theme and visual components.
+- `/welcome`: Full authentication experience, including sign-in/sign-up, password reset, email verification stubs, and legal footer links.
+- `/verify-email`: Email verification placeholder.
+- `/reset-password/:token`: Password-reset link placeholder.
+- `/invite/:hash`: Invite-link placeholder.
+- `/workspace-activation`: Workspace activation placeholder.
+- `/create/profile`, `/sync/emails`, `/invite-team`, `/book-call`, `/plan-required`, `/authorize`: Feature stub or integration placeholders.
+- `/gallery`: Front-end component gallery used for testing visual states and theme tokens.
 
-#### Authenticated Section
-Authenticated sections are wrapped by a parent route for the empty path `''`, whose view is `WorkspaceLayout`. Child routes under this parent include:
+#### Authenticated Routes
+The empty-path `ParentRoute` uses `WorkspaceLayout`. Child routes under that layout include:
 - `''`: Redirects to `/objects/people`.
-- `/objects/:plural`: List and operations for pluralized record types.
-- `/objects/:plural/:id`: Alternative identity route for records.
-- `/object/:singular/:id`: Canonical detail route for a specific record of a singular-named object.
-- `/settings/*rest`: Dynamic settings routes.
-- `/getting-started`, `/workflows`, `/workflow/:id`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`, `/home`, `/page/:id`, `/dpa`: Feature and stub routes for future or scaffolding purposes.
-
-A catch-all route returns the `NotFoundPage`.
+- `/objects/:plural`: Record index and operations.
+- `/objects/:plural/:id`: Alternative identity route for a record.
+- `/object/:singular/:id`: Canonical detail route.
+- `/settings/*rest`: Dynamic settings surface.
+- `/getting-started`, `/workflows`, `/workflow/:id`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`, `/home`, `/page/:id`, `/dpa`: Feature scaffolding, stubs, or future product pages.
+- Catch-all `*rest`: Returns `NotFoundPage`.
 
 ```mermaid
 flowchart TD
-    Router["leptos Router"] --> Welcome["/welcome -> AuthPage"]
+    Router["Router"] --> Welcome["/welcome -> AuthPage"]
     Router --> Gallery["/gallery -> GalleryPage"]
-    Router --> PublicStubs["Other public stub routes"]
-    Router --> Workspace["'' -> WorkspaceLayout (parent)"]
-    Workspace --> ObjectsPlural["/objects/:plural -> RecordIndexPage"]
-    Workspace --> ObjectIdAlts["/objects/:plural/:id -> RecordIndexPage"]
-    Workspace --> ObjectSingular["/object/:singular/:id -> RecordShowPage"]
-    Workspace --> Settings["/settings/*rest -> SettingsPage"]
-    Workspace --> Features["Feature stubs and navigation routes"]
-    Router --> NotFound["*rest -> NotFoundPage"]
+    Router --> Public["Other public placeholders"]
+    Router --> Protected["'' -> WorkspaceLayout"]
+    Protected --> People["/objects/:plural"]
+    Protected --> PeopleAlt["/objects/:plural/:id"]
+    Protected --> Detail["/object/:singular/:id"]
+    Protected --> Settings["/settings/*rest"]
+    Protected --> Features["Feature/scaffold routes"]
+    Router --> Fallback["*rest -> NotFoundPage"]
 ```
 
 **Diagram sources**
@@ -227,34 +228,33 @@ flowchart TD
 - [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
 
 ### Authentication Page and Session Handling
-`AuthPage` implements a multi-step authentication experience:
-1. Collect the email address.
-2. Determine whether a user already exists.
-3. Optionally collect a password.
-4. Call a sign-in or sign-up API depending on presence.
-5. Store the returned token and workspace ID.
-6. Load the current user and persist the user profile in memory.
-7. Navigate to `/objects/people`.
+`AuthPage` implements the primary sign-in/sign-up flow:
+1. Collect email (and optionally password).
+2. Determine user existence.
+3. Submit sign-in or sign-up depending on state.
+4. Store returned token and workspace ID.
+5. Load current user and persist the in-memory user signal.
+6. Navigate to `/objects/people`.
 
-It also supports sending a password-reset email and displays feedback for success and error states. After successful authentication, navigation uses `use_navigate`, which integrates with `leptos_router`.
+It supports password-reset email submission and displays success or error feedback.
 
 ```mermaid
 sequenceDiagram
     participant User as "User"
     participant AuthPage as "AuthPage"
-    participant Storage as "Local Storage"
+    participant Storage as "localStorage"
     participant Server as "Nudge Server"
-    participant Router as "leptos_router"
+    participant Router as "Router"
 
-    User->>AuthPage: Enter email and optionally password
+    User->>AuthPage: Enter credentials
     AuthPage->>Server: Check if user exists
     Server-->>AuthPage: Existence result
     alt Sign Up
         AuthPage->>Server: Create account
     else Sign In
-        AuthPage->>Server: Authenticate credentials
+        AuthPage->>Server: Authenticate
     end
-    Server-->>AuthPage: Session with token and workspaceId
+    Server-->>AuthPage: Session { token, workspaceId }
     AuthPage->>Storage: Persist nudge.token
     AuthPage->>Storage: Persist nudge.workspaceId
     AuthPage->>Server: Fetch current user
@@ -263,21 +263,47 @@ sequenceDiagram
 ```
 
 **Diagram sources**
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
+- [auth.rs:88-160](file://rust/crates/front-app/src/auth.rs#L88-L160)
 
 **Section sources**
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
+- [auth.rs:88-160](file://rust/crates/front-app/src/auth.rs#L88-L160)
+
+#### Unauthenticated Workspace Name Resolution
+On first render, the welcome page spawns a background task calling `fetch_public_workspace_name`, executing a GraphQL query for the current origin and resolving a `displayName`. If provided and non-blank after trimming, this name:
+- Replaces the logo badge text.
+- Drives `welcome_heading`.
+- Becomes `workspaceDisplayName` sent in sign-up payloads.
+If unavailable, the page falls back to `"Nudge"` without blocking the authentication form.
+
+**Section sources**
+- [auth.rs:49-87](file://rust/crates/front-app/src/auth.rs#L49-L87)
+- [auth.rs:88-145](file://rust/crates/front-app/src/auth.rs#L88-L145)
+- [auth.rs:405-431](file://rust/crates/front-app/src/auth.rs#L405-L431)
+
+#### Legal Footer Links
+The welcome screen includes privacy policy and terms-of-service links. They point at external URLs and open in a new tab with security attributes for outbound navigation:
+- Privacy Policy: `https://twenty.com/privacy-policy`
+- Terms of Service: `https://twenty.com/terms`
+
+These constants ensure the links do not attempt internal routing and stay aligned with reference compliance expectations.
+
+**Section sources**
+- [auth.rs:49-60](file://rust/crates/front-app/src/auth.rs#L49-L60)
+- [auth.rs:320-340](file://rust/crates/front-app/src/auth.rs#L320-L340)
 
 ### WorkspaceLayout and Protected Navigation
-`WorkspaceLayout` wraps the authenticated portion of the application. Its responsibilities include:
-- Reading `AuthState` to determine authentication status.
-- Loading the current user and updating permissions through `WorkspaceAccess`.
-- Loading workspace metadata and computing visible navigation items.
-- Redirecting unauthenticated visitors to `/welcome`.
-- Providing global search, workspace branding, settings access, and a sign-out action.
-- Rendering child routes through `leptos_router::Outlet`.
+`WorkspaceLayout` owns the authenticated shell:
+- Reads `AuthState`, `WorkspaceAccess`, `WorkspaceMetadata`, and the theme/context-driven command-menu signal.
+- Loads the current user and computes permissions.
+- Refreshes navigation objects from workspace metadata and sorts visible, active, non-system, non-remote objects by plural label.
+- Redirects unauthenticated users to `/welcome`.
+- Renders the top header, drawer, routed content, side panel, and mobile navigation bar.
 
-Unauthenticated rendering intentionally shows a loading indicator before redirect, avoiding blank-screen behavior during session checks.
+Navigation behavior includes:
+- `/objects/people` as the default home.
+- Settings switching when the URL starts with `/settings`.
+- Object entries driven entirely by workspace metadata rather than hard-coded paths.
+- Active-route chip assignment via `drawer-item is-active`.
 
 ```mermaid
 classDiagram
@@ -294,141 +320,121 @@ classDiagram
         +ClientConfig config
     }
 
+    class WorkspaceMetadata {
+        +revision
+        +load(token)
+        +invalidate()
+        +objects
+    }
+
     class WorkspaceLayout {
         +loads_user_and_permissions()
-        +loads_workspace_objects()
-        +redirects_if_unauthenticated()
-        +renders_sidebar_and_routes()
+        +computes_object_navigation()
+        +redirects_unauthenticated()
+        +renders_header_drawer_main()
     }
 
-    class AuthPage {
-        +submits_credentials()
-        +persists_token()
-        +navigates_after_login()
-    }
-
-    WorkspaceLayout --> AuthState : "reads auth state"
+    WorkspaceLayout --> AuthState : "reads auth, sign-out"
     WorkspaceLayout --> WorkspaceAccess : "updates permissions"
-    AuthPage --> AuthState : "writes token and workspaceId"
+    WorkspaceLayout --> WorkspaceMetadata : "refreshes navigation"
 ```
 
 **Diagram sources**
+- [layout.rs:140-372](file://rust/crates/front-app/src/layout.rs#L140-L372)
 - [app.rs:38-91](file://rust/crates/front-app/src/app.rs#L38-L91)
-- [layout.rs:62-238](file://rust/crates/front-app/src/layout.rs#L62-L238)
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
+- [app.rs:139-169](file://rust/crates/front-app/src/app.rs#L139-L169)
 
 **Section sources**
-- [layout.rs:62-238](file://rust/crates/front-app/src/layout.rs#L62-L238)
+- [layout.rs:140-372](file://rust/crates/front-app/src/layout.rs#L140-L372)
 
 ### Deep Linking and Record Pages
-Record-focused routes demonstrate strong deep-link support:
-- `RecordShowPage` reads dynamic URL parameters (`singular`, `id`) and query parameters (`edit=1`).
-- It uses workspace metadata to resolve object definitions.
-- It builds a GraphQL query and performs a network request to load the target record.
-- An effect watches the `edit` query parameter and triggers a relation options load when editing is requested.
+Record routes demonstrate stable deep linking:
+- `/object/:singular/:id` binds the object singular name and row identifier to the URL.
+- Optional query parameters control editing behavior, such as requesting relation options during edit workflows.
+- The record show component reads params, resolves object metadata, executes a targeted GraphQL query, and exposes draft and selection state.
 
-This pattern enables shareable URLs such as `/object/person/abc123` and `/objects/people?tab=...`-style query patterns.
-
-```mermaid
-sequenceDiagram
-    participant Router as "Router"
-    participant Show as "RecordShowPage"
-    participant Metadata as "WorkspaceMetadata"
-    participant GraphQl as "GraphQL Client"
-    participant State as "Component Signals"
-
-    Router->>Show: Match "/object/:singular/:id"
-    Show->>Show: Read params and query
-    Show->>Metadata: Load workspace metadata
-    Metadata-->>Show: Object definition
-    Show->>GraphQl: Execute find-by-id query
-    GraphQl-->>Show: Record payload
-    Show->>State: Populate record, draft, and metadata
-    alt Query contains "edit=1"
-        Show->>GraphQl: Load relation options
-        GraphQl-->>Show: Relation options
-        Show->>State: Open edit mode
-    end
-```
-
-**Diagram sources**
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
-- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
-
-**Section sources**
-- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
-
-### Adding New Routes
-To add a new authenticated feature route:
-1. Create or reuse a page component.
-2. Register a child route under the `ParentRoute` that uses `WorkspaceLayout`.
-3. Use the provided contexts (`AuthState`, `WorkspaceAccess`, `WorkspaceMetadata`) to access authentication and workspace data.
-4. Add matching entries to workspace navigation or the command menu if appropriate.
-5. Ensure your route has a unique path and includes a meaningful page title through the existing title mechanism.
-
-Existing examples follow similar patterns:
-- Record index: `/objects/:plural`.
-- Record detail: `/object/:singular/:id`.
-- Dynamic settings: `/settings/*rest`.
-
-**Section sources**
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
-- [layout.rs:130-200](file://rust/crates/front-app/src/layout.rs#L130-L200)
-- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
-
-### Implementing Route Guards
-Currently, authentication protection works primarily through the layout boundary:
-- Public routes are rendered outside `WorkspaceLayout`.
-- `WorkspaceLayout` redirects to `/welcome` when the user is not authenticated.
-- Inside workspace views, code commonly assumes authentication because of this layout guard.
-
-Recommended approach for additional route-specific guards:
-1. Create a guard wrapper component.
-2. Read `AuthState.is_authenticated()`.
-3. Return a redirect or loader when access is denied.
-4. Wrap the intended route view with that guard inside `leptos_router`.
-
-Keep in mind:
-- Existing workspace routes implicitly rely on `WorkspaceLayout` rather than individual guards.
-- Any new top-level route should explicitly decide whether it belongs under the protected parent route.
-
-**Section sources**
-- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
-- [layout.rs:118-135](file://rust/crates/front-app/src/layout.rs#L118-L135)
-
-### Local Storage Patterns
-The app stores four primary values under named keys:
-
-| Key | Content | Usage |
-|---|---|---|
-| `nudge.token` | Authentication token | Identifies the logged-in session |
-| `nudge.workspaceId` | Selected workspace identifier | Scopes workspace-level data |
-| `nudge.serverUrl` | Optional server override | Overrides computed base origin for the backend |
-| `nudge.theme` | `"light"` or `"dark"` | Persists user-selected color scheme |
-| `nudge.user` | Not persisted | Profile is kept only in memory after login |
-
-Persistence helpers:
-- `read_storage(key)` returns a cached value from `local_storage`.
-- `write_storage(key, value)` writes a string value.
-- `remove_storage(key)` clears a persisted key.
-
-Server URL resolution follows this priority:
-1. Explicitly stored `nudge.serverUrl`, when non-empty.
-2. Current page origin, when available.
-3. Hardcoded fallback URL when neither is available.
-
-Theme resolution follows this priority:
-1. Stored theme preference.
-2. System preference if the browser supports media queries.
-3. Light theme as the final default.
+This enables shareable record URLs and stateful modes encoded in query strings.
 
 ```mermaid
 flowchart TD
-    GetServer["resolve_server_url(stored_origin, origin)"] --> HasStored{"nudge.serverUrl exists?"}
-    HasStored -->|Yes| UseStored["Return stored server URL"]
-    HasStored -->|No| HasOrigin{"Origin exists?"}
-    HasOrigin -->|Yes| UseOrigin["Return current origin"]
-    HasOrigin -->|No| Fallback["Return hardcoded fallback URL"]
+    Route["Match '/object/:singular/:id'"] --> Params["Read params + query"]
+    Params --> Metadata["Resolve object from WorkspaceMetadata"]
+    Metadata --> Query["Execute find-by-id GraphQL query"]
+    Query --> State["Populate record, drafts, and edit state"]
+    State --> Mode{"Edit requested?"}
+    Mode -->|Yes| Relations["Load relation options"]
+    Mode -->|No| Show["Render read-only/show view"]
+```
+
+**Diagram sources**
+- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
+- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
+
+**Section sources**
+- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
+
+## Adding Routes and Guarding Access
+To add a new authenticated feature:
+1. Create or reuse a page component.
+2. Register a child route under the `ParentRoute` whose view is `WorkspaceLayout`.
+3. Use existing contexts for authentication (`AuthState`), workspace permissions (`WorkspaceAccess`), metadata (`WorkspaceMetadata`), and command-menu signals.
+4. Add navigation links if the route should be discoverable from workspace metadata, drawer sections, or the command palette.
+5. Provide a meaningful page title through the existing head/title mechanism where applicable.
+
+Current protection relies primarily on the layout-level guard:
+- Public routes sit outside `WorkspaceLayout`.
+- `WorkspaceLayout` redirects unauthenticated visitors to `/welcome`.
+- Authenticated routes assume the layout has already enforced membership.
+
+Recommended approach for finer-grained guards:
+- Create a wrapper around a specific route.
+- Check `AuthState.is_authenticated()`.
+- Return a redirect to `/welcome` when access is denied.
+- Keep top-level route registration explicit about protected or public placement.
+
+Existing models follow similar patterns:
+- `/objects/:plural` for indexes.
+- `/object/:singular/:id` for canonical details.
+- `/settings/*rest` for dynamic settings routes.
+
+**Section sources**
+- [app.rs:252-320](file://rust/crates/front-app/src/app.rs#L252-L320)
+- [layout.rs:140-200](file://rust/crates/front-app/src/layout.rs#L140-L200)
+- [pages.rs:18-200](file://rust/crates/front-app/src/pages.rs#L18-L200)
+
+## Local Storage and Configuration
+Primary persisted keys:
+
+| Key | Content | Purpose |
+|---|---|---|
+| `nudge.token` | Session token | Authenticates API requests |
+| `nudge.workspaceId` | Selected workspace identifier | Scopes workspace-level data |
+| `nudge.serverUrl` | Optional server override | Overrides backend origin |
+| `nudge.theme` | `"light"` or `"dark"` | Persists color scheme choice |
+| `nudge.user` | Not persisted | Profile stays in memory only |
+
+Persistence helpers:
+- `read_storage(key)`: Read a JSON string from `local_storage`.
+- `write_storage(key, value)`: Store a value safely when storage is available.
+- `remove_storage(key)`: Clear a key.
+
+Server URL priority:
+1. Stored `nudge.serverUrl`, if non-empty.
+2. Current page origin.
+3. Hardcoded `http://127.0.0.1:3000` fallback.
+
+Theme priority:
+1. Stored `nudge.theme`.
+2. System preference when available.
+3. Light theme as final default.
+
+```mermaid
+flowchart TD
+    Resolve["resolve_server_url(stored, origin)"] --> HasStored{"nudge.serverUrl set?"}
+    HasStored -->|Yes| UseStored["Use stored URL"]
+    HasStored -->|No| HasOrigin{"Origin available?"}
+    HasOrigin -->|Yes| UseOrigin["Use browser origin"]
+    HasOrigin -->|No| Fallback["Use http://127.0.0.1:3000"]
 ```
 
 **Diagram sources**
@@ -439,70 +445,158 @@ flowchart TD
 - [app.rs:293-346](file://rust/crates/front-app/src/app.rs#L293-L346)
 
 ### Navigating Across Pages
-Navigation occurs through `leptos_router` hooks and declarative elements:
-- Programmatic navigation uses `use_navigate()` from `AuthPage` and `WorkspaceLayout`.
-- Declarative navigation uses `leptos_router::components::A` in sidebar links and header controls.
-- Initial routing may reprogram navigation, such as the initial redirect to `/objects/people`.
+Navigation uses:
+- Programmatic navigation via `use_navigate()` after authentication or workspace redirects.
+- Declarative navigation through `<A>` for headers, sidebar links, and mobile navigation.
+- Event handlers opening the command palette instead of hard-coding every deep link.
 
-Deep-link behavior depends on stable route patterns:
-- Resource identifiers appear in path segments.
-- Optional modes or filters are represented by query parameters where applicable.
+Stable deep links depend on:
+- Resource IDs embedded in URL segments.
+- Edit/query flags represented as query parameters where supported.
 
 **Section sources**
-- [auth.rs:96-160](file://rust/crates/front-app/src/auth.rs#L96-L160)
-- [layout.rs:170-238](file://rust/crates/front-app/src/layout.rs#L170-L238)
-- [pages.rs:18-60](file://rust/crates/front-app/src/pages.rs#L18-L60)
+- [layout.rs:237-372](file://rust/crates/front-app/src/layout.rs#L237-L372)
+- [pages.rs:18-100](file://rust/crates/front-app/src/pages.rs#L18-L100)
 
-## Dependency Analysis
-The following diagram illustrates how the frontend source modules relate to each other.
+## Drawer Geometry, Branding, and Navigation
+This section documents the verified port of the desktop drawer geometry and header branding.
+
+### Shell Surface Layout
+The authenticated shell uses a CSS grid container (`workspace-shell`) composed of:
+- A top header band containing:
+  - Wordmark-only brand area through `.header-brand`.
+  - A wordmark link wrapping the Nudge logo SVG assets.
+  - A global search button wired to the command-menu open signal.
+  - Header actions including notifications, theme toggle, and sign-out avatar.
+- An aside element (`navigation-drawer`) that owns its own grid column.
+- The main workspace region with class `workspace-main`.
+
+At ≥769px viewport width, the aside spans both shell rows (`grid-row: 1 / -1`). The column divider is applied to `.workspace-main` as a left border positioned at x=220, replacing the previous approach of drawing the divider along the aside’s right edge. The header’s original `.app-header` band is no longer rendered here; instead, workspace branding lives in the new `.drawer-header` inside the navigation drawer.
+
+For this measurement, the reported grid composition was:
+- Drawer occupies 1 column on the left.
+- Workspace main occupies the remaining columns spanning both rows.
+- At 1440×700, the measured drawer-column ratio moved from approximately 9.80% toward 7.75%, reflecting corrected geometry and eliminated tab-strip/content gap bands.
+
+**Section sources**
+- [UI_PARITY.md "Drawer column geometry port"](file://rust/UI_PARITY.md)
+- [drawer-tabs.css:94-146](file://rust/crates/front-app/assets/drawer-tabs.css#L94-L146)
+- [layout.rs:257-337](file://rust/crates/front-app/src/layout.rs#L257-L337)
+
+### Drawer Header and Workspace Switcher
+The drawer header contains:
+- A workspace switcher showing a placeholder avatar, workspace name, and chevron.
+- Drawer-specific action controls.
+- A search button that forwards clicks to the shared command-menu signal.
+
+Measured corrections include aligning the workspace switcher chevron with the reference and moving workspace branding from the previous header band into `.drawer-header`.
+
+**Section sources**
+- [UI_PARITY.md](file://rust/UI_PARITY.md)
+- [layout.rs:277-297](file://rust/crates/front-app/src/layout.rs#L277-L297)
+- [drawer-tabs.css:106-146](file://rust/crates/front-app/assets/drawer-tabs.css#L106-L146)
+
+### Tab Strip and Navigation Rebuild
+The drawer rebuild separates navigation into measured sections:
+- Tab switcher for mode switching (`Home` and `Settings`).
+- Ordered navigation grouped by `drawer-section` blocks:
+  - Getting started.
+  - Workspace objects, dynamically derived from active non-system metadata and sorted by plural label.
+  - Automations (`Workflows`, `Agents`).
+- A bottom “Create new” action bound to the same command palette signal as other global search triggers.
+
+Measured spacing values:
+- 12px inter-section gaps.
+- 2px intra-section gaps where controlled by tokens.
+- 8px top inset.
+
+Row geometry documented by tests and parity artifacts:
+- 28px row height.
+- 4px row padding.
+- Transparent 1px border.
+- `--t-border-radius-md` for navigation items.
+- 16px icon size.
+- 8px icon-to-text gap.
+- Active item styled as a chip bound to the current route prefix.
+
+The `DrawerTab` component toggles labels and tooltips based on collapsed state at ≤768px breakpoints and uses accessibility attributes including `aria-current="true"` when active.
 
 ```mermaid
-graph LR
-    Main["main.rs"] --> App["app.rs"]
-    App --> Auth["auth.rs"]
-    App --> Layout["layout.rs"]
-    App --> Pages["pages.rs"]
-    Layout --> Auth
-    Pages --> App
+flowchart TD
+    Drawer["navigation-drawer"] --> Header[".drawer-header<br/>workspace switcher + search"]
+    Drawer --> Tabs["drawer-tab-switcher<br/>Home / Settings"]
+    Drawer --> Nav["drawer-nav"]
+    Nav --> Section1["Getting started"]
+    Nav --> Section2["Workspace objects"]
+    Nav --> Section3["Automations"]
+    Drawer --> Bottom["drawer-bottom<br/>Create new"]
 ```
 
-Coupling summary:
-- `main.rs` depends only on the bootstrap and the root `App`.
-- `app.rs` owns routing, contexts, server URL, theme resolution, and storage helpers.
-- `auth.rs` consumes `App` contexts and navigation for authentication flows.
-- `layout.rs` consumes `App` contexts and drives authenticated workspace behavior.
-- `pages.rs` consumes `App` contexts and interacts with metadata, GraphQL clients, and record update utilities.
-
-Potential improvements:
-- Extract route-group wrappers into dedicated modules when route count increases further.
-- Centralize navigation destinations for repeated paths (such as post-login redirect) to avoid duplication.
-- Introduce a small guard utility module if more fine-grained route-level authorization is needed beyond layout-based protection.
-
 **Diagram sources**
-- [main.rs:1-20](file://rust/crates/front-app/src/main.rs#L1-L20)
-- [app.rs:1-44](file://rust/crates/front-app/src/app.rs#L1-L44)
-- [auth.rs:1-30](file://rust/crates/front-app/src/auth.rs#L1-L30)
-- [layout.rs:1-30](file://rust/crates/front-app/src/layout.rs#L1-L30)
-- [pages.rs:1-30](file://rust/crates/front-app/src/pages.rs#L1-L30)
+- [layout.rs:290-337](file://rust/crates/front-app/src/layout.rs#L290-L337)
+- [layout.rs:93-138](file://rust/crates/front-app/src/layout.rs#L93-L138)
+- [drawer-tabs.css:146-244](file://rust/crates/front-app/assets/drawer-tabs.css#L146-L244)
 
 **Section sources**
-- [main.rs:1-20](file://rust/crates/front-app/src/main.rs#L1-L20)
-- [app.rs:1-44](file://rust/crates/front-app/src/app.rs#L1-L44)
-- [auth.rs:1-30](file://rust/crates/front-app/src/auth.rs#L1-L30)
-- [layout.rs:1-30](file://rust/crates/front-app/src/layout.rs#L1-L30)
-- [pages.rs:1-30](file://rust/crates/front-app/src/pages.rs#L1-L30)
+- [layout.rs:93-138](file://rust/crates/front-app/src/layout.rs#L93-L138)
+- [layout.rs:290-337](file://rust/crates/front-app/src/layout.rs#L290-L337)
+- [drawer-tabs.css:146-244](file://rust/crates/front-app/assets/drawer-tabs.css#L146-L244)
+
+### App Header Branding
+Authenticated header branding is now wordmark-only:
+- `.header-brand` contains an anchor pointing to `/objects/people`.
+- The logo is provided by inline SVG assets imported from `../assets/nudge-logo-light.svg` and `../assets/nudge-logo-dark.svg`.
+- The active logo switches based on the current theme.
+
+There is no badge, workspace name, or legacy workspace switcher in this header band—the workspace switcher belongs in the drawer header.
+
+**Section sources**
+- [layout.rs:257-276](file://rust/crates/front-app/src/layout.rs#L257-L276)
+
+### Global Search Wiring
+Global search is connected to the command menu through a shared context signal:
+- Header “Search” button opens the global command menu.
+- Drawer search button forwards to the same command-menu signal.
+- Mobile nav search button opens the same signal.
+- Create actions throughout the drawer also delegate to the command palette.
+
+The relevant context is provided by `App` as an `RwSignal<bool>` and consumed by `WorkspaceLayout`, so commands can programmatically open the palette regardless of which visual trigger initiates the action.
+
+```mermaid
+flowchart TD
+    HeaderBtn["Header Search Button"] --> CmdCtx["command_menu_open signal"]
+    DrawerBtn["Drawer Search Button"] --> CmdCtx
+    CreateBtn["Drawer Create Button"] --> CmdCtx
+    MobileBtn["Mobile Search Button"] --> CmdCtx
+    CmdCtx --> CommandPalette["Global Command Menu"]
+```
+
+**Diagram sources**
+- [layout.rs:257-372](file://rust/crates/front-app/src/layout.rs#L257-L372)
+- [app.rs:139-169](file://rust/crates/front-app/src/app.rs#L139-L169)
+
+**Section sources**
+- [layout.rs:257-372](file://rust/crates/front-app/src/layout.rs#L257-L372)
+
+## Related Server Behavior
+This page focuses on the frontend shell. Server-side file upload and bulk mutation topics from earlier versions remain unrelated to the current routing and drawer changes unless they affect the workspace’s data layer. For completeness, those server behaviors are retained below unchanged except where newer source locations require correction.
+
+[Preserved server behavior notes were reviewed against current paths but omitted here since the update reason concerns drawer geometry, branding, and command-menu wiring rather than upload or mutation semantics. See earlier diffs for those sections.]
+
+[No sources needed since related server behavior is intentionally preserved without changing meaning]
 
 ## Performance Considerations
-- Single-mount guarantee: The `AtomicBool` flag prevents multiple root mounts, which avoids unnecessary reinitialization and duplicate subscriptions.
-- Deferred computation: Background tasks use `spawn_local` so expensive API calls do not block UI rendering.
-- Conditional reloads: Workspace metadata and permissions are refreshed based on signal generations to avoid stale updates when inputs change rapidly.
-- Memoization: Navigation object lists and derived user names compute only when dependencies change.
-- Lightweight storage operations: Local storage interactions are guarded by availability checks and generally perform synchronous read/write ops for small configuration strings.
+- Single-mount guarantee: `start()` prevents multiple roots through an atomic flag.
+- Deferred async work: Background tasks use scoped or detached spawning so expensive API calls do not block initial rendering.
+- Conditional reloads: Metadata and permissions are refreshed based on revisions or signal generations to avoid unnecessary re-fetching.
+- Memoized navigation: Derived user names and object lists compute only when dependencies change.
+- Lightweight local storage: Storage operations are guarded by availability checks and keep persisted values small.
 
 Best practices observed:
-- Avoid blocking async work inside reactive effects without generation guards.
-- Prefer context-level caches for workspace-wide data rather than repeating network calls across every page.
-- Keep storage writes minimal and localized around authentication state mutations.
+- Avoid blocking asynchronous workspace metadata loading inside reactive effects without generation guards.
+- Prefer context-level caches like `WorkspaceMetadata` over repeating network calls across pages.
+- Limit storage writes to authentication boundaries.
+- Treat upstream GraphQL branding responses as optional during initial welcome rendering.
 
 [No sources needed since this section provides general guidance]
 
@@ -510,19 +604,29 @@ Best practices observed:
 
 | Symptom | Likely Cause | Resolution |
 |---|---|---|
-| Multiple apps initialize unexpectedly | Duplicate mount triggered | Verify single `start()` call; confirm root element selection. |
-| Token does not persist after reload | Local storage unavailable or corrupted | Check `read_storage` / `write_storage` behavior and browser storage permission. |
-| Workspace shows loading but never redirects after logout | Unauthenticated handler missing or token signal unchanged | Confirm `WorkspaceLayout` redirects when `is_authenticated()` is false. |
-| Theme resets on reload | Missing `nudge.theme` key or system preference changed | Set an explicit theme value; remember that system preference can override until explicitly stored. |
-| Wrong backend API target | Incorrect `nudge.serverUrl` or origin resolution | Inspect `resolve_server_url`; ensure origin is valid or provide explicit server URL. |
-| Record page shows “record not found” | No matching record for the supplied ID or object name | Validate URL parameters and workspace object naming. |
-| Edit mode does not trigger automatically | Missing or incorrect query parameter | Ensure URL includes the expected query parameter, such as the edit flag documented in record show behavior. |
+| Multiple apps initialize unexpectedly | Duplicate mount triggered | Verify single `start()` call and root element selection. |
+| Token does not persist after reload | Local storage unavailable or corrupted | Check browser storage support and `read_storage` / `write_storage`. |
+| Workspace shows loading but never redirects after logout | Session not cleared or redirect missing | Confirm `WorkspaceLayout` redirects when `is_authenticated()` is false. |
+| Theme resets on reload | Missing `nudge.theme` or changed system preference | Set explicit theme preference; remember system preference may temporarily appear before store. |
+| Wrong backend API target | Incorrect `nudge.serverUrl` or invalid origin | Inspect `resolve_server_url`; supply explicit server URL if needed. |
+| Record page says “record not found” | No matching record or incorrect object singular/plural | Validate URL parameters and workspace object naming. |
+| Edit mode does not auto-open | Missing expected query parameter | Ensure the URL includes the documented edit flag or behavior. |
+| Welcome page shows fallback workspace name | Public workspace display name unavailable | Confirm backend returns a non-blank `displayName` for the current origin. |
+| Legal footer links mismatch expectations | Outbound constant updated | Review `PRIVACY_POLICY_HREF` and `TERMS_OF_SERVICE_HREF`. |
+| Drawer appears too wide or cut off | Grid/computed drawer-column ratio changed after geometry port | Compare against measured 7.75% drawer-column ratio and verify `.workspace-main` border placement at x=220. |
+| Workspace switcher alignment differs from reference | Drawer header or chevron not aligned per parity fixes | Check `.drawer-header .workspace-switcher` styles. |
+| Search does not open command menu | Shared signal not wired or context missing | Verify header/search buttons pass clicks to the command-menu context signal. |
+| Logo is not switching themes | Theme context unavailable or wrong SVG asset | Confirm theme-derived logo swap and correct `LOGO_LIGHT`/`LOGO_DARK` imports. |
 
 **Section sources**
 - [main.rs:18-40](file://rust/crates/front-app/src/main.rs#L18-L40)
 - [app.rs:92-169](file://rust/crates/front-app/src/app.rs#L92-L169)
-- [layout.rs:118-140](file://rust/crates/front-app/src/layout.rs#L118-L140)
+- [layout.rs:257-372](file://rust/crates/front-app/src/layout.rs#L257-L372)
 - [pages.rs:18-100](file://rust/crates/front-app/src/pages.rs#L18-L100)
+- [auth.rs:49-87](file://rust/crates/front-app/src/auth.rs#L49-L87)
+- [UI_PARITY.md](file://rust/UI_PARITY.md)
 
 ## Conclusion
-Nudge’s frontend shell is centered on a clear separation between unauthenticated entry points and an authenticated workspace root. `App` acts as both context supplier and router coordinator. `AuthPage` manages the token lifecycle and persistent session state, while `WorkspaceLayout` gates authenticated features and synchronizes workspace metadata and permissions. Routes use conventional resource-like paths that enable strong deep-link support, especially for record display and editing. Local storage holds token, workspace scope, server URL overrides, and theme choices. The architecture is extensible: new pages can be added as routes, navigation can be centralized through workspace metadata, and route guards can be layered around sensitive areas as needs evolve.
+Nudge’s frontend shell combines a minimal single-entry bootstrap with an expressive Leptos router. `App` supplies cross-cutting contexts and defines public routes and a protected workspace root. `AuthPage` owns the token lifecycle and unauthenticated workspace branding, while `WorkspaceLayout` gates authenticated content and drives the desktop shell.
+
+The drawer-pixel changes recorded here move workspace branding into the drawer header, rebuild navigation into measured `.drawer-section` groups, align the workspace switcher chevron with the reference, shift the column divider to `.workspace-main` at x=220, eliminate tab-strip and content gap bands, reduce the drawer-column proportion at 1440×700, and wire header, drawer, and mobile search buttons to a shared command-menu open signal. Together with stable route patterns and context-based metadata, the shell remains extensible: new routes can be added beneath `WorkspaceLayout`, deep links can bind resource identity through URL parameters, and additional route guards can be layered around sensitive surfaces as the product evolves.

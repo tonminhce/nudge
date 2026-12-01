@@ -1,7 +1,7 @@
 # Object Definition API
 
 <cite>
-**Referenced Files in This Document**   
+**Referenced Files in This Document**
 - [README.md](file://README.md)
 - [mod.rs (metadata module)](file://rust/crates/server/src/metadata/mod.rs)
 - [builders.rs (builder orchestration layer)](file://rust/crates/server/src/metadata/builders.rs)
@@ -11,8 +11,10 @@
 - [field_option.rs (field option actions builder)](file://rust/crates/server/src/metadata/builders/field_option.rs)
 - [search_field.rs (search field actions builder)](file://rust/crates/server/src/metadata/builders/search_field.rs)
 - [report.rs (builder validation report types)](file://rust/crates/server/src/metadata/builders/report.rs)
+- [api.rs (GraphQL endpoint routing and pre-dispatch validator selection)](file://rust/crates/server/src/metadata/api.rs)
 - [handlers.rs (GraphQL handlers, including getViews and view loading)](file://rust/crates/server/src/metadata/api/handlers.rs)
 - [views.rs (view DTOs, query shapes, and mutations)](file://rust/crates/server/src/metadata/api/views.rs)
+- [selection.rs (pre-dispatch selection, argument, and variable coercion validator)](file://rust/crates/server/src/metadata/api/selection.rs)
 - [flat.rs (flat module reexports)](file://rust/crates/server/src/metadata/flat.rs)
 - [enums.rs (field, index, relation, and object UI enums)](file://rust/crates/server/src/metadata/flat/enums.rs)
 - [object.rs (object metadata schema)](file://rust/crates/server/src/metadata/flat/object.rs)
@@ -27,18 +29,20 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [View Contract and Loading Behavior](#view-contract-and-loading-behavior)
-7. [Dependency Analysis](#dependency-analysis)
-8. [Performance Considerations](#performance-considerations)
-9. [Troubleshooting Guide](#troubleshooting-guide)
-10. [Conclusion](#conclusion)
+6. [Pre-Dispatch Reference-Type Validation](#pre-dispatch-reference-type-validation)
+7. [View Contract and Loading Behavior](#view-contract-and-loading-behavior)
+8. [Dependency Analysis](#dependency-analysis)
+9. [Performance Considerations](#performance-considerations)
+10. [Troubleshooting Guide](#troubleshooting-guide)
+11. [Conclusion](#conclusion)
 
 ## Introduction
 This document explains the object definition API used at runtime to create and manage custom data objects in Nudge. The system lets applications describe entities such as customers, projects, tickets, or invoices, define their fields, relationships, indexes, permissions, search behavior, and business rules, and then materialize those definitions as live Postgres-backed records.
 
 At a high level:
 - Developers construct **metadata descriptors** describing objects, fields, options, indexes, and search configurations.
-- A **builder pipeline** validates these descriptors against shared constraints.
+- A **pre-dispatch validator** inspects mutation payloads and nested GraphQL selections before variable coercion. Static reference failures answer `200 OK` without executing the mutation; coercable variable problems are returned with HTTP `400 Bad Request` after being collected.
+- A **builder pipeline** validates descriptors against shared constraints and emits concrete actions.
 - Validated builders produce **orchestration actions**, including metadata persistence and downstream migration effects such as DDL changes, search-vector rebuilds, and permission updates.
 - The flat metadata model and its associated **row mappings** load workspace state from Postgres and assemble in-memory maps by universal identifiers, enabling efficient cross-entity references across the application.
 - Queries that return views use a consolidated graph where parent view nodes carry nested `viewFields`, `viewFieldGroups`, `viewFilters`, `viewFilterGroups`, `viewSorts`, and `viewGroups`.
@@ -48,9 +52,11 @@ This capability is part of the metadata engine surface described in the reposito
 **Section sources**
 - [README.md:1-60](file://README.md#L1-L60)
 - [README.md:110-180](file://README.md#L110-L180)
+- [api.rs:195-235](file://rust/crates/server/src/metadata/api.rs#L195-L235)
+- [selection.rs:2583-2641](file://rust/crates/server/src/metadata/api/selection.rs#L2583-L2641)
 
 ## Project Structure
-The object definition API lives primarily under `rust/crates/server/src/metadata`. Its key subdirectories are:
+The object definition API lives primarily under `rust/crates/server/src/metadata`. Its key subdirectories and files are:
 
 | Area | Purpose | Key files |
 |---|---|---|
@@ -58,17 +64,24 @@ The object definition API lives primarily under `rust/crates/server/src/metadata
 | Builder orchestration | Defines the generic entity builder trait, validation contexts, diffing, and action construction helpers | [`builders.rs`](file://rust/crates/server/src/metadata/builders.rs) |
 | Entity-specific builders | Validates and transforms inputs for objects, fields, field options, indexes, and search fields | [`builders/object.rs`](file://rust/crates/server/src/metadata/builders/object.rs), [`builders/field.rs`](file://rust/crates/server/src/metadata/builders/field.rs), [`builders/field_option.rs`](file://rust/crates/server/src/metadata/builders/field_option.rs), [`builders/index.rs`](file://rust/crates/server/src/metadata/builders/index.rs), [`builders/search_field.rs`](file://rust/crates/server/src/metadata/builders/search_field.rs) |
 | Validation reporting | Produces structured per-entity validation errors consumed by API layers | [`builders/report.rs`](file://rust/crates/server/src/metadata/builders/report.rs) |
-| GraphQL API layer | Routes operations and implements view fetching, child loading, and view mutations | [`api/handlers.rs`](file://rust/crates/server/src/metadata/api/handlers.rs), [`api/views.rs`](file://rust/crates/server/src/metadata/api/views.rs) |
+| GraphQL endpoint and pre-dispatch gate | Routes GraphQL requests, performs request-wide type checks, selects operations, and runs pre-dispatch validation | [`api.rs`](file://rust/crates/server/src/metadata/api.rs) |
+| Pre-dispatch validator | Walks selection trees, input objects, enum values, scalar types, required arguments, and variables against a registry before coercion | [`api/selection.rs`](file://rust/crates/server/src/metadata/api/selection.rs) |
+| GraphQL handlers | Dispatches operation names and implements view fetching, child loading, and view mutations | [`api/handlers.rs`](file://rust/crates/server/src/metadata/api/handlers.rs) |
+| View contract | Exposes view DTOs, query shapes, and dedicated view mutations | [`api/views.rs`](file://rust/crates/server/src/metadata/api/views.rs) |
 | Flat metadata model | Runtime-friendly schemas for objects, fields, options, indexes, and related types | [`flat/object.rs`](file://rust/crates/server/src/metadata/flat/object.rs), [`flat/index.rs`](file://rust/crates/server/src/metadata/flat/index.rs), [`flat/enums.rs`](file://rust/crates/server/src/metadata/flat/enums.rs) |
 | Row-to-model mapping | Loads raw database rows and builds in-memory universal-identifier-based maps | [`flat/rows.rs`](file://rust/crates/server/src/metadata/flat/rows.rs) |
 | Cross-entity validation | Shared rules for label identifiers, searchable fields, type compatibility, and permission-related references | [`validate.rs`](file://rust/crates/server/src/metadata/validate.rs) |
 
 ```mermaid
 graph TB
-    MetadataMod["Metadata module<br/>rust/crates/server/src/metadata/mod.rs"] --> BuildersEntry["Builders orchestration<br/>rust/crates/server/src/metadata/builders.rs"]
+    MetadataMod["Metadata module<br/>rust/crates/server/src/metadata/mod.rs"] --> ApiEntrypoint["GraphQL endpoint and pre-dispatch gate<br/>api.rs"]
+    MetadataMod --> BuildersEntry["Builders orchestration<br/>rust/crates/server/src/metadata/builders.rs"]
     MetadataMod --> FlatModel["Flat model<br/>rust/crates/server/src/metadata/flat.rs"]
     MetadataMod --> Validate["Validation utilities<br/>rust/crates/server/src/metadata/validate.rs"]
-    MetadataMod --> ApiLayer["API layer<br/>api/handlers.rs, api/views.rs"]
+
+    ApiEntrypoint --> SelectionValidator["Reference-type validator<br/>api/selection.rs"]
+    ApiEntrypoint --> Handlers["GraphQL handlers<br/>api/handlers.rs"]
+    Handlers --> Views["View contract<br/>api/views.rs"]
 
     BuildersEntry --> ObjectBuilder["Object builder<br/>builders/object.rs"]
     BuildersEntry --> FieldBuilder["Field builder<br/>builders/field.rs"]
@@ -84,6 +97,7 @@ graph TB
 
 **Diagram sources**
 - [mod.rs (metadata module):1-11](file://rust/crates/server/src/metadata/mod.rs#L1-L11)
+- [api.rs:195-235](file://rust/crates/server/src/metadata/api.rs#L195-L235)
 - [handlers.rs (GraphQL handlers):130-200](file://rust/crates/server/src/metadata/api/handlers.rs#L130-L200)
 - [builders.rs (builder orchestration layer):1-40](file://rust/crates/server/src/metadata/builders.rs#L1-L40)
 - [flat.rs (flat module reexports):1-40](file://rust/crates/server/src/metadata/flat.rs#L1-L40)
@@ -127,26 +141,39 @@ Key responsibilities visible in the codebase include:
 - [report.rs (builder validation report types):1-30](file://rust/crates/server/src/metadata/builders/report.rs#L1-L30)
 
 ## Architecture Overview
-The object definition API is best understood as a layered transformation pipeline:
+The object definition API is best understood as a layered transformation pipeline with two validation phases before work reaches the metadata store:
 
-1. **Input**: A client or internal caller constructs a metadata descriptor describing one or more flat entities.
-2. **Builder validation**: Per-entity builders inspect inputs against workspace context, rejecting invalid shapes early.
-3. **Action output**: Success results become concrete actions, such as creating, updating, or deleting a flat entity, or scheduling downstream migrations and validations.
-4. **Execution**: A higher-level orchestrator uses actions to persist metadata, run DDL changes, refresh search indexes, and apply permission/state updates.
-5. **Loading**: At startup or during background work, the system loads database rows and constructs in-memory maps keyed by universal identifiers.
-6. **Runtime access**: Other subsystems resolve relationships using universal identifier maps rather than direct foreign keys alone.
-7. **GraphQL responses**: View queries fetch parent view nodes and then attach only the requested child collections, keeping payloads focused while supporting complex nested view definitions.
+1. **Input**: A client or internal caller constructs a GraphQL request describing one or more metadata entities.
+2. **Pre-dispatch validation**: If the selected root field is exposed for reference checking, the selection tree, nested input objects, arguments, and variables are validated against a static registry. Only purely coercable variable problems set `coerce = true`; static failures do not.
+3. **Response shaping**: Static failures answer HTTP `200 OK` with a JSON `errors` array while coercable variable failures answer HTTP `400 Bad Request`. Requests without a credential-less header are allowed to include GraphQL-style `Did you mean ...?` suggestions.
+4. **Operation dispatch**: After authentication and authorization, the dispatcher routes mutation and query roots to specialized handlers.
+5. **Builder validation**: Per-entity builders inspect inputs against workspace context, rejecting invalid shapes early.
+6. **Action output**: Success results become concrete actions, such as creating, updating, or deleting a flat entity, or scheduling downstream migrations and validations.
+7. **Execution**: A higher-level orchestrator uses actions to persist metadata, run DDL changes, refresh search indexes, and apply permission/state updates.
+8. **Loading**: At startup or during background work, the system loads database rows and constructs in-memory maps keyed by universal identifiers.
+9. **Runtime access**: Other subsystems resolve relationships using universal identifier maps rather than direct foreign keys alone.
+10. **GraphQL responses**: View queries fetch parent view nodes and then attach only the requested child collections, keeping payloads focused while supporting complex nested view definitions.
 
 ```mermaid
 sequenceDiagram
     participant Client as "Caller"
-    participant Handler as "GraphQL handler"
+    participant Endpoint as "GraphQL endpoint<br/>api.rs"
+    participant Validator as "Selection validator<br/>api/selection.rs"
+    participant Handler as "Mutation handler"
     participant Builder as "Entity Actions Builder"
     participant Maps as "Workspace Maps"
     participant Loader as "Row Loader"
     participant Store as "Metadata Store"
 
-    Client->>Handler: getViews(viewTypes), create/update/delete metadata entity
+    Client->>Endpoint: GraphQL request with object/field/index payload
+    Endpoint->>Validator: Validate selection, arguments, and variables
+    alt Selected root requires validation
+        Validator-->>Client: 200 OK with errors when static failures exist
+        Note over Validator,Client: Did-you-mean hints preserved unless<br/>Authorization lacks a non-empty Bearer token
+    else Only coercable variable problems exist
+        Validator-->>Client: 400 Bad Request
+    end
+    Endpoint->>Handler: Dispatch authenticated mutation
     Handler->>Store: Fetch base view or object rows
     Builder->>Maps: Read existing objects, fields, indexes
     Builder->>Builder: Validate input and references
@@ -164,6 +191,9 @@ sequenceDiagram
 ```
 
 **Diagram sources**
+- [api.rs:195-235](file://rust/crates/server/src/metadata/api.rs#L195-L235)
+- [api.rs:656-665](file://rust/crates/server/src/metadata/api.rs#L656-L665)
+- [selection.rs:2583-2641](file://rust/crates/server/src/metadata/api/selection.rs#L2583-L2641)
 - [handlers.rs (GraphQL handlers):143-200](file://rust/crates/server/src/metadata/api/handlers.rs#L143-L200)
 - [handlers.rs (GraphQL handlers):1960-2035](file://rust/crates/server/src/metadata/api/handlers.rs#L1960-L2035)
 - [builders.rs (builder orchestration layer):316-520](file://rust/crates/server/src/metadata/builders.rs#L316-L520)
@@ -317,7 +347,6 @@ flowchart TD
     OrderCheck --> CompositeCheck{"Is field composite<br/>or structured?"}
     CompositeCheck -->|Yes| SubField["Add sub_field_name if needed"]
     CompositeCheck -->|No| UniqueCheck{"Should it enforce uniqueness?"}
-    SubField --> UniqueCheck
     UniqueCheck --> TypeChoice{"B-tree or GIN?"}
     TypeChoice --> WhereClause["Optional filtered index condition"]
     WhereClause --> SaveIndex["Save index metadata"]
@@ -397,6 +426,124 @@ Error reporting distinguishes machine-oriented codes, developer-facing messages,
 - [report.rs (builder validation report types):1-40](file://rust/crates/server/src/metadata/builders/report.rs#L1-L40)
 - [builders.rs (builder orchestration layer):460-520](file://rust/crates/server/src/metadata/builders.rs#L460-L520)
 
+## Pre-Dispatch Reference-Type Validation
+
+Mutation payloads and nested selections for views, page layouts, objects, fields, and paging or filter arguments are checked before variable coercion. The endpoint extracts the selected GraphQL operation, determines the kind, selects the target operation, and then runs reference validation only for roots included in the validated root registry.
+
+### Which roots are validated
+
+Root fields that should be rejected immediately when a caller asks about them use `selection::is_validated_root`. It matches both top-level `ROOT_FIELDS` and argument-specification root names from `ARG_SPECS`. Examples include object, field, index, webhook, validation-rule, view-family, page-layout, role, permission, command-menu, and navigation-menu operations. Query endpoints that do not expose reference contracts, such as `views`, `viewFields`, `commandMenuItems`, and `destroyView`, are excluded.
+
+```mermaid
+flowchart TD
+    Request["GraphQL request"] --> Parse["Parse request and select operation"]
+    Parse --> KindCheck{"Subscription,<br/>subscription-scoped route,<br/>or known metadata root?"}
+    KindCheck -->|No| RootError["Return validation error"]
+    KindCheck -->|Yes| RootMatch{"is_validated_root(field.name)?"}
+    RootMatch -->|No| PublicOrAuthRoute["Public metadata root or authenticated route"]
+    RootMatch -->|Yes| Validate["Run selection + argument + variable<br/>reference validation"]
+    Validate --> HasErrors{"Any outcome.errors?"}
+    HasErrors -->|Yes| CoerceCheck{"outcome.coerce?"}
+    CoerceCheck -->|true| Http400["HTTP 400 Bad Request"]
+    CoerceCheck -->|false| HideHint{"Credential-less request?"}
+    HideHint -->|Yes| StripHints["Remove Did-you-mean clauses"]
+    HideHint -->|No| KeepHints["Keep suggestions"]
+    StripHints --> Return200["HTTP 200 OK with errors"]
+    KeepHints --> Return200
+    HasErrors -->|No| Continue["Proceed to operation dispatch"]
+```
+
+**Diagram sources**
+- [api.rs:195-235](file://rust/crates/server/src/metadata/api.rs#L195-L235)
+- [api.rs:656-665](file://rust/crates/server/src/metadata/api.rs#L656-L665)
+- [selection.rs:2578-2641](file://rust/crates/server/src/metadata/api/selection.rs#L2578-L2641)
+
+### What is validated
+
+The validator walks three dimensions:
+
+| Dimension | Checked by | Behavior |
+|---|---|---|
+| Top-level root shape | `validate` | For leaf-typed or enum-typed roots, rejects missing subfield selections or unexpected subfields. |
+| Input object fields | `validate_input_object` | Reports missing required fields before reporting undefined input fields inside the same input object. |
+| Arguments | `validate_arguments` | Unknown arguments come before required-argument errors, and `Did you mean ...?` hints are attached when possible. |
+| Selection tree | `validate_selection` | Unknown leaf selections are rejected per node, with `Did you mean ...?` hints from GraphQL enums. |
+| Variables and literals | `validate_input_value` | Literal enum failures are static; variable enum, nullability, and scalar coercion failures are coercible. |
+
+### Selection-order behavior
+
+The validator builds `outcome.errors` and `outcome.coercion` separately. Static failure categories—such as unknown field names, unknown arguments, required-argument absence, unsupported root selection shape, and literal enum violations—are appended directly to `outcome.errors`. Variable-driven coercion issues, including null non-null variables, unknown variable declaration positions, enum variable values, and scalar overflow, are appended to `outcome.coercion`.
+
+Once all dimensions have been inspected, empty-error outcomes adopt any accumulated coercion errors and set `coerce = true`. Non-empty error outcomes never move coercion failures forward. This produces a predictable order:
+
+1. **Leaf-selection and argument errors appear before required-field errors within the same phase.** Unknown input fields are reported after required input fields because required checks iterate the field list first, while unknown-key handling iterates the object afterwards. For arguments, unknown argument names are pushed while iterating the supplied arguments, before the argument specification iteration that reports required arguments. For leaf selections, unknown fields are appended as they are traversed, so earlier tree nodes win over later nodes.
+2. **Required-field errors follow SDL definition order.** Required checks use the field declarations from the registry, so clients can expect deterministic ordering among fields declared by the same input type.
+3. **Static failures take priority.** Because coercion results are appended only when `outcome.errors` remains empty, a pure static failure keeps the original static message instead of replacing it with a later coercion message.
+
+### Credential-less hint suppression
+
+The helper `has_bearer_token` treats `Authorization` as credential-less when the header is absent, when parsing fails, or when the header does not start with exactly `"Bearer "` followed by a non-empty token. When the request is credential-less and the pre-dispatch outcome has static failures (`!outcome.coerce`), the call removes `Did you mean ...` suggestion clauses from every error message through `selection::hide_suggestions`. A malformed credential header without an actual token still counts as credential-less and suppresses suggestions. Coercable variable mistakes remain unchanged by this step, and their messages are already kept by the fact that `outcome.coerce` is `true`.
+
+Tests verify:
+- An empty `Bearer ` scheme leaves the request credential-less.
+- A real `Bearer token` header keeps it authenticated for suggestion purposes.
+- Enum argument literals are static while the corresponding variable form becomes a user-input coercion error.
+- A declared variable type mismatch stays static.
+- Scalar variable overflow remains coercable.
+- Required mutation arguments such as `input` or `email`/`password` are reported according to the mutation contract.
+- Missing required arguments for view-family operations such as `getViewFields(viewId: String!)` or `getPageLayoutWidgets(pageLayoutTabId: String!)` are surfaced correctly, including mixed unknown-argument and required-argument scenarios.
+
+```mermaid
+flowchart TD
+    Root["Selected root"] --> Registry{"Known validated root?"}
+    Registry -->|No| AuthRoute["Authenticate and dispatch"]
+    Registry -->|Yes| Walk["Walk selection, arguments, and variables"]
+    Walk --> Static["Static failures<br/>→ outcome.errors"]
+    Walk --> Coercion["Variable coercion failures<br/>→ outcome.coercion"]
+    Static --> Merge{"errors empty?"}
+    Coercion --> Merge
+    Merge -->|No| Response[Return outcome.errors]
+    Merge -->|Yes| SetCoerce["coerce = true and append coercion"]
+    SetCoerce --> Response
+    Response --> Status{coerce ?}
+    Status -->|true| Http400["HTTP 400 Bad Request"]
+    Status -->|false| CheckCred{"Credential-less?"}
+    CheckCred -->|Yes| Strip["hide_suggestions"]
+    CheckCred -->|No| Keep["Keep Did you mean"]
+    Strip --> Http200["HTTP 200 OK with errors"]
+    Keep --> Http200
+```
+
+**Diagram sources**
+- [api.rs:210-235](file://rust/crates/server/src/metadata/api.rs#L210-L235)
+- [api.rs:656-665](file://rust/crates/server/src/metadata/api.rs#L656-L665)
+- [selection.rs:2319-2324](file://rust/crates/server/src/metadata/api/selection.rs#L2319-L2324)
+- [selection.rs:2466-2539](file://rust/crates/server/src/metadata/api/selection.rs#L2466-L2539)
+- [selection.rs:2578-2641](file://rust/crates/server/src/metadata/api/selection.rs#L2578-L2641)
+
+### Why static and coercable failures behave differently
+
+Static validation tells a caller that the documented GraphQL contract cannot represent the request at all. Those errors therefore answer `200 OK` with `errors`, avoiding unnecessary 4xx treatment of purely descriptive reference mismatches. Coercable variable failures indicate that a typed value can be fixed without changing query structure; they answer `400 Bad Request` so HTTP-layer tooling can distinguish recoverable input problems.
+
+For example:
+- A literal unknown enum value such as `[BOGUS_VIEW_TYPE]` is static and returns `GRAPHQL_VALIDATION_FAILED`.
+- The equivalent variable `{ "viewTypes": ["BOGUS_VIEW_TYPE"] }` is coercable and returns `BAD_USER_INPUT` with `coerce = true`.
+- A required argument left out is always a static error.
+- A required argument provided but null becomes a variable coercion error.
+- `Did you mean` enum suggestions travel through both paths because `enum_has` failure formatting embeds the same friendly suggestion regardless of whether the value came from a literal or a variable.
+
+**Section sources**
+- [api.rs:195-235](file://rust/crates/server/src/metadata/api.rs#L195-L235)
+- [api.rs:656-665](file://rust/crates/server/src/metadata/api.rs#L656-L665)
+- [api.rs:725-740](file://rust/crates/server/src/metadata/api.rs#L725-L740)
+- [selection.rs:2248-2260](file://rust/crates/server/src/metadata/api/selection.rs#L2248-L2260)
+- [selection.rs:2319-2324](file://rust/crates/server/src/metadata/api/selection.rs#L2319-L2324)
+- [selection.rs:2466-2539](file://rust/crates/server/src/metadata/api/selection.rs#L2466-L2539)
+- [selection.rs:2578-2641](file://rust/crates/server/src/metadata/api/selection.rs#L2578-L2641)
+- [selection.rs:2869-2905](file://rust/crates/server/src/metadata/api/selection.rs#L2869-L2905)
+- [selection.rs:3010-3037](file://rust/crates/server/src/metadata/api/selection.rs#L3010-L3037)
+- [selection.rs:3200-3250](file://rust/crates/server/src/metadata/api/selection.rs#L3200-L3250)
+
 ## View Contract and Loading Behavior
 The view contract returned by the metadata API centers on the `getViews(objectMetadataId?, viewTypes?)` operation. It accepts:
 
@@ -444,13 +591,14 @@ The handler identifies requested child names from the GraphQL selection set and 
 - [views.rs (view DTOs and constants):32-160](file://rust/crates/server/src/metadata/api/views.rs#L32-L160)
 
 ## Dependency Analysis
-The builder layer depends heavily on shared infrastructure, while the API layer adds graph traversal and child loading over the same metadata model.
+The builder layer depends heavily on shared infrastructure, while the API layer adds graph traversal and child loading over the same metadata model. The new pre-dispatch stage depends on the same GraphQL operation model used by the rest of the endpoint.
 
 - **Action model dependencies**: Builders emit `UniversalAction` instances and refer to metadata names.
 - **Map dependencies**: Builders read from `UniversalWorkspaceMaps`, which contains all flat entities for the current workspace build context.
 - **Validation dependencies**: Object and index builders call shared validation routines to avoid duplicating rules for label identifiers, searchable fields, and type compatibility.
 - **Flat model dependencies**: Builders validate against and mutate flat metadata structures, while loaders transform raw rows into those structures.
 - **GraphQL dependencies**: Handlers depend on view DTOs, SQL column selectors, and helper methods that extract arguments, validate types, and format timestamps.
+- **Pre-dispatch dependencies**: The endpoint depends on operation parsing, operation selection, `is_validated_root`, `selection::validate`, `response_status`, `hide_suggestions`, and `has_bearer_token`.
 
 ```mermaid
 graph TB
@@ -463,6 +611,8 @@ graph TB
     SearchFieldBuilder["SearchFieldMetadataActionsBuilder"]
     Handlers["GraphQL handlers"]
     ViewsModule["View DTOs<br/>api/views.rs"]
+    ApiEntrypoint["Endpoint<br/>api.rs"]
+    SelectionValidator["Selection validator<br/>api/selection.rs"]
     FlatSchema["Flat metadata schemas"]
     RowsMapper["Rows mapper"]
 
@@ -477,6 +627,8 @@ graph TB
     FieldBuilder --> WorkspaceMaps
 
     Handlers --> ViewsModule
+    ApiEntrypoint --> SelectionValidator
+    ApiEntrypoint --> Handlers
     ViewsModule --> FlatSchema
     WorkspaceMaps --> FlatSchema
     RowsMapper --> FlatSchema
@@ -487,6 +639,7 @@ graph TB
 - [builders.rs (builder orchestration layer):240-320](file://rust/crates/server/src/metadata/builders.rs#L240-L320)
 - [handlers.rs (GraphQL handlers):130-200](file://rust/crates/server/src/metadata/api/handlers.rs#L130-L200)
 - [views.rs (view DTOs and constants):32-75](file://rust/crates/server/src/metadata/api/views.rs#L32-L75)
+- [api.rs:195-235](file://rust/crates/server/src/metadata/api.rs#L195-L235)
 - [flat.rs (flat module reexports):15-40](file://rust/crates/server/src/metadata/flat.rs#L15-L40)
 
 **Section sources**
@@ -512,6 +665,8 @@ Although the repository documentation focuses on correctness and architectural c
    - Because children are batched but still fetched based on the GraphQL selection set, omitting unused `viewFields`, `viewFieldGroups`, `viewFilters`, `viewFilterGroups`, `viewSorts`, or `viewGroups` reduces database round-trips and payload size.
 7. **Filter by object and view type at the top level.**
    - Passing `objectMetadataId` and `viewTypes` to `getViews` narrows the initial row scan and avoids downstream processing for irrelevant nodes.
+8. **Avoid sending untrusted nested selections for sensitive metadata mutations.**
+   - Pre-dispatch validation walks every registered root, including mutation input trees. Sending deeply nested or unusual selections increases CPU spent validating input objects, selecting arguments, and generating suggestions before the mutation proceeds.
 
 [No sources needed since this section provides general guidance]
 
@@ -528,6 +683,18 @@ Although the repository documentation focuses on correctness and architectural c
 | Label identifier field incompatible | Field missing, wrong type, formula, or not searchable | Use a supported non-formula field type and ensure it is compatible with labeling and search behavior. |
 | Unknown field type after loading | Database stores a type not recognized by `FieldMetadataType::parse` | Investigate stored metadata and rebuild workspace maps safely. The loader treats unknown types as an internal error. |
 
+### Pre-Dispatch Validation Problems
+
+| Problem | Likely Cause | Resolution |
+|---|---|---|
+| Mutation returns `200 OK` with `errors` instead of being rejected outright | Only static reference failures answer `200 OK`; coercable variable errors answer `400 Bad Request` | Treat `GraphQlValidationError` codes as validation, and `BadUserInput` codes as variable-coercion failures. |
+| `Did you mean` hints appear in some responses but not others | Suggestions are suppressed when `Authorization` is absent or only `Bearer ` without a token | Include a real non-empty bearer token when you want GraphQL-style hints for static reference errors. |
+| Argument-required errors arrive after unknown-argument suggestions | Unknown argument checks run before required-argument checks | Inspect `Unknown argument "X". Did you mean "Y"?` before required-argument messages and fix spelling first. |
+| Required field errors appear before unknown field errors inside one input object | Required checks iterate field declarations before unknown-key handling | Report missing required fields first, then undefined fields. |
+| Enum variable mistakes are `400 Bad Request` while literal mistakes are `200 OK` | Literal enum failures are static; variable enum values are coercable | Normalize client behavior to accept both error codes for enum mismatches. |
+| Required mutation `input` argument is missing | Mutation argument validation preserves the SDL contract | Add the required `input` variable or inline input object. |
+| Static coercion failures still report the expected type | A declared variable type mismatch prevents normal coercion | Make the variable type match the argument position, or provide a matching literal. |
+
 ### View Query Issues
 
 | Problem | Likely Cause | Resolution |
@@ -540,10 +707,13 @@ Although the repository documentation focuses on correctness and architectural c
 
 ### Debugging Steps
 1. Inspect the returned `FailedFlatEntityValidation` response for code, message, user-friendly message, and minimal flat entity information.
-2. Verify workspace maps by reviewing the loaded object, field, and index universals.
-3. Check whether unique or searchable flags were inferred from system side-effect indexes and search field mappings.
-4. Reconstruct the minimal object or index state that failed and compare it with successful baseline definitions.
-5. For view issues, print the GraphQL selection passed to `getViews`, confirm the presence of required child fields, and verify authentication and object-filter parameters.
+2. Inspect pre-dispatch responses for `code`, `message`, `location`, and `extensions.subCode`.
+3. Determine whether the operation returned `400 Bad Request` or `200 OK` with errors to identify whether the failure was coercable or static.
+4. Verify workspace maps by reviewing the loaded object, field, and index universals.
+5. Check whether unique or searchable flags were inferred from system side-effect indexes and search field mappings.
+6. Reconstruct the minimal object or index state that failed and compare it with successful baseline definitions.
+7. For view issues, print the GraphQL selection passed to `getViews`, confirm the presence of required child fields, and verify authentication and object-filter parameters.
+8. For argument issues, compare the message order with the expected order: unknown arguments and required arguments appear before nested required-field errors, while sibling required fields follow SDL definition order.
 
 **Section sources**
 - [object.rs (object actions builder):60-120](file://rust/crates/server/src/metadata/builders/object.rs#L60-L120)
@@ -553,9 +723,13 @@ Although the repository documentation focuses on correctness and architectural c
 - [rows.rs (database row models and workspace maps loader):250-310](file://rust/crates/server/src/metadata/flat/rows.rs#L250-L310)
 - [handlers.rs (GraphQL handlers):1960-2035](file://rust/crates/server/src/metadata/api/handlers.rs#L1960-L2035)
 - [handlers.rs (GraphQL handlers):2120-2440](file://rust/crates/server/src/metadata/api/handlers.rs#L2120-L2440)
+- [api.rs:210-235](file://rust/crates/server/src/metadata/api.rs#L210-L235)
+- [selection.rs:2578-2641](file://rust/crates/server/src/metadata/api/selection.rs#L2578-L2641)
 
 ## Conclusion
-The object definition API in this repository centers on a robust builder-driven metadata system. Applications define objects, fields, indexes, search fields, and related resources as flat metadata structures. Builders validate inputs, enforce safety constraints, and emit actionable changes. The rows mapping system loads persisted definitions and converts them into highly usable universal-identifier-mapped objects for runtime access.
+The object definition API in this repository centers on a robust builder-driven metadata system protected by a deliberate two-stage validation pipeline. Applications define objects, fields, indexes, search fields, and related resources as flat metadata structures. A pre-dispatch validator checks exposed GraphQL selections, arguments, and variables against a static registry before normal variable coercion, returning `200 OK` with static reference failures and `400 Bad Request` with coercable variable failures. Static failures preserve friendly GraphQL-style `Did you mean` suggestions unless the request lacks a credential-less bearer token; credential-less requests suppress those hints through `has_bearer_token` and `hide_suggestions`. Errors produced in that phase also honor a deterministic order: leaf-selection and argument errors precede required-field errors, required-field errors follow SDL definition order, and static reference failures take priority over variable coercion failures.
+
+Builders then validate descriptors, enforce safety constraints, and emit actionable changes. The rows mapping system loads persisted definitions and converts them into highly usable universal-identifier-mapped objects for runtime access.
 
 The view contract further ties object metadata to presentation and query behavior. Rather than scattering view configuration across many unrelated endpoints, the primary `getViews` operation returns parent view nodes and attaches nested children only when the caller asks for them. This supports complex view definitions including fields, field groups, filters, filter groups, sorts, and aggregation groups.
 
@@ -567,6 +741,8 @@ To model complex domains:
 - Design indexes around real query patterns and distinguish between general indexes, GIN indexes, unique constraints, and full-text search indexes.
 - Define views that mirror real workflows, then request only the nested view children your frontend needs.
 - Rely on cross-entity validation to catch inconsistencies early, especially around label identifiers and searchable field usage.
+- Treat pre-dispatch `200 OK` with `errors` as a static validation boundary, and treat `400 Bad Request` as the path for variable coercion fixes.
+- Expect deterministic error ordering so clients can parse unknown arguments and required fields predictably.
 
 This approach keeps the data model live and programmatically manageable while preserving clear boundaries between validation, persistence, and runtime data access.
 

@@ -17,31 +17,37 @@
 - [rust/baseline/core-2.61.0.sql](file://rust/baseline/core-2.61.0.sql)
 - [rust/baseline/workspace-schema-2.61.0.sql](file://rust/baseline/workspace-schema-2.61.0.sql)
 - [rust/parity/ui/nudge-people-wire-2026-11-30.json](file://rust/parity/ui/nudge-people-wire-2026-11-30.json)
+- [rust/parity/backend/after-live-root-probe.json](file://rust/parity/backend/after-live-root-probe.json)
+- [rust/UI_PARITY.md](file://rust/UI_PARITY.md)
+- [rust/parity/settings/leaf/leaf-diff.json](file://rust/parity/settings/leaf/leaf-diff.json)
+- [rust/parity/settings/leaf/leaf-diff.md](file://rust/parity/settings/leaf/leaf-diff.md)
 </cite>
 
 ## Table of Contents
 1. [Introduction](#introduction)
-2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+2. [Current Development Status](#current-development-status)
+3. [Project Structure](#project-structure)
+4. [Core Components](#core-components)
+5. [Architecture Overview](#architecture-overview)
+6. [Live Backend Surface Probe](#live-backend-surface-probe)
+7. [Detailed Component Analysis](#detailed-component-analysis)
+8. [Dependency Analysis](#dependency-analysis)
+9. [Performance Considerations](#performance-considerations)
+10. [Troubleshooting Guide](#troubleshooting-guide)
+11. [Conclusion](#conclusion)
+12. [Appendices](#appendices)
 
 ## Introduction
-Nudge is a high-performance, self-hosted customer relationship management platform with the explicit goal of matching the feature set of the Twenty CRM reference implementation. It is being built from scratch in Rust so that teams can run an instant-loading CRM on minimal hardware while retaining full ownership of their data and deployment.
+Nudge is a high-performance, self-hosted customer relationship management platform with the explicit goal of matching the feature set and behavior of the Twenty CRM reference implementation. It is being built from scratch in Rust so that teams can run an instant-loading CRM on minimal hardware while retaining full ownership of their data, schema, API, integrations, and deployment.
 
-At its core, Nudge manages people, companies, deals, activities, permissions, file storage, automation, search, and integrations. Those business concerns are layered over a dynamic metadata engine that turns runtime object and field definitions into real Postgres tables, columns, indexes, views, GraphQL resolvers, REST endpoints, and UI screens—without requiring redeployment for ordinary schema changes.
+At its core, Nudge manages people, companies, deals, activities, permissions, file storage, search, workflows, and automation. Those business concerns are layered over a dynamic metadata engine that turns runtime object and field definitions into real Postgres tables, columns, indexes, views, GraphQL resolvers, REST endpoints, and UI screens—without requiring redeployment for ordinary schema changes.
 
-The project currently references the `twenty/v2.61.0` release as its feature and behavior benchmark. The port targets maximum parity with that upstream version rather than defining its own reduced surface area. Where parity differs, it is measured through live database comparisons, GraphQL and REST scenario probes, frontend screenshot and DOM differencing, SQL baseline verification, and workspace test suites.
+The project currently references the `twenty/v2.61.0` release as its feature and behavior benchmark. The port targets maximum parity with that upstream version rather than defining its own reduced surface area. Where parity differs, it is measured through live database comparisons, GraphQL and REST scenario probes, frontend screenshot and DOM differencing, SQL baseline verification, workspace test suites, and browser evidence artifacts.
 
 ### Purpose and Positioning
 | Dimension | Description |
 |---|---|
-| **Primary domain** | People, company, deal, activity, permission, workflow, and integration management |
+| **Primary domain** | People, company, deal, activity, permission, workflow, integration, and search management |
 | **Target users** | Teams that want an open, self-hosted CRM that loads quickly, uses modest resources, and exposes a complete API surface |
 | **Reference target** | Twenty CRM `twenty/v2.61.0`, commit `4bac2940dcdcbf4bb4c974b628cd5e1b0a2e37e0` |
 | **Licensing stance** | Open source product where every listed wave contributes to one shared codebase instead of paywall-gated features |
@@ -57,7 +63,7 @@ The project currently references the `twenty/v2.61.0` release as its feature and
 - **Workspace-per-schema multi-tenancy:** Each workspace lives in its own Postgres schema, with shared metadata stored separately in the `core` schema. Records are isolated at the database level.
 - **Dynamic metadata engine:** Users can create objects, fields, relations, indices, aggregations, validations, names, search terms, orders, and other structure through the platform, and the query layer, API layer, permissions layer, and UI adapt at runtime.
 - **Real-time collaboration foundation:** Server-sent events power live records updates, presence, command-menu queries, optimistic mutation responses, cache invalidation, and query projection updates on the front end.
-- **Measured parity process:** Features are classified by evidence, not status claims. Tests, checksums, baseline SQL, parity scripts, browser snapshots, and end-to-end scripts anchor each verified claim.
+- **Measured parity process:** Features are classified by evidence, not status claims. Tests, checksums, baseline SQL, parity scripts, browser snapshots, wire captures, and end-to-end scripts anchor each verified claim.
 
 **Section sources**
 - [README.md:70-155](file://README.md#L70-L155)
@@ -65,7 +71,7 @@ The project currently references the `twenty/v2.61.0` release as its feature and
 - [rust/research/frontend-architecture.md:1-50](file://rust/research/frontend-architecture.md#L1-L50)
 - [rust/FEATURE-PARITY.md:1-15](file://rust/FEATURE-PARITY.md#L1-L15)
 
-### Project Status Snapshot
+## Current Development Status
 Nudge’s progress is organized as waves: research, server foundation, authentication and access control, the metadata engine, record APIs, user interfaces, files/search/import-export, then automations and AI agents. The current baseline emphasizes verified parity rather than incomplete visual similarity.
 
 | Wave | Current intent |
@@ -85,6 +91,34 @@ At the latest recorded baseline, the repository contains substantial working imp
 - [README.md:155-174](file://README.md#L155-L174)
 - [rust/PORTING_STATUS.md:9-23](file://rust/PORTING_STATUS.md#L9-L23)
 - [rust/FEATURE-PARITY.md:5-23](file://rust/FEATURE-PARITY.md#L5-L23)
+
+### UI Parity Tracking Dashboards
+The repository ships multiple parity dashboards under `rust/parity` that track the ongoing port from Twenty 2.61.0 into Nudge’s Rust + Leptos stack:
+
+- **Backend shape diffs:** Live backend root probes and wire comparison artifacts verify authenticated `/metadata` and `/graphql` roots, upstream-only field contracts, nested record paths, and object-name accuracy against a scratch database and captured Twenty sessions.
+- **Icon and design-token audits:** Tabler catalogs, custom SVG assets, generator regeneration checks, icon contract tests, and computed geometry/capability evidence compare generated icon components against the upstream catalog.
+- **Settings-leaf diff reports:** Automated leaf-level rendering comparisons cover `settings-profile`, `settings-community`, and `settings-experience`, reporting missing/extra nodes and style/geometry deltas between the reference Twenty experience and Nudge’s rendered view.
+- **Command-menu, drawer-tabs, empty-state, head-record-show, hotkey, and objects-plane captures:** Browser recordings, DOM diffs, JSON assertions, screenshot comparators, pixel-region tools, and text diffs exercise navigation, menus, filters, layout grids, hotkeys, settings shells, and screen-specific behavior.
+
+Two notable merged efforts affect what is visible under these dashboards:
+
+1. **Command-menu object-filter restyling against the Twenty reference popup.** Command-menu behavior, portal wrapping, item metrics, focus behavior, and computed styles are documented through command-menu evidence files, while icon and port audit artifacts in `rust/parity/icons` anchor the visual vocabulary used by the menu.
+2. **Settings-experience leaf port closing all visible-node differences.** The automated leaf diff shows equal reference and Nudge node counts (`reference 49`, `nudge 49`) for the settings-experience route, with only non-visible-node residuals remaining (for example, a localized day-name text difference). Residual style/geometry deltas around labels, inputs, headings, and formatting previews still exist, but they no longer represent missing or extra interactive setting nodes.
+
+Readers should use the following evidence paths rather than assuming the page itself enumerates every parity artifact:
+- Command-menu and UI parity summaries: [`rust/UI_PARITY.md`](file://rust/UI_PARITY.md)
+- Settings leaf comparison script input routes and artifacts: [`rust/tools/diff-settings-leaf.mjs`](file://rust/tools/diff-settings-leaf.mjs), [`rust/parity/settings/leaf/leaf-diff.json`](file://rust/parity/settings/leaf/leaf-diff.json), [`rust/parity/settings/leaf/leaf-diff.md`](file://rust/parity/settings/leaf/leaf-diff.md)
+- Icon/port comparison outputs: [`rust/parity/icons/`](file://rust/parity/icons/)
+- Command-menu/browser/UI capture entries: [`rust/parity/ui/`](file://rust/parity/ui/)
+
+These dashboards complement broader documentation like `FEATURE-PARITY.md` and `PORTING_STATUS.md` by tying status claims to concrete measurements instead of narrative checkmarks.
+
+**Section sources**
+- [rust/UI_PARITY.md:1-40](file://rust/UI_PARITY.md#L1-L40)
+- [rust/UI_PARITY.md:1371-1422](file://rust/UI_PARITY.md#L1371-L1422)
+- [rust/parity/settings/leaf/leaf-diff.json:1-80](file://rust/parity/settings/leaf/leaf-diff.json#L1-L80)
+- [rust/parity/settings/leaf/leaf-diff.md:1-100](file://rust/parity/settings/leaf/leaf-diff.md#L1-L100)
+- [rust/tools/diff-settings-leaf.mjs:1-12](file://rust/tools/diff-settings-leaf.mjs#L1-L12)
 
 ## Project Structure
 The repository separates platform-wide documentation and Docker configuration from the Rust workspace that implements the actual system. The Rust workspace contains:
@@ -228,6 +262,63 @@ sequenceDiagram
 - [README.md:160-207](file://README.md#L160-L207)
 - [rust/research/data-model.md:1-50](file://rust/research/data-model.md#L1-L50)
 - [rust/research/workspace-migrations.md:1-50](file://rust/research/workspace-migrations.md#L1-L50)
+
+## Live Backend Surface Probe
+A live backend root probe exercises selected authenticated root operations after Nudge boots against a scratch workspace database. It captures both `/metadata` and `/graphql` requests, verifies their HTTP responses, and compares upstream-only fields that reveal whether the implemented graph matches Twenty’s contract beyond generic success results.
+
+The probe covers these twelve roots:
+
+| # | Root | Endpoint category | Verified aspect |
+|---|---|---|---|
+| 1 | `trackAnalytics` | `/metadata` | Analytics initialization returns `{ success: true }`. |
+| 2 | `findManyApplications` | `/metadata` | Applications list includes aggregated and standard application entries. |
+| 3 | `myConnectedAccounts` | `/metadata` | Authenticated connector listing returns an empty array in the probe workspace. |
+| 4 | `frontComponents` | `/metadata` | Front-end components list is loaded without error. |
+| 5 | `findManyLogicFunctions` | `/metadata` | Logic function listing responds correctly. |
+| 6 | `navigationMenuItems` | `/metadata` | Navigation menu items include native pages, object links, sections, folders, and ordered positions. |
+| 7 | `minimalMetadata` | `/metadata` | Minimal object metadata enumerates expected system objects such as workflow, message, timeline, agent, call-recording, calendar, task, and workspace-member shapes. |
+| 8 | `objects` | `/metadata` | Full objects tree enumerates edges and field names, used to validate upstream-only metadata names like `nameSingular`. |
+| 9 | `getPageLayouts` | `/metadata` | Page layout retrieval succeeds. |
+| 10 | `checkUserExists` | `/metadata` | Unauthenticated existence check returns `exists`, `availableWorkspacesCount`, and `isEmailVerified`. |
+| 11 | `aggregatePeople` | `/graphql` | Top-level `people totalCount` path exists and responds deterministically. |
+| 12 | `findOneWorkspaceMember` | `/graphql` | The logged-in user’s workspace member node includes nested `name.firstName` and `name.lastName` values. |
+
+The first six probes authenticate through the Two Factor Login Flow endpoint flow: the client calls `getLoginTokenFromCredentials` and then exchanges the returned login token with `getAuthTokensFromLoginToken` before issuing the remaining requests. After authentication, the probe sends metadata bootstrap queries followed by lightweight GraphQL probes for the people aggregate and the current workspace member.
+
+Validation focuses on upstream-only differences between Nudge and the Twenty reference:
+- Metadata-root names must match the upstream schema exactly (for example, the object name `workspaceMember`).
+- Record-read paths such as `people.totalCount` and `workspaceMember.name.firstName` / `lastName` must preserve the same nested shape and scalar type contracts.
+- Response categories and top-level roots should remain present even when collection sizes differ.
+
+This probe complements broader wire capture artifacts, such as the browser-recorded initial Twenty GraphQL session, by validating the server surface directly against the scratch database instead of relying only on frontend-generated recordings.
+
+```mermaid
+sequenceDiagram
+    participant Harness as "Probe harness"
+    participant Scratch as "Scratch database"
+    participant Server as "Built Nudge server"
+    participant GraphQl as "/metadata or /graphql"
+
+    Harness->>Scratch: "Initialize workspace state"
+    Harness->>Server: "Boot configured binary"
+    Harness->>GraphQl: "getLoginTokenFromCredentials"
+    GraphQl-->>Harness: "Login token"
+    Harness->>GraphQl: "getAuthTokensFromLoginToken"
+    GraphQl-->>Harness: "Authenticated tokens"
+    Harness->>GraphQl: "Twelve authenticated root probes"
+    GraphQl-->>Harness: "Responses and sampled data"
+    Harness->>Harness: "Verify upstream-only fields"
+```
+
+**Diagram sources**
+- [rust/parity/backend/after-live-root-probe.json:1-20](file://rust/parity/backend/after-live-root-probe.json#L1-L20)
+- [rust/parity/backend/after-live-root-probe.json:309-313](file://rust/parity/backend/after-live-root-probe.json#L309-L313)
+- [rust/parity/backend/after-live-root-probe.json:513-539](file://rust/parity/backend/after-live-root-probe.json#L513-L539)
+- [rust/parity/backend/after-live-root-probe.json:671-683](file://rust/parity/backend/after-live-root-probe.json#L671-L683)
+- [rust/parity/backend/after-live-root-probe.json:685-716](file://rust/parity/backend/after-live-root-probe.json#L685-L716)
+
+**Section sources**
+- [rust/parity/backend/after-live-root-probe.json:1-717](file://rust/parity/backend/after-live-root-probe.json#L1-L717)
 
 ## Detailed Component Analysis
 
@@ -469,6 +560,9 @@ When investigating parity or development issues, the repository points contribut
 | UI parity defects | `rust/FEATURE-PARITY.md` and UI parity tools | Screenshots, DOM diffs, computed styles, and animation timing |
 | Live auth or email discrepancies | `rust/HANDOFF-2026-11-28.md` and parity scripts | SMTP sink logs, server logs, token expiry, and verification flag behavior |
 | Schema mismatch or migration concern | Baseline SQL and verification scripts | Byte-level schema equivalence between reference and Nudge |
+| Backend root operation shape | `rust/parity/backend/after-live-root-probe.json` | Twelve authenticated roots, upstream-only fields, and `totalCount`/nested `name` paths |
+| Settings-leaf differences | `rust/parity/settings/leaf/leaf-diff.{json,md}` | Missing/extra leaves, container deltas, and style/geometry offsets |
+| Command-menu and icon parity | `rust/parity/ui/command-menu-evidence.json` and `rust/parity/icons/` | Menu behavior, focus, portal wrappers, icon catalogs, and port audits |
 
 Important operational practices include:
 - Running workspace tests through the provided harness, not pointing gated tests directly at shared parity databases.
@@ -476,6 +570,7 @@ Important operational practices include:
 - Keeping zero comments in source code while putting reasoning into documentation files.
 - Pinning reference commits and containers explicitly, because UI and API surfaces evolve outside the scope of this repository.
 - Treating `VERIFIED` rows as backed by evidence, not as narrative claims.
+- Using parity dashboards under `rust/parity/ui` and `rust/parity/settings/leaf` as the detailed source of truth when reviewing recent command-menu or settings-port changes.
 
 **Section sources**
 - [rust/RULES.md:1-54](file://rust/RULES.md#L1-L54)
@@ -485,14 +580,15 @@ Important operational practices include:
 ## Conclusion
 Nudge is an ambitious, evidence-driven Rust reimplementation of the Twenty CRM 2.61.0 platform. Its introduction promise is clear: fast loading, low resource consumption, true self-hosting, complete API coverage, workspace-per-schema tenancy, and a metadata-driven design that adapts to real business data at runtime.
 
-Its main challenge is breadth. Matching the reference means implementing not only the daily-user screens but also metadata DDL, query language compatibility, permissions, error codes, event delivery, file operations, workflows, AI integrations, and exact frontend behavior. The project approaches this with measured parity: baseline SQL, live scenarios, repository tests, parity scripts, and browser differencing rather than marketing-only status updates.
+Its main challenge is breadth. Matching the reference means implementing not only the daily-user screens but also metadata DDL, query language compatibility, permissions, error codes, event delivery, file operations, workflows, AI integrations, and exact frontend behavior. The project approaches this with measured parity: baseline SQL, live scenarios, repository tests, parity scripts, wire comparisons, and browser differencing rather than marketing-only status updates.
 
 For newcomers, the recommended path is:
 1. Read `README.md` for the platform overview and quick start.
 2. Consult `rust/MAP.md`, `rust/DECISIONS.md`, and `rust/GLOSSARY.md` for the project vocabulary and architectural decisions.
 3. Review `rust/FEATURE-PARITY.md` and `rust/PORTING_STATUS.md` to understand what exists, what is partially implemented, and what remains.
-4. Use parity and workspace-test scripts when evaluating any new change.
-5. Treat the Twenty 2.61.0 container and baseline SQL as the ground truth until Nudge closes the specific gap.
+4. Inspect parity dashboards under `rust/parity/ui`, `rust/parity/backend`, and `rust/parity/settings/leaf` for recent command-menu, settings, icon, or backend-contract changes.
+5. Use parity and workspace-test scripts when evaluating any new change.
+6. Treat the Twenty 2.61.0 container and baseline SQL as the ground truth until Nudge closes the specific gap.
 
 **Section sources**
 - [README.md:1-70](file://README.md#L1-L70)
@@ -570,8 +666,11 @@ New parity capture added in this update:
   - Registration of a concrete query signature via `addQueryToEventStream`, showing how the frontend binds the person list (ordered by first name, last name, position, limited to 200) to the real-time event stream.
   - Captured at Chrome for Testing with a 756×356 viewport and no custom view label loaded; useful for auditing the sign-in and operations-plane GraphQL contract expected by Twenty’s frontend.
 
+- [`rust/parity/backend/after-live-root-probe.json`](file://rust/parity/backend/after-live-root-probe.json): Twelve authenticated backend root probes executed against `/metadata` and `/graphql` after authenticating through `getLoginTokenFromCredentials` → `getAuthTokensFromLoginToken`. The probe boots the built server against a scratch database, asserts that each root answers successfully, and validates upstream-only fields such as object `nameSingular` names under `objects`, the people aggregate `totalCount`, and the logged-in workspace member’s nested `name.firstName` / `name.lastName`. It covers analytics initialization, applications, connected accounts, front components, logic functions, navigation menu items, minimal metadata, full objects, page layouts, user-existence checks, the people aggregate, and the current workspace member—forming an operational contract check that sits between database baselines and browser-generated wire captures.
+
 **Section sources**
 - [rust/FEATURE-PARITY.md:5-23](file://rust/FEATURE-PARITY.md#L5-L23)
 - [rust/PORTING_STATUS.md:24-69](file://rust/PORTING_STATUS.md#L24-L69)
 - [rust/parity/ui/nudge-people-wire-2026-11-30.json:1-40](file://rust/parity/ui/nudge-people-wire-2026-11-30.json#L1-L40)
 - [rust/parity/ui/nudge-people-wire-2026-11-30.json:120-210](file://rust/parity/ui/nudge-people-wire-2026-11-30.json#L120-L210)
+- [rust/parity/backend/after-live-root-probe.json:1-717](file://rust/parity/backend/after-live-root-probe.json#L1-L717)

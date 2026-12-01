@@ -8,6 +8,8 @@
 - [chip.rs](file://rust/crates/front-ui/src/components/chip.rs)
 - [avatar.rs](file://rust/crates/front-ui/src/components/avatar.rs)
 - [icon_button.rs](file://rust/crates/front-ui/src/components/icon_button.rs)
+- [primitives.css](file://rust/crates/front-app/assets/primitives.css)
+- [UI_PARITY.md](file://rust/UI_PARITY.md)
 </cite>
 
 ## Table of Contents
@@ -16,12 +18,13 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Accessibility Guide](#accessibility-guide)
-9. [Responsive Design Considerations](#responsive-design-considerations)
-10. [Troubleshooting Guide](#troubleshooting-guide)
-11. [Conclusion](#conclusion)
+6. [Shared Overlay and Popover Styling](#shared-overlay-and-popover-styling)
+7. [Dependency Analysis](#dependency-analysis)
+8. [Performance Considerations](#performance-considerations)
+9. [Accessibility Guide](#accessibility-guide)
+10. [Responsive Design Considerations](#responsive-design-considerations)
+11. [Troubleshooting Guide](#troubleshooting-guide)
+12. [Conclusion](#conclusion)
 
 ## Introduction
 This document explains the feedback and status display components used by the Leptos-based front-end application: **Toast**, **Badge**, **Tag**, **Chip**, **Avatar**, and **IconButton**. These components provide notifications, lightweight indicators, labeled chips, identity placeholders, and icon-only action controls.
@@ -31,6 +34,7 @@ The documentation covers:
 - Leptos usage examples that demonstrate real-world patterns.
 - Animation states, auto-dismissal behavior, stacking strategies, and responsive design.
 - Accessibility features such as ARIA labels, roles, `aria-live` regions, focus handling, and screen reader announcements.
+- Shared popover, menu, dialog, tab, and select overlay corner shape and radius rendering governed by shared CSS.
 
 No component implementation code is reproduced here; instead, source references identify where each feature is defined.
 
@@ -53,6 +57,12 @@ graph TB
   App --> C
   App --> A
   App --> I
+  Styles["primitives.css<br/>Overlay corner shapes"] --> T
+  Styles --> B
+  Styles --> G
+  Styles --> C
+  Styles --> A
+  Styles --> I
 ```
 
 **Diagram sources**
@@ -62,6 +72,7 @@ graph TB
 - [chip.rs:1-30](file://rust/crates/front-ui/src/components/chip.rs#L1-L30)
 - [avatar.rs:1-30](file://rust/crates/front-ui/src/components/avatar.rs#L1-L30)
 - [icon_button.rs:1-30](file://rust/crates/front-ui/src/components/icon_button.rs#L1-L30)
+- [primitives.css:1-L587](file://rust/crates/front-app/assets/primitives.css#L1-L587)
 
 Each file exports a Leptos `#[component]`, public enums or constants, and CSS class names that style rendering through data attributes and CSS variables.
 
@@ -76,7 +87,7 @@ Each file exports a Leptos `#[component]`, public enums or constants, and CSS cl
 ## Core Components
 | Component | Purpose | Key Styling Controls | Lifecycle & Behavior | Accessibility Highlights |
 |---|---|---|---|---|
-| Toast | Notifications and status messages, optionally with dismiss actions | Tone, duration, custom class | Optional automatic dismissal via callback; animation frame triggers fade/slide-in | `role="alert"` or `"status"`, `aria-live="polite"`, close button label |
+| Toast | Notifications and status messages, optionally with dismiss actions | Tone, duration, custom class | Optional automatic dismissal via callback; animation frame triggers fade/slide-in | `role="status"` or `"alert"`, `aria-live="polite"`, close button label |
 | Badge | Small non-interactive status labels | Tone, variant, size, custom class | Purely presentational | None intrinsic; often paired with other controls |
 | Tag | Labeled tag with optional icon and overflow truncation | Color, variant, weight, border style, truncation | Presentational | Start icon container is `aria-hidden="true"` |
 | Chip | Interactive-looking chip containing text and optional start/end elements | Variant, shape, size, color, weight, truncation, clickable marker | Presentational wrapper around a div; interactivity left to consumers | No native focus semantics unless wrapped by another element |
@@ -84,7 +95,7 @@ Each file exports a Leptos `#[component]`, public enums or constants, and CSS cl
 | IconButton | Icon-focused button supporting tooltip and loading state | Size, shape, variant, color, disabled, loading | Loading sets `disabled`; tooltip wraps anchor for labeling | Button has `type="button"`, icon span is `aria-hidden="true"`; tooltip provides label context |
 
 **Section sources**
-- [toast.rs:1-40](file://rust/crates/front-ui/src/components/toast.rs#L1-L40)
+- [toast.rs:12-123](file://rust/crates/front-ui/src/components/toast.rs#L12-L123)
 - [badge.rs:56-104](file://rust/crates/front-ui/src/components/badge.rs#L56-L104)
 - [tag.rs:78-146](file://rust/crates/front-ui/src/components/tag.rs#L78-L146)
 - [chip.rs:85-151](file://rust/crates/front-ui/src/components/chip.rs#L85-L151)
@@ -110,8 +121,8 @@ graph TB
   Presenter --> Avatars["Avatars"]
   Presenter --> Controls["IconButton controls"]
 
-  style Dispatch fill:#fff,stroke:#333,color:#111
-  style Viewport fill:#fff,stroke:#333,color:#111
+  OverlayStyles["Shared overlays<br/>Popover, Menu, Select, Tabs"] --> Badges
+  OverlayStyles --> Controls
 ```
 
 **Diagram sources**
@@ -122,6 +133,7 @@ graph TB
 - [chip.rs:85-151](file://rust/crates/front-ui/src/components/chip.rs#L85-L151)
 - [avatar.rs:119-176](file://rust/crates/front-ui/src/components/avatar.rs#L119-L176)
 - [icon_button.rs:69-128](file://rust/crates/front-ui/src/components/icon_button.rs#L69-L128)
+- [primitives.css:1-L587](file://rust/crates/front-app/assets/primitives.css#L1-L587)
 
 ## Detailed Component Analysis
 
@@ -415,6 +427,65 @@ sequenceDiagram
 - [icon_button.rs:5-68](file://rust/crates/front-ui/src/components/icon_button.rs#L5-L68)
 - [icon_button.rs:69-128](file://rust/crates/front-ui/src/components/icon_button.rs#L69-L128)
 
+## Shared Overlay and Popover Styling
+These components commonly appear alongside shared overlay primitives such as popovers, menus, selects, dialogs, and tabs. Their rounding behavior is currently governed by `primitives.css`.
+
+### Corner Shape and Radius Mapping
+When the browser supports `corner-shape: squircle`, shared containers including `.t-dialog-popup`, `.t-popover-content`, `.t-select-popup`, `.t-menu-root`, and `.t-tabs-content` apply `border-radius` alongside `corner-shape: var(--t-corner-shape, superellipse(2.2))`. This makes those floating containers share a uniform corner model rather than relying solely on static CSS border radius.
+
+```mermaid
+flowchart LR
+  Browser["Browser supports corner-shape: squircle?"] -->|Yes| Squircle[".t-dialog-popup / .t-popover-content<br/>.t-select-popup / .t-menu-root / .t-tabs-content<br/>apply superellipse(2.2) and border-radius"]
+  Browser -->|No| Standard["Fallback to regular border-radius behavior"]
+```
+
+**Diagram sources**
+- [primitives.css:500-L587](file://rust/crates/front-app/assets/primitives.css#L500-L587)
+
+### Menu Item Styling
+Menu entries use:
+- Border radius `12px`.
+- Vertical height minimum `32px`.
+- Horizontal padding `0 4px`.
+- Secondary text color via `var(--t-font-color-secondary)` when not highlighted.
+- Highlighted/hover background `var(--t-background-transparent-light)`.
+- Focus-visible outline of `2px solid var(--t-color-blue)` with `outline-offset: 1px`.
+- Disabled entries muted through tertiary font color and transparent hover background.
+
+These values make menu item visuals distinct from other buttons while keeping consistent spacing and focus behavior.
+
+**Section sources**
+- [primitives.css:328-L378](file://rust/crates/front-app/assets/primitives.css#L328-L378)
+
+### Tooltip Popup Behavior
+Tooltip popups use:
+- Backdrop blur and configurable max inline width (`300px` or available viewport width).
+- Fade and optional directional transitions for top, bottom, left, and right placements.
+- Hidden-state and ending-transition pointer-event gating.
+- Reduced-motion disabling of animations.
+
+**Section sources**
+- [primitives.css:244-L306](file://rust/crates/front-app/assets/primitives.css#L244-L306)
+
+### Dialog, Popover, and Select Overlays
+- Dialog viewport centers content, constrains maximum height using `100dvh`, and applies blur backdrops.
+- Popover content uses backdrop filtering, a translucent background, medium border radius, strong shadows, and placement-side offsets.
+- Select popup is fixed-position, scrollable, and sized relative to anchor dimensions and available view size.
+
+**Section sources**
+- [primitives.css:22-L110](file://rust/crates/front-app/assets/primitives.css#L22-L110)
+- [primitives.css:116-L200](file://rust/crates/front-app/assets/primitives.css#L116-L200)
+- [primitives.css:202-L243](file://rust/crates/front-app/assets/primitives.css#L202-L243)
+
+### Relationship to Existing Parity Documentation
+The current shared FloatingUi container corner-shape block is separate from any previously documented legacy radius mismatch. There is no explicit `32px` lg radius assignment in the analyzed CSS for these overlays; instead, the unified block applies `superellipse(2.2)` alongside `border-radius: var(--t-border-radius-md)`. Menu item styling remains explicitly `12px` radius, consistent with earlier analysis.
+
+Where parity reports describe differences between upstream reference behavior and Nudge’s overlay shell, consult [UI_PARITY.md](file://rust/UI_PARITY.md) alongside this CSS section, since implementation evidence and parity notes cover different perspectives of the same visual system.
+
+**Section sources**
+- [primitives.css:1-L587](file://rust/crates/front-app/assets/primitives.css#L1-L587)
+- [UI_PARITY.md:1-500](file://rust/UI_PARITY.md#L1-L500)
+
 ## Dependency Analysis
 Shared helpers and tokens are imported by these components:
 
@@ -459,6 +530,7 @@ Coupling characteristics:
 - **Limit concurrent toasts**: A large number of simultaneously visible toasts increases DOM nodes and animations. Consider capping concurrent notifications or merging similar messages at the caller level.
 - **Use CSS variables and data attributes**: All components primarily rely on presentational CSS rather than expensive computed styles. This favors GPU-accelerated transitions and minimizes layout thrashing.
 - **Avatar hash computation**: Name hashing runs once per avatar instance; avoid repeatedly reconstructing identical avatar models in tight loops. Prefer memoization of user objects when generating avatars frequently.
+- **Overlay repaint costs**: Popover, menu, select, tooltip, and dialog overlays use backdrop blur and transitions. Repeatedly mounting many heavy overlays can increase compositing work; reuse shared overlays rather than creating redundant layers when possible.
 
 [No sources needed since this section provides general guidance]
 
@@ -477,6 +549,7 @@ Coupling characteristics:
 - Toast automatically mounts a close button with `tabindex="0"`; callers who remove the toast should ensure focus moves to a reasonable location if programmatic focus change is required.
 - IconButton is a native button and participates naturally in tab order.
 - Tag and Chip are presentational by default; if they trigger actions, callers must provide keyboard handlers and appropriate focus management.
+- Shared menu and tab elements show visible focus outlines; consumers should preserve that behavior when extending overlays.
 
 ### Screen Reader Compatibility
 - Toast relies on standard live region semantics for gradual or polite announcements.
@@ -487,6 +560,7 @@ Coupling characteristics:
 - [toast.rs:201-354](file://rust/crates/front-ui/src/components/toast.rs#L201-L354)
 - [avatar.rs:145-176](file://rust/crates/front-ui/src/components/avatar.rs#L145-L176)
 - [icon_button.rs:69-128](file://rust/crates/front-ui/src/components/icon_button.rs#L69-L128)
+- [primitives.css:328-L378](file://rust/crates/front-app/assets/primitives.css#L328-L378)
 
 ## Responsive Design Considerations
 - **Toasts**: Positioning is driven by CSS classes and viewport-level styles. Long titles and descriptions should wrap cleanly; if the toast contains complex bodies, make sure the parent container allows flexible width without overflowing screens.
@@ -494,6 +568,7 @@ Coupling characteristics:
 - **Chips**: Enable truncation for long selection labels and avoid nesting too many chips horizontally on narrow screens. Use column layouts in mobile views when chips form extensive filter bars.
 - **Avatars**: Sizes are mapped to concrete widths and font sizes; scale them down for dense layouts like data-table rows.
 - **IconButton**: Size mappings collapse some icon sizes into underlying button sizes; test touch targets across devices to confirm adequate hit areas.
+- **Overlays**: Popovers, menus, selects, and tooltips constrain width using available view measurements. On very small screens, verify that overlay positioning and truncated text remain usable.
 
 [No sources needed since this section provides general guidance]
 
@@ -506,6 +581,8 @@ Coupling characteristics:
 | Tooltip not shown for IconButton | Missing `tooltip` prop or tooltip integration not mounted | Provide a non-empty `tooltip` value and ensure any tooltip host consumes `data-tooltip` on the anchor. |
 | Tag rejects theme color | Invalid or unregistered color string | Use a hue from the theme token set or the special `transparent` value; avoid arbitrary strings. |
 | Chip looks inactive despite being intended as clickable | `clickable` flag omitted | Set `clickable=true` to enable click-oriented styling and state emission, even though the component itself does not add native click semantics. |
+| Menu or popover corners look sharper or flatter than expected | Corner-shape browser support affects `superellipse(2.2)` fallback | Check whether `corner-shape: squircle` is supported by the target browser; inspect the active `corner-shape` and `border-radius` properties in developer tools. |
+| Menu items feel too crowded | Padding may be insufficient for touch targets | Adjust surrounding spacing or ensure menu content meets minimum interactive heights; do not override `.t-menu-item` min-height without confirming accessibility. |
 
 **Section sources**
 - [toast.rs:201-354](file://rust/crates/front-ui/src/components/toast.rs#L201-L354)
@@ -513,6 +590,8 @@ Coupling characteristics:
 - [chip.rs:85-151](file://rust/crates/front-ui/src/components/chip.rs#L85-L151)
 - [avatar.rs:119-176](file://rust/crates/front-ui/src/components/avatar.rs#L119-L176)
 - [icon_button.rs:69-128](file://rust/crates/front-ui/src/components/icon_button.rs#L69-L128)
+- [primitives.css:328-L378](file://rust/crates/front-app/assets/primitives.css#L328-L378)
+- [primitives.css:500-L587](file://rust/crates/front-app/assets/primitives.css#L500-L587)
 
 ## Conclusion
 These six components form a consistent feedback and status layer:
@@ -521,6 +600,6 @@ These six components form a consistent feedback and status layer:
 - Use **Avatar** to represent users or entities visually and semantically.
 - Use **IconButton** for space-efficient actions, especially those supported by tooltips and loading states.
 
-They share a data-attribute–driven styling model and Leptos-native prop patterns. Treat Toast as the primary lifecycle-controlled component, and treat Badge, Tag, Chip, Avatar, and IconButton as presentational or lightly behavioral wrappers designed to compose well with higher-level state.
+They share a data-attribute–driven styling model and Leptos-native prop patterns. Treat Toast as the primary lifecycle-controlled component, and treat Badge, Tag, Chip, Avatar, and IconButton as presentational or lightly behavioral wrappers designed to compose well with higher-level state. They also integrate with shared overlay primitives whose corner shapes and focus behavior are governed by the repository’s CSS.
 
 [No sources needed since this section summarizes without analyzing specific files]

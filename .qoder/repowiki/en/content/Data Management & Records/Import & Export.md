@@ -1,17 +1,13 @@
 # Import & Export
 
 <cite>
-**Referenced Files in This Document **
+**Referenced Files in This Document**
 - [README.md](file://README.md)
 - [FEATURE-PARITY.md](file://rust/FEATURE-PARITY.md)
 - [dump-normalize.py](file://rust/tools/dump-normalize.py)
-- [duplicates.rs](file://rust/crates/server/src/query/runner/duplicates.rs)
-- [merge.rs](file://rust/crates/server/src/query/runner/merge.rs)
-- [mutate.rs (import)](file://rust/crates/server/src/query/runner/mutation.rs)
-- [find_many.rs](file://rust/crates/server/src/query/runner/find_many.rs)
-- [base.rs](file://rust/crates/server/src/query/runner/base.rs)
 - [validation/mod.rs](file://rust/crates/server/src/validation/mod.rs)
 - [validation/record.rs](file://rust/crates/server/src/validation/record.rs)
+- [handlers.rs](file://rust/crates/server/src/metadata/api/handlers.rs)
 - [flat.rs](file://rust/crates/server/src/metadata/flat.rs)
 - [builders/field.rs](file://rust/crates/server/src/metadata/builders/field.rs)
 - [api/service.rs](file://rust/crates/server/src/metadata/api/service.rs)
@@ -37,9 +33,13 @@ This document explains Nudge’s current import and export model, focusing on da
 - How to design CSV import, transformation, validation, and export implementations against the codebase without fabricating UI-specific endpoints.
 - How workspace snapshots and SQL baseline normalization can be used for backup and migration tooling.
 
+A separate but adjacent capability documented here is the public **Activity Tracking / Analytics** endpoint exposed through the same metadata API surface. Unlike CSV ingestion, analytics tracking uses typed inputs and enforces required field guards before any storage interaction. That guard is verified separately from the broader import/export pipeline because its inputs never reach a persistence layer under normal success paths.
+
 **Section sources**
 - [README.md:116-170](file://README.md#L116-L170)
 - [FEATURE-PARITY.md:128-180](file://rust/FEATURE-PARITY.md#L128-L180)
+- [handlers.rs:1332-1362](file://rust/crates/server/src/metadata/api/handlers.rs#L1332-L1362)
+- [handlers.rs:1816-1834](file://rust/crates/server/src/metadata/api/handlers.rs#L1816-L1834)
 
 ## Project Structure
 Nudge is a Rust server backed by PostgreSQL. Data modeling is dynamic through a metadata engine that generates or adapts database schema objects per workspace. Record queries and mutations pass through a runner layer that enforces permissions, visibility, batching limits, and business rules. Data tooling currently includes utilities for normalizing and comparing SQL dumps rather than built-in CSV import/export entry points.
@@ -65,31 +65,27 @@ graph TB
 
 **Section sources**
 - [README.md:116-170](file://README.md#L116-L170)
-- [mutation.rs (import):1-120](file://rust/crates/server/src/query/runner/mutation.rs#L1-L120)
 
 ## Core Components
 The import/export workflow should be implemented around these subsystems:
 
 | Component | Responsibility | Relevance |
 |---|---|---|
-| Record query/runner pipeline | Finds records, evaluates filters, orders, paginates, applies field selection, and enforces visibility. | CSV export uses `FindManyArgs`-style queries and selects only allowed fields. |
+| Record query/runner pipeline | Finds records, evaluates filters, orders, paginates, applies field selection, and enforces visibility. | CSV export uses find-many-style queries and selects only allowed fields. |
 | Mutation pipeline | Applies create/update/soft-delete mutations inside transactions and recomputes access groups when required. | Bulk CSV import maps rows to mutation inputs. |
 | Validation layer | Validates scalar values, composites, record-level constraints, and custom metadata rules. | Field mapping and type conversion must pass here before persisting. |
 | Duplicate detection | Builds match criteria from object metadata and returns potential duplicates with pagination. | Ingestion should pre-screen candidate datasets and avoid uncontrolled duplicates. |
 | Merge/conflict resolution | Merges multiple records around a priority record while re-parenting relations and updating access groups. | Defines conflict semantics for import deduplication strategies. |
 | Metadata system | Holds object definitions, field types, indexes, duplicate criteria, and relation shapes. | All imports/exports are schema-aware; exports reflect live object evolution. |
+| Public metadata roots | Exposes lightweight operations directly on the metadata API surface. | Includes `trackAnalytics`, whose inputs are validated at API boundary level. |
 | Tooling | SQL dump comparison and normalization helpers. | Useful for snapshot baselining and migration diffs, not direct CSV tools. |
 
 **Section sources**
-- [find_many.rs:1-200](file://rust/crates/server/src/query/runner/find_many.rs#L1-L200)
-- [mutation.rs (import):1-L120](file://rust/crates/server/src/query/runner/mutation.rs#L1-L120)
-- [validation/mod.rs:1-L150](file://rust/crates/server/src/validation/mod.rs#L1-L150)
-- [validation/record.rs:1-L200](file://rust/crates/server/src/validation/record.rs#L1-L200)
-- [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
-- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
+- [handlers.rs:1332-1362](file://rust/crates/server/src/metadata/api/handlers.rs#L1332-L1362)
+- [handlers.rs:1816-1834](file://rust/crates/server/src/metadata/api/handlers.rs#L1816-L1834)
 
 ## Architecture Overview
-A safe import/export implementation should treat CSV as an input serialization format and use the same runners used by the main UI and external clients:
+A safe import/export implementation should treat CSV as an input serialization format and use the same runners used by the main UI and external clients. Public metadata root operations are distinct because they are intended as thin guarded requests rather than persistent bulk workflows.
 
 ```mermaid
 sequenceDiagram
@@ -125,8 +121,7 @@ Key design properties:
 - Resolve duplicates according to object metadata before writing.
 - Preserve permission boundaries by running through authenticated mutation/query layers.
 - Respect live schema changes because the metadata engine reflects current objects and fields.
-
-[No sources needed since this section summarizes architectural intent rather than analyzing a specific file]
+- Treat public metadata root calls such as analytics tracking as shallow input-guarded operations; they do not automatically imply a stored event log unless an explicit persistence path is implemented.
 
 ## Detailed Component Analysis
 
@@ -171,14 +166,44 @@ flowchart TD
   Report --> End(["Finish and summarize"])
 ```
 
-**Diagram sources**
-- [validation/record.rs:1-L200](file://rust/crates/server/src/validation/record.rs#L1-L200)
-- [validation/mod.rs:1-L150](file://rust/crates/server/src/validation/mod.rs#L1-L150)
-
 **Section sources**
 - [FEATURE-PARITY.md:128-180](file://rust/FEATURE-PARITY.md#L128-L180)
-- [validation/mod.rs:1-L150](file://rust/crates/server/src/validation/mod.rs#L1-L150)
-- [validation/record.rs:1-L200](file://rust/crates/server/src/validation/record.rs#L1-L200)
+
+### Activity Tracking and Analytics Input Guards
+The `trackAnalytics` operation is registered as a public metadata root field and takes a single `type` argument that determines which secondary payload is required:
+
+| Analytics `type` | Required payload | Behavior when missing or blank |
+|---|---|---|
+| `PAGEVIEW` | `name` | Returns `GraphQlError::user_input("Invalid analytics input")` with sub-code `INVALID_TYPE`. |
+| `TRACK` | `event` | Returns `GraphQlError::user_input("Invalid analytics input")` with sub-code `INVALID_TYPE`. |
+| Any other value | — | No payload is selected, so the same `INVALID_TYPE` guard triggers. |
+
+The guard runs immediately after the `type` branch chooses a payload. It treats empty and absent strings identically: the call fails before reaching storage. A successful call returns an analytics response shape indicating success.
+
+Important implications for import/export automation:
+
+- Do not assume that sending `PAGEVIEW` without a name silently logs an anonymous page view; the request is rejected.
+- Do not assume `TRACK` without an event name writes anything; it returns an `INVALID_TYPE` user-input error.
+- Clients should interpret `INVALID_TYPE` from this endpoint as malformed activity-tracking input rather than as a database or permission error.
+- Current validation does not enforce additional value restrictions on `name` or `event`; blanks alone cause rejection, while non-blank content passes the guard.
+
+```mermaid
+flowchart TD
+  Request["trackAnalytics(type, optional payload)"] --> ReadType["Read type argument"]
+  ReadType --> Branch{"type equals<br/>PAGEVIEW or TRACK?"}
+  Branch -->|PAGEVIEW| GetName["Read name argument"]
+  Branch -->|TRACK| GetEvent["Read event argument"]
+  Branch -->|Other| EmptyPayload["Leave payload None"]
+  GetName --> Check{"Payload non-empty?"}
+  GetEvent --> Check
+  EmptyPayload --> Check
+  Check -->|No| Invalid["Return INVALID_TYPE<br/>\"Invalid analytics input\""]
+  Check -->|Yes| Success["Return Analytics { success }"]
+```
+
+**Section sources**
+- [handlers.rs:1332-1362](file://rust/crates/server/src/metadata/api/handlers.rs#L1332-L1362)
+- [handlers.rs:1816-1834](file://rust/crates/server/src/metadata/api/handlers.rs#L1816-L1834)
 
 ### Field Mapping Strategies
 Field mapping should be driven by the metadata model rather than ad hoc string matching.
@@ -194,10 +219,8 @@ Field mapping should be driven by the metadata model rather than ad hoc string m
 Field identities come from the object model and its flattened shape, including computed composite column names and relation join columns.
 
 **Section sources**
-- [names.rs:1-L200](file://rust/crates/server/src/metadata/names.rs#L1-L200)
 - [flat.rs:1-L200](file://rust/crates/server/src/metadata/flat.rs#L1-L200)
 - [builders/field.rs:1-L200](file://rust/crates/server/src/metadata/builders/field.rs#L1-L200)
-- [builders/object.rs:1-L200](file://rust/crates/server/src/metadata/builders/object.rs#L1-L200)
 
 ### Data Type Conversion and Validation Rules
 Conversion happens before persistence and should return precise, row-scoped errors:
@@ -220,15 +243,8 @@ flowchart TD
   RecordOK -->|Yes| Persist["Submit to mutation runner"]
 ```
 
-**Diagram sources**
-- [validation/scalars.rs:1-L200](file://rust/crates/server/src/validation/scalars.rs#L1-L200)
-- [validation/composites.rs:1-L200](file://rust/crates/server/src/validation/composites.rs#L1-L200)
-- [validation/record.rs:1-L200](file://rust/crates/server/src/validation/record.rs#L1-L200)
-
 **Section sources**
 - [validation/mod.rs:1-L150](file://rust/crates/server/src/validation/mod.rs#L1-L150)
-- [validation/scalars.rs:1-L200](file://rust/crates/server/src/validation/scalars.rs#L1-L200)
-- [validation/composites.rs:1-L200](file://rust/crates/server/src/validation/composites.rs#L1-L200)
 - [validation/record.rs:1-L200](file://rust/crates/server/src/validation/record.rs#L1-L200)
 
 ### Duplicate Detection During Imports
@@ -269,11 +285,6 @@ classDiagram
   DuplicateChecker --> RunnerSchema : "resolves field readability"
 ```
 
-**Diagram sources**
-- [duplicates.rs:20-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L20-L200)
-- [base.rs:1-L200](file://rust/crates/server/src/query/runner/base.rs#L1-L200)
-- [find_many.rs:1-L200](file://rust/crates/server/src/query/runner/find_many.rs#L1-L200)
-
 **Section sources**
 - [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
 
@@ -307,9 +318,6 @@ sequenceDiagram
   Merge-->>Caller: "Resolved record"
 ```
 
-**Diagram sources**
-- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
-
 **Section sources**
 - [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
 
@@ -338,9 +346,6 @@ flowchart TD
   Summary --> Done(["End job"])
 ```
 
-**Diagram sources**
-- [mutation.rs (import):1-L250](file://rust/crates/server/src/query/runner/mutation.rs#L1-L250)
-
 **Section sources**
 - [mutation.rs (import):1-L250](file://rust/crates/server/src/query/runner/mutation.rs#L1-L250)
 
@@ -368,11 +373,6 @@ graph LR
   Importer --> Runner
   Exporter --> Runner
 ```
-
-**Diagram sources**
-- [flat.rs:1-L200](file://rust/crates/server/src/metadata/flat.rs#L1-L200)
-- [builders/field.rs:1-L200](file://rust/crates/server/src/metadata/builders/field.rs#L1-L200)
-- [api/service.rs:1-L200](file://rust/crates/server/src/metadata/api/service.rs#L1-L200)
 
 **Section sources**
 - [flat.rs:1-L200](file://rust/crates/server/src/metadata/flat.rs#L1-L200)
@@ -403,9 +403,6 @@ sequenceDiagram
   Query-->>Serializer: "Filtered record pages"
   Serializer-->>Operator: "Structured export stream"
 ```
-
-**Diagram sources**
-- [find_many.rs:1-L300](file://rust/crates/server/src/query/runner/find_many.rs#L1-L300)
 
 **Section sources**
 - [find_many.rs:1-L300](file://rust/crates/server/src/query/runner/find_many.rs#L1-L300)
@@ -449,9 +446,6 @@ flowchart TD
   Diff --> Output["Report only-baseline-only-dump differences"]
 ```
 
-**Diagram sources**
-- [dump-normalize.py:1-L76](file://rust/tools/dump-normalize.py#L1-L76)
-
 **Section sources**
 - [dump-normalize.py:1-L76](file://rust/tools/dump-normalize.py#L1-L76)
 - [README.md:116-170](file://README.md#L116-L170)
@@ -472,10 +466,10 @@ Errors should include:
 - Context about which object, view, or metadata definition triggered rejection.
 - Guidance on remediation when available.
 
-The runner uses structured domain errors throughout its mutation and query paths. Importers should translate low-level database errors into these higher-level domain errors instead of returning raw SQL failures.
+Analytics input guarding follows an analogous principle: invalid activity-tracking arguments are rejected at the API boundary as `INVALID_TYPE` user-input errors rather than being forwarded to deeper services. Import/export pipelines should use the same discipline—fail fast on malformed inputs and translate low-level database errors into structured domain errors for caller clarity.
 
 **Section sources**
-- [find_many.rs:1-L400](file://rust/crates/server/src/query/runner/find_many.rs#L1-L400)
+- [handlers.rs:1816-1834](file://rust/crates/server/src/metadata/api/handlers.rs#L1816-L1834)
 - [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
 
 ### Monitoring Import/Export Progress
@@ -491,96 +485,6 @@ A production-grade importer should emit incremental progress events:
 - Final summary and persistent audit log identifier.
 
 Progress reporting can be exposed through server-sent events or long-running operation metadata stored in a background worker, polling for completion with the standard query and mutation layers.
-
-[No sources needed since this section proposes operational monitoring patterns rather than analyzing a concrete endpoint]
-
-## Dependency Analysis
-
-```mermaid
-graph TB
-  CSV["CSV importer"]
-  Parser["Text/CSV parser"]
-  Converter["Type converter"]
-  Validator["Validation layer"]
-  DupCheck["Duplicate detector"]
-  Mutator["Mutation runner"]
-  Finder["Find many / query runner"]
-  Meta["Metadata engine"]
-  Vis["Permissions + visibility"]
-  DB["Database"]
-
-  CSV --> Parser --> Converter --> Validator
-  Validator --> Mutator
-  CSV --> DupCheck
-  DupCheck --> Finder
-  Mutator --> Finder
-  Mutator --> Vis
-  Mutator --> DB
-  Finder --> Meta
-  Finder --> Vis
-```
-
-Coupling characteristics:
-
-- The metadata system is the central dependency for import/export correctness.
-- The mutation runner owns persistence and transactional consistency.
-- Duplicate detection depends on the query runner and schema readability checks.
-- Permissions and visibility influence both export projections and import write operations.
-
-Potential risks:
-
-- Circular coupling should be avoided between metadata builders and runner execution layers.
-- Long-running imports need resilience against metadata changes; consider locking schema state to a migration revision for critical jobs.
-- Permission reevaluation cost increases with large updates; leverage access group recomputation hooks defined in the merge and permission infrastructure.
-
-**Diagram sources**
-- [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
-- [find_many.rs:1-L300](file://rust/crates/server/src/query/runner/find_many.rs#L1-L300)
-- [mutation.rs (import):1-L250](file://rust/crates/server/src/query/runner/mutation.rs#L1-L250)
-- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
-- [api/service.rs:1-L200](file://rust/crates/server/src/metadata/api/service.rs#L1-L200)
-
-**Section sources**
-- [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
-- [find_many.rs:1-L300](file://rust/crates/server/src/query/runner/find_many.rs#L1-L300)
-- [mutation.rs (import):1-L250](file://rust/crates/server/src/query/runner/mutation.rs#L1-L250)
-- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
-
-## Performance Considerations
-- Stream parsing avoids loading an entire CSV file into memory.
-- Pre-validate lightweight properties before querying duplicates or the database.
-- Use bounded batch sizes tuned to row size, network round trip, and database workload.
-- Parallelize independent duplicate checks or reads where safety permits, as seen in duplicate scanning tasks.
-- Serialize exports incrementally to prevent response-size spikes.
-- Cache immutable metadata lookups for the duration of a long job.
-- Prefer targeted field projections during exports to reduce query volume.
-- Avoid unnecessary deep relation expansion in exports unless requested.
-- Monitor slow queries generated by complex duplicate-filter conditions on wide composites or many relations.
-
-[No sources needed since this section provides general performance guidance]
-
-## Troubleshooting Guide
-
-| Symptom | Likely cause | Recommended investigation |
-|---|---|---|
-| Entire import fails on one bad row | Strict validation mode or misconfigured error policy | Switch to per-row error collection and inspect field/position diagnostics. |
-| Some rows silently ignored | Missing mapping or unreadable target field | Verify metadata field identity, permissions, and visibility. |
-| Records appear duplicated despite checks | No duplicate criteria configured | Configure object-level duplicate criteria or enforce a business key mapping. |
-| Related records not updated after merge | Relation repoint logic not reached or permission denied | Inspect merge dry-run preview and verify write permissions. |
-| Export is slower than expected | Excessive projection, deep nested relations, or missing indexes | Narrow projection and test query plan using the standard query runner. |
-| Backup comparison reports many differences | Workspace-specific identifiers, ownership statements, or nondeterministic column order | Use the SQL normalization utility with sorting enabled. |
-
-**Section sources**
-- [dump-normalize.py:1-L76](file://rust/tools/dump-normalize.py#L1-L76)
-- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
-- [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
-
-## Conclusion
-Nudge’s current source shows active foundations for safe, metadata-driven data workflows even though CSV spreadsheet import/export is marked as pending in the feature parity tracker. The recommended design routes import and export traffic through the same metadata, validation, query, and mutation pipelines used by the application. This keeps imports and exports consistent with live schema changes, permissions, relationships, duplicates, and concurrency guarantees. Operational tooling around SQL snapshot normalization complements these layers for migration safety and backup reconciliation.
-
-[No sources needed since this section summarizes without analyzing specific files]
-
-## Appendices
 
 ### Example Design Notes Without Embedding Source Code
 Because this repository does not expose the final CSV import/export endpoints, this appendix documents design examples rather than exact implementation contents:
@@ -604,3 +508,95 @@ Because this repository does not expose the final CSV import/export endpoints, t
 
 **Section sources**
 - [FEATURE-PARITY.md:128-180](file://rust/FEATURE-PARITY.md#L128-L180)
+
+## Dependency Analysis
+
+```mermaid
+graph TB
+  CSV["CSV importer"]
+  Parser["Text/CSV parser"]
+  Converter["Type converter"]
+  Validator["Validation layer"]
+  DupCheck["Duplicate detector"]
+  Mutator["Mutation runner"]
+  Finder["Find many / query runner"]
+  Meta["Metadata engine"]
+  Vis["Permissions + visibility"]
+  Track["Public trackAnalytics guard"]
+  DB["Database"]
+
+  CSV --> Parser --> Converter --> Validator
+  Validator --> Mutator
+  CSV --> DupCheck
+  DupCheck --> Finder
+  Mutator --> Finder
+  Mutator --> Vis
+  Mutator --> DB
+  Finder --> Meta
+  Finder --> Vis
+  Track --> Meta
+```
+
+Coupling characteristics:
+
+- The metadata system is the central dependency for import/export correctness.
+- The mutation runner owns persistence and transactional consistency.
+- Duplicate detection depends on the query runner and schema readability checks.
+- Permissions and visibility influence both export projections and import write operations.
+- Public analytics tracking depends only on the immediate GraphQL argument read path; it does not depend on the mutation runner, so its input guard remains independent of import/export batch flows.
+
+Potential risks:
+
+- Circular coupling should be avoided between metadata builders and runner execution layers.
+- Long-running imports need resilience against metadata changes; consider locking schema state to a migration revision for critical jobs.
+- Permission reevaluation cost increases with large updates; leverage access group recomputation hooks defined in the merge and permission infrastructure.
+- Analytics callers expecting silent logging will fail quickly with `INVALID_TYPE` if `PAGEVIEW.name` or `TRACK.event` is empty; automation must populate those fields explicitly.
+
+**Section sources**
+- [handlers.rs:1332-1362](file://rust/crates/server/src/metadata/api/handlers.rs#L1332-L1362)
+- [handlers.rs:1816-1834](file://rust/crates/server/src/metadata/api/handlers.rs#L1816-L1834)
+- [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
+- [find_many.rs:1-L300](file://rust/crates/server/src/query/runner/find_many.rs#L1-L300)
+- [mutation.rs (import):1-L250](file://rust/crates/server/src/query/runner/mutation.rs#L1-L250)
+- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
+- [api/service.rs:1-L200](file://rust/crates/server/src/metadata/api/service.rs#L1-L200)
+
+## Performance Considerations
+- Stream parsing avoids loading an entire CSV file into memory.
+- Pre-validate lightweight properties before querying duplicates or the database.
+- Use bounded batch sizes tuned to row size, network round trip, and database workload.
+- Parallelize independent duplicate checks or reads where safety permits, as seen in duplicate scanning tasks.
+- Serialize exports incrementally to prevent response-size spikes.
+- Cache immutable metadata lookups for the duration of a long job.
+- Prefer targeted field projections during exports to reduce query volume.
+- Avoid unnecessary deep relation expansion in exports unless requested.
+- Monitor slow queries generated by complex duplicate-filter conditions on wide composites or many relations.
+- Analytics tracking requests are intentionally small and do not participate in bulk performance tuning; their guard is O(1) on argument presence, not on stored data.
+
+## Troubleshooting Guide
+
+| Symptom | Likely cause | Recommended investigation |
+|---|---|---|
+| Entire import fails on one bad row | Strict validation mode or misconfigured error policy | Switch to per-row error collection and inspect field/position diagnostics. |
+| Some rows silently ignored | Missing mapping or unreadable target field | Verify metadata field identity, permissions, and visibility. |
+| Records appear duplicated despite checks | No duplicate criteria configured | Configure object-level duplicate criteria or enforce a business key mapping. |
+| Related records not updated after merge | Relation repoint logic not reached or permission denied | Inspect merge dry-run preview and verify write permissions. |
+| Export is slower than expected | Excessive projection, deep nested relations, or missing indexes | Narrow projection and test query plan using the standard query runner. |
+| Backup comparison reports many differences | Workspace-specific identifiers, ownership statements, or nondeterministic column order | Use the SQL normalization utility with sorting enabled. |
+| `trackAnalytics(PAGEVIEW)` rejects the request | `name` argument is empty or absent | Provide a non-empty page name. The handler returns `INVALID_TYPE` before storing anything. |
+| `trackAnalytics(TRACK)` rejects the request | `event` argument is empty or absent | Provide a non-empty event name. The handler returns `INVALID_TYPE` before storing anything. |
+
+**Section sources**
+- [dump-normalize.py:1-L76](file://rust/tools/dump-normalize.py#L1-L76)
+- [merge.rs:1-L250](file://rust/crates/server/src/query/runner/merge.rs#L1-L250)
+- [duplicates.rs:1-L200](file://rust/crates/server/src/query/runner/duplicates.rs#L1-L200)
+- [handlers.rs:1816-1834](file://rust/crates/server/src/metadata/api/handlers.rs#L1816-L1834)
+
+## Conclusion
+Nudge’s current source shows active foundations for safe, metadata-driven data workflows even though CSV spreadsheet import/export is marked as pending in the feature parity tracker. The recommended design routes import and export traffic through the same metadata, validation, query, and mutation pipelines used by the application. This keeps imports and exports consistent with live schema changes, permissions, relationships, duplicates, and concurrency guarantees. Operational tooling around SQL snapshot normalization complements these layers for migration safety and backup reconciliation.
+
+Separately, the public analytics endpoint already demonstrates input-guarantee discipline: `PAGEVIEW` requires a non-empty `name` argument and `TRACK` requires a non-empty `event` argument, and both produce an `INVALID_TYPE` user-input error when the corresponding payload is missing or blank. That guard belongs in the API layer, while actual import/export payloads should additionally satisfy field-level metadata validation before mutation.
+
+## Appendices
+
+[No additional appendix content beyond the earlier example notes]

@@ -4,6 +4,8 @@
 **Referenced Files in This Document**
 - [metadata_store.rs](file://rust/crates/front-core/src/metadata_store.rs)
 - [projection.rs](file://rust/crates/front-core/src/projection.rs)
+- [date_format.rs](file://rust/crates/front-core/src/date_format.rs)
+- [record_fields.rs](file://rust/crates/front-core/src/record_fields.rs)
 - [client.rs](file://rust/crates/front-core/src/client.rs)
 - [query_cache.rs](file://rust/crates/front-core/src/query_cache.rs)
 - [sse.rs](file://rust/crates/front-core/src/sse.rs)
@@ -11,12 +13,12 @@
 - [records.rs](file://rust/crates/front-app/src/records.rs)
 - [app.rs](file://rust/crates/front-app/src/app.rs)
 - [main.rs](file://rust/crates/front-app/src/main.rs)
+- [auth.rs](file://rust/crates/front-app/src/auth.rs)
+- [head.rs](file://rust/crates/front-app/src/head.rs)
 - [record_index.rs](file://rust/crates/front-app/src/record_index.rs)
 - [record_views.rs](file://rust/crates/front-app/src/record_views.rs)
-- [head.rs](file://rust/crates/front-app/src/head.rs)
 - [verify-create-view-flow.mjs](file://rust/tools/verify-create-view-flow.mjs)
 - [capture-view-mutation-shapes.mjs](file://rust/tools/capture-view-mutation-shapes.mjs)
-- [ui-parity-cdp.mjs](file://rust/tools/ui-parity-cdp.mjs)
 </cite>
 
 ## Table of Contents
@@ -25,20 +27,22 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [WASM Stability and Lifecycle Safety](#wasm-stability-and-lifecycle-safety)
-7. [Create View Picker Behavior](#create-view-picker-behavior)
-8. [Dependency Analysis](#dependency-analysis)
-9. [Performance Considerations](#performance-considerations)
-10. [Troubleshooting Guide](#troubleshooting-guide)
-11. [Browser Verification Tools](#browser-verification-tools)
-12. [Conclusion](#conclusion)
+6. [Timezone and Grid Formatting Layer](#timezone-and-grid-formatting-layer)
+7. [WASM Stability and Lifecycle Safety](#wasm-stability-and-lifecycle-safety)
+8. [Create View Picker Behavior](#create-view-picker-behavior)
+9. [Dependency Analysis](#dependency-analysis)
+10. [Performance Considerations](#performance-considerations)
+11. [Troubleshooting Guide](#troubleshooting-guide)
+12. [Browser Verification Tools](#browser-verification-tools)
+13. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the client-side metadata caching system used by Nudge to load, cache, project, and reactively expose workspace schema definitions, object structures, view configurations, index metadata, command-menu items, and related UI metadata. It focuses on:
+This document describes the client-side metadata caching system used by Nudge to load, cache, project, and reactively expose workspace schema definitions, object structures, field configurations, view layouts, command-menu items, and related UI metadata. It focuses on:
 
 - The `MetadataStore` structure that tracks per-entity collection state and collection hashes.
 - The Leptos-based `WorkspaceMetadata` facade that coordinates initial loading, invalidation, revision tracking, and reactive updates.
 - The projection layer that turns raw server schema into typed `ObjectMetadata`, field layouts, and query projections.
+- The `GridTimezone` viewer-timezone layer that formats date and datetime cells according to user preference, browser-detected timezone, or fixed UTC offset.
 - Interaction with the query cache, record index, GraphQL client, and Server-Sent Events for delta metadata updates.
 - Task-scoped execution boundaries that keep long-lived metadata tasks safe under router-driven route rebuilds.
 - Practical guidance for subscribing to metadata changes, constructing queries dynamically from cached schemas, handling missing metadata, and debugging cache state.
@@ -50,7 +54,7 @@ The relevant code lives in two main areas:
 
 | Area | File | Responsibility |
 |---|---|---|
-| Frontend core logic | `front-core` | GraphQL transport, metadata store model, projection helpers, query cache, SSE decoding |
+| Frontend core logic | `front-core` | GraphQL transport, metadata store model, projection helpers, date/grid formatting, query cache, SSE decoding |
 | Frontend application | `front-app` | Leptos components, workspace lifecycle, metadata hydration, record rendering, view querying |
 | Frontend UI overlays | `front-ui` | Shared UI components and a scoped task helper exported for overlay integration |
 
@@ -63,6 +67,7 @@ graph TB
     RecordMetadataFetcher["fetch_record_metadata"]
     MetadataModel["MetadataStore<br/>entity states + collection hashes"]
     ProjectionLayer["Projection layer<br/>ObjectMetadata, FieldMetadata"]
+    GridTimezone["GridTimezone<br/>viewer-zone formatter"]
     QueryCache["QueryCache"]
     RecordIndex["RecordIndex"]
     SseDecoder["SSE event decoder"]
@@ -77,6 +82,7 @@ graph TB
     BrowserGraphQL --> Endpoint
     RecordMetadataFetcher --> BrowserGraphQL
     MetadataModel --> ProjectionLayer
+    ProjectionLayer --> GridTimezone
     SseDecoder --> WorkspaceMetadata
     ViewQueryMapper --> ProjectionLayer
     QueryCache --> RecordIndex
@@ -89,6 +95,7 @@ graph TB
 - [records.rs:20-220](file://rust/crates/front-app/src/records.rs#L20-L220)
 - [metadata_store.rs:310-480](file://rust/crates/front-core/src/metadata_store.rs#L310-L480)
 - [projection.rs:10-170](file://rust/crates/front-core/src/projection.rs#L10-L170)
+- [date_format.rs:20-260](file://rust/crates/front-core/src/date_format.rs#L20-L260)
 - [client.rs:1-110](file://rust/crates/front-core/src/client.rs#L1-L110)
 - [query_cache.rs:1-180](file://rust/crates/front-core/src/query_cache.rs#L1-L180)
 - [sse.rs:1-120](file://rust/crates/front-core/src/sse.rs#L1-L120)
@@ -384,6 +391,124 @@ classDiagram
 - [projection.rs:1-170](file://rust/crates/front-core/src/projection.rs#L1-L170)
 - [view_query.rs:1-200](file://rust/crates/front-app/src/view_query.rs#L1-L200)
 
+## Timezone and Grid Formatting Layer
+
+### Viewer Timezone Priority
+`GridTimezone::viewer()` resolves the active grid timezone in three ordered steps:
+
+1. **User-set IANA zone** – retrieved from `user_timezone()`
+2. **Browser-detected zone** – obtained from `Intl.DateTimeFormat().resolvedOptions().timeZone`
+3. **Fixed UTC offset in minutes** – backed out of the current browser time when neither IANA zone is available
+
+Only `set_user_timezone(timezone: Option<&str>)` mutates the persistent caller-controlled timezone value. Callers outside this change group own persistence; the function normalizes input by trimming whitespace, rejecting empty strings, and ignoring the literal value `system`.
+
+```mermaid
+flowchart TD
+    Input["Caller sets timezone?"]
+    HasUser{"User timezone set"}
+    Iana["IANA timezone"]
+    BrowserZone{"Intl.DateTimeFormat().resolvedOptions.timeZone"}
+    FixedOffset["Browser offset_minutes()"]
+    FallbackUTC["UTC fallback"]
+
+    Input --> HasUser
+    HasUser -->|yes| Iana
+    HasUser -->|no| BrowserZone
+    BrowserZone -->|present| Iana
+    BrowserZone -->|absent| FixedOffset
+    FixedOffset --> FallbackUTC
+```
+
+**Diagram sources**
+- [date_format.rs:180-250](file://rust/crates/front-core/src/date_format.rs#L180-L250)
+- [date_format.rs:250-310](file://rust/crates/front-core/src/date_format.rs#L250-L310)
+
+**Section sources**
+- [date_format.rs:180-310](file://rust/crates/front-core/src/date_format.rs#L180-L310)
+- [date_format.rs:310-380](file://rust/crates/front-core/src/date_format.rs#L310-L380)
+
+### Datetime Cells Shift With the Viewer
+`format_date_time` parses the server-provided RFC 3339 or naive timestamp, computes wall-clock target and “now” values using the active `GridTimezone`, then either:
+
+- Returns a relative display such as “5 minutes ago”, “about 1 hour ago”, or “2 days ago” when settings specify `displayFormat = "RELATIVE"`
+- Returns an absolute display in the form `Mon DD, YYYY HH:mm`
+
+Because the calculation uses the viewer’s wall clock rather than pure UTC, values may cross day boundaries. For example, a UTC timestamp near midnight may render on the next calendar day in a positive-offset timezone. Relative distances are also computed across viewer-day boundaries, so an event that appears on the previous local day can shift from “yesterday” to “the day before yesterday.”
+
+For explicit testing through the projection helper, `format_date_time_at` accepts a `GridTimezone` parameter directly, while `format_date_time` delegates to `GridTimezone::viewer()`.
+
+```mermaid
+flowchart TD
+    Value["DateTime cell value"]
+    Parse["Parse RFC 3339 or %Y-%m-%dT%H:%M:%S"]
+    Zone["GridTimezone::viewer()"]
+    WallTarget["wall_clock(timestamp)"]
+    WallNow["wall_clock(now)"]
+    Relative{"Relative settings?"}
+    RelativeDisplay["relative_distance_in_zone"]
+    Absolute["Local month/day/year/hour/minute"]
+
+    Value --> Parse
+    Parse --> Zone
+    Zone --> WallTarget
+    Zone --> WallNow
+    WallTarget --> Relative
+    WallNow --> Relative
+    Relative -->|yes| RelativeDisplay
+    Relative -->|no| Absolute
+```
+
+**Diagram sources**
+- [date_format.rs:200-250](file://rust/crates/front-core/src/date_format.rs#L200-L250)
+- [record_fields.rs:340-370](file://rust/crates/front-core/src/record_fields.rs#L340-L370)
+
+**Section sources**
+- [date_format.rs:200-270](file://rust/crates/front-core/src/date_format.rs#L200-L270)
+- [record_fields.rs:340-370](file://rust/crates/front-core/src/record_fields.rs#L340-L370)
+
+### Date Cells Stay Pinned to Their Stored Day
+Unlike datetime cells, `format_date` works with `NaiveDate`, not a timezone-aware timestamp. It formats the date in the normal way or renders a relative label such as “Today”, “Yesterday”, or “Tomorrow” when `displayFormat = "RELATIVE"`.
+
+This means:
+
+- `2026-11-30` remains November 30 regardless of the viewer timezone
+- Relative date labels use the naïve current date without applying the viewer offset
+- A datetime cell formatted at `2026-11-30T20:00:00Z` may show December 1 under a positive-offset timezone, while a pure date cell with value `2026-11-30` does not shift
+
+Tests explicitly verify that date cells never move with the viewer timezone even when matching datetime values do.
+
+**Section sources**
+- [date_format.rs:230-270](file://rust/crates/front-core/src/date_format.rs#L230-L270)
+- [date_format.rs:310-420](file://rust/crates/front-core/src/date_format.rs#L310-L420)
+
+### Browser-Timezone Resolution Details
+On wasm32 targets, timezone resolution relies on the browser’s `Intl.DateTimeFormat` API:
+
+- `detected_timezone()` creates a default formatter, calls `resolvedOptions()`, and caches its reported `timeZone`.
+- `timezone_offset(zone, millis)` builds an `Intl.DateTimeFormat` with `timeZone` and `timeZoneName = "longOffset"`, formats an instant into parts, parses the resulting `GMT±HH:MM` label through `gmt_offset_minutes`, and returns the minute offset.
+- If the zone cannot be resolved, `offset_minutes()` falls back to reading the browser offset from the current JavaScript `Date`.
+- On non-wasm targets, these helpers return `None` or zero.
+- `cached_formatter` memoizes per-IANA-zone `Intl.DateTimeFormat` instances in a thread-local cache keyed by zone string.
+
+Fallback rules are important:
+
+- Empty, whitespace-only, or `"system"` inputs do not set a user timezone
+- Non-parsable or unsupported `Intl.DateTimeFormat` labels fall back to the numeric browser offset
+- `gmt_offset_minutes` accepts plain `GMT`, `GMT+0000`, and signed `GMT±HH:MM` forms, rejecting malformed cases such as `GMT+0530` or unknown strings
+
+**Section sources**
+- [date_format.rs:20-180](file://rust/crates/front-core/src/date_format.rs#L20-L180)
+- [date_format.rs:480-520](file://rust/crates/front-core/src/date_format.rs#L480-L520)
+
+### Integration With Field Rendering
+Date/datetime cell rendering goes through `record_fields.rs`, which imports `format_date`, `format_date_time_at`, and `GridTimezone`. Datetime formatting is delegated to `format_date_time_at(field.settings.as_ref(), text, now_millis, timezone)`, while date formatting uses `format_date(field.settings.as_ref(), text, now_millis)`.
+
+This separation gives the renderer control over the timezone passed to datetime calculations while preserving the simpler path for date-only values.
+
+**Section sources**
+- [record_fields.rs:1-3](file://rust/crates/front-core/src/record_fields.rs#L1-L3)
+- [record_fields.rs:340-370](file://rust/crates/front-core/src/record_fields.rs#L340-L370)
+
 ## WASM Stability and Lifecycle Safety
 
 ### Background Task Scope Problem
@@ -408,7 +533,6 @@ graph LR
     Component --> NewTask
     Router --> Dispose
     Dispose --> Abort
-    Abort -.-> NewTask
     dispose_old_task["Old global task survives disposal"] --> Crash["Signal access panic"]
 ```
 
@@ -549,7 +673,10 @@ While useful for record data, query cache keys are not directly driven by metada
 ### SSE Throughput
 SSE decoding buffers incoming byte chunks and splits on SSE frame boundaries. Batched events are processed incrementally, which avoids full-document parsing in memory. This design reduces allocation pressure during steady streams of small updates.
 
-[No sources needed since this section provides general performance guidance]
+### Formatter Caching
+Datetime formatting uses the browser’s `Intl.DateTimeFormat`. In wasm32 builds, `cached_formatter` caches one formatter per IANA zone, avoiding repeated construction when multiple records share the same timezone. Detected timezone results are also cached once per process. This reduces the cost of repeated grid rendering.
+
+[No sources needed since this section summarizes general performance behavior documented elsewhere]
 
 ## Troubleshooting Guide
 
@@ -649,6 +776,27 @@ Use `RecordViewType::as_str()` for outbound mutations and `RecordViewType::parse
 **Section sources**
 - [record_views.rs:18-46](file://rust/crates/front-app/src/record_views.rs#L18-L46)
 - [record_views.rs:582-589](file://rust/crates/front-app/src/record_views.rs#L582-L589)
+
+### Symptom: Date Cells Display Unexpectedly or Differ From Datetime Cells
+Expected behavior:
+
+- Datetime cells are reformatted according to the active viewer timezone, so they can shift across day boundaries.
+- Date-only cells stay pinned to their stored UTC date value and do not shift with the viewer timezone.
+- Relative date labels use the naïve current date, not the viewer-adjusted date.
+
+Common checks:
+
+1. Confirm the cell is receiving a date string in `%Y-%m-%d` format versus an ISO datetime.
+2. Verify whether `displayFormat = "RELATIVE"` is set, because relative labels depend on the current date.
+3. Confirm `GridTimezone::viewer()` resolves the intended timezone.
+4. Test with `format_date_time_at` and an explicit `GridTimezone::OffsetMinutes(...)` when browser `Intl.DateTimeFormat` is unavailable.
+5. Inspect the browser console for the formatted panic hook output if renderer code accesses disposed Leptos signals during background formatting or data loading.
+
+**Section sources**
+- [date_format.rs:230-270](file://rust/crates/front-core/src/date_format.rs#L230-L270)
+- [date_format.rs:310-420](file://rust/crates/front-core/src/date_format.rs#L310-L420)
+- [date_format.rs:480-558](file://rust/crates/front-core/src/date_format.rs#L480-L558)
+- [record_fields.rs:340-370](file://rust/crates/front-core/src/record_fields.rs#L340-L370)
 
 ## Browser Verification Tools
 
@@ -797,11 +945,14 @@ Useful diagnostics available today or easily added:
 | Capture create-view mutation evidence | `verify-create-view-flow.mjs` |
 | Record server mutation request/response shapes | `capture-view-mutation-shapes.mjs` |
 | Inspect CDP network bodies | `ui-parity-cdp.mjs.responseBody` |
+| Check grid timezone | `GridTimezone::viewer()` and `user_timezone()` |
+| Mutate grid timezone temporarily | `set_user_timezone(Some("..."))` |
 
 **Section sources**
 - [metadata_store.rs:310-520](file://rust/crates/front-core/src/metadata_store.rs#L310-L520)
 - [query_cache.rs:1-180](file://rust/crates/front-core/src/query_cache.rs#L1-L180)
 - [sse.rs:1-200](file://rust/crates/front-core/src/sse.rs#L1-L200)
+- [date_format.rs:250-520](file://rust/crates/front-core/src/date_format.rs#L250-L520)
 - [verify-create-view-flow.mjs:353-399](file://rust/tools/verify-create-view-flow.mjs#L353-L399)
 - [capture-view-mutation-shapes.mjs:1-100](file://rust/tools/capture-view-mutation-shapes.mjs#L1-L100)
 - [ui-parity-cdp.mjs:12-179](file://rust/tools/ui-parity-cdp.mjs#L12-L179)
@@ -812,6 +963,7 @@ The Nudge metadata caching store is a layered system:
 - `MetadataStore` is the typed, enumerable model behind per-entity state and collection-hash tracking.
 - `WorkspaceMetadata` coordinates loading, invalidation, and Leptos-reactive presentation.
 - The projection layer converts upstream schema into usable object and field models and query projections.
+- The `GridTimezone` layer ensures datetime formatting respects a user-preferred IANA timezone, browser-detected timezone, or numeric UTC offset, while keeping date-only values pinned to their stored date.
 - Query caches and record indexes optimize record data access alongside schema availability.
 - SSE infrastructure captures upstream metadata deltas and record mutations, providing the foundation for offline-aware delta updates.
 - Scoped task boundaries keep background metadata tasks safe against router-driven route rebuilds.
@@ -826,3 +978,4 @@ To make this a fully offline-first, size-bounded, and highly responsive system, 
 - Optional batching of metadata requests
 - Rich debugging endpoints for exportable cache snapshots
 - Filter and sort persistence wired to the metadata mutations documented by `capture-view-mutation-shapes.mjs`
+- A public API for changing `GridTimezone` outside of `set_user_timezone`, if the persistence strategy for viewer timezone preferences evolves independently of application settings

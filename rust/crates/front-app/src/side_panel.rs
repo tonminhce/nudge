@@ -294,9 +294,10 @@ fn is_widget_field(object: &ObjectMetadata, field: &FieldMetadata) -> bool {
 
 fn widget_fields(object: &ObjectMetadata, metadata: &RecordViewMetadata) -> Vec<FieldMetadata> {
     let mut fields: Vec<FieldMetadata> = Vec::new();
-    let view = metadata.views.iter().find(|view| {
-        view.object_metadata_id == object.id && view.view_type == "FIELDS_WIDGET"
-    });
+    let view = metadata
+        .views
+        .iter()
+        .find(|view| view.object_metadata_id == object.id && view.view_type == "FIELDS_WIDGET");
     if let Some(view) = view {
         let mut ranked = metadata
             .view_fields
@@ -1304,10 +1305,7 @@ mod tests {
     fn both_panel_frames_carry_the_reference_shell_wrappers() {
         let source = include_str!("side_panel.rs");
         let frames = [
-            (
-                "pub fn RecordSidePanel",
-                "pub fn RoutedRecordSidePanel",
-            ),
+            ("pub fn RecordSidePanel", "pub fn RoutedRecordSidePanel"),
             ("pub fn RoutedRecordSidePanel", "#[cfg(test)]"),
         ];
         for (start_marker, end_marker) in frames {
@@ -1319,9 +1317,9 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing {end_marker} after {start_marker}"))
                 + start;
             let frame = &source[start..end];
-            let shell = frame
-                .find("data-side-panel=\"\"")
-                .unwrap_or_else(|| panic!("{start_marker} must mark its shell with data-side-panel"));
+            let shell = frame.find("data-side-panel=\"\"").unwrap_or_else(|| {
+                panic!("{start_marker} must mark its shell with data-side-panel")
+            });
             let aside = frame
                 .find("<aside")
                 .expect("every panel frame has an aside");

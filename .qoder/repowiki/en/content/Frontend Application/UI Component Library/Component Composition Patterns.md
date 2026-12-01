@@ -11,71 +11,176 @@
 - [toast.rs](file://rust/crates/front-ui/src/components/toast.rs)
 - [menu.rs](file://rust/crates/front-ui/src/components/menu.rs)
 - [side_panel.rs](file://rust/crates/front-ui/src/components/side_panel.rs)
+- [layout.rs](file://rust/crates/front-app/src/layout.rs)
+- [drawer-tabs.css](file://rust/crates/front-app/assets/drawer-tabs.css)
 </cite>
 
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Testing Strategy](#testing-strategy)
-9. [Guidelines for Consistent Overlays and Panels](#guidelines-for-consistent-overlays-and-panels)
-10. [Troubleshooting Guide](#troubleshooting-guide)
-11. [Conclusion](#conclusion)
+3. [Workspace Layout and Sidebar Rail](#workspace-layout-and-sidebar-rail)
+4. [Core Components](#core-components)
+5. [Architecture Overview](#architecture-overview)
+6. [Detailed Component Analysis](#detailed-component-analysis)
+7. [Dependency Analysis](#dependency-analysis)
+8. [Performance Considerations](#performance-considerations)
+9. [Testing Strategy](#testing-strategy)
+10. [Guidelines for Consistent Overlays and Panels](#guidelines-for-consistent-overlays-and-panels)
+11. [Troubleshooting Guide](#troubleshooting-guide)
+12. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains how the Nudge UI library composes advanced interactive overlays, shared focus behaviors, z-index awareness, and demonstration/testing infrastructure. The UI library is a Leptos-based component system where:
+This document explains how the Nudge UI library composes advanced interactive overlays, shared focus behaviors, z-index awareness, demonstration/testing infrastructure, and the application-level workspace layout system. The front-end is split into two closely related layers:
 
-- Overlay-aware components such as modal dialogs, popovers, tooltips, menus, toasts, and side panels share behavior through an `overlay_support` utility.
-- Children-based composition uses Leptos `ChildrenFn`, `Children`, typed children functions, and slot props rather than a single monolithic API.
-- A gallery renders all primitives so they can be visually inspected and unit-tested through server-rendered HTML assertions.
-- Cross-cutting concerns like escape dismissal, focus trapping, scroll locking, background hiding, portal rendering, and overlay stacking are centralized.
+- `front-ui`: a Leptos-based component library containing primitives such as modal dialogs, popovers, tooltips, menus, toasts, side panels, and an overlay support layer responsible for portal rendering, focus traversal, scroll locking, and overlay stack coordination.
+- `front-app`: the application shell integrating authentication, metadata, routing, navigation drawer state, command menu access, theme signals, and the responsive workspace layout that owns the collapsible sidebar rail.
 
-The goal is to help readers understand the underlying architecture, follow consistent patterns when building new overlays, and learn testing strategies that keep complex interactions reliable.
+The goal is to help readers understand overlay composition strategies, follow consistent patterns when building new top-level or persistent overlays, test complex interactions, and integrate these components with the workspace layout without duplicating z-index, focus, or accessibility concerns.
 
 ## Project Structure
-At runtime, the front-end UI lives under the Rust crate `front-ui`. The public surface exposes:
+At runtime, the front-end UI lives under the Rust crate `front-ui`. Its public surface exposes:
 
-- A top-level module exposing components, icons, tokens, and the gallery.
-- A component directory containing each primitive and interaction primitive.
-- Shared utilities such as the overlay support layer.
-- A gallery module driving both light and dark visual demos.
+- A top-level module exporting components, icons, tokens, and the gallery.
+- A component directory containing each primitive and interaction helper.
+- Shared utilities such as `overlay_support`, which encapsulates browser-side overlay lifecycle behavior.
+- A gallery module that renders primitives in both light and dark scopes for visual inspection and integration testing.
+
+The application shell builds on this by composing `WorkspaceLayout`, which renders the header, navigation drawer, main area, routed record side panel, mobile navigation bar, and theme-aware branding.
 
 ```mermaid
 graph TB
-  Root["front-ui crate"] --> Lib["Library entry<br/>exports modules"]
-  Lib --> Components["components module"]
-  Components --> Dialog["dialog.rs"]
-  Components --> Popover["popover.rs"]
-  Components --> Tooltip["tooltip.rs"]
-  Components --> Toast["toast.rs"]
-  Components --> Menu["menu.rs"]
-  Components --> SidePanel["side_panel.rs"]
-  Components --> OverlaySupport["overlay_support.rs"]
-  Lib --> Gallery["gallery.rs"]
+  FrontApp["front-app<br/>WorkspaceLayout"] --> Header["Header / command menu / user actions"]
+  FrontApp --> Drawer["Navigation drawer<br/>Opened + Workspace sections"]
+  FrontApp --> Main["Main outlet"]
+  FrontApp --> SidePanel["RoutedRecordSidePanel"]
+  FrontApp --> MobileNav["Mobile navigation pill"]
+
+  FrontUI["front-ui<br/>component library"] --> OverlaySupport["overlay_support"]
+  FrontUI --> Dialog["Modal / dialog"]
+  FrontUI --> Popover["Popover"]
+  FrontUI --> Tooltip["Tooltip"]
+  FrontUI --> Toast["ToastViewport / Toast"]
+  FrontUI --> Menu["Menu"]
+  FrontUI --> SidePanelUI["AppHeader / SidePanel / NavigationDrawer"]
+  FrontUI --> Gallery["Gallery demos and tests"]
 ```
 
 **Diagram sources**
+- [layout.rs:142-425](file://rust/crates/front-app/src/layout.rs#L142-L425)
 - [lib.rs:1-9](file://rust/crates/front-ui/src/lib.rs#L1-L9)
 - [gallery.rs:1-60](file://rust/crates/front-ui/src/gallery.rs#L1-L60)
 
 **Section sources**
 - [lib.rs:1-9](file://rust/crates/front-ui/src/lib.rs#L1-L9)
+- [gallery.rs:1-60](file://rust/crates/front-ui/src/gallery.rs#L1-L60)
+- [layout.rs:142-425](file://rust/crates/front-app/src/layout.rs#L142-L425)
+
+## Workspace Layout and Sidebar Rail
+`WorkspaceLayout` is the application-shell entry point rendered under the root route. It coordinates:
+
+- Authentication state and redirect-to-welcome behavior.
+- Current-user data and permission context through scoped async effects.
+- Workspace object metadata loading, visible navigation filtering, and per-object icon/color resolution.
+- Home vs settings tab detection based on URL path.
+- A collapsed sidebar rail driven by a signal tied to media queries and a header toggle button.
+- An `Opened` section listing only the currently active object route.
+- A `Workspace` section carrying dynamically computed object navigation items and an edit-navigation action button.
+- A header search control, notifications button, theme toggle, and user sign-out action.
+- The main `<Outlet />` and `RoutedRecordSidePanel`.
+- A minimal mobile navigation bar.
+
+### Collapsible Sidebar Rail
+The workspace shell applies an `is-rail` class when the drawer is collapsed:
+
+| Aspect | Behavior |
+|---|---|
+| Trigger | Toggle button in the drawer header switches between collapse and expand. |
+| Signal | `drawer_collapsed` starts collapsed on screens with max width 768px via `match_media("(max-width: 768px)")` and updates from media query changes. |
+| Class binding | `<div class="workspace-shell" class:is-rail=move || drawer_collapsed.get()>` adds the rail state. |
+| Rail CSS selector | `.workspace-shell.is-rail` sets grid columns to `48px minmax(0, 1fr)`. |
+| Hidden content | Labels, workspace-switcher text/SVGs, item labels, section-label text, section-action buttons, and the drawer header Search button are hidden. |
+| Icon alignment | Tab and item icons center; active tab labels get zero width instead of disappearing entirely. |
+| Drawer behavior | Tab switcher and drawer nav align centrally, with reduced padding appropriate for a thin rail. |
+
+```mermaid
+flowchart TD
+  UserMedia["Device width ≤ 768px"] -->|match_media| DefaultCollapsed["drawer_collapsed = true"]
+  UserAction["User clicks toolbar toggle"] --> ToggleSignal["drawer_collapsed = !collapsed"]
+  ToggleSignal --> RailClass["Apply .workspace-shell.is-rail"]
+  RailClass --> CollapseColumns["Grid collapses to 48px sidebar"]
+  RailClass --> HideLabels["Hide text, section actions, secondary controls"]
+  RailClass --> CenterIcons["Center drawer-tab and drawer-item icons"]
+  DefaultCollapsed --> RailClass
+```
+
+**Diagram sources**
+- [layout.rs:80-L115](file://rust/crates/front-app/src/layout.rs#L80-L115)
+- [layout.rs:255-L390](file://rust/crates/front-app/src/layout.rs#L255-L390)
+- [drawer-tabs.css:228-L285](file://rust/crates/front-app/assets/drawer-tabs.css#L228-L285)
+
+### Opened Section
+The `opened_objects` memo filters `navigation_objects` and keeps only objects whose plural route matches the current path:
+
+```rs
+format!("/objects/{}", object.name_plural) == path
+```
+
+As a result, the `Opened` section renders a single active object link rather than all objects. When no object route matches, the entire `Opened` section is hidden because it is wrapped in `Show when=move || !opened_objects.get().is_empty()`.
+
+### Workspace Section
+The `Workspace` section is always visible and contains:
+
+- A label row containing the title `"Workspace"` and an edit navigation action button.
+- The edit button is an icon button with `aria-label="Edit navigation"` and `title="Edit navigation"` using `IconPencil`.
+- Navigation items are generated from `navigation_objects`, including active highlighting and icon/color helpers.
+
+Unlike earlier navigation designs that included static items like Getting started, Automations, Workflows, Agents, and a bottom Create new, this implementation uses metadata-driven dynamic navigation.
+
+### Navigation Metadata Flow
+Object visibility is determined before sorting:
+
+1. Load `metadata_cache.objects`.
+2. Filter out non-active, remote, and system objects.
+3. Sort by `label_plural`.
+4. For active routes, produce either the `Opened` object or the full workspace list.
+5. Compute icons via `navigation_icon`, which prefers object-specific icons and falls back to generic object icons.
+
+```mermaid
+flowchart TD
+  MetadataLoad["WorkspaceMetadata.load(token)"] --> Objects["Raw ObjectMetadata list"]
+  Objects --> VisibleFilter["Filter: active + not remote + not system"]
+  VisibleFilter --> SortByLabel["Sort by label_plural"]
+  SortByLabel --> NavObjects["navigation_objects"]
+  NavObjects --> OpenedMemo["Opened objects matching current route"]
+  NavObjects --> WorkspaceItems["Workspace section item links"]
+```
+
+**Diagram sources**
+- [layout.rs:170-L178](file://rust/crates/front-app/src/layout.rs#L170-L178)
+- [layout.rs:40-L65](file://rust/crates/front-app/src/layout.rs#L40-L65)
+- [layout.rs:1-L38](file://rust/crates/front-app/src/layout.rs#L1-L38)
+
+**Section sources**
+- [layout.rs:1-L38](file://rust/crates/front-app/src/layout.rs#L1-L38)
+- [layout.rs:40-L65](file://rust/crates/front-app/src/layout.rs#L40-L65)
+- [layout.rs:80-L115](file://rust/crates/front-app/src/layout.rs#L80-L115)
+- [layout.rs:142-L200](file://rust/crates/front-app/src/layout.rs#L142-L200)
+- [layout.rs:255-L425](file://rust/crates/front-app/src/layout.rs#L255-L425)
+- [drawer-tabs.css:1-L260](file://rust/crates/front-app/assets/drawer-tabs.css#L1-L260)
+- [drawer-tabs.css:228-L340](file://rust/crates/front-app/assets/drawer-tabs.css#L228-L340)
 
 ## Core Components
-The most important composition targets are the overlay-aware components and their shared support layer:
+The most important composition targets in the UI library remain the overlay-aware components and their shared support layer:
 
 | Component | Purpose | Composition pattern | Shared overlay behavior |
 |---|---|---|---|
 | Modal / dialog | Centered or full-screen content with title, description, body, optional footer | `title`, optional `description`, main `children`, optional `footer` children slot | Focus trap, escape dismiss, scroll lock, background inerting, overlay stack, portal render |
 | Popover | Contextual floating panel anchored to a trigger element | Trigger view, child content function, placement, controlled `open` or `default_open` | Portal render, overlay ID tracking, click/focus outside handling, resize/scroll repositioning, focus return |
-| Tooltip | Lightweight inline annotation without global overlay stack management | Fixed positional container, optional title, description, icon, controlled `open` prop | Semantic tooltip role, side positioning, does not use overlay stack or focus trap |
-| Toast | Notification viewport and notification items | Viewport container and individual `Toast` nodes; optional actions via children | Animated entrance, tone mapping, aria label for notifications region |
+| Tooltip | Lightweight inline annotation without global overlay stack management | Fixed positional container, optional title, description, icon, controlled `open` prop | Semantic tooltip role, side positioning; no overlay stack or focus trap |
+| Toast | Notification viewport and notification items | Viewport container and individual `Toast` nodes; optional actions via children | Animated entrance, tone mapping, aria label for notification region |
 | Menu | Keyboard-driven menu selection over data items | Static list of `MenuItemDef`; optional header group and group label | Escape dismissal, arrow navigation, typeahead lookup, optional click-outside close |
 | Side panel and navigation drawer | Persistent left-area layout regions | Slot-based `children`, width constraints, collapsed state for drawer | Layout constraints and dimensions; not part of overlay z-index stack |
+| `WorkspaceLayout` | Application shell and sidebar rail state | Header, drawer sections, main outlet, routed side panel, mobile nav | Not an overlay; manages app-level state, metadata loading, and CSS rail class |
 
 **Section sources**
 - [dialog.rs:17-120](file://rust/crates/front-ui/src/components/dialog.rs#L17-L120)
@@ -83,14 +188,15 @@ The most important composition targets are the overlay-aware components and thei
 - [tooltip.rs:1-45](file://rust/crates/front-ui/src/components/tooltip.rs#L1-L45)
 - [toast.rs:1-120](file://rust/crates/front-ui/src/components/toast.rs#L1-L120)
 - [menu.rs:1-95](file://rust/crates/front-ui/src/components/menu.rs#L1-L95)
-- [side_panel.rs:9-169](file://rust/crates/front-ui/src/components/side_panel.rs#L9-L169)
+- [side_panel.rs:9-L169](file://rust/crates/front-ui/src/components/side_panel.rs#L9-L169)
+- [layout.rs:142-L425](file://rust/crates/front-app/src/layout.rs#L142-L425)
 
 ## Architecture Overview
-The overlay architecture separates presentation from cross-cutting lifecycle behavior:
+The overlay architecture separates presentation from cross-cutting lifecycle behavior, while the workspace layout composes those overlays at the application level:
 
 ```mermaid
 graph TB
-  Consumer["Component consumers<br/>app pages and gallery"] --> DialogComp["Modal/Dialog"]
+  Consumer["Component consumers<br/>app pages, gallery, WorkspaceLayout"] --> DialogComp["Modal/Dialog"]
   Consumer --> PopoverComp["Popover"]
   Consumer --> MenuComp["Menu"]
   Consumer --> ToastComp["ToastViewport + Toast"]
@@ -101,13 +207,16 @@ graph TB
   OverlaySupport --> Window["DOM window/document"]
   OverlaySupport --> Portal["Leptos Portal"]
   OverlaySupport --> DOM["Body/inert/aria-hidden"]
+  WorkspaceLayout["front-app WorkspaceLayout"] --> CommandMenu["Command menu context"]
+  WorkspaceLayout --> SettingsPanel["RoutedRecordSidePanel"]
 ```
 
 **Diagram sources**
-- [dialog.rs:1-60](file://rust/crates/front-ui/src/components/dialog.rs#L1-L60)
-- [popover.rs:1-35](file://rust/crates/front-ui/src/components/popover.rs#L1-L35)
-- [menu.rs:1-35](file://rust/crates/front-ui/src/components/menu.rs#L1-L35)
-- [overlay_support.rs:1-40](file://rust/crates/front-ui/src/components/overlay_support.rs#L1-L40)
+- [layout.rs:142-L200](file://rust/crates/front-app/src/layout.rs#L142-L200)
+- [dialog.rs:1-L60](file://rust/crates/front-ui/src/components/dialog.rs#L1-L60)
+- [popover.rs:1-L35](file://rust/crates/front-ui/src/components/popover.rs#L1-L35)
+- [menu.rs:1-L35](file://rust/crates/front-ui/src/components/menu.rs#L1-L35)
+- [overlay_support.rs:1-L40](file://rust/crates/front-ui/src/components/overlay_support.rs#L1-L40)
 
 Key responsibilities:
 
@@ -115,22 +224,68 @@ Key responsibilities:
   - Overlay IDs and stack ordering.
   - Top-overlay signals used by components to decide whether event handlers should run.
   - Portal rendering in web builds and pass-through rendering otherwise.
-  - Focus discovery, autofocus preference, focus traps, focus restoration.
+  - Focus discovery, autofocus preference, focus traps, and focus restoration.
   - Scroll lock coordination with a counter.
   - Hiding and restoring non-active body siblings with `inert` and `aria-hidden`.
-  - Editing target detection to avoid accidental escape dismissal inside editable input.
+  - Editing target detection to avoid accidental escape dismissal inside editable inputs.
 
-- Individual components provide user-facing contracts (`children`, slots, props) and invoke overlay support only where needed.
+- Individual overlay components provide user-facing contracts (`children`, slots, props) and invoke overlay support only where needed.
+
+- `WorkspaceLayout` provides application-level state (authentication, metadata, URL, theme, command menu, permissions), does not participate in the overlay stack, and composes persistent UI areas alongside the `Outlet` and side panel.
 
 **Section sources**
-- [overlay_support.rs:34-62](file://rust/crates/front-ui/src/components/overlay_support.rs#L34-L62)
-- [overlay_support.rs:108-162](file://rust/crates/front-ui/src/components/overlay_support.rs#L108-L162)
-- [overlay_support.rs:212-354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
+- [overlay_support.rs:34-L62](file://rust/crates/front-ui/src/components/overlay_support.rs#L34-L62)
+- [overlay_support.rs:108-L162](file://rust/crates/front-ui/src/components/overlay_support.rs#L108-L162)
+- [overlay_support.rs:212-L354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
+- [layout.rs:142-L200](file://rust/crates/front-app/src/layout.rs#L142-L200)
 
 ## Detailed Component Analysis
 
+### Workspace Layout Integration
+`WorkspaceLayout` is not an overlay component. It owns the desktop shell, navigation drawer state, route-dependent active states, and contextual data flow. Its responsibilities include:
+
+1. Consuming contexts: `AuthState`, `WorkspaceMetadata`, `WorkspaceAccess`, command menu boolean, theme scheme, router navigate hook, and current URL.
+2. Deriving home vs settings tabs using `drawer_tab_matches_path`.
+3. Computing visible navigation objects: active, non-remote, non-system, sorted by plural label.
+4. Filtering one opened object when its route is active.
+5. Loading user and metadata asynchronously while guarding against stale generations.
+6. Redirecting unauthenticated users to `/welcome`.
+7. Rendering header controls, sidebar navigation with `Opened` and `Workspace` sections, main outlet, routed side panel, and mobile navigation.
+
+```mermaid
+sequenceDiagram
+  participant App as "Root app router"
+  participant Auth as "AuthState"
+  participant Metadata as "WorkspaceMetadata"
+  participant Layout as "WorkspaceLayout"
+  participant Drawer as "Navigation drawer"
+  participant Main as "Outlet"
+
+  App->>Layout: mount root route
+  Layout->>Auth: check is_authenticated
+  alt Unauthenticated
+    Layout->>App: navigate to /welcome
+  else Authenticated
+    Layout->>Metadata: load(token)
+    Layout->>Auth: fetch_current_user(token)
+    Layout->>Drawer: compute Active object
+    Layout->>Main: render Outlet
+    Drawer->>Layout: toggle is-rail
+  end
+```
+
+**Diagram sources**
+- [layout.rs:142-L200](file://rust/crates/front-app/src/layout.rs#L142-L200)
+- [layout.rs:255-L425](file://rust/crates/front-app/src/layout.rs#L255-L425)
+
+**Section sources**
+- [layout.rs:40-L65](file://rust/crates/front-app/src/layout.rs#L40-L65)
+- [layout.rs:80-L115](file://rust/crates/front-app/src/layout.rs#L80-L115)
+- [layout.rs:142-L200](file://rust/crates/front-app/src/layout.rs#L142-L200)
+- [layout.rs:255-L425](file://rust/crates/front-app/src/layout.rs#L255-L425)
+
 ### Overlay Support Layer
-The overlay support layer is the shared foundation for all top-level interactive overlays. It exposes both low-level helpers and higher-level coordination for portals, focus, scrolling, and modal background concealment.
+The overlay support layer is the shared foundation for all top-level interactive overlays. It exposes low-level helpers and higher-level coordination for portals, focus, scrolling, and modal background concealment.
 
 ```mermaid
 classDiagram
@@ -177,13 +332,12 @@ flowchart TD
 ```
 
 **Diagram sources**
-- [overlay_support.rs:212-354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
-- [dialog.rs:68-120](file://rust/crusta/front-ui/src/components/dialog.rs#L68-L120)
+- [overlay_support.rs:212-L354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
 
 **Section sources**
-- [overlay_support.rs:1-106](file://rust/crates/front-ui/src/components/overlay_support.rs#L1-L106)
-- [overlay_support.rs:108-162](file://rust/crates/front-ui/src/components/overlay_support.rs#L108-L162)
-- [overlay_support.rs:212-354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
+- [overlay_support.rs:1-L106](file://rust/crates/front-ui/src/components/overlay_support.rs#L1-L106)
+- [overlay_support.rs:108-L162](file://rust/crates/front-ui/src/components/overlay_support.rs#L108-L162)
+- [overlay_support.rs:212-L354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
 
 ### Dialog and Modal Pattern
 The `Modal`/`Dialog` component is the canonical overlay consumer. Its responsibilities include controlled vs internal open state, size tokens, portalized markup, keyboard handling, focus trapping, escape dismissal, scroll locking, background concealment, and cleanup.
@@ -215,9 +369,9 @@ sequenceDiagram
 ```
 
 **Diagram sources**
-- [dialog.rs:60-199](file://rust/crates/front-ui/src/components/dialog.rs#L60-L199)
-- [dialog.rs:201-310](file://rust/crates/front-ui/src/components/dialog.rs#L201-L310)
-- [overlay_support.rs:212-354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
+- [dialog.rs:60-L199](file://rust/crates/front-ui/src/components/dialog.rs#L60-L199)
+- [dialog.rs:201-L310](file://rust/crates/front-ui/src/components/dialog.rs#L201-L310)
+- [overlay_support.rs:212-L354](file://rust/crates/front-ui/src/components/overlay_support.rs#L212-L354)
 
 Composition pattern highlights:
 
@@ -228,12 +382,12 @@ Composition pattern highlights:
 - Non-wasm builds still render minimal semantics, but overlay-specific side effects are conditionally compiled.
 
 **Section sources**
-- [dialog.rs:17-67](file://rust/crates/front-ui/src/components/dialog.rs#L17-L67)
-- [dialog.rs:68-199](file://rust/crates/front-ui/src/components/dialog.rs#L68-L199)
+- [dialog.rs:17-L67](file://rust/crates/front-ui/src/components/dialog.rs#L17-L67)
+- [dialog.rs:68-L199](file://rust/crates/front-ui/src/components/dialog.rs#L68-L199)
 - [dialog.rs:201-L310](file://rust/crates/front-ui/src/components/dialog.rs#L201-L310)
 
 ### Popover Pattern
-The popover is a flexible overlay anchored to a trigger. Unlike a modal, it does not automatically hide surrounding page content with inert semantics. Instead, it registers itself in the overlay stack, positions itself relative to the trigger, handles outside clicks and focus loss, repositions on resize/scroll, and restores focus on close unless the user explicitly navigated away.
+The popover is a flexible overlay anchored to a trigger. Unlike a modal, it does not automatically hide surrounding page content with inert semantics. Instead, it registers itself in the overlay stack, positions itself relative to the trigger, handles outside clicks and focus loss, repositions on resize/scroll, and restores focus on close unless the user explicitly navigates away.
 
 ```mermaid
 sequenceDiagram
@@ -291,7 +445,7 @@ Key aspects:
 - No escape handling, focus trapping, portal, or z-index management is implemented directly here; positioning belongs to the caller or CSS.
 
 **Section sources**
-- [tooltip.rs:1-126](file://rust/crates/front-ui/src/components/tooltip.rs#L1-L126)
+- [tooltip.rs:1-L126](file://rust/crates/front-ui/src/components/tooltip.rs#L1-L126)
 
 ### Toast Pattern
 Toast support provides a globally visible notification region and animated toast items. Toasts have strong semantic structure and accessible labels.
@@ -304,7 +458,7 @@ Notable aspects:
 - The structure separates title, description, body, actions, progress/countdown, and dismiss control.
 
 **Section sources**
-- [toast.rs:1-160](file://rust/crates/front-ui/src/components/toast.rs#L1-L160)
+- [toast.rs:1-L160](file://rust/crates/front-ui/src/components/toast.rs#L1-L160)
 - [toast.rs:161-L240](file://rust/crates/front-ui/src/components/toast.rs#L161-L240)
 
 ### Menu Pattern
@@ -356,7 +510,7 @@ These components integrate well with application shell layouts but do not rely o
 - [side_panel.rs:9-L169](file://rust/crates/front-ui/src/components/side_panel.rs#L9-L169)
 
 ## Dependency Analysis
-The components form a layered dependency graph where overlay-aware components depend on shared `overlay_support` utilities:
+The components form a layered dependency graph where overlay-aware components depend on shared `overlay_support` utilities and the application shell composes them at a higher level:
 
 ```mermaid
 graph LR
@@ -366,6 +520,9 @@ graph LR
   Tooltip["tooltip.rs"] --> None1["no overlay stack"]
   Toast["toast.rs"] --> None2["no overlay stack"]
   SidePanel["side_panel.rs"] --> None3["layout only"]
+  WorkspaceLayout["front-app layout.rs"] --> CommandMenu["command_menu.rs"]
+  WorkspaceLayout --> Records["records.rs"]
+  FrontApp["front-app/app.rs"] --> Layout["layout.rs"]
 ```
 
 Coupling observations:
@@ -374,15 +531,17 @@ Coupling observations:
 - `popover.rs` additionally imports window/document helpers to compute placement and attach resize/scroll listeners.
 - `tooltip.rs`, `toast.rs`, and `side_panel.rs` depend mainly on shared styling helpers, icons, or layout constants.
 - The `gallery.rs` file depends on many exported components to compose a demo dashboard.
+- `WorkspaceLayout` depends on routing, command menu context, auth, records, side panel, icons, tokens, and CSS-defined layout classes.
 - The crate's `lib.rs` is a thin exporter and version/metadata holder.
 
-Potential circular risks are avoided because shared behavior lives in `overlay_support` while concrete components only consume, never modify the shared state machine directly beyond well-defined push/remove operations.
+Potential circular risks are avoided because shared overlay behavior lives in `overlay_support` while concrete components consume it, and `WorkspaceLayout` composes application concerns separately.
 
 **Section sources**
 - [dialog.rs:1-L60](file://rust/crates/front-ui/src/components/dialog.rs#L1-L60)
 - [popover.rs:1-L35](file://rust/crates/front-ui/src/components/popover.rs#L1-L35)
 - [menu.rs:1-L35](file://rust/crates/front-ui/src/components/menu.rs#L1-L35)
-- [lib.rs:1-9](file://rust/crates/front-ui/src/lib.rs#L1-L9)
+- [layout.rs:1-L38](file://rust/crates/front-app/src/layout.rs#L1-L38)
+- [lib.rs:1-L9](file://rust/crates/front-ui/src/lib.rs#L1-L9)
 
 ## Performance Considerations
 Practical guidance derived from implementation details:
@@ -393,11 +552,13 @@ Practical guidance derived from implementation details:
 - Focus traversal can be expensive on deeply nested trees; keep overlay content reasonably scoped to avoid querying large DOM sections repeatedly.
 - Toast animations run on the animation frame after mount. Do not spam toast instances aggressively without limiting concurrency in the hosting app.
 - Gallery rendering performs full SSR to HTML for tests. In real applications, keep example lists small and avoid heavy data transforms during initial gallery mounts.
+- Workspace metadata loads twice in parallel: user context and object metadata. Avoid redundant reloads by respecting `metadata_generation` guards so stale responses cannot overwrite fresher context.
+- Collapsing the sidebar rail changes CSS layout and hides labels rather than removing DOM nodes; ensure the toggle frequency is reasonable and relies on a single signal.
 
 [No sources needed since this section provides general guidance]
 
 ## Testing Strategy
-Testing covers component rendering, accessibility attributes, gallery coverage, token validity, and interaction guarantees.
+Testing covers component rendering, accessibility attributes, gallery coverage, token validity, routing behavior, and interaction guarantees.
 
 ### Gallery-Based Integration Tests
 The gallery renders both light and dark scopes and asserts:
@@ -444,6 +605,28 @@ Best practices when extending these patterns:
 - [menu.rs:470-L563](file://rust/crates/front-ui/src/components/menu.rs#L470-L563)
 - [side_panel.rs:138-L169](file://rust/crates/front-ui/src/components/side_panel.rs#L138-L169)
 
+### Workspace Routing and Visibility Tests
+`WorkspaceLayout` ships small unit tests for its route-prefix matching and navigation object filtering:
+
+| Test scenario | Expected behavior |
+|---|---|
+| `/objects/people` route | Maps to home tab. |
+| `/getting-started` route | Maps to home tab. |
+| `/settings` route | Maps to settings tab. |
+| `/settings/profile` route | Maps to settings tab. |
+| Navigation filtering | Keeps active, non-remote, non-system objects and sorts by `label_plural`. |
+
+When adding tests for the workspace layout itself, prefer:
+
+- Route-based assertions for Home vs Settings tab classification.
+- Snapshot or assertion-based verification that the `Opened` section shows exactly the object matching the active route.
+- Checks for `is-rail` being applied when the sidebar should be collapsed, especially under constrained screen sizes.
+- Validation that the `Workspace` section carries an edit-navigation action button.
+- Verification that static items from the previous navigation model are no longer present.
+
+**Section sources**
+- [layout.rs:427-L468](file://rust/crates/front-app/src/layout.rs#L427-L468)
+
 ## Guidelines for Consistent Overlays and Panels
 When building new overlay-related components, follow these rules to keep behavior aligned with existing components:
 
@@ -482,6 +665,11 @@ When building new overlay-related components, follow these rules to keep behavio
 - Separate layout state from modal overlay state.
 - Always expose semantic roles or labels where the panel acts as navigation or navigation-equivalent content.
 
+### Application Shell Rules
+- Treat `WorkspaceLayout` as the source of truth for persistent layout state; do not duplicate navigation logic in overlays.
+- Use the command menu context and routed side panel through shared contexts rather than coupling layout internals to overlays.
+- Respect the `is-rail` CSS convention when adding extra header or drawer controls, particularly in collapsed mode.
+
 [No sources needed since this section aggregates established patterns from the analyzed components]
 
 ## Troubleshooting Guide
@@ -496,6 +684,10 @@ When building new overlay-related components, follow these rules to keep behavio
 | Typeahead triggers inside an input | Editable target check missing | Wrap key handler with `is_editable_target`. |
 | Toast region not announced to assistive technology | Missing region role or label | Use toast viewport with `role="region"` and aria label. |
 | Panel width causes runtime panic in tests | Width outside min/max constraint | Clamp or validate width before rendering, or intentionally assert failure when testing constraint validation. |
+| Sidebar rail does not respond to media queries | Media query listener missing or not initialized in non-browser environments | Confirm `match_media` initialization and guard environment checks appropriately. |
+| Opened section never appears | Active route does not match any object's `name_plural` path | Verify URL path equals `/objects/<name_plural>` for the intended object. |
+| Workspace section shows wrong order | Metadata was filtered or sorted incorrectly | Check visible object filter and confirm sort uses `label_plural`. |
+| Edit navigation button not visible in rail | CSS hides `.drawer-section-action` in `.workspace-shell.is-rail` | Use the action only in expanded mode or adjust styling only if intentional behavior changed. |
 
 **Section sources**
 - [dialog.rs:120-L200](file://rust/crates/front-ui/src/components/dialog.rs#L120-L200)
@@ -505,8 +697,12 @@ When building new overlay-related components, follow these rules to keep behavio
 - [menu.rs:420-L470](file://rust/crates/front-ui/src/components/menu.rs#L420-L470)
 - [toast.rs:120-L200](file://rust/crates/front-ui/src/components/toast.rs#L120-L200)
 - [side_panel.rs:100-L137](file://rust/crates/front-ui/src/components/side_panel.rs#L100-L137)
+- [layout.rs:80-L115](file://rust/crates/front-app/src/layout.rs#L80-L115)
+- [drawer-tabs.css:228-L285](file://rust/crates/front-app/assets/drawer-tabs.css#L228-L285)
 
 ## Conclusion
-The Nudge UI library demonstrates a clean separation between presentation and shared overlay infrastructure. The shared `overlay_support` module encapsulates browser concerns like portal rendering, focus handling, scroll locking, and overlay stack coordination, while concrete components such as modal dialogs, popovers, menus, and toasts implement domain-specific user contracts and UX flows. Tooltips and layout panels occupy related but distinct roles: tooltips emphasize lightweight annotations, while side panels and drawers handle persistent layout regions.
+The Nudge front end combines two complementary layers: the reusable `front-ui` overlay component library and the `front-app` application shell. The UI library provides portal-backed overlays, focus traps, scroll locks, overlay stacking, and tested primitives for modals, popovers, tooltips, toasts, menus, and side panels. `overlay_support.rs` centralizes browser concerns, while individual components expose clear Leptos composition contracts.
 
-By following consistent composition patterns through Leptos children and slots, maintaining strict overlay lifecycle contracts, and validating interactions with both visual galleries and component-level assertions, the library achieves maintainability and predictable user experiences. New overlay components should inherit the same responsibilities: safe focus management, top-overlay awareness, graceful cleanup, portal rendering, accessible markup, and tested interactions.
+The `WorkspaceLayout` component extends these patterns at the application level without participating in the overlay stack. It owns the workspace shell, authenticated user metadata, visible navigation objects, current-route-based activation, and a collapsible sidebar rail represented by the `is-rail` class on the workspace shell. The rail collapses column width to 48px, hides labels and secondary controls, centers icons, and is controlled by a header toggle and device width media query. Static navigation items from the prior structure are replaced by metadata-driven `Opened` and `Workspace` sections.
+
+By following consistent composition patterns through Leptos children and slots, maintaining strict overlay lifecycle contracts, validating interactions with galleries and unit tests, and delegating persistent application state to `WorkspaceLayout`, the codebase achieves predictable user experiences and maintainable relationships between overlays, panels, and the application shell. New overlay components should inherit the same responsibilities: safe focus management, top-overlay awareness, graceful cleanup, portal rendering, accessible markup, and tested interactions; new application shell features should use contexts, routing signals, and CSS-driven layout states without duplicating overlay infrastructure.

@@ -1,12 +1,12 @@
 # Ordering & Grouping
 
 <cite>
-**Referenced Files in This Document**   
+**Referenced Files in This Document**
 - [hotkeys.rs](file://rust/crates/front-app/src/hotkeys.rs)
 - [record_index.rs](file://rust/crates/front-app/src/record_index.rs)
 - [record_order.rs](file://rust/crates/front-app/src/record_order.rs)
-- [record_views.rs](file://rust/crates/front-app/src/record_views.rs)
 - [projection.rs](file://rust/crates/front-core/src/projection.rs)
+- [query_builder.rs](file://rust/crates/front-core/src/query_builder.rs)
 - [metadata_store.rs](file://rust/crates/front-core/src/metadata_store.rs)
 - [find_many.rs](file://rust/crates/server/src/query/runner/find_many.rs)
 - [group_by.rs](file://rust/crates/server/src/query/runner/group_by.rs)
@@ -28,13 +28,14 @@
 11. [Saved View Sorting](#saved-view-sorting)
 12. [Performance Considerations](#performance-considerations)
 13. [Implementation Examples and Best Practices](#implementation-examples-and-best-practices)
-14. [Troubleshooting Guide](#troubleshooting-guide)
-15. [Conclusion](#conclusion)
+14. [Verification Drivers and Parity Notes](#verification-drivers-and-parity-notes)
+15. [Troubleshooting Guide](#troubleshooting-guide)
+16. [Conclusion](#conclusion)
 
 ## Introduction
 This document explains how Nudge orders, groups, projects, persists, and interacts with record views. It focuses on:
 
-- Sorting records by one or multiple columns with ascending, descending, and explicit NULL placement control.
+- Sorting records by one or multiple columns with ascending, descending, and explicit NULL positioning control.
 - Grouping categorical records into hierarchical buckets for display and analysis.
 - Saving favorite sorts as part of a view’s metadata so users can quickly return to their preferred order.
 - The row-level hotkey system used for selection, range selection, and keyboard navigation in the record grid.
@@ -81,19 +82,21 @@ graph TB
 ```
 
 **Diagram sources**
-- [hotkeys.rs:1-200](file://rust/crates/front-app/src/hotkeys.rs#L1-L200)
-- [record_index.rs:1618-1630](file://rust/crates/front-app/src/record_index.rs#L1618-L1630)
+- [hotkeys.rs:1-96](file://rust/crates/front-app/src/hotkeys.rs#L1-L96)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
+- [record_index.rs:1638-1649](file://rust/crates/front-app/src/record_index.rs#L1638-L1649)
 - [record_index.rs:2580-2631](file://rust/crates/front-app/src/record_index.rs#L2580-L2631)
 - [record_order.rs:13-89](file://rust/crates/front-app/src/record_order.rs#L13-L89)
-- [projection.rs:1-200](file://rust/crates/front-core/src/projection.rs#L1-L200)
+- [projection.rs:1-120](file://rust/crates/front-core/src/projection.rs#L1-L120)
 - [metadata_store.rs:171-224](file://rust/crates/front-core/src/metadata_store.rs#L171-L224)
 
 **Section sources**
-- [hotkeys.rs:1-200](file://rust/crates/front-app/src/hotkeys.rs#L1-L200)
-- [record_index.rs:1618-1630](file://rust/crates/front-app/src/record_index.rs#L1618-L1630)
+- [hotkeys.rs:1-96](file://rust/crates/front-app/src/hotkeys.rs#L1-L96)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
+- [record_index.rs:1638-1649](file://rust/crates/front-app/src/record_index.rs#L1638-L1649)
 - [record_index.rs:2580-2631](file://rust/crates/front-app/src/record_index.rs#L2580-L2631)
 - [record_order.rs:13-89](file://rust/crates/front-app/src/record_order.rs#L13-L89)
-- [projection.rs:1-200](file://rust/crates/front-core/src/projection.rs#L1-L200)
+- [projection.rs:1-120](file://rust/crates/front-core/src/projection.rs#L1-L120)
 - [metadata_store.rs:171-224](file://rust/crates/front-core/src/metadata_store.rs#L171-L224)
 
 ## User Interaction Model
@@ -102,7 +105,7 @@ Users configure ordering and grouping through the CRM record interfaces, and the
 | Feature | User action | Internal result |
 |---|---|---|
 | Column sorting | Choose one or more columns and select ascending or descending order. | A list of `RecordSortField` values with directional preferences. |
-| Composite column sorting | Sort full name, address, email, phone, currency, actor, or link collections. | Resolved sub-fields such as `firstName`, `addressCity`, `amountMicros`, or `primaryEmail`. |
+| Composite column sorting | Sort full name, address, currency, actor, link collections, emails, or phones. | Resolved sub-fields such as `firstName`, `addressCity`, `amountMicros`, `primaryEmail`, or `primaryPhoneNumber`. |
 | Relation sorting | Sort by a related object’s label identifier. | Expansion into the target object’s primary sortable property or fallback relation ID. |
 | Grouping | Select a categorical field to organize records hierarchically. | Client-side grouping over already fetched records, using displayed string labels. |
 | Saved views | Store filters, fields, sorts, and groups under a named view. | Persistent `viewSort` metadata entries attached to a view. |
@@ -116,10 +119,11 @@ Users configure ordering and grouping through the CRM record interfaces, and the
 In tables and kanban lists, each row is formatted through the shared display logic so grouping keys remain readable even when underlying values are missing.
 
 **Section sources**
-- [record_order.rs:25-89](file://rust/crates/front-app/src/record_order.rs#L25-L89)
-- [record_views.rs:1-80](file://rust/crates/front-app/src/record_views.rs#L1-L80)
-- [hotkeys.rs:1-200](file://rust/crates/front-app/src/hotkeys.rs#L1-L200)
-- [record_index.rs:1567-1630](file://rust/crates/front-app/src/record_index.rs#L1567-L1630)
+- [record_order.rs:13-89](file://rust/crates/front-app/src/record_order.rs#L13-L89)
+- [record_order.rs:90-200](file://rust/crates/front-app/src/record_order.rs#L90-L200)
+- [hotkeys.rs:1-96](file://rust/crates/front-app/src/hotkeys.rs#L1-L96)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
+- [record_index.rs:1638-1649](file://rust/crates/front-app/src/record_index.rs#L1638-L1649)
 - [record_index.rs:2580-2631](file://rust/crates/front-app/src/record_index.rs#L2580-L2631)
 - [metadata_store.rs:171-224](file://rust/crates/front-core/src/metadata_store.rs#L171-L224)
 
@@ -290,15 +294,25 @@ flowchart TD
 ```
 
 **Diagram sources**
-- [hotkeys.rs:198-200](file://rust/crates/front-app/src/hotkeys.rs#L198-L200)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
 
 **Section sources**
-- [hotkeys.rs:198-200](file://rust/crates/front-app/src/hotkeys.rs#L198-L200)
-- [record_index.rs:1622-1630](file://rust/crates/front-app/src/record_index.rs#L1622-L1630)
-- [record_index.rs:2624-2630](file://rust/crates/front-app/src/record_index.rs#L2624-L2630)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
+- [record_index.rs:1638-1649](file://rust/crates/front-app/src/record_index.rs#L1638-L1649)
+- [record_index.rs:2580-2631](file://rust/crates/front-app/src/record_index.rs#L2580-L2631)
 
 ## Frontend Ordering Pipeline
 The frontend constructs sort entries from user choices and then maps field types into database-safe ordering expressions.
+
+### Direction Mapping
+The frontend now represents sorting direction through two small enums:
+
+| Enum | Variants | Behavior |
+|---|---|---|
+| `ViewSortDirection` | `Asc`, `Desc` | Represents the UI-facing choice. |
+| `OrderBy` | `AscNullsLast`, `DescNullsLast` | Represents the concrete ordering emitted by the frontend. |
+
+`Asc` converts to `AscNullsLast`; `Desc` converts to `DescNullsLast`. There is no `DescNullsFirst` variant in this frontend enum, so UI-driven ordering defaults to putting empty values after populated values for ascending sort and before them for descending sort according to `OrderBy::DescNullsLast`.
 
 ### Sort Data Structure
 A sort entry contains:
@@ -311,10 +325,10 @@ A sort entry contains:
 
 ```mermaid
 flowchart TD
-    Start(["User chooses sort"]) --> Direction["Convert ViewSortDirection<br/>to internal OrderBy"]
+    Start(["User chooses sort"]) --> Direction["Convert ViewSortDirection<br/>to OrderBy"]
     Direction --> FieldType{"Field type"}
-    FieldType --> FullName["FULL_NAME<br/>First name, then last name"]
-    FieldType --> Address["ADDRESS<br/>Resolves enabled address sub-field"]
+    FieldType --> FullName["FULL_NAME<br/>firstName, then lastName"]
+    FieldType --> Address["ADDRESS<br/>Resolved enabled address sub-field"]
     FieldType --> Currency["CURRENCY<br/>Sort by amountMicros"]
     FieldType --> Actor["ACTOR<br/>Sort by name"]
     FieldType --> Emails["EMAILS<br/>Sort by primaryEmail"]
@@ -342,10 +356,24 @@ Composite fields require careful sub-field selection:
 | Full name | Primary sub-field is `firstName`, secondary is `lastName`. | Both are emitted so secondary alphabetical order is stable. |
 | Address | Uses configured enabled address sub-fields; defaults include city when available. | Only allowed sub-fields from metadata settings are selected. |
 | Currency | Sorts by `amountMicros`. | Avoids floating-point comparison issues. |
-| Actor, emails, phones, links | Sorts the primary human-readable sub-field. | Ensures deterministic display order. |
+| Actor, links, emails, phones | Sorts the primary human-readable sub-field. | Ensures deterministic display order. |
+
+The following mapping is produced by `get_order_by_for_field_metadata_type`:
+
+| Field type | Emitted sort expression |
+|---|---|
+| `FULL_NAME` | Primary and secondary full-name sub-fields. |
+| `ADDRESS` | One resolved address sub-field. |
+| `CURRENCY` | `amountMicros`. |
+| `ACTOR` | `name`. |
+| `EMAILS` | `primaryEmail`. |
+| `PHONES` | `primaryPhoneNumber`. |
+| `LINKS` | `primaryLinkUrl`. |
+| Other scalar | Direct column order. |
 
 **Section sources**
 - [record_order.rs:13-89](file://rust/crates/front-app/src/record_order.rs#L13-L89)
+- [record_order.rs:90-199](file://rust/crates/front-app/src/record_order.rs#L90-L199)
 
 ### Relation Sorting
 When sorting by a relation, the code follows this logic:
@@ -369,15 +397,15 @@ sequenceDiagram
         Mapper-->>UI: "Sub-field mappings"
         UI->>Output: "Wrap under relation field"
     else "No target"
-        UI->>Output: "Use relation ID"
+        UI->>Output: "Use relationId"
     end
 ```
 
 **Diagram sources**
-- [record_order.rs:166-200](file://rust/crates/front-app/src/record_order.rs#L166-L200)
+- [record_order.rs:158-199](file://rust/crates/front-app/src/record_order.rs#L158-L199)
 
 **Section sources**
-- [record_order.rs:158-200](file://rust/crates/front-app/src/record_order.rs#L158-L200)
+- [record_order.rs:158-199](file://rust/crates/front-app/src/record_order.rs#L158-L199)
 
 ## Projection System
 The projection system determines which fields are requested and returned by record queries. Its responsibilities are distinct from sorting and grouping but closely interact with them because:
@@ -387,17 +415,18 @@ The projection system determines which fields are requested and returned by reco
 - Relation projections depend on query depth.
 
 ### Object and Field Metadata
-An `ObjectMetadata` value describes a CRM object and its fields. A `FieldMetadata` value describes a single column or composite property, including nullability, relationship information, options, and editability flags.
+An `ObjectMetadata` value describes a CRM object and its fields. A `FieldMetadata` value describes a single column or composite property, including nullability, relationship information, options, editability flags, mutator information, morph metadata, searchability, and system status.
 
 Key behaviors:
 
 | Aspect | Behavior |
 |---|---|
-| Label identifier field | Uses the configured identifier, otherwise falls back to a field named `name`, then finally to `id`. |
-| Composite properties | Expands nested sub-fields for full name, addresses, contacts, currencies, actors, rich text, and similar compound types. |
+| Label identifier field | Uses the configured `labelIdentifierFieldMetadataId`, otherwise falls back to a field named `name`. |
+| Composite properties | Expands nested sub-fields for full name, links, emails, phones, currencies, actors, rich text, and similar compound types. |
 | Relations | Requests `relationId` for many-to-one relations unless deeper nesting is explicitly requested. |
 | System fields | Can be included or excluded depending on projection options. |
-| Morph fields | Excluded from standard projections. |
+| Morph targets | Excluded from standard projections. |
+| One-to-many relations | Omitted unless `include_to_many_relations` is enabled and `depth > 0`. |
 
 ```mermaid
 classDiagram
@@ -405,8 +434,15 @@ classDiagram
         +string id
         +string name_singular
         +string name_plural
+        +string label_singular
+        +string label_plural
+        +string label_identifier_field_metadata_id
         +bool is_active
+        +bool is_system
+        +bool is_remote
         +bool is_searchable
+        +bool is_ui_editable
+        +bool is_ui_creatable
         +vector~FieldMetadata~ fields_list
         +label_identifier_field()
         +from_metadata_response(data)
@@ -416,14 +452,23 @@ classDiagram
         +string id
         +string name
         +string label
-        +string field_type
-        +bool is_nullable
-        +RelationMetadata relation
+        +string type
+        +string description
+        +string icon
+        +json default_value
+        +json options
         +json settings
+        +bool is_active
+        +bool is_system
+        +bool is_ui_editable
+        +bool is_nullable
+        +bool is_searchable
+        +RelationMetadata relation
+        +string morph_id
     }
 
     class RelationMetadata {
-        +string relation_type
+        +string type
         +ObjectMetadata target_object_metadata
     }
 
@@ -442,8 +487,9 @@ The projection builder emits a space-separated field string for GraphQL usage. I
 - Composite sub-properties.
 - Many-to-one target IDs.
 - Recursive many-to-one relations up to a configurable depth.
+- Selectable child nodes from one-to-many relations when enabled.
 
-It excludes one-to-many relationships at the top level and morph targets from normal projections.
+It excludes one-to-many relationships by default and morph targets from normal projections.
 
 **Section sources**
 - [projection.rs:1-200](file://rust/crates/front-core/src/projection.rs#L1-L200)
@@ -519,31 +565,26 @@ flowchart TD
 - [order.rs:163-164](file://rust/crates/server/src/query/order/mod.rs#L163-L164)
 
 ### NULL Value Ordering
-Nudge represents four directions with explicit NULL semantics:
+Nudge represents explicit NULL-aware ordering directions with explicit NULL semantics. At the frontend, the documented directions are:
 
 | Enum variant | Meaning |
 |---|---|
-| `AscNullsFirst` | Ascending with NULLs first. |
 | `AscNullsLast` | Ascending with NULLs last. |
-| `DescNullsFirst` | Descending with NULLs first. |
 | `DescNullsLast` | Descending with NULLs last. |
 
-The server uses a shared `OrderByDirection` representation. When pagination runs, it translates the requested direction into actual scan direction and `NULLS FIRST` / `NULLS LAST`. The default deterministic tiebreaker is ascending with NULLs last.
+At the server side, `OrderByDirection` provides a complete cardinal set, allowing backward and forward scan handling where the effective direction and null placement flip accordingly:
 
-| User intent | Forward scan | Effective direction | Null placement |
-|---|---:|---:|---:|
-| `AscNullsFirst` | Forward | Ascending | NULLS FIRST |
-| `AscNullsFirst` | Backward | Descending | NULLS LAST |
-| `AscNullsLast` | Forward | Ascending | NULLS LAST |
-| `AscNullsLast` | Backward | Descending | NULLS FIRST |
-| `DescNullsFirst` | Forward | Descending | NULLS FIRST |
-| `DescNullsFirst` | Backward | Ascending | NULLS LAST |
-| `DescNullsLast` | Forward | Descending | NULLS LAST |
-| `DescNullsLast` | Backward | Ascending | NULLS FIRST |
+| Effective direction | Null placement convention |
+|---|---|
+| Forward ascending | NULLS FIRST or NULLS LAST based on the requested direction. |
+| Backward ascending | NULLS LAST or NULLS FIRST based on the requested direction. |
+| Forward descending | NULLS FIRST or NULLS LAST based on the requested direction. |
+| Backward descending | NULLS LAST or NULLS FIRST based on the requested direction. |
 
-The frontend’s default ascending mode maps to `AscNullsLast`, meaning empty values appear at the bottom of ascending lists rather than being treated as smallest values.
+The frontend’s `ViewSortDirection::Asc` maps to `AscNullsLast`, so empty values appear after populated values in ascending lists. This remains consistent with typical user expectations for CRM grids.
 
 **Section sources**
+- [record_order.rs:13-52](file://rust/crates/front-app/src/record_order.rs#L13-L52)
 - [order.rs:10-164](file://rust/crates/server/src/query/order/mod.rs#L10-L164)
 - [find_many.rs:682-740](file://rust/crates/server/src/query/runner/find_many.rs#L682-L740)
 
@@ -595,7 +636,7 @@ The backend supports:
 | Definitions | Group-by entries may include field names and optional sub-fields. |
 | Validation | Each definition is validated against the object schema. |
 | Aggregates | Separate aggregate objects produce derived columns. |
-| Limits | Default number-of-groups limit is defined, though the surrounding code enforces bounds alongside permissions and filters. |
+| Limits | A default number-of-groups constant defines a bounded expectation around returned groups. |
 | Row visibility | Filter clauses and row-level security predicates are combined into WHERE. |
 
 ```mermaid
@@ -719,7 +760,7 @@ Complex ordering, grouping, and grid interaction should be planned carefully.
 - Many-to-many relation sorting is intentionally unsupported.
 
 ### Composite Fields
-- Composite sorting expands into specific sub-columns like `amountMicros`, `addressCity`, or `primaryEmail`.
+- Composite sorting expands into specific sub-columns such as `amountMicros`, address sub-fields, `primaryEmail`, `primaryPhoneNumber`, and `primaryLinkUrl`.
 - This avoids computing or comparing entire JSON structures.
 
 ### GROUP BY Performance
@@ -742,7 +783,7 @@ Complex ordering, grouping, and grid interaction should be planned carefully.
 - [find_many.rs:517-740](file://rust/crates/server/src/query/runner/find_many.rs#L517-L740)
 - [order.rs:85-164](file://rust/crates/server/src/query/order/mod.rs#L85-L164)
 - [group_by.rs:16-95](file://rust/crates/server/src/query/runner/group_by.rs#L16-L95)
-- [hotkeys.rs:198-200](file://rust/crates/front-app/src/hotkeys.rs#L198-L200)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
 - [record_index.rs:1567-1630](file://rust/crates/front-app/src/record_index.rs#L1567-L1630)
 
 ## Implementation Examples and Best Practices
@@ -760,14 +801,17 @@ Recommended approach based on existing patterns:
 | 4 | Prefer integer micro-values or canonical string representations for determinism. |
 | 5 | Ensure the projected and sorted columns are physically accessible to the table shape. |
 
-Existing examples already follow this pattern:
+Existing examples follow this pattern:
 
 - Currency uses `amountMicros`.
 - Full name splits into `firstName` then `lastName`.
 - Address resolves among enabled city/postcode/street sub-fields.
+- Emails sort by `primaryEmail`.
+- Phones sort by `primaryPhoneNumber`.
+- Links sort by `primaryLinkUrl`.
 
 **Section sources**
-- [record_order.rs:90-156](file://rust/crates/front-app/src/record_order.rs#L90-L156)
+- [record_order.rs:90-199](file://rust/crates/front-app/src/record_order.rs#L90-L199)
 - [projection.rs:160-200](file://rust/crates/front-core/src/projection.rs#L160-L200)
 
 ### Creating Smart Sort Algorithms
@@ -784,17 +828,18 @@ A smart sort algorithm should decide between:
 This mirrors the current frontend mapping strategy for composite and relation fields.
 
 **Section sources**
-- [record_order.rs:90-200](file://rust/crates/front-app/src/record_order.rs#L90-L200)
+- [record_order.rs:90-199](file://rust/crates/front-app/src/record_order.rs#L90-L199)
 
 ### Handling NULL Value Ordering
 Best practices:
 
 - Do not assume empty values are smaller or larger than valid values.
-- Use explicit `NullsFirst` / `NullsLast`.
-- Remember that frontend default ascending sorts use `AscNullsLast`, so empty categories appear below populated categories unless overridden.
+- Use explicit NULL-aware order strategies.
+- Remember that frontend `Asc` maps to `AscNullsLast`, so empty categories generally appear below populated categories unless overridden by configuration or server interpretation.
 - Always append a non-null deterministic tiebreaker such as `id` for stable ordering, as the server does.
 
 **Section sources**
+- [record_order.rs:13-52](file://rust/crates/front-app/src/record_order.rs#L13-L52)
 - [order.rs:10-164](file://rust/crates/server/src/query/order/mod.rs#L10-L164)
 - [find_many.rs:682-740](file://rust/crates/server/src/query/runner/find_many.rs#L682-L740)
 
@@ -820,8 +865,9 @@ Verified current bindings are:
 | Move down | `ArrowDown, j` | Focus the next mounted row. |
 
 **Section sources**
-- [hotkeys.rs:1-200](file://rust/crates/front-app/src/hotkeys.rs#L1-L200)
-- [record_index.rs:1618-1630](file://rust/crates/front-app/src/record_index.rs#L1618-L1630)
+- [hotkeys.rs:1-96](file://rust/crates/front-app/src/hotkeys.rs#L1-L96)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
+- [record_index.rs:1638-1649](file://rust/crates/front-app/src/record_index.rs#L1638-L1649)
 - [record_index.rs:2580-2631](file://rust/crates/front-app/src/record_index.rs#L2580-L2631)
 
 ### Optimizing Grouped Views for Large Datasets
@@ -843,6 +889,58 @@ For server-side grouping:
 - [record_views.rs:140-190](file://rust/crates/front-app/src/record_views.rs#L140-L190)
 - [group_by.rs:120-220](file://rust/crates/server/src/query/runner/group_by.rs#L120-L220)
 
+## Verification Drivers and Parity Notes
+The ordering and grouping implementation supports verification through both unit-test patterns in the hotkey module and a new CDP-based CLI driver for end-to-end parity capture.
+
+### Unit Tests for Hotkey Matching
+The hotkey module includes tests defining modifier constants for Ctrl, Meta, and other modifier configurations. These verify that the spec parser and matcher handle alternative key forms and modifier combinations without exposing internal state in public test output.
+
+### CDP-Based Hotkey Capture Driver
+`rust/tools/hotkey-capture.mjs` spawns Chrome for Testing through the Puppeteer remote debugging protocol to send real input events against both `nudge` and `reference` modes.
+
+Key design points:
+
+| Capability | Implementation |
+|---|---|
+| Browser binary selection | Reads `CHROME_BIN` or a known Chrome for Testing bundle path and refuses production Chrome bundles. |
+| Protocol communication | Opens a WebSocket to `http://127.0.0.1:{port}/json/version` and dispatches `Input.dispatchKeyEvent` and `Input.dispatchMouseEvent` CDP messages. |
+| Supported inputs | Hardcoded key codes for `x`, `a`, `j`, `k`, `Escape`, `Enter`, `ArrowDown`, and `ArrowUp`, with bitwise `modifiers` for Ctrl, Meta, and Shift. |
+| Target mode | Selected through `--mode nudge|reference`. |
+| Authentication setup | Navigates to the welcome page and waits for input fields before attempting automated sign-in. |
+| State snapshot | Emits `selectedLabel`, `rowCount`, `checked`, `pageChecked`, `focusedRowIndex`, `activeTag`, `activeText`, and truncated `bodyHead`. |
+| Mode-specific selectors | Uses `[data-selectable-id]` for reference mode and `.record-table-row` for nudge mode. |
+| Output contract | Requires `--origin`, `--creds`, and `--out`; supports optional `--route` and `--label`. |
+
+```mermaid
+flowchart TD
+    Args["CLI arguments"] --> Validate["Validate origin, creds, output"]
+    Validate --> Chrome["Launch Chrome for Testing"]
+    Chrome --> Debug["Connect to debug port"]
+    Debug --> Page["Attach to target page"]
+    Page --> Signin["Navigate to welcome and sign in"]
+    Signin --> Route["Navigate to route"]
+    Route --> Dispatch["Dispatch Input CDP events"]
+    Dispatch --> Snapshot["Evaluate state expression"]
+    Snapshot --> Write["Write JSON snapshot"]
+```
+
+**Diagram sources**
+- [hotkey-capture.mjs:1-100](file://rust/tools/hotkey-capture.mjs#L1-L100)
+- [hotkey-capture.mjs:100-200](file://rust/tools/hotkey-capture.mjs#L100-L200)
+
+### Usage Constraints
+The driver enforces these constraints:
+
+- Production Chrome bundles are rejected by rejecting binaries whose path does not contain a Chrome for Testing marker.
+- Headless Chrome is launched with sandbox and GPU disabled.
+- The debug-port polling loop waits up to 40 seconds for a response from `/json/version`.
+- Evaluation errors surface as thrown exceptions rather than silent failures.
+- Signed-in state is assumed before hotkey interactions are dispatched.
+
+**Section sources**
+- [hotkeys.rs:230-268](file://rust/crates/front-app/src/hotkeys.rs#L230-L268)
+- [hotkey-capture.mjs:1-200](file://rust/tools/hotkey-capture.mjs#L1-L200)
+
 ## Troubleshooting Guide
 
 | Problem | Likely cause | Investigation and fix |
@@ -850,7 +948,7 @@ For server-side grouping:
 | Sort disappears after refresh | Saved sorts were not persisted. | Check whether view sorts were loaded and saved through `ViewSort` mutations. |
 | Composite column sorts unexpectedly | Wrong sub-field resolved. | Verify `get_order_by_for_field_metadata_type` mapping and metadata settings for enabled sub-fields. |
 | Relation sort produces no results | Relation target not found or metadata missing. | Confirm `get_order_by_for_relation_field` fallback to relation ID and target metadata availability. |
-| NULL values appear in unexpected positions | Incorrect `OrderBy` choice or frontend conversion. | Confirm direction uses `AscNullsLast` or `DescNullsLast` unless NULL-first behavior is desired. |
+| NULL values appear in unexpected positions | Incorrect order strategy or frontend conversion. | Confirm direction uses the intended `AscNullsLast` or `DescNullsLast` value. |
 | Multi-column sort is unstable | Missing deterministic tiebreaker. | Ensure an `id` tiebreaker is present and the server renders final `ORDER BY`. |
 | GROUP BY query is slow | Too many groups, unindexed filters, or complex joins. | Narrow filters, choose lower-cardinality grouping fields, and review time granularities. |
 | Relation ORDER BY fails | Attempting to sort by many-to-many or invalid relation. | Convert to to-one path or remove unsupported relation sort. |
@@ -859,9 +957,12 @@ For server-side grouping:
 | `ctrl+a, meta+a` does not select all | Event does not have the expected Ctrl or Meta flag. | Verify OS/platform modifier mapping; `ctrl+a` and `meta+a` are separate alternates. |
 | Arrow keys scroll instead of moving focus | Row is not focused or handler did not reach the navigation branches. | Focus a `.record-table-row` cell and ensure the target is not inside an input, button, or anchor. |
 | Vim-style `k`/`j` focus jumps unexpectedly | DOM rows contain fewer mounted `.record-table-row` nodes than the logical page. | Confirm the current row belongs to the same `.record-table-row` NodeList and that rendering is complete before navigation. |
+| Hotkey capture fails to connect | Chrome for Testing binary not found or debug port unavailable. | Set `CHROME_BIN`, confirm headless startup, and inspect the debug port loop output. |
+| Hotkey capture writes incomplete snapshots | Authentication timeout or target page not fully ready. | Inspect `wait_for` labels and verify credentials, network reachability, and page routes. |
 
 **Section sources**
-- [hotkeys.rs:1-200](file://rust/crates/front-app/src/hotkeys.rs#L1-L200)
+- [hotkeys.rs:1-96](file://rust/crates/front-app/src/hotkeys.rs#L1-L96)
+- [hotkeys.rs:198-268](file://rust/crates/front-app/src/hotkeys.rs#L198-L268)
 - [record_index.rs:1567-1630](file://rust/crates/front-app/src/record_index.rs#L1567-L1630)
 - [record_index.rs:2580-2631](file://rust/crates/front-app/src/record_index.rs#L2580-L2631)
 - [record_order.rs:90-200](file://rust/crates/front-app/src/record_order.rs#L90-L200)
@@ -869,15 +970,19 @@ For server-side grouping:
 - [find_many.rs:517-740](file://rust/crates/server/src/query/runner/find_many.rs#L517-L740)
 - [group_by.rs:120-220](file://rust/crates/server/src/query/runner/group_by.rs#L120-L220)
 - [metadata_store.rs:171-224](file://rust/crates/front-core/src/metadata_store.rs#L171-L224)
+- [hotkey-capture.mjs:1-200](file://rust/tools/hotkey-capture.mjs#L1-L200)
 
 ## Conclusion
-Nudge’s ordering and grouping system remains layered and mostly unchanged, with the record grid now also providing a declarative hotkey layer for row selection and navigation:
+Nudge’s ordering and grouping system remains layered, with clear separation between UI-level selection behavior, frontend sort construction, projection rules, and backend query execution:
 
-- The frontend translates user selections into typed sort entries with composite and relation support.
-- The projection system narrows the data payload to meaningful and efficiently serializable fields.
-- The server parses, validates, joins, and renders ORDER BY clauses with explicit NULL ordering and deterministic tiebreaking.
+- The frontend translates UI direction choices into `OrderBy::AscNullsLast` or `OrderBy::DescNullsLast`.
+- Composite fields expand into stable sub-properties such as full name parts, addresses, `amountMicros`, `primaryEmail`, `primaryPhoneNumber`, and `primaryLinkUrl`.
+- Relation sorting follows label identifiers when available and falls back to relation IDs.
+- The projection system narrows payloads to needed scalars, composite sub-properties, and targeted relation IDs.
+- The server parses, validates, joins, and renders ORDER BY clauses with explicit NULL-aware ordering and deterministic tiebreaking by `id`.
 - Grouping operates both at the display layer and at the backend query layer, with the latter supporting aggregation, granular date-time bucketing, and security-aware filtering.
 - Saved view sorts provide persistent user preferences, enabling fast repeat access to favorite organization modes.
-- The record table now exposes keyboard shortcuts: `x` toggles rows, `shift+x` range-selects from the first selected row, `ctrl+a` or `meta+a` selects all visible records, `Escape` resets selection, and `ArrowUp`/`k` plus `ArrowDown`/`j` move focus between mounted rows.
+- The record table exposes keyboard shortcuts: `x` toggles rows, `shift+x` range-selects from the first selected row, `ctrl+a` or `meta+a` selects all visible records, `Escape` resets selection, and `ArrowUp`/`k` plus `ArrowDown`/`j` move focus between mounted rows.
+- New end-to-end testing can use `hotkey-capture.mjs` to send real input events through the Puppeteer protocol against `nudge` and `reference` modes and emit normalized state snapshots.
 
-For reliable behavior, implement sort algorithms that normalize composite values, respect NULL ordering semantics, restrict relation sorting to to-one paths, keep projections minimal, plan grouped views around reasonably bounded categorization keys, and define UI shortcuts as `HotkeySpec` values rather than hard-coding individual modifier combinations.
+For reliable behavior, implement sort algorithms that normalize composite values, respect explicit NULL ordering semantics, restrict relation sorting to to-one paths, keep projections minimal, plan grouped views around reasonably bounded categorization keys, and define UI shortcuts as `HotkeySpec` values rather than hard-coding individual modifier combinations.

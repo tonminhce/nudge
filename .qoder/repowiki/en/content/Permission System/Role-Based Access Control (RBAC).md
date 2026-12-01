@@ -16,6 +16,7 @@
 - [permissions.rs](file://rust/crates/server/src/query/runner/permissions.rs)
 - [permissions.rs](file://rust/crates/server/src/standard_objects/permissions.rs)
 - [workspace_lifecycle.rs](file://rust/crates/server/src/auth/workspace_lifecycle.rs)
+- [api.rs](file://rust/crates/server/src/metadata/api.rs)
 </cite>
 
 ## Table of Contents
@@ -24,19 +25,22 @@
 3. Core Components
 4. Architecture Overview
 5. Detailed Component Analysis
-6. Dependency Analysis
-7. Performance Considerations
-8. Troubleshooting Guide
-9. Conclusion
-10. Appendices
+6. Row-Level Security and Metadata Authentication Boundaries
+7. Dependency Analysis
+8. Performance Considerations
+9. Troubleshooting Guide
+10. Conclusion
+11. Appendices
 
 ## Introduction
 This document explains Nudge’s role-based access control system as implemented in the Rust server under `crates/server/src/permissions`. It describes how permissions are loaded, how roles map to workspace membership, how object and field permissions are enforced, how row-level rules and access groups participate in record access, and how the query runner enforces these decisions before data reaches the client.
 
 Nudge’s RBAC is derived from Twenty CRM’s v2.61 authorization model and has been ported into Rust. The core concepts — roles, targets, permission flags, per-object and per-field permissions, disabled actions, row-level predicates, access groups, and record sharing — remain consistent with the documented upstream design, while the runtime enforcement path in Nudge focuses on the self-hosted CC-equivalent feature set and leaves enterprise-gated behavior behind its corresponding feature checks.
 
+An important authentication boundary for metadata operations is that a bearer token without any value is not treated as authenticated. Empty `Authorization: Bearer ` requests therefore fail credential checks earlier than ordinary authenticated calls would, which affects whether anonymous validation feedback is returned or credentials are required before suggestion-aware output is considered safe.
+
 ## Project Structure
-The RBAC implementation lives primarily in `rust/crates/server/src/permissions`, with supporting pieces in the query runner, standard objects catalog, and authentication layer:
+The RBAC implementation lives primarily in `rust/crates/server/src/permissions`, with supporting pieces in the query runner, standard objects catalog, authentication layer, and metadata entry points:
 
 - **Model**: Data structures for roles, permission flags, object and field permission definitions, row-level rule shapes, and aggregated workspace permissions.
 - **Context**: Resolution of the authenticated principal (user workspace member, API key, agent, application, or system), loading of associated role IDs from `core.roleTarget`.
@@ -47,11 +51,18 @@ The RBAC implementation lives primarily in `rust/crates/server/src/permissions`,
 - **Settings**: High-level APIs used by REST/GraphQL handlers, combining context, cache-aware loading, metadata maps, access-group preparation, and serialized response shape.
 - **Query Runner Gate**: Final validation of object operations and field selection/order/filter exposure against computed permissions.
 - **Standard Objects**: Persistence tables for `accessGroup` and `recordShare`, created at workspace schema bootstrap.
+- **Metadata HTTP Boundary**: GraphQL endpoint gating that validates request roots, public visibility, credential presence, and whether validation errors may include richer hints when no valid bearer token is present.
 
 ```mermaid
 graph TB
   subgraph "Auth Layer"
     Auth["Auth Context<br/>User / API Key / Agent"]
+  end
+
+  subgraph "Metadata Endpoint"
+    Router["Metadata Router"]
+    RootFilter["Public Metadata Roots"]
+    CredentialCheck{"Has non-empty Bearer token?"}
   end
 
   subgraph "Permissions Layer"
@@ -76,6 +87,9 @@ graph TB
   end
 
   Auth --> Context
+  Router --> RootFilter
+  RootFilter --> CredentialCheck
+  CredentialCheck --> Context
   Context --> Loader
   Loader --> Cache
   Loader --> DB
@@ -94,11 +108,14 @@ graph TB
 - [access_group.rs:1-120](file://rust/crates/server/src/permissions/access_group.rs#L1-L120)
 - [permissions.rs:1-80](file://rust/crates/server/src/query/runner/permissions.rs#L1-L80)
 - [permissions.rs:1-120](file://rust/crates/server/src/standard_objects/permissions.rs#L1-L120)
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)
 
 **Section sources**
 - [permissions.md:1-120](file://rust/research/permissions.md#L1-L120)
 - [auth-permissions.md:1-120](file://rust/research/auth-permissions.md#L1-L120)
 - [data-model.md:1-80](file://rust/research/data-model.md#L1-L80)
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
 
 ## Core Components
 ### Role Definition Schema
@@ -488,26 +505,30 @@ Nudge integrates RBAC at three major points:
 2. **Permission computation**: The permissions layer constructs a workspace-wide permission set from persisted roles, object/field definitions, and row-level rules.
 3. **Query execution**: The runner validates requested object operations and fields before permitting reads and mutations.
 
+For metadata GraphQL endpoints, the request flow additionally validates selected roots, determines whether root fields are publicly served, treats empty bearer schemes as unauthenticated, and uses that decision to control whether validated error responses carry suggestions.
+
 ```mermaid
 sequenceDiagram
   participant Client as "Client"
-  participant Handler as "API/GraphQL Handler"
+  participant MetadataRouter as "Metadata Router"
   participant Settings as "Permission Settings"
   participant Context as "PermissionsContext"
   participant Loader as "Permission Set Loader"
   participant Kernel as "Role Permission Kernel"
   participant Runner as "Query Runner Gate"
 
-  Client->>Handler: "Authenticated request"
-  Handler->>Settings: "Fetch records permissions"
+  Client->>MetadataRouter: "Authenticated GraphQL request"
+  MetadataRouter->>MetadataRouter: "Validate root and visibility"
+  MetadataRouter->>MetadataRouter: "Treat empty Bearer as anonymous"
+  MetadataRouter->>Settings: "Fetch records permissions"
   Settings->>Context: "Load context and resolve roles"
   Context->>Loader: "Load workspace permission set"
   Loader->>Loader: "Check permission cache"
   Loader-->>Settings: "WorkspacePermissionSet"
   Settings->>Kernel: "Compute per-object + field permissions"
   Kernel-->>Settings: "RoleRecordsPermissions"
-  Settings-->>Handler: "Effective permissions"
-  Handler->>Runner: "Execute query"
+  Settings-->>MetadataRouter: "Effective permissions"
+  MetadataRouter->>Runner: "Execute query"
   Runner->>Runner: "Validate object operation"
   Runner->>Runner: "Validate field selection / filter / order"
   Runner-->>Client: "Allowed results or permission error"
@@ -519,10 +540,13 @@ sequenceDiagram
 - [loader.rs:120-200](file://rust/crates/server/src/permissions/loader.rs#L120-L200)
 - [kernel.rs:1-160](file://rust/crates/server/src/permissions/kernel.rs#L1-L160)
 - [permissions.rs:1-160](file://rust/crates/server/src/query/runner/permissions.rs#L1-L160)
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)
 
 **Section sources**
 - [settings.rs:60-160](file://rust/crates/server/src/permissions/settings.rs#L60-L160)
 - [query/runner/permissions.rs:1-200](file://rust/crates/server/src/query/runner/permissions.rs#L1-L200)
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
 
 ## Detailed Component Analysis
 
@@ -696,6 +720,44 @@ classDiagram
 - [access_group.rs:1-200](file://rust/crates/server/src/permissions/access_group.rs#L1-L200)
 - [permissions.md:60-140](file://rust/research/permissions.md#L60-L140)
 
+## Row-Level Security and Metadata Authentication Boundaries
+Row-level security in Nudge is expressed through per-object rules, predicates, grouped predicates, and field masks rather than a generic SQL-only hook. The RBAC module computes readable and writable masks and attaches rule-related metadata, while the query runner blocks unsafe use of unreadable fields. At the same time, the metadata HTTP boundary makes a stricter bearer-token determination about which callers should be treated as authenticated.
+
+`has_bearer_token` inspects the `Authorization` header, requires the scheme prefix `Bearer `, and then returns `true` only if the remaining token portion is non-empty. Consequently, an empty bearer token is not authenticated. Any metadata root requiring credentials will treat that request as anonymous, and anonymous metadata endpoints do not receive the Do-you-mean suggestion stripping applied later for validated queries whose inputs are rejected.
+
+```mermaid
+flowchart TD
+  Headers["HTTP Authorization Header"] --> Scheme["Strip 'Bearer ' prefix"]
+  Scheme --> NonEmpty{"Remaining token non-empty?"}
+  NonEmpty -->|Yes| Authenticated["Considered authenticated"]
+  NonEmpty -->|No| Anonymous["Treated as anonymous"]
+  Anonymous --> CredentialGatedRoots["Credential-gated roots require real credentials"]
+  Anonymous --> ValidationErrors["Anonymous validation errors skip suggestion hiding"]
+  Authenticated --> CredentialedPaths["Authenticated validation and role loading"]
+```
+
+**Diagram sources**
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
+
+| Condition | Bearer Token Status | Metadata Behavior |
+|---|---|---|
+| Valid token supplied | Authenticated | Credentials are satisfied and role resolution proceeds afterward. |
+| Empty `Authorization: Bearer ` | Anonymous | Credential-checking roots remain unauthenticated; error paths differ depending on whether the root is public. |
+| Missing `Authorization` header | Anonymous | Same anonymous handling applies. |
+| Public metadata root | Irrelevant to auth status | Served without credential checks after root selection. |
+
+The practical implications are:
+
+- Clients must supply meaningful bearer tokens when calling protected metadata roots, not merely a bearer scheme header.
+- Endpoints returning sensitive workspace context, records, or validation surfaces behave more securely because malformed or empty credentials are not upgraded to authenticated sessions.
+- Validation failures originating from anonymous or anonymous-treated requests may expose richer input-error detail, whereas authenticated requests can be subject to suggestion-hiding branches for selected validations.
+- This bearer boundary sits alongside ordinary workspace-level RBAC checks: meeting the empty-token requirement is necessary for credential-required metadata roots, but full RBAC is still enforced inside the request handler, permissions loader, kernel, and runner.
+
+**Section sources**
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)
+
 ## Dependency Analysis
 At the crate level, RBAC touches several subsystems:
 
@@ -743,6 +805,7 @@ graph LR
 - **Compound indexes** on access group hash and rule shape fields reduce repeated scanning.
 - **Field mask expansion through morph types** occurs once during permission computation; it is not recomputed per query.
 - **Unreadable field validation** occurs both in the runner and earlier permission computation so that clients cannot infer restricted data through queries.
+- **Empty bearer-token rejection** short-circuits credential-required metadata roots earlier than normal authenticated routes, avoiding unnecessary role loading for clearly unauthenticated requests.
 
 Optimization recommendations aligned with the implementation include:
 
@@ -751,11 +814,13 @@ Optimization recommendations aligned with the implementation include:
 - Keep row-level predicate complexity focused on indexed or frequently filtered fields to support efficient condition rendering.
 - Use explicit object-level disabled actions for sensitive objects rather than relying solely on global defaults.
 - Audit tool-specific permission flags carefully because they can expose powerful functionality under `can_access_all_tools`.
+- Treat empty bearer headers as unauthenticated in integration tests and production deployments to match the intended metadata gateway behavior.
 
 **Section sources**
 - [mod.rs:15-120](file://rust/crates/server/src/permissions/mod.rs#L15-L120)
 - [access_group.rs:1-120](file://rust/crates/server/src/permissions/access_group.rs#L1-L120)
 - [permissions.rs:1-160](file://rust/crates/server/src/query/runner/permissions.rs#L1-L160)
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)
 
 ## Troubleshooting Guide
 Common RBAC issues and their likely causes:
@@ -769,18 +834,23 @@ Common RBAC issues and their likely causes:
 | New role changes are not observed immediately. | Cached workspace permission set still active. | Invalidate the workspace cache version after role/target changes. |
 | Row-level or private-record behavior differs from expected. | Feature flags or enterprise entitlements are disabled. | Verify access group, private records, record share, and relation-hop flags. |
 | Audit log or workflow run access behaves unexpectedly. | Special-case object gating tied to workflows, AI, or workspace member permissions. | Check capability flags alongside object-specific overrides. |
+| Protected metadata root rejects empty bearer headers. | `Authorization: Bearer ` without a token is not considered authenticated. | Supply a valid bearer token before invoking credential-required metadata roots. |
+| Validation error response contains unexpected hints for anonymous callers. | Anonymity caused by empty bearer headers skips suggestion-stripping for selected validations. | Send proper credentials if the metadata root requires authentication, or expect richer anonymous-validation detail when anonymity is intentional. |
 
 Error pathways commonly surface through:
 
 - `PermissionError` variants raised during context loading or database queries.
 - `AccessGroupError` converted into a permission error for access-group resolution failures.
 - Runner-denied permission errors for final read/write/validation gates.
+- Metadata-auth boundary rejections for credential-required roots receiving an empty bearer token.
 
 **Section sources**
 - [error.rs](file://rust/crates/server/src/permissions/error.rs)
 - [context.rs:140-205](file://rust/crates/server/src/permissions/context.rs#L140-L205)
 - [access_group.rs:180-320](file://rust/crates/server/src/permissions/access_group.rs#L180-L320)
 - [permissions.rs:160-231](file://rust/crates/server/src/query/runner/permissions.rs#L160-L231)
+- [api.rs:140-240](file://rust/crates/server/src/metadata/api.rs#L140-L240)
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)
 
 ## Conclusion
 Nudge’s RBAC implements a layered, composition-based access model rooted in workspace, role, target, object, field, and row-level dimensions. Its core strengths include:
@@ -789,8 +859,9 @@ Nudge’s RBAC implements a layered, composition-based access model rooted in wo
 - Fine-grained protection through object overrides, field masks, disabled action flags, and morph-aware restriction propagation.
 - Scalability support via access group planning and caching strategies.
 - Compatibility with the documented Twenty v2.61 architecture while exposing the CC-equivalent self-hosted feature set by default.
+- A tighter metadata authentication boundary that treats empty bearer tokens as unauthenticated, preventing accidental upgrades from anonymous requests to authenticated sessions.
 
-Operational guidance should emphasize minimal principle, explicit role definitions, careful tool-flag governance, cache-aware mutations, and disciplined row-level rules that match workload patterns and index strategy.
+Operational guidance should emphasize minimal principle, explicit role definitions, careful tool-flag governance, cache-aware mutations, disciplined row-level rules, and correct bearer-token usage for credential-gated metadata roots.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -823,3 +894,4 @@ Operational guidance should emphasize minimal principle, explicit role definitio
 - [context.rs:60-180](file://rust/crates/server/src/permissions/context.rs#L60-L180)
 - [loader.rs:120-200](file://rust/crates/server/src/permissions/loader.rs#L120-L200)
 - [access_group.rs:1-200](file://rust/crates/server/src/permissions/access_group.rs#L1-L200)
+- [api.rs:656-668](file://rust/crates/server/src/metadata/api.rs#L656-L668)

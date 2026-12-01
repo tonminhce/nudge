@@ -2472,7 +2472,10 @@ fn validate_input_object(
             if from_var {
                 format!("Expected type \"{input_name}\" to be an object.")
             } else {
-                format!("Expected value of type \"{type_ref}\", found {}.", lit.value)
+                format!(
+                    "Expected value of type \"{type_ref}\", found {}.",
+                    lit.value
+                )
             },
         );
 
@@ -2514,7 +2517,9 @@ fn validate_input_object(
         };
 
         match lit.fields.iter().find(|(name, _)| name == key) {
-            Some((_, child)) => validate_input_value(child, field_type, field_kind, from_var, outcome),
+            Some((_, child)) => {
+                validate_input_value(child, field_type, field_kind, from_var, outcome)
+            }
             None => validate_input_value(
                 &lit_from_json(item_value),
                 field_type,
@@ -3493,9 +3498,9 @@ mod tests {
 
         let nested = "mutation{ createOneField(input:{field:{nameSingular:\"probe\", type:\"TEXT\", objectMetadataId:\"00000000-0000-4000-8000-000000000001\"}}){ id } }";
         let msgs = messages(nested, json!({}));
-        assert!(msgs
-            .contains(&"Enum \"FieldMetadataType\" cannot represent non-enum value: \"TEXT\"."
-                .to_string()));
+        assert!(msgs.contains(
+            &"Enum \"FieldMetadataType\" cannot represent non-enum value: \"TEXT\".".to_string()
+        ));
         assert!(msgs
             .iter()
             .all(|message| !message.contains("does not exist in \"FieldMetadataType\"")));

@@ -8,6 +8,11 @@
 - [auth-e2e.sh](file://rust/tools/auth-e2e.sh)
 - [ui-parity-harness.mjs](file://rust/tools/ui-parity-harness.mjs)
 - [ui-parity-scenarios.mjs](file://rust/tools/ui-parity-scenarios.mjs)
+- [ui-parity-cdp.mjs](file://rust/tools/ui-parity-cdp.mjs)
+- [capture-welcome-footer-links.mjs](file://rust/tools/capture-welcome-footer-links.mjs)
+- [capture-welcome-workspace-name.mjs](file://rust/tools/capture-welcome-workspace-name.mjs)
+- [capture-welcome-signup-payload.mjs](file://rust/tools/capture-welcome-signup-payload.mjs)
+- [welcome-signup-payload-2026-12-01.json](file://rust/parity/ui/welcome-signup-payload-2026-12-01.json)
 - [metadata-parity.sh](file://rust/tools/metadata-parity.sh)
 - [UI_PARITY.md](file://rust/UI_PARITY.md)
 - [TEST_RESULTS.md](file://rust/TEST_RESULTS.md)
@@ -26,10 +31,11 @@
 6. [Database-Gated and Migration Tests](#database-gated-and-migration-tests)
 7. [Authentication End-to-End Tests](#authentication-end-to-end-tests)
 8. [UI Parity Testing Framework](#ui-parity-testing-framework)
-9. [Reference Artifacts and Schema Baselines](#reference-artifacts-and-schema-baselines)
-10. [Writing New Tests](#writing-new-tests)
-11. [Debugging Failing Tests](#debugging-failing-tests)
-12. [Conclusion](#conclusion)
+9. [Parity Capture Utilities](#parity-capture-utilities)
+10. [Reference Artifacts and Schema Baselines](#reference-artifacts-and-schema-baselines)
+11. [Writing New Tests](#writing-new-tests)
+12. [Debugging Failing Tests](#debugging-failing-tests)
+13. [Conclusion](#conclusion)
 
 ## Introduction
 Nudge uses a multi-level testing strategy that ranges from pure Rust unit tests behind the `cargo test` gate to integration suites backed by real Postgres, an authenticated end-to-end suite using both PostgreSQL and Redis, and a browser-based UI parity framework comparing the current implementation against the upstream Twenty CRM v2.61.0 reference.
@@ -50,7 +56,7 @@ The project applies five complementary layers:
 | Unit tests | Verify deterministic logic without external services | Core crates and server modules | CPU only |
 | Database-gated tests | Validate schema generation, migration backfills, object models, and metadata queries | Real PostgreSQL | PostgreSQL only |
 | Authentication E2E suite | Exercise sign-up, login, sessions, refresh tokens, API keys, CSRF protection, and related endpoints | Real PostgreSQL and Redis | PostgreSQL and Redis |
-| UI parity tests | Compare rendered interfaces against the pinned upstream Twenty build | Chromium-driven browsers | Reference URL + local Nudge instance |
+| UI parity tests | Compare rendered interfaces, navigation flows, and captured request payloads against the pinned upstream Twenty build | Chromium-driven browsers | Reference URL + local Nudge instance |
 
 ```mermaid
 graph TB
@@ -64,6 +70,9 @@ graph TB
     UI["UI or metadata changes"] --> Parity["UI parity comparisons"]
     Parity --> Reference["Upstream Twenty 2.61.0"]
     Parity --> NudgeBrowser["Nudge UI capture"]
+    Parity --> Footers["Footer-link resolution"]
+    Parity --> NameProbe["Workspace-name probe"]
+    Parity --> SignupPayload["Sign-up wire capture"]
 ```
 
 This diagram is conceptual and summarizes test levels rather than representing one single function call chain.
@@ -276,7 +285,7 @@ bash tools/auth-e2e.sh
 ```
 
 #### Docker-compose pattern
-If you started services with `docker compose -f rust/infra/docker-compose.yml`, use the script’s helper functions that default to the `infra-db-1` container and the `default` database. You may override:
+If you started services with `docker compose -f rust/infra/docker-compose.yml`, use the script's helper functions that default to the `infra-db-1` container and the `default` database. You may override:
 
 - `E2E_DATABASE_URL` to connect directly through a PGPASSWORD-enabled Postgres URI.
 - `E2E_DATABASE_NAME` when connecting through the Docker container.
@@ -314,7 +323,7 @@ The UI parity system compares the current Nudge interface with the upstream Twen
 |---|---|
 | `ui-parity-scenarios.mjs` | Declares surface scenarios, selectors for both reference and Nudge, optional preconditions, ignored attributes, and branding-sensitive match rules |
 | `ui-parity-harness.mjs` | Injects a browser extractor, captures structured surface data, diffs metrics with tolerance and ignore rules, and saves JSON/screenshot evidence |
-| `ui-parity-cdp.mjs` | Provides Chromium DevTools Protocol session management |
+| `ui-parity-cdp.mjs` | Provides Chromium DevTools Protocol session management, input simulation, storage persistence, and auxiliary parity utilities |
 | `parity/ui/*.json` | Stored reference snapshots, captured outputs, and difference reports |
 
 ### Capture structure
@@ -382,6 +391,161 @@ Because some scenarios submit an email and wait for a password field or a toast 
 - [ui-parity-harness.mjs:1-L216](file://rust/tools/ui-parity-harness.mjs#L1-L216)
 - [UI_PARITY.md:1-L161](file://rust/UI_PARITY.md#L1-L161)
 
+## Parity Capture Utilities
+Beyond general scenario-driven comparisons, the repository provides focused parity capture utilities for the welcome/sign-up experience. They share the CDP session layer in `ui-parity-cdp.mjs` but exercise more targeted behaviors: page rendering, cross-origin link resolution, rendered workspace name verification, and intercepted sign-up request bodies.
+
+### Footer-link resolver
+`rust/tools/capture-welcome-footer-links.mjs` inspects the `/welcome` page on both the Twenty reference origin and the local Nudge origin. It locates anchor elements whose `href` contains `privacy` or `terms`, collects the containing element's readable footer text, and records for each link:
+
+- Rendered text.
+- Raw `href` attribute.
+- Resolved absolute URL.
+- Link target.
+- Link relation.
+- Whether the destination shares the page origin.
+
+For non-same-origin links, the utility records that they open externally. For same-origin links, it navigates to the destination, waits for stabilization, then captures the destination page URL, document title, and truncated body text. Errors opening either origin are recorded instead of crashing the entire report.
+
+Typical controls include:
+
+- `REFERENCE_PARITY_ORIGIN`: reference Twenty page origin.
+- `NUDGEPARITYORIGIN`: local Nudge page origin.
+- `WELCOME_FOOTER_JSON`: output path, defaulting to `parity/ui/welcome-footer-links-2026-12-01.json`.
+- `WELCOME_FOOTER_PORT`: base CDP port, with a second tab allocated by incrementing the port for the Nudge session.
+
+```mermaid
+sequenceDiagram
+    participant CLI as "Welcome footer linker"
+    participant Ref as "Reference Chromium"
+    participant Nudge as "Nudge Chromium"
+
+    CLI->>Ref: Navigate to REFERENCE_PARITY_ORIGIN/welcome
+    CLI->>Ref: Wait for form, stabilize
+    CLI->>Ref: Query privacy/terms anchors
+    loop Each link
+        alt Same-origin link
+            CLI->>Ref: Navigate to resolved link
+            CLI->>Ref: Capture title and text
+        else External link
+            CLI->>CLI: Record as new-tab-external
+        end
+    end
+    CLI->>Nudge: Repeat capture for NUDGE_PARITY_ORIGIN
+    CLI->>CLI: Write JSON report
+```
+
+**Diagram sources**
+- [capture-welcome-footer-links.mjs:1-L70](file://rust/tools/capture-welcome-footer-links.mjs#L1-L70)
+
+### Workspace-name probe
+`rust/tools/capture-welcome-workspace-name.mjs` validates that the welcome page renders a greeting including the public workspace display name. It supports probing one required Nudge origin plus additional origins provided through `WELCOME_NAME_ORIGINS`, separated by commas.
+
+For each origin, it:
+
+1. Opens a CDP session and navigates to `/welcome`.
+2. Waits for the sign-up form.
+3. Reads the `.auth-heading-text` heading.
+4. Reads the optional `.auth-workspace-badge` glyph, color, and background style.
+5. Calls the Nudge server's metadata endpoint to retrieve the public workspace display name for the current origin.
+6. Checks whether the heading equals `Welcome, <displayName>.`
+
+Output is written to `WELCOME_NAME_JSON`, defaulting to `parity/ui/welcome-workspace-name-probe-2026-12-01.json`. The report includes the GraphQL query used and one result per target origin.
+
+```mermaid
+flowchart TD
+    Config["Parse NUDGE_PARITY_ORIGIN<br/>plus WELCOME_NAME_ORIGINS"] --> Open["Open CDP session for target origin"]
+    Open --> Welcome["Navigate to /welcome"]
+    Welcome --> FormWait["Wait for auth form"]
+    FormWait --> Rendered["Capture heading,<br/>badge text, colors"]
+    Rendered --> Query["POST /metadata with GraphQL<br/>GetPublicWorkspaceDataByDomain"]
+    Query --> Served["Extract displayName from response"]
+    Served --> Match{"Heading equals<br/>Welcome, <displayName>?"}
+    Match --> Collect["Collect result per origin"]
+    Collect --> Next{"More targets?"}
+    Next -->|Yes| Open
+    Next -->|No| Save["Write probe report"]
+```
+
+**Diagram sources**
+- [capture-welcome-workspace-name.mjs:1-L66](file://rust/tools/capture-welcome-workspace-name.mjs#L1-L66)
+
+### Sign-up wire payload capture
+`rust/tools/capture-welcome-signup-payload.mjs` asserts that the sign-up HTTP request sends the public display name selected from the rendered heading. It performs the following interactions in a single Nudge Chromium session:
+
+1. Navigates to `/welcome`.
+2. Waits for the sign-up form.
+3. Captures the heading text, for example `Welcome, My Workspace.`.
+4. Fills an autocomplete `email` field.
+5. Waits briefly for input handling.
+6. Submits the initial step and waits for the password field.
+7. Fills the password field.
+8. Enables the CDP `Fetch.requestPaused` interceptor for requests matching `*/auth/sign-up*`.
+9. Submits again.
+10. Aborts every matched request using `Fetch.failRequest`, so the sign-up request never reaches the server.
+11. Verifies that the captured request is exactly one, contains a JSON payload with a `password` field, and contains `workspaceDisplayName` matching the rendered heading.
+12. Redacts the `password` property before writing the report.
+
+The resulting fixture writes:
+
+- `capturedAt`, `origin`, and the `cdp-fetch-requestPaused` interception method.
+- The observed heading.
+- Generated test `email`.
+- The single signed-up request record with URL, method, raw body, parsed payload, sorted keys, and redacted password.
+- `workspaceDisplayName`, derived from the parsed payload.
+- `workspaceDisplayNameMatchesHeading`, asserted from the heading–payload relationship.
+- `signUpAbortedBeforeServer`, indicating that the browser stayed on the welcome pathname rather than navigating away.
+- `stateAfterAbortedSubmit`, confirming whether the page remains on the password input after aborting the request.
+
+Evidence captured under `rust/parity/ui/welcome-signup-payload-2026-12-01.json` demonstrates the current expectation: the POST `/auth/sign-up` body contains a `workspaceDisplayName` matching the rendered heading. For example, the fixture stores a displayed name in the request body alongside email, locale, and a redacted password, and sets the state flags accordingly.
+
+```mermaid
+sequenceDiagram
+    participant CLI as "Sign-up payload capturer"
+    participant Browser as "Nudge Chromium"
+    participant Nudge as "Nudge Server"
+    participant Network as "Network stack"
+
+    CLI->>Browser: Go to /welcome
+    Browser->>Browser: Fill email, submit
+    Browser->>Network: Initial navigation request
+    Browser->>Browser: Wait for password field
+    Browser->>Browser: Fill password, submit
+    Browser->>Network: Intercept Fetch.enable
+    Network-->>Browser: Fetch.requestPaused(/auth/sign-up)
+    Browser->>Browser: Abort request via Fetch.failRequest
+    Browser->>CLI: Report captured body
+    CLI->>CLI: Assert one request with workspaceDisplayName
+    CLI->>CLI: Redact password and save fixture
+```
+
+**Diagram sources**
+- [capture-welcome-signup-payload.mjs:1-L93](file://rust/tools/capture-welcome-signup-payload.mjs#L1-L93)
+- [welcome-signup-payload-2026-12-01.json:1-36](file://rust/parity/ui/welcome-signup-payload-2026-12-01.json#L1-L36)
+
+### Shared CDP Session Helper
+These utilities rely on `rust/tools/ui-parity-cdp.mjs`, which manages headless Chrome for Testing instances via Chromium DevTools Protocol. Its session capabilities relevant to the new welcome capture workflows include:
+
+- Automatic Chrome binary discovery with support for `CHROME_BIN` and cached Chrome for Testing locations.
+- Safe refusal to spawn the production Google Chrome bundle.
+- Dynamic port allocation through a simple local listener.
+- Long-lived WebSocket connection over the remote debugging port.
+- Tab creation, page/runtime/network enables, and device emulation settings.
+- JavaScript evaluation with exception forwarding.
+- Simulated input actions through `fill`, `click`, `focus`, `insertText`, `pressEnter`, and `clickText`.
+- Stability primitives such as `wait` for predicates and `settle` for fixed delays.
+- Storage persistence for parity sessions.
+- Message broadcasting to let scripts attach listeners for events such as `Fetch.requestPaused`.
+- Graceful process termination and profile cleanup.
+
+For the sign-up payload interceptor specifically, the script attaches an `onMessage` callback that collects `Fetch.requestPaused` messages, enables and disables the `Fetch` domain, and issues `Fetch.failRequest` to abort requests without completing them. The footer-link and workspace-name probes use the normal `goto`, `wait`, `settle`, and `evaluate` methods.
+
+**Section sources**
+- [capture-welcome-footer-links.mjs:1-L70](file://rust/tools/capture-welcome-footer-links.mjs#L1-L70)
+- [capture-welcome-workspace-name.mjs:1-L66](file://rust/tools/capture-welcome-workspace-name.mjs#L1-L66)
+- [capture-welcome-signup-payload.mjs:1-L93](file://rust/tools/capture-welcome-signup-payload.mjs#L1-L93)
+- [ui-parity-cdp.mjs:1-L290](file://rust/tools/ui-parity-cdp.mjs#L1-L290)
+- [welcome-signup-payload-2026-12-01.json:1-36](file://rust/parity/ui/welcome-signup-payload-2026-12-01.json#L1-L36)
+
 ## Reference Artifacts and Schema Baselines
 Nudge treats upstream schema behavior as an immutable baseline for verified waves. The repository includes baseline SQL files from Twenty v2.61.0 and scripts that compare generated schema output against those baselines. The relevant artifacts listed in the project structure are:
 
@@ -410,25 +574,31 @@ Follow these principles based on the existing test organization:
 | Queue, worker, or cache semantics | Server crate with Redis configuration | Postgres and/or Redis |
 | Full HTTP/session/API flow | Shell or Node script under `rust/tools` | Postgres and Redis as needed |
 | Visual or DOM parity | Scenario under `rust/tools/ui-parity-scenarios.mjs` with artifacts under `rust/parity/ui` | Browser + upstream + local server |
+| Targeted parity behavior | Dedicated capture utility under `rust/tools` with fixture output under `rust/parity/ui` | Browser + target server origin(s) |
 
 ### Naming conventions
 - Use module names that can be passed to `cargo test`, for example `workspace_migrations`, `standard_objects`, `webhook`, `email`.
 - Name database-backed test targets clearly, for example `the_index_view_sweep` and `metadata::api`.
 - Use scenario identifiers under `ui-parity-scenarios.mjs` that describe the product surface, for example `welcome`, `signin`, `toast`, `command-menu`.
+- Give capture utilities semantic filenames that identify the behavior being inspected, for example `capture-welcome-footer-links.mjs` and `capture-welcome-signup-payload.mjs`.
 
 ### Fixtures and state
 - Prefer isolated databases created per test run when possible, as shown by `test-workspace.sh`.
 - For E2E scripts, use timestamped suffixes for emails, workspace subdomains, and cookies to avoid collisions.
 - For UI parity, keep selectors specific but resilient to hash-based CSS classes; rely on structural attributes or semantic markers when possible.
+- For parity capture utilities, store time-stamped fixture JSONs under `rust/parity/ui`, making the change easy to review as evidence.
+- Never expose secrets in fixture outputs. The sign-up payload capturer deliberately redacts `password` from the serialized body before saving evidence.
 - Do not reuse live screenshot evidence from unrelated commits. `UI_PARITY.md` explicitly documents that password/sign-in/toast ledgers and other evidence must not be reused casually.
 
 ### Error handling and clarity
 - Make assertions fast and informative. For shell-based tests, follow the pattern of labeling checks, printing `PASS`/`FAIL`, and surfacing totals.
 - For parity tests, use explicit `ignoreSelectors`, tolerate numeric drift where layout differs slightly, and keep `visualOnly` confined to cases that intentionally exclude text/content comparisons.
+- For parity capture utilities, prefer structured error records in the output JSON over crashing the caller, as shown by the footer-link resolver catching errors per origin.
 
 **Section sources**
 - [test-workspace.sh:1-L39](file://rust/tools/test-workspace.sh#L1-L39)
 - [auth-e2e.sh:1-L327](file://rust/tools/auth-e2e.sh#L1-L327)
+- [capture-welcome-signup-payload.mjs:61-L93](file://rust/tools/capture-welcome-signup-payload.mjs#L61-L93)
 - [UI_PARITY.md:1-L161](file://rust/UI_PARITY.md#L1-L161)
 - [ui-parity-scenarios.mjs:1-L200](file://rust/tools/ui-parity-scenarios.mjs#L1-L200)
 
@@ -442,6 +612,9 @@ Follow these principles based on the existing test organization:
 | Refresh-token reuse test fails | Grace period or rotate policy expectation mismatch | Compare `EXPECT_ROTATED_REUSE` with the `REFRESH_TOKEN_REUSE_GRACE_PERIOD` setting |
 | UI parity says thousands of differences | Selectors are unstable, text/branding not ignored, wrong URLs | Use `--outline`, verify both browser URLs, and add targeted ignores |
 | Metadata parity cannot find workspaces | Reference container is stopped or standard application identifier is unavailable | Ensure the reference container is running and contains a workspace linked to the standard application |
+| Welcome footer-link capture fails for one origin | Destination page did not load, selector missing, or external link blocked | Check the error object in the JSON report under the failing origin |
+| Workspace-name probe fails to resolve display name | GraphQL query returned null, heading is missing, or origin mismatch | Inspect the corresponding `results` entry for the failed origin |
+| Sign-up payload capture reports wrong request count | CDP interceptor matched too many or no requests | Verify the `WELCOME_SIGNUP_*` environment variables and inspect the captured `requests` array |
 
 ### Step-by-step troubleshooting
 
@@ -466,15 +639,25 @@ Follow these principles based on the existing test organization:
 4. Add the differing property path to `ignoreSelectors`, such as a hashed class or branding-related text field.
 5. Save and review `parity/ui/*-diff.json` and associated PNGs.
 
+#### Welcome parity capture utilities
+1. Ensure the target servers are reachable at the origins specified by `REFERENCE_PARITY_ORIGIN`, `NUDGEPARITYORIGIN`, or `WELCOME_NAME_ORIGINS`.
+2. Set the parity port environment variables if another process owns the default ports.
+3. Inspect the generated JSON file, especially error entries and arrays of requested routes or probe results.
+4. For the sign-up payload fixture, verify that the heading, `workspaceDisplayName`, and request body still agree, since the script asserts that their values match.
+5. Re-run only the failing script rather than all parity work until its behavior is understood.
+
 **Section sources**
 - [test-workspace.sh:1-L39](file://rust/tools/test-workspace.sh#L1-L39)
 - [ci.yml:1-L122](file://.github/workflows/ci.yml#L1-L122)
 - [auth-e2e.sh:1-L327](file://rust/tools/auth-e2e.sh#L1-L327)
+- [capture-welcome-signup-payload.mjs:61-L93](file://rust/tools/capture-welcome-signup-payload.mjs#L61-L93)
 - [ui-parity-scenarios.mjs:200-L255](file://rust/tools/ui-parity-scenarios.mjs#L200-L255)
 - [UI_PARITY.md:1-L161](file://rust/UI_PARITY.md#L1-L161)
 - [TEST_RESULTS.md:1-L236](file://rust/TEST_RESULTS.md#L1-L236)
 
 ## Conclusion
-Nudge’s test strategy separates responsibilities clearly: format and lint checks guard quality, unit tests validate behavior quickly, database-gated tests protect schema and metadata correctness, the authentication suite covers real network, persistence, and session security flows, and the UI parity framework keeps the frontend close to the upstream Twenty product. 
+Nudge’s test strategy separates responsibilities clearly: format and lint checks guard quality, unit tests validate behavior quickly, database-gated tests protect schema and metadata correctness, the authentication suite covers real network, persistence, and session security flows, and the UI parity framework keeps the frontend close to the upstream Twenty product.
+
+The newer parity capture utilities add a targeted middle ground between broad scenario diffs and unit tests. They can inspect rendered footer navigation links across reference and Nudge origins, verify that the welcome greeting reflects the public workspace display name, and capture the exact sign-up request body before it reaches the server. These tools extend the existing CDP session layer rather than replace it, keeping Nudge's parity ecosystem reusable and predictable.
 
 For most contributions, start with the narrowest test covering the changed behavior. Only escalate to database or E2E suites when external state is necessary. Record evidence where the result depends on a browser, a running reference server, or a generated artifact, and preserve enough context—commit, commands, database, and fixtures—for the next developer to reproduce the test.

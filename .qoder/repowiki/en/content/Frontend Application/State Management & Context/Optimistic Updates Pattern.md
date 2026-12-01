@@ -10,6 +10,7 @@
 - [front-app Cargo.toml](file://rust/crates/front-app/Cargo.toml)
 - [group_by.rs](file://rust/crates/server/src/query/runner/group_by.rs)
 - [visibility.rs](file://rust/crates/server/src/query/visibility.rs)
+- [style.css](file://rust/crates/front-app/assets/style.css)
 </cite>
 
 ## Table of Contents
@@ -21,14 +22,15 @@
 6. Client-Side vs. Server-Side Consistency
 7. Dependency Analysis
 8. Performance Considerations
-9. Troubleshooting Guide
-10. Best Practices for Implementing Optimistic Mutations
-11. Edge Cases and Practical Guidance
-12. Conclusion
-13. Appendices
+9. UI Rendering and Visual Consistency
+10. Troubleshooting Guide
+11. Best Practices for Implementing Optimistic Mutations
+12. Edge Cases and Practical Guidance
+13. Conclusion
+14. Appendices
 
 ## Introduction
-This document explains Nudge’s optimistic update implementation and shows how to build fast, immediately responsive UI interactions for record edits, relations, deletions, batch operations, and undo workflows. The system applies local changes before server confirmation and rolls them back automatically when a mutation fails or the user explicitly asks for undo. It integrates with Leptos reactivity through query caches so that updated records propagate automatically into UI components.
+This document explains Nudge's optimistic update implementation and shows how to build fast, immediately responsive UI interactions for record edits, relations, deletions, batch operations, and undo workflows. The system applies local changes before server confirmation and rolls them back automatically when a mutation fails or the user explicitly asks for undo. It integrates with Leptos reactivity through query caches so that updated records propagate automatically into UI components.
 
 The core optimistic state machine is intentionally small and layered: it mutates an in-memory record index, patches cached query results, and exposes snapshot-based rollback. Network communication is kept separate from the optimistic logic, so the same rollback behavior can be reused regardless of whether the backend operation fails because of a permission issue, validation failure, network outage, partial operation failure, or server-side conflict.
 
@@ -47,11 +49,13 @@ Nudge separates the optimistic data layer from networking and UI concerns; serve
 | Integration test | Shows live round-trip setup of metadata, queries, record indexing, and optimistic editing | `live_reference.rs` |
 | Group-by view filter resolution | Validates view access, reconstructs view filters, and composes them with query filters | `group_by.rs` |
 | Group-by execution context | Serves group-by queries through visibility and permission gates | `visibility.rs` |
+| Record table CSS | Styles table rows, add-new prompts, aggregates, and column headers for optimistic-rendered layouts | `style.css` |
 
 ```mermaid
 graph TB
   subgraph "Frontend Application"
     UI["Leptos UI<br/>Routed views and controls"]
+    Table["Record table<br/>rows, add-new, aggregates"]
   end
 
   subgraph "Front-Core Data Layer"
@@ -74,6 +78,8 @@ graph TB
   Client --> Server
   Server --> DB
 
+  Table --> Cache
+  Table --> Style["Row dividers and header alignment"]
   Cache -.-> UI
   Index -.-> UI
 ```
@@ -82,6 +88,7 @@ graph TB
 - [optimistic.rs:1-239](file://rust/crates/front-core/src/optimistic.rs#L1-L239)
 - [query_cache.rs:1-334](file://rust/crates/front-core/src/query_cache.rs#L1-L334)
 - [client.rs:1-200](file://rust/crates/front-core/src/client.rs#L1-L200)
+- [style.css:328-350](file://rust/crates/front-app/assets/style.css#L328-L350)
 - [README.md:127-200](file://README.md#L127-L200)
 
 **Section sources**
@@ -208,7 +215,7 @@ Read-only GroupBy views use an additional server-side pipeline: `merge_group_by_
 
 ## Detailed Component Analysis
 
-### OptimizeField Implementation Logic
+### EditField Implementation Logic
 The core edit flow performs five steps:
 
 1. Fetch the current record from the `RecordIndex`.
@@ -492,6 +499,40 @@ Space complexity:
 
 [No sources needed since this section provides general guidance]
 
+## UI Rendering and Visual Consistency
+Optimistic updates affect not only Rust state but also the rendered record table. The record table is styled as a grid-aligned container where the head, body rows, the add-new prompt, and aggregate summaries share the same column layout but differ visually around borders and alignment.
+
+Current behavior:
+
+| Element | Visual rule | Relevance to optimistic updates |
+|---|---|---|
+| `.record-table-head` | Grid layout, `align-items: center`, later overridden to `align-items: start` for header cell positioning | Head columns stay aligned differently from regular rows |
+| `.record-table-row` | Grid layout, row divider via `border-bottom: 1px solid var(--t-border-color-light)` | Each optimized row gets its own divider rather than inheriting a shared class |
+| `.record-table-add-new` | Grid layout, same divider color as body rows | Add-new rows align with the same visual rhythm as editable rows |
+| `.record-table-aggregates` | Grid layout, sticky bottom aggregate summary | Aggregate footer continues to share the table column grid |
+| Header cells `[role=columnheader]` | Explicit 32 px height and `border-bottom: 1px solid var(--t-border-color-light)` | Head cells get their own bottom border instead of relying on the shared head-class selector |
+
+The important change is that the head selector no longer serves as the source for the table row divider color. Instead, `.record-table-row`, `.record-table-add-new`, and `.record-table-aggregates` each receive their own `border-bottom: 1px solid var(--t-border-color-light)`, while `.record-table-head` is primarily responsible for header layout and alignment, and each header cell receives its own bottom border declaration. This adjustment lifts the visual divider relative to the reference port by about one pixel and ensures that optimistic-rendered rows remain consistent with the rest of the table.
+
+```mermaid
+flowchart TD
+  OptEdit["OptimisticEngine patches record index and queries"] --> State["QueryCache marks updated entry Success"]
+  State --> Render["Record table renders from patched payload"]
+  Render --> RowStyle[".record-table-row uses border-bottom: 1px solid --t-border-color-light"]
+  Render --> HeadStyle[".record-table-head > [role=columnheader] uses its own border-bottom"]
+  RowStyle --> PixelAlign["Divider aligned beneath normal rows"]
+  HeadStyle --> HeaderAlign["Header column headings aligned separately"]
+```
+
+**Diagram sources**
+- [optimistic.rs:25-58](file://rust/crates/front-core/src/optimistic.rs#L25-L58)
+- [style.css:332-339](file://rust/crates/front-app/assets/style.css#L332-L339)
+
+This visual detail is practical when validating parity for optimistic row states such as hover highlights, focus placement, undo affordances, delete transitions, and drag-and-drop rearrangements. An optimistic change should not alter the divider thickness, grid column widths, sticky aggregate positioning, or header alignment.
+
+**Section sources**
+- [style.css:328-350](file://rust/crates/front-app/assets/style.css#L328-L350)
+
 ## Troubleshooting Guide
 Common issues and their likely locations in the codebase:
 
@@ -507,6 +548,8 @@ Common issues and their likely locations in the codebase:
 | Relation view filter is rejected | Missing or invalid relation target field | Validate the relation and target field in `build_group_by_view_filter` |
 | User-search terms ignore certain fields | Fields are marked unreadable by schema policy | Check `is_field_unreadable` usage in `build_any_field_view_filter` |
 | Grouped filter expression is incorrect | Logical group operator or negation mapping misunderstood | Review `build_group_by_view_filter_group` and `complete_view_filter_expression` |
+| Row divider appears shifted compared to the reference implementation | Head no longer shares the row-divider color and column headers use a separate border rule | Compare `.record-table-row` and `.record-table-head > [role=columnheader]` in `style.css` |
+| Hover background on an optimistic row feels misaligned | Absolute positioning of `.record-table-row` may overlap adjacent rows during rapid edits | Confirm mutation batching and viewport scrolling do not shift the absolute row stack |
 
 ### Error Recovery Flow
 The server interaction should use the same error model everywhere, including optimistic flows:
@@ -557,7 +600,7 @@ Implement deletion by:
 - Rolling back to the saved record if delete fails.
 - Showing an undo affordance even before rollback occurs.
 
-Because the repository’s public API currently exposes field editing and relation detachment, record deletion can be built by composing a detach or by extending the engine with a `delete_record` helper that behaves similarly to other mutations.
+Because the repository's public API currently exposes field editing and relation detachment, record deletion can be built by composing a detach or by extending the engine with a `delete_record` helper that behaves similarly to other mutations.
 
 ### Optimistic Field Edits with Undo
 For editable fields:
@@ -622,13 +665,16 @@ The front-end app declares Leptos as its runtime dependency. The optimistic engi
 | Relation filter refers to wrong target field | Invalid or unsafe filter generated | Validate relation and target field ownership before evaluation |
 | ANY field search leaks unreadable data | Information disclosure through global search | Skip fields where schema marks them unreadable |
 | Invalid view filter group topology | Runtime crash or silent misfiltering | Detect cycles, unresolved parents, and orphaned filters early |
+| Optimistic row rendering differs by one pixel from reference | Shared `record-table-head` no longer supplies the row divider color | Confirm each row, add-new, and aggregate cell has its own `border-bottom`, and header columns have their own separator |
 
 [No sources needed since this section summarizes practical guidance]
 
 ## Conclusion
-Nudge’s optimistic update implementation centers on a clear separation between immediate UI feedback and durable server state. `OptimisticEngine` captures pre-mutation state in an `OptimisticSnapshot`, mutates the record index and query caches synchronously, and allows either committed replacement with canonical server data or exact rollback. The design works with GraphQL-shaped payloads, nested composite fields, relation attachments, and existing query caches.
+Nudge's optimistic update implementation centers on a clear separation between immediate UI feedback and durable server state. `OptimisticEngine` captures pre-mutation state in an `OptimisticSnapshot`, mutates the record index and query caches synchronously, and allows either committed replacement with canonical server data or exact rollback. The design works with GraphQL-shaped payloads, nested composite fields, relation attachments, and existing query caches.
 
 On the server side, GroupBy view filtering now enforces stricter safety and structural guarantees: view ownership, workspace-scoped `WORKSPACE` visibility, creator-bound `UNLISTED` visibility, relation target validation, supported operand mapping, explicit negation semantics, unreadable field exclusion in any-field search, and safe AND-composition of view filters with user-provided filters.
+
+In the frontend, optimistic-rendered record table rows now receive their own `border-bottom` declaration rather than sharing the divider color through the head selector. Column headers keep their own border and alignment, improving visual alignment between optimistic body rows and the table head.
 
 For production features, extend the exposed patterns with:
 - Explicit deletion and batch mutation APIs.
@@ -637,8 +683,9 @@ For production features, extend the exposed patterns with:
 - Robust error classification using `ClientError`.
 - Careful Leptos signal binding to ensure reactive consistency after server responses.
 - Reliable view-scope diagnostics when GroupBy visibility denial blocks queries.
+- Visual regression checks around record table dividers and header alignment for optimistic rows.
 
-These additions keep Nudge’s promise of instant-feeling interactions while maintaining correctness across network failures, concurrency, partial failures, and hardened view access controls.
+These additions keep Nudge's promise of instant-feeling interactions while maintaining correctness across network failures, concurrency, partial failures, hardened view access controls, and consistent table rendering.
 
 ## Appendices
 
@@ -651,9 +698,10 @@ These additions keep Nudge’s promise of instant-feeling interactions while mai
 | `query_cache.rs` | Query cache, record index, normalization, and identity helpers |
 | `client.rs` | GraphQL client traits, envelope, and transport error model |
 | `live_reference.rs` | End-to-end setup using a live backend |
-| `front-app/Cargo.toml` | Frontend package declaring Leptos and core dependencies |
+| `front-app Cargo.toml` | Frontend package declaring Leptos and core dependencies |
 | `group_by.rs` | Group-by definition, view filter reconstruction, view filter combination, and execution entry points |
 | `visibility.rs` | Integration tests and usage of `merge_group_by_view_filter` against owner and outsider schemas |
+| `style.css` | Record table styles for rows, add-new, aggregates, and column headers used by optimistic rendering |
 
 **Section sources**
 - [README.md:127-200](file://README.md#L127-L200)
@@ -664,3 +712,4 @@ These additions keep Nudge’s promise of instant-feeling interactions while mai
 - [front-app Cargo.toml:1-23](file://rust/crates/front-app/Cargo.toml#L1-L23)
 - [group_by.rs:141-849](file://rust/crates/server/src/query/runner/group_by.rs#L141-L849)
 - [visibility.rs:2535-2650](file://rust/crates/server/src/query/visibility.rs#L2535-L2650)
+- [style.css:328-350](file://rust/crates/front-app/assets/style.css#L328-L350)

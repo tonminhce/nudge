@@ -16,6 +16,9 @@
 - [mod.rs (email)](file://rust/crates/server/src/email/mod.rs)
 - [worker.rs (workspace migrations)](file://rust/crates/server/src/workspace_migrations/worker.rs)
 - [Cargo.toml](file://rust/crates/server/Cargo.toml)
+- [layout.rs](file://rust/crates/front-app/src/layout.rs)
+- [drawer-tabs.css](file://rust/crates/front-app/assets/drawer-tabs.css)
+- [index.html](file://rust/crates/front-app/index.html)
 </cite>
 
 ## Table of Contents
@@ -30,7 +33,7 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains Nudge’s Rust server core and application lifecycle. It covers the Axum HTTP router, middleware pipeline, shared application state, workspace startup procedures, database connection pooling with SQLx, Redis client configuration, background worker orchestration, environment-variable configuration through `nudge-core`, service registration during bootstrap, request processing flow, error handling, logging setup, and graceful shutdown.
+This document explains Nudge’s Rust server core and application lifecycle. It covers the Axum HTTP router, middleware pipeline, shared application state, workspace startup procedures, database connection pooling with SQLx, Redis client configuration, background worker orchestration, environment-variable configuration through `nudge-core`, service registration during bootstrap, request processing flow, error handling, logging setup, and graceful shutdown. It also documents how the frontend shell layout changes — for example the `/settings*` drawer tab mode that repositions the header band into the navigation drawer column at wide breakpoints — relate to the routes served by the backend.
 
 The server exposes:
 - A health check route for readiness probes.
@@ -42,7 +45,7 @@ The server exposes:
 Background work includes email delivery, webhook dispatching, session cleanup, upload cleanup, and deferred workspace migration operations.
 
 ## Project Structure
-The server crate is a binary built from `rust/crates/server/src/main.rs` and depends on the shared `nudge-core` library for configuration and core error types.
+The server crate is a binary built from `rust/crates/server/src/main.rs` and depends on the shared `nudge-core` library for configuration and core error types. The front-end entry point is `rust/crates/front-app/index.html`, which loads generated CSS files including `assets/drawer-tabs.css` and starts the Leptos-based application whose layout logic lives in `rust/crates/front-app/src/layout.rs`.
 
 ```mermaid
 graph TB
@@ -73,6 +76,7 @@ graph TB
 **Section sources**
 - [Cargo.toml:1-55](file://rust/crates/server/Cargo.toml#L1-L55)
 - [main.rs:1-108](file://rust/crates/server/src/main.rs#L1-L108)
+- [index.html:96-107](file://rust/crates/front-app/index.html#L96-L107)
 
 ## Core Components
 - **Configuration:** The `nudge-core::Config` struct reads process environment variables and validates them into typed values such as ports, URLs, token lifetimes, cache settings, storage paths, and security flags. Missing required values produce explicit configuration errors.
@@ -80,14 +84,18 @@ graph TB
 - **Database Layer:** `PgPoolOptions` creates a pooled SQLx client configured with max connections and acquisition timeout. Per connection, it sets `search_path` to `core, public` so schema resolution uses the expected namespace.
 - **Redis Client:** Opened once from `redis_url`; reused across workers and handlers.
 - **Routing and Middleware:** The root Axum `Router` nests API modules, installs a cookie-session CSRF layer, enables Brotli and Gzip compression, registers static frontend serving, and attaches `AppState` for handler access.
+- **Frontend Shell Layout:** The front end applies the `is-settings-view` class on `.workspace-shell` when the current path matches `/settings*`. At ≥ 769 px this suppresses the `.app-header` band and shifts `.workspace-main` to span the full content grid column starting at y=0. Record routes remain unaffected; only the settings shell mode reflows the drawer.
+- **Drawer Tab Switcher:** The top-of-drawer switcher bar (`drawer-tab-switcher`) contains the Home and Settings tabs, wired to `DrawerTab`/`drawer_tab_matches_path` and styled with a transparent active background and a 4px gap between items. In collapsed rail mode the label width shrinks to 0.
 - **Background Workers:** Email delivery, webhook dispatching, session cleanup, upload cleanup, and deferred workspace migrations are installed or spawned at bootstrap.
 
 **Section sources**
 - [config.rs:1-229](file://rust/crates/core/src/config.rs#L1-L229)
 - [state.rs:1-71](file://rust/crates/server/src/state.rs#L1-L71)
-- [migrate.rs:1-29](file://rust/crates/server/src/db/migrate.rs#L1-L29)
-- [routes/mod.rs:1-150](file://rust/crates/server/src/routes/mod.rs#L1-L150)
-- [health.rs:1-61](file://rust/crates/server/src/routes/health.rs#L1-L61)
+- [layout.rs:62-67](file://rust/crates/front-app/src/layout.rs#L62-L67)
+- [layout.rs:255-259](file://rust/crates/front-app/src/layout.rs#L255-L259)
+- [drawer-tabs.css:1-76](file://rust/crates/front-app/assets/drawer-tabs.css#L1-L76)
+- [drawer-tabs.css:90-135](file://rust/crates/front-app/assets/drawer-tabs.css#L90-L135)
+- [drawer-tabs.css:224-240](file://rust/crates/front-app/assets/drawer-tabs.css#L224-L240)
 
 ## Architecture Overview
 The bootstrap sequence connects infrastructure, applies migrations, configures drivers, installs background tasks, builds the HTTP router, binds TCP, and starts Axum with graceful shutdown.
@@ -140,6 +148,8 @@ HTTP requests enter Axum and follow this path:
 6. Handlers read `AppState` and perform domain logic against PostgreSQL, Redis, or filesystem resources.
 7. Unauthorized requests are rejected by auth middleware; unknown paths fall back to a 404 response or serve static frontend assets where possible.
 
+On the client side, the loaded index page instantiates the Leptos app. When the URL resolves to a `/settings*` route, the layout component applies the `is-settings-view` modifier on `.workspace-shell`, which moves the header band into the navigation drawer column at wide screens while record routes preserve the default shell structure.
+
 ```mermaid
 flowchart TD
     Incoming["HTTP request"]
@@ -151,6 +161,7 @@ flowchart TD
     Gql["GraphQL /graphql"]
     Rest["REST /rest"]
     Static["Static frontend routing"]
+    Shell["Frontend shell layout"]
     Fallback["404 fallback / index.html"]
 
     Incoming --> Root
@@ -161,7 +172,8 @@ flowchart TD
     Compress --> Gql
     Compress --> Rest
     Compress --> Static
-    Static --> Fallback
+    Static --> Shell
+    Shell --> Fallback
     AuthRoutes --> Fallback
     MetaRoute --> Fallback
     Gql --> Fallback
@@ -170,6 +182,7 @@ flowchart TD
 
 **Diagram sources**
 - [routes/mod.rs:1-150](file://rust/crates/server/src/routes/mod.rs#L1-L150)
+- [layout.rs:62-67](file://rust/crates/front-app/src/layout.rs#L62-L67)
 
 **Section sources**
 - [routes/mod.rs:1-150](file://rust/crates/server/src/routes/mod.rs#L1-L150)
@@ -240,6 +253,90 @@ Configuration entry points:
 **Section sources**
 - [state.rs:39-46](file://rust/crates/server/src/state.rs#L39-L46)
 - [health.rs:42-61](file://rust/crates/server/src/routes/health.rs#L42-L61)
+
+### Frontend Shell Layout for Settings Routes
+The front-end shell adapts its grid and header visibility when the user navigates to settings.
+
+- Path detection: `drawer_tab_matches_path` returns `"settings"` for any path beginning with `/settings`, otherwise `"home"`.
+- Active mode signal: `is_settings_tab` derives from the current URL path.
+- Modifier class: the wrapper element with class `workspace-shell` receives `class:is-settings-view=move || is_settings_tab.get()`.
+- Header hiding: at ≥ 769 px the rules `body.workspace-shell.is-settings-view .app-header { display: none; }` remove the global header band.
+- Content reflow: at ≥ 769 px `body.workspace-shell.is-settings-view .workspace-main` spans `grid-column: 2 / -1` and `grid-row: 1 / -1`, letting settings content begin at y = 0 within the main grid area.
+- Records behavior: because this selector targets the `is-settings-view` modifier, record views on `/objects/*` keep the normal header plus two-column layout unchanged.
+
+```mermaid
+flowchart LR
+    URL["Current URL path"]
+    Matcher["drawer_tab_matches_path"]
+    Mode["is_settings_tab"]
+    Modifier[".workspace-shell.is-settings-view"]
+    Header[".app-header"]
+    Main[".workspace-main"]
+
+    URL --> Matcher
+    Matcher --> Mode
+    Mode --> Modifier
+    Modifier --> Header
+    Modifier --> Main
+```
+
+**Diagram sources**
+- [layout.rs:62-67](file://rust/crates/front-app/src/layout.rs#L62-L67)
+- [layout.rs:255-259](file://rust/crates/front-app/src/layout.rs#L255-L259)
+- [drawer-tabs.css:116-135](file://rust/crates/front-app/assets/drawer-tabs.css#L116-L135)
+
+**Section sources**
+- [layout.rs:62-67](file://rust/crates/front-app/src/layout.rs#L62-L67)
+- [layout.rs:255-259](file://rust/crates/front-app/src/layout.rs#L255-L259)
+- [drawer-tabs.css:116-135](file://rust/crates/front-app/assets/drawer-tabs.css#L116-L135)
+
+### Drawer Tab Switcher Strip
+The navigation drawer begins with a compact strip that lets users toggle between Home and Settings modes.
+
+- Container: `<div class="drawer-tab-switcher">` rendered above the navigation object list, with `role="group"` and `aria-label="Navigation modes"`.
+- Tabs: two `DrawerTab` instances labelled `Home` and `Settings`, wired to `select_home` and `select_settings`. Navigating away from the active tab is gated so clicking the active tab does nothing.
+- Matching: `drawer_tab_matches_path(path)` decides whether the Settings tab should appear active. Tests assert that `/settings` and `/settings/profile` match Settings, while `/objects/people` and `/getting-started` match Home.
+- Button markup: the inner button carries class `drawer-tab` with `class:is-active=...`, `aria-label`, `aria-current=active`, and an `on:click` forwarding to the selected navigation callback. When collapsed, the label tooltip wraps the same button.
+- Styling: `.drawer-tab-switcher` uses `display: flex`, `gap: var(--t-spacing-0_5)` (4 px), `border-bottom: 1px solid var(--t-border-color-light)`, and height `var(--t-spacing-10)`. Buttons use `background: transparent`, rounded corners, and a hover background of `var(--t-background-transparent-lighter)`.
+- Active state: `.drawer-tab.is-active` gains `background: var(--t-background-transparent-light)`, `color: var(--t-font-color-primary)`, `flex-shrink: 1`, and `gap: var(--t-spacing-1)`, widening the button.
+- Label animation: `.drawer-tab-label` animates `width` from `0` to `auto` and is hidden by default; it expands only when `.drawer-tab.is-active` is present.
+- Collapsed rail layout: inside `.workspace-shell.is-rail`, `.drawer-tab-switcher` stacks vertically, `.drawer-tab` becomes a fixed 32 px square with centered content, and `.drawer-tab.is-active .drawer-tab-label { width: 0 }` collapses the text.
+- Responsive mode: at ≤ 768 px the switcher stacks items vertically, removes the border and sets `height: auto`, and inactive tabs become pure icon buttons (`width: 32 px`).
+- Reduced motion: `.drawer-tab` and `.drawer-tab-label` transitions are disabled when `prefers-reduced-motion: reduce`.
+
+```mermaid
+flowchart TD
+    Switcher["drawer-tab-switcher"]
+    HomeTab["DrawerTab 'Home'"]
+    SettingsTab["DrawerTab 'Settings'"]
+    Btn["button.drawer-tab"]
+    Icon["span.drawer-tab-icon"]
+    Label["span.drawer-tab-label"]
+    Tooltip["Tooltip wrapper (collapsed)"]
+
+    Switcher --> HomeTab
+    Switcher --> SettingsTab
+    HomeTab --> Btn
+    SettingsTab --> Btn
+    Btn --> Icon
+    Btn --> Label
+    Btn --> Tooltip
+```
+
+**Diagram sources**
+- [layout.rs:93-147](file://rust/crates/front-app/src/layout.rs#L93-L147)
+- [layout.rs:305-312](file://rust/crates/front-app/src/layout.rs#L305-L312)
+- [drawer-tabs.css:1-76](file://rust/crates/front-app/assets/drawer-tabs.css#L1-L76)
+- [drawer-tabs.css:270-340](file://rust/crates/front-app/assets/drawer-tabs.css#L270-L340)
+
+**Section sources**
+- [layout.rs:62-67](file://rust/crates/front-app/src/layout.rs#L62-L67)
+- [layout.rs:93-147](file://rust/crates/front-app/src/layout.rs#L93-L147)
+- [layout.rs:152-157](file://rust/crates/front-app/src/layout.rs#L152-L157)
+- [layout.rs:305-312](file://rust/crates/front-app/src/layout.rs#L305-L312)
+- [drawer-tabs.css:1-76](file://rust/crates/front-app/assets/drawer-tabs.css#L1-L76)
+- [drawer-tabs.css:224-240](file://rust/crates/front-app/assets/drawer-tabs.css#L224-L240)
+- [drawer-tabs.css:270-361](file://rust/crates/front-app/assets/drawer-tabs.css#L270-L361)
 
 ### Background Worker Orchestration
 At application bootstrap, several asynchronous workers are installed or spawned:
@@ -454,8 +551,7 @@ Key coupling characteristics:
 - Background workers use polling with jitter to reduce thundering-herd effects across instances.
 - File listing and avatar signing use task sets to parallelize independent URL sign operations while bounding concurrency at the task-set level.
 - Frontend assets are served with immutable cache headers for static files, reducing repeated conditional requests.
-
-[No sources needed since this section provides general guidance]
+- Drawer tab transitions use CSS-only animations tied to `--t-animation-duration-fast` and `--t-animation-duration-normal`; they do not trigger layout recalculation on inactive states because the label width is animated independently from button sizing.
 
 ## Troubleshooting Guide
 
@@ -492,13 +588,26 @@ Key coupling characteristics:
 - Confirm the container or shell sends an interrupt or SIGTERM signal.
 - Review whether long-running worker drains are still pending.
 
+**Settings shell hides the header unexpectedly:**
+- The `.app-header` band is hidden only when the root shell element has class `is-settings-view`, which is applied when the URL path matches `/settings*`. Normal record routes such as `/objects/*` do not receive this modifier.
+- At ≤ 768 px the settings layout uses the responsive rules under `@media (max-width: 768px)`, stacking the tab switcher and removing its bottom border.
+
+**Tab switcher layout incorrect in rail mode:**
+- Ensure the outer wrapper has class `workspace-shell` and that `.workspace-shell.is-rail` selectors apply to stack the switcher vertically and collapse the label width to 0.
+- Confirm the drawer tab styles load through `assets/drawer-tabs.css`, which is linked by `index.html` before the application script.
+
 **Section sources**
 - [config.rs:1-229](file://rust/crates/core/src/config.rs#L1-L229)
 - [health.rs:1-61](file://rust/crates/server/src/routes/health.rs#L1-L61)
 - [migrate.rs:1-29](file://rust/crates/server/src/db/migrate.rs#L1-L29)
 - [worker.rs (workspace migrations):1-197](file://rust/crates/server/src/workspace_migrations/worker.rs#L1-L197)
+- [layout.rs:62-67](file://rust/crates/front-app/src/layout.rs#L62-L67)
+- [layout.rs:255-259](file://rust/crates/front-app/src/layout.rs#L255-L259)
+- [drawer-tabs.css:90-135](file://rust/crates/front-app/assets/drawer-tabs.css#L90-L135)
+- [drawer-tabs.css:224-240](file://rust/crates/front-app/assets/drawer-tabs.css#L224-L240)
+- [index.html:96-107](file://rust/crates/front-app/index.html#L96-L107)
 
 ## Conclusion
-Nudge’s server core centers on a small but robust bootstrap sequence: load typed configuration, connect to PostgreSQL and Redis, run migrations, install background workers, mount Axum routes, and accept HTTP traffic with graceful shutdown. `AppState` is the single source of truth for shared resources, enabling clean separation among authentication, data access, workers, and HTTP entry points. Errors are surfaced early through configuration validation and layered into runtime diagnostics through tracing, health checks, and background-worker warnings. For reliable operation, administrators should tune database pool sizes, Redis connectivity, log levels, cookie policies, and frontend asset configuration according to deployment environment.
+Nudge’s server core centers on a small but robust bootstrap sequence: load typed configuration, connect to PostgreSQL and Redis, run migrations, install background workers, mount Axum routes, and accept HTTP traffic with graceful shutdown. `AppState` is the single source of truth for shared resources, enabling clean separation among authentication, data access, workers, and HTTP entry points. Errors are surfaced early through configuration validation and layered into runtime diagnostics through tracing, health checks, and background-worker warnings. The front-end shell integrates cleanly with the routed API: `/settings*` paths receive a dedicated visual mode that hides the global header at wide widths and pushes settings content into the grid starting at y = 0, while record routes keep their standard two-column appearance. For reliable operation, administrators should tune database pool sizes, Redis connectivity, log levels, cookie policies, and frontend asset configuration according to deployment environment.
 
 [No sources needed since this section summarizes without analyzing specific files]
