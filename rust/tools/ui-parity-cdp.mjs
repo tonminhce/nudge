@@ -169,9 +169,40 @@ export async function openSession(options = {}) {
     },
     reload: (ignoreCache = true) => send('Page.reload', { ignoreCache }),
     storage: async (entries) => {
-      for (const [key, value] of Object.entries(entries)) {
-        await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`);
+      const documentState = `(() => {
+        try {
+          return {
+            url: location.href,
+            navigated: location.protocol === 'http:' || location.protocol === 'https:',
+            readyState: document.readyState,
+            mounted: Boolean(document.querySelector('[data-leptos], body > *')),
+          };
+        } catch (error) {
+          return { url: 'unknown', navigated: false, readyState: 'unknown', mounted: false, error: error.message };
+        }
+      })();`;
+      const describe = (state) =>
+        `${state.url} readyState=${state.readyState} mounted=${state.mounted}${state.error ? ' error=' + state.error : ''}`;
+      let lastError = null;
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const state = await evaluate(documentState).catch(
+          (error) => ({ url: 'unknown', navigated: false, readyState: 'unknown', mounted: false, error: error.message }),
+        );
+        if (state.navigated) {
+          try {
+            for (const [key, value] of Object.entries(entries)) {
+              await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`);
+            }
+            return;
+          } catch (error) {
+            lastError = error;
+          }
+        } else {
+          lastError = new Error(describe(state));
+        }
+        await new Promise((resolve) => setTimeout(resolve, 400));
       }
+      throw new Error(`localStorage unavailable after retries at ${lastError?.message ?? 'unknown'}`);
     },
     fill: (selector, value) => evaluate(`(() => {
       const node = document.querySelector(${JSON.stringify(selector)});

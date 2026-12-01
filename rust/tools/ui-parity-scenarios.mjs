@@ -271,7 +271,17 @@ async function runScenario(name, scenario, options) {
         await session.goto(base + scenario.route);
       } else {
         await session.goto(base + scenario.route);
-        await session.wait('Boolean(document.querySelector("form"))', 30000);
+        if (!(await session.wait('Boolean(document.querySelector("form"))', 30000))) {
+          const state = await session.evaluate(`(() => {
+            try {
+              return location.href + ' readyState=' + document.readyState
+                + ' mounted=' + Boolean(document.querySelector('[data-leptos], body > *'));
+            } catch (error) {
+              return 'diagnostics unavailable: ' + error.message;
+            }
+          })();`).catch((error) => `evaluate failed: ${error.message}`);
+          throw new Error(`${name}/${surface} never rendered a sign-in form at ${state}`);
+        }
       }
       if (surface === 'nudge') {
         await session.storage({ 'nudge.serverUrl': NUDGE });
