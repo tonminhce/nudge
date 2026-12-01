@@ -192,8 +192,13 @@ mod tests {
     #[test]
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
-        assert!(shared.contains(".auth-brand { position: static;"));
-        assert!(shared.contains(".auth-brand-inner { position: relative;"));
+        let markup = include_str!("auth.rs");
+        assert!(shared.contains(".auth-brand { position: static; width: 48px; height: 80px;"));
+        assert!(shared.contains(".auth-brand-inner { position: relative; inset: 0px; width: 48px;"));
+        assert!(markup.contains("let badge_name = \"Nudge\".to_string();"));
+        assert!(markup.contains("let badge_seed = workspace_badge_seed(\"Nudge\");"));
+        assert!(markup.contains("name=badge_name"));
+        assert!(markup.contains("color_seed=badge_seed"));
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
         assert!(shared.contains(".auth-form-inner { width: 100%; margin: 16px 0 32px; }"));
