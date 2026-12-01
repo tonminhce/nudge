@@ -45,7 +45,7 @@ const chrome = spawn(chromePath, [
 const EXTRACT = `(() => {
   const px = (n) => Math.round(n);
   const box = (el) => { const r = el.getBoundingClientRect(); return { x: px(r.x), y: px(r.y), w: px(r.width), h: px(r.height) }; };
-  const KEYS = ['fontSize','fontWeight','color','backgroundColor','padding','gap','borderRadius','border','lineHeight','display','flexDirection','maxWidth','margin','textAlign','justifyContent','alignItems','textTransform','letterSpacing','height'];
+  const KEYS = ['fontSize','fontFamily','fontWeight','color','backgroundColor','padding','gap','borderRadius','border','lineHeight','transform','whiteSpace','textOverflow','overflow','flexShrink','display','flexDirection','maxWidth','margin','textAlign','justifyContent','alignItems','textTransform','letterSpacing','height'];
   const styleOf = (el) => { const s = getComputedStyle(el); const o = {}; for (const k of KEYS) o[k] = s[k]; return o; };
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
   const cls = (el) => (typeof el.className === 'string' ? el.className : el.getAttribute('class') ?? '').split(/\\s+/).filter(Boolean).slice(0, 2).join(' ').slice(0, 48);
@@ -84,7 +84,7 @@ const EXTRACT = `(() => {
     if (outline.length >= 320 || depth > 14) return;
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    outline.push({ d: depth, tag: el.tagName.toLowerCase(), cls: cls(el), text: ownText(el).slice(0, 70) || null, rect: box(el), style: styleOf(el) });
+    outline.push({ d: depth, tag: el.tagName.toLowerCase(), cls: cls(el), text: ownText(el).slice(0, 70) || null, src: el.tagName === 'IMG' ? (el.currentSrc || el.src || el.getAttribute('src')) : null, alt: el.tagName === 'IMG' ? el.getAttribute('alt') : null, rect: box(el), style: styleOf(el) });
     for (const c of el.children) walk(c, depth + 1);
   };
   walk(container, 0);

@@ -11,7 +11,11 @@ use front_core::client_config::ClientConfig;
 use front_core::projection::ObjectMetadata;
 use front_ui::components::avatar::Avatar;
 use front_ui::components::avatar::AvatarSize;
+use front_ui::icons::icon_def;
+use front_ui::icons::object_icon;
+use front_ui::icons::render_icon;
 use front_ui::icons::Icon;
+use front_ui::icons::IconStroke;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::A;
@@ -408,13 +412,51 @@ pub fn SettingsPage() -> impl IntoView {
                                         <span class="settings-breadcrumb-separator">"/"</span>
                                     }
                                 })}
-                                <span class="settings-breadcrumb-current">{section.label()}</span>
+                                <span class="settings-breadcrumb-current">{leaf_crumb(section)}</span>
                             </nav>
-                            <h1 class="settings-page-title">{section.label()}</h1>
+                            <h1 class="settings-page-title">{leaf_title(section)}</h1>
+                            {leaf_action(section).map(|action| view! {
+                                <button class="t-button settings-page-action" type="button">
+                                    <span class="t-button-label">{action}</span>
+                                </button>
+                            })}
                         </header>
                         {(section == SettingsSection::Developers).then(|| view! { <DevelopersTabs /> })}
                         {matches!(section, SettingsSection::Members | SettingsSection::Roles)
                             .then(|| view! { <MembersTabs tab=members_tab /> })}
+                        {(section == SettingsSection::Apps)
+                            .then(|| view! {
+                                <LeafTabs
+                                    tabs=&APP_TABS
+                                    overflow=APP_TAB_OVERFLOW
+                                    active=leaf_tab_index(
+                                        &params.get().get("rest").unwrap_or_default(),
+                                        &APP_TABS,
+                                    )
+                                />
+                            })}
+                        {(section == SettingsSection::Ai)
+                            .then(|| view! {
+                                <LeafTabs
+                                    tabs=&AI_TABS
+                                    overflow=AI_TAB_OVERFLOW
+                                    active=leaf_tab_index(
+                                        &params.get().get("rest").unwrap_or_default(),
+                                        &AI_TABS,
+                                    )
+                                />
+                            })}
+                        {(section == SettingsSection::Communication)
+                            .then(|| view! {
+                                <LeafTabs
+                                    tabs=&COMMUNICATION_TABS
+                                    overflow=COMMUNICATION_TAB_OVERFLOW
+                                    active=leaf_tab_index(
+                                        &params.get().get("rest").unwrap_or_default(),
+                                        &COMMUNICATION_TABS,
+                                    )
+                                />
+                            })}
                     })
                 }}
                 <div class="settings-leaf">
@@ -443,6 +485,12 @@ pub fn SettingsPage() -> impl IntoView {
                                 SettingsSection::Developers => DevelopersSettings().into_any(),
                                 SettingsSection::Members | SettingsSection::Roles => {
                                     view! { <MembersSettings tab=members_tab /> }.into_any()
+                                }
+                                SettingsSection::Layout => LayoutSettings().into_any(),
+                                SettingsSection::Apps => ApplicationsSettings().into_any(),
+                                SettingsSection::Ai => AiSettings().into_any(),
+                                SettingsSection::Communication => {
+                                    CommunicationsSettings().into_any()
                                 }
                                 _ => view! { <UnavailableSettings /> }.into_any(),
                             }
@@ -1821,6 +1869,131 @@ fn object_label(object: &ObjectMetadata) -> String {
     }
 }
 
+fn object_settings_route(object: &ObjectMetadata) -> String {
+    format!("/settings/objects/{}", object.name_plural)
+}
+
+fn object_sort_key(object: &ObjectMetadata) -> String {
+    object_label(object).to_lowercase()
+}
+
+async fn load_record_counts(token: &str, objects: &[ObjectMetadata]) -> Vec<(String, u64)> {
+    let client = BrowserGraphQLClient::new();
+    let mut counts = Vec::new();
+    for object in objects {
+        let plural = object.name_plural.clone();
+        if !is_graphql_identifier(&plural) {
+            continue;
+        }
+        let query = format!("query {{ {plural}(paging: {{ first: 1 }}) {{ totalCount }} }}");
+        let Ok(response) = client
+            .execute_data(
+                &server_url(),
+                &query,
+                RequestOptions::new(Endpoint::Core).bearer_token(token),
+            )
+            .await
+        else {
+            continue;
+        };
+        if let Some(total) = response
+            .get(&plural)
+            .and_then(|records| records.get("totalCount"))
+            .and_then(Value::as_u64)
+        {
+            counts.push((plural, total));
+        }
+    }
+    counts
+}
+
+fn is_graphql_identifier(name: &str) -> bool {
+    let mut chars = name.chars();
+    matches!(chars.next(), Some(first) if first.is_ascii_alphabetic())
+        && chars.all(|char| char.is_ascii_alphanumeric())
+}
+
+async fn load_collection_count(token: &str, operation: &str) -> u32 {
+    let query = format!("query {{ {operation}(paging: {{ first: 500 }}) {{ totalCount }} }}");
+    let Ok(response) = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            &query,
+            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+        )
+        .await
+    else {
+        return 0;
+    };
+    response
+        .get(operation)
+        .and_then(|collection| collection.get("totalCount"))
+        .and_then(Value::as_u64)
+        .unwrap_or_default() as u32
+}
+
+async fn load_layout_collection_length(token: &str, query: &str, root: &str) -> u32 {
+    let Ok(response) = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            query,
+            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+        )
+        .await
+    else {
+        return 0;
+    };
+    response
+        .get(root)
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len) as u32
+}
+
+async fn load_layout_counts(token: &str) -> (u32, u32, u32, u32) {
+    let commands = load_collection_count(token, "commandMenuItems").await;
+    let sidebar = load_collection_count(token, "navigationMenuItems").await;
+    let views = load_collection_count(token, "getViews").await;
+    let pages =
+        load_layout_collection_length(token, "query { getPageLayouts { id } }", "getPageLayouts")
+            .await;
+    (commands, sidebar, views, pages)
+}
+
+#[component]
+fn ObjectRow(object: ObjectMetadata, records: u64) -> impl IntoView {
+    let route = object_settings_route(&object);
+    let label = object_label(&object);
+    let fields = object.fields_list.len().to_string();
+    let icon = object
+        .icon
+        .clone()
+        .or_else(|| object_icon(&object.name_singular).map(String::from))
+        .unwrap_or_else(|| String::from("hash"));
+    let icon_svg = icon_def(&icon)
+        .or_else(|| icon_def("hash"))
+        .map(|def| render_icon(def, 16, IconStroke::Sm, "currentColor"))
+        .unwrap_or_default();
+    view! {
+        <a class="objects-row" href=route>
+            <div class="objects-cell objects-cell-name">
+                <div class="objects-cell-icon" inner_html=icon_svg></div>
+                <div class="objects-row-label">{label}</div>
+            </div>
+            <div class="objects-cell objects-cell-app">
+                <span class="objects-app-chip-media">
+                    <img class="objects-app-chip-image" src="/nudge-mark.svg" alt="" />
+                </span>
+                <span class="objects-app-chip-label">"Standard"</span>
+            </div>
+            <div class="objects-cell objects-cell-count">{fields}</div>
+            <div class="objects-cell objects-cell-count">{records.to_string()}</div>
+            <div class="objects-cell objects-cell-trailing">
+                <Icon name="chevron-right" size=16 />
+            </div>
+        </a>
+    }
+}
+
 #[component]
 fn DataModelSettings() -> impl IntoView {
     let params = use_params_map();
@@ -1828,6 +2001,7 @@ fn DataModelSettings() -> impl IntoView {
     let access = expect_context::<WorkspaceAccess>();
     let metadata_cache = expect_context::<WorkspaceMetadata>();
     let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
+    let records = RwSignal::new(Vec::<(String, u64)>::new());
     let loading = RwSignal::new(true);
     let error = RwSignal::new(None::<String>);
     let generation = RwSignal::new(0_u32);
@@ -1842,6 +2016,7 @@ fn DataModelSettings() -> impl IntoView {
             return;
         };
         objects.set(Vec::new());
+        records.set(Vec::new());
         error.set(None);
         loading.set(true);
         let metadata_cache = metadata_cache.clone();
@@ -1851,13 +2026,21 @@ fn DataModelSettings() -> impl IntoView {
                 return;
             }
             match result {
-                Ok(metadata) => objects.set(
-                    metadata
+                Ok(metadata) => {
+                    let mut active = metadata
                         .objects
                         .into_iter()
-                        .filter(|object| object.is_active)
-                        .collect(),
-                ),
+                        .filter(|object| object.is_active && !object.is_system && !object.is_remote)
+                        .collect::<Vec<_>>();
+                    active
+                        .sort_by(|left, right| object_sort_key(left).cmp(&object_sort_key(right)));
+                    let counts = load_record_counts(&token, &active).await;
+                    if generation.get_untracked() != current_generation {
+                        return;
+                    }
+                    records.set(counts);
+                    objects.set(active);
+                }
                 Err(message) => error.set(Some(message)),
             }
             loading.set(false);
@@ -1865,57 +2048,97 @@ fn DataModelSettings() -> impl IntoView {
     });
 
     view! {
-        <p class="settings-section-description">"Active objects in this workspace."</p>
-        {move || {
-            if loading.get() {
-                view! { <div class="record-loading" role="status">"Loading data model..."</div> }.into_any()
-            } else if let Some(message) = error.get() {
-                view! { <div class="record-error" role="alert">{message}</div> }.into_any()
-            } else if objects.get().is_empty() {
-                view! {
-                    <SettingsEmptyPlaceholder>"No active objects are available."</SettingsEmptyPlaceholder>
-                }
-                .into_any()
-            } else {
-                let rest = params.get().get("rest").unwrap_or_default();
-                let segments = rest.trim_matches('/').split('/').collect::<Vec<_>>();
-                if segments.len() >= 3 && segments[0] == "objects" && segments[2] == "validation-rules" {
-                    let selected = objects.get().into_iter().find(|object| object.name_plural == segments[1]);
-                    match selected {
-                        Some(object) => view! {
-                            <crate::validation_rules::ObjectValidationRulesRoute
-                                object=object.clone()
-                                validation_rule_id=segments.get(3).map(|id| (*id).to_string())
-                                is_read_only=!object.is_ui_editable || !access.permissions.get().allows(PermissionFlag::DataModel)
-                            />
-                        }.into_any(),
-                        None => view! { <div class="record-error" role="alert">"Object metadata was not found."</div> }.into_any(),
-                    }
-                } else {
+        <LeafHero demo=Some("Watch data model demo") />
+        <ProfileSection
+            title="Objects"
+            description="Manage objects, fields and relationships"
+        >
+            <LeafToolbar
+                placeholder="Search for an object..."
+                filter_label="Filter"
+            />
+            {move || {
+                if loading.get() {
+                    view! { <div class="record-loading" role="status">"Loading data model..."</div> }.into_any()
+                } else if let Some(message) = error.get() {
+                    view! { <div class="record-error" role="alert">{message}</div> }.into_any()
+                } else if objects.get().is_empty() {
                     view! {
-                        <div class="record-duplicates-list">
-                            <For
-                                each=move || objects.get()
-                                key=|object| object.id.clone()
-                                let(object)
-                            >
-                                <div class="record-duplicates-row">
-                                    {
-                                        let object_route = format!("/objects/{}", object.name_plural);
-                                        let rules_route = format!("/settings/objects/{}/validation-rules", object.name_plural);
-                                        let label = object_label(&object);
-                                        view! {
-                                            <A href=object_route>{label}</A>
-                                            <A href=rules_route>"Validation rules"</A>
-                                        }
-                                    }
+                        <SettingsEmptyPlaceholder>"No active objects are available."</SettingsEmptyPlaceholder>
+                    }
+                    .into_any()
+                } else {
+                    let rest = params.get().get("rest").unwrap_or_default();
+                    let segments = rest.trim_matches('/').split('/').collect::<Vec<_>>();
+                    if segments.len() >= 3 && segments[0] == "objects" && segments[2] == "validation-rules" {
+                        let selected = objects.get().into_iter().find(|object| object.name_plural == segments[1]);
+                        match selected {
+                            Some(object) => view! {
+                                <crate::validation_rules::ObjectValidationRulesRoute
+                                    object=object.clone()
+                                    validation_rule_id=segments.get(3).map(|id| (*id).to_string())
+                                    is_read_only=!object.is_ui_editable || !access.permissions.get().allows(PermissionFlag::DataModel)
+                                />
+                            }.into_any(),
+                            None => view! { <div class="record-error" role="alert">"Object metadata was not found."</div> }.into_any(),
+                        }
+                    } else {
+                        let rows = objects.get();
+                        let counts = records.get();
+                        view! {
+                            <div class="objects-table">
+                                <div class="objects-table-header">
+                                    <div class="objects-table-header-cell">
+                                        <div class="objects-table-header-sort">
+                                            <div class="objects-table-header-label">"Name"</div>
+                                            <div class="objects-table-header-sort-icon">
+                                                <Icon name="arrow-up" size=14 />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="objects-table-header-cell">
+                                        <div class="objects-table-header-label">"App"</div>
+                                    </div>
+                                    <div class="objects-table-header-cell objects-table-header-cell-end">
+                                        <div class="objects-table-header-label">"Fields"</div>
+                                    </div>
+                                    <div class="objects-table-header-cell objects-table-header-cell-end">
+                                        <div class="objects-table-header-label">"Records"</div>
+                                    </div>
+                                    <div class="objects-table-header-cell"></div>
                                 </div>
-                            </For>
-                        </div>
-                    }.into_any()
+                                <div class="objects-table-body">
+                                    {rows
+                                        .into_iter()
+                                        .map(|object| {
+                                            let records = counts
+                                                .iter()
+                                                .find(|(plural, _)| *plural == object.name_plural)
+                                                .map(|(_, total)| *total)
+                                                .unwrap_or_default();
+                                            view! { <ObjectRow object=object records=records /> }
+                                        })
+                                        .collect_view()}
+                                </div>
+                            </div>
+                        }.into_any()
+                    }
                 }
-            }
-        }}
+            }}
+        </ProfileSection>
+        <ProfileSection
+            title="Visualize data model"
+            description="See your data structure as an interactive diagram"
+        >
+            <div class="leaf-section-action">
+                <a class="t-button leaf-button" href="/settings/objects/overview">
+                    <span class="leaf-button-content">
+                        <Icon name="eye" size=14 />
+                        <span class="t-button-label">"Visualize"</span>
+                    </span>
+                </a>
+            </div>
+        </ProfileSection>
     }
 }
 
@@ -2041,7 +2264,13 @@ fn DevelopersTabs() -> impl IntoView {
 const API_DEMO_VIDEO_URL: &str = "https://player.vimeo.com/video/1217967646";
 
 #[component]
-fn DevelopersHero() -> impl IntoView {
+fn LeafHero(
+    demo: Option<&'static str>,
+    #[prop(optional)] footer_icon: Option<&'static str>,
+    #[prop(optional)] footer_title: Option<&'static str>,
+    #[prop(optional)] footer_description: Option<&'static str>,
+    #[prop(optional)] footer_action: Option<&'static str>,
+) -> impl IntoView {
     let open_demo = move |_| {
         if let Some(window) = web_sys::window() {
             let _ = window.open_with_url_and_target_and_features(
@@ -2051,6 +2280,31 @@ fn DevelopersHero() -> impl IntoView {
             );
         }
     };
+    let footer = footer_title.map(|title| {
+        let description = footer_description.unwrap_or_default();
+        let icon = footer_icon.unwrap_or("layout-dashboard");
+        let action = footer_action.unwrap_or("Customize");
+        view! {
+            <div class="settings-hero-footer">
+                <div class="settings-hero-footer-icon"><Icon name=icon size=21 /></div>
+                <div class="settings-hero-footer-text">
+                    <div class="settings-hero-footer-title">{title}</div>
+                    <div class="settings-hero-footer-description">{description}</div>
+                </div>
+                <button
+                    class="t-button leaf-button leaf-button-small settings-hero-footer-action"
+                    type="button"
+                    data-variant="solid"
+                    data-color="accent"
+                >
+                    <span class="leaf-button-content">
+                        <Icon name="pencil" size=14 />
+                        <span class="t-button-label">{action}</span>
+                    </span>
+                </button>
+            </div>
+        }
+    });
     view! {
         <div class="settings-card-shell settings-hero">
             <div class="settings-hero-cover">
@@ -2064,17 +2318,20 @@ fn DevelopersHero() -> impl IntoView {
                     src="/settings-developers-cover-dark.png"
                     alt=""
                 />
-                <div class="settings-hero-overlay">
-                    <button
-                        class="settings-hero-play"
-                        type="button"
-                        aria-label="Watch API demo"
-                        on:click=open_demo
-                    >
-                        <Icon name="player-play" size=16 />
-                    </button>
-                </div>
+                {demo.map(|label| view! {
+                    <div class="settings-hero-overlay">
+                        <button
+                            class="settings-hero-play"
+                            type="button"
+                            aria-label=label
+                            on:click=open_demo
+                        >
+                            <Icon name="player-play" size=16 />
+                        </button>
+                    </div>
+                })}
             </div>
+            {footer}
         </div>
     }
 }
@@ -2082,7 +2339,7 @@ fn DevelopersHero() -> impl IntoView {
 #[component]
 fn DevelopersSettings() -> impl IntoView {
     view! {
-        <DevelopersHero />
+        <LeafHero demo=Some("Watch API demo") />
         <div class="settings-tab-content">
             <ProfileSection
                 title="Documentation"
@@ -2179,7 +2436,7 @@ fn MembersSettings(tab: RwSignal<MembersTab>) -> impl IntoView {
             {move || match tab.get() {
                 MembersTab::Team => view! { <MembersTeam members=members /> }.into_any(),
                 MembersTab::Invite => MembersInvite().into_any(),
-                MembersTab::Roles => view! { <MembersRoles roles=roles /> }.into_any(),
+                MembersTab::Roles => view! { <MembersRoles roles=roles members=members /> }.into_any(),
             }}
         </div>
     }
@@ -2201,9 +2458,11 @@ fn MembersTeam(members: RwSignal<Vec<Value>>) -> impl IntoView {
                         placeholder="Search a team member..."
                     />
                 </div>
-                <button class="t-button members-open" type="button">
-                    <Icon name="arrow-up-right" size=14 />
-                    <span class="t-button-label">"Open"</span>
+                <button class="t-button members-open leaf-button" type="button">
+                    <span class="leaf-button-content">
+                        <Icon name="arrow-up-right" size=14 />
+                        <span class="t-button-label">"Open"</span>
+                    </span>
                 </button>
             </div>
             <div class="members-table">
@@ -2212,50 +2471,52 @@ fn MembersTeam(members: RwSignal<Vec<Value>>) -> impl IntoView {
                     <span class="members-table-cell">"Email"</span>
                     <span class="members-table-cell members-table-cell-trailing"></span>
                 </div>
-                {move || {
-                    members
-                        .get()
-                        .into_iter()
-                        .map(|member| {
-                            let name = member_display_name(&member);
-                            let email = member
-                                .get("userEmail")
-                                .and_then(Value::as_str)
-                                .unwrap_or_default()
-                                .to_string();
-                            let avatar_url = member
-                                .get("avatarUrl")
-                                .and_then(Value::as_str)
-                                .unwrap_or_default()
-                                .to_string();
-                            view! {
-                                <div class="members-row">
-                                    <div class="members-cell members-cell-name">
-                                        <Avatar
-                                            name=name.clone()
-                                            image_url=avatar_url
-                                            size=AvatarSize::Sm
-                                        />
-                                        <span class="members-cell-text">{name}</span>
+                <div class="members-table-body">
+                    {move || {
+                        members
+                            .get()
+                            .into_iter()
+                            .map(|member| {
+                                let name = member_display_name(&member);
+                                let email = member
+                                    .get("userEmail")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_string();
+                                let avatar_url = member
+                                    .get("avatarUrl")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_string();
+                                view! {
+                                    <div class="members-row">
+                                        <div class="members-cell members-cell-name">
+                                            <Avatar
+                                                name=name.clone()
+                                                image_url=avatar_url
+                                                size=AvatarSize::Sm
+                                            />
+                                            <span class="members-cell-text">{name}</span>
+                                        </div>
+                                        <div class="members-cell members-cell-email">
+                                            <span class="members-cell-text">{email}</span>
+                                        </div>
+                                        <div class="members-cell members-cell-trailing">
+                                            <Icon name="chevron-right" size=16 />
+                                        </div>
                                     </div>
-                                    <div class="members-cell members-cell-email">
-                                        <span class="members-cell-text">{email}</span>
-                                    </div>
-                                    <div class="members-cell members-cell-trailing">
-                                        <Icon name="chevron-right" size=16 />
-                                    </div>
-                                </div>
-                            }
-                        })
-                        .collect_view()
-                }}
+                                }
+                            })
+                            .collect_view()
+                    }}
+                </div>
             </div>
         </ProfileSection>
     }
 }
 
 #[component]
-fn MembersRoles(roles: RwSignal<Vec<Value>>) -> impl IntoView {
+fn MembersRoles(roles: RwSignal<Vec<Value>>, members: RwSignal<Vec<Value>>) -> impl IntoView {
     view! {
         <ProfileSection
             title="All roles"
@@ -2263,15 +2524,17 @@ fn MembersRoles(roles: RwSignal<Vec<Value>>) -> impl IntoView {
         >
             <div class="members-toolbar">
                 <div class="members-search members-search-roles">
-                    <Icon name="search" size=16 class_name="members-search-icon" />
-                    <input class="members-search-input" type="text" placeholder="Search a role..." />
+                    <span class="members-search-icon">
+                        <Icon name="search" size=16 />
+                    </span>
+                    <input
+                        class="members-search-input roles-search-input"
+                        type="text"
+                        placeholder="Search a role..."
+                    />
                 </div>
-                <button
-                    class="t-button members-open members-open-icon"
-                    type="button"
-                    aria-label="Open"
-                >
-                    <Icon name="arrow-up-right" size=14 />
+                <button class="t-button members-open leaf-button" type="button" aria-label="Filter">
+                    <Icon name="filter" size=14 />
                 </button>
             </div>
             <div class="roles-table">
@@ -2281,49 +2544,109 @@ fn MembersRoles(roles: RwSignal<Vec<Value>>) -> impl IntoView {
                     <span class="roles-table-cell">"Assigned to"</span>
                     <span class="roles-table-cell roles-table-cell-trailing"></span>
                 </div>
-                {move || {
-                    roles
-                        .get()
-                        .into_iter()
-                        .map(|role| {
-                            let label = role
-                                .get("label")
-                                .and_then(Value::as_str)
-                                .unwrap_or_default()
-                                .to_string();
-                            let role_id = role
-                                .get("id")
-                                .and_then(Value::as_str)
-                                .unwrap_or_default()
-                                .to_string();
-                            let role_href = format!("/settings/members/roles/{role_id}");
-                            view! {
-                                <a class="roles-row" href=role_href>
-                                    <div class="roles-cell roles-cell-name">
-                                        <Icon name="user" size=16 />
-                                        <span class="roles-cell-text">{label}</span>
-                                    </div>
-                                    <div class="roles-cell roles-cell-app">
-                                        <span class="roles-app-chip">"Custom"</span>
-                                    </div>
-                                    <div class="roles-cell roles-cell-assigned"></div>
-                                    <div class="roles-cell roles-cell-trailing">
-                                        <Icon name="chevron-right" size=16 />
-                                    </div>
-                                </a>
-                            }
-                        })
-                        .collect_view()
-                }}
+                <div class="roles-table-body">
+                    {move || {
+                        roles
+                            .get()
+                            .into_iter()
+                            .map(|role| {
+                                let label = role
+                                    .get("label")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_string();
+                                let href = format!(
+                                    "/settings/members/roles/{}",
+                                    role
+                                        .get("id")
+                                        .and_then(Value::as_str)
+                                        .unwrap_or_default()
+                                );
+                                let assigned = assigned_members(&role, &members.get());
+                                view! {
+                                    <a class="roles-row" href=href>
+                                        <div class="roles-cell roles-cell-name">
+                                            <Icon name="user" size=16 />
+                                            {label}
+                                        </div>
+                                        <div class="roles-cell roles-cell-app">
+                                            <span class="roles-app-chip-media">
+                                                <img
+                                                    class="roles-app-chip-image"
+                                                    src="/nudge-mark.svg"
+                                                    alt=""
+                                                />
+                                            </span>
+                                            <span class="roles-app-chip-label">"Custom"</span>
+                                        </div>
+                                        <div class="roles-cell roles-cell-assigned">
+                                            <div class="roles-assigned">
+                                                {assigned
+                                                    .into_iter()
+                                                    .map(|member| {
+                                                        view! {
+                                                            <span class="roles-assigned-item">
+                                                                <Avatar
+                                                                    name=member.0
+                                                                    image_url=member.1
+                                                                    size=AvatarSize::Md
+                                                                />
+                                                            </span>
+                                                        }
+                                                    })
+                                                    .collect_view()}
+                                            </div>
+                                        </div>
+                                        <div class="roles-cell roles-cell-trailing">
+                                            <Icon name="chevron-right" size=16 />
+                                        </div>
+                                    </a>
+                                }
+                            })
+                            .collect_view()
+                    }}
+                </div>
             </div>
             <div class="settings-table-actions">
-                <button class="t-button settings-table-action" type="button">
-                    <Icon name="plus" size=16 />
-                    <span class="t-button-label">"Create Role"</span>
+                <button
+                    class="t-button settings-table-action leaf-button"
+                    type="button"
+                >
+                    <span class="leaf-button-content">
+                        <Icon name="plus" size=14 />
+                        <span class="t-button-label">"Create Role"</span>
+                    </span>
                 </button>
             </div>
         </ProfileSection>
     }
+}
+
+fn assigned_members(role: &Value, members: &[Value]) -> Vec<(String, String)> {
+    role.get("workspaceMembers")
+        .and_then(Value::as_array)
+        .map(|assigned| {
+            assigned
+                .iter()
+                .filter_map(|entry| {
+                    let id = entry.get("id").and_then(Value::as_str)?;
+                    members
+                        .iter()
+                        .find(|member| member.get("id").and_then(Value::as_str) == Some(id))
+                        .map(|member| {
+                            (
+                                member_display_name(member),
+                                member
+                                    .get("avatarUrl")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_string(),
+                            )
+                        })
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 #[component]
@@ -2379,6 +2702,760 @@ fn MembersInvite() -> impl IntoView {
                 <Icon name="plus" size=16 />
                 <span class="invite-domain-add-label">"Add Approved Access Domain"</span>
             </A>
+        </ProfileSection>
+    }
+}
+
+fn leaf_crumb(section: SettingsSection) -> &'static str {
+    match section {
+        SettingsSection::DataModel => "Objects",
+        _ => section.label(),
+    }
+}
+
+fn leaf_title(section: SettingsSection) -> &'static str {
+    match section {
+        SettingsSection::Apps => "Applications",
+        _ => section.label(),
+    }
+}
+
+fn leaf_action(section: SettingsSection) -> Option<&'static str> {
+    match section {
+        SettingsSection::DataModel => Some("Add object"),
+        _ => None,
+    }
+}
+
+fn leaf_tab_index(
+    rest: &str,
+    tabs: &[(&'static str, &'static str, Option<&'static str>, bool)],
+) -> usize {
+    let leaf = format!("settings/{}", rest.trim_matches('/'));
+    tabs.iter()
+        .position(|(_, href, _, _)| *href == format!("/{leaf}"))
+        .unwrap_or(0)
+}
+
+const APP_DIRECTORY: [(&str, &str, &str, &str, &str); 3] = [
+    (
+        "Claude",
+        "Search, create and update your Twenty records from a Claude conversation.",
+        "by Anthropic",
+        "20202020-b759-4b27-9593-4d075aea79ed",
+        "sparkles",
+    ),
+    (
+        "ChatGPT",
+        "Search, create and update your Twenty records from a ChatGPT conversation.",
+        "by OpenAI",
+        "20202020-2cef-4d6c-9c88-05b40177ce9e",
+        "brand-openai",
+    ),
+    (
+        "Twenty CLI",
+        "Build, run and deploy Twenty apps from your terminal.",
+        "by Twenty",
+        "20202020-82da-4d5a-afd2-53c52090f5e1",
+        "terminal-2",
+    ),
+];
+
+const APP_TABS: [(&str, &str, Option<&str>, bool); 2] = [
+    ("Marketplace", "/settings/applications", Some("Beta"), false),
+    ("Installed", "/settings/applications/installed", None, false),
+];
+
+const AI_TABS: [(&str, &str, Option<&str>, bool); 5] = [
+    ("MCP", "/settings/ai", None, false),
+    ("Models", "/settings/ai/models", None, false),
+    ("Skills", "/settings/ai/skills", None, false),
+    ("Tools", "/settings/ai/tools", None, false),
+    ("Usage", "/settings/ai/usage", None, false),
+];
+
+const COMMUNICATION_TABS: [(&str, &str, Option<&str>, bool); 3] = [
+    ("Emails", "/settings/communications", None, false),
+    (
+        "Whatsapp",
+        "/settings/communications/whatsapp",
+        Some("Soon"),
+        true,
+    ),
+    (
+        "Calls",
+        "/settings/communications/calls",
+        Some("Soon"),
+        true,
+    ),
+];
+
+const APP_TAB_OVERFLOW: &str = "+2 More";
+const AI_TAB_OVERFLOW: &str = "+5 More";
+const COMMUNICATION_TAB_OVERFLOW: &str = "+3 More";
+
+const AI_QUICK_INSTALL: [(&str, &str, &str, &str, &str, &str); 2] = [
+    (
+        "ChatGPT",
+        "Official app",
+        "Open",
+        "external-link",
+        "Open Twenty's official ChatGPT integration for your workspace.",
+        "https://chatgpt.com/apps/twenty",
+    ),
+    (
+        "Claude",
+        "Preset link",
+        "Install",
+        "external-link",
+        "Open Claude with the Twenty connector name and MCP URL prefilled.",
+        "",
+    ),
+];
+
+const AI_CLIENTS: [(&str, &str, &str, &str, &str, &str); 14] = [
+    (
+        "Cursor",
+        "Install link",
+        "Install",
+        "external-link",
+        "Open Cursor's MCP installer with the Twenty remote server config.",
+        "https://cursor.com/en/install-mcp?name=twenty&config={config}",
+    ),
+    (
+        "VS Code",
+        "Install link",
+        "Install",
+        "external-link",
+        "Install the remote MCP server into a VS Code profile.",
+        "vscode:mcp/install?{vscode}",
+    ),
+    (
+        "Goose",
+        "Install link",
+        "Install",
+        "external-link",
+        "Add Twenty as a Streamable HTTP extension in Goose.",
+        "goose://extension?url={mcp}&type=streamable_http&timeout=300&id=twenty&name=Twenty&description=Access+your+Twenty+workspace+through+MCP&header=Authorization%3DBearer+%3CYOUR_API_KEY%3E",
+    ),
+    (
+        "Replit Agent",
+        "Install link",
+        "",
+        "external-link",
+        "Open Replit with the Twenty remote server config.",
+        "",
+    ),
+    (
+        "LM Studio",
+        "Install link",
+        "Install",
+        "external-link",
+        "Add the Twenty remote server with LM Studio's install link.",
+        "lmstudio://add_mcp?name=twenty&config={config}",
+    ),
+    (
+        "Cline",
+        "Manual",
+        "Docs",
+        "book",
+        "Configure the Twenty MCP server manually in Cline.",
+        "https://docs.cline.bot/mcp/mcp-overview",
+    ),
+    (
+        "Zed",
+        "Manual",
+        "Docs",
+        "book",
+        "Add the Twenty MCP server as a remote context server in Zed.",
+        "https://zed.dev/docs/ai/mcp",
+    ),
+    (
+        "Windsurf / Cascade",
+        "Manual",
+        "Docs",
+        "book",
+        "Configure the Twenty MCP server manually in Cascade.",
+        "https://docs.devin.ai/desktop/cascade/mcp",
+    ),
+    (
+        "Raycast",
+        "Settings",
+        "Docs",
+        "book",
+        "Add the Twenty MCP server from Raycast's MCP commands or settings.",
+        "https://manual.raycast.com/ai/model-context-protocol",
+    ),
+    (
+        "Warp",
+        "Settings",
+        "Docs",
+        "book",
+        "Configure the remote MCP server through Warp's agent settings.",
+        "https://docs.warp.dev/agent-platform/capabilities/mcp/",
+    ),
+    (
+        "JetBrains AI / Junie",
+        "Settings",
+        "Docs",
+        "book",
+        "Import or add the MCP configuration from JetBrains settings.",
+        "https://www.jetbrains.com/help/ai-assistant/mcp.html",
+    ),
+    (
+        "Gemini CLI",
+        "CLI config",
+        "Docs",
+        "book",
+        "Add the Twenty MCP server in Gemini CLI settings.",
+        "https://geminicli.com/docs/tools/mcp-server/",
+    ),
+    (
+        "Amazon Q Developer CLI",
+        "CLI config",
+        "Docs",
+        "book",
+        "Configure the remote server in Amazon Q Developer's MCP settings.",
+        "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/qdev-mcp.html",
+    ),
+    (
+        "LibreChat",
+        "YAML config",
+        "Docs",
+        "book",
+        "Add the Twenty MCP server to your LibreChat configuration file.",
+        "https://www.librechat.ai/docs/features/mcp",
+    ),
+];
+
+const AI_EXTRA_CLIENTS: [(&str, &str, &str, &str, &str, &str); 1] = [(
+    "Augment Code",
+    "Settings",
+    "Docs",
+    "book",
+    "Add the Twenty MCP server from Augment Code settings.",
+    "https://docs.augmentcode.com/setup-augment/mcp",
+)];
+
+#[component]
+fn CodeLine(depth: usize, tokens: Vec<(String, &'static str)>) -> impl IntoView {
+    let class = format!("code-line code-line-{depth}");
+    view! {
+        <div class=class>
+            {tokens
+                .into_iter()
+                .map(|(token, kind)| view! { <span class=kind>{token}</span> })
+                .collect_view()}
+        </div>
+    }
+}
+
+#[component]
+fn McpConfigEditor(origin: String) -> impl IntoView {
+    let mcp_url = format!("{origin}/mcp");
+    let copy = move |_| {
+        let navigator = js_sys::global();
+        let Ok(navigator) = js_sys::Reflect::get(&navigator, &JsValue::from_str("navigator"))
+        else {
+            return;
+        };
+        let Ok(clipboard) = js_sys::Reflect::get(&navigator, &JsValue::from_str("clipboard"))
+        else {
+            return;
+        };
+        let Ok(write_text) = js_sys::Reflect::get(&clipboard, &JsValue::from_str("writeText"))
+        else {
+            return;
+        };
+        let Ok(write_text) = write_text.dyn_into::<js_sys::Function>() else {
+            return;
+        };
+        let _ = write_text.call1(&clipboard, &JsValue::from_str(&mcp_url));
+    };
+    let quoted = |value: &str| String::from(format!("\"{value}\""));
+    let key = |value: &str| (quoted(value), "code-key");
+    let text = |value: &str| (String::from(value), "code-string");
+    let punct = |value: &str| (String::from(value), "code-punct");
+    let brace = |level: usize, open: bool| {
+        (
+            String::from(if open { "{" } else { "}" }),
+            match level % 3 {
+                1 => "code-brace-1",
+                2 => "code-brace-2",
+                _ => "code-brace-0",
+            },
+        )
+    };
+    view! {
+        <div class="leaf-editor">
+            <div class="leaf-editor-header">
+                <div class="leaf-editor-title">
+                    <Icon name="outer-link" size=16 />
+                    <span class="leaf-editor-title-label">"MCP client configuration"</span>
+                </div>
+                <div class="leaf-editor-actions">
+                    <div class="leaf-editor-action-pad">
+                        <button
+                            class="t-button leaf-editor-copy"
+                            type="button"
+                            aria-label="Copy to Clipboard"
+                            on:click=copy
+                        >
+                            <Icon name="copy" size=14 />
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="leaf-editor-body">
+                <textarea class="leaf-editor-input" aria-label="Editor content" rows=1></textarea>
+                <div class="leaf-editor-code">
+                    <CodeLine depth=0 tokens=vec![brace(0, true)] />
+                    <CodeLine
+                        depth=1
+                        tokens=vec![key("mcpServers"), punct(":"), brace(1, true)]
+                    />
+                    <CodeLine depth=2 tokens=vec![key("twenty"), punct(":"), brace(2, true)] />
+                    <CodeLine
+                        depth=3
+                        tokens=vec![
+                            key("url"),
+                            punct(":"),
+                            text("\""),
+                            text(&origin),
+                            text("/mcp"),
+                            text("\""),
+                            punct(","),
+                        ]
+                    />
+                    <CodeLine depth=3 tokens=vec![key("headers"), punct(":"), brace(3, true)] />
+                    <CodeLine
+                        depth=4
+                        tokens=vec![
+                            key("Authorization"),
+                            punct(":"),
+                            text("\"Bearer <YOUR_API_KEY>\""),
+                        ]
+                    />
+                    <CodeLine depth=3 tokens=vec![brace(3, false)] />
+                    <CodeLine depth=2 tokens=vec![brace(2, false)] />
+                    <CodeLine depth=1 tokens=vec![brace(1, false)] />
+                    <CodeLine depth=0 tokens=vec![brace(0, false)] />
+                </div>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn LeafTabs(
+    tabs: &'static [(&'static str, &'static str, Option<&'static str>, bool)],
+    overflow: &'static str,
+    active: usize,
+) -> impl IntoView {
+    view! {
+        <nav class="settings-tabs">
+            {tabs
+                .iter()
+                .enumerate()
+                .map(|(index, (label, href, badge, disabled))| {
+                    let label = *label;
+                    let href = *href;
+                    let badge = *badge;
+                    let disabled = *disabled;
+                    let is_active = index == active;
+                    view! {
+                        <A
+                            href=href
+                            attr:class=if is_active {
+                                "settings-tab settings-tab-active"
+                            } else {
+                                "settings-tab"
+                            }
+                            attr:aria-disabled=if disabled { Some("true") } else { None }
+                            attr:tabindex=if disabled { Some("-1") } else { None }
+                            attr:data-disabled=if disabled { Some("true") } else { None }
+                        >
+                            <span class="settings-tab-label">{label}</span>
+                            {badge.map(|badge| view! {
+                                <span class="settings-tab-badge">{badge}</span>
+                            })}
+                        </A>
+                    }
+                })
+                .collect_view()}
+            <button class="settings-tab settings-tab-more" type="button">{overflow}</button>
+        </nav>
+    }
+}
+
+#[component]
+fn LeafToolbar(placeholder: &'static str, filter_label: &'static str) -> impl IntoView {
+    view! {
+        <div class="members-toolbar">
+            <div class="members-search">
+                <Icon name="search" size=16 />
+                <input
+                    class="members-search-input"
+                    type="text"
+                    aria-label=placeholder
+                    placeholder=placeholder
+                />
+            </div>
+            <button class="t-button members-open members-open-icon" type="button" aria-label=filter_label>
+                <Icon name="filter" size=16 />
+            </button>
+        </div>
+    }
+}
+
+#[component]
+fn LeafToggleRow(
+    icon: &'static str,
+    title: &'static str,
+    description: &'static str,
+) -> impl IntoView {
+    let input_id = format!("leaf-toggle-{title}");
+    view! {
+        <div class="leaf-card-shell">
+            <div class="leaf-card">
+                <label class="leaf-card-click" r#for=input_id.clone()></label>
+                <div class="leaf-card-row">
+                    <div class="leaf-card-icon-box">
+                        <div class="leaf-card-icon"><Icon name=icon size=21 /></div>
+                    </div>
+                    <div class="leaf-card-text">
+                        <div class="leaf-card-title-row">
+                            <label class="leaf-card-title" r#for=input_id.clone()>{title}</label>
+                        </div>
+                        <div class="leaf-card-description-row">
+                            <label class="leaf-card-description" r#for=input_id.clone()>
+                                <span class="leaf-card-description-text">{description}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <span class="leaf-switch-control">
+                        <span class="leaf-switch">
+                            <span class="leaf-switch-thumb"></span>
+                        </span>
+                    </span>
+                    <input id=input_id class="leaf-switch-input" type="checkbox" />
+                </div>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn LeafActionRow(icon: &'static str, title: &'static str) -> impl IntoView {
+    view! {
+        <div class="leaf-card-shell">
+            <button class="leaf-action-button" type="button">
+                <span class="leaf-action-media"><Icon name=icon size=20 /></span>
+                <span class="leaf-action-title">{title}</span>
+                <span class="leaf-action-chevron"><Icon name="chevron-right" size=14 /></span>
+            </button>
+        </div>
+    }
+}
+
+#[component]
+fn LayoutStatRow(
+    icon: &'static str,
+    label: &'static str,
+    #[prop(into)] value: Signal<String>,
+) -> impl IntoView {
+    view! {
+        <div class="layout-stat-row">
+            <Icon name=icon size=16 />
+            <div class="layout-stat-label">{label}</div>
+            <div class="layout-stat-value">{move || value.get()}</div>
+        </div>
+    }
+}
+
+#[component]
+fn LayoutOverviewCounts() -> impl IntoView {
+    let token = expect_context::<AuthState>().token;
+    let counts = RwSignal::new((0_u32, 0_u32, 0_u32, 0_u32));
+    Effect::new(move |_| {
+        let Some(token) = token.get() else {
+            return;
+        };
+        let token = token.clone();
+        crate::app::spawn_scoped(async move {
+            counts.set(load_layout_counts(&token).await);
+        });
+    });
+    let commands = Signal::derive(move || counts.get().0.to_string());
+    let sidebar = Signal::derive(move || counts.get().1.to_string());
+    let views = Signal::derive(move || counts.get().2.to_string());
+    let pages = Signal::derive(move || counts.get().3.to_string());
+    let widgets = Signal::derive(move || String::from("0"));
+    view! {
+        <div class="layout-stats">
+            <div class="layout-stat-col">
+                <LayoutStatRow icon="command" label="Commands" value=commands />
+                <LayoutStatRow icon="compass" label="Sidebar items" value=sidebar />
+            </div>
+            <div class="layout-stat-divider"></div>
+            <div class="layout-stat-col">
+                <LayoutStatRow icon="table" label="Views" value=views />
+                <LayoutStatRow icon="perspective" label="Pages" value=pages />
+            </div>
+            <div class="layout-stat-divider"></div>
+            <div class="layout-stat-col">
+                <LayoutStatRow icon="layout-grid-add" label="Widgets" value=widgets />
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn LayoutSettings() -> impl IntoView {
+    view! {
+        <LeafHero
+            demo=Some("Watch customization demo")
+            footer_icon="layout-dashboard"
+            footer_title="Customize layout"
+            footer_description="Customize how your workspace looks."
+            footer_action="Customize"
+        />
+        <ProfileSection
+            title="Overview"
+            description="All the layout items declared on your workspace"
+        >
+            <LayoutOverviewCounts />
+        </ProfileSection>
+    }
+}
+
+#[component]
+fn ApplicationsSettings() -> impl IntoView {
+    view! {
+        <LeafHero demo=Some("Watch apps demo") />
+        <div class="apps-content">
+            <LeafToolbar placeholder="Search an application" filter_label="Filter applications" />
+            <div class="app-grid">
+                {APP_DIRECTORY
+                    .iter()
+                    .map(|(title, description, vendor, identifier, icon)| {
+                        let title = *title;
+                        let description = *description;
+                        let vendor = *vendor;
+                        let href = format!("/settings/applications/available/{identifier}");
+                        view! {
+                            <a class="app-card" href=href>
+                                <div class="app-card-content">
+                                    <span class="app-card-icon"><Icon name=icon size=24 /></span>
+                                    <div class="app-card-text">
+                                        <div class="app-card-title">{title}</div>
+                                        <div class="app-card-description">{description}</div>
+                                        <div class="app-card-vendor">{vendor}</div>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    })
+                    .collect_view()}
+            </div>
+        </div>
+    }
+}
+
+fn mcp_install_href(template: &str, origin: &str) -> String {
+    let encode = |value: &str| String::from(js_sys::encode_uri_component(value));
+    let endpoint = format!("{origin}/mcp");
+    let config = web_sys::window()
+        .and_then(|window| {
+            window
+                .btoa(&format!(
+                    "{{\"url\":\"{endpoint}\",\"headers\":{{\"Authorization\":\"Bearer <YOUR_API_KEY>\"}}}}"
+                ))
+                .ok()
+        })
+        .unwrap_or_default();
+    template
+        .replace("{mcp}", &encode(&endpoint))
+        .replace("{config}", &encode(&config))
+        .replace(
+            "{vscode}",
+            &encode(&format!(
+                "{{\"name\":\"twenty\",\"type\":\"http\",\"url\":\"{endpoint}\",\"headers\":{{\"Authorization\":\"Bearer <YOUR_API_KEY>\"}}}}"
+            )),
+        )
+}
+
+#[component]
+fn AiClientCard(
+    name: &'static str,
+    badge: &'static str,
+    action: &'static str,
+    icon: &'static str,
+    description: &'static str,
+    href: &'static str,
+    origin: String,
+) -> impl IntoView {
+    let href = mcp_install_href(href, &origin);
+    view! {
+        <div class="leaf-card-shell">
+            <div class="ai-card-content">
+                <div class="ai-card-media"><img class="ai-card-image" src="/nudge-mark.svg" alt="" /></div>
+                <div class="ai-card-text">
+                    <div class="ai-card-header">
+                        <div class="ai-card-title">{name}</div>
+                        <span class="ai-card-badge">{badge}</span>
+                        {(!action.is_empty()).then(|| view! {
+                            <div class="ai-card-action">
+                                {if href.is_empty() {
+                                    view! {
+                                        <span class="ai-card-link ai-card-link-disabled">
+                                            <Icon name=icon size=14 />
+                                            {action}
+                                        </span>
+                                    }
+                                        .into_any()
+                                } else {
+                                    view! {
+                                        <a class="ai-card-link" href=href target="_blank" rel="noreferrer">
+                                            <Icon name=icon size=14 />
+                                            {action}
+                                        </a>
+                                    }
+                                        .into_any()
+                                }}
+                            </div>
+                        })}
+                    </div>
+                    <div class="ai-card-description">{description}</div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn AiSettings() -> impl IntoView {
+    let origin = server_url();
+    let quick_cards: Vec<_> = AI_QUICK_INSTALL
+        .iter()
+        .map(|(name, badge, action, icon, description, href)| {
+            view! {
+                <AiClientCard
+                    name=name
+                    badge=badge
+                    action=action
+                    icon=icon
+                    description=description
+                    href=href
+                    origin=origin.clone()
+                />
+            }
+        })
+        .collect();
+    let client_cards: Vec<_> = AI_CLIENTS
+        .iter()
+        .chain(AI_EXTRA_CLIENTS.iter())
+        .map(|(name, badge, action, icon, description, href)| {
+            view! {
+                <AiClientCard
+                    name=name
+                    badge=badge
+                    action=action
+                    icon=icon
+                    description=description
+                    href=href
+                    origin=origin.clone()
+                />
+            }
+        })
+        .collect();
+    let editor = view! { <McpConfigEditor origin=origin /> };
+    view! {
+        <LeafHero demo=None />
+        <div class="ai-content">
+            <ProfileSection
+                title="Quick install"
+                description="Open a maintained integration or prefill clients that accept MCP install links."
+            >
+                <div class="ai-grid">{quick_cards}</div>
+            </ProfileSection>
+            <ProfileSection
+                title="Manual configuration"
+                description="Access your workspace data from your favorite MCP client like Claude, Codex or Cursor."
+            >
+                {editor}
+            </ProfileSection>
+            <ProfileSection
+                title="Other clients"
+                description="Connect additional MCP clients using install links or client docs."
+            >
+                <div class="ai-grid">{client_cards}</div>
+            </ProfileSection>
+        </div>
+    }
+}
+
+#[component]
+fn CommunicationsSettings() -> impl IntoView {
+    view! {
+        <LeafHero demo=None />
+        <ProfileSection
+            title="Channels"
+            description="Addresses your workspace uses to send and receive email from shared inboxes"
+        >
+            <div class="leaf-section-action leaf-section-action-end">
+                <button class="t-button leaf-button leaf-button-small" type="button">
+                    <span class="leaf-button-content">
+                        <Icon name="plus" size=14 />
+                        <span class="t-button-label">"Add email channel"</span>
+                    </span>
+                </button>
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Sync"
+            description="Control what the workspace imports from connected mailboxes and calendars"
+        >
+            <div class="leaf-card-stack">
+                <LeafToggleRow
+                    icon="mail"
+                    title="Sync Internal Emails"
+                    description="Include emails where all participants share the same domain."
+                />
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Blocklist"
+            description="Exclude the following people and domains from the email and calendar sync of every workspace member"
+        >
+            <div class="leaf-card-stack">
+                <LeafActionRow icon="forbid" title="Manage blocklist" />
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Tracking"
+            description="Measure engagement on the campaigns this workspace sends"
+        >
+            <div class="leaf-card-stack">
+                <LeafToggleRow
+                    icon="eye"
+                    title="Track opens"
+                    description="Count opens with an invisible image. Mail apps can block or preload it."
+                />
+                <LeafToggleRow
+                    icon="link"
+                    title="Track link clicks"
+                    description="Count clicks by routing campaign links through Twenty before the original page."
+                />
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Unsubscribe"
+            description="Manage unsubscribers, opt-out topics, and the page recipients see"
+        >
+            <div class="leaf-card-stack">
+                <LeafActionRow icon="mail" title="Manage unsubscribe" />
+            </div>
         </ProfileSection>
     }
 }
@@ -3140,8 +4217,13 @@ mod tests {
                 "{selector} grid wrong: {rule}"
             );
         }
-        let chip = css
-            .split(".roles-app-chip {")
+        let media = css
+            .split(".roles-app-chip-media {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        let image = css
+            .split(".roles-app-chip-image {")
             .nth(1)
             .and_then(|rest| rest.split('}').next())
             .unwrap_or_default();
@@ -3153,6 +4235,12 @@ mod tests {
         assert!(
             !chip.contains("border-radius:") && !chip.contains("background:"),
             "app chip should not be a filled pill: {chip}"
+        );
+        assert!(
+            media.contains("width: 16px")
+                && media.contains("height: 16px")
+                && image.contains("border-radius: var(--t-border-radius-xs)"),
+            "app chip geometry wrong: {media} / {image}"
         );
     }
 }
