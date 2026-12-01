@@ -3042,7 +3042,7 @@ fn McpConfigEditor(origin: String) -> impl IntoView {
                         tokens=vec![
                             key("Authorization"),
                             punct(":"),
-                            text("\"Bearer <YOUR_API_KEY>\""),
+                            text("\"Bearer\u{00A0}<YOUR_API_KEY>\""),
                         ]
                     />
                     <CodeLine depth=3 tokens=vec![brace(3, false)] />
