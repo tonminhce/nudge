@@ -401,10 +401,10 @@
   min-height: 32px;
   align-items: center;
   gap: 8px;
-  padding: 4px;
+  padding: 0 4px;
   border: 0;
-  border-radius: var(--t-border-radius-sm);
-  color: var(--t-font-color-primary);
+  border-radius: 12px;
+  color: var(--t-font-color-secondary);
   background: transparent;
   font-family: var(--t-font-family);
   font-size: var(--t-font-size-md);
@@ -578,12 +578,10 @@
 @supports (corner-shape: squircle) {
   .t-dialog-popup,
   .t-popover-content,
+  .t-select-popup,
+  .t-menu-root,
   .t-tabs-content {
-    border-radius: var(--t-border-radius-lg);
-    corner-shape: var(--t-corner-shape, superellipse(2.2));
-  }
-
-  .t-tabs-tab[data-highlighted] .t-tabs-content {
     border-radius: var(--t-border-radius-md);
+    corner-shape: var(--t-corner-shape, superellipse(2.2));
   }
 }

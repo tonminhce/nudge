@@ -1,0 +1,348 @@
+{
+  "authedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "toolbar": [
+    {
+      "t": "",
+      "popup": null,
+      "exp": null,
+      "x": 1244,
+      "y": 12,
+      "w": 24
+    },
+    {
+      "t": "Filter",
+      "popup": "true",
+      "exp": "false",
+      "x": 1110,
+      "y": 56,
+      "w": 49
+    },
+    {
+      "t": "Filter",
+      "popup": null,
+      "exp": null,
+      "x": 1110,
+      "y": 56,
+      "w": 49
+    },
+    {
+      "t": "Sort",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 1161,
+      "y": 56,
+      "w": 44
+    },
+    {
+      "t": "Options",
+      "popup": "true",
+      "exp": "false",
+      "x": 1206,
+      "y": 56,
+      "w": 66
+    },
+    {
+      "t": "Options",
+      "popup": null,
+      "exp": null,
+      "x": 1206,
+      "y": 56,
+      "w": 66
+    },
+    {
+      "t": "NameContact's name",
+      "popup": "menu",
+      "exp": "false",
+      "x": 261,
+      "y": 88,
+      "w": 209
+    },
+    {
+      "t": "EmailsContact's Emai",
+      "popup": null,
+      "exp": null,
+      "x": 471,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "EmailsContact's Emai",
+      "popup": "menu",
+      "exp": "false",
+      "x": 471,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "Created byThe creato",
+      "popup": null,
+      "exp": null,
+      "x": 621,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "Created byThe creato",
+      "popup": "menu",
+      "exp": "false",
+      "x": 621,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "CompanyContact's com",
+      "popup": null,
+      "exp": null,
+      "x": 771,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "CompanyContact's com",
+      "popup": "menu",
+      "exp": "false",
+      "x": 771,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "PhonesContact's phon",
+      "popup": null,
+      "exp": null,
+      "x": 921,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "PhonesContact's phon",
+      "popup": "menu",
+      "exp": "false",
+      "x": 921,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "Creation dateCreatio",
+      "popup": null,
+      "exp": null,
+      "x": 1071,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "Creation dateCreatio",
+      "popup": "menu",
+      "exp": "false",
+      "x": 1071,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "Job TitleContact's j",
+      "popup": null,
+      "exp": null,
+      "x": 1221,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "Job TitleContact's j",
+      "popup": "menu",
+      "exp": "false",
+      "x": 1221,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "LinkedinContact's Li",
+      "popup": null,
+      "exp": null,
+      "x": 1371,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "LinkedinContact's Li",
+      "popup": "menu",
+      "exp": "false",
+      "x": 1371,
+      "y": 88,
+      "w": 149
+    },
+    {
+      "t": "",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 1521,
+      "y": 88,
+      "w": 32
+    },
+    {
+      "t": "Calculate",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 261,
+      "y": 186,
+      "w": 209
+    },
+    {
+      "t": "Unique of Emails0",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 471,
+      "y": 186,
+      "w": 149
+    },
+    {
+      "t": "",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 621,
+      "y": 186,
+      "w": 149
+    },
+    {
+      "t": "",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 771,
+      "y": 186,
+      "w": 149
+    },
+    {
+      "t": "Empty of Phones100%",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 921,
+      "y": 186,
+      "w": 149
+    },
+    {
+      "t": "Earliest of Creation",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 1071,
+      "y": 186,
+      "w": 149
+    },
+    {
+      "t": "",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 1221,
+      "y": 186,
+      "w": 149
+    },
+    {
+      "t": "",
+      "popup": "dialog",
+      "exp": "false",
+      "x": 1371,
+      "y": 186,
+      "w": 149
+    }
+  ],
+  "views": [],
+  "modal": {
+    "url": "/objects/people",
+    "dialogCount": 1,
+    "dialog": {
+      "tag": "DIV",
+      "role": "dialog",
+      "cls": "_popup_zlrze_5 _content_wvat8_1",
+      "ariaModal": null,
+      "rect": {
+        "x": 884.5,
+        "y": 87.5,
+        "w": 320,
+        "h": 566.28
+      },
+      "style": {
+        "position": "static",
+        "zIndex": "auto",
+        "width": "320px",
+        "maxWidth": "1270px",
+        "height": "566.281px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "fontFamily": "Inter, sans-serif",
+        "lineHeight": "normal",
+        "textAlign": "start",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(1.3)",
+        "opacity": "1",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out"
+      },
+      "childClasses": [
+        "_header_wvat8_120",
+        "s16he2hb",
+        "_separator_wvat8_43",
+        "_searchContainer_wvat8_100",
+        "_separator_wvat8_43",
+        "_group_wvat8_28"
+      ]
+    },
+    "dialogInner": [
+      {
+        "tag": "DIV",
+        "txt": "Sort",
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "textAlign": "start",
+          "padding": 0
+        }
+      }
+    ],
+    "fixed": []
+  },
+  "modalLabel": "Sort",
+  "modals": {
+    "Filters": "no-button",
+    "Sort": {
+      "dialogCount": 1,
+      "r": "16px",
+      "corner": "superellipse(2.2)",
+      "w": 320,
+      "h": 566.28,
+      "shadow": "color(display-p3 0 0 0 / 0",
+      "bg": "color(display-p3 1 1 1 / 0.5)",
+      "backdrop": "none"
+    }
+  },
+  "probes": {
+    "options": {
+      "dc": 0,
+      "cls": "",
+      "rect": null,
+      "shadow": "",
+      "inner": 0,
+      "fixed": []
+    },
+    "create": {
+      "dc": 0,
+      "cls": "",
+      "rect": null,
+      "shadow": "",
+      "inner": 0,
+      "fixed": []
+    },
+    "row": {
+      "dc": 0,
+      "cls": "",
+      "rect": null,
+      "shadow": "",
+      "inner": 0,
+      "fixed": []
+    }
+  }
+}

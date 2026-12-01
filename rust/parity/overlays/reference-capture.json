@@ -1,0 +1,265 @@
+{
+  "authedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "surfaces": {
+    "menu": {
+      "url": "/objects/probes",
+      "panelCount": 1,
+      "panel": {
+        "tag": "DIV",
+        "role": "menu",
+        "cls": "_popup_zlrze_5 _content_wvat8_1",
+        "aria": null,
+        "rect": {
+          "x": 13,
+          "y": 6.5,
+          "w": 200,
+          "h": 143
+        },
+        "style": {
+          "position": "static",
+          "zIndex": "auto",
+          "display": "flex",
+          "width": "200px",
+          "height": "143px",
+          "minHeight": "0px",
+          "minWidth": "0px",
+          "maxWidth": "1270px",
+          "padding": "0px",
+          "gap": "0px",
+          "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "borderTopWidth": "1px",
+          "borderColor": "color(display-p3 0.922 0.922 0.922)",
+          "borderRadius": "16px",
+          "cornerShape": "superellipse(2.2)",
+          "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+          "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "fontFamily": "Inter, sans-serif",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(1.3)",
+          "opacity": "1",
+          "transition": "opacity 0.15s ease-out",
+          "transitionDuration": "0.15s",
+          "transitionTimingFunction": "ease-out",
+          "transform": "none"
+        }
+      },
+      "panelChildren": [
+        {
+          "tag": "DIV",
+          "role": null,
+          "cls": "_page_wvat8_17",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "style": {
+            "position": "static",
+            "zIndex": "auto",
+            "display": "contents",
+            "width": "auto",
+            "height": "auto",
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "maxWidth": "none",
+            "padding": "0px",
+            "gap": "normal",
+            "border": "0px none color(display-p3 0.2 0.2 0.2)",
+            "borderTopWidth": "0px",
+            "borderColor": "color(display-p3 0.2 0.2 0.2)",
+            "borderRadius": "0px",
+            "cornerShape": "superellipse(2.2)",
+            "boxShadow": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "backdropFilter": "none",
+            "opacity": "1",
+            "transition": "all",
+            "transitionDuration": "0s",
+            "transitionTimingFunction": "ease",
+            "transform": "none"
+          }
+        }
+      ],
+      "backdrops": [],
+      "items": [
+        {
+          "cls": "_root_fylp5_2",
+          "rect": {
+            "x": 18,
+            "y": 44.5,
+            "w": 190,
+            "h": 32
+          },
+          "style": {
+            "minHeight": "32px",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderRadius": "12px"
+          }
+        },
+        {
+          "cls": "_root_fylp5_2",
+          "rect": {
+            "x": 18,
+            "y": 78.5,
+            "w": 190,
+            "h": 32
+          },
+          "style": {
+            "minHeight": "32px",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderRadius": "12px"
+          }
+        },
+        {
+          "cls": "_root_fylp5_2",
+          "rect": {
+            "x": 18,
+            "y": 112.5,
+            "w": 190,
+            "h": 32
+          },
+          "style": {
+            "minHeight": "32px",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderRadius": "12px"
+          }
+        }
+      ],
+      "title": [
+        {
+          "tag": "DIV",
+          "rect": {
+            "x": 42,
+            "y": 15.5,
+            "w": 134,
+            "h": 16
+          },
+          "style": {
+            "fontSize": "13px",
+            "fontWeight": "500",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "textAlign": "start",
+            "fontFamily": "Inter, sans-serif"
+          }
+        }
+      ]
+    },
+    "popover": {
+      "url": "/objects/people",
+      "panelCount": 0,
+      "panel": null,
+      "panelChildren": [],
+      "backdrops": [],
+      "items": [],
+      "title": []
+    },
+    "tabs": {
+      "url": "/objects/people",
+      "list": null,
+      "tab": null,
+      "indicator": null
+    },
+    "modal": {
+      "url": "/settings/roles",
+      "panelCount": 0,
+      "panel": null,
+      "panelChildren": [],
+      "backdrops": [
+        {
+          "tag": "DIV",
+          "role": null,
+          "cls": "s1ahegdg",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 800
+          },
+          "style": {
+            "position": "fixed",
+            "zIndex": "10001",
+            "display": "flex",
+            "width": "1280px",
+            "height": "800px",
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "maxWidth": "none",
+            "padding": "0px",
+            "gap": "normal",
+            "border": "0px none color(display-p3 0.2 0.2 0.2)",
+            "borderTopWidth": "0px",
+            "borderColor": "color(display-p3 0.2 0.2 0.2)",
+            "borderRadius": "0px",
+            "cornerShape": "superellipse(2.2)",
+            "boxShadow": "none",
+            "backgroundColor": "color(display-p3 1 1 1 / 0.4)",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "lineHeight": "normal",
+            "backdropFilter": "blur(6px) saturate(2) contrast(0.5) brightness(1.3)",
+            "opacity": "1",
+            "transition": "all",
+            "transitionDuration": "0s",
+            "transitionTimingFunction": "ease",
+            "transform": "none"
+          }
+        }
+      ],
+      "items": [],
+      "title": []
+    }
+  },
+  "peoplePre": {
+    "url": "/objects/people",
+    "panelCount": 0,
+    "panel": null,
+    "panelChildren": [],
+    "backdrops": [],
+    "items": [],
+    "title": []
+  },
+  "popoverVia": "Filter",
+  "tabsVia": null,
+  "modal_/settings/general": {
+    "clicked": "Upload",
+    "panelShadow": ""
+  },
+  "modal_/settings/profile": {
+    "clicked": "Upload",
+    "panelShadow": ""
+  },
+  "modal_/settings/roles": {
+    "clicked": "New Company",
+    "panelShadow": "",
+    "backdropBg": "color(display-p3 1 1 1 / 0.4)"
+  },
+  "modalRoute": "/settings/roles"
+}

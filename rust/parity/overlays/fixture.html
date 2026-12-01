@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="file:///Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/overlays-visual/rust/crates/front-ui/theme/generated/tokens-light.css" />
+<link id="primitives" rel="stylesheet" href="" />
+<style>
+  body { margin: 0; background: #f7f7f7; font-family: Inter, sans-serif; }
+  .stage { display: flex; gap: 40px; align-items: flex-start; padding: 40px; }
+  .frame { position: relative; width: 240px; }
+</style>
+</head>
+<body class="light">
+  <div class="stage">
+    <div class="frame">
+      <div class="t-menu-root" data-part="menu">
+        <div class="t-menu-content" data-part="menuContent">
+          <div class="t-menu-groupLabel">Group</div>
+          <button class="t-menu-item" data-part="menuItem"><span class="t-menu-itemLabel">Item one</span></button>
+          <button class="t-menu-item" data-part="menuItem2"><span class="t-menu-itemLabel">Item two</span></button>
+          <div class="t-menu-separator" data-part="menuSeparator"></div>
+          <button class="t-menu-item" data-part="menuItem3"><span class="t-menu-itemLabel">Item three</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="t-popover-content" data-part="popover" role="dialog" tabindex="-1">
+        <div class="t-popover-inner" data-part="popoverInner">Popover body</div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="t-dialog-viewport" data-part="dialogViewport">
+        <div class="t-dialog-popup" data-part="dialog" role="dialog">
+          <div class="t-dialog-header" data-part="dialogHeader"><h2 class="t-dialog-title">Title</h2></div>
+          <div class="t-dialog-body" data-part="dialogBody">Body copy</div>
+          <div class="t-dialog-footer" data-part="dialogFooter">Footer</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="t-tabs-root" data-part="tabsRoot">
+        <div class="t-tabs-list" role="tablist" data-orientation="horizontal" data-part="tabList">
+          <button class="t-tabs-tab" role="tab" data-selected data-part="tab"><span class="t-tabs-content" data-part="tabContent">Alpha</span></button>
+          <button class="t-tabs-tab" role="tab" data-part="tab2"><span class="t-tabs-content" data-part="tabContent2">Beta</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search).get("css");
+    if (q) document.getElementById("primitives").href = q;
+    document.documentElement.dataset.ready = "1";
+  </script>
+</body>
+</html>
