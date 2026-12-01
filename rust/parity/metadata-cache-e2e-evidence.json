@@ -1,0 +1,225 @@
+{
+  "generatedAt": "2026-12-01T17:35:26.048Z",
+  "base": "http://127.0.0.1:3056",
+  "workspaceId": "c0372ce6-1f4f-44a1-ba0c-0c0a5268bca6",
+  "peopleObjectId": "930698d4-7330-463b-a17e-802e789bfb2c",
+  "idleMs": 6000,
+  "settleMs": 4000,
+  "phases": {
+    "initial": {
+      "total": 11,
+      "byCategory": {
+        "records": 5,
+        "objects": 1,
+        "views": 3,
+        "commandMenu": 1,
+        "subscription": 1
+      },
+      "cacheRefresh": 4
+    },
+    "idle": {
+      "total": 0,
+      "byCategory": {},
+      "cacheRefresh": 0
+    },
+    "postMutation1": {
+      "total": 7,
+      "byCategory": {
+        "records": 2,
+        "objects": 1,
+        "views": 3,
+        "commandMenu": 1
+      },
+      "cacheRefresh": 4
+    },
+    "postMutation2": {
+      "total": 7,
+      "byCategory": {
+        "records": 2,
+        "objects": 1,
+        "views": 3,
+        "commandMenu": 1
+      },
+      "cacheRefresh": 4
+    }
+  },
+  "mutations": {
+    "first": {
+      "status": 200,
+      "ok": true,
+      "name": "Cache E2E 1796146517942",
+      "error": null
+    },
+    "second": {
+      "status": 200,
+      "ok": true,
+      "name": "Cache E2E 1796146521995",
+      "error": null
+    }
+  },
+  "requests": [
+    {
+      "t": 448292167,
+      "category": "objects",
+      "marker": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}",
+      "phase": "precheck"
+    },
+    {
+      "t": 448293233,
+      "category": "records",
+      "marker": "{\"query\":\"query { currentUser { id email firstName lastName ",
+      "phase": "initial"
+    },
+    {
+      "t": 448293234,
+      "category": "records",
+      "marker": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getP",
+      "phase": "initial"
+    },
+    {
+      "t": 448293234,
+      "category": "objects",
+      "marker": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}",
+      "phase": "initial"
+    },
+    {
+      "t": 448293288,
+      "category": "records",
+      "marker": "{\"query\":\"query { currentUser { id email firstName lastName ",
+      "phase": "initial"
+    },
+    {
+      "t": 448293289,
+      "category": "records",
+      "marker": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getP",
+      "phase": "initial"
+    },
+    {
+      "t": 448293934,
+      "category": "views",
+      "marker": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getV",
+      "phase": "initial"
+    },
+    {
+      "t": 448294003,
+      "category": "views",
+      "marker": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!",
+      "phase": "initial"
+    },
+    {
+      "t": 448294049,
+      "category": "views",
+      "marker": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]",
+      "phase": "initial"
+    },
+    {
+      "t": 448294063,
+      "category": "commandMenu",
+      "marker": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, f",
+      "phase": "initial"
+    },
+    {
+      "t": 448294145,
+      "category": "subscription",
+      "marker": "{\"query\":\"subscription OnEventSubscription($eventStreamId: S",
+      "phase": "initial"
+    },
+    {
+      "t": 448294158,
+      "category": "records",
+      "marker": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySub",
+      "phase": "initial"
+    },
+    {
+      "t": 448302729,
+      "category": "records",
+      "marker": "{\"query\":\"mutation($i:CreateViewInput!){createView(input:$i)",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448302772,
+      "category": "objects",
+      "marker": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448302773,
+      "category": "records",
+      "marker": "{\"query\":\"query { currentUser { id email firstName lastName ",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448303279,
+      "category": "views",
+      "marker": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getV",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448303309,
+      "category": "views",
+      "marker": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448303346,
+      "category": "views",
+      "marker": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448303358,
+      "category": "commandMenu",
+      "marker": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, f",
+      "phase": "post-mutation-1"
+    },
+    {
+      "t": 448306777,
+      "category": "records",
+      "marker": "{\"query\":\"mutation($i:CreateViewInput!){createView(input:$i)",
+      "phase": "post-mutation-2"
+    },
+    {
+      "t": 448306821,
+      "category": "objects",
+      "marker": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}",
+      "phase": "post-mutation-2"
+    },
+    {
+      "t": 448306822,
+      "category": "records",
+      "marker": "{\"query\":\"query { currentUser { id email firstName lastName ",
+      "phase": "post-mutation-2"
+    },
+    {
+      "t": 448307380,
+      "category": "views",
+      "marker": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getV",
+      "phase": "post-mutation-2"
+    },
+    {
+      "t": 448307446,
+      "category": "views",
+      "marker": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!",
+      "phase": "post-mutation-2"
+    },
+    {
+      "t": 448307503,
+      "category": "views",
+      "marker": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]",
+      "phase": "post-mutation-2"
+    },
+    {
+      "t": 448307518,
+      "category": "commandMenu",
+      "marker": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, f",
+      "phase": "post-mutation-2"
+    }
+  ],
+  "assertions": {
+    "subscription_opened_once": true,
+    "single_flight_initial_objects": true,
+    "idle_no_cache_refresh": true,
+    "mutation1_refreshes_once": true,
+    "mutation2_refreshes_once": true
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "generatedAt": "2026-12-01T17:37:50.186Z",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "email": "parity-probe-55ec671a@refhq.test",
+  "steps": [
+    {
+      "step": "login",
+      "emailFilled": true,
+      "loggedIn": true
+    }
+  ],
+  "loginWorked": true,
+  "gridRendered": true,
+  "phases": {
+    "initial": {
+      "total": 30,
+      "byCategory": {
+        "currentUser": 1,
+        "other": 17,
+        "metadata": 4,
+        "aggregate": 7,
+        "recordRows": 1
+      }
+    },
+    "idle": {
+      "total": 0,
+      "byCategory": {}
+    }
+  },
+  "requests": [
+    {
+      "t": 448456850,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448457348,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448458085,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460107,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460235,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460307,
+      "url": "/metadata",
+      "category": "currentUser",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460453,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460453,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460454,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460504,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460505,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460505,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460505,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460505,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460506,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460506,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460506,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460506,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448460506,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "appBoot"
+    },
+    {
+      "t": 448462124,
+      "url": "/metadata",
+      "category": "currentUser",
+      "phase": "initial"
+    },
+    {
+      "t": 448462124,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448462124,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448462124,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448462125,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448462201,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "initial"
+    },
+    {
+      "t": 448462202,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448462202,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448462202,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448462203,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448462203,
+      "url": "/metadata",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448462203,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448462203,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "initial"
+    },
+    {
+      "t": 448462203,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "initial"
+    },
+    {
+      "t": 448462203,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448462677,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463025,
+      "url": "/metadata",
+      "category": "metadata",
+      "phase": "initial"
+    },
+    {
+      "t": 448463055,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463076,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463403,
+      "url": "/graphql",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448463403,
+      "url": "/graphql",
+      "category": "recordRows",
+      "phase": "initial"
+    },
+    {
+      "t": 448463404,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463493,
+      "url": "/graphql",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463493,
+      "url": "/graphql",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463493,
+      "url": "/graphql",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463494,
+      "url": "/graphql",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463496,
+      "url": "/metadata",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463521,
+      "url": "/graphql",
+      "category": "aggregate",
+      "phase": "initial"
+    },
+    {
+      "t": 448463527,
+      "url": "/graphql",
+      "category": "other",
+      "phase": "initial"
+    },
+    {
+      "t": 448463537,
+      "url": "/graphql",
+      "category": "other",
+      "phase": "initial"
+    }
+  ],
+  "assertions": {
+    "logged_into_reference": true,
+    "reference_loaded_people_query": true,
+    "reference_idle_no_record_refetch": true
+  }
+}
