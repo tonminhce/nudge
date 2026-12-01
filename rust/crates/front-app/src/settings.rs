@@ -2032,8 +2032,7 @@ fn DataModelSettings() -> impl IntoView {
                         .into_iter()
                         .filter(|object| object.is_active && !object.is_system && !object.is_remote)
                         .collect::<Vec<_>>();
-                    active
-                        .sort_by(|left, right| object_sort_key(left).cmp(&object_sort_key(right)));
+                    active.sort_by_key(object_sort_key);
                     let counts = load_record_counts(&token, &active).await;
                     if generation.get_untracked() != current_generation {
                         return;
@@ -2972,7 +2971,7 @@ fn McpConfigEditor(origin: String) -> impl IntoView {
         };
         let _ = write_text.call1(&clipboard, &JsValue::from_str(&mcp_url));
     };
-    let quoted = |value: &str| String::from(format!("\"{value}\""));
+    let quoted = |value: &str| format!("\"{value}\"");
     let key = |value: &str| (quoted(value), "code-key");
     let text = |value: &str| (String::from(value), "code-string");
     let punct = |value: &str| (String::from(value), "code-punct");

@@ -814,7 +814,7 @@ mod tests {
             nodes
                 .iter()
                 .filter(|node| node.has_class("record-aggregate-cell"))
-                .all(|node| node.attribute("aria-haspopup").as_deref() == Some("dialog")),
+                .all(|node| node.attribute("aria-haspopup") == Some("dialog")),
             "the reference footer renders every aggregate cell as a dialog trigger"
         );
     }

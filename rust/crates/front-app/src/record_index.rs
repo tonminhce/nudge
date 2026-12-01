@@ -4239,7 +4239,7 @@ mod tests {
             nodes
                 .iter()
                 .all(|node| !node.has_class("record-table-skeleton-row")
-                    || node.attribute("aria-hidden").as_deref() == Some("true")),
+                    || node.attribute("aria-hidden") == Some("true")),
             "skeleton rows are hidden from assistive technology"
         );
         assert!(
@@ -4253,7 +4253,7 @@ mod tests {
             .find(|node| node.has_class("record-table-skeleton"))
             .expect("skeleton table");
         assert_eq!(
-            table.attribute("aria-busy").as_deref(),
+            table.attribute("aria-busy"),
             Some("true"),
             "the loading table announces itself as busy"
         );
@@ -4274,22 +4274,22 @@ mod tests {
             value: String::from("Grace"),
             ..rule.clone()
         };
-        let base = load_signature("people", "", RecordSort::NameAsc, &[rule.clone()]);
+        let base = load_signature("people", "", RecordSort::NameAsc, std::slice::from_ref(&rule));
         assert_eq!(
             base,
-            load_signature("people", "", RecordSort::NameAsc, &[rule.clone()])
+            load_signature("people", "", RecordSort::NameAsc, std::slice::from_ref(&rule))
         );
         assert_ne!(
             base,
-            load_signature("companies", "", RecordSort::NameAsc, &[rule.clone()])
+            load_signature("companies", "", RecordSort::NameAsc, std::slice::from_ref(&rule))
         );
         assert_ne!(
             base,
-            load_signature("people", "ada", RecordSort::NameAsc, &[rule.clone()])
+            load_signature("people", "ada", RecordSort::NameAsc, std::slice::from_ref(&rule))
         );
         assert_ne!(
             base,
-            load_signature("people", "", RecordSort::NameDesc, &[rule.clone()])
+            load_signature("people", "", RecordSort::NameDesc, std::slice::from_ref(&rule))
         );
         assert_ne!(base, load_signature("people", "", RecordSort::NameAsc, &[]));
         assert_ne!(

@@ -305,8 +305,8 @@ async fn rest_endpoint(
 
     match dispatch_rest(
         &state,
-        &maps,
-        &schema,
+        maps,
+        schema,
         &runner_schema,
         &parts.method,
         &path_parts,

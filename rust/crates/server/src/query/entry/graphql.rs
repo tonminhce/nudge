@@ -246,10 +246,10 @@ async fn execute_graphql(
             .collect::<Vec<_>>();
         let has_core = fields
             .iter()
-            .any(|field| classify_root(&field.name, &schema) == RootClassification::Core);
+            .any(|field| classify_root(&field.name, schema) == RootClassification::Core);
         let has_workspace = fields
             .iter()
-            .any(|field| classify_root(&field.name, &schema) == RootClassification::Workspace);
+            .any(|field| classify_root(&field.name, schema) == RootClassification::Workspace);
 
         if has_core && has_workspace {
             return error_response(
@@ -267,11 +267,11 @@ async fn execute_graphql(
         Err(error) => return error_response(&parts.headers, &[error]),
     };
 
-    let classification = classify_root(&selected.field.name, &schema);
+    let classification = classify_root(&selected.field.name, schema);
 
     match classification {
         RootClassification::Introspection => {
-            let value = introspection_value(&selected.field, &schema);
+            let value = introspection_value(&selected.field, schema);
             data_response(&parts.headers, selected.field.response_key(), value)
         }
         RootClassification::Workspace => {
@@ -296,7 +296,7 @@ async fn execute_graphql(
             }
         }
         RootClassification::Core => {
-            if has_workspace_field(&execution_request, &schema) {
+            if has_workspace_field(&execution_request, schema) {
                 return error_response(
                     &parts.headers,
                     &[GraphQlError::user_input(
