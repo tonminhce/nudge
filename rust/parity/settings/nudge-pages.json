@@ -1,0 +1,231 @@
+{
+  "/settings": {
+    "url": "/settings",
+    "title": "Nudge",
+    "bodyText": "",
+    "navAnchors": [],
+    "headings": [],
+    "labels": [],
+    "inputs": []
+  },
+  "/settings/profile": {
+    "url": "/settings/profile",
+    "title": "Nudge",
+    "bodyText": "",
+    "navAnchors": [],
+    "headings": [],
+    "labels": [],
+    "inputs": []
+  },
+  "/settings/general": {
+    "url": "/settings/general",
+    "title": "Nudge",
+    "bodyText": "",
+    "navAnchors": [],
+    "headings": [],
+    "labels": [],
+    "inputs": []
+  },
+  "/settings/members": {
+    "url": "/settings/members",
+    "title": "Nudge",
+    "bodyText": "",
+    "navAnchors": [],
+    "headings": [],
+    "labels": [],
+    "inputs": []
+  },
+  "/settings/experience": {
+    "url": "/settings/experience",
+    "title": "Nudge",
+    "bodyText": "",
+    "navAnchors": [],
+    "headings": [],
+    "labels": [],
+    "inputs": []
+  },
+  "/settings/objects": {
+    "url": "/settings/objects",
+    "title": "Data model - Settings",
+    "bodyText": "Settings\nExperience\nLoading settings...",
+    "navAnchors": [
+      {
+        "tag": "a",
+        "text": "Getting started",
+        "href": "/getting-started",
+        "icon": {
+          "use": null,
+          "viewBox": "0 0 24 24",
+          "fill": "none",
+          "pathD": "M5 12l-2 0l9 -9l9 9l-2 0"
+        },
+        "rect": {
+          "x": 6,
+          "y": 60,
+          "w": 38,
+          "h": 32
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px 10px",
+          "gap": "10px",
+          "textTransform": "none",
+          "letterSpacing": "normal",
+          "lineHeight": "normal",
+          "borderRadius": "4px",
+          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+          "opacity": "1"
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Workflows",
+        "href": "/workflows",
+        "icon": {
+          "use": null,
+          "viewBox": "0 0 24 24",
+          "fill": "none",
+          "pathD": "M4 12a1 1 0 1 0 2 0a1 1 0 1 0 "
+        },
+        "rect": {
+          "x": 6,
+          "y": 94,
+          "w": 38,
+          "h": 32
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px 10px",
+          "gap": "10px",
+          "textTransform": "none",
+          "letterSpacing": "normal",
+          "lineHeight": "normal",
+          "borderRadius": "4px",
+          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+          "opacity": "1"
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Agents",
+        "href": "/agents",
+        "icon": {
+          "use": null,
+          "viewBox": "0 0 24 24",
+          "fill": "none",
+          "pathD": "M12 17.75l-6.172 3.245l1.179 -"
+        },
+        "rect": {
+          "x": 6,
+          "y": 128,
+          "w": 38,
+          "h": 32
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px 10px",
+          "gap": "10px",
+          "textTransform": "none",
+          "letterSpacing": "normal",
+          "lineHeight": "normal",
+          "borderRadius": "4px",
+          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+          "opacity": "1"
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Settings",
+        "href": "/settings",
+        "icon": {
+          "use": null,
+          "viewBox": "0 0 24 24",
+          "fill": "none",
+          "pathD": "M10.325 4.317c.426 -1.756 2.92"
+        },
+        "rect": {
+          "x": 6,
+          "y": 278,
+          "w": 38,
+          "h": 32
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px 10px",
+          "gap": "10px",
+          "textTransform": "none",
+          "letterSpacing": "normal",
+          "lineHeight": "normal",
+          "borderRadius": "4px",
+          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+          "opacity": "1"
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Experience",
+        "href": "/settings/experience",
+        "icon": null,
+        "rect": {
+          "x": 64,
+          "y": 110,
+          "w": 187,
+          "h": 32
+        },
+        "style": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "8px 10px",
+          "gap": "normal",
+          "textTransform": "none",
+          "letterSpacing": "normal",
+          "lineHeight": "normal",
+          "borderRadius": "4px",
+          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+          "opacity": "1"
+        }
+      }
+    ],
+    "headings": [
+      {
+        "text": "Settings",
+        "rect": {
+          "x": 64,
+          "y": 72,
+          "w": 187,
+          "h": 18
+        },
+        "style": {
+          "fontSize": "15.99px",
+          "fontWeight": "700",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "gap": "normal",
+          "textTransform": "none",
+          "letterSpacing": "normal",
+          "lineHeight": "normal",
+          "borderRadius": "0px",
+          "border": "0px none color(display-p3 0.2 0.2 0.2)",
+          "opacity": "1"
+        }
+      }
+    ],
+    "labels": [],
+    "inputs": []
+  }
+}
