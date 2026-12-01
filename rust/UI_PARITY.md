@@ -3481,7 +3481,7 @@ dispatch 154, so 64 reference roots are served without payload or argument valid
    two of the open tasks above" below, whose `api.rs` line numbers only hold once that edit lands.
 2. `metadata/api.rs:215` — the root gate hardcodes `on type "Query"` even for a mutation document,
    where the reference prints `on type "Mutation"`. Also closed in that same uncommitted edit.
-3. `metadata/api.rs:67` `from_auth_error` — `INVALID_JWT_TOKEN_TYPE` reaches the metadata surface
+3. `metadata/api.rs:68` `from_auth_error` — `INVALID_JWT_TOKEN_TYPE` reaches the metadata surface
    without `userFriendlyMessage`; the reference adds `{id: XyOToQ, message: "An error occurred."}`
    (4 probe rows). The core surface carries it since `164f5c3`. Closed: the metadata arm now emits the
    descriptor from the shared `auth/error.rs` constants, re-measured live on `2026-12-01` - a
@@ -3535,21 +3535,41 @@ the filters and sorts tests keep their unscoped documents, which is now the refe
 `missing_view_family_arguments_report_the_reference_contract` (`selection.rs:3207`) pins the
 validator side.
 
-`has_bearer_token` (`api.rs:684`) now reuses `auth::middleware::parse_bearer_scheme`, so the
+`has_bearer_token` (`api.rs:689`) now reuses `auth::middleware::parse_bearer_scheme`, so the
 suggestion strip is gated on the same case-insensitive, non-empty-token rule the request-side
 extractor uses; a `bearer <token>` header keeps its hints and a `Basic` header loses them, as the
 reference does.
 
 **Closes two of the open tasks above.** Task 1: the `create|update|deleteFieldMetadata` aliases left
-`is_metadata_root_field` (`api.rs:409`), so an alias is rejected by the root gate instead of falling
+`is_metadata_root_field` (`api.rs:414`), so an alias is rejected by the root gate instead of falling
 through to the handler default; nothing in `rust/crates` or the frontend sends them. Task 2: the gate
-extracted to `unknown_root_rejection` (`api.rs:536`) and maps `OperationKind` to the schema type
+extracted to `unknown_root_rejection` (`api.rs:541`) and maps `OperationKind` to the schema type
 name - `as_str()` is lowercase, the reference spells `Query`/`Mutation` - so a mutation document gets
 `on type "Mutation"`, measured credential-less
 on the reference, which answers `Cannot query field "createFieldMetadata" on type "Mutation".` with
 GRAPHQL_VALIDATION_FAILED and no suggestion. Pinned by `the_field_metadata_aliases_are_not_metadata_roots`
-(`api.rs:773`) and `the_root_gate_names_the_operation_type_the_reference_names` (`api.rs:787`). The
+(`api.rs:778`) and `the_root_gate_names_the_operation_type_the_reference_names` (`api.rs:792`). The
 allow-list is 121 names (115 literals plus 6 `handlers::` constants) with no port-only root left in it.
+
+**Credential probe recount on the final build (`74565e1`).** `auth-credential-probe.py` was re-run
+against a lane build of the branch tip on `:3132` (same parity database and metadata redis as the
+`:3131` capture above, a legacy HS256 ACCESS token re-minted from the derivation in
+`auth/crypto.rs:124`) and shipped as `parity/backend/auth-port-probe-2026-12-01-final.json`.
+`tools/credential-verdict.py` scores it against `auth-reference-probe-2026-12-01.json` on the same
+basis the earlier verdict used and reproduces `65 / 80` for the `:3131` capture, so the two numbers
+are comparable: the descriptor arm moves the count to **69 / 80**, and the only rows that change are
+the four `POST /metadata … jwt_shaped_bearer` cases - no row regressed. The stricter mode of the same
+tool, which compares each `userFriendlyMessage` text and parses REST bodies so JSON key order cannot
+invent a diff, also scores 69 / 80; `auth-wording-diff.py` reports 53 because it compares the captured
+body string literally. The 11 remaining rows are the ordering cases, not wording: five
+`POST /metadata bogus_subfield` rows and one `… token` row (open task 4), four core-`/graphql`
+metadata-root rows (open task 5) and two `POST /rest/people not-json` rows (open task 6).
+
+The gate that caught nothing on the earlier runs flagged `clippy::redundant_closure` at
+`auth/middleware.rs:134`, a line this lane introduced in `8800d61`; `1638142` passes the constructor
+to `ok_or_else` directly. Final verdict on the branch tip: `FMT_EXIT=0`, `CLIPPY_EXIT=0`
+(`cargo clippy -j 2 --workspace --all-targets -- -D warnings`), harness `HARNESS_EXIT=0` with
+2077 passed / 0 failed from `bash tools/test-workspace.sh`.
 
 **Registry additions this lane tabled (`316e433`).** `TYPE_REGISTRY` went 50 → 62 entries
 (`selection.rs:33`): `ApiKeyForRole`, `ApplicationContentItem`, `AuthToken`, `FieldPermission`,
@@ -3584,8 +3604,31 @@ regenerated with `rust/tools/auth-credential-probe.py` and `rust/tools/probe-ref
     under them stays unvalidated.
 11. The port's `/auth/impersonate*` routes have no reference counterpart, so their error wording has
     nothing to be measured against.
-12. `metadata/api.rs:536` `unknown_root_rejection` never appends `Did you mean …?`, while the
+12. `metadata/api.rs:541` `unknown_root_rejection` never appends `Did you mean …?`, while the
     reference does once a workspace resolves: authenticated it answers
     `Cannot query field "views" on type "Query". Did you mean "field", "fields", or "getViews"?`
     (`parity/backend/deep-selection-2026-12-01.json`, `legacyViewRoots`), credential-less it matches
     the port exactly.
+13. `User` cannot be tabled in `TYPE_REGISTRY` until the preference block moves (see the shape
+    divergence below); it is the first bullet of open task 7 above and it is also what keeps the six
+    `POST /metadata bogus_subfield …` probe rows open - `validate_selection` bails on the unregistered
+    return type, so the port reaches the credential guard instead of answering the reference's
+    `Cannot query field "bogusZzz" on type "User".`
+
+**`User` shape divergence, measured (`tools/ref-user-shape-probe.py`).** The reference answers a
+credential-less `/metadata` document with schema validation before the credential guard, so field
+existence is provable without a token; `parity/backend/user-preference-shape-2026-12-01.json` records
+both sides for nineteen `currentUser` selections against a `:3132` build. Ten fields the port serves
+are **not on the reference `User`**: `timeZone`, `dateFormat`, `timeFormat`, `numberFormat`,
+`colorScheme`, `uiScale`, `openRecordIn`, `calendarStartDay`, `name`, `avatarUrl` each answer
+`Cannot query field "X" on type "User".` (GRAPHQL_VALIDATION_FAILED), while `id`, `email`,
+`firstName`, `lastName`, `locale`, `userVars` pass validation and reach the guard. The reference
+carries the preferences on `currentUser { workspaceMember { … } }` - the same document validates and
+resolves past the guard there - and `User` has 26 fields total. The port instead reads them off
+`core."user"` (`handlers.rs:1904`) and emits them flat (`handlers.rs:1940`), and its
+`currentUser.workspaceMember` resolves to `null`, so the reference path is not reachable at all: the
+divergence starts below the GraphQL layer, in the table layout the settings-fixtures lane already
+noted at `handlers.rs:1933-1934`. Two client documents depend on the flat shape:
+`crates/front-app/src/auth.rs:461` and `crates/front-app/src/settings.rs:33`. Tabling `User` from the
+reference introspection would reject both, so this is a data-model task for whoever owns the sign-in
+surface, not a registry edit.
