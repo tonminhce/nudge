@@ -249,6 +249,16 @@ pub fn is_top_overlay(id: u64) -> bool {
 }
 
 #[cfg(target_arch = "wasm32")]
+pub fn has_open_overlay() -> bool {
+    OVERLAY_STACK.with(|stack| !stack.borrow().is_empty())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn has_open_overlay() -> bool {
+    false
+}
+
+#[cfg(target_arch = "wasm32")]
 pub fn overlay_top_signal(id: u64) -> (Signal<bool>, WindowListenerHandle) {
     let (top, set_top) = leptos::prelude::signal(is_top_overlay(id));
     let handle = window_event_listener_untyped(OVERLAY_CHANGED_EVENT, move |_| {

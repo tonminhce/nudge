@@ -175,7 +175,7 @@ try {
       : rows.findIndex((row) => row.contains(document.activeElement) || row === document.activeElement);
     const active = document.activeElement;
     const bodyText = document.body?.innerText ?? '';
-    const selectedMatch = bodyText.match(/(\d+)\s+selected/i);
+    const selectedMatch = bodyText.match(/([0-9]+)[^0-9a-zA-Z]+selected/i);
     return JSON.stringify({
       selectedLabel: selectedMatch ? Number(selectedMatch[1]) : 0,
       rowCount: rows.length,
@@ -251,11 +251,42 @@ try {
   const record = async (action) => {
     await delay(500);
     const result = JSON.parse(await evaluate(stateExpression()));
+    result.branch = await evaluate('document.documentElement?.dataset?.hotkeyBranch ?? "none"');
+    result.seen = await evaluate('document.documentElement?.dataset?.hotkeySeen ?? "no"');
+    result.registered = await evaluate('document.documentElement?.dataset?.hotkeyRegistered ?? "no"');
+    result.htmlAttrs = await evaluate(`(() => (document.documentElement?.getAttributeNames() ?? []).join(','))()`);
+    result.loadedWasm = await evaluate(`(() => {
+      const names = performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => name.endsWith('.wasm'));
+      return names.join(',');
+    })()`);
+    result.path = await evaluate('(window.__keyPath ?? []).slice(-6).join(" > ")');
+    result.debug = await evaluate('document.documentElement?.dataset?.hotkeyDebug ?? "none"');
+    result.lastKey = await evaluate(`(() => {
+      const log = window.__keyLog ?? [];
+      const last = log[log.length - 1];
+      if (!last) return 'none';
+      return [last.key, last.ctrl ? '+ctrl' : '', last.shift ? '+shift' : '', last.meta ? '+meta' : ''].join('');
+    })()`);
     evidence.steps.push({ action, result });
     console.log(action.padEnd(22), JSON.stringify(result));
     return result;
   };
 
+  await evaluate(`(() => {
+    window.__keyLog = [];
+    window.__keyPath = [];
+    const record = (level) => (event) => {
+      window.__keyPath.push(level + ':' + event.key);
+    };
+    document.addEventListener('keydown', (event) => {
+      window.__keyLog.push({ key: event.key, ctrl: event.ctrlKey, shift: event.shiftKey, meta: event.metaKey });
+      window.__keyPath.push('doc-capture:' + event.key);
+    }, true);
+    document.addEventListener('keydown', record('doc-bubble'));
+    document.body?.addEventListener('keydown', record('body-bubble'));
+    window.addEventListener('keydown', record('win-bubble'));
+    return true;
+  })()`);
   await record('initial');
 
   if (mode === 'reference') {
