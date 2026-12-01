@@ -196,21 +196,66 @@ function verdictFrom(gatedNodes, renderedLabels) {
   }));
 }
 
+function extractCommandNodes(text) {
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const found = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object' || found.length) return;
+    if (Array.isArray(node.edges) && node.edges.length) {
+      const nodes = node.edges.map((edge) => (edge || {}).node).filter((n) => n && typeof n === 'object');
+      if (nodes.some((n) => 'conditionalAvailabilityExpression' in n || 'engineComponentKey' in n)) {
+        found.push(nodes.map((entry) => ({
+          label: entry.label ?? null,
+          engineComponentKey: entry.engineComponentKey ?? null,
+          availabilityType: entry.availabilityType ?? null,
+          conditionalAvailabilityExpression: entry.conditionalAvailabilityExpression ?? null,
+          isActive: entry.isActive ?? null,
+          isPinned: entry.isPinned ?? null,
+          position: entry.position ?? null,
+          hotKeys: entry.hotKeys ?? null,
+          pageLayoutId: entry.pageLayoutId ?? null,
+        })));
+        return;
+      }
+    }
+    for (const value of Object.values(node)) walk(value);
+  };
+  walk(json.data ?? json);
+  return found[0] ?? [];
+}
+
 async function run(side, config) {
   const session = await openSession({ width: WIDTH, height: HEIGHT, port: Number(args.cdp ?? 9333) + (side === 'port' ? 1 : 0) });
+  const net = { calls: [], errors: [], nodes: [] };
+  const watched = new Map();
+  session.onMessage((message) => {
+    if (message.method === 'Network.responseReceived') {
+      const url = message.params?.response?.url ?? '';
+      if (/\/(metadata|graphql|rest)([/?#]|$)/.test(url)) watched.set(message.params.requestId, url);
+      return;
+    }
+    if (message.method !== 'Network.loadingFinished') return;
+    const url = watched.get(message.params.requestId);
+    if (!url) return;
+    watched.delete(message.params.requestId);
+    session.responseBody(message.params.requestId).then((result) => {
+      const body = result.body ?? '';
+      net.calls.push(url.slice(0, 110));
+      if (!/commandMenu|conditionalAvailability|engineComponentKey/i.test(body)) return;
+      const nodes = extractCommandNodes(body);
+      if (nodes.length > net.nodes.length) net.nodes = nodes;
+    }).catch((error) => net.errors.push(String(error?.message ?? error).slice(0, 90)));
+  });
   await session.cdp('Page.addScriptToEvaluateOnNewDocument', { source: HOOK });
   const auth = await authenticate(session, config, '/objects/people');
   await settle(2500);
 
-  const wireRaw = await session.evaluate(wireExpr);
-  const wire = JSON.parse(wireRaw);
-  const gated = wire.nodes.filter((node) => node.conditionalAvailabilityExpression);
-  const expressionShapes = {};
-  for (const node of gated) {
-    const expr = node.conditionalAvailabilityExpression;
-    const roots = [...new Set(expr.split(/[^A-Za-z_.$]+/).filter((t) => t && /^[a-zA-Z]/.test(t)).map((t) => t.split('.')[0]))];
-    for (const root of roots) expressionShapes[root] = (expressionShapes[root] ?? 0) + 1;
-  }
+  const wireEarly = JSON.parse(await session.evaluate(wireExpr));
 
   const menu = await openMenu(session, config);
   const rendered = menu.labels ?? [];
@@ -233,8 +278,15 @@ async function run(side, config) {
   }
 
   const wireAfterMenu = JSON.parse(await session.evaluate(wireExpr));
-  const nodes = wireAfterMenu.nodes;
+  const nodes = (wireAfterMenu.nodes || []).length >= net.nodes.length ? wireAfterMenu.nodes : net.nodes;
+  const nodesSource = (wireAfterMenu.nodes || []).length >= net.nodes.length ? 'js-hook' : 'cdp-network';
   const gatedAfter = nodes.filter((n) => n.conditionalAvailabilityExpression);
+  const expressionShapes = {};
+  for (const node of gatedAfter) {
+    const expr = node.conditionalAvailabilityExpression;
+    const roots = [...new Set(expr.split(/[^A-Za-z_.$]+/).filter((t) => t && /^[a-zA-Z]/.test(t)).map((t) => t.split('.')[0]))];
+    for (const root of roots) expressionShapes[root] = (expressionShapes[root] ?? 0) + 1;
+  }
   const verdictAfter = verdictFrom(gatedAfter, rendered);
   await mkdir(DIR, { recursive: true });
   const capture = {
@@ -243,7 +295,9 @@ async function run(side, config) {
     viewport: { width: WIDTH, height: HEIGHT },
     auth,
     wire: {
-      hooked: wire.hooked,
+      hooked: wireEarly.hooked,
+      nodesSource,
+      net: { calls: net.calls.slice(0, 30), callCount: net.calls.length, errors: net.errors, nodeCount: net.nodes.length },
       calls: wireAfterMenu.calls,
       parseError: wireAfterMenu.error,
       commandMenuRequests: wireAfterMenu.commandRequests,
@@ -277,6 +331,9 @@ const summary = Object.fromEntries(
     side,
     {
       wireNodes: c.wire.totalNodes,
+      nodesSource: c.wire.nodesSource,
+      netCalls: c.wire.net.callCount,
+      netErrors: c.wire.net.errors.slice(0, 3),
       gated: c.wire.gatedCount,
       gatedActive: c.wire.gatedActive,
       roots: Object.keys(c.wire.expressionRoots).sort().join(','),
