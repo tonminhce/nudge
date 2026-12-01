@@ -1260,9 +1260,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                         revision.update(|revision| *revision += 1);
                     }
                     SseEvent::Metadata(event) => {
-                        if event.updated_collection_hash.is_some()
-                            && event.updated_collection_hash
-                                == callback_metadata_hash.get_untracked()
+                        if front_core::metadata_store::metadata_event_action(
+                            callback_metadata_hash.get_untracked().as_deref(),
+                            event.updated_collection_hash.as_deref(),
+                        ) == front_core::metadata_store::MetadataEventAction::Skip
                         {
                             return;
                         }
