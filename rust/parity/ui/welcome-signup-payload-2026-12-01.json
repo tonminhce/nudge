@@ -1,0 +1,30 @@
+{
+  "capturedAt": "2026-12-01T05:53:36.144Z",
+  "origin": "http://127.0.0.1:3027",
+  "interception": "cdp-fetch-requestPaused",
+  "heading": "Welcome, My Workspace.",
+  "email": "parity-capture-1796104409896@nudge.test",
+  "requests": [
+    {
+      "url": "http://127.0.0.1:3027/auth/sign-up",
+      "method": "POST",
+      "body": "{\"email\":\"parity-capture-1796104409896@nudge.test\",\"password\":\"[redacted]\",\"workspaceDisplayName\":\"My Workspace\",\"locale\":\"en\"}",
+      "payload": {
+        "email": "parity-capture-1796104409896@nudge.test",
+        "password": "[redacted]",
+        "workspaceDisplayName": "My Workspace",
+        "locale": "en"
+      },
+      "keys": [
+        "email",
+        "locale",
+        "password",
+        "workspaceDisplayName"
+      ]
+    }
+  ],
+  "workspaceDisplayName": "My Workspace",
+  "workspaceDisplayNameMatchesHeading": true,
+  "signUpAbortedBeforeServer": true,
+  "stateAfterAbortedSubmit": "still-on-password"
+}

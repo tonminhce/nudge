@@ -1,0 +1,79 @@
+{
+  "capturedAt": "2026-12-01T05:39:30.868Z",
+  "reference": {
+    "pageUrl": "http://127.0.0.1:3001/welcome",
+    "footerText": "Privacy Policy • Terms of Service",
+    "links": [
+      {
+        "text": "Privacy Policy",
+        "href": "https://twenty.com/privacy-policy",
+        "resolved": "https://twenty.com/privacy-policy",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": false
+      },
+      {
+        "text": "Terms of Service",
+        "href": "https://twenty.com/terms",
+        "resolved": "https://twenty.com/terms",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": false
+      }
+    ],
+    "routes": [
+      {
+        "text": "Privacy Policy",
+        "resolved": "https://twenty.com/privacy-policy",
+        "opened": "new-tab-external"
+      },
+      {
+        "text": "Terms of Service",
+        "resolved": "https://twenty.com/terms",
+        "opened": "new-tab-external"
+      }
+    ]
+  },
+  "nudge": {
+    "pageUrl": "http://127.0.0.1:3000/welcome",
+    "footerText": "Privacy Policy • Terms of Service",
+    "links": [
+      {
+        "text": "Privacy Policy",
+        "href": "/privacy-policy",
+        "resolved": "http://127.0.0.1:3000/privacy-policy",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": true
+      },
+      {
+        "text": "Terms of Service",
+        "href": "/terms",
+        "resolved": "http://127.0.0.1:3000/terms",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": true
+      }
+    ],
+    "routes": [
+      {
+        "text": "Privacy Policy",
+        "resolved": "http://127.0.0.1:3000/privacy-policy",
+        "page": {
+          "url": "http://127.0.0.1:3000/welcome",
+          "title": "Sign in or Create an account",
+          "text": "N Welcome, Nudge. Continue Privacy Policy • Terms of Service"
+        }
+      },
+      {
+        "text": "Terms of Service",
+        "resolved": "http://127.0.0.1:3000/terms",
+        "page": {
+          "url": "http://127.0.0.1:3000/welcome",
+          "title": "Sign in or Create an account",
+          "text": "N Welcome, Nudge. Continue Privacy Policy • Terms of Service"
+        }
+      }
+    ]
+  }
+}

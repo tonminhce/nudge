@@ -686,15 +686,24 @@ it. The remaining 57 fall into four groups, only one of which is a code gap:
    `color(display-p3 0.352 0.111 0.221)` against port `0.335 0.165 0.132`) is the seed string, not
    a token: upstream `getWorkspaceAvatarColorSeed` re-exports `getAvatarInitial`, so the JS hash
    runs over the workspace initial (`M` -> crimson, `N` -> tomato) and the sheets are byte-identical
-   (rust/parity/ui/welcome-theme-probe-2026-12-01.json). The port now derives the seed the same way
-   - `workspace_badge_seed` in rust/crates/front-app/src/auth.rs:58 feeding
-   `color_seed=badge_seed` at auth.rs:167 - so a real workspace name will pick the same hue
-   upstream would, and the unit test at auth.rs:480 pins the crimson and tomato values.
-2. Heading text - 12 items. `Welcome, My Workspace.` against `Welcome, Nudge.` drives the width
-   (253.015625 against 171.921875) and x of the heading wrap and text. Source: the port hardcodes
-   the name at auth.rs:174 and in the sign-up payload at auth.rs:330, where upstream reads public
-   workspace data (`SignInUpStandardContent.tsx`). Open task: fetch the workspace display name on
-   the unauthenticated welcome surface instead of hardcoding it.
+   (rust/parity/ui/welcome-theme-probe-2026-12-01.json). The port derives the seed the same way -
+   `workspace_badge_seed` in rust/crates/front-app/src/auth.rs:58 feeding
+   `color_seed=workspace_badge_seed(&display_name)` at auth.rs:193 - so the badge follows whatever
+   name the public-data fetch resolves, and the unit test at auth.rs:552 pins the crimson and tomato
+   values.
+2. Heading text - 13 items. `Welcome, My Workspace.` against `Welcome, Nudge.` drives the width
+   (253.015625 against 171.921875) and x of the heading wrap and text, and the same text propagates
+   into four ancestor nodes of the badge and layout groups. Source: the port hardcoded the name at
+   auth.rs:174 and in the sign-up payload at auth.rs:330, where upstream reads public workspace data
+   (`SignInUpStandardContent.tsx`). Closed in this pass: the unauthenticated `AuthPage` now fetches
+   `getPublicWorkspaceDataByDomain` for its own origin (auth.rs:93 effect, auth.rs:340 helper,
+   auth.rs:70 extractor) and renders the resolved name through `welcome_heading` (auth.rs:66,
+   auth.rs:202), falling back to `FALLBACK_WORKSPACE_NAME` = `Nudge` (auth.rs:62) only when the
+   request fails or the response carries no non-empty `displayName`. The sign-up body now sends the
+   same resolved name (auth.rs:373). Measured on the wire, with the request aborted by the capture so
+   nothing reached the database: `POST /auth/sign-up` body carries
+   `{"email":...,"workspaceDisplayName":"My Workspace",...}` matching the rendered heading
+   (rust/parity/ui/welcome-signup-payload-2026-12-01.json, captured with CDP `Fetch.requestPaused`).
 3. Layout element mapping - 14 items. The harness compares the reference page container
    (`.swdi819`: 1440x900 DIV, `position: static`, `padding: 40px`, `flex: 1 1 0%`, `min-height: auto`)
    against the port's `.auth-card` (440x363 SECTION). The port keeps one extra container level, and

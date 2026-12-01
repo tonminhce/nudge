@@ -157,6 +157,7 @@ export async function openSession(options = {}) {
 
   return {
     tab,
+    cdp: send,
     width,
     height,
     onMessage: (listener) => listeners.add(listener),
