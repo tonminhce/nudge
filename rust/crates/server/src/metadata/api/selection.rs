@@ -3046,6 +3046,220 @@ fn validate_arguments(
     }
 }
 
+const SCHEMA_FIELD: &str = "__schema";
+const TYPE_FIELD: &str = "__type";
+
+type MetaFields = &'static [(&'static str, &'static str)];
+
+const META_TYPES: &[(&str, MetaFields)] = &[
+    (
+        "__Schema",
+        &[
+            ("description", "String"),
+            ("types", "[__Type!]!"),
+            ("queryType", "__Type!"),
+            ("mutationType", "__Type"),
+            ("subscriptionType", "__Type"),
+            ("directives", "[__Directive!]!"),
+        ],
+    ),
+    (
+        "__Type",
+        &[
+            ("kind", "__TypeKind!"),
+            ("name", "String"),
+            ("description", "String"),
+            ("specifiedByURL", "String"),
+            ("fields", "[__Field!]"),
+            ("interfaces", "[__Type!]"),
+            ("possibleTypes", "[__Type!]"),
+            ("enumValues", "[__EnumValue!]"),
+            ("inputFields", "[__InputValue!]"),
+            ("ofType", "__Type"),
+            ("isOneOf", "Boolean"),
+        ],
+    ),
+    (
+        "__Field",
+        &[
+            ("name", "String!"),
+            ("description", "String"),
+            ("args", "[__InputValue!]!"),
+            ("type", "__Type!"),
+            ("isDeprecated", "Boolean!"),
+            ("deprecationReason", "String"),
+        ],
+    ),
+    (
+        "__InputValue",
+        &[
+            ("name", "String!"),
+            ("description", "String"),
+            ("type", "__Type!"),
+            ("defaultValue", "String"),
+            ("isDeprecated", "Boolean!"),
+            ("deprecationReason", "String"),
+        ],
+    ),
+    (
+        "__EnumValue",
+        &[
+            ("name", "String!"),
+            ("description", "String"),
+            ("isDeprecated", "Boolean!"),
+            ("deprecationReason", "String"),
+        ],
+    ),
+    (
+        "__Directive",
+        &[
+            ("name", "String!"),
+            ("description", "String"),
+            ("isRepeatable", "Boolean!"),
+            ("locations", "[__DirectiveLocation!]!"),
+            ("args", "[__InputValue!]!"),
+            ("isDeprecated", "Boolean!"),
+            ("deprecationReason", "String"),
+        ],
+    ),
+];
+
+const ANONYMOUS_SUBSCRIPTION_INTROSPECTION: &str =
+    "Anonymous Subscription must not select an introspection top level field.";
+
+fn meta_fields(type_name: &str) -> Option<MetaFields> {
+    META_TYPES
+        .iter()
+        .find(|(name, _)| *name == type_name)
+        .map(|(_, fields)| *fields)
+}
+
+fn meta_base_type(type_ref: &str) -> &str {
+    type_ref.trim_matches(|c: char| c == '!' || c == '[' || c == ']')
+}
+
+fn is_meta_ref(type_ref: &str) -> bool {
+    type_ref.contains("__")
+}
+
+fn introspection_disabled(field: &FieldSelection) -> GraphQlError {
+    GraphQlError::validation(format!(
+        "GraphQL introspection has been disabled, but the requested query contained the field \"{}\".",
+        field.name
+    ))
+}
+
+fn meta_leaf_errors(field: &FieldSelection, type_ref: &str) -> Vec<GraphQlError> {
+    let has_subfields = meta_fields(meta_base_type(type_ref)).is_some();
+
+    if field.selection.is_empty() && has_subfields {
+        return vec![GraphQlError::validation(format!(
+            "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
+            field.name, field.name
+        ))];
+    }
+
+    if !field.selection.is_empty() && !has_subfields {
+        return vec![GraphQlError::validation(format!(
+            "Field \"{}\" must not have a selection since type \"{type_ref}\" has no subfields.",
+            field.name
+        ))];
+    }
+
+    Vec::new()
+}
+
+fn collect_meta_errors(
+    selection: &[FieldSelection],
+    type_name: &str,
+    errors: &mut Vec<GraphQlError>,
+) {
+    let Some(fields) = meta_fields(type_name) else {
+        return;
+    };
+    let names: Vec<&str> = fields.iter().map(|(name, _)| *name).collect();
+
+    for field in selection {
+        if field.name == TYPENAME {
+            continue;
+        }
+
+        let Some((_, type_ref)) = fields.iter().find(|(name, _)| *name == field.name) else {
+            errors.push(GraphQlError::validation(format!(
+                "Cannot query field \"{}\" on type \"{type_name}\".{}",
+                field.name,
+                did_you_mean(&field.name, &names)
+            )));
+            continue;
+        };
+
+        errors.extend(meta_leaf_errors(field, type_ref));
+
+        if is_meta_ref(type_ref) {
+            errors.push(introspection_disabled(field));
+        }
+
+        collect_meta_errors(&field.selection, meta_base_type(type_ref), errors);
+    }
+}
+
+pub fn root_type_name(kind: OperationKind) -> &'static str {
+    match kind {
+        OperationKind::Query => "Query",
+        OperationKind::Mutation => "Mutation",
+        OperationKind::Subscription => "Subscription",
+    }
+}
+
+pub fn is_root_typename(field: &FieldSelection, kind: OperationKind) -> bool {
+    field.name == TYPENAME && matches!(kind, OperationKind::Query | OperationKind::Mutation)
+}
+
+pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<GraphQlError> {
+    let root_field = field.name.as_str();
+
+    if kind == OperationKind::Subscription {
+        if !matches!(root_field, SCHEMA_FIELD | TYPE_FIELD | "__typename") {
+            return Vec::new();
+        }
+
+        let mut errors = vec![GraphQlError::validation(
+            ANONYMOUS_SUBSCRIPTION_INTROSPECTION,
+        )];
+
+        if root_field != TYPENAME {
+            errors.push(GraphQlError::validation(format!(
+                "Cannot query field \"{root_field}\" on type \"Subscription\"."
+            )));
+        }
+
+        return errors;
+    }
+
+    if kind != OperationKind::Query || !matches!(root_field, SCHEMA_FIELD | TYPE_FIELD) {
+        return Vec::new();
+    }
+
+    let type_ref = if root_field == SCHEMA_FIELD {
+        "__Schema!"
+    } else {
+        "__Type"
+    };
+
+    let mut errors = meta_leaf_errors(field, type_ref);
+    errors.push(introspection_disabled(field));
+
+    if root_field == TYPE_FIELD && field.argument("name").is_none() {
+        errors.push(GraphQlError::validation(
+            "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided.",
+        ));
+    }
+
+    collect_meta_errors(&field.selection, meta_base_type(type_ref), &mut errors);
+
+    errors
+}
+
 pub fn is_validated_root(field: &str) -> bool {
     ROOT_FIELDS.iter().any(|(name, _)| *name == field)
         || ARG_SPECS.iter().any(|(name, _)| *name == field)
@@ -4370,5 +4584,223 @@ mod tests {
             }}),
         );
         assert!(variable.is_empty(), "{variable:?}");
+    }
+
+    fn selected_operation(query: &str) -> (FieldSelection, OperationKind) {
+        let body = GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        };
+        let request = parse_request(body).expect("parse");
+        let selected = select_operation(&request).expect("select");
+
+        (selected.field, selected.kind)
+    }
+
+    fn credential_less_introspection(query: &str) -> Vec<String> {
+        let (field, kind) = selected_operation(query);
+        let mut errors = introspection_errors(&field, kind);
+        hide_suggestions(&mut errors);
+
+        errors.iter().map(|error| error.message.clone()).collect()
+    }
+
+    fn signed_introspection(query: &str) -> Vec<String> {
+        let (field, kind) = selected_operation(query);
+
+        introspection_errors(&field, kind)
+            .iter()
+            .map(|error| error.message.clone())
+            .collect()
+    }
+
+    fn introspection_codes(query: &str) -> Vec<&'static str> {
+        let (field, kind) = selected_operation(query);
+
+        introspection_errors(&field, kind)
+            .iter()
+            .map(|error| error.code)
+            .collect()
+    }
+
+    fn disabled(field: &str) -> String {
+        format!("GraphQL introspection has been disabled, but the requested query contained the field \"{field}\".")
+    }
+
+    fn msg(text: &str) -> String {
+        text.to_string()
+    }
+
+    #[test]
+    fn schema_introspection_answers_with_the_reference_disabled_message_per_meta_field() {
+        assert_eq!(
+            credential_less_introspection("{ __schema { queryType { name } } }"),
+            vec![disabled("__schema"), disabled("queryType")]
+        );
+        assert_eq!(
+            introspection_codes("{ __schema { queryType { name } } }"),
+            vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
+        );
+    }
+
+    #[test]
+    fn type_introspection_answers_with_the_reference_disabled_message() {
+        assert_eq!(
+            credential_less_introspection("{ __type(name:\"Query\") { name } }"),
+            vec![disabled("__type")]
+        );
+        assert_eq!(
+            introspection_codes("{ __type(name:\"Query\") { name } }"),
+            vec![GRAPHQL_VALIDATION_FAILED]
+        );
+    }
+
+    #[test]
+    fn the_reference_allows_root_typename_on_queries_and_mutations() {
+        for (query, kind, root_type) in [
+            ("query { __typename }", OperationKind::Query, "Query"),
+            (
+                "mutation { __typename }",
+                OperationKind::Mutation,
+                "Mutation",
+            ),
+        ] {
+            let (field, selected_kind) = selected_operation(query);
+            assert_eq!(selected_kind, kind);
+            assert!(is_root_typename(&field, kind), "{query}");
+            assert_eq!(root_type_name(kind), root_type);
+            assert!(introspection_errors(&field, kind).is_empty(), "{query}");
+        }
+
+        let (field, kind) = selected_operation("query { typename: __typename }");
+        assert!(is_root_typename(&field, kind));
+        assert_eq!(field.response_key(), "typename");
+    }
+
+    #[test]
+    fn a_nested_typename_still_passes_the_selection_gate() {
+        assert!(messages(
+            "{ objects(paging:{first:1}) { edges { node { __typename } } } }",
+            json!({})
+        )
+        .is_empty());
+    }
+
+    #[test]
+    fn an_unknown_subfield_of_a_meta_type_names_the_meta_type() {
+        assert_eq!(
+            credential_less_introspection("{ __schema { bogusZzz } }"),
+            vec![
+                disabled("__schema"),
+                msg("Cannot query field \"bogusZzz\" on type \"__Schema\"."),
+            ]
+        );
+        assert_eq!(
+            credential_less_introspection("{ __type(name:\"Query\") { bogusZzz } }"),
+            vec![
+                disabled("__type"),
+                msg("Cannot query field \"bogusZzz\" on type \"__Type\"."),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_bare_meta_root_reports_the_leaf_rule_before_the_disabled_message() {
+        assert_eq!(
+            credential_less_introspection("{ __schema }"),
+            vec![
+                msg("Field \"__schema\" of type \"__Schema!\" must have a selection of subfields."),
+                disabled("__schema"),
+            ]
+        );
+        assert_eq!(
+            signed_introspection("{ __schema }")[0],
+            "Field \"__schema\" of type \"__Schema!\" must have a selection of subfields. Did you mean \"__schema { ... }\"?"
+        );
+    }
+
+    #[test]
+    fn a_bare_type_root_reports_the_missing_name_argument_last() {
+        assert_eq!(
+            credential_less_introspection("{ __type }"),
+            vec![
+                msg("Field \"__type\" of type \"__Type\" must have a selection of subfields."),
+                disabled("__type"),
+                msg(
+                    "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided.",
+                ),
+            ]
+        );
+        assert_eq!(
+            credential_less_introspection("{ __type { name } }"),
+            vec![
+                disabled("__type"),
+                msg(
+                    "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided.",
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_selection_under_an_introspection_enum_is_a_leaf_error() {
+        assert_eq!(
+            credential_less_introspection("{ __schema { types { kind { name } } } }"),
+            vec![
+                disabled("__schema"),
+                disabled("types"),
+                msg("Field \"kind\" must not have a selection since type \"__TypeKind!\" has no subfields."),
+                disabled("kind"),
+            ]
+        );
+    }
+
+    #[test]
+    fn every_meta_field_returning_a_meta_type_is_reported() {
+        assert_eq!(
+            credential_less_introspection("{ __schema { directives { locations } } }"),
+            vec![
+                disabled("__schema"),
+                disabled("directives"),
+                disabled("locations"),
+            ]
+        );
+        assert_eq!(
+            credential_less_introspection("{ __schema { description } }"),
+            vec![disabled("__schema")]
+        );
+        assert_eq!(
+            credential_less_introspection("{ __type(name:\"Query\") { specifiedByURL } }"),
+            vec![disabled("__type")]
+        );
+    }
+
+    #[test]
+    fn an_introspection_root_on_a_subscription_is_an_anonymous_subscription_error() {
+        assert_eq!(
+            credential_less_introspection("subscription { __schema { queryType { name } } }"),
+            vec![
+                msg(ANONYMOUS_SUBSCRIPTION_INTROSPECTION),
+                msg("Cannot query field \"__schema\" on type \"Subscription\"."),
+            ]
+        );
+        assert_eq!(
+            credential_less_introspection("subscription { __typename }"),
+            vec![msg(ANONYMOUS_SUBSCRIPTION_INTROSPECTION)]
+        );
+        let (field, kind) = selected_operation("subscription { __typename }");
+        assert!(!is_root_typename(&field, kind));
+    }
+
+    #[test]
+    fn a_meta_root_on_a_mutation_stays_the_unknown_root_gates_job() {
+        let (field, kind) = selected_operation("mutation { __schema { queryType { name } } }");
+        assert!(introspection_errors(&field, kind).is_empty());
+        let (typed, _) = selected_operation("{ __Type(name:\"Query\") { name } }");
+        assert!(introspection_errors(&typed, OperationKind::Query).is_empty());
+        let (kind_field, _) = selected_operation("{ __TypeKind }");
+        assert!(introspection_errors(&kind_field, OperationKind::Query).is_empty());
     }
 }
