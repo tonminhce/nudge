@@ -1,0 +1,521 @@
+{
+  "label": "twenty-ref-states",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "theme": "light",
+  "authed": true,
+  "focusRing": [
+    {
+      "tag": "BUTTON",
+      "svgClass": "tabler-icon tabler-icon-search",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "tabler-icon tabler-icon-layout-sidebar-left-collapse",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "oklab(0 0 0 / 0)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "tabler-icon tabler-icon-home",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 0 0 0 / 0.039)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "tabler-icon tabler-icon-settings",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "svgClass": "tabler-icon tabler-icon-user",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 0 0 0 / 0.039)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "tabler-icon tabler-icon-tool",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "svgClass": "tabler-icon tabler-icon-number-123",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "tabler-icon tabler-icon-dots-vertical",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "color(display-p3 0 0 0 / 0.02)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "BUTTON",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-user",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-mail",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-mail",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-creative-commons-sa",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-creative-commons-sa",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-building-skyscraper",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-building-skyscraper",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-phone",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-phone",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-calendar",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-calendar",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-briefcase",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-briefcase",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-brand-linkedin",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-brand-linkedin",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-plus",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "SPAN",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "svgClass": "",
+      "focusVisible": true,
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 0 0 0 / 0.039)"
+    },
+    {
+      "tag": "DIV",
+      "svgClass": "tabler-icon tabler-icon-chevron-down",
+      "focusVisible": true,
+      "outlineWidth": "1px",
+      "outlineStyle": "auto",
+      "outlineColor": "rgb(0, 95, 204)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "states": [
+    {
+      "label": "search",
+      "found": true,
+      "rect": {
+        "x": 162,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "background": "rgba(0, 0, 0, 0)",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "strokeAttr": "currentColor",
+      "hover": {
+        "background": "color(display-p3 0 0 0 / 0.039)",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "active": {
+        "background": "oklab(0 0 0 / 0.0615084)",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      }
+    },
+    {
+      "label": "home_nav",
+      "found": true,
+      "rect": {
+        "x": 8,
+        "y": 53.5,
+        "w": 68.71875,
+        "h": 28
+      },
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "background": "color(display-p3 0 0 0 / 0.039)",
+      "stroke": "color(display-p3 0.2 0.2 0.2)",
+      "strokeAttr": "currentColor",
+      "hover": {
+        "background": "color(display-p3 0 0 0 / 0.039)",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      },
+      "active": {
+        "background": "color(display-p3 0 0 0 / 0.039)",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      }
+    },
+    {
+      "label": "settings_nav",
+      "found": true,
+      "rect": {
+        "x": 78.71875,
+        "y": 53.5,
+        "w": 28,
+        "h": 28
+      },
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "strokeAttr": "currentColor",
+      "hover": {
+        "background": "oklab(0 0 0 / 0.019388)",
+        "color": "oklab(0.332166 3.07143e-8 -3.07143e-8)"
+      },
+      "active": {
+        "background": "color(display-p3 0 0 0 / 0.02)",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      }
+    },
+    {
+      "label": "add_column_plus",
+      "found": true,
+      "rect": {
+        "x": 1529,
+        "y": 96,
+        "w": 16,
+        "h": 16
+      },
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "strokeAttr": "currentColor",
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.6 0.6 0.6)"
+      },
+      "active": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.6 0.6 0.6)"
+      }
+    },
+    {
+      "label": "view_chevron",
+      "found": true,
+      "rect": {
+        "x": 137.328125,
+        "y": 15.5,
+        "w": 16,
+        "h": 16
+      },
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "background": "rgba(0, 0, 0, 0)",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "strokeAttr": "currentColor",
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.6 0.6 0.6)"
+      },
+      "active": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.6 0.6 0.6)"
+      }
+    }
+  ]
+}

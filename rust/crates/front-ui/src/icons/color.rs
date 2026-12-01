@@ -5,6 +5,7 @@ pub const FONT_SECONDARY: &str = "var(--t-font-color-secondary)";
 pub const FONT_TERTIARY: &str = "var(--t-font-color-tertiary)";
 pub const FONT_LIGHT: &str = "var(--t-font-color-light)";
 pub const FONT_EXTRA_LIGHT: &str = "var(--t-font-color-extra-light)";
+pub const FONT_INVERTED: &str = "var(--t-font-color-inverted)";
 pub const ACCENT_BLUE: &str = "var(--t-color-blue)";
 pub const DANGER_RED: &str = "var(--t-color-red11)";
 pub const SEMANTIC_GREEN: &str = "var(--t-color-green9)";
@@ -17,11 +18,43 @@ pub const ICON_COLORS: &[&str] = &[
     FONT_TERTIARY,
     FONT_LIGHT,
     FONT_EXTRA_LIGHT,
+    FONT_INVERTED,
     ACCENT_BLUE,
     DANGER_RED,
     SEMANTIC_GREEN,
     SEMANTIC_PURPLE,
     GRAY8,
+];
+
+/// Foreground token an `IconButton` paints its icon with for a given
+/// `data-variant`/`data-color` pair. Mirrors `front-app/assets/icon-states.css`:
+/// a solid button inverts the glyph, otherwise the semantic colour wins. Hover,
+/// active and focus change only the background/outline, never this value.
+pub fn icon_button_foreground(variant: &str, color: &str) -> &'static str {
+    if variant == "solid" {
+        return FONT_INVERTED;
+    }
+    match color {
+        "accent" => ACCENT_BLUE,
+        "danger" => DANGER_RED,
+        "success" => SEMANTIC_GREEN,
+        _ => FONT_SECONDARY,
+    }
+}
+
+pub const ICON_BUTTON_FOREGROUND: &[(&str, &str, &str)] = &[
+    ("ghost", "neutral", FONT_SECONDARY),
+    ("soft", "neutral", FONT_SECONDARY),
+    ("outline", "neutral", FONT_SECONDARY),
+    ("link", "neutral", FONT_SECONDARY),
+    ("ghost", "accent", ACCENT_BLUE),
+    ("ghost", "danger", DANGER_RED),
+    ("ghost", "success", SEMANTIC_GREEN),
+    ("soft", "accent", ACCENT_BLUE),
+    ("solid", "neutral", FONT_INVERTED),
+    ("solid", "accent", FONT_INVERTED),
+    ("solid", "danger", FONT_INVERTED),
+    ("solid", "success", FONT_INVERTED),
 ];
 
 pub const HUES: [&str; 25] = [
@@ -146,6 +179,31 @@ mod tests {
     #[test]
     fn unknown_token_does_not_resolve() {
         assert!(!resolves("var(--t-font-color-does-not-exist)"));
+    }
+
+    #[test]
+    fn icon_button_foreground_matches_the_state_matrix() {
+        assert_eq!(icon_button_foreground("ghost", "neutral"), FONT_SECONDARY);
+        assert_eq!(icon_button_foreground("outline", "neutral"), FONT_SECONDARY);
+        assert_eq!(icon_button_foreground("soft", "neutral"), FONT_SECONDARY);
+        assert_eq!(icon_button_foreground("ghost", "accent"), ACCENT_BLUE);
+        assert_eq!(icon_button_foreground("ghost", "danger"), DANGER_RED);
+        assert_eq!(icon_button_foreground("ghost", "success"), SEMANTIC_GREEN);
+        for color in ["neutral", "accent", "danger", "success"] {
+            assert_eq!(icon_button_foreground("solid", color), FONT_INVERTED);
+        }
+    }
+
+    #[test]
+    fn icon_button_states_never_shift_the_glyph_foreground() {
+        for (variant, color, token) in ICON_BUTTON_FOREGROUND {
+            assert_eq!(
+                icon_button_foreground(variant, color),
+                *token,
+                "{variant}/{color} drifted from the css map"
+            );
+            assert!(resolves(token), "{token} missing from the token tables");
+        }
     }
 
     #[test]

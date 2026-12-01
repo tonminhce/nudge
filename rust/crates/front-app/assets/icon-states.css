@@ -3,24 +3,53 @@
 }
 .t-iconButton-button:hover:not(:disabled) { background: var(--t-background-tertiary); }
 .t-iconButton-button:active:not(:disabled) { background: var(--t-background-quaternary); }
+.t-iconButton-button[data-variant="ghost"] { background: transparent; }
 .t-iconButton-button[data-variant="ghost"]:hover:not(:disabled) { background: var(--t-background-transparent-light); }
 .t-iconButton-button[data-variant="ghost"]:active:not(:disabled) { background: var(--t-background-transparent-medium); }
+.t-iconButton-button[data-variant="soft"] { background: var(--t-background-transparent-light); }
 .t-iconButton-button[data-variant="soft"]:hover:not(:disabled) { background: var(--t-background-transparent-medium); }
 .t-iconButton-button[data-variant="soft"]:active:not(:disabled) { background: var(--t-background-transparent-strong); }
+.t-iconButton-button[data-variant="solid"] { color: var(--t-font-color-inverted); background: var(--t-background-primary-inverted); }
+.t-iconButton-button[data-variant="solid"]:hover:not(:disabled),
+.t-iconButton-button[data-variant="solid"]:active:not(:disabled) { background: var(--t-background-primary-inverted-hover); }
+.t-iconButton-button:focus-visible { outline: 2px solid var(--t-color-blue); outline-offset: 1px; }
+
 .t-iconButton-button[data-color="accent"]:not([data-variant="solid"]) { color: var(--t-color-blue); }
 .t-iconButton-button[data-color="accent"]:not([data-variant="solid"]):hover:not(:disabled) { background: var(--t-accent-tertiary); }
 .t-iconButton-button[data-color="accent"]:not([data-variant="solid"]):active:not(:disabled) { background: var(--t-accent-secondary); }
+.t-iconButton-button[data-color="accent"][data-variant="solid"] { color: var(--t-font-color-inverted); background: var(--t-color-blue); }
+.t-iconButton-button[data-color="accent"][data-variant="solid"]:hover:not(:disabled) { background: var(--t-color-blue10); }
+.t-iconButton-button[data-color="accent"][data-variant="solid"]:active:not(:disabled) { background: var(--t-color-blue12); }
+
 .t-iconButton-button[data-color="danger"]:not([data-variant="solid"]) { color: var(--t-color-red11); }
-.t-iconButton-button[data-color="danger"]:not([data-variant="solid"]):hover:not(:disabled) { background: var(--t-color-red3); }
+.t-iconButton-button[data-color="danger"]:not([data-variant="solid"]):hover:not(:disabled) { background: var(--t-background-danger); }
+.t-iconButton-button[data-color="danger"]:not([data-variant="solid"]):active:not(:disabled) { background: var(--t-color-red3); }
+.t-iconButton-button[data-color="danger"][data-variant="solid"] { color: var(--t-font-color-inverted); background: var(--t-color-red); }
+.t-iconButton-button[data-color="danger"][data-variant="solid"]:hover:not(:disabled) { background: var(--t-color-red8); }
+.t-iconButton-button[data-color="danger"][data-variant="solid"]:active:not(:disabled) { background: var(--t-color-red10); }
+
 .t-iconButton-button[data-color="success"]:not([data-variant="solid"]) { color: var(--t-color-green9); }
-.t-iconButton-button[data-variant="solid"] { color: var(--t-font-color-inverted); }
+.t-iconButton-button[data-color="success"]:not([data-variant="solid"]):hover:not(:disabled) { background: var(--t-color-green3); }
+.t-iconButton-button[data-color="success"]:not([data-variant="solid"]):active:not(:disabled) { background: var(--t-color-green4); }
+.t-iconButton-button[data-color="success"][data-variant="solid"] { color: var(--t-font-color-inverted); background: var(--t-color-green9); }
+.t-iconButton-button[data-color="success"][data-variant="solid"]:hover:not(:disabled) { background: var(--t-color-green10); }
+.t-iconButton-button[data-color="success"][data-variant="solid"]:active:not(:disabled) { background: var(--t-color-green12); }
+
 .t-iconButton-button:disabled { opacity: .5; cursor: not-allowed; }
+.t-iconButton-button[data-shape="round"][data-variant="solid"][data-color="accent"]:disabled {
+  color: var(--t-font-color-tertiary);
+  background: var(--t-background-quaternary);
+  opacity: 1;
+  cursor: default;
+}
 
 .app-icon-button:active:not(:disabled) { background: var(--t-background-quaternary); }
 .app-icon-button:disabled { opacity: .5; }
+.app-icon-button:focus-visible { outline: 2px solid var(--t-color-blue); outline-offset: 1px; }
 
 .record-index-toolbar-button[data-active] { color: var(--t-color-blue); background: var(--t-accent-tertiary); }
 .record-index-toolbar-button[data-active]:hover:not(:disabled) { background: var(--t-accent-secondary); }
+.record-index-toolbar-button:focus-visible { outline: 2px solid var(--t-color-blue); outline-offset: 1px; }
 
 .view-picker-trigger { color: var(--t-font-color-secondary); }
 .view-picker-count { color: var(--t-color-gray8); }
