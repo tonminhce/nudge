@@ -792,3 +792,16 @@ tooltip "Finish editing the layout to open Settings".
 Nudge gap: the drawer in rust/crates/front-app/src/layout.rs has no tab strip - Settings is a
 plain drawer link and the drawer has no active Home state. Port target: a nav-tab state
 (home|settings) plus the switcher strip above the drawer items.
+
+### Animation worklist scope correction (2026-12-01)
+
+The "49 missing keyframes" list in `rust/parity/ui/transition-keyframe-audit-2026-11-30.md`
+came from a scan that included `packages/twenty-website` (the marketing site). Re-checked each
+name against the CRM packages only (`twenty-front`, `twenty-ui`, `twenty-shared`,
+`twenty-emails`): **0 of 53 are defined anywhere in the app packages** - every name
+(activityRowAppear, aiStepAppear, chatBubbleRise, kanbanCardAppear, workflowNodeAppear, ...)
+resolves to `packages/twenty-website/**` only. Nudge ports the CRM app, so that list is out of
+scope and must not be ported. The remaining real animation work is the token-level gap already
+recorded (upstream interaction transitions cluster at 0.14s-0.2s plain `ease`; several Nudge
+interaction transitions still use longer/ease-in-out values) plus per-component verified
+motion on the objects plane, both measurable against the live reference app.
