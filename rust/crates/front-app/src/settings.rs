@@ -9,6 +9,8 @@ use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::client_config::ClientConfig;
 use front_core::projection::ObjectMetadata;
+use front_ui::components::avatar::Avatar;
+use front_ui::components::avatar::AvatarSize;
 use front_ui::icons::Icon;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
@@ -30,6 +32,8 @@ use crate::records::WorkspaceMetadata;
 
 const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
 const CURRENT_USER_SESSIONS_QUERY: &str = "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }";
+const WORKSPACE_MEMBERS_QUERY: &str = "query FindManyWorkspaceMembers($filter: WorkspaceMemberFilterInput, $orderBy: [WorkspaceMemberOrderByInput], $lastCursor: String, $limit: Int) { workspaceMembers(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor) { edges { node { id name { firstName lastName } userEmail avatarUrl position } } pageInfo { hasNextPage } totalCount } }";
+const ROLES_QUERY: &str = "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {
@@ -152,6 +156,115 @@ async fn load_current_user_sessions(token: &str) -> Vec<Value> {
         .unwrap_or_default()
 }
 
+async fn load_workspace_members(token: &str) -> Vec<Value> {
+    let variables = serde_json::json!({
+        "filter": {},
+        "orderBy": [],
+        "lastCursor": Value::Null,
+        "limit": 150,
+    });
+    let Ok(response) = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            WORKSPACE_MEMBERS_QUERY,
+            RequestOptions::new(Endpoint::Core)
+                .variables(variables)
+                .bearer_token(token),
+        )
+        .await
+    else {
+        return Vec::new();
+    };
+    let mut members = response
+        .get("workspaceMembers")
+        .and_then(|connection| connection.get("edges"))
+        .and_then(Value::as_array)
+        .map(|edges| {
+            edges
+                .iter()
+                .filter_map(|edge| edge.get("node"))
+                .cloned()
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    members.sort_by_key(|node| {
+        (
+            node.get("position")
+                .and_then(Value::as_i64)
+                .unwrap_or(i64::MAX),
+            node.get("userEmail")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+        )
+    });
+    members
+}
+
+async fn load_roles(token: &str) -> Vec<Value> {
+    let Ok(response) = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            ROLES_QUERY,
+            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+        )
+        .await
+    else {
+        return Vec::new();
+    };
+    response
+        .get("getRoles")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+}
+
+fn member_display_name(member: &Value) -> String {
+    let name = member.get("name");
+    let first = name
+        .and_then(|name| name.get("firstName"))
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim();
+    let last = name
+        .and_then(|name| name.get("lastName"))
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim();
+    [first, last]
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum MembersTab {
+    Team,
+    Invite,
+    Roles,
+}
+
+impl MembersTab {
+    fn label(self) -> &'static str {
+        match self {
+            MembersTab::Team => "Team",
+            MembersTab::Invite => "Invite",
+            MembersTab::Roles => "Roles",
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            MembersTab::Team => "users",
+            MembersTab::Invite => "mail",
+            MembersTab::Roles => "lock",
+        }
+    }
+}
+
+const MEMBERS_TABS: [MembersTab; 3] = [MembersTab::Team, MembersTab::Invite, MembersTab::Roles];
+
 #[component]
 pub fn SettingsPage() -> impl IntoView {
     let params = use_params_map();
@@ -164,6 +277,7 @@ pub fn SettingsPage() -> impl IntoView {
     let loading = RwSignal::new(true);
     let error = RwSignal::new(None::<String>);
     let generation = RwSignal::new(0_u32);
+    let members_tab = RwSignal::new(MembersTab::Team);
     let access_for_load = access.clone();
 
     Effect::new(move |_| {
@@ -208,6 +322,15 @@ pub fn SettingsPage() -> impl IntoView {
         let resolved = resolve_settings_section(&rest, permissions.get().as_ref(), &config);
         if requested != Some(resolved) {
             navigate_for_effect(resolved.route(), Default::default());
+        }
+    });
+
+    Effect::new(move |_| {
+        let rest = params.get().get("rest").unwrap_or_default();
+        match parse_settings_section(&rest) {
+            Some(SettingsSection::Roles) => members_tab.set(MembersTab::Roles),
+            Some(SettingsSection::Members) => members_tab.set(MembersTab::Team),
+            _ => {}
         }
     });
 
@@ -290,6 +413,8 @@ pub fn SettingsPage() -> impl IntoView {
                             <h1 class="settings-page-title">{section.label()}</h1>
                         </header>
                         {(section == SettingsSection::Developers).then(|| view! { <DevelopersTabs /> })}
+                        {matches!(section, SettingsSection::Members | SettingsSection::Roles)
+                            .then(|| view! { <MembersTabs tab=members_tab /> })}
                     })
                 }}
                 <div class="settings-leaf">
@@ -316,6 +441,9 @@ pub fn SettingsPage() -> impl IntoView {
                                 }
                                 SettingsSection::Community => CommunitySettings().into_any(),
                                 SettingsSection::Developers => DevelopersSettings().into_any(),
+                                SettingsSection::Members | SettingsSection::Roles => {
+                                    view! { <MembersSettings tab=members_tab /> }.into_any()
+                                }
                                 _ => view! { <UnavailableSettings /> }.into_any(),
                             }
                         } else {
@@ -1997,6 +2125,259 @@ fn DevelopersSettings() -> impl IntoView {
 }
 
 #[component]
+fn MembersTabs(tab: RwSignal<MembersTab>) -> impl IntoView {
+    view! {
+        <nav class="settings-tabs">
+            {move || {
+                MEMBERS_TABS
+                    .iter()
+                    .map(|entry| {
+                        let entry = *entry;
+                        let active = tab.get() == entry;
+                        view! {
+                            <button
+                                type="button"
+                                class=if active {
+                                    "settings-tab settings-tab-active"
+                                } else {
+                                    "settings-tab"
+                                }
+                                on:click=move |_| tab.set(entry)
+                            >
+                                <Icon name=entry.icon() size=16 />
+                                <span class="settings-tab-label">{entry.label()}</span>
+                            </button>
+                        }
+                    })
+                    .collect_view()
+            }}
+        </nav>
+    }
+}
+
+#[component]
+fn MembersSettings(tab: RwSignal<MembersTab>) -> impl IntoView {
+    let token = expect_context::<AuthState>().token;
+    let members = RwSignal::new(Vec::<Value>::new());
+    let roles = RwSignal::new(Vec::<Value>::new());
+    Effect::new(move |_| {
+        let Some(token) = token.get() else {
+            return;
+        };
+        let members_token = token.clone();
+        crate::app::spawn_scoped(async move {
+            members.set(load_workspace_members(&members_token).await);
+        });
+        let roles_token = token.clone();
+        crate::app::spawn_scoped(async move {
+            roles.set(load_roles(&roles_token).await);
+        });
+    });
+    view! {
+        <DevelopersHero />
+        <div class="settings-tab-content">
+            {move || match tab.get() {
+                MembersTab::Team => view! { <MembersTeam members=members /> }.into_any(),
+                MembersTab::Invite => MembersInvite().into_any(),
+                MembersTab::Roles => view! { <MembersRoles roles=roles /> }.into_any(),
+            }}
+        </div>
+    }
+}
+
+#[component]
+fn MembersTeam(members: RwSignal<Vec<Value>>) -> impl IntoView {
+    view! {
+        <ProfileSection
+            title="Manage Members"
+            description="Manage the members of your workspace here"
+        >
+            <div class="members-toolbar">
+                <div class="members-search">
+                    <Icon name="search" size=16 />
+                    <input
+                        class="members-search-input"
+                        type="text"
+                        placeholder="Search a team member..."
+                    />
+                </div>
+                <button class="t-button members-open" type="button">
+                    <Icon name="arrow-up-right" size=14 />
+                    <span class="t-button-label">"Open"</span>
+                </button>
+            </div>
+            <div class="members-table">
+                <div class="members-table-header">
+                    <span class="members-table-cell">"Name"</span>
+                    <span class="members-table-cell">"Email"</span>
+                    <span class="members-table-cell members-table-cell-trailing"></span>
+                </div>
+                {move || {
+                    members
+                        .get()
+                        .into_iter()
+                        .map(|member| {
+                            let name = member_display_name(&member);
+                            let email = member
+                                .get("userEmail")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default()
+                                .to_string();
+                            let avatar_url = member
+                                .get("avatarUrl")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default()
+                                .to_string();
+                            view! {
+                                <div class="members-row">
+                                    <div class="members-cell members-cell-name">
+                                        <Avatar
+                                            name=name.clone()
+                                            image_url=avatar_url
+                                            size=AvatarSize::Sm
+                                        />
+                                        <span class="members-cell-text">{name}</span>
+                                    </div>
+                                    <div class="members-cell members-cell-email">
+                                        <span class="members-cell-text">{email}</span>
+                                    </div>
+                                    <div class="members-cell members-cell-trailing">
+                                        <Icon name="chevron-right" size=16 />
+                                    </div>
+                                </div>
+                            }
+                        })
+                        .collect_view()
+                }}
+            </div>
+        </ProfileSection>
+    }
+}
+
+#[component]
+fn MembersRoles(roles: RwSignal<Vec<Value>>) -> impl IntoView {
+    view! {
+        <ProfileSection
+            title="All roles"
+            description="Assign roles to specify access permissions"
+        >
+            <div class="members-toolbar">
+                <div class="members-search members-search-roles">
+                    <Icon name="search" size=16 />
+                    <input class="members-search-input" type="text" placeholder="Search a role..." />
+                </div>
+                <button
+                    class="t-button members-open members-open-icon"
+                    type="button"
+                    aria-label="Open"
+                >
+                    <Icon name="arrow-up-right" size=14 />
+                </button>
+            </div>
+            <div class="roles-table">
+                <div class="roles-table-header">
+                    <span class="roles-table-cell">"Name"</span>
+                    <span class="roles-table-cell">"App"</span>
+                    <span class="roles-table-cell">"Assigned to"</span>
+                    <span class="roles-table-cell roles-table-cell-trailing"></span>
+                </div>
+                {move || {
+                    roles
+                        .get()
+                        .into_iter()
+                        .map(|role| {
+                            let label = role
+                                .get("label")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default()
+                                .to_string();
+                            view! {
+                                <a class="roles-row" href="/settings/roles">
+                                    <div class="roles-cell roles-cell-name">
+                                        <Icon name="user" size=16 />
+                                        <span class="roles-cell-text">{label}</span>
+                                    </div>
+                                    <div class="roles-cell roles-cell-app">
+                                        <span class="roles-app-chip">"Custom"</span>
+                                    </div>
+                                    <div class="roles-cell roles-cell-assigned"></div>
+                                    <div class="roles-cell roles-cell-trailing">
+                                        <Icon name="chevron-right" size=16 />
+                                    </div>
+                                </a>
+                            }
+                        })
+                        .collect_view()
+                }}
+            </div>
+            <div class="settings-table-actions">
+                <button class="t-button settings-table-action" type="button">
+                    <Icon name="plus" size=16 />
+                    <span class="t-button-label">"Create Role"</span>
+                </button>
+            </div>
+        </ProfileSection>
+    }
+}
+
+#[component]
+fn MembersInvite() -> impl IntoView {
+    view! {
+        <ProfileSection
+            title="Invite by link"
+            description="Share this link to invite users to join your workspace"
+        >
+            <div class="members-toolbar">
+                <input class="t-input members-invite-link" type="text" value="" />
+                <button
+                    class="t-button"
+                    type="button"
+                    data-variant="solid"
+                    data-color="accent"
+                >
+                    <Icon name="copy" size=16 />
+                    <span class="t-button-label">"Copy link"</span>
+                </button>
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Invite by email"
+            description="Send an invite email to your team"
+        >
+            <div class="members-toolbar members-invite-email-row">
+                <input
+                    class="t-input members-invite-email"
+                    type="text"
+                    placeholder="tim@apple.com, jony.ive@apple.dev"
+                />
+                <div class="invite-role-picker">
+                    <Icon name="users" size=16 />
+                    <span class="invite-role-label">"Default role"</span>
+                    <Icon name="chevron-down" size=14 />
+                </div>
+                <button
+                    class="t-button"
+                    type="submit"
+                    data-variant="solid"
+                    data-color="accent"
+                >
+                    <span class="t-button-label">"Invite"</span>
+                </button>
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Approved Domains"
+            description="Anyone with an email address at these domains is allowed to sign up for this workspace."
+        >
+            <A attr:class="invite-domain-add" href="/settings/members">
+                <Icon name="plus" size=16 />
+                <span class="invite-domain-add-label">"Add Approved Access Domain"</span>
+            </A>
+        </ProfileSection>
+    }
+}
+
+#[component]
 fn UnavailableSettings() -> impl IntoView {
     view! {
         <p class="settings-section-description">"Not available in this build."</p>
@@ -2683,5 +3064,83 @@ mod tests {
                 "menu rule missing {measured}: {menu}"
             );
         }
+    }
+
+    #[test]
+    fn members_tabs_render_team_invite_roles_with_icons() {
+        let labels: Vec<&str> = MEMBERS_TABS.iter().map(|tab| tab.label()).collect();
+        assert_eq!(labels, ["Team", "Invite", "Roles"]);
+        for tab in MEMBERS_TABS {
+            assert!(!tab.icon().is_empty(), "{:?} tab has no icon", tab);
+        }
+        assert_eq!(MEMBERS_TABS[0].icon(), "users");
+        assert_eq!(MEMBERS_TABS[1].icon(), "mail");
+        assert_eq!(MEMBERS_TABS[2].icon(), "lock");
+    }
+
+    #[test]
+    fn member_display_name_joins_trimmed_name_parts() {
+        assert_eq!(
+            member_display_name(&serde_json::json!({
+                "name": { "firstName": " Ada ", "lastName": "Lovelace" }
+            })),
+            "Ada Lovelace"
+        );
+        assert_eq!(
+            member_display_name(&serde_json::json!({
+                "name": { "firstName": "Ada", "lastName": "" }
+            })),
+            "Ada"
+        );
+        assert_eq!(member_display_name(&serde_json::json!({})), "");
+    }
+
+    #[test]
+    fn members_and_roles_tables_carry_the_measured_reference_geometry() {
+        let css = include_str!("../assets/settings-leaf.css");
+        let search = css
+            .split(".members-search {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        for measured in [
+            "height: 32px",
+            "border: 1px solid var(--t-border-color-medium)",
+            "border-radius: var(--t-border-radius-md)",
+        ] {
+            assert!(search.contains(measured), "search rule missing {measured}");
+        }
+        for selector in [".members-table-header", ".members-row"] {
+            let rule = css
+                .split(&format!("{selector} {{"))
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default();
+            assert!(
+                rule.contains("grid-template-columns: 150px 506px 40px"),
+                "{selector} grid wrong: {rule}"
+            );
+        }
+        for selector in [".roles-table-header", ".roles-row"] {
+            let rule = css
+                .split(&format!("{selector} {{"))
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default();
+            assert!(
+                rule.contains("grid-template-columns: 332px 156px 156px 52px"),
+                "{selector} grid wrong: {rule}"
+            );
+        }
+        let chip = css
+            .split(".roles-app-chip {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
+        assert!(
+            chip.contains("border-radius: var(--t-border-radius-sm)")
+                && chip.contains("height: 16px"),
+            "app chip geometry wrong: {chip}"
+        );
     }
 }

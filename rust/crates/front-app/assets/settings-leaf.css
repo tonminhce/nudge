@@ -954,3 +954,209 @@ a.settings-card {
   opacity: 0;
   font: revert;
 }
+
+.members-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--t-spacing-2);
+}
+
+.members-search {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--t-spacing-1);
+  height: 32px;
+  padding: 0 var(--t-spacing-2);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-md);
+  background: var(--t-background-quaternary);
+  color: var(--t-font-color-tertiary);
+}
+
+.members-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--t-font-color-primary);
+  font-size: var(--t-font-size-md);
+}
+
+.members-search-input::placeholder {
+  color: var(--t-font-color-tertiary);
+}
+
+.members-search-roles {
+  max-width: none;
+}
+
+.members-open {
+  height: 32px;
+  border-radius: var(--t-border-radius-md);
+}
+
+.members-open-icon {
+  flex: 0 0 auto;
+  width: 32px;
+  padding: 0 var(--t-spacing-2);
+}
+
+.members-table,
+.roles-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.members-table-header,
+.members-row,
+.roles-table-header,
+.roles-row {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
+}
+
+.members-table-header {
+  grid-template-columns: 150px 506px 40px;
+  border-bottom: 1px solid var(--t-color-gray5);
+}
+
+.members-row {
+  grid-template-columns: 150px 506px 40px;
+  border-bottom: 1px solid var(--t-background-quaternary);
+}
+
+.roles-table-header {
+  grid-template-columns: 332px 156px 156px 52px;
+  border-bottom: 1px solid var(--t-color-gray5);
+}
+
+.roles-row {
+  grid-template-columns: 332px 156px 156px 52px;
+  border-bottom: 1px solid var(--t-background-quaternary);
+  color: inherit;
+  text-decoration: none;
+}
+
+.members-table-cell,
+.members-cell,
+.roles-table-cell,
+.roles-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--t-spacing-1);
+  height: 32px;
+  padding: 0 var(--t-spacing-2);
+  min-width: 0;
+}
+
+.members-table-cell,
+.roles-table-cell {
+  color: var(--t-font-color-tertiary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+}
+
+.members-table-cell-trailing,
+.roles-table-cell-trailing {
+  justify-content: flex-end;
+}
+
+.members-cell-text,
+.roles-cell-text {
+  overflow: hidden;
+  color: var(--t-font-color-secondary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-regular);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.members-cell-name .members-cell-text {
+  color: var(--t-font-color-primary);
+}
+
+.members-cell-trailing .roles-cell-trailing,
+.members-cell-trailing,
+.roles-cell-trailing {
+  color: var(--t-font-color-tertiary);
+  justify-content: flex-end;
+}
+
+.roles-cell-name {
+  color: var(--t-font-color-primary);
+}
+
+.roles-cell-name .roles-cell-text {
+  color: var(--t-font-color-primary);
+}
+
+.roles-app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--t-spacing-1);
+  height: 16px;
+  padding: 0 var(--t-spacing-1);
+  border-radius: var(--t-border-radius-sm);
+  background: var(--t-background-quaternary);
+  color: var(--t-font-color-secondary);
+  font-size: var(--t-font-size-xs);
+}
+
+.members-invite-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--t-font-color-tertiary);
+}
+
+.members-invite-email {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.members-invite-email-row {
+  flex-wrap: wrap;
+}
+
+.invite-role-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--t-spacing-1);
+  height: 32px;
+  padding: 0 var(--t-spacing-2);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-md);
+  color: var(--t-font-color-secondary);
+  font-size: var(--t-font-size-md);
+}
+
+.invite-role-label {
+  white-space: nowrap;
+}
+
+.invite-domain-add {
+  display: flex;
+  align-items: center;
+  gap: var(--t-spacing-2);
+  min-height: 40px;
+  padding: 0 var(--t-spacing-3);
+  border-radius: var(--t-border-radius-md);
+  background: var(--t-background-quaternary);
+  color: var(--t-font-color-secondary);
+  text-decoration: none;
+}
+
+.invite-domain-add-label {
+  color: var(--t-font-color-secondary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+}
+
+.members-row:hover,
+.roles-row:hover {
+  background: var(--t-background-quaternary);
+}
