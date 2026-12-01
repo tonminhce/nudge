@@ -199,7 +199,12 @@ struct RuleRow {
 #[derive(Debug, FromRow)]
 struct MemberRow {
     role_id: Uuid,
-    user_workspace_id: Uuid,
+    id: Uuid,
+    user_id: Uuid,
+    user_email: Option<String>,
+    first_name: Option<String>,
+    last_name: Option<String>,
+    avatar_url: Option<String>,
 }
 
 fn object_permission_dto(row: &ObjectPermissionRow) -> Value {
@@ -254,6 +259,19 @@ fn rule_dto(row: &RuleRow) -> Value {
     })
 }
 
+fn member_dto(row: &MemberRow) -> Value {
+    json!({
+        "id": row.id.to_string(),
+        "userId": row.user_id.to_string(),
+        "userEmail": row.user_email,
+        "name": {
+            "firstName": row.first_name,
+            "lastName": row.last_name,
+        },
+        "avatarUrl": row.avatar_url,
+    })
+}
+
 async fn load_children(
     pool: &PgPool,
     workspace_id: Uuid,
@@ -263,7 +281,7 @@ async fn load_children(
         std::collections::HashMap<Uuid, Vec<FieldPermissionRow>>,
         std::collections::HashMap<Uuid, Vec<PermissionFlagLinkRow>>,
         std::collections::HashMap<Uuid, Vec<RuleRow>>,
-        std::collections::HashMap<Uuid, Vec<Uuid>>,
+        std::collections::HashMap<Uuid, Vec<MemberRow>>,
     ),
     GraphQlError,
 > {
@@ -314,11 +332,18 @@ async fn load_children(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    let member_rows: Vec<MemberRow> = sqlx::query_as(sqlx::AssertSqlSafe(
-        "SELECT \"roleId\" AS role_id, \"userWorkspaceId\" AS user_workspace_id \
-         FROM core.\"roleTarget\" WHERE \"workspaceId\" = $1 \
-         AND \"userWorkspaceId\" IS NOT NULL AND \"isSystemSideEffect\" = false",
-    ))
+    let workspace_schema = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let member_rows: Vec<MemberRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT rt.\"roleId\" AS role_id, wm.id, wm.\"userId\" AS user_id, \
+         wm.\"userEmail\" AS user_email, wm.\"nameFirstName\" AS first_name, \
+         wm.\"nameLastName\" AS last_name, wm.\"avatarUrl\" AS avatar_url \
+         FROM core.\"roleTarget\" rt \
+         JOIN core.\"userWorkspace\" uw ON uw.id = rt.\"userWorkspaceId\" \
+         JOIN \"{workspace_schema}\".\"workspaceMember\" wm ON wm.\"userId\" = uw.\"userId\" \
+         WHERE rt.\"workspaceId\" = $1 AND rt.\"userWorkspaceId\" IS NOT NULL \
+         AND rt.\"isSystemSideEffect\" = false AND wm.\"deletedAt\" IS NULL \
+         ORDER BY rt.\"createdAt\", rt.id",
+    )))
     .bind(workspace_id)
     .fetch_all(pool)
     .await
@@ -344,12 +369,9 @@ async fn load_children(
     for row in rule_rows {
         rules.entry(row.role_id).or_default().push(row);
     }
-    let mut members: std::collections::HashMap<Uuid, Vec<Uuid>> = Default::default();
+    let mut members: std::collections::HashMap<Uuid, Vec<MemberRow>> = Default::default();
     for row in member_rows {
-        members
-            .entry(row.role_id)
-            .or_default()
-            .push(row.user_workspace_id);
+        members.entry(row.role_id).or_default().push(row);
     }
     Ok((objects, fields, flags, rules, members))
 }
@@ -360,7 +382,7 @@ fn role_node(
     fields: &[FieldPermissionRow],
     flags: &[PermissionFlagLinkRow],
     rules: &[RuleRow],
-    members: &[Uuid],
+    members: &[MemberRow],
 ) -> Value {
     json!({
         "__typename": "Role",
@@ -388,10 +410,7 @@ fn role_node(
         "fieldPermissions": fields.iter().map(field_permission_dto).collect::<Vec<_>>(),
         "permissionFlags": flags.iter().map(flag_dto).collect::<Vec<_>>(),
         "rowLevelPermissionRules": rules.iter().map(rule_dto).collect::<Vec<_>>(),
-        "workspaceMembers": members
-            .iter()
-            .map(|id| json!({ "id": id.to_string() }))
-            .collect::<Vec<_>>(),
+        "workspaceMembers": members.iter().map(member_dto).collect::<Vec<_>>(),
     })
 }
 
@@ -2015,5 +2034,101 @@ mod surface_tests {
                 .await
                 .expect("read locale");
         assert_eq!(locale, "fr_FR");
+    }
+
+    #[tokio::test]
+    async fn role_workspace_members_match_the_reference_verified_rows() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($createRoleInput: JSON!) { createOneRole(createRoleInput: $createRoleInput) { id } }",
+            json!({ "createRoleInput": { "label": "Visible" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let role_id: Uuid = data["createOneRole"]["id"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .expect("created role id");
+
+        let user_id = Uuid::new_v4();
+        let email = format!("role-member-{user_id}@example.test");
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"passwordHash\", \"isEmailVerified\") \
+             VALUES ($1, $2, 'hash', true)",
+        )
+        .bind(user_id)
+        .bind(&email)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert user");
+
+        let user_workspace_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" (id, \"userId\", \"workspaceId\", locale) \
+             VALUES ($1, $2, $3, 'en')",
+        )
+        .bind(user_workspace_id)
+        .bind(user_id)
+        .bind(fx.workspace_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert user workspace");
+
+        let workspace_member_id = Uuid::new_v4();
+        let workspace_schema = nudge_core::ids::workspace_schema_name(&fx.workspace_id);
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "INSERT INTO \"{workspace_schema}\".\"workspaceMember\" \
+             (id, \"userId\", \"userEmail\", \"nameFirstName\", \"nameLastName\", \"avatarUrl\") \
+             VALUES ($1, $2, $3, 'Parity', 'Probe', 'https://files.example/avatar.png')"
+        )))
+        .bind(workspace_member_id)
+        .bind(user_id)
+        .bind(&email)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert workspace member");
+
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+              \"applicationId\") \
+             VALUES ($1, $1, $2, $3, $4, $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(fx.workspace_id)
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .bind(fx.application_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert role target");
+
+        let (data, codes) = run(
+            &fx,
+            "query { getRoles { id label workspaceMembers { id userId userEmail name { firstName lastName } avatarUrl } } }",
+            json!({}),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let role = data["getRoles"]
+            .as_array()
+            .expect("roles array")
+            .iter()
+            .find(|role| role["id"] == json!(role_id.to_string()))
+            .expect("created role");
+        assert_eq!(
+            role["workspaceMembers"],
+            json!([{
+                "id": workspace_member_id.to_string(),
+                "userId": user_id.to_string(),
+                "userEmail": email,
+                "name": { "firstName": "Parity", "lastName": "Probe" },
+                "avatarUrl": "https://files.example/avatar.png",
+            }])
+        );
     }
 }
