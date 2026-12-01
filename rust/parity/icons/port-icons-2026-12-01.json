@@ -1,5 +1,5 @@
 {
-  "label": "nudge-port-3027-icons",
+  "label": "nudge-port-3027-rebased",
   "origin": "http://127.0.0.1:3027",
   "route": "/objects/people",
   "theme": "light",
@@ -23,12 +23,16 @@
       "tabler-icon-chevron-down": [],
       "tabler-icon-search": [],
       "tabler-icon-home": [],
-      "tabler-icon-settings": [],
       "tabler-icon-user": [],
-      "tabler-icon-table": [],
-      "tabler-icon-dots": []
+      "tabler-icon-table": []
     },
-    "svgs": []
+    "svgs": [],
+    "grid": {
+      "headers": [],
+      "rows": [],
+      "addNew": [],
+      "addNewRow": []
+    }
   },
   "route_capture": {
     "tokens": {
@@ -74,15 +78,6 @@
           "color": "color(display-p3 0.4 0.4 0.4)",
           "strokeAttr": "var(--t-font-color-tertiary)",
           "context": "drawer-item < drawer-nav < navigation-drawer < workspace-shell"
-        }
-      ],
-      "tabler-icon-settings": [
-        {
-          "index": 0,
-          "stroke": "color(display-p3 0.6 0.6 0.6)",
-          "color": "color(display-p3 0.4 0.4 0.4)",
-          "strokeAttr": "var(--t-font-color-tertiary)",
-          "context": "drawer-item < drawer-bottom < navigation-drawer < workspace-shell"
         }
       ],
       "tabler-icon-user": [
@@ -136,15 +131,6 @@
           "color": "color(display-p3 0.2 0.2 0.2)",
           "strokeAttr": "currentColor",
           "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root"
-        }
-      ],
-      "tabler-icon-dots": [
-        {
-          "index": 0,
-          "stroke": "color(display-p3 0.6 0.6 0.6)",
-          "color": "color(display-p3 0.4 0.4 0.4)",
-          "strokeAttr": "var(--t-font-color-tertiary)",
-          "context": "drawer-item < drawer-nav < navigation-drawer < workspace-shell"
         }
       ]
     },
@@ -393,7 +379,47 @@
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
+      },
+      {
+        "index": 35,
+        "class": "tabler-icon tabler-icon-plus ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "record-table-add-new-icon < record-table-add-new < record-table-add-new-cell < record-table-add-new-row < record-table"
       }
-    ]
+    ],
+    "grid": {
+      "headers": [
+        "NameContact's name",
+        "EmailsContact's Emails",
+        "Created byThe creator of the record",
+        "CompanyContact's company",
+        "PhonesContact's phone numbers",
+        "Creation dateCreation date",
+        "Job TitleContact's job title",
+        "LinkedinContact's Linkedin account"
+      ],
+      "rows": [
+        [],
+        [
+          "BBob Diaz",
+          "-",
+          "3 days ago"
+        ],
+        [
+          "Add New"
+        ]
+      ],
+      "addNew": [
+        "Add New",
+        "Add New",
+        "Add New",
+        "Add New"
+      ],
+      "addNewRow": [
+        "Add New",
+        "Add New"
+      ]
+    }
   }
 }

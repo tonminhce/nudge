@@ -285,6 +285,13 @@
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
+      },
+      {
+        "index": 35,
+        "class": "tabler-icon tabler-icon-plus ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "record-table-add-new-icon < record-table-add-new < record-table-add-new-cell < record-table-add-new-row < record-table"
       }
     ],
     "grid": {
@@ -303,12 +310,22 @@
         [
           "BBob Diaz",
           "-",
-          "3 days ago",
-          "→"
+          "3 days ago"
+        ],
+        [
+          "Add New"
         ]
       ],
-      "addNew": [],
-      "addNewRow": []
+      "addNew": [
+        "Add New",
+        "Add New",
+        "Add New",
+        "Add New"
+      ],
+      "addNewRow": [
+        "Add New",
+        "Add New"
+      ]
     }
   }
 }
