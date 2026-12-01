@@ -121,8 +121,41 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 - `shift+x` uses the first selected visible row as the range anchor (Nudge does not track a
   last-focused row); the cap is `MAX_MERGE_RECORDS`.
 
-## Verification (browser)
+## Verification (browser) — status
 
-Harness: `rust/tools/ui-parity-scenarios.mjs` / `ui-parity-cdp.mjs`, Chrome for Testing only,
-reference `http://127.0.0.1:3001` (read-only) vs the port. See the "Captures" section appended
-below for the per-shortcut measured result.
+Harness: `rust/tools/hotkey-capture.mjs` (new; drives `openSession` from `ui-parity-cdp.mjs`,
+Chrome for Testing only), reference `http://127.0.0.1:3001` (read-only) vs the port served by a
+second `nudge-server` with `NUDGE_FRONTEND_DIST` pointed at the branch trunk bundle.
+
+Measured result this batch: the harness runs end to end — sign-in, grid reached, `row.focus()`,
+synthetic `KeyboardEvent` dispatch, state read, and teardown all work. **The new shortcuts are not
+yet browser-confirmed**, because the parity workspace only exposes 1 `person` and 0 `companies`
+rows, and the grid selection bindings (`x` / `shift+x` / `ctrl+meta+a` / `Escape`) are gated on
+`table_state.can_merge`, which is false for this seed. A single non-mergeable row cannot show a
+selection or focus-nav delta, so the port capture was identical to the `:3000` main baseline and was
+discarded rather than stored as evidence.
+
+Confidence in the ported bindings therefore rests on the executable gates that are green:
+`cargo test -p nudge-front-app hotkeys` (8 matcher cases incl. `x` vs `shift+x`, `Enter` vs
+`shift/ctrl/meta+Enter`, `ctrl+a`), plus `cargo check`/`clippy -D warnings` on host and the
+`wasm32-unknown-unknown` target. No "ported and browser-verified" claim is made.
+
+To complete the browser confirmation, seed ≥2 merge-eligible records for a user whose object
+permissions allow update, then:
+
+```
+cd rust
+bash tools/build-frontend.sh                     # or: (cd crates/front-app && trunk build)
+source /tmp/nudge-server.env
+NODE_PORT=3024 SERVER_URL=http://127.0.0.1:3024 FRONTEND_URL=http://localhost:3024 \
+  NUDGE_FRONTEND_DIST=$PWD/crates/front-app/dist SKIP_MIGRATIONS=true \
+  ~/.cargo-shared-target/debug/nudge-server &
+CHROME_BIN="$HOME/.cache/puppeteer/chrome/mac_arm-158.0.8127.88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" \
+  node tools/hotkey-capture.mjs --origin http://127.0.0.1:3024 \
+    --creds /tmp/nudge-parity-creds.json --route /objects/people \
+    --out parity/ui/hotkey-capture-port.json
+```
+
+A pass is `checked` rising after `x`/`ctrl-a` and falling to 0 after `Escape`, with
+`activeRowIndex` stepping on `j`/`ArrowDown` and `k`/`ArrowUp`.
+
