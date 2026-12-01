@@ -83,6 +83,14 @@ html {
   align-items: center;
 }
 
+.record-table {
+  --record-min-width: calc(
+    var(--t-spacing-3) + var(--t-spacing-7) + var(--t-spacing-8) +
+      var(--record-first-width, 160px) + var(--record-fields-sum, 0px) +
+      var(--record-fields-count, 0) * 1px
+  );
+}
+
 .record-table-add-new-row {
   display: grid;
   grid-template-columns: var(--record-columns, 32px minmax(160px, 1fr) 32px);
@@ -225,8 +233,9 @@ html {
       min(260px, max(180px, calc((100vw / var(--t-zoom)) * 0.6)))
       var(--record-field-widths-rest, minmax(160px, 1fr));
     --record-min-width: calc(
-      12px + min(260px, max(180px, calc((100vw / var(--t-zoom)) * 0.6))) +
-        var(--record-fields-sum, 0px)
+      var(--t-spacing-3) + var(--t-spacing-7) + var(--t-spacing-8) +
+        min(260px, max(180px, calc((100vw / var(--t-zoom)) * 0.6))) +
+        var(--record-fields-sum, 0px) + var(--record-fields-count, 0) * 1px
     );
   }
 

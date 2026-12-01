@@ -1874,12 +1874,14 @@ pub fn RecordIndexPage() -> impl IntoView {
             .collect::<Vec<_>>()
             .join(" ");
         let rest_sum: usize = widths.iter().skip(1).sum();
+        let rest_count = widths.iter().skip(1).count();
         format!(
             "--record-columns: 32px repeat({count}, minmax(160px, 1fr)) 32px; \
-             --record-min-width: {}px; \
              --record-field-widths-rest: {rest}; \
-             --record-fields-sum: {rest_sum}px;",
-            count * 160 + 64
+             --record-fields-sum: {rest_sum}px; \
+             --record-fields-count: {rest_count}; \
+             --record-first-width: {}px;",
+            widths.first().copied().unwrap_or(160)
         )
     };
     let alternate = move || {
