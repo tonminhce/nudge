@@ -349,6 +349,8 @@ if (handleCount > 2) {
     action: 'keyboard-arrow-right',
     state: await session.evaluate(keyboardStateProbe),
     order: await session.evaluate(orderProbe),
+    dropTargets: await session.evaluate(dropTargetsProbe),
+    a11y: await session.evaluate(a11yProbe),
   });
   await shot(`${stem}-07-keyboard-moved.png`);
   await key('keyDown', 'Escape');
@@ -358,7 +360,32 @@ if (handleCount > 2) {
     action: 'keyboard-cancel',
     state: await session.evaluate(keyboardStateProbe),
     order: await session.evaluate(orderProbe),
+    a11y: await session.evaluate(a11yProbe),
   });
+  if (!skipCommit) {
+    await session.evaluate(`(() => {
+      const node = document.querySelectorAll(${JSON.stringify(handleSelector)})[${sourceIndex}];
+      node.focus();
+      return document.activeElement === node;
+    })()`);
+    await key('keyDown', 'Space');
+    await key('keyUp', 'Space');
+    await session.settle(400);
+    await key('keyDown', 'ArrowRight');
+    await key('keyUp', 'ArrowRight');
+    await session.settle(400);
+    await key('keyDown', 'Space');
+    await key('keyUp', 'Space');
+    await session.settle(2500);
+    out.steps.push({
+      action: 'keyboard-drop',
+      order: await session.evaluate(orderProbe),
+      state: await session.evaluate(keyboardStateProbe),
+      a11y: await session.evaluate(a11yProbe),
+      mutations: mutations.slice(),
+    });
+    await shot(`${stem}-08-keyboard-dropped.png`);
+  }
   tracking = false;
 } else {
   out.steps.push({ action: 'skipped-drag', reason: 'fewer than 3 drag handles found' });

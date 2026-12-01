@@ -546,7 +546,6 @@ struct ColumnDrag {
     width: f64,
     height: f64,
     translate_x: f64,
-    cell_translate: f64,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -677,7 +676,7 @@ impl ColumnDragState {
 
     fn announce_moved(&self, index: usize, target: usize) {
         self.announce(format!(
-            "Draggable item {} was moved over droppable target {}",
+            "Draggable item {} was moved over droppable target {}.",
             self.field_id(index),
             self.field_id(target)
         ));
@@ -685,7 +684,7 @@ impl ColumnDragState {
 
     fn announce_dropped(&self, index: usize, target: usize) {
         self.announce(format!(
-            "Draggable item {} was dropped over droppable target {}",
+            "Draggable item {} was dropped over droppable target {}.",
             self.field_id(index),
             self.field_id(target)
         ));
@@ -769,7 +768,6 @@ impl ColumnDragState {
             width,
             height,
             translate_x: pointer_x - pending.pointer_x,
-            cell_translate: 0.0,
         }));
         self.set_body_dragging(true);
         self.layout_seams();
@@ -862,7 +860,6 @@ impl ColumnDragState {
             width,
             height,
             translate_x: 0.0,
-            cell_translate: 0.0,
         }));
         self.set_body_dragging(true);
         self.layout_seams();
@@ -892,7 +889,7 @@ impl ColumnDragState {
             seam: Some(next),
             destination: Some(destination),
             target: Some(target),
-            cell_translate: active.cell_translate + translate,
+            translate_x: active.translate_x + translate,
             ..active
         }));
         self.announce_moved(active.index, target);
@@ -1052,12 +1049,6 @@ fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDrag
         .unwrap_or_default();
     let sortable = index > 0;
     let reorderable = move || sortable && drag.can_reorder.get();
-    let keyboard_lift = move || {
-        drag.drag
-            .get()
-            .filter(|state| state.keyboard && state.index == index)
-            .map(|state| state.cell_translate)
-    };
     view! {
         <span role="columnheader" class="record-header-cell">
             <div
@@ -1074,8 +1065,6 @@ fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDrag
                 }
                 aria-disabled=move || if sortable { Some("false") } else { None }
                 aria-describedby=move || if reorderable() { Some("dnd-kit-description-1") } else { None }
-                style:transform=move || keyboard_lift().map(|translate| format!("translateX({}px)", translate.round()))
-                style:transition=move || keyboard_lift().map(|_| "transform 0.18s cubic-bezier(0.2, 0, 0, 1)")
                 on:pointerdown=move |event| {
                     let Some(target) = event
                         .target()
