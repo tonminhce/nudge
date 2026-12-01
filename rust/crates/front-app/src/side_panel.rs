@@ -1,5 +1,6 @@
 #[cfg(target_arch = "wasm32")]
 use std::cell::RefCell;
+use std::cmp::Ordering;
 
 use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
@@ -11,7 +12,6 @@ use front_core::projection::ObjectMetadata;
 use front_core::query_builder::find_many_query;
 use front_core::query_builder::FindManyArgs;
 use front_core::record_fields::field_label;
-use front_core::record_fields::show_fields;
 use front_ui::components::avatar::{Avatar, AvatarShape, AvatarSize};
 use front_ui::components::side_panel::SIDE_PANEL_DEFAULT_WIDTH;
 use front_ui::components::side_panel::SIDE_PANEL_MAX_WIDTH;
@@ -272,11 +272,64 @@ fn field_icon(field: &FieldMetadata) -> Option<String> {
     Some(render_icon(definition, 16, IconStroke::Sm, "currentColor"))
 }
 
-fn is_panel_field(field: &FieldMetadata) -> bool {
-    !matches!(
+fn is_widget_field(object: &ObjectMetadata, field: &FieldMetadata) -> bool {
+    if !field.is_active
+        || matches!(
+            field.field_type.as_str(),
+            "AVATAR" | "TS_VECTOR" | "POSITION"
+        )
+    {
+        return false;
+    }
+    if matches!(
         field.name.as_str(),
-        "id" | "avatar" | "avatarFile" | "avatarUrl"
-    ) && field.field_type != "AVATAR"
+        "id" | "deletedAt" | "avatar" | "avatarFile" | "avatarUrl"
+    ) {
+        return false;
+    }
+    !object.label_identifier_field().is_some_and(|label| {
+        (!label.id.is_empty() && label.id == field.id) || label.name == field.name
+    })
+}
+
+fn widget_fields(object: &ObjectMetadata, metadata: &RecordViewMetadata) -> Vec<FieldMetadata> {
+    let mut fields: Vec<FieldMetadata> = Vec::new();
+    let view = metadata.views.iter().find(|view| {
+        view.object_metadata_id == object.id && view.view_type == "FIELDS_WIDGET"
+    });
+    if let Some(view) = view {
+        let mut ranked = metadata
+            .view_fields
+            .iter()
+            .filter(|view_field| {
+                view_field.view_id == view.id && view_field.is_visible && view_field.is_active
+            })
+            .map(|view_field| (view_field.position, view_field.field_metadata_id.as_str()))
+            .collect::<Vec<(f64, &str)>>();
+        ranked.sort_by(|left, right| left.0.partial_cmp(&right.0).unwrap_or(Ordering::Equal));
+        for (_, field_id) in ranked {
+            let candidate = object
+                .fields_list
+                .iter()
+                .find(|field| field.id == field_id)
+                .filter(|field| is_widget_field(object, field));
+            if let Some(field) = candidate {
+                if !fields.iter().any(|existing| existing.id == field.id) {
+                    fields.push(field.clone());
+                }
+            }
+        }
+    }
+    if fields.is_empty() {
+        fields.extend(
+            object
+                .fields_list
+                .iter()
+                .filter(|field| is_widget_field(object, field))
+                .cloned(),
+        );
+    }
+    fields
 }
 
 #[component]
@@ -294,11 +347,7 @@ fn RecordDetails(
             ) else {
                 return view! { <span /> }.into_any();
             };
-            let fields = show_fields(&object_value, &view_metadata_value)
-                .into_iter()
-                .filter(|field| is_panel_field(field))
-                .cloned()
-                .collect::<Vec<_>>();
+            let fields = widget_fields(&object_value, &view_metadata_value);
             let record_value = StoredValue::new(record_value);
             view! {
                 <div class="side-panel-field-list" data-record-show-field-list="">
@@ -311,9 +360,19 @@ fn RecordDetails(
                                 <span class="side-panel-field-label">{field_label(&field).to_string()}</span>
                             </div>
                             <div class="side-panel-field-value">
-                                <span class="side-panel-field-value-text">
-                                    {record_value.with_value(|record| display_record_field(record, &field))}
-                                </span>
+                                {
+                                    let label = field_label(&field).to_string();
+                                    let value_field = field.clone();
+                                    move || {
+                                        let text = record_value
+                                            .with_value(|record| display_record_field(record, &value_field));
+                                        if text.is_empty() {
+                                            view! { <div class="side-panel-field-empty">{label.clone()}</div> }.into_any()
+                                        } else {
+                                            view! { <span class="side-panel-field-value-text">{text}</span> }.into_any()
+                                        }
+                                    }
+                                }
                             </div>
                         </div>
                     </For>
@@ -551,6 +610,7 @@ pub fn RecordSidePanel(
     let record = RwSignal::new(Some(record));
     let object = RwSignal::new(Some(object));
     let view_metadata = RwSignal::new(Some(view_metadata));
+    let options_menu_open = RwSignal::new(false);
 
     view! {
         <Show when=move || mounted.get() fallback=|| view! { <span /> }>
@@ -559,17 +619,33 @@ pub fn RecordSidePanel(
                     class="record-side-panel-shell"
                     style=move || format!("width: {}px;", if open.get() && entered.get() { DEFAULT_PANEL_WIDTH } else { 0.0 })
                     data-state=move || if open.get() { "open" } else { "closed" }
+                    data-side-panel=""
+                    data-click-outside-id="side-panel"
+                    data-shrink-from-full-width="false"
                 >
-                <aside class="record-side-panel" data-side-panel="" data-state=move || if open.get() { "open" } else { "closed" } inert=move || (!open.get()).then_some("") role="dialog" aria-modal="true" on:click=|event| event.stop_propagation()>
-                    <PanelHeader
-                        record=record
-                        object=object
-                        close_ref=close_ref
-                        on_close=Callback::new(move |_| open.set(false))
-                    />
-                    <div class="record-side-panel-content">
-                        <div class="side-panel-scroll">
-                            <RecordDetails record=record object=object view_metadata=view_metadata />
+                <aside class="record-side-panel" data-state=move || if open.get() { "open" } else { "closed" } inert=move || (!open.get()).then_some("") role="dialog" aria-modal="true" on:click=|event| event.stop_propagation()>
+                    <div class="side-panel-modal-container"></div>
+                    <div class="side-panel-column">
+                        <PanelHeader
+                            record=record
+                            object=object
+                            close_ref=close_ref
+                            on_close=Callback::new(move |_| open.set(false))
+                        />
+                        <div class="record-side-panel-content">
+                            <div class="side-panel-page-surface" data-page-surface="side-panel">
+                                <div class="side-panel-show-body" data-record-show-page-body="">
+                                    <div class="side-panel-scroll">
+                                        <RecordDetails record=record object=object view_metadata=view_metadata />
+                                    </div>
+                                    <PanelFooter menu_open=options_menu_open nav=PanelNav {
+                                        can_back: Signal::derive(move || false),
+                                        can_forward: Signal::derive(move || false),
+                                        on_back: Callback::new(|_| {}),
+                                        on_next: Callback::new(|_| {}),
+                                    } />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </aside>
@@ -889,12 +965,14 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                     style=move || format!("width: {}px;", if open.get() && entered.get() { width.get() } else { 0.0 })
                     data-state=move || if open.get() { "open" } else { "closed" }
                     data-resizing=move || resize_start.get().is_some().then_some("")
+                    data-side-panel=""
+                    data-click-outside-id="side-panel"
+                    data-shrink-from-full-width="false"
                 >
                 <aside
                     node_ref=panel_ref
                     class="record-side-panel routed-record-side-panel"
                     style=move || format!("width: {}px;", width.get())
-                    data-side-panel=""
                     data-state=move || if open.get() { "open" } else { "closed" }
                     inert=move || (!open.get()).then_some("")
                     role="dialog"
@@ -907,19 +985,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                         }
                     }
                 >
-                    <div
-                        class="side-panel-resizer"
-                        role="separator"
-                        aria-label="Resize side panel"
-                        aria-orientation="vertical"
-                        aria-valuemin=MIN_PANEL_WIDTH as i32
-                        aria-valuemax=MAX_PANEL_WIDTH as i32
-                        aria-valuenow=move || width.get() as i32
-                        on:pointerdown=start_resize
-                        on:pointermove=resize
-                        on:pointerup=stop_resize
-                        on:pointercancel=stop_resize
-                    ></div>
+                    <div class="side-panel-modal-container"></div>
                     <div class="side-panel-column">
                         <PageTitle title=move || panel_title() />
                         <PanelHeader
@@ -950,6 +1016,19 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                             </div>
                         </div>
                     </div>
+                    <div
+                        class="side-panel-resizer"
+                        role="separator"
+                        aria-label="Resize side panel"
+                        aria-orientation="vertical"
+                        aria-valuemin=MIN_PANEL_WIDTH as i32
+                        aria-valuemax=MAX_PANEL_WIDTH as i32
+                        aria-valuenow=move || width.get() as i32
+                        on:pointerdown=start_resize
+                        on:pointermove=resize
+                        on:pointerup=stop_resize
+                        on:pointercancel=stop_resize
+                    ></div>
                 </aside>
                 </div>
             </div>
@@ -960,6 +1039,19 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use front_core::metadata_store::MinimalView;
+    use front_core::metadata_store::RecordViewField;
+
+    fn field(id: &str, name: &str, field_type: &str) -> FieldMetadata {
+        FieldMetadata {
+            id: id.to_string(),
+            name: name.to_string(),
+            label: name.to_string(),
+            field_type: field_type.to_string(),
+            is_active: true,
+            ..Default::default()
+        }
+    }
 
     fn entry(id: &str) -> PanelEntry {
         PanelEntry {
@@ -1117,14 +1209,164 @@ mod tests {
     }
 
     #[test]
+    fn panel_rows_follow_the_fields_widget_order_and_reference_exclusions() {
+        let widget_view = MinimalView {
+            id: String::from("view-1"),
+            name: String::from("Person Record Page Fields"),
+            view_type: String::from("FIELDS_WIDGET"),
+            object_metadata_id: String::from("person"),
+            ..Default::default()
+        };
+        let object = ObjectMetadata {
+            id: String::from("person"),
+            name_singular: String::from("person"),
+            name_plural: String::from("people"),
+            label_identifier_field_metadata_id: Some(String::from("field-name")),
+            is_active: true,
+            fields_list: vec![
+                field("field-created", "createdAt", "DATE_TIME"),
+                field("field-name", "name", "FULL_NAME"),
+                field("field-id", "id", "UUID"),
+                field("field-company", "company", "RELATION"),
+                field("field-avatar", "avatarUrl", "TEXT"),
+                field("field-vector", "searchVector", "TS_VECTOR"),
+                field("field-position", "position", "POSITION"),
+                field("field-deleted", "deletedAt", "DATE_TIME"),
+                field("field-email", "emails", "EMAILS"),
+                field("field-title", "jobTitle", "TEXT"),
+            ],
+            ..Default::default()
+        };
+        let view_fields = [
+            ("field-title", 0.0),
+            ("field-email", 1.0),
+            ("field-created", 2.0),
+            ("field-name", 3.0),
+            ("field-deleted", 4.0),
+        ]
+        .iter()
+        .map(|(field_id, position)| RecordViewField {
+            field_metadata_id: (*field_id).to_string(),
+            view_id: widget_view.id.clone(),
+            position: *position,
+            ..Default::default()
+        })
+        .collect::<Vec<_>>();
+        let metadata = RecordViewMetadata {
+            views: vec![widget_view.clone()],
+            view_fields: view_fields.clone(),
+            ..Default::default()
+        };
+        let ordered = widget_fields(&object, &metadata)
+            .iter()
+            .map(|field| field.name.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(ordered, ["jobTitle", "emails", "createdAt"]);
+
+        let declaration = widget_fields(
+            &object,
+            &RecordViewMetadata {
+                views: vec![MinimalView {
+                    view_type: String::from("TABLE"),
+                    ..widget_view
+                }],
+                view_fields,
+                ..Default::default()
+            },
+        )
+        .iter()
+        .map(|field| field.name.clone())
+        .collect::<Vec<_>>();
+        assert_eq!(declaration, ["createdAt", "company", "emails", "jobTitle"]);
+    }
+
+    #[test]
+    fn panel_rows_show_the_label_for_an_empty_value() {
+        let source = include_str!("side_panel.rs");
+        let details_start = source
+            .find("fn RecordDetails")
+            .expect("record details component");
+        let body = source
+            .find("data-record-show-page-body")
+            .expect("show page body marker");
+        let details = &source[details_start..body];
+        assert!(
+            details.contains("class=\"side-panel-field-empty\""),
+            "an empty value must render the reference's label placeholder"
+        );
+        assert!(
+            details.contains("if text.is_empty()"),
+            "the placeholder must replace the value node, not sit beside it"
+        );
+    }
+
+    #[test]
+    fn both_panel_frames_carry_the_reference_shell_wrappers() {
+        let source = include_str!("side_panel.rs");
+        let frames = [
+            (
+                "pub fn RecordSidePanel",
+                "pub fn RoutedRecordSidePanel",
+            ),
+            ("pub fn RoutedRecordSidePanel", "#[cfg(test)]"),
+        ];
+        for (start_marker, end_marker) in frames {
+            let start = source
+                .find(start_marker)
+                .unwrap_or_else(|| panic!("missing {start_marker}"));
+            let end = source[start..]
+                .find(end_marker)
+                .unwrap_or_else(|| panic!("missing {end_marker} after {start_marker}"))
+                + start;
+            let frame = &source[start..end];
+            let shell = frame
+                .find("data-side-panel=\"\"")
+                .unwrap_or_else(|| panic!("{start_marker} must mark its shell with data-side-panel"));
+            let aside = frame
+                .find("<aside")
+                .expect("every panel frame has an aside");
+            assert!(
+                shell < aside,
+                "{start_marker} must put data-side-panel on the wrapper above the aside"
+            );
+            for marker in [
+                "data-click-outside-id=\"side-panel\"",
+                "class=\"side-panel-modal-container\"",
+                "class=\"side-panel-column\"",
+                "data-page-surface=\"side-panel\"",
+                "data-record-show-page-body",
+                "class=\"side-panel-scroll\"",
+                "<PanelFooter",
+            ] {
+                assert!(
+                    frame.contains(marker),
+                    "{start_marker} panel frame is missing {marker}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn show_page_rules_carry_the_measured_reference_geometry() {
         let css = include_str!("../assets/show-page.css")
             .split_whitespace()
             .collect::<Vec<&str>>()
             .join(" ");
-        let scope = ".record-side-panel[data-side-panel]";
+        let scope = ".record-side-panel-shell[data-side-panel]";
         for rule in [
             format!("{scope} {{ overflow: hidden; }}"),
+            format!(
+                "{scope} .side-panel-modal-container {{ position: absolute; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }}"
+            ),
+            format!(
+                "{scope} .record-side-panel {{ position: relative; display: flex; overflow: hidden; flex-direction: column; }}"
+            ),
+            format!(
+                "{scope} .record-side-panel-content {{ display: flex; min-height: 0; flex: 1; flex-direction: column; justify-content: flex-start; padding: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background: var(--t-background-primary); }}"
+            ),
+            format!(
+                "{scope} .side-panel-field-empty {{ display: flex; min-width: 0; height: 20px; align-items: center; overflow: hidden; color: var(--t-font-color-light); text-overflow: ellipsis; white-space: nowrap; }}"
+            ),
             format!(
                 "{scope} .record-side-panel-header {{ position: relative; gap: var(--t-spacing-4); padding: 0 var(--t-spacing-2); overflow: hidden; border-bottom: 1px solid var(--t-border-color-medium); background: var(--t-background-secondary); font-size: var(--t-font-size-lg); }}"
             ),
