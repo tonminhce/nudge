@@ -42,7 +42,7 @@ use front_ui::components::MenuItemDef;
 use front_ui::components::Modal;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
-use front_ui::icons::color::FONT_TERTIARY;
+use front_ui::icons::color::GRAY8;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconBuildingSkyscraper;
@@ -2382,7 +2382,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     {move || view_type_icon(view_type.get())}
                     <span>{move || selected_view_label.get()}</span>
                     <span class="view-picker-count">{move || view_picker_count_label(total_count.get())}</span>
-                    <IconChevronDown size=14 color=FONT_TERTIARY />
+                    <IconChevronDown size=14 color=GRAY8 />
                 </button>
                 <For
                     each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len(), revision.get())]

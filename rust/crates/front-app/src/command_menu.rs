@@ -26,7 +26,6 @@ use front_ui::components::overlay_support::release_scroll_lock;
 use front_ui::components::overlay_support::remove_overlay;
 #[cfg(target_arch = "wasm32")]
 use front_ui::components::overlay_support::restore_modal_background;
-use front_ui::icons::color::FONT_TERTIARY;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
 use front_ui::icons::IconSearch;
@@ -941,7 +940,7 @@ pub fn CommandMenu() -> impl IntoView {
                             }
                         />
                         <button class="app-icon-button" aria-label="Close command menu" on:click=move |_| open.set(false)>
-                            <IconX size=18 color=FONT_TERTIARY />
+                            <IconX size=18 />
                         </button>
                     </header>
                     <div class="command-menu-content">

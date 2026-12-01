@@ -1,5 +1,7 @@
 use front_core::access_context::PermissionContext;
 use front_core::projection::ObjectMetadata;
+use front_ui::icons::color::object_icon_color;
+use front_ui::icons::color::FONT_SECONDARY;
 use front_ui::icons::color::FONT_TERTIARY;
 use front_ui::icons::icon_def;
 use front_ui::icons::object_icon;
@@ -36,9 +38,10 @@ fn navigation_icon(object: &ObjectMetadata) -> String {
         .filter(|icon| !icon.is_empty())
         .or_else(|| object_icon(&object.name_singular))
         .unwrap_or("file");
+    let color = object_icon_color(&object.name_singular, None, object.is_system);
     icon_def(name)
         .or_else(|| icon_def("file"))
-        .map(|def| render_icon(def, 18, IconStroke::Md, "currentColor"))
+        .map(|def| render_icon(def, 18, IconStroke::Md, &color))
         .unwrap_or_default()
 }
 
@@ -160,7 +163,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         </button>
                     </div>
                     <button class="global-search" on:click=move |_| command_menu_open.set(true)>
-                        <IconSearch size=16 />
+                        <IconSearch size=16 color=FONT_SECONDARY />
                         <span>"Search"</span>
                         <kbd>"⌘ K"</kbd>
                     </button>
@@ -172,7 +175,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                 </header>
                 <aside class="navigation-drawer">
                     <nav class="drawer-nav">
-                        <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 /><span>"Getting started"</span></A>
+                        <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 color=FONT_TERTIARY /><span>"Getting started"</span></A>
                         <div class="drawer-section-label">"Workspace"</div>
                         <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
                             {
@@ -187,11 +190,11 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             }
                         </For>
                         <div class="drawer-section-label">"Automations"</div>
-                        <A href="/workflows" attr:class="drawer-item"><IconDots size=18 /><span>"Workflows"</span></A>
-                        <A href="/agents" attr:class="drawer-item"><IconStar size=18 /><span>"Agents"</span></A>
+                        <A href="/workflows" attr:class="drawer-item"><IconDots size=18 color=FONT_TERTIARY /><span>"Workflows"</span></A>
+                        <A href="/agents" attr:class="drawer-item"><IconStar size=18 color=FONT_TERTIARY /><span>"Agents"</span></A>
                     </nav>
                     <div class="drawer-bottom">
-                        <A href="/settings" attr:class="drawer-item"><IconSettings size=18 /><span>"Settings"</span></A>
+                        <A href="/settings" attr:class="drawer-item"><IconSettings size=18 color=FONT_TERTIARY /><span>"Settings"</span></A>
                         <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=18 /><span>"Create new"</span></button>
                     </div>
                 </aside>
