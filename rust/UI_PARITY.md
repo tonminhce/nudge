@@ -703,12 +703,12 @@ Live captures (private clone database, second server instance, real form sign-in
 
 Measured parity, empty state: 14 nodes against 14, DOM order identical, and every leaf text
 byte-identical (`Add your first Opportunity`, `Use our API or add your first Opportunity
-manually`, `Add a Opportunity`). Of the 14 node pairs, 3 (the button's svg and its two paths)
-report no captured difference; 8 differ only in class name, since the reference emits linaria
-hashes such as `.s15il85r` where the port carries semantic classes; the remaining 3 are geometry:
-root height 749px against the reference 812px and root width 1220px against 1219px, because the
-port scroller sits under a different header/footer stack, and the content and description columns
-measure 1220px/610px against 1219px/609.5px.
+manually`, `Add a Opportunity`). **11 of the 14 node pairs show no captured computed-style
+difference at all** once class names are excluded (the reference emits linaria hashes such as
+`.s15il85r` where the port carries semantic classes); the remaining 3 are geometry: root height
+749px against the reference 812px and root width 1220px against 1219px, because the port scroller
+sits under a different header/footer stack, plus the content and description columns at
+1220px/610px against 1219px/609.5px.
 
 Measured parity, footer: 7 leaf texts against 7 with no missing and no extra leaf, and the copy is
 `Calculate`, `Unique of Emails`, `0`, `Empty of Phones`, `100%`, `Earliest of Creation date`,
