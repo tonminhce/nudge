@@ -2600,7 +2600,8 @@ validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
 **Residuals (open, not done here).**
 1. Auth error wording: reference `Missing authentication token` vs port
    `Missing authorization header` (`auth/middleware.rs:451`, `auth/workspace_lifecycle.rs:1492`).
-   Auth is not an owned file in this lane; 69 artifact rows.
+   Auth is not an owned file in this lane; 69 artifact rows. Closed by `feature/server-auth-surface`
+   (`8800d61`, `6f1c3cb`, `164f5c3`), see the credential contract table further down this file.
 2. Quoted enum literals: the parser folds a bare enum name and a quoted string into the same JSON
    string (`graphql.rs:737`), so the port answers
    `Value "BOGUS" does not exist in "ViewType" enum.` where graphql-js answers
@@ -2609,7 +2610,9 @@ validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
    serde_json-based `Value` cannot carry, i.e. a change in the runner-side representation.
 3. No `Unknown type "X".` / `Variable "$y" is never used in operation "V".` rules: `TYPE_REGISTRY`
    covers 50 object types, not the reference's whole type universe, and reference introspection is
-   disabled for the credential state these probes run in. Silent acceptance today.
+   disabled for the credential state these probes run in. Silent acceptance today. Premise corrected
+   and the permission tree tabled by `feature/server-auth-surface` (`316e433`): introspection works
+   for an authenticated caller, which is how the 50 → 62 entries were derived.
 4. Front documents the reference rejects but the port serves: `DestroyViewInput` /
    `DestroyViewFilterInput` / `DestroyViewSortInput` + `destroyView{ id }` wrapper
    (`front-app/src/records.rs:746`, `:749`, `:751`), `commandMenuItems(paging:filter:)` args
@@ -2622,6 +2625,7 @@ validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
 6. Legacy roots `views`/`viewFields`/`viewFilters`/`viewSorts` stay dispatchable
    (`handlers.rs:143`, `:158-160`) while the reference answers
    `Cannot query field "views" on type "Query".`; removal is an ops-shape change, not validation.
+   Closed by `feature/server-auth-surface` (`694af8a`, `9b070cc`, `97a60ca`).
 7. `isPrivate` is declared in the port's `CreateViewInput`/`UpdateViewInput`
    (`selection.rs:1494`, `:1884`) and rejected by the reference.
 8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port; the reference answers
@@ -3502,3 +3506,81 @@ dispatch 154, so 64 reference roots are served without payload or argument valid
    `Unknown token error.` BAD_USER_INPUT/INVALID_INPUT for an ECDSA signature whose byte length is
    structurally invalid (jose throws before the handler). Both stay recorded here rather than
    copied.
+
+**Root removal carried through (`9b070cc`, `97a60ca`, `e8b2dbc`).** The service-level documents that
+used the removed roots now call the reference operations: `getViews`, `getViewFields`,
+`getViewFilters`, `getViewSorts`, and because those return a plain array rather than a connection,
+the `edges`/`node` unwrapping became list iteration over `list_ids`
+(`crates/server/src/metadata/api/service.rs:3206`). Two tests went with the machinery they pinned -
+`ordered_view_cursors_carry_position_and_continue_without_duplicates` and
+`view_handlers_enforce_paging_caps_before_querying` exercised `list_ordered_page`, which the removal
+deleted; the same cursor and cap code paths stay pinned for `commandMenuItems`, which still has them.
+
+The `getX` children are not all interchangeable, measured live and recorded in
+`parity/backend/view-root-args-2026-12-01.json`: `getViewFields` and `getViewFieldGroups` take
+`viewId: String!`, while `getViewFilters`, `getViewSorts`, `getViewGroups` and `getViewFilterGroups`
+take an optional `viewId` and answer with the whole workspace list when it is absent - which is what
+the removed `viewFilters`/`viewSorts`/`viewGroups` roots returned. The port required `viewId` on all
+six, so the migration alone would have lost that capability; `upstream_view_children_id` now returns
+`Option<Uuid>` (`handlers.rs:2104`) and `upstream_view_children` drops the `"viewId" = $2` predicate
+through the existing `upstream_view_rows`/`ViewParam` path (`handlers.rs:2121`). The two db tests
+that list fields present `viewId`, which is the reference-valid document, with every assertion kept;
+the filters and sorts tests keep their unscoped documents, which is now the reference behaviour.
+`ARG_SPECS` (`selection.rs:1200-1207`) already declared exactly this nullability, and
+`missing_view_family_arguments_report_the_reference_contract` (`selection.rs:3207`) pins the
+validator side.
+
+`has_bearer_token` (`api.rs:684`) now reuses `auth::middleware::parse_bearer_scheme`, so the
+suggestion strip is gated on the same case-insensitive, non-empty-token rule the request-side
+extractor uses; a `bearer <token>` header keeps its hints and a `Basic` header loses them, as the
+reference does.
+
+**Closes two of the open tasks above.** Task 1: the `create|update|deleteFieldMetadata` aliases left
+`is_metadata_root_field` (`api.rs:409`), so an alias is rejected by the root gate instead of falling
+through to the handler default; nothing in `rust/crates` or the frontend sends them. Task 2: the gate
+extracted to `unknown_root_rejection` (`api.rs:536`) and maps `OperationKind` to the schema type
+name - `as_str()` is lowercase, the reference spells `Query`/`Mutation` - so a mutation document gets
+`on type "Mutation"`, measured credential-less
+on the reference, which answers `Cannot query field "createFieldMetadata" on type "Mutation".` with
+GRAPHQL_VALIDATION_FAILED and no suggestion. Pinned by `the_field_metadata_aliases_are_not_metadata_roots`
+(`api.rs:773`) and `the_root_gate_names_the_operation_type_the_reference_names` (`api.rs:787`). The
+allow-list is 121 names (115 literals plus 6 `handlers::` constants) with no port-only root left in it.
+
+**Registry additions this lane tabled (`316e433`).** `TYPE_REGISTRY` went 50 → 62 entries
+(`selection.rs:33`): `ApiKeyForRole`, `ApplicationContentItem`, `AuthToken`, `FieldPermission`,
+`FullName`, `ObjectPermission`, `PublicConnectionParametersOutput`, `RolePermissionFlag`,
+`RowLevelPermissionPredicate`, `RowLevelPermissionPredicateGroup`, `RowLevelPermissionRule`,
+`WorkspaceMember`, plus 126 child declarations of which 30 are
+relation mappings merged into parents the permission tree reaches (`ApplicationContent` +20, `Role`
++11, `ApplicationTokenPair` +2, `PageLayoutTab` +1). The point is not the count: `validate_selection`
+returns early for a type with no entry, so every nested selection under a served root was silently
+permissive - `findManyApplications{ defaultLogicFunctionRole{ objectPermissions{ bogusZzz } } }`
+validated nothing. The test compares the port message against the reference string copied from the
+live artifact, pinned by
+`the_permission_tree_rejects_fields_the_reference_does_not_expose` (`selection.rs:3591`), and the
+reference-valid tree in the same test stays clean.
+
+**Probe premise corrected.** The earlier lane recorded that "reference introspection is disabled for
+the credential state these probes run in". Introspection is disabled only for a credential-less
+request (`NoSchemaIntrospectionCustomRule` behind
+`useDisableIntrospectionAndSuggestionsForUnauthenticatedUsers`); an authenticated caller gets the full
+universe - 730 types (378 OBJECT, 225 INPUT_OBJECT, 112 ENUM, 12 SCALAR, 3 UNION), 163 `Query` fields,
+309 `Mutation` fields - which is how the registry rows above were derived. Evidence:
+`parity/backend/auth-credential-contract-2026-12-01.json`,
+`parity/backend/deep-selection-2026-12-01.json`, `parity/backend/view-root-args-2026-12-01.json`,
+regenerated with `rust/tools/auth-credential-probe.py` and `rust/tools/probe-ref-validation.py`.
+
+**New open tasks.**
+9. `query/record_export.rs:825` parses the bearer header with `strip_prefix("Bearer ")` instead of
+   `auth::middleware::parse_bearer_scheme`, so the subscription surface still disagrees with the
+   extractor on scheme case.
+10. Three reference types are UNIONs (`PageLayoutWidgetPosition`, `WidgetConfiguration`,
+    `CommandMenuItemPayload`) and cannot be tabled in an object-typed `RegistryEntry`; a selection
+    under them stays unvalidated.
+11. The port's `/auth/impersonate*` routes have no reference counterpart, so their error wording has
+    nothing to be measured against.
+12. `metadata/api.rs:536` `unknown_root_rejection` never appends `Did you mean …?`, while the
+    reference does once a workspace resolves: authenticated it answers
+    `Cannot query field "views" on type "Query". Did you mean "field", "fields", or "getViews"?`
+    (`parity/backend/deep-selection-2026-12-01.json`, `legacyViewRoots`), credential-less it matches
+    the port exactly.
