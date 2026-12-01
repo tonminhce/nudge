@@ -153,7 +153,7 @@ try {
   if (side === 'nudge') {
     await send('Page.navigate', { url: origin + '/welcome' });
     await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'welcome load');
-    await evaluate(`(() => { localStorage.setItem('nudge.token', ${JSON.stringify(nudgeState.token)}); localStorage.setItem('nudge.workspaceId', ${JSON.stringify(nudgeState.workspaceId)}); localStorage.setItem('nudge.serverUrl', ${JSON.stringify(origin)}); return true; })()`);
+    await evaluate(`(() => { localStorage.setItem('nudge.token', ${JSON.stringify(nudgeState.token)}); localStorage.setItem('nudge.workspaceId', ${JSON.stringify(nudgeState.workspaceId)}); localStorage.setItem('nudge.serverUrl', ${JSON.stringify(origin)}); ${process.env.LEAF_THEME ? `localStorage.setItem('nudge.theme', ${JSON.stringify(process.env.LEAF_THEME)});` : ''} return true; })()`);
   } else {
     const creds = JSON.parse(readFileSync(process.env.NUDGE_REF_CREDS ?? '/tmp/nudge-ref-creds.json', 'utf8'));
     await send('Page.navigate', { url: origin + '/welcome' });
