@@ -1282,6 +1282,7 @@ Measured per section (reference leaf nodes versus Nudge leaf nodes):
 | `/settings/community` | 24 | 14 | 4 | lab switches |
 | `/settings/profile` | 300 | 30 | 3 | Devices rows, mutations |
 | `/settings/experience` | 49 | 49 | 48 | Calendar start-day value (see "Experience leaf port") |
+| `/settings/experience` | 49 | 49 | 48 | Calendar start-day value; every style delta is shell or UA (see "Experience leaf residuals") |
 
 The remaining reference routes were probed for the smallest content target:
 `/settings/general` 15 nodes, `/settings/members` 15, `/settings/profile/two-factor-authentication/TOTP`
@@ -1332,6 +1333,12 @@ Open items, each with the constraint that blocks it:
    `defaultAvatarUrl` and `inboxNotificationLevel`, so Scale, Navigation (`openRecordIn`) and the
    five Formats fields render reference copy but have no server mutation behind them; the live
    Calendar start-day value is the one measured content delta.
+   port"): 49 of 49 reference leaf nodes captured, container delta `{}`. Remaining open constraints
+   are wiring-only — `updateWorkspaceMemberSettings` persists `locale`, `defaultAvatarUrl` and
+   `inboxNotificationLevel`, so Scale and the five Formats fields render reference copy with no
+   server mutation behind them; the Navigation card's `openRecordIn` radios are now reactive
+   client-side (see "Experience leaf residuals"); the live Calendar start-day value is the one
+   measured content delta.
 6. Community lab switches — `Inbox` and `New REST Metadata API Format` (4 nodes) need a
    lab-metadata API; `:610`.
 7. Nav gating deviations — `crates/front-core/src/access_context.rs:312` gates AI on
@@ -1351,7 +1358,11 @@ Open items, each with the constraint that blocks it:
     leaf ~110 px right. `layout.rs` was not touched here.
 12. Radius deltas of 16 px → 32 px on cards, buttons, and inputs are the squircle policy —
     `SQUIRCLE_DOUBLING` in `crates/front-ui/src/components/theme.rs:8-15` under
-    `@supports (corner-shape: squircle)` — not a rendering defect.
+    `@supports (corner-shape: squircle)` — not a rendering defect. On the Experience leaf part of
+    what looked like this was a wrong token choice, not policy: Twenty rounds the appearance tiles
+    and the field triggers with `borderRadius.md`, and those rules now use `md`
+    (`crates/front-app/assets/settings-leaf.css:434`, `:447`, `:456`, `:496`, `:626`), which removed
+    them from the delta list.
 13. Extractor artifacts rather than defects: our `<button>` labels are text children where
     upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
     `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
@@ -1362,6 +1373,7 @@ Open items, each with the constraint that blocks it:
 Commits `82474f7` (port) and `b7d1ffb` (final capture) merged into main as `19de5dc`/`56244b3`;
 branch tip `feature/settings-experience` = `b7d1ffb`. `ExperienceSettings`
 (`crates/front-app/src/settings.rs:1272`) renders the four reference sections. The capture reused
+(`crates/front-app/src/settings.rs:1282`) renders the four reference sections. The capture reused
 the settings-leaf harness against a second read-only server (fresh `trunk` bundle, `NUDGE_FRONTEND_DIST`,
 own DB from `/tmp/nudge-server.env`, no writes); the committed `rust/parity/settings/leaf/leaf-diff.md`
 reads reference 49 / nudge 49, container delta `{}`.
@@ -1384,6 +1396,65 @@ Measured residual: the Calendar start-day row renders `Monday` where the referen
 `weekInfo.firstDay` detection and system-prefix difference rather than a layout defect. The uniform
 +48 px vertical band (open item 11) and the 16 → 32 px `Aa` corner radius (open item 12, squircle)
 recur on this leaf and are explained there.
+- Appearance (`:1298`) — `APPEARANCE_MODES` light / dark / system tiles plus the disabled
+  enterprise card `EnterpriseChoice` (`:1135`): radio value `Salesfarce`, badge "Enterprise only"
+  (`:532`). Theme switching is local and real — a selection writes `nudge.theme` and flips the
+  `RwSignal<Scheme>`; "System settings" clears the key and defers to `prefers-color-scheme`. CSS in
+  `crates/front-app/assets/settings-leaf.css:421-605`.
+- Interface (`:1316`), Navigation (`:1322`) and Formats (`:1328`) render reference copy with values
+  derived from the live `currentUser` plus Intl detection (`detect_calendar_start_day` `:1040`,
+  `calendar_start_day_text` `:789`); none of these fields has a server mutation, so they stay
+  display-only apart from the client-side Navigation selection described below.
+- `salesfarce_is_only_the_enterprise_card` (`:1915`) locks the enterprise card as non-selectable
+  copy; at merge `nudge-front-app` was 221/221 host tests with `cargo check` and
+  `cargo clippy -- -D warnings` warning-free.
+
+### Experience leaf residuals (settings-experience-2 lane, 2026-12-01)
+
+Follow-up on `feature/settings-experience-2` (branched from `56244b3` after the first branch merged;
+`81b9026` style residuals, then the record-open wiring and this re-measure). The node pair count is
+unchanged — reference 49 / nudge 49, container delta `{}`, 48 nodes with a delta — but the measured
+property deltas fell from 76 (the `b7d1ffb` capture) to 55: all 5 corner-radius, 4 width, 2 padding
+and 1 height deltas are gone, colour went 6 → 1, and the four appearance radios lost their `y` delta
+(48 → 44) now that the hidden input sits at the document origin as it does upstream. Re-captured the
+same way (release `trunk` bundle from this worktree served by a second read-only `nudge-server` on
+`NODE_PORT` 3130 with `NUDGE_FRONTEND_DIST`, token minted with `tools/nudge-token.py`, reference
+capture from `b7d1ffb`), artifacts `rust/parity/settings/leaf/nudge-settings-experience.{json,png}`
+plus the regenerated `leaf-diff.{md,json}`.
+
+Grouped by property, every delta has a cause outside the leaf's own rules:
+
+- 42 nodes: `y` only, uniformly +48 px — the global app-header band, open item 11 (`layout.rs`, not
+  owned here).
+- 3 nodes: `fontSize` + `left` — the three enabled appearance radios. Both are 1 × 1 px,
+  `opacity: 0` inputs, invisible by design. `fontSize` is 13.3333 px in the reference versus 13 px
+  here because Twenty's `reset.scss:12` resets `font` on `button` only while this repo's
+  `crates/front-app/assets/style.css:18` also resets `input`, so ours inherit the leaf's 13 px token;
+  `left` is the −110 px rail offset of open item 11 (both bounding rects are at document `x = 0`, the
+  extractor normalises against the container, which sits 110 px further right on our shell).
+- 1 node: `color` + `fontSize` + `left` — the disabled Salesfarce radio, same inherited-reset
+  difference; the reference keeps the UA black because its reset leaves inputs alone.
+- 2 nodes: `fontSize` + `y` — the `SIDE_PANEL` / `RECORD_PAGE` radios, same two causes.
+- 1 missing/extra pair: `System settings · Sunday` versus `Monday`. This is fixture data, not a
+  layout defect: the reference user has `calendarStartDay` null, ours has `"MONDAY"`. With an empty
+  stored value `calendar_start_day_text` (`settings.rs:789-794`) takes the same system branch and
+  renders `System settings · ` plus the Intl-detected first day.
+
+Fixed this round, all inside the owned files: the tiles, previews, segments, inner content box and
+field triggers use `borderRadius.md` as Twenty does instead of `lg`
+(`settings-leaf.css:434`, `:447`, `:456-477`, `:496`, `:626`), the hover growth is rescoped to
+`.appearance-tile:hover .appearance-content` (`:515-520`), both reduced-motion blocks are in
+(`:544-549`, `:818-822`), the badge carries `#fff` and Arial 700 / 11 px (`:588-605`), and the
+record-open rows now follow the reference card semantics — `overflow: hidden` root, per-row
+`padding: var(--t-spacing-4)`, `:not(:last-child)` border, and an overlay `<label>` that owns the row
+click (`:658-700`).
+
+Wiring: `NavigationFields` (`settings.rs:1229-1258`) keeps the selection in a local
+`RwSignal<Option<String>>` that falls back to the `currentUser.openRecordIn` wire value, and
+`RecordOpenRow` (`:1159`) renders a real `<input type="radio" name="open-record-in-preference">`
+wired through `on_select`, with the row overlay label bound to it — so choosing a row moves the check
+and the dot without navigating or writing to the server, matching the reference's behaviour while the
+wire field stays read-only (open item 5). The appearance tiles were already wired the same way.
 
 ### Kanban-hardening replay verdicts (replay-kanban-hardening lane, 2026-12-01)
 

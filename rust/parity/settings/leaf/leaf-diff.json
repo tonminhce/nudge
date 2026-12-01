@@ -1,5 +1,896 @@
 [
   {
+    "route": "settings-profile",
+    "leaves": {
+      "reference": 300,
+      "nudge": 30
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 222px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "5575px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 112.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "941px"
+      },
+      "delta": {}
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "app-header",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 48
+          },
+          "bg": "color(display-p3 1 1 1)"
+        },
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 440,
+            "y": 48,
+            "w": 985,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "button",
+        "kind": "button",
+        "count": 92
+      },
+      {
+        "node": "Upload",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Remove",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "First Name",
+        "kind": "label",
+        "count": 1
+      },
+      {
+        "node": "Parity",
+        "kind": "input",
+        "count": 1
+      },
+      {
+        "node": "Last Name",
+        "kind": "label",
+        "count": 1
+      },
+      {
+        "node": "Probe",
+        "kind": "input",
+        "count": 1
+      },
+      {
+        "node": "parity-probe-55ec671a@refhq.test",
+        "kind": "input",
+        "count": 1
+      },
+      {
+        "node": "Change Password",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Chrome on macOS",
+        "kind": "text",
+        "count": 81
+      },
+      {
+        "node": "Last active now · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "This device",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active half a minute ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 1 minute ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 2 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "Last active 4 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 3
+      },
+      {
+        "node": "Last active 5 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 6 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 3
+      },
+      {
+        "node": "Unknown device",
+        "kind": "text",
+        "count": 10
+      },
+      {
+        "node": "Last active 7 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "Last active 10 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 11 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 12 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 14 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 17 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 25 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 28 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 30 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 31 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 32 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 33 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 40 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 43 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 44 minutes ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active about 1 hour ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 9
+      },
+      {
+        "node": "Last active about 2 hours ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 12
+      },
+      {
+        "node": "Last active about 3 hours ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 9
+      },
+      {
+        "node": "Last active about 4 hours ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 30
+      },
+      {
+        "node": "Last active about 5 hours ago · ::ffff:192.168.65.1",
+        "kind": "text",
+        "count": 2
+      }
+    ],
+    "extra": [
+      {
+        "node": "Upload",
+        "kind": "button",
+        "count": 1
+      },
+      {
+        "node": "Remove",
+        "kind": "button",
+        "count": 1
+      },
+      {
+        "node": "label",
+        "kind": "label",
+        "count": 2
+      },
+      {
+        "node": "First Name",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "input",
+        "kind": "input",
+        "count": 2
+      },
+      {
+        "node": "Last Name",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "probe@local.test",
+        "kind": "input",
+        "count": 1
+      },
+      {
+        "node": "Change Password",
+        "kind": "button",
+        "count": 1
+      },
+      {
+        "node": "Danger zone",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Delete account and all the associated data",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Delete account",
+        "kind": "button",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "Picture",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 72,
+            "nudge": 120
+          }
+        }
+      },
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "borderRadius": {
+            "reference": "16px",
+            "nudge": "32px"
+          }
+        },
+        "geometry": {
+          "y": {
+            "reference": 104,
+            "nudge": 152
+          }
+        }
+      },
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "padding": {
+            "reference": "0px 8px",
+            "nudge": "0px"
+          },
+          "borderRadius": {
+            "reference": "16px",
+            "nudge": "32px"
+          },
+          "gap": {
+            "reference": "normal",
+            "nudge": "4px"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 80,
+            "nudge": 32
+          },
+          "left": {
+            "reference": 84,
+            "nudge": 664
+          },
+          "y": {
+            "reference": 104,
+            "nudge": 453
+          }
+        }
+      },
+      {
+        "text": "We support your square PNGs, JPEGs and GIFs under 10MB",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "w": {
+            "reference": 612,
+            "nudge": 313
+          },
+          "y": {
+            "reference": 148,
+            "nudge": 196
+          }
+        }
+      },
+      {
+        "text": "Name",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 204,
+            "nudge": 252
+          }
+        }
+      },
+      {
+        "text": "Your name as it will be displayed",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 228,
+            "nudge": 276
+          }
+        }
+      },
+      {
+        "text": "Email",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 346,
+            "nudge": 394
+          }
+        }
+      },
+      {
+        "text": "The email associated to your account",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 370,
+            "nudge": 418
+          }
+        }
+      },
+      {
+        "text": "Two Factor Authentication",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 469,
+            "nudge": 517
+          }
+        }
+      },
+      {
+        "text": "Enhances security by requiring a code along with your password",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 493,
+            "nudge": 541
+          }
+        }
+      },
+      {
+        "text": "/settings/profile/two-factor-authentication/TOTP",
+        "kind": "link",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 530,
+            "nudge": 578
+          }
+        }
+      },
+      {
+        "text": "Authenticator App",
+        "kind": "text",
+        "style": {
+          "gap": {
+            "reference": "8px",
+            "nudge": "normal"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 519,
+            "nudge": 543
+          },
+          "y": {
+            "reference": 542,
+            "nudge": 590
+          }
+        }
+      },
+      {
+        "text": "Deactivated",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "left": {
+            "reference": 584,
+            "nudge": 591
+          },
+          "y": {
+            "reference": 542,
+            "nudge": 590
+          }
+        }
+      },
+      {
+        "text": "Change Password",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 603,
+            "nudge": 651
+          }
+        }
+      },
+      {
+        "text": "Receive an email containing password update link",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 627,
+            "nudge": 675
+          }
+        }
+      },
+      {
+        "text": "Devices",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 726,
+            "nudge": 774
+          }
+        }
+      },
+      {
+        "text": "Devices with an active session on your account",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 750,
+            "nudge": 798
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "settings-community",
+    "leaves": {
+      "reference": 24,
+      "nudge": 14
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 229.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "815.344px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 120px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "472.5px"
+      },
+      "delta": {}
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "app-header",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 48
+          },
+          "bg": "color(display-p3 1 1 1)"
+        },
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 440,
+            "y": 48,
+            "w": 1000,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "label",
+        "kind": "label",
+        "count": 4
+      },
+      {
+        "node": "Inbox",
+        "kind": "label",
+        "count": 1
+      },
+      {
+        "node": "Share AI chat threads with teammates and triage them from a shared inbox",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "on",
+        "kind": "input",
+        "count": 2
+      },
+      {
+        "node": "New REST Metadata API Format",
+        "kind": "label",
+        "count": 1
+      },
+      {
+        "node": "Return objects and fields from /rest/metadata without the legacy data.objects / data.fields wrapper. The legacy format will be discontinued on November 15, 2026.",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [],
+    "deltas": [
+      {
+        "text": "Join the community",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 256,
+            "nudge": 120
+          }
+        }
+      },
+      {
+        "text": "Stay up to date with product news and community updates.",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 280,
+            "nudge": 144
+          }
+        }
+      },
+      {
+        "text": "https://discord.com/invite/cx5n4Jzs57",
+        "kind": "link",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 317,
+            "nudge": 181
+          }
+        }
+      },
+      {
+        "text": "Join our Discord",
+        "kind": "text",
+        "style": {
+          "gap": {
+            "reference": "8px",
+            "nudge": "normal"
+          }
+        },
+        "geometry": {
+          "y": {
+            "reference": 329,
+            "nudge": 193
+          }
+        }
+      },
+      {
+        "text": "https://x.com/twentycrm",
+        "kind": "link",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 317,
+            "nudge": 181
+          }
+        }
+      },
+      {
+        "text": "Follow us on X",
+        "kind": "text",
+        "style": {
+          "gap": {
+            "reference": "8px",
+            "nudge": "normal"
+          }
+        },
+        "geometry": {
+          "y": {
+            "reference": 329,
+            "nudge": 193
+          }
+        }
+      },
+      {
+        "text": "Partners",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 390,
+            "nudge": 254
+          }
+        }
+      },
+      {
+        "text": "Hire a partner to help you implement and customize Twenty.",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 414,
+            "nudge": 278
+          }
+        }
+      },
+      {
+        "text": "https://twenty.com/partners/list",
+        "kind": "link",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 450,
+            "nudge": 314
+          }
+        }
+      },
+      {
+        "text": "Browse partners",
+        "kind": "text",
+        "style": {
+          "gap": {
+            "reference": "8px",
+            "nudge": "normal"
+          }
+        },
+        "geometry": {
+          "y": {
+            "reference": 462,
+            "nudge": 326
+          }
+        }
+      },
+      {
+        "text": "Features",
+        "kind": "heading",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 523,
+            "nudge": 387
+          }
+        }
+      },
+      {
+        "text": "Try our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.",
+        "kind": "text",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 547,
+            "nudge": 411
+          }
+        }
+      },
+      {
+        "text": "https://twenty.com/releases",
+        "kind": "link",
+        "style": {},
+        "geometry": {
+          "y": {
+            "reference": 742,
+            "nudge": 448
+          }
+        }
+      },
+      {
+        "text": "Read changelog",
+        "kind": "text",
+        "style": {
+          "gap": {
+            "reference": "8px",
+            "nudge": "normal"
+          }
+        },
+        "geometry": {
+          "y": {
+            "reference": 754,
+            "nudge": 460
+          }
+        }
+      }
+    ]
+  },
+  {
     "route": "settings-experience",
     "leaves": {
       "reference": 49,
@@ -169,16 +1060,7 @@
       {
         "text": "label",
         "kind": "label",
-        "style": {
-          "color": {
-            "reference": "color(display-p3 0.4 0.4 0.4)",
-            "nudge": "color(display-p3 0.2 0.2 0.2)"
-          },
-          "padding": {
-            "reference": "0px",
-            "nudge": "16px"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 506,
@@ -189,12 +1071,7 @@
       {
         "text": "label",
         "kind": "label",
-        "style": {
-          "color": {
-            "reference": "color(display-p3 0.4 0.4 0.4)",
-            "nudge": "color(display-p3 0.2 0.2 0.2)"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 522,
@@ -205,36 +1082,18 @@
       {
         "text": "label",
         "kind": "label",
-        "style": {
-          "color": {
-            "reference": "color(display-p3 0.4 0.4 0.4)",
-            "nudge": "color(display-p3 0.2 0.2 0.2)"
-          },
-          "padding": {
-            "reference": "0px",
-            "nudge": "16px"
-          }
-        },
+        "style": {},
         "geometry": {
-          "h": {
-            "reference": 72,
-            "nudge": 73
-          },
           "y": {
             "reference": 579,
-            "nudge": 626
+            "nudge": 627
           }
         }
       },
       {
         "text": "label",
         "kind": "label",
-        "style": {
-          "color": {
-            "reference": "color(display-p3 0.4 0.4 0.4)",
-            "nudge": "color(display-p3 0.2 0.2 0.2)"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 595,
@@ -245,12 +1104,7 @@
       {
         "text": "Aa",
         "kind": "text",
-        "style": {
-          "borderRadius": {
-            "reference": "16px 0px 0px",
-            "nudge": "32px 0px 0px"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 127,
@@ -261,12 +1115,7 @@
       {
         "text": "Aa",
         "kind": "text",
-        "style": {
-          "borderRadius": {
-            "reference": "16px 0px 0px",
-            "nudge": "32px 0px 0px"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 127,
@@ -277,12 +1126,7 @@
       {
         "text": "Aa",
         "kind": "text",
-        "style": {
-          "borderRadius": {
-            "reference": "16px 0px 0px",
-            "nudge": "32px 0px 0px"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 127,
@@ -293,12 +1137,7 @@
       {
         "text": "Aa",
         "kind": "text",
-        "style": {
-          "borderRadius": {
-            "reference": "16px 0px 0px",
-            "nudge": "32px 0px 0px"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 127,
@@ -309,12 +1148,7 @@
       {
         "text": "Aa",
         "kind": "text",
-        "style": {
-          "borderRadius": {
-            "reference": "16px 0px 0px",
-            "nudge": "32px 0px 0px"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 127,
@@ -334,11 +1168,7 @@
         "geometry": {
           "left": {
             "reference": -475,
-            "nudge": 0
-          },
-          "y": {
-            "reference": 0,
-            "nudge": 152
+            "nudge": -585
           }
         }
       },
@@ -365,11 +1195,7 @@
         "geometry": {
           "left": {
             "reference": -475,
-            "nudge": 178
-          },
-          "y": {
-            "reference": 0,
-            "nudge": 152
+            "nudge": -585
           }
         }
       },
@@ -396,11 +1222,7 @@
         "geometry": {
           "left": {
             "reference": -475,
-            "nudge": 356
-          },
-          "y": {
-            "reference": 0,
-            "nudge": 152
+            "nudge": -585
           }
         }
       },
@@ -418,12 +1240,7 @@
       {
         "text": "Enterprise only",
         "kind": "text",
-        "style": {
-          "color": {
-            "reference": "rgb(255, 255, 255)",
-            "nudge": "color(display-p3 1 1 1)"
-          }
-        },
+        "style": {},
         "geometry": {
           "y": {
             "reference": 108,
@@ -447,11 +1264,7 @@
         "geometry": {
           "left": {
             "reference": -475,
-            "nudge": 534
-          },
-          "y": {
-            "reference": 0,
-            "nudge": 152
+            "nudge": -585
           }
         }
       },
@@ -559,10 +1372,6 @@
         "kind": "text",
         "style": {},
         "geometry": {
-          "w": {
-            "reference": 579,
-            "nudge": 578
-          },
           "y": {
             "reference": 523,
             "nudge": 571
@@ -574,10 +1383,6 @@
         "kind": "text",
         "style": {},
         "geometry": {
-          "w": {
-            "reference": 579,
-            "nudge": 578
-          },
           "y": {
             "reference": 547,
             "nudge": 595
@@ -605,10 +1410,6 @@
         "kind": "text",
         "style": {},
         "geometry": {
-          "w": {
-            "reference": 579,
-            "nudge": 578
-          },
           "y": {
             "reference": 596,
             "nudge": 644
@@ -620,10 +1421,6 @@
         "kind": "text",
         "style": {},
         "geometry": {
-          "w": {
-            "reference": 579,
-            "nudge": 578
-          },
           "y": {
             "reference": 620,
             "nudge": 668

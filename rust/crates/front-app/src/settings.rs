@@ -1162,10 +1162,13 @@ fn RecordOpenRow(
     description: &'static str,
     preview: &'static str,
     selected: bool,
+    on_select: Callback<&'static str>,
 ) -> impl IntoView {
     let side_panel = preview == "side";
+    let input_id = format!("record-open-in-{preview}");
     view! {
-        <label class="record-open-row">
+        <div class="record-open-row">
+            <label class="record-open-action" for=input_id.clone()></label>
             <label class="record-open-header">
                 <div class="record-open-media">
                     <div class="record-open-canvas">
@@ -1191,14 +1194,16 @@ fn RecordOpenRow(
                         <span class="record-open-dot"></span>
                     </span>
                     <input
+                        id=input_id
                         type="radio"
                         name="open-record-in-preference"
                         value=value
                         checked=selected
+                        on:change=move |_| on_select.run(value)
                     />
                 </span>
             </label>
-        </label>
+        </div>
     }
 }
 
@@ -1222,15 +1227,19 @@ fn InterfaceFields(user: RwSignal<Option<Value>>) -> impl IntoView {
 
 #[component]
 fn NavigationFields(user: RwSignal<Option<Value>>) -> impl IntoView {
+    let choice: RwSignal<Option<String>> = RwSignal::new(None);
+    let select = Callback::new(move |value: &'static str| choice.set(Some(value.to_string())));
     view! {
         <div class="record-open-card">
             {move || {
                 let stored = setting_text(user, "openRecordIn");
+                let chosen = choice.get();
+                let current = chosen.as_deref().unwrap_or(stored.as_str());
                 RECORD_OPEN_TARGETS
                     .iter()
                     .map(|(value, title, description, preview)| {
                         let (value, title, description, preview) = (*value, *title, *description, *preview);
-                        let selected = stored == value;
+                        let selected = current == value;
                         view! {
                             <RecordOpenRow
                                 value=value
@@ -1238,6 +1247,7 @@ fn NavigationFields(user: RwSignal<Option<Value>>) -> impl IntoView {
                                 description=description
                                 preview=preview
                                 selected=selected
+                                on_select=select
                             />
                         }
                     })
