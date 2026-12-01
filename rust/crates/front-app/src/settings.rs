@@ -4217,6 +4217,11 @@ mod tests {
                 "{selector} grid wrong: {rule}"
             );
         }
+        let chip = css
+            .split(".roles-app-chip {")
+            .nth(1)
+            .and_then(|rest| rest.split('}').next())
+            .unwrap_or_default();
         let media = css
             .split(".roles-app-chip-media {")
             .nth(1)

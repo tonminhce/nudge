@@ -59,6 +59,7 @@ use front_ui::icons::IconSearch;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
+use futures_util::try_join;
 use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
@@ -168,7 +169,7 @@ fn row_keydown_activates(key: &str, target_is_control: bool) -> bool {
     is_row_activation_key(key) && !target_is_control
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum RecordSort {
     NameAsc,
     NameDesc,
@@ -351,6 +352,15 @@ fn virtual_rows(
         .enumerate()
         .map(|(offset, record)| (start + offset, record))
         .collect()
+}
+
+fn load_signature(plural: &str, search: &str, sort: RecordSort, rules: &[FilterRule]) -> String {
+    let rules = rules
+        .iter()
+        .map(|rule| format!("{rule:?}"))
+        .collect::<Vec<_>>()
+        .join(";");
+    format!("{plural}|{search}|{sort:?}|{rules}")
 }
 
 #[component]
@@ -779,6 +789,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let total_count = RwSignal::new(0_i64);
     let object_total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
+    let appending = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
     let load_failed = RwSignal::new(false);
     let search = RwSignal::new(String::new());
@@ -812,6 +823,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let create_options_trigger_ref = NodeRef::<leptos::html::Button>::new();
     let revision = RwSignal::new(0_usize);
     let load_generation = RwSignal::new(0_usize);
+    let last_load_signature = RwSignal::new(String::new());
     let active_scan = RwSignal::new_local(None::<RecordScanCancellation>);
     #[cfg(target_arch = "wasm32")]
     let stream_session = RwSignal::new(None::<EventStreamSession>);
@@ -881,10 +893,12 @@ pub fn RecordIndexPage() -> impl IntoView {
         let query = applied_search.get();
         let rules = applied_filters.get();
         let sort = sort.get();
-        loading.set(true);
+        let signature = load_signature(plural.as_str(), &query, sort, &rules);
+        let silent_refresh =
+            signature == last_load_signature.get_untracked() && !records.get_untracked().is_empty();
+        last_load_signature.set(signature);
         error.set(None);
         load_failed.set(false);
-        records.set(Vec::new());
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
         selection_permissions_loading.set(false);
@@ -894,7 +908,11 @@ pub fn RecordIndexPage() -> impl IntoView {
         kanban_group_pages.set(Vec::new());
         kanban_more_group.set(None);
         kanban_relation_group_labels.set(HashMap::new());
-        scroll_top.set(0);
+        if !silent_refresh {
+            loading.set(true);
+            records.set(Vec::new());
+            scroll_top.set(0);
+        }
         let metadata_cache = metadata_cache.clone();
         crate::app::spawn_scoped(async move {
             let result = async {
@@ -1019,25 +1037,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                         &group_query,
                         group_values.clone(),
                         &cancellation,
-                    )
-                    .await?;
+                    );
+                    let total_count =
+                        load_record_total_count(&token, &object, filter.clone(), &cancellation);
+                    let (group_pages, total_count) = try_join!(group_pages, total_count)?;
                     LoadedRecordPage {
                         records: group_pages
                             .iter()
                             .flat_map(|page| page.records.clone())
                             .collect(),
                         cursor: None,
-                        total_count: load_record_total_count(
-                            &token,
-                            &object,
-                            filter.clone(),
-                            &cancellation,
-                        )
-                        .await?,
+                        total_count,
                         group_pages,
                     }
                 } else {
-                    let response = load_records_cancellable(
+                    let page_request = load_records_cancellable(
                         &token,
                         &object,
                         RecordPageArgs {
@@ -1047,11 +1061,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                             ..Default::default()
                         },
                         &cancellation,
-                    )
-                    .await?;
-                    let total_count =
-                        load_record_total_count(&token, &object, filter.clone(), &cancellation)
-                            .await?;
+                    );
+                    let count_request =
+                        load_record_total_count(&token, &object, filter.clone(), &cancellation);
+                    let (response, total_count) = try_join!(page_request, count_request)?;
                     LoadedRecordPage {
                         records: records_from_response(&response, &object.name_plural),
                         cursor: end_cursor(&response, &object.name_plural),
@@ -1347,7 +1360,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let Some(cancellation) = active_scan.get_untracked() else {
             return;
         };
-        if loading.get() {
+        if loading.get() || appending.get() {
             return;
         }
         let depth = usize::from(columns.get_untracked().iter().any(|field| {
@@ -1357,7 +1370,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
         }));
         let generation = load_generation.get_untracked();
-        loading.set(true);
+        appending.set(true);
         crate::app::spawn_scoped(async move {
             let result = load_records_cancellable(
                 &token,
@@ -1381,11 +1394,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                         records.extend(records_from_response(&response, &object.name_plural));
                     });
                     cursor.set(end_cursor(&response, &object.name_plural));
-                    loading.set(false);
+                    appending.set(false);
                 }
                 Err(message) => {
                     error.set(Some(message));
-                    loading.set(false);
+                    appending.set(false);
                 }
             }
         });
@@ -3004,8 +3017,8 @@ pub fn RecordIndexPage() -> impl IntoView {
                             }
                         }}</span>
                         <button class="t-button" data-variant="outline" data-color="neutral" data-size="md"
-                            disabled=move || loading.get() || cursor.get().is_none() on:click=move |_| load_more()>
-                            {move || if loading.get() { "Loading..." } else { "Load more" }}
+                            disabled=move || loading.get() || appending.get() || cursor.get().is_none() on:click=move |_| load_more()>
+                            {move || if appending.get() { "Loading..." } else { "Load more" }}
                         </button>
                     </div>
                 </Show>
@@ -4246,7 +4259,8 @@ mod tests {
         );
         assert!(
             !html.contains("Loading records"),
-            "the loading state shows row slots, not a text label"        );
+            "the loading state shows row slots, not a text label"
+        );
     }
 
     #[test]
