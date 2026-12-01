@@ -193,6 +193,22 @@ pub fn WorkspaceLayout() -> impl IntoView {
                 </aside>
                 <main class="workspace-main"><Outlet /></main>
                 <RoutedRecordSidePanel />
+                <div class="mobile-nav-bar">
+                    <nav class="mobile-nav-pill">
+                        <A href="/getting-started" attr:class="mobile-nav-button" attr:aria-label="Home">
+                            <IconHome size=20 color=FONT_TERTIARY />
+                        </A>
+                        <span class="mobile-nav-separator"></span>
+                        <button
+                            type="button"
+                            class="mobile-nav-button"
+                            aria-label="Search"
+                            on:click=move |_| command_menu_open.set(true)
+                        >
+                            <IconSearch size=20 color=FONT_TERTIARY />
+                        </button>
+                    </nav>
+                </div>
             </div>
         </Show>
     }

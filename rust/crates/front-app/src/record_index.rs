@@ -14,9 +14,11 @@ use front_core::record_fields::is_field_supported;
 use front_core::record_fields::record_cell_content;
 use front_core::record_fields::searchable_fields;
 use front_core::record_fields::shows_record_table_footer;
+use front_core::record_fields::table_fields;
 use front_core::record_fields::view_picker_count_label;
 use front_core::record_fields::CellAvatarShape;
 use front_core::record_fields::CellContent;
+use front_core::record_fields::DEFAULT_RECORD_COLUMN_WIDTH;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::register_event_query;
 #[cfg(target_arch = "wasm32")]
@@ -43,12 +45,15 @@ use front_ui::components::MenuItemDef;
 use front_ui::components::Modal;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
+use front_ui::icons::color::object_icon_color;
 use front_ui::icons::color::GRAY8;
 use front_ui::icons::icon_def;
+use front_ui::icons::object_icon;
 use front_ui::icons::render_icon;
 use front_ui::icons::Icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
+use front_ui::icons::IconDotsVertical;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
@@ -582,8 +587,23 @@ fn record_table_add_new_row(on_add: UnsyncCallback<()>) -> AnyView {
     .into_any()
 }
 
-fn record_index_title(icon: AnyView, title: String) -> AnyView {
-    view! { <div class="record-title">{icon}<h1>{title}</h1></div> }.into_any()
+fn record_index_title(
+    icon: AnyView,
+    title: String,
+    on_command_menu: UnsyncCallback<()>,
+) -> AnyView {
+    view! {
+        <div class="record-title">{icon}<h1>{title}</h1></div>
+        <button
+            type="button"
+            class="record-title-kebab"
+            aria-label="Command Menu"
+            on:click=move |_| on_command_menu.run(())
+        >
+            <IconDotsVertical size=16 />
+        </button>
+    }
+    .into_any()
 }
 
 fn record_table_head(
@@ -707,6 +727,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let records = RwSignal::new(Vec::<Value>::new());
     let metadata = RwSignal::new(None::<RecordMetadata>);
     let columns = RwSignal::new(Vec::<FieldMetadata>::new());
+    let column_widths = RwSignal::new(Vec::<usize>::new());
     let label_field_id = RwSignal::new(None::<String>);
     let create_fields = RwSignal::new(Vec::<FieldMetadata>::new());
     let create_draft = RwSignal::new(Map::<String, Value>::new());
@@ -885,6 +906,23 @@ pub fn RecordIndexPage() -> impl IntoView {
                     .into_iter()
                     .cloned()
                     .collect::<Vec<_>>();
+                let widths = table_fields(
+                    &object,
+                    &record_metadata.view_metadata,
+                    selected_view_id.as_deref(),
+                )
+                .iter()
+                .map(|column| (column.field.id.clone(), column.width))
+                .collect::<HashMap<_, _>>();
+                let field_widths = fields
+                    .iter()
+                    .map(|field| {
+                        widths
+                            .get(&field.id)
+                            .copied()
+                            .unwrap_or(DEFAULT_RECORD_COLUMN_WIDTH)
+                    })
+                    .collect::<Vec<_>>();
                 let depth = usize::from(
                     fields.iter().any(field_has_many_to_one_relation)
                         || group_field
@@ -1001,6 +1039,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     page,
                     order_by,
                     fields,
+                    field_widths,
                     selected_view_id,
                     selected_view_type,
                     filter,
@@ -1019,6 +1058,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     page,
                     order_by,
                     fields,
+                    field_widths,
                     next_view_id,
                     next_view_type,
                     filter,
@@ -1049,6 +1089,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                             .map(|field| field.id.clone()),
                     );
                     columns.set(fields);
+                    column_widths.set(field_widths);
                     metadata.set(Some(RecordMetadata {
                         objects: vec![object],
                         view_metadata,
@@ -1802,18 +1843,40 @@ pub fn RecordIndexPage() -> impl IntoView {
             .unwrap_or_else(|| String::from("Record"))
     };
     let icon = move || -> AnyView {
-        match plural().as_str() {
-            "companies" => view! { <IconBuildingSkyscraper size=20 /> }.into_any(),
-            _ => view! { <IconUsers size=20 /> }.into_any(),
-        }
+        let Some(object) = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned())
+        else {
+            return view! { <IconUsers size=20 /> }.into_any();
+        };
+        let Some(name) = object.icon.as_deref().and_then(object_icon) else {
+            return view! { <IconBuildingSkyscraper size=20 /> }.into_any();
+        };
+        let Some(def) = icon_def(name) else {
+            return view! { <IconUsers size=20 /> }.into_any();
+        };
+        let color = object_icon_color(&object.name_singular, None, object.is_system);
+        let markup = render_icon(def, 16, IconStroke::Md, &color);
+        view! { <span class="record-title-icon" inner_html=markup /> }.into_any()
     };
     let rows = move || {
         records.with(|records| virtual_rows(records, scroll_top.get(), viewport_height.get()))
     };
     let table_style = move || {
         let count = columns.get().len().max(1);
+        let widths = column_widths.get();
+        let rest = widths
+            .iter()
+            .skip(1)
+            .map(|width| format!("{width}px"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let rest_sum: usize = widths.iter().skip(1).sum();
         format!(
-            "--record-columns: 32px repeat({count}, minmax(160px, 1fr)) 32px; --record-min-width: {}px;",
+            "--record-columns: 32px repeat({count}, minmax(160px, 1fr)) 32px; \
+             --record-min-width: {}px; \
+             --record-field-widths-rest: {rest}; \
+             --record-fields-sum: {rest_sum}px;",
             count * 160 + 64
         )
     };
@@ -2136,12 +2199,26 @@ pub fn RecordIndexPage() -> impl IntoView {
                             .label_identifier_field()
                             .map(|field| field.id.clone()),
                     );
-                    columns.set(
-                        fields_for_view(object, &metadata.view_metadata, &view.id)
-                            .into_iter()
-                            .cloned()
+                    let fields = fields_for_view(object, &metadata.view_metadata, &view.id)
+                        .into_iter()
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    let widths = table_fields(object, &metadata.view_metadata, Some(&view.id))
+                        .iter()
+                        .map(|column| (column.field.id.clone(), column.width))
+                        .collect::<HashMap<_, _>>();
+                    column_widths.set(
+                        fields
+                            .iter()
+                            .map(|field| {
+                                widths
+                                    .get(&field.id)
+                                    .copied()
+                                    .unwrap_or(DEFAULT_RECORD_COLUMN_WIDTH)
+                            })
                             .collect(),
                     );
+                    columns.set(fields);
                 }
             }
         } else {
@@ -2350,7 +2427,14 @@ pub fn RecordIndexPage() -> impl IntoView {
                 view! { <PageTitle title=move || label.clone() /> }
             }))}
             <header class="record-index-header">
-                {move || record_index_title(icon(), title())}
+                {move || {
+                    let command_menu_open = expect_context::<RwSignal<bool>>();
+                    record_index_title(
+                        icon(),
+                        title(),
+                        UnsyncCallback::new(move |_: ()| command_menu_open.set(true)),
+                    )
+                }}
             </header>
             <Show when=move || view_type.get() == RecordViewType::Table && !selected_records.with(|records| records.is_empty()) fallback=|| view! { <span /> }>
                 <div class="record-selection-toolbar" role="status" aria-live="polite">
@@ -3410,6 +3494,7 @@ mod tests {
             record_index_title(
                 view! { <span class="title-icon" /> }.into_any(),
                 String::from("People"),
+                UnsyncCallback::new(|_: ()| {}),
             )
             .into_view()
             .to_html()
