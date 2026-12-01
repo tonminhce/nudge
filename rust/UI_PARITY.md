@@ -2403,3 +2403,81 @@ load-failure variant because the fresh admin workspace has no permission denial 
 configured `remoteProbe` — workspace content, not markup (the other four sweep states match
 their 2026-12-01 text byte-for-byte). The reference server binary was verified byte-equal on
 all server crates between b843521 and local main b9aa31e9 before reuse.
+
+### App-header band + drawer header close-out (feature/app-header-band lane, 2026-12-01)
+
+Closes the two shell-band residuals: open item 11 of the Experience leaf section (the +48 px
+app-header offset on settings) and residual 1 of the drawer-content section (the header band).
+Owns only `crates/front-app/src/layout.rs`, `crates/front-app/assets/drawer-tabs.css` and
+`tools/capture-settings-leaf.mjs`/`tools/diff-settings-leaf.mjs`. `style.css`, `settings.rs` and
+`settings-leaf.css` are untouched.
+
+Measurement setup. Reference is the read-only Twenty 2.61.0 at
+`http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (login through the form, no writes). The lane
+bundle is a debug `trunk build` of this worktree served by a second read-only `nudge-server` on
+`NODE_PORT=3061` with `NUDGE_FRONTEND_DIST`, sharing `/tmp/nudge-server.env` and the
+`nudge_ui_parity` database, token minted by `tools/mint-drawer-token.py` against `:3061`. Settings
+node map via `tools/capture-settings-leaf.mjs` (`LEAF_MAX_NODES=900`) + `tools/diff-settings-leaf.mjs`
+over `{profile, community, experience}`; drawer band via `tools/measure-drawer-geometry.mjs`
+(1440×700) + `tools/compare-drawer-regions.py` (tolerance 8). Artifacts:
+`parity/settings/leaf/{reference,nudge}-settings-*.{json,png}` + regenerated `leaf-diff.{md,json}`,
+`/tmp/apphdr-ref-drawer.{json,png}`, `/tmp/apphdr-port-drawer2.{json,png}`, and the two region JSONs.
+
+**1. App-header band offset (the +48 group) — gone.** The port stacked two content-column bands on
+every `/settings*` route: the global `.app-header` (`style.css:301` grid row 1, 48 px) plus the page's
+own `.settings-page-header` pushed to y=48 inside `.workspace-main` (row 2). The reference renders a
+single content-column header at y=0..48 and page body from y=72 (reference `Appearance` heading y=72;
+`/tmp/apphdr-ref-drawer.json` `appBar` on `/objects/people` = `s11skfdf` 0..48, reference settings
+topBar `s11skfdf` x=221 y=0). Fix: a route class `is-settings-view` on `.workspace-shell`
+(`layout.rs:258`, driven by the existing `is_settings_tab` memo) and two rules under
+`@media (min-width: 769px)` (`drawer-tabs.css:106`, `:110`) that hide `.app-header` and span
+`.workspace-main` to `grid-row: 1 / -1`, so the settings content starts at the reference y. Records
+route is unchanged — its app-header still fills the 0..48 band (port `/objects/people` appBar is still
+`app-header` y=0 w=1220, so the records content stays at y=48 = reference).
+
+Measured (settings node map, uniform +48 y-delta group):
+
+| route | +48 nodes before | after | settings topBars before | after |
+| --- | --- | --- | --- | --- |
+| experience | 44 | 0 | app-header@0 + settings-page-header@48 | settings-page-header@0 |
+| profile | (band present) | band gone | app-header@0 + settings-page-header@48 | settings-page-header@0 |
+| community | (band present) | band gone | app-header@0 + settings-page-header@48 | settings-page-header@0 |
+
+Experience leaf anchors: `Appearance` 120 → 72 (ref 72), `Light` 240 → 192 (ref 192), `Calendar start
+day` 1056 → 1008 (ref 1008). The remaining profile deltas (4 nodes, negative: -7394, +43) and community
+deltas (14 nodes, negative: -342, -184) are content/scroll-driven (port pages carry 34/14 nodes against
+the reference fixtures' 586/24), not the header band; they are outside the experience leaf's 49/49
+pairing.
+
+**2. Drawer header band (node-for-node).** Re-measured the reference header band live. Reference:
+switcher pill x=8 y=9.5 154×28 r=16, avatar 12×15.5 16×16 **r=4** workspace-tinted, name "My Workspace"
+93.33, chevron x=137.33 w=16; then two 24×24 r=16 icon-14 `color(p3 .4)` actions — Search x=162 and
+Collapse sidebar x=188 (order Search→Collapse), `strockt` actions container 162..212. The port already
+matched on node count, order, positions, sizes, radius and icon colour (the drawer-content lane). The
+one geometry gap: the port's chevron `svg` flex-shrunk to **14.09 px** wide (reference 16) because the
+fixed 154 px pill let the longer `"Nudge workspace"` literal crowd it out. Fix: ellipsis-truncate the
+switcher name and pin the chevron (`drawer-tabs.css:139` `> span:not(.workspace-avatar)` min-width 0 +
+overflow ellipsis, `:147` `svg { flex-shrink: 0 }`); `title="Search"` added to the search action
+(`layout.rs:288`) so it carries a tooltip like the collapse action and the reference. After: chevron is
+16.0 px. Header-band pixel delta (reference `/tmp/apphdr-ref-drawer.png` vs port, tolerance 8) fell
+14.98 % → **10.34 %**, drawer column 2.76 % → 2.45 %, and the tab strip / row-1 / edge bands stayed
+0.00 % (no regression). The tab strip and Opened/Workspace sections from the drawer-content lane are
+untouched.
+
+Residuals, with the file:line that owns them (all outside this lane's markup or fixture-bound):
+
+1. The remaining 10.34 % header band is workspace-name text: the port literal `"Nudge workspace"`
+   (`layout.rs:282`) vs the reference fixture `"My Workspace"`, and the seed-derived chevron x (port
+   142 vs ref 137.33, both 16 px) — same open item as drawer-content residual 1, converging only when
+   the name comes from `currentUser` metadata (server-side), not a CSS change.
+2. Avatar tint: reference workspace avatar samples a seeded `color(p3 .975 .866 .904)`, the port keeps
+   flat `--t-background-tertiary` (`.945`) — Twenty's `WorkspaceAvatar` seed is a separate port, and the
+   initial glyph differs ("N" vs "M") anyway.
+3. `rows rest` 2.38 % and `section 2` 0.50 % unchanged (port lists its real object rows under Workspace,
+   the reference fixture's Workspace section is empty) — the sanctioned fallback, drawer-content
+   residual 2.
+
+Gate: `cargo fmt --all` clean; `cargo test -j 2 -p nudge-front-app` 239 passed / 0 failed, zero
+warnings; `trunk build` (wasm, the served target) succeeds warning-free. Note: `cargo build -p
+nudge-front-app` on the host target fails with a pre-existing `queries overflow the depth limit`
+(leptos wasm CSR bin — reproduced byte-for-byte on unmodified main, unrelated to this lane).

@@ -103,6 +103,15 @@
     border-left: 1px solid var(--t-border-color-medium);
   }
 
+  .workspace-shell.is-settings-view .app-header {
+    display: none;
+  }
+
+  .workspace-shell.is-settings-view .workspace-main {
+    grid-column: 2 / -1;
+    grid-row: 1 / -1;
+  }
+
   .drawer-header {
     align-items: center;
     border-bottom: 1px solid var(--t-border-color-medium);
@@ -125,6 +134,18 @@
 
   .drawer-header .workspace-switcher:hover {
     background: var(--t-background-transparent-lighter);
+  }
+
+  .drawer-header .workspace-switcher > span:not(.workspace-avatar) {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .drawer-header .workspace-switcher svg {
+    flex-shrink: 0;
   }
 
   .drawer-header .workspace-avatar {
