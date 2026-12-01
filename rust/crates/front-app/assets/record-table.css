@@ -116,6 +116,7 @@ html {
 }
 
 .record-table-add-new-row .record-table-add-new > .record-table-add-new-icon {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,6 +124,7 @@ html {
 }
 
 .record-table-add-new-row .record-table-add-new > .record-table-add-new-label {
+  grid-column: 3;
   display: flex;
   align-items: center;
   padding: 0 8px;
@@ -159,7 +161,7 @@ html {
   .record-index-header {
     position: absolute;
     top: 0;
-    left: 330px;
+    left: 233px;
     right: 140px;
     z-index: 6;
     height: 48px;
@@ -167,6 +169,22 @@ html {
     background: transparent;
     border-bottom: 0;
     pointer-events: none;
+  }
+
+  .record-title {
+    gap: 4px;
+  }
+
+  .record-title h1 {
+    font-size: 13px;
+  }
+
+  .record-table-add-new-row .record-table-add-new > .record-table-add-new-icon {
+    color: var(--t-font-color-secondary);
+  }
+
+  .record-table-add-new-row .record-table-add-new > .record-table-add-new-label {
+    width: fit-content;
   }
 
   .record-index-header > * {

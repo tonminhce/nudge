@@ -67,6 +67,7 @@
   text-align: left;
   background: var(--t-background-primary);
   border-right: 1px solid var(--t-border-color-light);
+  cursor: pointer;
   user-select: none;
 }
 
@@ -287,4 +288,13 @@
 
 .record-table-add-new-row {
   background: var(--t-background-primary);
+}
+
+.record-table-row {
+  cursor: auto;
+}
+
+.view-picker-count {
+  padding-inline: 8px;
+  font-weight: var(--t-font-weight-medium);
 }

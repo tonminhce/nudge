@@ -277,8 +277,9 @@ try {
     const byText = (label, tags) => [...qa(tags)].filter((n) => ownText(n) === label).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] ?? null;
     const filterBtn = byText('Filter', 'button') ?? byText('Filter', '*')?.closest('button');
     put('filterButton', filterBtn);
-    put('sortButton', byText('Sort', 'button') ?? byText('Sort', '*'));
-    put('optionsButton', byText('Options', 'button') ?? byText('Options', '*') ?? q('[aria-label="Options"]'));
+    put('sortButton', byText('Sort', 'button') ?? byText('Sort', '*')?.closest('button'));
+    put('optionsButton', byText('Options', 'button') ?? byText('Options', '*')?.closest('button') ?? q('[aria-label="Options"]'));
+    put('headLabel0', headCellAt(0) ? [...headCellAt(0).querySelectorAll('*')].filter((n) => ownText(n) === 'Name').sort((a, b) => a.children.length - b.children.length)[0] ?? null : null);
     const viewChipEl = [...qa('button,[role=button],div,span')].filter((n) => /^All/i.test((n.textContent ?? '').replace(/\\s+/g, ' ').trim()) && (n.textContent ?? '').length < 30 && n.getBoundingClientRect().width > 0).sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0] ?? null;
     put('viewChip', viewChipEl);
     const headingCandidates = [...qa('h1,h2,div,span')].filter((n) => ownText(n) === ${JSON.stringify(OBJECT === 'people' ? 'People' : 'Companies')} && n.getBoundingClientRect().y < 48 && n.getBoundingClientRect().x > 200);

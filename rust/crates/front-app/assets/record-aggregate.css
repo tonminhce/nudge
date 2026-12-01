@@ -7,7 +7,7 @@
   min-width: 0;
   height: 32px;
   overflow: visible;
-  border-right: 1px solid var(--t-border-color-light);
+  border-right: 1px solid var(--t-background-primary);
   background: var(--t-background-primary);
   font-weight: var(--t-font-weight-regular);
   cursor: pointer;
@@ -26,7 +26,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--t-font-color-secondary);
+  color: var(--t-font-color-tertiary);
+  line-height: 20px;
+}
+
+.record-table-aggregates .record-aggregate-value {
+  color: var(--t-font-color-tertiary);
+  line-height: 20px;
 }
 
 .record-table-aggregates .record-aggregate-computed {
@@ -55,4 +61,32 @@
 
 .record-aggregate-menu .t-menu-root {
   width: 200px;
+  border-radius: 16px;
+  padding: 4px;
+}
+
+.record-aggregate-menu .t-menu-content {
+  gap: 2px;
+}
+
+.record-aggregate-menu .t-menu-separator {
+  display: none;
+}
+
+.record-aggregate-menu .t-menu-item[data-accent="group-header"] {
+  width: calc(100% + 8px);
+  min-height: 33px;
+  margin-inline: -4px;
+  margin-bottom: 2px;
+}
+
+.record-aggregate-menu .t-menu-item[data-accent="submenu"] .t-menu-itemEnd::after {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--t-font-color-tertiary);
+  border-top: 1.5px solid var(--t-font-color-tertiary);
+  transform: rotate(45deg);
 }
