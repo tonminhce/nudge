@@ -1,0 +1,877 @@
+{
+ "unions": {
+  "PageLayoutWidgetPosition": {
+   "kind": "UNION",
+   "possibleTypes": [
+    {
+     "name": "PageLayoutWidgetGridPosition",
+     "fields": [
+      {
+       "name": "layoutMode",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "ENUM",
+         "name": "PageLayoutTabLayoutMode"
+        }
+       }
+      },
+      {
+       "name": "row",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int"
+        }
+       }
+      },
+      {
+       "name": "column",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int"
+        }
+       }
+      },
+      {
+       "name": "rowSpan",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int"
+        }
+       }
+      },
+      {
+       "name": "columnSpan",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "PageLayoutWidgetVerticalListPosition",
+     "fields": [
+      {
+       "name": "layoutMode",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "ENUM",
+         "name": "PageLayoutTabLayoutMode"
+        }
+       }
+      },
+      {
+       "name": "index",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int"
+        }
+       }
+      },
+      {
+       "name": "heightBehavior",
+       "type": {
+        "kind": "ENUM",
+        "name": "PageLayoutWidgetVerticalListHeightBehavior",
+        "ofType": null
+       }
+      }
+     ]
+    },
+    {
+     "name": "PageLayoutWidgetCanvasPosition",
+     "fields": [
+      {
+       "name": "layoutMode",
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "ENUM",
+         "name": "PageLayoutTabLayoutMode"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "WidgetConfiguration": {
+   "kind": "UNION",
+   "possibleTypes": [
+    {
+     "name": "AggregateChartConfiguration"
+    },
+    {
+     "name": "StandaloneRichTextConfiguration"
+    },
+    {
+     "name": "PieChartConfiguration"
+    },
+    {
+     "name": "LineChartConfiguration"
+    },
+    {
+     "name": "IframeConfiguration"
+    },
+    {
+     "name": "BarChartConfiguration"
+    },
+    {
+     "name": "CalendarConfiguration"
+    },
+    {
+     "name": "FrontComponentConfiguration"
+    },
+    {
+     "name": "EmailsConfiguration"
+    },
+    {
+     "name": "EmailThreadConfiguration"
+    },
+    {
+     "name": "CallRecordingSummaryConfiguration"
+    },
+    {
+     "name": "CallRecordingTranscriptConfiguration"
+    },
+    {
+     "name": "ChatThreadsConfiguration"
+    },
+    {
+     "name": "ChatConfiguration"
+    },
+    {
+     "name": "MessageCampaignBodyConfiguration"
+    },
+    {
+     "name": "MessageCampaignDetailsConfiguration"
+    },
+    {
+     "name": "FieldConfiguration"
+    },
+    {
+     "name": "FieldRichTextConfiguration"
+    },
+    {
+     "name": "FieldsConfiguration"
+    },
+    {
+     "name": "FormFieldConfiguration"
+    },
+    {
+     "name": "FilesConfiguration"
+    },
+    {
+     "name": "NotesConfiguration"
+    },
+    {
+     "name": "TasksConfiguration"
+    },
+    {
+     "name": "TimelineConfiguration"
+    },
+    {
+     "name": "ViewConfiguration"
+    },
+    {
+     "name": "RecordTableConfiguration"
+    },
+    {
+     "name": "WorkflowConfiguration"
+    },
+    {
+     "name": "WorkflowRunConfiguration"
+    },
+    {
+     "name": "WorkflowVersionConfiguration"
+    }
+   ]
+  },
+  "WidgetDto": {
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "UUID"
+      }
+     }
+    },
+    {
+     "name": "universalIdentifier",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "UUID"
+      }
+     }
+    },
+    {
+     "name": "isSystemSideEffect",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean"
+      }
+     }
+    },
+    {
+     "name": "applicationId",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "UUID"
+      }
+     }
+    },
+    {
+     "name": "pageLayoutTabId",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "UUID"
+      }
+     }
+    },
+    {
+     "name": "title",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "String"
+      }
+     }
+    },
+    {
+     "name": "type",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "ENUM",
+       "name": "WidgetType"
+      }
+     }
+    },
+    {
+     "name": "objectMetadataId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "name": "position",
+     "type": {
+      "kind": "UNION",
+      "name": "PageLayoutWidgetPosition",
+      "ofType": null
+     }
+    },
+    {
+     "name": "configuration",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "UNION",
+       "name": "WidgetConfiguration"
+      }
+     }
+    },
+    {
+     "name": "conditionalDisplay",
+     "type": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+     }
+    },
+    {
+     "name": "conditionalAvailabilityExpression",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "name": "createdAt",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "DateTime"
+      }
+     }
+    },
+    {
+     "name": "updatedAt",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "DateTime"
+      }
+     }
+    },
+    {
+     "name": "isActive",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": "SCALAR",
+       "name": "Boolean"
+      }
+     }
+    },
+    {
+     "name": "deletedAt",
+     "type": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+     }
+    },
+    {
+     "name": "applicationName",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "name": "applicationGrantedIframeMediaPermissions",
+     "type": {
+      "kind": "LIST",
+      "name": null,
+      "ofType": {
+       "kind": "NON_NULL",
+       "name": null
+      }
+     }
+    }
+   ]
+  },
+  "LayoutDto": {
+   "fields": [
+    {
+     "name": "id"
+    },
+    {
+     "name": "name"
+    },
+    {
+     "name": "type"
+    },
+    {
+     "name": "objectMetadataId"
+    },
+    {
+     "name": "tabs"
+    },
+    {
+     "name": "defaultTabToFocusOnMobileAndSidePanelId"
+    },
+    {
+     "name": "universalIdentifier"
+    },
+    {
+     "name": "applicationId"
+    },
+    {
+     "name": "isSystemSideEffect"
+    },
+    {
+     "name": "isFirstTabPinned"
+    },
+    {
+     "name": "createdAt"
+    },
+    {
+     "name": "updatedAt"
+    },
+    {
+     "name": "deletedAt"
+    }
+   ]
+  },
+  "TabDto": {
+   "fields": [
+    {
+     "name": "id"
+    },
+    {
+     "name": "universalIdentifier"
+    },
+    {
+     "name": "isSystemSideEffect"
+    },
+    {
+     "name": "applicationId"
+    },
+    {
+     "name": "title"
+    },
+    {
+     "name": "position"
+    },
+    {
+     "name": "pageLayoutId"
+    },
+    {
+     "name": "widgets"
+    },
+    {
+     "name": "icon"
+    },
+    {
+     "name": "layoutMode"
+    },
+    {
+     "name": "createdAt"
+    },
+    {
+     "name": "updatedAt"
+    },
+    {
+     "name": "isActive"
+    },
+    {
+     "name": "deletedAt"
+    }
+   ]
+  }
+ },
+ "record_shapes": {
+  "data": {
+   "RecordQueryRoot": {
+    "fields": [
+     {
+      "name": "probes"
+     },
+     {
+      "name": "probe"
+     },
+     {
+      "name": "probesGroupBy"
+     },
+     {
+      "name": "agentChatThreads"
+     },
+     {
+      "name": "agentChatThread"
+     },
+     {
+      "name": "agentChatThreadsGroupBy"
+     },
+     {
+      "name": "agentChatThreadParticipants"
+     },
+     {
+      "name": "agentChatThreadParticipant"
+     },
+     {
+      "name": "agentChatThreadParticipantsGroupBy"
+     },
+     {
+      "name": "agentChatThreadTargets"
+     },
+     {
+      "name": "agentChatThreadTarget"
+     },
+     {
+      "name": "agentChatThreadTargetsGroupBy"
+     },
+     {
+      "name": "agentMessages"
+     },
+     {
+      "name": "agentMessage"
+     },
+     {
+      "name": "agentMessagesGroupBy"
+     },
+     {
+      "name": "agentMessageParts"
+     },
+     {
+      "name": "agentMessagePart"
+     },
+     {
+      "name": "agentMessagePartsGroupBy"
+     },
+     {
+      "name": "agentMessageReactions"
+     },
+     {
+      "name": "agentMessageReaction"
+     },
+     {
+      "name": "agentMessageReactionsGroupBy"
+     },
+     {
+      "name": "agentTurns"
+     },
+     {
+      "name": "agentTurn"
+     },
+     {
+      "name": "agentTurnsGroupBy"
+     },
+     {
+      "name": "attachments"
+     },
+     {
+      "name": "attachment"
+     },
+     {
+      "name": "attachmentsGroupBy"
+     },
+     {
+      "name": "blocklists"
+     },
+     {
+      "name": "blocklist"
+     },
+     {
+      "name": "blocklistsGroupBy"
+     },
+     {
+      "name": "calendarChannelEventAssociations"
+     },
+     {
+      "name": "calendarChannelEventAssociation"
+     },
+     {
+      "name": "calendarChannelEventAssociationsGroupBy"
+     },
+     {
+      "name": "calendarEvents"
+     },
+     {
+      "name": "calendarEvent"
+     },
+     {
+      "name": "calendarEventsGroupBy"
+     },
+     {
+      "name": "calendarEventParticipants"
+     },
+     {
+      "name": "calendarEventParticipant"
+     },
+     {
+      "name": "calendarEventParticipantsGroupBy"
+     },
+     {
+      "name": "calendarEventTargets"
+     },
+     {
+      "name": "calendarEventTarget"
+     },
+     {
+      "name": "calendarEventTargetsGroupBy"
+     },
+     {
+      "name": "callRecordings"
+     },
+     {
+      "name": "callRecording"
+     },
+     {
+      "name": "callRecordingsGroupBy"
+     },
+     {
+      "name": "campaignDeliveries"
+     },
+     {
+      "name": "campaignDelivery"
+     },
+     {
+      "name": "campaignDeliveriesGroupBy"
+     },
+     {
+      "name": "companies"
+     },
+     {
+      "name": "company"
+     },
+     {
+      "name": "companyDuplicates"
+     },
+     {
+      "name": "companiesGroupBy"
+     },
+     {
+      "name": "dashboards"
+     },
+     {
+      "name": "dashboard"
+     },
+     {
+      "name": "dashboardsGroupBy"
+     },
+     {
+      "name": "messages"
+     },
+     {
+      "name": "message"
+     },
+     {
+      "name": "messagesGroupBy"
+     },
+     {
+      "name": "messageCampaigns"
+     },
+     {
+      "name": "messageCampaign"
+     },
+     {
+      "name": "messageCampaignsGroupBy"
+     },
+     {
+      "name": "messageChannelMessageAssociations"
+     },
+     {
+      "name": "messageChannelMessageAssociation"
+     },
+     {
+      "name": "messageChannelMessageAssociationsGroupBy"
+     },
+     {
+      "name": "messageChannelMessageAssociationMessageFolders"
+     },
+     {
+      "name": "messageChannelMessageAssociationMessageFolder"
+     },
+     {
+      "name": "messageChannelMessageAssociationMessageFoldersGroupBy"
+     },
+     {
+      "name": "messageLists"
+     },
+     {
+      "name": "messageList"
+     },
+     {
+      "name": "messageListsGroupBy"
+     },
+     {
+      "name": "messageListMembers"
+     },
+     {
+      "name": "messageListMember"
+     },
+     {
+      "name": "messageListMembersGroupBy"
+     },
+     {
+      "name": "messageParticipants"
+     },
+     {
+      "name": "messageParticipant"
+     },
+     {
+      "name": "messageParticipantsGroupBy"
+     },
+     {
+      "name": "messageSuppressions"
+     },
+     {
+      "name": "messageSuppression"
+     },
+     {
+      "name": "messageSuppressionsGroupBy"
+     },
+     {
+      "name": "messageThreads"
+     },
+     {
+      "name": "messageThread"
+     },
+     {
+      "name": "messageThreadsGroupBy"
+     },
+     {
+      "name": "messageThreadTargets"
+     },
+     {
+      "name": "messageThreadTarget"
+     },
+     {
+      "name": "messageThreadTargetsGroupBy"
+     },
+     {
+      "name": "notes"
+     },
+     {
+      "name": "note"
+     },
+     {
+      "name": "notesGroupBy"
+     },
+     {
+      "name": "noteTargets"
+     },
+     {
+      "name": "noteTarget"
+     },
+     {
+      "name": "noteTargetsGroupBy"
+     },
+     {
+      "name": "opportunities"
+     },
+     {
+      "name": "opportunity"
+     },
+     {
+      "name": "opportunitiesGroupBy"
+     },
+     {
+      "name": "people"
+     },
+     {
+      "name": "person"
+     },
+     {
+      "name": "personDuplicates"
+     },
+     {
+      "name": "peopleGroupBy"
+     },
+     {
+      "name": "shortLinks"
+     },
+     {
+      "name": "shortLink"
+     },
+     {
+      "name": "shortLinksGroupBy"
+     },
+     {
+      "name": "tasks"
+     },
+     {
+      "name": "task"
+     },
+     {
+      "name": "tasksGroupBy"
+     },
+     {
+      "name": "taskTargets"
+     },
+     {
+      "name": "taskTarget"
+     },
+     {
+      "name": "taskTargetsGroupBy"
+     },
+     {
+      "name": "timelineActivities"
+     },
+     {
+      "name": "timelineActivity"
+     },
+     {
+      "name": "timelineActivitiesGroupBy"
+     },
+     {
+      "name": "workflowRuns"
+     },
+     {
+      "name": "workflowRun"
+     },
+     {
+      "name": "workflowRunsGroupBy"
+     },
+     {
+      "name": "workspaceMembers"
+     },
+     {
+      "name": "workspaceMember"
+     },
+     {
+      "name": "workspaceMembersGroupBy"
+     }
+    ]
+   }
+  }
+ },
+ "record_query_roots": {
+  "total": 116,
+  "findMany_style": [],
+  "dashboard_roots": [
+   "dashboards",
+   "dashboard",
+   "dashboardsGroupBy"
+  ]
+ },
+ "layouts": {
+  "data": {
+   "getPageLayouts": [],
+   "findManyApplications": [
+    {
+     "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+     "name": "Custom",
+     "universalIdentifier": "a9a498ba-1890-4c8f-9899-fcbd305fe99d"
+    },
+    {
+     "id": "8f0ee64d-19bd-4909-b673-653649978652",
+     "name": "Standard",
+     "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20"
+    }
+   ]
+  }
+ },
+ "records": {
+  "dashboards": {
+   "data": {
+    "dashboards": {
+     "edges": [],
+     "totalCount": 0
+    }
+   }
+  }
+ }
+}
