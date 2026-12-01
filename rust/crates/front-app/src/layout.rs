@@ -1,5 +1,7 @@
 use front_core::access_context::PermissionContext;
 use front_core::projection::ObjectMetadata;
+use front_ui::icons::color::object_icon_color;
+use front_ui::icons::color::FONT_SECONDARY;
 use front_ui::icons::color::FONT_TERTIARY;
 use front_ui::icons::icon_def;
 use front_ui::icons::object_icon;
@@ -13,6 +15,7 @@ use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
 use front_ui::icons::IconStar;
 use front_ui::icons::IconStroke;
+use front_ui::icons::IconUser;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
@@ -36,9 +39,10 @@ fn navigation_icon(object: &ObjectMetadata) -> String {
         .filter(|icon| !icon.is_empty())
         .or_else(|| object_icon(&object.name_singular))
         .unwrap_or("file");
+    let color = object_icon_color(&object.name_singular, None, object.is_system);
     icon_def(name)
         .or_else(|| icon_def("file"))
-        .map(|def| render_icon(def, 18, IconStroke::Md, "currentColor"))
+        .map(|def| render_icon(def, 18, IconStroke::Md, &color))
         .unwrap_or_default()
 }
 
@@ -83,14 +87,6 @@ pub fn WorkspaceLayout() -> impl IntoView {
         } else {
             name
         }
-    });
-    let user_initial = Memo::new(move |_| {
-        user_name
-            .get()
-            .chars()
-            .next()
-            .map(|initial| initial.to_uppercase().to_string())
-            .unwrap_or_else(|| "M".to_string())
     });
     let auth_for_metadata = auth.clone();
     Effect::new(move |_| {
@@ -160,19 +156,19 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         </button>
                     </div>
                     <button class="global-search" on:click=move |_| command_menu_open.set(true)>
-                        <IconSearch size=16 />
+                        <IconSearch size=16 color=FONT_SECONDARY />
                         <span>"Search"</span>
                         <kbd>"⌘ K"</kbd>
                     </button>
                     <div class="header-actions">
                         <button class="app-icon-button" aria-label="Notifications"><IconBell size=18 /></button>
                         <ThemeToggle />
-                        <button class="user-avatar" aria-label=move || format!("Sign out {}", user_name.get()) title=move || user_name.get() on:click=sign_out.clone()>{user_initial.get()}</button>
+                        <button class="user-avatar" aria-label=move || format!("Sign out {}", user_name.get()) title=move || user_name.get() on:click=sign_out.clone()><IconUser size=14 /></button>
                     </div>
                 </header>
                 <aside class="navigation-drawer">
                     <nav class="drawer-nav">
-                        <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 /><span>"Getting started"</span></A>
+                        <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 color=FONT_TERTIARY /><span>"Getting started"</span></A>
                         <div class="drawer-section-label">"Workspace"</div>
                         <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
                             {
@@ -187,11 +183,11 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             }
                         </For>
                         <div class="drawer-section-label">"Automations"</div>
-                        <A href="/workflows" attr:class="drawer-item"><IconDots size=18 /><span>"Workflows"</span></A>
-                        <A href="/agents" attr:class="drawer-item"><IconStar size=18 /><span>"Agents"</span></A>
+                        <A href="/workflows" attr:class="drawer-item"><IconDots size=18 color=FONT_TERTIARY /><span>"Workflows"</span></A>
+                        <A href="/agents" attr:class="drawer-item"><IconStar size=18 color=FONT_TERTIARY /><span>"Agents"</span></A>
                     </nav>
                     <div class="drawer-bottom">
-                        <A href="/settings" attr:class="drawer-item"><IconSettings size=18 /><span>"Settings"</span></A>
+                        <A href="/settings" attr:class="drawer-item"><IconSettings size=18 color=FONT_TERTIARY /><span>"Settings"</span></A>
                         <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=18 /><span>"Create new"</span></button>
                     </div>
                 </aside>

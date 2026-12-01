@@ -1,0 +1,24 @@
+schema_version: 1
+module_path: server/events_system
+title: Server-Side Event Streams & Broadcast Gateway
+scope:
+    - rust/crates/server/src/events/
+    - rust/crates/server/src/events.rs
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e278cf41-b3e5-4360-a29c-da46a31a46b2
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 0fccf22a-4f9b-4d48-9ef4-8bc1cb821904
+        title: Server-Side Event Streams & Broadcast Gateway
+    coding_conventions:
+        id: 52c1f0c2-602c-4a8d-80a7-f7941bee6da2
+        title: Server-Side Event Streams & Broadcast Gateway
+    overview:
+        id: d1c737af-6c8e-47ca-a177-00651695cde9
+        title: Server-Side Event Streams & Broadcast Gateway
+    tech_stack:
+        id: 4b141824-a104-4517-9038-da1f6b1876ad
+        title: Server-Side Event Streams & Broadcast Gateway

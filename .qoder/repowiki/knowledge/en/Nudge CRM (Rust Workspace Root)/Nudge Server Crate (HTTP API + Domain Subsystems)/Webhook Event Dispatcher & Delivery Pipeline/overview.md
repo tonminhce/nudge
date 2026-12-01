@@ -1,0 +1,1 @@
+End-to-end pipeline matching record and metadata events against webhooks, queuing deliveries through Redis with retries and rate limiting, then dispatching signed HTTP requests.

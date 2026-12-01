@@ -1,0 +1,1 @@
+Rust/WASM design-system crate that exposes Leptos UI components, a light/dark CSS token runtime, and a ported icon set derived from Twenty 2.61.0.

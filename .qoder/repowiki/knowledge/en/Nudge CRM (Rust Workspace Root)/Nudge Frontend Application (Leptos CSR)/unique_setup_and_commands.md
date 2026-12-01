@@ -1,0 +1,1 @@
+Development server started via Trunk (`trunk serve`); it binds to `127.0.0.1:8080` as declared in `Trunk.toml`.

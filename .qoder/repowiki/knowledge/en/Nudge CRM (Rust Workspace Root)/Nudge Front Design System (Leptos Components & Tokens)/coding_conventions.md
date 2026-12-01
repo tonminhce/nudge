@@ -1,0 +1,7 @@
+- Each public Leptos widget lives in its own `src/components/<name>.rs` file, defines the component with the `#[component]` macro, and is re-exported both via `pub mod` and a matching `pub use *;` in the parent `components.rs` barrel.
+- Optional component props are declared with `#[prop(optional)]` and treated as `Option<T>` in the body; default styling values are resolved inline with `unwrap_or(...)` or `if x.is_empty() { ... } else { ... }` branches.
+- Unique client-side identifiers are obtained through the shared `next_dom_id(prefix)` helper rather than ad-hoc counters, so ids remain stable across SSR and tests.
+- Theme state flows through Leptos context: a `ThemeState { scheme: Scheme }` struct is provided via `provide_context` in `ThemeScope` and consumed downstream to select between `tokens-light.css` and `tokens-dark.css` sheets.
+- Token accessors in `tokens.rs` follow a uniform shape: a human-friendly key (hue, spacing step, radius size) is formatted into a CSS custom property name like `--t-color-{hue}` or `--t-spacing-{n}`, then looked up in the scheme-scoped static table.
+- Generated asset tables are embedded at compile time via `include!(...)` (icon defs, token tables) so the Rust binary never parses CSS at runtime.
+- Component DOM contracts are verified by per-component `#[cfg(test)]` modules asserting exact emitted HTML attributes (classes, `data-*` flags, CSS variables) rather than snapshot-based equality.

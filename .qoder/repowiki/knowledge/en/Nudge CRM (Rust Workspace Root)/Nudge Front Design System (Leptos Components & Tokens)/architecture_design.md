@@ -1,0 +1,9 @@
+The crate (`nudge-front-ui`, lib name `front_ui`) targets `wasm32` with optional `ssr` via Cargo features.
+
+- `src/lib.rs` re-exports four top-level modules: `components`, `gallery`, `icons`, `tokens`, plus two upstream metadata constants (`UPSTREAM_TAG = "twenty/v2.61.0"`, `UPSTREAM_UI_ROOT`).
+- `src/components/` is a flat collection of individual Leptos `#[component]` widgets, aggregated through `components.rs`. Shared runtime behaviour lives in `overlay_support.rs` (z-index stacking, animation toggles), notably the `prefers_reduced_motion()` helper used by tooltip, collapsible and toast.
+- `src/icons.rs` builds on a generated `IconDef` table (`include!("icons/generated.rs")`) plus a `custom.rs` module and `OBJECT_ICONS` mapping; lookup uses binary search over sorted tabler names with camelCase → kebab-case normalization.
+- `src/tokens.rs` wraps Rust slices of CSS variable pairs for color, spacing, font, radius, shadow and layout under a `Scheme` enum (Light/Dark); it implements a `generate_css()` writer emitting `@layer twenty-ui` blocks plus an `@supports (corner-shape: squircle)` shim.
+- `src/bin/gen-tokens` walks `theme/generated/` and writes `tokens-light.css` / `tokens-dark.css` at build time using the same `generate_css` function.
+- Toolchain boundary: Python scripts under `tools/{gen_tokens.py, gen_icons.py, gen_custom_icons.py, gen_animations.py}` parse raw CSS/SVG fixtures in `fixtures/` and emit the `generated.rs` files included at compile time. Token generation reads from the upstream twenty-ui package, controlled by `UPSTREAM_TAG` / `UPSTREAM_UI_ROOT`.
+- The Skeleton component (skeleton.rs) emits the Twenty 2.61.0 contract: `skeleton` class plus `data-skeleton`, `data-animated`, `data-layout`, inline custom properties `--skeleton-base-color` / `--skeleton-highlight-color`, and a zero-width space character when `layout="inline"`; unit tests assert against this contract.

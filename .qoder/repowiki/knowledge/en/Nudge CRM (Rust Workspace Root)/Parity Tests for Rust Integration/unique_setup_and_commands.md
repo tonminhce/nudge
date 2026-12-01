@@ -1,0 +1,1 @@
+Live parity reports under `reference/` and `ui/nudge-people-wire*`, `ui/reference-view-wire*` are produced against a running Twenty instance (http://127.0.0.1:3001 or http://ws-...:3001) and recorded via a Chrome for Testing browser capture that intercepts GraphQL/Fetch requests over the `/metadata` endpoint.

@@ -1,0 +1,1 @@
+GraphQL (with Relay-style `mutationName { mutationName }` response shape) and Redis-persisted event fan-out via per-entity map hashes shared across all mutation types and workflow runners.

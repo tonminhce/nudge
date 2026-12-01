@@ -31,6 +31,7 @@ use front_core::sse::RecordOperationSignature;
 use front_core::sse::RecordOperationVariables;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::SseEvent;
+use front_ui::components::overlay_support::has_open_overlay;
 use front_ui::components::Avatar;
 use front_ui::components::AvatarShape;
 use front_ui::components::AvatarSize;
@@ -42,13 +43,15 @@ use front_ui::components::MenuItemDef;
 use front_ui::components::Modal;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
-use front_ui::icons::color::FONT_TERTIARY;
+use front_ui::icons::color::GRAY8;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
+use front_ui::icons::Icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
+use front_ui::icons::IconSettings;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
@@ -59,6 +62,7 @@ use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
 use serde_json::Map;
 use serde_json::Value;
+use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 
@@ -69,14 +73,22 @@ use crate::app::server_url;
 use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
+use crate::command_menu::is_editable_event_target;
 #[cfg(target_arch = "wasm32")]
 use crate::file_field::abort_all_uploads;
 #[cfg(target_arch = "wasm32")]
 use crate::file_field::abort_uploads_missing_from_draft;
 use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
-use crate::hotkeys::focus_adjacent_row;
+use crate::hotkeys::focus_row_at;
 use crate::hotkeys::HotkeySpec;
+use crate::record_empty_state::is_soft_delete_rule;
+use crate::record_empty_state::resolve_grid_empty_state;
+use crate::record_empty_state::rules_have_soft_delete_filter;
+use crate::record_empty_state::view_has_soft_delete_filter;
+use crate::record_empty_state::AnimatedPlaceholder;
+use crate::record_empty_state::EmptyStateAction;
+use crate::record_empty_state::GridEmptyStateInput;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
@@ -710,6 +722,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
+    let load_failed = RwSignal::new(false);
     let search = RwSignal::new(String::new());
     let applied_search = RwSignal::new(String::new());
     let filter_rules = RwSignal::new(Vec::<FilterRule>::new());
@@ -809,6 +822,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let sort = sort.get();
         loading.set(true);
         error.set(None);
+        load_failed.set(false);
         records.set(Vec::new());
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
@@ -1043,6 +1057,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 }
                 Err(message) => {
                     error.set(Some(message));
+                    load_failed.set(true);
                     loading.set(false);
                 }
             }
@@ -1644,6 +1659,95 @@ pub fn RecordIndexPage() -> impl IntoView {
     let grid_row_up = StoredValue::new_local(HotkeySpec::parse("ArrowUp, k"));
     let grid_row_down = StoredValue::new_local(HotkeySpec::parse("ArrowDown, j"));
     let create_submit = StoredValue::new_local(HotkeySpec::parse("ctrl+Enter, meta+Enter"));
+    let focused_row = RwSignal::new(None::<usize>);
+    let grid_hotkeys = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::KeyboardEvent)>::new(
+        move |event: &web_sys::KeyboardEvent| {
+            if has_open_overlay() || is_editable_event_target(event) {
+                return;
+            }
+            if params.get_untracked().get("id").is_some() {
+                return;
+            }
+            let visible = records.get_untracked();
+            if visible.is_empty() {
+                return;
+            }
+            let target_index = event
+                .target()
+                .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                .and_then(|element| element.closest(".record-table-row").ok().flatten())
+                .and_then(|row| row.get_attribute("data-row-index"))
+                .and_then(|value| value.parse::<usize>().ok());
+            let current = focused_row.get_untracked().or(target_index);
+            if grid_row_up.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                let next = current.map_or(0, |index| index.saturating_sub(1));
+                focused_row.set(Some(next));
+                focus_row_at(next);
+                return;
+            }
+            if grid_row_down.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                let next = current.map_or(0, |index| (index + 1).min(visible.len() - 1));
+                focused_row.set(Some(next));
+                focus_row_at(next);
+                return;
+            }
+            if grid_escape.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                focused_row.set(None);
+                if let Some(active) = web_sys::window()
+                    .and_then(|window| window.document())
+                    .and_then(|document| document.active_element())
+                    .and_then(|active| active.dyn_into::<web_sys::HtmlElement>().ok())
+                {
+                    if active.closest(".record-table-row").ok().flatten().is_some() {
+                        let _ = active.blur();
+                    }
+                }
+                on_reset_selection.run(());
+                return;
+            }
+            let Some(active_index) = current else {
+                return;
+            };
+            let Some(record) = visible.get(active_index) else {
+                return;
+            };
+            if grid_select.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                let id = record["id"].as_str().unwrap_or_default();
+                let selected = table_state
+                    .selected_records
+                    .get_untracked()
+                    .iter()
+                    .any(|item| item["id"].as_str() == Some(id));
+                on_row_toggle.run((record.clone(), !selected));
+            } else if grid_select_range.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                on_select_range.run(active_index);
+            } else if grid_select_all.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                on_select_all.run(!all_visible_selected.get_untracked());
+            }
+        },
+    ));
+    if let Some(window) = web_sys::window() {
+        grid_hotkeys.with_value(|callback| {
+            let _ = window
+                .add_event_listener_with_callback("keydown", callback.as_ref().unchecked_ref());
+        });
+    }
+    on_cleanup(move || {
+        if let Some(window) = web_sys::window() {
+            grid_hotkeys.with_value(|callback| {
+                let _ = window.remove_event_listener_with_callback(
+                    "keydown",
+                    callback.as_ref().unchecked_ref(),
+                );
+            });
+        }
+    });
     let on_merge_success = Callback::new(move |_: String| {
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
@@ -2159,6 +2263,86 @@ pub fn RecordIndexPage() -> impl IntoView {
         });
     });
 
+    let go_to_settings = Callback::new(move |_: ()| {
+        navigate.with_value(|navigate| navigate("/settings/objects", Default::default()));
+    });
+    let remove_deleted_filter = Callback::new(move |_: ()| {
+        let object = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned());
+        filter_rules.update(|rules| {
+            if let Some(object) = &object {
+                rules.retain(|rule| !is_soft_delete_rule(object, rule));
+            }
+        });
+        applied_filters.update(|rules| {
+            if let Some(object) = &object {
+                rules.retain(|rule| !is_soft_delete_rule(object, rule));
+            }
+        });
+        revision.update(|revision| *revision += 1);
+    });
+    let add_record_from_empty_state = Callback::new(move |_: ()| {
+        open_create();
+    });
+    let grid_empty_state = move || {
+        let object = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned());
+        let view_metadata = metadata
+            .get()
+            .map(|metadata| metadata.view_metadata.clone())
+            .unwrap_or_default();
+        let view_id = selected_view_id.get();
+        let rules = applied_filters.get();
+        let permissions = access.permissions.get();
+        let (label_singular, label_plural, object_name_singular, is_remote, can_create) =
+            match &object {
+                Some(object) => {
+                    let permissions_loaded = auth.user.get().is_some();
+                    let can_create =
+                        !permissions_loaded || permissions.allows_create_object_records(&object.id);
+                    let label_singular = if object.label_singular.is_empty() {
+                        label_name()
+                    } else {
+                        object.label_singular.clone()
+                    };
+                    let label_plural = if object.label_plural.is_empty() {
+                        title()
+                    } else {
+                        object.label_plural.clone()
+                    };
+                    (
+                        label_singular,
+                        label_plural,
+                        object.name_singular.clone(),
+                        object.is_remote,
+                        can_create,
+                    )
+                }
+                None => (title(), title(), String::new(), false, true),
+            };
+        let can_add_record =
+            can_create && object.as_ref().is_some_and(|object| object.is_ui_creatable);
+        let is_soft_delete_active = object.as_ref().is_some_and(|object| {
+            view_has_soft_delete_filter(object, &view_metadata, view_id.as_deref())
+        }) || object
+            .as_ref()
+            .is_some_and(|object| rules_have_soft_delete_filter(object, &rules));
+        let has_applied_filters = applied_filter.get().is_some();
+        resolve_grid_empty_state(&GridEmptyStateInput {
+            load_failed: load_failed.get(),
+            can_create,
+            can_add_record,
+            is_remote,
+            is_soft_delete_active,
+            has_applied_filters,
+            object_name_singular,
+            label_singular,
+            label_plural,
+        })
+    };
+
     view! {
         <div class="record-index">
             {move || metadata.get().and_then(|metadata| metadata.objects.first().map(|object| {
@@ -2382,7 +2566,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     {move || view_type_icon(view_type.get())}
                     <span>{move || selected_view_label.get()}</span>
                     <span class="view-picker-count">{move || view_picker_count_label(total_count.get())}</span>
-                    <IconChevronDown size=14 color=FONT_TERTIARY />
+                    <IconChevronDown size=14 color=GRAY8 />
                 </button>
                 <For
                     each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len(), revision.get())]
@@ -2572,12 +2756,61 @@ pub fn RecordIndexPage() -> impl IntoView {
             {move || error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
             <Show
                 when=move || !loading.get() && (!records.with(|records| records.is_empty()) || view_type.get() == RecordViewType::Kanban)
-                fallback=move || view! {
-                    <div class="record-loading">
-                        <div data-empty-state=move || (!loading.get()).then_some("")>
-                        {move || if loading.get() { "Loading records..." } else { "No records found" }}
+                fallback=move || {
+                    if loading.get() {
+                        return view! {
+                            <div class="record-loading">
+                                <div class="record-grid-empty" data-animation="empty-state">"Loading records..."</div>
+                            </div>
+                        }
+                        .into_any();
+                    }
+                    let state = grid_empty_state();
+                    let title = state.title;
+                    let subtitle = state.subtitle;
+                    let placeholder = state.placeholder;
+                    let button = state.button.map(|button| {
+                        let action = button.action;
+                        let label = button.label;
+                        let add = add_record_from_empty_state;
+                        let settings = go_to_settings;
+                        let remove = remove_deleted_filter;
+                        let icon = match action {
+                            EmptyStateAction::AddRecord => view! { <IconPlus size=16 /> }.into_any(),
+                            EmptyStateAction::GoToSettings => view! { <IconSettings size=16 /> }.into_any(),
+                            EmptyStateAction::RemoveDeletedFilter => view! { <Icon name="filter-off" size=16 /> }.into_any(),
+                        };
+                        view! {
+                            <button
+                                class="t-button record-grid-empty-action"
+                                type="button"
+                                data-variant="outline"
+                                data-color="neutral"
+                                data-size="md"
+                                on:click=move |_| match action {
+                                    EmptyStateAction::AddRecord => add.run(()),
+                                    EmptyStateAction::GoToSettings => settings.run(()),
+                                    EmptyStateAction::RemoveDeletedFilter => remove.run(()),
+                                }
+                            >
+                                {icon}
+                                <span>{label}</span>
+                            </button>
+                        }
+                    });
+                    view! {
+                        <div class="record-loading">
+                            <div class="record-grid-empty" data-animation="empty-state">
+                                <AnimatedPlaceholder placeholder=placeholder />
+                                <div class="record-grid-empty-content">
+                                    <div class="record-grid-empty-title">{title}</div>
+                                    <div class="record-grid-empty-description">{subtitle}</div>
+                                </div>
+                                {button}
+                            </div>
                         </div>
-                    </div>
+                    }
+                    .into_any()
                 }
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
@@ -2593,84 +2826,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                             viewport_height.set(target.client_height() as usize);
                             if target.scroll_top() + target.client_height() >= target.scroll_height() - 600 {
                                 load_more_scroll();
-                            }
-                        }
-                        on:keydown=move |event| {
-                            let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
-                                return;
-                            };
-                            if grid_escape.with_value(|spec| spec.matches_event(&event)) {
-                                on_reset_selection.run(());
-                                if let Some(active) = web_sys::window()
-                                    .and_then(|window| window.document())
-                                    .and_then(|document| document.active_element())
-                                    .and_then(|active| active.dyn_into::<web_sys::HtmlElement>().ok())
-                                {
-                                    if active
-                                        .closest(".record-table-row")
-                                        .ok()
-                                        .flatten()
-                                        .is_some()
-                                    {
-                                        let _ = active.blur();
-                                    }
-                                }
-                                return;
-                            }
-                            let Some(row) = target.closest(".record-table-row").ok().flatten() else {
-                                return;
-                            };
-                            if target.closest("input,button,a").ok().flatten().is_some() {
-                                return;
-                            }
-                            let Some(id) = row.get_attribute("data-record-id") else {
-                                return;
-                            };
-                            if grid_select.with_value(|spec| spec.matches_event(&event)) {
-                                let selected_ids: HashSet<String> = table_state
-                                    .selected_records
-                                    .get_untracked()
-                                    .iter()
-                                    .filter_map(|record| record["id"].as_str().map(str::to_string))
-                                    .collect();
-                                if let Some(record) = records
-                                    .get_untracked()
-                                    .iter()
-                                    .find(|record| record["id"].as_str() == Some(id.as_str()))
-                                {
-                                    on_row_toggle.run((record.clone(), !selected_ids.contains(&id)));
-                                    event.prevent_default();
-                                }
-                            } else if grid_select_range.with_value(|spec| spec.matches_event(&event)) {
-                                if let Some(index) = row
-                                    .get_attribute("data-row-index")
-                                    .and_then(|value| value.parse::<usize>().ok())
-                                {
-                                    on_select_range.run(index);
-                                    event.prevent_default();
-                                }
-                            } else if grid_select_all.with_value(|spec| spec.matches_event(&event)) {
-                                let visible = records.get_untracked();
-                                let selected_ids: HashSet<String> = table_state
-                                    .selected_records
-                                    .get_untracked()
-                                    .iter()
-                                    .filter_map(|record| record["id"].as_str().map(str::to_string))
-                                    .collect();
-                                let all_selected = !visible.is_empty()
-                                    && visible.iter().all(|record| {
-                                        record["id"]
-                                            .as_str()
-                                            .is_some_and(|id| selected_ids.contains(id))
-                                    });
-                                on_select_all.run(!all_selected);
-                                event.prevent_default();
-                            } else if grid_row_up.with_value(|spec| spec.matches_event(&event)) {
-                                event.prevent_default();
-                                focus_adjacent_row(&row, -1);
-                            } else if grid_row_down.with_value(|spec| spec.matches_event(&event)) {
-                                event.prevent_default();
-                                focus_adjacent_row(&row, 1);
                             }
                         }
                         >

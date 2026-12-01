@@ -1,0 +1,4 @@
+- Errors are returned as the typed `RepositoryError` with a static code (`UNKNOWN_OBJECT`, `UNSUPPORTED_OPERATION`, `INVALID_QUERY`, `TOO_MANY_RECORDS_TO_UPDATE`) plus a formatted message rather than `Box<dyn Error>`.
+- Record-to-column expansion treats composite fields specially: each property is expanded into its own `ColumnShape` carrying `composite_parent_field_name` pointing back to the parent field.
+- Relation/join columns are materialized per-foreign-key owning side and named via `compute_relation_join_column_name`, then tracked in `relation_shape_by_field_name` so `sql.rs` can derive where-clause predicates from relation metadata.
+- Parameter names used in generated SQL are prefixed globally with constants (`INSERT_PARAMETER_PREFIX = "ormInsert_"`, `SET_PARAMETER_PREFIX = "ormSet_"`) before being bound through `compile_named_parameters`.

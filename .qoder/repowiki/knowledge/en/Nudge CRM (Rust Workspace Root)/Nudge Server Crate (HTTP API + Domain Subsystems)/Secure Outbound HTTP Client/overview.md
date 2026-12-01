@@ -1,0 +1,1 @@
+Hardened outbound HTTP client that enforces allow-listed internal hosts, DNS-result validation, protocol/redirect guards, payload-size limits, and a shared process-wide instance.

@@ -1,0 +1,1 @@
+JavaScript-style per-field data validators plus an expression-driven record validation rule engine evaluated against persisted object records in the Nudge query runner.

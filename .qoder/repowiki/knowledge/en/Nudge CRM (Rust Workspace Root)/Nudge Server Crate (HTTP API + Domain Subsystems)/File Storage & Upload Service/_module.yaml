@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: server/file_storage
+title: File Storage & Upload Service
+scope:
+    - rust/crates/server/src/file/
+source_files: []
+depends_on: []
+related_to:
+    - path: server/secure_http_client
+      reason: S3 file driver builds its reqwest Client via SecureHttpClient::shared(), inheriting allow-listed-host and DNS guards for outbound S3 calls.
+    - path: server/query_engine/entry_layer
+      reason: File-storage upload service is called from entry-layer mutations, linking uploaded files to their parent record field after successful S3/local put.
+kk_module_id: 9995eb47-85ba-4548-aa05-32ddb5cf63b5
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: e0e9b800-e58d-42ad-905e-620da46d3f33
+        title: File Storage & Upload Service
+    coding_conventions:
+        id: a35e6e84-47e9-491a-b68f-bf95255a415f
+        title: File Storage & Upload Service
+    overview:
+        id: ce6b05f4-4925-451a-af99-f46eeab3ed7f
+        title: File Storage & Upload Service
+    tech_stack:
+        id: 1306575a-55fb-4664-ba89-8c9a2dfd2b3c
+        title: File Storage & Upload Service
+    unique_setup_and_commands:
+        id: 833d30da-ffc0-4df1-88e4-26260bf44f18
+        title: File Storage & Upload Service

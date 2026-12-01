@@ -1,0 +1,1 @@
+PostgreSQL-focused: relies on PostgreSQL identifier/alias length rules (63 chars, truncated via SHA-256 hex digest when needed), `serde_json::Map` for record parameters, `uuid` for field IDs, and workspace DDL helpers from `workspace_migrations` for column naming and composite-type handling.

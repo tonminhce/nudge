@@ -1,0 +1,4 @@
+- Expression-driven rule violations and parse/evaluation errors are reported through `RunnerError::new_with_user_friendly_and_extensions` carrying a `validationRuleViolations` JSON payload rather than raw string messages.
+- Path lookups use dotted identifier segments resolved against a `HashMap<String, FieldMetadataType>` that augments model fields with target relation fields as `field_name.subfield` before evaluation.
+- Binding roots in validation rules are filtered to exclude the built-in `previous` and `now` identifiers when selecting ManyToOne relation targets for join loading.
+- Rule compilation (`Parser::new(&rule.expression).and_then(Parser::parse)`) happens once per rule up-front in `validate_written_records`, so runtime loops only perform expression evaluation against each record.

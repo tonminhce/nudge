@@ -1,0 +1,1 @@
+Axum file download and upload service backed by pluggable local or S3 storage, with Files-field attachment lifecycle, temporary-file expiry sweep, atomic record-export CSV streaming, and multi-folder access control.

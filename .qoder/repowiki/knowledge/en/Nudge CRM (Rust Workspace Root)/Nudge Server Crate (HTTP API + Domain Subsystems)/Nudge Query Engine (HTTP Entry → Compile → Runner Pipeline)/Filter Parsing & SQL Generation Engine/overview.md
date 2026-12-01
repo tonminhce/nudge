@@ -1,0 +1,1 @@
+Parses runtime filter expressions into typed models and compiles them to PostgreSQL WHERE clauses with operator/field-type validation, null-equivalent widening, and in-memory snapshot matching.

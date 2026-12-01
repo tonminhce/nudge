@@ -1,0 +1,3 @@
+- Test configuration uses a single shared integration-test secret value instead of inline string literals across repository SQL, find_many, and test support files.
+- Group-by order validation and default limits are centralised in the entry/parser layer and consumed by runners, keeping composite dimension semantics uniform.
+- Database constraint failures raised inside runners are translated to user-facing BAD_USER_INPUT errors rather than propagating raw sqlx database errors.

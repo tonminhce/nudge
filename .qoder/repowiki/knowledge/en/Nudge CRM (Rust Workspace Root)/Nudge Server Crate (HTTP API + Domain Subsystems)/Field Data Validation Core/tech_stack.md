@@ -1,0 +1,1 @@
+Pure Rust using `serde_json::Value` as both field input and expression evaluation domain; `chrono` for `now` timestamps used inside expressions; no third-party parsing crate — a hand-rolled recursive-descent parser with precedence climbing is implemented locally in `rules.rs`.

@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/query_engine/repository_sqlgen
+title: SQL Repository & Table Shape Builders
+scope:
+    - rust/crates/server/src/query/repository/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: a680000f-e987-4e04-9432-f282d48760a5
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: d9f8ee30-1624-45a1-ad02-2b0b1259fe31
+        title: SQL Repository & Table Shape Builders
+    coding_conventions:
+        id: af6802f2-99f9-4bc4-b3f3-2f02dfc8b356
+        title: SQL Repository & Table Shape Builders
+    overview:
+        id: c37e451d-2455-4af1-b3ea-01ad7dc21ca2
+        title: SQL Repository & Table Shape Builders
+    tech_stack:
+        id: 276d969e-abb5-412e-b125-9d558493029d
+        title: SQL Repository & Table Shape Builders

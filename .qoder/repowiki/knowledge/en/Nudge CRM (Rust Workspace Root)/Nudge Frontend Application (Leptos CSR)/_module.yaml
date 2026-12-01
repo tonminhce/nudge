@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: front_app
+title: Nudge Frontend Application (Leptos CSR)
+scope:
+    - rust/crates/front-app/
+source_files: []
+depends_on: []
+related_to:
+    - path: server
+      reason: front-core transports REST/GraphQL calls (base URL resolved from environment) to the server's /graphql entry point and subscribes to SSE streams.
+    - path: front_ui_design_system
+      reason: front_app pages compose Leptos components from the design-system crate for common layout, forms, table views, and theming tokens.
+kk_module_id: 41eb7726-5cd3-4e26-a080-77d53042b5a5
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 0b7a4ef7-fac9-4857-8986-75631fdcae6b
+        title: Nudge Frontend Application (Leptos CSR)
+    coding_conventions:
+        id: 5321c223-bea5-4909-8189-88bc074b9b71
+        title: Nudge Frontend Application (Leptos CSR)
+    overview:
+        id: 1575e0f4-c7f3-4cf0-8330-778d8893b265
+        title: Nudge Frontend Application (Leptos CSR)
+    tech_stack:
+        id: a2f0c916-09fc-4bb7-8881-591669910cc4
+        title: Nudge Frontend Application (Leptos CSR)
+    unique_setup_and_commands:
+        id: f03bb05d-d6b0-485a-8f1d-46eccc37626e
+        title: Nudge Frontend Application (Leptos CSR)

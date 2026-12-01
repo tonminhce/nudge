@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: server/validation_core
+title: Field Data Validation Core
+scope:
+    - rust/crates/server/src/validation/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 9e295c4d-029d-414a-97a0-d1aeda7da2d9
+kk_ordinal: 10
+kk_cards:
+    architecture_design:
+        id: aa55e8c4-759d-495d-b367-d971b6762952
+        title: Field Data Validation Core
+    coding_conventions:
+        id: 42ad6aea-4ea4-4b32-b34a-85380b816c90
+        title: Field Data Validation Core
+    overview:
+        id: 4f4c0bb2-3970-4ed5-8fc4-412122fbe8d6
+        title: Field Data Validation Core
+    tech_stack:
+        id: 889ed5bf-260b-4d32-bfa0-e239755c5532
+        title: Field Data Validation Core

@@ -1,0 +1,4 @@
+- Configuration and policy construction are exposed as `*::from_env()` constructors that read typed values from `OUTBOUND_HTTP_*` environment variables via helper functions in `policy.rs` (`env_flag`, `env_number`, `env_list`).
+- Security-sensitive mutations return a `GuardedRequest<'_>` builder instead of executing immediately, letting callers chain headers/body before an explicit `send()` invocation.
+- Every IP address seen during resolution is funneled through `GuardPolicy::check_address` yielding an `AddressCheck` enum, distinguishing Allowed / Blocked / Unvalidatable rather than boolean permits.
+- The process-shared client instance is provided via `SecureHttpClient::shared()` backed by a `std::sync::OnceLock<Arc<...>>` to ensure one reqwest connection pool per process.

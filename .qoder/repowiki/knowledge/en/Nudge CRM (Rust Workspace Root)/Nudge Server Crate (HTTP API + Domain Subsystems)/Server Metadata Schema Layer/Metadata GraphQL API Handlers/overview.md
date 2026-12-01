@@ -1,0 +1,1 @@
+Hand-written GraphQL layer exposing metadata CRUD for objects, fields, indexes, webhooks, named views, validation rules, and page-layout entities with SSE/webhook event publication.

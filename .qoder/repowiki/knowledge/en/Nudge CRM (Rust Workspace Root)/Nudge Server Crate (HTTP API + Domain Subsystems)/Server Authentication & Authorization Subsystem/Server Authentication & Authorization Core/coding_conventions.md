@@ -1,0 +1,5 @@
+- Each business operation returns `AuthResult<T>` (a `Result<T, AuthError>` defined in `error.rs`) rather than raw errors, so callers can map `AuthError` into HTTP responses uniformly.
+- Input payloads are deserialized with Serde using `#[serde(rename_all = "camelCase")]` to accept the API client's casing while Rust uses snake_case fields.
+- New authentication mechanisms add a variant to the `TokenType` enum in `jwt_service.rs` plus a corresponding case in `AuthContext::parse_payload`, ensuring every JWT kind goes through the same extraction path.
+- SSO providers follow a fixed shape: a `*_start` route that begins the flow, a `*_redirect` / `*_callback` route that resolves it, with transient data persisted through `sso/state_store.rs`.
+- JWT construction encodes each component (header, payload, signature) separately and joins them with dots using the URL-safe no-padded Base64 engine, avoiding a single encode-then-slice approach.

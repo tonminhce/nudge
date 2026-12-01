@@ -1,0 +1,1 @@
+JSON fixture-only module; external Rust parity-test harness performs the comparisons and diff generation consumed from this scope.

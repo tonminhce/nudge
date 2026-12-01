@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: server/authentication/sso/microsoft_auth
+title: Microsoft & Google SSO Identity Provider
+scope:
+    - rust/crates/server/src/auth/sso/microsoft.rs
+    - rust/crates/server/src/auth/sso/config.rs
+    - rust/crates/server/src/auth/sso/state_store.rs
+source_files: []
+depends_on: []
+related_to:
+    - path: server/authentication/core_auth
+      reason: Microsoft Entra OIDC provider relies on core auth's exchange-token issuance/consumption and signed account-session state store used by Microsoft sign-in.
+kk_module_id: 7aa21151-7aa2-42e9-80d1-d5aeba2996cf
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: bd2f39a2-a0fc-47ee-b65f-c1bbb368a7a8
+        title: Microsoft & Google SSO Identity Provider
+    coding_conventions:
+        id: f74cea02-ca41-4205-82a8-ed50e54a513d
+        title: Microsoft & Google SSO Identity Provider
+    overview:
+        id: 903b21c2-a8d2-48a2-9780-819c33022807
+        title: Microsoft & Google SSO Identity Provider
+    tech_stack:
+        id: 4a15fc7a-8509-4495-8027-877c34d99a96
+        title: Microsoft & Google SSO Identity Provider

@@ -1,0 +1,20 @@
+schema_version: 1
+module_path: server/query_engine
+title: Nudge Query Engine (HTTP Entry → Compile → Runner Pipeline)
+scope:
+    - rust/crates/server/src/query/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 9312021e-d902-4b7c-8fe5-c694f0304f7a
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: 571e0925-1bd6-46d0-9b59-7dd98820c5ed
+        title: Nudge Query Engine (HTTP Entry → Compile → Runner Pipeline)
+    coding_conventions:
+        id: 1bfb73d0-ff10-40f6-97b8-00e9f7227f81
+        title: Nudge Query Engine (HTTP Entry → Compile → Runner Pipeline)
+    overview:
+        id: 7ba69e02-8fd2-4b57-9379-447cbab8983d
+        title: Nudge Query Engine (HTTP Entry → Compile → Runner Pipeline)

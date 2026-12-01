@@ -1,0 +1,2 @@
+- Database snapshot files are named `<source>-<semver>.sql` (e.g. `workspace-schema-2.61.0.sql`) so they can be versioned alongside crate releases.
+- Docker Compose files separate a self-contained dev profile (`docker-compose.yml`) from a production profile (`docker-compose.prod.yml`) that pulls secrets through shell variables rather than hard-coding credentials.

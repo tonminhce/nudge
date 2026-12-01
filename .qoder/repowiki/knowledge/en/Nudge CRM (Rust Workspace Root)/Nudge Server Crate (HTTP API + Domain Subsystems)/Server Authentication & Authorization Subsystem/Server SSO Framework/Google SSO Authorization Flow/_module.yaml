@@ -1,0 +1,29 @@
+schema_version: 1
+module_path: server/authentication/sso/google_auth
+title: Google SSO Authorization Flow
+scope:
+    - rust/crates/server/src/auth/sso/google.rs
+    - rust/crates/server/src/auth/sso/flow.rs
+    - rust/crates/server/src/auth/sso/state_store.rs
+source_files: []
+depends_on: []
+related_to:
+    - path: server/authentication/core_auth
+      reason: Google SSO flow depends on core auth's session token issuance, exchange-token exchange, and identity model types consumed by login redirection.
+similar_to:
+    - path: server/authentication/sso/microsoft_auth
+      reason: Both implement the same SSO provider interface (exchange-token flow, signed session state) against Google vs Microsoft OIDC endpoints.
+kk_module_id: 398930ca-7600-4b98-816d-5bb0ce5eb7c9
+kk_cards:
+    architecture_design:
+        id: 75111808-39cc-4df8-9ded-a7c2c7702456
+        title: Google SSO Authorization Flow
+    coding_conventions:
+        id: 87a11c6e-82b5-42d3-8d6a-5dae81cd7907
+        title: Google SSO Authorization Flow
+    overview:
+        id: 7efc3e2b-ca8c-485f-aa87-819c43a2a77b
+        title: Google SSO Authorization Flow
+    tech_stack:
+        id: e13abfe5-4763-4822-ac1b-24f9012bbfd1
+        title: Google SSO Authorization Flow

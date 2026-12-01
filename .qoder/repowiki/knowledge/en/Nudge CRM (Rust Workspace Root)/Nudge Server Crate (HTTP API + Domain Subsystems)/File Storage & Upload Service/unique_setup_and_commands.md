@@ -1,0 +1,1 @@
+Record-export downloads require the exported file to reside under `core-file` with `mimeType = text/csv` and path pattern `record-export/<uuid>.csv`, stored against the Twenty standard application's universal identifier; `DB_TEST_LOCK` serializes integration tests and `NUDGE_TEST_DATABASE_URL` drives the database-backed sweep expiry test.

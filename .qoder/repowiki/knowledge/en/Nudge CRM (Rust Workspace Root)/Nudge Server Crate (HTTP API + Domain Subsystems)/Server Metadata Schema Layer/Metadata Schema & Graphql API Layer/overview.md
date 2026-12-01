@@ -1,0 +1,1 @@
+Defines server-side metadata schema entities, migration orchestration, and the public GraphQL API including record export subscriptions plus workspace sign-in and login-token exchange.

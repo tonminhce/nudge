@@ -1,0 +1,1 @@
+Implements Google's OAuth 2.0 authorization-code SSO flow, including state serialization, HTTP round-trips to Google APIs, exchange-token issuance/consumption, and post-login redirection.

@@ -1,0 +1,1 @@
+Rust implementation of workspace-scoped RBAC and row-level record permissions, including permission computation, LRU-cached evaluation, access-group strategies, and the in-code DDL schemas for built-in standard objects.

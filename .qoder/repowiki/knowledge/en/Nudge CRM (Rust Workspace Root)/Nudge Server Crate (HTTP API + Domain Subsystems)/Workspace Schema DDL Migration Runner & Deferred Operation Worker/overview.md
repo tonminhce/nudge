@@ -1,0 +1,1 @@
+Builds and executes PostgreSQL schema-changing DDL for per-workspace schemas, driving migrations from metadata actions via a synchronous runner and an asynchronous deferred-operation worker.

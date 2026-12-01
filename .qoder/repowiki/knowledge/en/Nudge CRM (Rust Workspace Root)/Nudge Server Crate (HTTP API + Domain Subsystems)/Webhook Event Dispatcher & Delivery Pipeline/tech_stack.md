@@ -1,0 +1,1 @@
+Rust + tokio async runtime; Postgres via sqlx (`core.webhook` table); Redis Lua-scripted queues (sorted sets + hashes) using the `redis` crate; HTTPS delivery via `reqwest` with HMAC-SHA256 signatures in `sha2`.

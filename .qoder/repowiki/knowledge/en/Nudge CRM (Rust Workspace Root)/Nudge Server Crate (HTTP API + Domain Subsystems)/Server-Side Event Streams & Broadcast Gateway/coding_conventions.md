@@ -1,0 +1,5 @@
+- Record-event callers build a `Vec<RecordBroadcastEvent>` locally and delegate batching to `publish_record_batch`, never assembling broadcast envelopes themselves.
+- Time-sensitive behavior (TTL expiry, keepalive) is abstracted behind the `EventStreamClock` trait so production and tests substitute different implementations.
+- Entity-specific ACL rules and allowed broadcast property lists live as static slices/fns in `constants.rs`, accessed through helpers like `required_permission_flag_for_entity` / `broadcast_property_keys_for_gated_entity`.
+- Subscription lookup and retention expiry are combined by lazily checking TTL when accessing `RegisteredStream` via its locked accessor.
+- Side-effect events (access evictions, mutation snapshots, webhook/workflow copies) are synthesized by cloning/resolving the base event and emitting it separately rather than mutating the primary stream payload.

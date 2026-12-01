@@ -1,0 +1,1 @@
+Rust crate grouping under `rust/crates/server`; JWTs use HMAC-SHA256 payloads base64-encoded with `base64::engine::general_purpose::URL_SAFE_NO_PAD` against `chrono` Unix timestamps; SSO state persistence uses raw Redis commands (`SETEX`, `GETDEL`, `SET ... NX EX`) via `AppState.redis`.

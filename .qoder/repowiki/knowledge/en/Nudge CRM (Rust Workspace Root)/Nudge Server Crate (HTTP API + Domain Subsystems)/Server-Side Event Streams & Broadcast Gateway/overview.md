@@ -1,0 +1,1 @@
+Builds, routes, and delivers server-side event streams (record mutations, metadata changes, queue jobs) from workspace actors to subscribed clients, including access-eviction side effects.

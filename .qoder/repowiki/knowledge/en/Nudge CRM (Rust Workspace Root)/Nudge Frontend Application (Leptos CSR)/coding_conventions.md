@@ -1,0 +1,10 @@
+- Root shared state (auth, workspace access, metadata cache, theming) is propagated through Leptos context via `provide_context`/`expect_context` rather than prop drilling.
+- Async side effects (metadata loading, GraphQL reads/writes, relation option fetching) run inside `Effect` blocks using `leptos::task::spawn_local`, with generation counters to discard stale callbacks when signals change mid-flight.
+- User-facing data states follow a `(data, loading, error, ...)` signal family pattern within each module scope.
+- GraphQL mutations are expressed as const `str` fragments in `records.rs` (e.g. `UPDATE_VIEW_MUTATION`) and sent through `metadata_mutation`, which wraps `BrowserGraphQLClient::execute_data` with `Endpoint::Metadata`.
+- View-mutating helpers such as `rename_view`/`move_view` return `Result<(), String>` so callers can display errors via the shared `error` signal after await.
+- Successful mutations invalidate the relevant metadata cache through `metadata_cache_for_sort.get_value().invalidate()` and bump the revision signal to trigger downstream query re-execution.
+- `localStorage` persistence uses thin `read_storage`/`write_storage`/`remove_storage` helpers keyed by `nudge.*` prefixes such as `nudge.token`, `nude.theme`, and related workspace keys.
+- Routing composition is centralized in `app.rs` using `ParentRoute`/`Route`/`Routes`, with page titles supplied through `head`'s `PageHead`/`RoutePageTitle` meta helpers.
+- Portal-based modal components maintain paired `mounted` and `entered` `RwSignal`s gated by `cfg!(target_arch = "wasm32")`, rendering nothing until `mounted`, setting `data-state={open?"open":"closed"}`, `data-starting-style` on enter, `data-ending-style` on exit, and `inert` while closed.
+- Empty/loading placeholders carry a `data-empty-state` attribute (e.g. record index) that animates loading→ready transitions.

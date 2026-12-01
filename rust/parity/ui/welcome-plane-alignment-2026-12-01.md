@@ -1,0 +1,67 @@
+# Welcome plane alignment (2026-12-01)
+
+Branch `feature/animation-tokens`. Measured with the parity harness
+(`rust/tools/ui-parity-scenarios.mjs` welcome selectors) via
+`rust/tools/capture-nudge-welcome.mjs`, which captures the Nudge side with
+`ui-parity-harness.mjs` and diffs against the stored
+`welcome-reference.json` reference capture, so the reference capture is not
+rewritten. Nudge served at http://127.0.0.1:3023 with
+`NUDGE_FRONTEND_DIST` pointing at the trunk build, dark theme forced through
+the app's own `nudge.theme` storage key so both captures share a scheme.
+
+Reference DOM and style evidence: `parity/ui/reference-welcome-dom-2026-12-01.json`
+(live `twenty-ref` welcome markup and computed styles, Chrome for Testing
+158.0.8127.88, read-only).
+
+## Differences: 136 → 57
+
+Closed by these port changes:
+
+| reference value | port change | file:line |
+| --- | --- | --- |
+| badge root is a `SPAN` | `Avatar` renders `<span>` like upstream Base UI instead of `<div>` | `front-ui/src/components/avatar.rs:198` |
+| brand container `position: static`, inset `auto`, one child | brand markup gains the inner container; `.auth-brand` static | `front-app/src/auth.rs:152`, `front-app/assets/style.css:242` |
+| brand inner `position: relative`, `margin: 16px 0` | new `.auth-brand-inner` rule | `style.css:243` |
+| badge wrap anchored `right/bottom: -12px` | restored from the explicit `inset` form | `style.css:246` |
+| badge wrap and brand `text-align: start` | added to the wrap and the brand | `style.css:242,246` |
+| heading wrap `display: block`, no min-height, `margin: 40px 0 0` | `.auth-heading` rewritten, text spacing moved to `.auth-heading-inner` | `style.css:265,266` |
+| heading text `margin: 0`, `text-align: center` | `.auth-heading-text` updated | `style.css:267` |
+| form `margin: 0`, `min-width: 0`, `min-height: 0` | spacing moved to `.auth-form-wrap` (`24px 0`) and `.auth-form-inner` (`16px 0 32px`) | `style.css:268,269,270` |
+| footer `margin: 0` | dropped the `56px` top margin | `style.css:296` |
+| submit row `position: relative` | added to `.auth-submit-row` | `style.css:272` |
+| field's first child is a `DIV`, input is a flex item | email input wrapped in `.auth-input-wrap` (`display: flex`) | `auth.rs:174`, `style.css:274` |
+| card `padding-top: 0`, no transform, `text-align: start`; layout centers like the reference | `.auth-card` and `.auth-layout` aligned to the reference container | `style.css:216,240` |
+| email input focused, no `autofocus` attribute | focus moved to an effect with a `NodeRef` (the port's existing idiom) | `auth.rs:142,175` |
+| card carries no `aria-label` | removed | `auth.rs:148` |
+| logo link uses the UA link color | `.auth-logo` no longer hardcodes `rgb(0, 0, 238)` | `style.css:245` |
+
+After these changes the two captures line up to within 0.0156px on every
+rectangle (brand `y=268.484375`, heading `y=388.484375`, form `y=484.5`,
+footer `y=616.5`).
+
+## Remaining 57, by group
+
+1. Badge letter and its color, 23 items. The reference badge shows `M`
+   (the initial of `My Workspace`), the port shows `N` (`Nudge`). The width
+   difference (11.875px vs 9.84375px) is the glyph advance: the same span in
+   the reference's own font measures `M=11.875px` and `N=9.84375px`. The
+   color difference (crimson vs tomato) is the avatar hue: upstream hashes
+   the workspace initial (`stringToThemeColor`), so `M → crimson` and
+   `N → tomato`. The token values themselves are not off — a full diff of the
+   port token sheets against `twenty-ui` `theme-light.css`/`theme-dark.css`
+   shows all 996 upstream tokens byte-identical, with 13 port-only layout
+   tokens.
+2. Heading text, 12 items. `Welcome, My Workspace.` vs `Welcome, Nudge.`
+   drives the width and x of the heading wrap and text.
+3. Layout element mapping, 14 items. The harness maps the reference page
+   container (`.swdi819`, a 1440x900 `DIV` holding brand, heading, form and
+   footer) against the port's `.auth-card` (a 440px `SECTION`). The port
+   keeps an extra card level inside `.auth-layout`, which now carries the
+   reference container's geometry (100vh, padding 40, centered column).
+4. Footer link targets, 2 items. The reference points at twenty.com legal
+   pages; the port routes to its own `/privacy-policy` and `/terms`.
+
+Gates: `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings`
+clean; `cargo test` 187 + 158 passed. New assertions:
+`front-app/src/main.rs:193` (welcome plane rules) and
+`front-ui/src/components/avatar.rs:271-272` (span root, no div).

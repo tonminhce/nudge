@@ -1,0 +1,10 @@
+Seven-file internal split of a hand-written GraphQL server over the existing stack:
+- `graphql.rs`: recursive-descent parser producing `FieldSelection` / `ParsedDocument` trees; request/response types.
+- `errors.rs`: centralized `GraphQlError` constructors plus per-response `ResponsePayload` wrapper.
+- `input.rs`: typed input coercion helpers (`optional_string`, `require_uuid`, `sanitize_select_options`, …).
+- `handlers.rs`: single `dispatch(&OperationContext)` match that forwards by operation name to module-private handlers; new additions route three page-layout queries — `getPageLayouts`, `findAllRecordPageLayouts` (implied `RECORD_PAGE`), `findAllRecordFormPageLayouts` (implied `RECORD_FORM`) — through shared `find_page_layouts_with_implied_type` → `page_layout_nodes`; query return values are `Value::Array` lists while mutations delegate into sub-modules.
+- `service.rs`: domain plumbing — loads workspace maps, builds `FlatEntityOperationsMatrix`, applies migrations and DTO builders; provides `PageLayoutRow` / `PageLayoutTabRow` / `PageLayoutWidgetRow` `sqlx::FromRow` structs plus `page_layout_*_dto` mappers producing a nested layout → tab → widget JSON tree.
+- `views.rs`: named-view mutations plus CRUD for view fields, filters, filter groups and sorts; defines validation constant arrays and raw SQL column fragments.
+- `validation_rules.rs`: new CRUD operations (`createValidationRule`, `updateValidationRule`, `deleteValidationRule`, `validationRules`, `validationRulesReadingField`) over persisted `core.validationRule` rows mapped through local `ValidationRuleRow::dto`.
+- `events.rs`: thin single-record `publish_metadata_event(ctx, ...)` wrapper around the multi-event `publish_metadata_events` batching pipeline.
+The dispatcher table in `handlers.rs` routes the three validation-rule mutation names and three page-layout query names alongside the existing view/index/webhook handlers without touching the shared error/input layers. Dependency direction: each handler module → `events.rs` + `service.rs` ← `input.rs`. Raw SQL is wrapped in `sqlx::AssertSqlSafe(...)` before `query_as`.

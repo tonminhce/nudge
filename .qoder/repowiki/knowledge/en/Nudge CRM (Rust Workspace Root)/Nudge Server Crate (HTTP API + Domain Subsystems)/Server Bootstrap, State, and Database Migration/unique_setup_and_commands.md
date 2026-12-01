@@ -1,0 +1,1 @@
+Set `SKIP_MIGRATIONS=1` (or `true`) to bypass `db::migrate::run` when connecting to an already-initialized database. Migrations are loaded from the workspace-relative path `./migrations/core` at compile time via `sqlx::migrate!`.

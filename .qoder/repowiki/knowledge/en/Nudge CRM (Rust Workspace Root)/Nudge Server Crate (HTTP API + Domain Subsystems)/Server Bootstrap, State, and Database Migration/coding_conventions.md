@@ -1,0 +1,2 @@
+- Shared mutable resources in `AppState` are cloned behind `Arc` (config, signing_keys, jwt, caches) so they can be freely handed to spawned tasks and handler services.
+- Database connections set a search path after acquisition — `core, public` inside `AppState::connect` and plain `public` inside migration execution.

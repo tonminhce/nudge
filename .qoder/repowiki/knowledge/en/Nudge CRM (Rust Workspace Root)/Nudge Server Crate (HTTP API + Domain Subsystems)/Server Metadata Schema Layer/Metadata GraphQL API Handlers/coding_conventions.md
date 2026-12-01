@@ -1,0 +1,6 @@
+- Input validation uses dedicated helper functions returning `Result<T, GraphQlError>` rather than inline matching on `serde_json::Value`.
+- Errors are constructed through `GraphQlError` constructors carrying static sub-code extensions instead of ad-hoc message strings.
+- Each operation reads arguments via `ctx.selection.argument(name)` or `inputs_argument(ctx.selection)`, then coerces them with typed helpers from `input.rs` before delegating persistence to `super::service::*`.
+- Mutations emit events via the `publish_metadata_event` wrapper which internally delegates to the multi-event batching pipeline, ensuring a consistent workflow.
+- Raw SQL queries are expressed as concatenated column string fragments with a corresponding `#[derive(sqlx::FromRow)]` struct mapping those exact aliases, wrapped in `sqlx::AssertSqlSafe(...)` before `query_as`.
+- Query endpoints under the dispatcher return GraphQL `Value::Array` lists directly (no connection/pagination wrapper), while mutations route to module-private handler functions.

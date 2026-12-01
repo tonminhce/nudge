@@ -1,0 +1,1 @@
+Single-package Leptos client-side-rendered frontend for Nudge, providing authentication, workspace shell, and routed product surfaces served by Trunk.

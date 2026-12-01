@@ -1,0 +1,1 @@
+CI adds a Redis 7 service and sets `TEST_METADATA_REDIS_URL=redis://127.0.0.1:6379/15` for the metadata-specific integration tests exercising the new metadata path.

@@ -1,0 +1,1 @@
+Protocol-agnostic hub wiring Google, Microsoft, OIDC, and SAML identity providers behind shared state persistence, exchange-token issuance, and env-driven configuration.

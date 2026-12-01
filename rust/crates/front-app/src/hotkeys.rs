@@ -146,36 +146,22 @@ impl HotkeySpec {
     }
 }
 
-pub fn focus_adjacent_row(row: &web_sys::Element, delta: i32) -> bool {
-    let Some(parent) = row.parent_element() else {
+pub fn focus_row_at(index: usize) -> bool {
+    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
         return false;
     };
-    let Ok(rows) = parent.query_selector_all(".record-table-row") else {
+    let Ok(rows) =
+        document.query_selector_all(&format!(".record-table-row[data-row-index=\"{index}\"]"))
+    else {
         return false;
     };
-    let Some(row_node) = row.dyn_ref::<web_sys::Node>() else {
+    let Some(node) = rows.item(0) else {
         return false;
     };
-    let count = rows.length();
-    for index in 0..count {
-        let Some(node) = rows.item(index) else {
-            continue;
-        };
-        if node.is_same_node(Some(row_node)) {
-            let next = index as i32 + delta;
-            if next < 0 || next >= count as i32 {
-                return false;
-            }
-            let Some(target) = rows.item(next as u32) else {
-                return false;
-            };
-            let Ok(element) = target.dyn_into::<web_sys::HtmlElement>() else {
-                return false;
-            };
-            return element.focus().is_ok();
-        }
-    }
-    false
+    let Ok(element) = node.dyn_into::<web_sys::HtmlElement>() else {
+        return false;
+    };
+    element.focus().is_ok()
 }
 
 #[cfg(test)]

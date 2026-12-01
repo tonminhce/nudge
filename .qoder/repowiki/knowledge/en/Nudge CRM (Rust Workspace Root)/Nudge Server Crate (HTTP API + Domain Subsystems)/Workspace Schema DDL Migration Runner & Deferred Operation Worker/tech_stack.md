@@ -1,0 +1,1 @@
+PostgreSQL-only DDL generation driven by sqlx raw queries (not an ORM); GIN index on `tsvector` columns backed by Postgres extensions `uuid-ossp`, `unaccent`, `citext`; uses tokio `watch` channels and `SELECT ... FOR UPDATE SKIP LOCKED` for distributed-style claim semantics across worker processes.

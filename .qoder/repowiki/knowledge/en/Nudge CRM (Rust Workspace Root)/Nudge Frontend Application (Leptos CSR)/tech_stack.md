@@ -1,0 +1,1 @@
+Leptos 0.8 with `csr` + `leptos_router` + `leptos_meta`; Trunk toolchain serving the static host page plus the compiled WASM bundle and CSS assets. Runtime bridges into the DOM through `web_sys` and `js-sys` with `wasm-bindgen`.

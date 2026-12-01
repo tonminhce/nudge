@@ -1,0 +1,1 @@
+Cargo workspace wiring the Axum server, Leptos/WASM frontend, shared GraphQL contract, date-formatting core library, parity tooling and PostgreSQL baselines around Redis-backed SSE/queues.

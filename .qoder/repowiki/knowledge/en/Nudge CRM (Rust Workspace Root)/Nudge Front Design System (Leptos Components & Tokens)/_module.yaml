@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: front_ui_design_system
+title: Nudge Front Design System (Leptos Components & Tokens)
+scope:
+    - rust/crates/front-ui/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: bc338c07-790a-4380-bbc3-0f28e283c89e
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 8c2472c9-0b8a-4a3c-81f1-ebd62b29cdbd
+        title: Nudge Front Design System (Leptos Components & Tokens)
+    coding_conventions:
+        id: 8ffedaa5-2245-43f8-a28d-964acfe86ebb
+        title: Nudge Front Design System (Leptos Components & Tokens)
+    overview:
+        id: 5ae75a4f-5604-4f1a-814f-31d2c50ba1d2
+        title: Nudge Front Design System (Leptos Components & Tokens)
+    tech_stack:
+        id: 05b907bb-0aab-4471-a7e5-a4a716e2ebaa
+        title: Nudge Front Design System (Leptos Components & Tokens)
+    unique_setup_and_commands:
+        id: fd8ecd46-54b7-4485-be24-190b489446cc
+        title: Nudge Front Design System (Leptos Components & Tokens)

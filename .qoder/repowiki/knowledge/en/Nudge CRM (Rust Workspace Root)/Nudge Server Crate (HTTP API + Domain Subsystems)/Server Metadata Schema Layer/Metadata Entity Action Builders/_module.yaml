@@ -1,0 +1,20 @@
+schema_version: 1
+module_path: server/metadata_schema/builders
+title: Metadata Entity Action Builders
+scope:
+    - rust/crates/server/src/metadata/builders/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: a524f6f6-e30d-4a7d-bb54-af5d0f407064
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 0a122c59-978d-48bc-9a37-57f97f2f5c26
+        title: Metadata Entity Action Builders
+    coding_conventions:
+        id: 6dc6653e-e0e6-47f8-9c85-bd6f179a1cde
+        title: Metadata Entity Action Builders
+    overview:
+        id: 66b56a38-c98f-4888-a13b-db8b7c139c57
+        title: Metadata Entity Action Builders

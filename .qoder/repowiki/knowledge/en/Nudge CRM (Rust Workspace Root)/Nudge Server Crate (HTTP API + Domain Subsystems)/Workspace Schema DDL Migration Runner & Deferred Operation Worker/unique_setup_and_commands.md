@@ -1,0 +1,1 @@
+Integration tests require env var `NUDGE_TEST_DATABASE_URL` pointing at a real Postgres; they additionally require the `public` schema to have `uuid_generate_v4()`, `pg_try_advisory_lock`, `unaccent_immutable`, `uuid-ossp`, `unaccent`, and `citext` available (set up once via `setup_upstream_extensions`).

@@ -1,0 +1,5 @@
+- Per-provider configuration structs expose a `from_env()` constructor gated on an `*_ENABLED` environment flag plus per-field optional env variables, returning `Option<Self>`.
+- External HTTP calls go through `SecureHttpClient::shared()` (a guarded client) rather than direct reqwest usage, and failures are wrapped into `AuthError::internal` / `AuthError::new`.
+- OIDC `state` payloads are round-tripped through `serde_json` with explicit `rename` attributes so serialized field names match upstream-required camelCase keys (e.g. `workspaceInviteHash`, `billingCheckoutSessionState`).
+- Cryptographic randomness for state/PKCE values is produced by filling fixed-size `[u8; 32]` buffers with `rand::thread_rng()` before encoding.
+- Redis-backed ephemeral state uses a constant key namespace prefix (`STATE_KEY_NAMESPACE`) with `SETEX` for creation and `GETDEL` for consume-on-read semantics, scoped to `STATE_TTL_SECS` seconds.

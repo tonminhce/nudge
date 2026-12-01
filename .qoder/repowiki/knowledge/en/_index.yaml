@@ -1,0 +1,374 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en
+commit: 5a632084a7df521904967eb27067df714be62234
+branch: main
+exported_at: "2026-11-30T16:56:38Z"
+modules:
+    front_app:
+        dir_name: Nudge Frontend Application (Leptos CSR)
+        title: Nudge Frontend Application (Leptos CSR)
+        scope:
+            - rust/crates/front-app/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server
+              reason: front-core transports REST/GraphQL calls (base URL resolved from environment) to the server's /graphql entry point and subscribes to SSE streams.
+            - path: front_ui_design_system
+              reason: front_app pages compose Leptos components from the design-system crate for common layout, forms, table views, and theming tokens.
+    front_core:
+        dir_name: Frontend Core GraphQL Transport, Metadata Store & Optimistic Query Cache
+        title: "Frontend Core: GraphQL Transport, Metadata Store & Optimistic Query Cache"
+        scope:
+            - rust/crates/front-core/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    front_ui_design_system:
+        dir_name: Nudge Front Design System (Leptos Components & Tokens)
+        title: Nudge Front Design System (Leptos Components & Tokens)
+        scope:
+            - rust/crates/front-ui/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    infra_and_baseline:
+        dir_name: Deployment Infrastructure & Database Baselines
+        title: Deployment Infrastructure & Database Baselines
+        scope:
+            - rust/infra/
+            - rust/baseline/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    parity_tests:
+        dir_name: Parity Tests for Rust Integration
+        title: Parity Tests for Rust Integration
+        scope:
+            - rust/parity/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: tools
+              reason: tools' capture scripts drive end-to-end comparisons between Nudge and the Twenty reference implementation, reusing baseline schema dumps and parity fixtures.
+    root:
+        dir_name: Nudge CRM (Rust Workspace Root)
+        title: Nudge CRM (Rust Workspace Root)
+        scope:
+            - README.md
+            - THIRD_PARTY_NOTICES.md
+            - .gitignore
+            - .dockerignore
+        source_files: []
+        children:
+            - front_app
+            - front_core
+            - front_ui_design_system
+            - infra_and_baseline
+            - parity_tests
+            - server
+            - tools
+        depends_on: []
+        related_to: []
+    server:
+        dir_name: Nudge Server Crate (HTTP API + Domain Subsystems)
+        title: Nudge Server Crate (HTTP API + Domain Subsystems)
+        scope:
+            - rust/crates/server/
+        source_files: []
+        children:
+            - server/authentication
+            - server/db_and_bootstrap
+            - server/email
+            - server/events_system
+            - server/file_storage
+            - server/metadata_schema
+            - server/permissions_engine
+            - server/query_engine
+            - server/secure_http_client
+            - server/validation_core
+            - server/webhooks
+            - server/workspace_migrations_ddl
+        depends_on: []
+        related_to: []
+    server/authentication:
+        dir_name: Server Authentication & Authorization Subsystem
+        title: Server Authentication & Authorization Subsystem
+        scope:
+            - rust/crates/server/src/auth/
+        source_files: []
+        children:
+            - server/authentication/core_auth
+            - server/authentication/sso
+        depends_on: []
+        related_to: []
+    server/authentication/core_auth:
+        dir_name: Server Authentication & Authorization Core
+        title: Server Authentication & Authorization Core
+        scope:
+            - rust/crates/server/src/auth/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/authentication/sso:
+        dir_name: Server SSO Framework
+        title: Server SSO Framework
+        scope:
+            - rust/crates/server/src/auth/sso/
+        source_files: []
+        children:
+            - server/authentication/sso/google_auth
+            - server/authentication/sso/microsoft_auth
+        depends_on: []
+        related_to: []
+    server/authentication/sso/google_auth:
+        dir_name: Google SSO Authorization Flow
+        title: Google SSO Authorization Flow
+        scope:
+            - rust/crates/server/src/auth/sso/google.rs
+            - rust/crates/server/src/auth/sso/flow.rs
+            - rust/crates/server/src/auth/sso/state_store.rs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/authentication/core_auth
+              reason: Google SSO flow depends on core auth's session token issuance, exchange-token exchange, and identity model types consumed by login redirection.
+        similar_to:
+            - path: server/authentication/sso/microsoft_auth
+              reason: Both implement the same SSO provider interface (exchange-token flow, signed session state) against Google vs Microsoft OIDC endpoints.
+    server/authentication/sso/microsoft_auth:
+        dir_name: Microsoft & Google SSO Identity Provider
+        title: Microsoft & Google SSO Identity Provider
+        scope:
+            - rust/crates/server/src/auth/sso/microsoft.rs
+            - rust/crates/server/src/auth/sso/config.rs
+            - rust/crates/server/src/auth/sso/state_store.rs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/authentication/core_auth
+              reason: Microsoft Entra OIDC provider relies on core auth's exchange-token issuance/consumption and signed account-session state store used by Microsoft sign-in.
+    server/db_and_bootstrap:
+        dir_name: Server Bootstrap, State, and Database Migration
+        title: Server Bootstrap, State, and Database Migration
+        scope:
+            - rust/crates/server/src/db/
+            - rust/crates/server/src/main.rs
+            - rust/crates/server/src/state.rs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/secure_http_client
+              reason: DB bootstrap initializes SecureHttpClient (shared process instance), AppState (PgPool/Redis) and runs workspace_migrations_ddl before serving routes.
+    server/email:
+        dir_name: Transactional Email Delivery
+        title: Transactional Email Delivery
+        scope:
+            - rust/crates/server/src/email/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/events_system:
+        dir_name: Server-Side Event Streams & Broadcast Gateway
+        title: Server-Side Event Streams & Broadcast Gateway
+        scope:
+            - rust/crates/server/src/events/
+            - rust/crates/server/src/events.rs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/file_storage:
+        dir_name: File Storage & Upload Service
+        title: File Storage & Upload Service
+        scope:
+            - rust/crates/server/src/file/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/secure_http_client
+              reason: S3 file driver builds its reqwest Client via SecureHttpClient::shared(), inheriting allow-listed-host and DNS guards for outbound S3 calls.
+            - path: server/query_engine/entry_layer
+              reason: File-storage upload service is called from entry-layer mutations, linking uploaded files to their parent record field after successful S3/local put.
+    server/metadata_schema:
+        dir_name: Server Metadata Schema Layer
+        title: Server Metadata Schema Layer
+        scope:
+            - rust/crates/server/src/metadata/
+        source_files: []
+        children:
+            - server/metadata_schema/api_handlers
+            - server/metadata_schema/builders
+            - server/metadata_schema/flat_serialization
+            - server/metadata_schema/graph_core
+        depends_on: []
+        related_to: []
+    server/metadata_schema/api_handlers:
+        dir_name: Metadata GraphQL API Handlers
+        title: Metadata GraphQL API Handlers
+        scope:
+            - rust/crates/server/src/metadata/api/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/webhooks
+              reason: Metadata API publishes MetadataEvent batches (create/update/delete) into event bus; webhook dispatch matches these records for delivery.
+    server/metadata_schema/builders:
+        dir_name: Metadata Entity Action Builders
+        title: Metadata Entity Action Builders
+        scope:
+            - rust/crates/server/src/metadata/builders/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/metadata_schema/flat_serialization:
+        dir_name: Flat Serialization Schema for Metadata Models
+        title: Flat Serialization Schema for Metadata Models
+        scope:
+            - rust/crates/server/src/metadata/flat/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/metadata_schema/graph_core:
+        dir_name: Metadata Schema & Graphql API Layer
+        title: Metadata Schema & Graphql API Layer
+        scope:
+            - rust/crates/server/src/metadata/mod.rs
+            - rust/crates/server/src/metadata/
+            - rust/crates/server/src/metadata/api.rs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/permissions_engine:
+        dir_name: Permissions Engine & Standard Object Definitions
+        title: Permissions Engine & Standard Object Definitions
+        scope:
+            - rust/crates/server/src/permissions/
+            - rust/crates/server/src/standard_objects/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/metadata_schema/builders
+              reason: Permissions-engine standard-object DDL and metadata-builder built-in object schemas are parallel domain-shape definitions for the same workspace schema tables.
+    server/query_engine:
+        dir_name: Nudge Query Engine (HTTP Entry → Compile → Runner Pipeline)
+        title: Nudge Query Engine (HTTP Entry → Compile → Runner Pipeline)
+        scope:
+            - rust/crates/server/src/query/
+        source_files: []
+        children:
+            - server/query_engine/entry_layer
+            - server/query_engine/filtering
+            - server/query_engine/repository_sqlgen
+            - server/query_engine/runner
+        depends_on: []
+        related_to: []
+    server/query_engine/entry_layer:
+        dir_name: REST & GraphQL Entry Layer
+        title: REST & GraphQL Entry Layer
+        scope:
+            - rust/crates/server/src/query/entry/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/query_engine/filtering:
+        dir_name: Filter Parsing & SQL Generation Engine
+        title: Filter Parsing & SQL Generation Engine
+        scope:
+            - rust/crates/server/src/query/filter/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/query_engine/entry_layer
+              reason: Entry-layer GraphQL handlers delegate filter compilation to crate::query::filter for REST/GraphQL operations before executing via runner.
+    server/query_engine/repository_sqlgen:
+        dir_name: SQL Repository & Table Shape Builders
+        title: SQL Repository & Table Shape Builders
+        scope:
+            - rust/crates/server/src/query/repository/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/query_engine/runner:
+        dir_name: Query Execution Runner Pipeline
+        title: Query Execution Runner Pipeline
+        scope:
+            - rust/crates/server/src/query/runner/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/validation_core
+              reason: Record validation rule evaluation returns RunnerError / consumes RunnerSchema from the runner crate, wiring validation failures into query execution errors.
+            - path: server/events_system
+              reason: Query runner emits RecordBroadcastEvents (before/after properties) consumed by events registry / SSE client subscriptions for real-time sync.
+    server/secure_http_client:
+        dir_name: Secure Outbound HTTP Client
+        title: Secure Outbound HTTP Client
+        scope:
+            - rust/crates/server/src/secure_http/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/validation_core:
+        dir_name: Field Data Validation Core
+        title: Field Data Validation Core
+        scope:
+            - rust/crates/server/src/validation/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/webhooks:
+        dir_name: Webhook Event Dispatcher & Delivery Pipeline
+        title: Webhook Event Dispatcher & Delivery Pipeline
+        scope:
+            - rust/crates/server/src/webhook/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server/workspace_migrations_ddl:
+        dir_name: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+        title: Workspace Schema DDL Migration Runner & Deferred Operation Worker
+        scope:
+            - rust/crates/server/src/workspace_migrations/ddl/
+            - rust/crates/server/src/workspace_migrations/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/metadata_schema/graph_core
+              reason: Metadata API handlers call run_workspace_migration() / DeferredOperation worker, translating metadata actions into per-workspace PostgreSQL DDL.
+    tools:
+        dir_name: End-to-End & Parity Tooling Suite
+        title: End-to-End & Parity Tooling Suite
+        scope:
+            - rust/tools/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: server/metadata_schema/flat_serialization
+              reason: tools' capture/seed scripts (e.g. generate-standard-application-content) emit JSON shaped by metadata flat_serialization wire structs consumed by the API.

@@ -684,3 +684,41 @@ empty-state components (`GridEmptyState`, `GridEmptyStateInput`, `EmptyStateButt
 dead-code allowance on its declaration in `rust/crates/front-app/src/main.rs`. Open task: wire
 the module into the record grid so the permission-denied, remote-table, deleted-view and load
 failure states render with their upstream copy, then drop the allowance.
+
+### Objects plane text parity reached (2026-12-01)
+
+After the objects-plane-dom and icon-colors lanes, and with the Nudge parity workspace seeded
+with the reference record, the rendered grid text matches the reference exactly:
+`rust/tools/compare-objects-plane-text.py` reports 19 reference tokens against 19 Nudge tokens,
+nothing missing and nothing extra. Captures:
+`rust/parity/ui/nudge-people-wire-objects-parity-2026-12-01.json` and
+`nudge-people-rows-objects-parity-2026-12-01.png` against
+`rust/parity/reference/reference-people-wire-final-2026-12-01.json` and
+`reference-people-rows-final-2026-12-01.png`.
+
+The pixel ratio is still 28075 of 269136 pixels (10.4%), which is the theme and shell chrome
+rather than the grid content: the remaining pixel delta is the workspace shell, the brand badge
+colour token and the toolbar surfaces, tracked by the icon-colors and animation-tokens lanes.
+
+Build note: the front bundle must be built with its own CARGO_TARGET_DIR while other lanes build
+the same crates from their own worktrees; the shared target directory serves stale front-ui
+artifacts and produces `could not find color in icons` errors that do not exist in the source.
+
+### Objects plane wire diff after the backend surface merge (2026-12-01)
+
+`rust/tools/compare-objects-plane-wire.py` between the fresh captures
+(reference-people-wire-final-2026-12-01.json against nudge-people-wire-objects-parity-2026-12-01.json)
+shows 10 shared operations, and the reference-only list is the remaining backend surface:
+
+- analytics (TrackAnalytics)
+- applications (FindManyApplications)
+- connected-accounts (MyConnectedAccounts)
+- front-components (FindManyFrontComponents)
+- logic-functions (FindManyLogicFunctions)
+- navigation-menu-items (FindManyNavigationMenuItems)
+- object-metadata (ObjectMetadataItems / findMinimalMetadata shape)
+- record-created-by-member (FindOneWorkspaceMember)
+- record-form-page-layouts and record-page-layouts (the reference sends both through
+  `getPageLayouts(pageLayoutType:)`, Nudge must match that root field)
+- record-total-count (AggregatePeople)
+- user-exists (CheckUserExists)

@@ -1,0 +1,1 @@
+Defines flat, wire-format serde structs that serialize application metadata (objects, fields, indexes, relations, permissions) in a stable JSON representation for API consumption.

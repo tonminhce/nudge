@@ -1,0 +1,1 @@
+Leptos 0.8 (wasm + SSR feature), `web-sys` (FocusEvent, PointerEvent, ResizeObserver, Window, Document, MediaQueryList via `match_media`), `gloo-timers` (futures), compiled for `wasm32-unknown-unknown`; design tokens originate from Twenty 2.61.0's `twenty-ui`. Icon assets come from the Tabler icon set plus hand-authored custom SVGs.

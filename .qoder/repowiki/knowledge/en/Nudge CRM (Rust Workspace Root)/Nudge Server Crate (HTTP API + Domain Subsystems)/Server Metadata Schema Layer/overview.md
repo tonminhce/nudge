@@ -1,0 +1,1 @@
+Orchestrates the metadata graph, builder-driven actions, flat serialization, and GraphQL handlers into a single event-dispatching crate wired through shared dispatcher/routing and Redis-backed fan-out.

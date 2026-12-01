@@ -1,0 +1,2 @@
+- Provider-specific flows under `sso/` return results wrapped through the shared `AuthError` type defined in `core_auth/error.rs`.
+- Identity-bearing values cross the SSO/core boundary as opaque structs from `tokens`/`jwt_service` rather than raw strings.

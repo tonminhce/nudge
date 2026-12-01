@@ -1,0 +1,1 @@
+The integration tests require `NUDGE_TEST_DATABASE_URL` and `tests/test_helpers::TEST_LOCK`; the unit test `redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` additionally requires `TEST_METADATA_REDIS_URL` pointing at a live Redis instance configured by `test-workspace.sh`.

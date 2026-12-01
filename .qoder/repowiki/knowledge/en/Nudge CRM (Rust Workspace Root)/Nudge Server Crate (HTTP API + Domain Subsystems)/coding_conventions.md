@@ -1,0 +1,7 @@
+- Each subsystem exposes an initializer-style factory so `main.rs` composes and registers it after bootstrapping `AppState`.
+- Long-running background work is installed once at startup via worker registration helpers rather than spawned inside handlers.
+- Per-subsystem errors live in a dedicated `error.rs` module re-exported from the child's `mod.rs`.
+- Workspace-scoped resources are addressed through `FileLocation` with a `FileFolder` discriminator so storage and routing stay uniform across upload, SSO, and export workflows.
+- Redis-backed leases use fixed TTLs and release/cleanup via `Drop` or explicit guards instead of relying solely on application-level cancellation.
+- Cross-subsystem boundaries publish typed domain events through a centralized state handle rather than constructing broadcast envelopes inline.
+- Integration-test fixtures centralize shared secrets (e.g. `app_secret`) rather than scattering per-module literals.

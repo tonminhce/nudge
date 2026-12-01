@@ -1,0 +1,1 @@
+Axum extractors, `reqwest`-backed `SecureHttpClient`, serde + base64 URL-safe-no-pad encoding, sha2 crate for SHA-256, hex encoding, redis async client with SETEX/GETDEL, sqlx for PostgreSQL queries against `core.appToken`.

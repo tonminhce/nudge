@@ -1,0 +1,1 @@
+Rust using `tokio::sync::mpsc` per subscriber, `serde_json::Value` wire payloads, `std::collections::{HashMap, HashSet}` for recipient-set arithmetic during eviction analysis, an injectable `EventStreamClock` trait for deterministic tests, and pluggable webhook/workflow dispatcher hooks wired into the same publish path.
