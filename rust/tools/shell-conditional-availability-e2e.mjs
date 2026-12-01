@@ -148,13 +148,13 @@ async function openMenu(session, config) {
 
 const closeMenu = (session) => pressKey(session, 'Escape', 'Escape', 27, 0);
 
-const selectionStateExpr = `(() => {
+const selectionStateExpr = `JSON.stringify((() => {
   const boxes = [...document.querySelectorAll('input[type="checkbox"]')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; });
   const text = (el) => (el.textContent || '').replace(/\\s+/g, ' ').trim();
   const marks = [...document.querySelectorAll('[data-selected="true"],[aria-selected="true"]')].length;
   const counter = [...document.querySelectorAll('div,span,p')].map(text).filter((t) => /^[0-9]+ (record|records|selected)/.test(t)).slice(0, 3);
   return { boxes: boxes.length, checked: boxes.filter((el) => el.checked).length, ariaSelectedNodes: marks, counterText: counter };
-})();`;
+})());`;
 
 const norm = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
