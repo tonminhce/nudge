@@ -8078,6 +8078,7 @@ mod tests {
         auth: &AuthContext,
         document: &str,
         operation_name: &str,
+        filter: &Value,
     ) -> Value {
         let maps = crate::metadata::flat::load_workspace_flat_maps(
             &seeded.state.core_pool,
@@ -8091,7 +8092,7 @@ mod tests {
             query: Some(document.to_string()),
             operation_name: Some(operation_name.to_string()),
             variables: Some(json!({
-                "filter": {},
+                "filter": filter.clone(),
                 "orderBy": [{"position": "AscNullsFirst"}],
                 "lastCursor": Value::Null,
                 "limit": 60,
@@ -8136,6 +8137,7 @@ mod tests {
             &auth,
             "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
             "AggregatePeople",
+            &json!({}),
         )
         .await;
         assert_eq!(aggregate["totalCount"], json!(3));
@@ -8146,6 +8148,7 @@ mod tests {
             &auth,
             "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { id name { firstName lastName } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }",
             "FindManyPeople",
+            &json!({}),
         )
         .await;
         assert_eq!(connection["totalCount"], json!(3));
@@ -8157,6 +8160,52 @@ mod tests {
             3
         );
         assert_eq!(connection["pageInfo"]["hasNextPage"], json!(false));
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_filtered_page_connection_carries_the_count_the_separate_aggregate_returns() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded filtered count workspace");
+        seeded_people(&seeded, 6).await;
+        let auth = seeded_connection_auth(&seeded).await;
+        let filter = json!({ "name": { "firstName": { "eq": "Ada" } } });
+
+        let aggregate = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
+            "AggregatePeople",
+            &filter,
+        )
+        .await;
+        assert_eq!(aggregate["totalCount"], json!(1));
+
+        let connection = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { id name { firstName lastName } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }",
+            "FindManyPeople",
+            &filter,
+        )
+        .await;
+        assert_eq!(connection["totalCount"], aggregate["totalCount"]);
+        assert_eq!(
+            connection["edges"]
+                .as_array()
+                .expect("connection edges")
+                .len(),
+            1
+        );
 
         test_support::drop_workspace(&seeded).await;
     }
