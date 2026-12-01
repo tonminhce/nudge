@@ -3724,6 +3724,17 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         ],
     }));
 
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileObject",
+        "fields": [
+            field_entry("fileId", non_null(scalar_type("UUID"))),
+            field_entry("label", non_null(scalar_type("String"))),
+            field_entry("extension", scalar_type("String")),
+            field_entry("url", scalar_type("String")),
+        ],
+    }));
+
     for name in ["Date", "DateTime", "JSON", "RawJson", "UUID"] {
         specs.push(json!({
             "kind": "SCALAR",
@@ -4129,6 +4140,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
                     list(non_null(scalar_type("String")))
                 }
+                FieldMetadataType::Files => list(named_type("FileObject")),
                 _ => scalar_type(graphql_scalar_name(field.field_type)),
             };
 
@@ -4263,7 +4275,7 @@ fn graphql_scalar_name(field_type: FieldMetadataType) -> &'static str {
         | FieldMetadataType::Position => "Float",
         FieldMetadataType::Date => "Date",
         FieldMetadataType::DateTime => "DateTime",
-        FieldMetadataType::RawJson | FieldMetadataType::Files => "RawJson",
+        FieldMetadataType::RawJson => "RawJson",
         _ => "String",
     }
 }
@@ -5309,6 +5321,85 @@ mod tests {
             normalize_locale(headers.get("x-locale").and_then(|v| v.to_str().ok())),
             "vi-VN"
         );
+    }
+
+    fn files_field_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Files,
+            name: String::from("attachments"),
+            label: String::from("attachments"),
+            ..Default::default()
+        };
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("note-object"),
+            name_singular: String::from("note"),
+            name_plural: String::from("notes"),
+            field_ids: vec![field.id.to_string()],
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        maps.field_metadata_maps.add(
+            field.id.to_string(),
+            field.clone(),
+            field.id.to_string(),
+            workspace_id.to_string(),
+        );
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_declares_the_upstream_file_object_output_shape() {
+        let specs = schema_type_specs(&files_field_schema());
+        let file_object = specs
+            .iter()
+            .find(|spec| spec["name"] == "FileObject")
+            .expect("FileObject type");
+        let fields = file_object["fields"].as_array().expect("file fields");
+        let type_of = |name: &str| {
+            fields
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .and_then(|entry| entry.get("type"))
+                .cloned()
+                .expect("field type")
+        };
+
+        assert_eq!(file_object["kind"], "OBJECT");
+        assert_eq!(type_of("fileId")["kind"], "NON_NULL");
+        assert_eq!(type_of("fileId")["ofType"]["kind"], "SCALAR");
+        assert_eq!(type_of("fileId")["ofType"]["name"], "UUID");
+        assert_eq!(type_of("label")["kind"], "NON_NULL");
+        assert_eq!(type_of("label")["ofType"]["name"], "String");
+        assert_eq!(type_of("extension")["kind"], "SCALAR");
+        assert_eq!(type_of("url")["kind"], "SCALAR");
+
+        let note = specs
+            .iter()
+            .find(|spec| spec["name"] == "Note")
+            .expect("Note type");
+        let attachments = note["fields"]
+            .as_array()
+            .expect("note fields")
+            .iter()
+            .find(|entry| entry["name"] == "attachments")
+            .expect("attachments field");
+
+        assert_eq!(attachments["type"]["kind"], "LIST");
+        assert_eq!(attachments["type"]["ofType"]["kind"], "OBJECT");
+        assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
     }
 
     #[test]
