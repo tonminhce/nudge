@@ -26,6 +26,7 @@ pub enum PlaceholderType {
     NoRecord,
     NoMatchRecord,
     NoDeletedRecord,
+    NoWidgets,
     ErrorIndex,
 }
 
@@ -35,6 +36,7 @@ impl PlaceholderType {
             Self::NoRecord => "no_record",
             Self::NoMatchRecord => "no_match_record",
             Self::NoDeletedRecord => "no_deleted_record",
+            Self::NoWidgets => "no_widgets",
             Self::ErrorIndex => "error_index",
         }
     }
@@ -747,6 +749,7 @@ mod tests {
             PlaceholderType::NoRecord,
             PlaceholderType::NoMatchRecord,
             PlaceholderType::NoDeletedRecord,
+            PlaceholderType::NoWidgets,
             PlaceholderType::ErrorIndex,
         ] {
             let slug = placeholder.slug();

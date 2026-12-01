@@ -35,6 +35,7 @@
   max-width: 130px;
   position: absolute;
   transform: translate(var(--parallax-x, 0), var(--parallax-y, 0));
+  transition: transform calc(var(--t-animation-duration-normal) * 1s) ease-out;
   z-index: 2;
 }
 

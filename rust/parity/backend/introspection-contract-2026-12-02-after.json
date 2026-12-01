@@ -1,0 +1,1043 @@
+{
+  "measuredAt": "2026-12-02",
+  "reference": "http://127.0.0.1:3001/metadata (read-only, Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost)",
+  "port": "http://127.0.0.1:3120/metadata",
+  "portToken": true,
+  "anonymousMatches": [
+    "aliased_typename",
+    "bare_schema",
+    "bare_type",
+    "capitalised_meta_root",
+    "directive_locations",
+    "enum_meta_root",
+    "meta_root_on_mutation",
+    "mutation_typename",
+    "nested_typename",
+    "schema",
+    "schema_description",
+    "schema_unknown_subfield",
+    "subscription_schema",
+    "subscription_typename",
+    "type",
+    "type_kind_selection",
+    "type_missing_argument",
+    "typename",
+    "unknown_root_bare",
+    "unknown_root_with_selection"
+  ],
+  "anonymousDiverges": [
+    "typename_next_to_schema"
+  ],
+  "signedMatches": [
+    "aliased_typename",
+    "capitalised_meta_root",
+    "enum_meta_root",
+    "meta_root_on_mutation",
+    "mutation_typename",
+    "nested_typename",
+    "subscription_schema",
+    "subscription_typename",
+    "typename",
+    "unknown_root_bare",
+    "unknown_root_with_selection"
+  ],
+  "signedDiverges": [
+    "bare_schema",
+    "bare_type",
+    "directive_locations",
+    "schema",
+    "schema_description",
+    "schema_unknown_subfield",
+    "type",
+    "type_kind_selection",
+    "type_missing_argument",
+    "typename_next_to_schema"
+  ],
+  "cases": {
+    "schema": {
+      "query": "{ __schema { queryType { name } } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__schema": {
+            "queryType": {
+              "name": "Query"
+            }
+          }
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"queryType\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"queryType\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"queryType\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "type": {
+      "query": "{ __type(name:\"Query\") { name } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__type": {
+            "name": "Query"
+          }
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "typename": {
+      "query": "{ __typename }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Query"
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Query"
+        }
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Query"
+        }
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Query"
+        }
+      }
+    },
+    "mutation_typename": {
+      "query": "mutation { __typename }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Mutation"
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Mutation"
+        }
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Mutation"
+        }
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__typename": "Mutation"
+        }
+      }
+    },
+    "aliased_typename": {
+      "query": "query { a: __typename }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "a": "Query"
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "a": "Query"
+        }
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "a": "Query"
+        }
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "a": "Query"
+        }
+      }
+    },
+    "nested_typename": {
+      "query": "{ objects(paging:{first:1}) { edges { node { __typename } } } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "objects": {
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Missing authentication token"
+        ],
+        "codes": [
+          "UNAUTHENTICATED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "objects": {
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Missing authentication token"
+        ],
+        "codes": [
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "unknown_root_with_selection": {
+      "query": "{ bogusZzz { id } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "unknown_root_bare": {
+      "query": "{ bogusZzz }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "bare_schema": {
+      "query": "{ __schema }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__schema\" of type \"__Schema!\" must have a selection of subfields. Did you mean \"__schema { ... }\"?"
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__schema\" of type \"__Schema!\" must have a selection of subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__schema\" of type \"__Schema!\" must have a selection of subfields. Did you mean \"__schema { ... }\"?",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__schema\" of type \"__Schema!\" must have a selection of subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "bare_type": {
+      "query": "{ __type }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__type\" of type \"__Type\" must have a selection of subfields. Did you mean \"__type { ... }\"?",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__type\" of type \"__Type\" must have a selection of subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__type\" of type \"__Type\" must have a selection of subfields. Did you mean \"__type { ... }\"?",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__type\" of type \"__Type\" must have a selection of subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "schema_unknown_subfield": {
+      "query": "{ __schema { bogusZzz } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"bogusZzz\" on type \"__Schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "Cannot query field \"bogusZzz\" on type \"__Schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "Cannot query field \"bogusZzz\" on type \"__Schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "Cannot query field \"bogusZzz\" on type \"__Schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "type_missing_argument": {
+      "query": "{ __type { name } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+          "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "type_kind_selection": {
+      "query": "{ __schema { types { kind { name } } } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Field \"kind\" must not have a selection since type \"__TypeKind!\" has no subfields."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"types\".",
+          "Field \"kind\" must not have a selection since type \"__TypeKind!\" has no subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"kind\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"types\".",
+          "Field \"kind\" must not have a selection since type \"__TypeKind!\" has no subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"kind\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"types\".",
+          "Field \"kind\" must not have a selection since type \"__TypeKind!\" has no subfields.",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"kind\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "directive_locations": {
+      "query": "{ __schema { directives { locations } } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__schema": {
+            "directives": [
+              {
+                "locations": [
+                  "FIELD",
+                  "FRAGMENT_SPREAD",
+                  "INLINE_FRAGMENT"
+                ]
+              },
+              {
+                "locations": [
+                  "FIELD",
+                  "FRAGMENT_SPREAD",
+                  "INLINE_FRAGMENT"
+                ]
+              },
+              {
+                "locations": [
+                  "FIELD_DEFINITION",
+                  "ARGUMENT_DEFINITION",
+                  "INPUT_FIELD_DEFINITION",
+                  "ENUM_VALUE",
+                  "DIRECTIVE_DEFINITION"
+                ]
+              },
+              {
+                "locations": [
+                  "SCALAR"
+                ]
+              },
+              {
+                "locations": [
+                  "INPUT_OBJECT"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"directives\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"locations\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"directives\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"locations\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"directives\".",
+          "GraphQL introspection has been disabled, but the requested query contained the field \"locations\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "schema_description": {
+      "query": "{ __schema { description } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__schema": {
+            "description": null
+          }
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "typename_next_to_schema": {
+      "query": "{ __type(name:\"Query\") { name } __typename }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "ok",
+        "data": {
+          "__type": {
+            "name": "Query"
+          },
+          "__typename": "Query"
+        }
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "GraphQL introspection has been disabled, but the requested query contained the field \"__type\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Operation \"query\" has more than one root field."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Operation \"query\" has more than one root field."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "subscription_schema": {
+      "query": "subscription { __schema { queryType { name } } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field.",
+          "Cannot query field \"__schema\" on type \"Subscription\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field.",
+          "Cannot query field \"__schema\" on type \"Subscription\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field.",
+          "Cannot query field \"__schema\" on type \"Subscription\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field.",
+          "Cannot query field \"__schema\" on type \"Subscription\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "subscription_typename": {
+      "query": "subscription { __typename }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Anonymous Subscription must not select an introspection top level field."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "meta_root_on_mutation": {
+      "query": "mutation { __schema { queryType { name } } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__schema\" on type \"Mutation\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__schema\" on type \"Mutation\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__schema\" on type \"Mutation\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__schema\" on type \"Mutation\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "capitalised_meta_root": {
+      "query": "{ __Type(name:\"Query\") { name } }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__Type\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__Type\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__Type\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__Type\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    },
+    "enum_meta_root": {
+      "query": "{ __TypeKind }",
+      "referenceSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__TypeKind\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "referenceAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__TypeKind\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portSigned": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__TypeKind\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "portAnonymous": {
+        "httpStatus": 200,
+        "status": "error",
+        "messages": [
+          "Cannot query field \"__TypeKind\" on type \"Query\"."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      }
+    }
+  }
+}

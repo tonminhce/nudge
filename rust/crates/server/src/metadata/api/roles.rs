@@ -265,8 +265,8 @@ fn member_dto(row: &MemberRow) -> Value {
         "userId": row.user_id.to_string(),
         "userEmail": row.user_email.clone().unwrap_or_default(),
         "name": {
-            "firstName": row.first_name,
-            "lastName": row.last_name,
+            "firstName": row.first_name.clone().unwrap_or_default(),
+            "lastName": row.last_name.clone().unwrap_or_default(),
         },
         "avatarUrl": row.avatar_url.clone().unwrap_or_default(),
     })
@@ -2118,7 +2118,7 @@ mod surface_tests {
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{workspace_schema}\".\"workspaceMember\" \
              (id, \"userId\", \"userEmail\", \"nameFirstName\", \"nameLastName\") \
-             VALUES ($1, $2, $3, '', '')"
+             VALUES ($1, $2, $3, NULL, NULL)"
         )))
         .bind(null_member_id)
         .bind(null_user_id)

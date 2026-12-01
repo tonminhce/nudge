@@ -1,0 +1,88 @@
+{
+  "measuredAt": "2026-12-01",
+  "reference": "http://127.0.0.1:3001/metadata (read-only)",
+  "port": "http://127.0.0.1:3000/metadata",
+  "cases": {
+    "schema": {
+      "query": "{ __schema { queryType { name } } }",
+      "reference": {
+        "status": "error",
+        "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "httpStatus": null
+      },
+      "port": {
+        "status": "error",
+        "message": "Cannot query field \"__schema\" on type \"Query\".",
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "httpStatus": null
+      }
+    },
+    "type": {
+      "query": "{ __type(name:\"Query\") { name } }",
+      "reference": {
+        "status": "error",
+        "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "httpStatus": null
+      },
+      "port": {
+        "status": "error",
+        "message": "Cannot query field \"__type\" on type \"Query\".",
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "httpStatus": null
+      }
+    },
+    "typename": {
+      "query": "{ __typename }",
+      "reference": {
+        "status": "ok",
+        "data": {
+          "__typename": "Query"
+        }
+      },
+      "port": {
+        "status": "error",
+        "message": "Cannot query field \"__typename\" on type \"Query\".",
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "httpStatus": null
+      }
+    },
+    "typename_nested": {
+      "query": "{ objects { edges { node { __typename } } } }",
+      "reference": {
+        "status": "error",
+        "message": "Missing authentication token",
+        "extensions": {
+          "subCode": "UNAUTHENTICATED",
+          "userFriendlyMessage": "You must be authenticated to perform this action.",
+          "code": "UNAUTHENTICATED"
+        },
+        "httpStatus": null
+      },
+      "port": {
+        "status": "error",
+        "message": "Token has expired.",
+        "extensions": {
+          "subCode": "UNAUTHENTICATED",
+          "userFriendlyMessage": {
+            "id": "z+7x/s",
+            "message": "You must be authenticated to perform this action."
+          },
+          "code": "UNAUTHENTICATED"
+        },
+        "httpStatus": null
+      }
+    }
+  }
+}
