@@ -2690,3 +2690,11 @@ light first new card at 64 ms and dark at 63 ms, `opacity` already `1` in that f
 reported `no lane offers load-more, so the appear-on-fetch path is not exercised` because the
 sentinel had already consumed the button by the time that probe started; the timing evidence is
 therefore carried by `port-recheck-pages.json` and `port-recheck-dark.json`.
+
+One caveat for `rust/tools/seed-parity-fixture.py`, which the batch note points lanes at: it signs up
+through `creds["origin"]` (`/tmp/nudge-parity-creds.json` → `http://127.0.0.1:3000`, read 2026-12-01)
+but inserts the fixture into the `<database>` argument, so any `<database>` other than the one
+`:3000` is bound to (`nudge_ui_parity`) provisions a workspace in the shared database while writing
+the row into a schema no running server reads, and no token file is then usable for that database.
+This lane therefore seeded its own database the same way the tool does — `/auth/sign-up` for the
+fixture constants, then the `person` insert — against a lane-owned server, and dropped it afterwards.
