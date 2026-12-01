@@ -822,8 +822,7 @@ pub fn request_token(headers: &HeaderMap, config: &nudge_core::Config) -> Option
     headers
         .get(AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .filter(|value| !value.is_empty())
+        .and_then(crate::auth::middleware::parse_bearer_scheme)
         .map(str::to_string)
         .or_else(|| crate::auth::session::extract_session_token(headers, config))
 }
