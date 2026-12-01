@@ -4803,15 +4803,17 @@ produced by `rust/tools/capture-chart-data-reference.py`.
 
 - Roots allowed at `crates/server/src/metadata/api.rs:534-536`; dispatched at
   `crates/server/src/metadata/api/handlers.rs:244-246`.
-- Registries (`ROOT_FIELDS` `selection.rs:1147`, `ROOT_TYPE_TEXTS` `:1222`, `ARG_SPECS` `:1594`,
-  `INPUT_TYPES` the `*ChartDataInput` entries, `TYPE_REGISTRY` the seven output types) drive the
+- Registries (`ROOT_FIELDS` `selection.rs:1135-1137`, `ROOT_TYPE_TEXTS` `:1210-1212`, `ARG_SPECS`
+  `:1582-1593`, `INPUT_TYPES` the `*ChartDataInput` entries, `TYPE_REGISTRY` `:1035-1075` for the
+  seven output types) drive the
   presence/coercion errors; the variable-driven path yields the bare `Field "configuration" …`
-  wording (`selection.rs:2918-2931`), matching the reference.
+  wording while a literal yields `BarChartDataInput.configuration` (`selection.rs:3007-3020`),
+  matching the reference.
 - Handler `crates/server/src/metadata/api/chart_data.rs`: `dispatch` `:83`, input/uuid gate
-  `uuid_argument` `:94`, class-validator replication `parse_configuration` `:114`, aggregate-op
-  mapping `aggregate_operation` `:210`, line prefix `series_prefix` `:240`, the group-by reuse
-  `build` `:249`, row->label transform `group_entry`/`format_dimension` `:370`, DTO render
-  `render` `:483`. It calls the existing `query::runner::group_by` (no second aggregation engine);
+  `uuid_argument` `:94`, class-validator replication `parse_configuration` `:115`, aggregate-op
+  mapping `aggregate_operation` `:211`, line prefix `series_prefix` `:241`, the group-by reuse
+  `build` `:250`, row->label transform `group_entry` `:380` / `format_dimension` `:412`, DTO render
+  `render` `:498`. It calls the existing `query::runner::group_by` (no second aggregation engine);
   the DATE_TRUNC buckets already match the reference raw `YYYY-MM-DD`.
 
 ### Divergences recorded as open tasks (not implemented, single-axis MVP only)
@@ -4819,23 +4821,27 @@ produced by `rust/tools/capture-chart-data-reference.py`.
 1. Secondary axis / two-dimensional grouping (`secondaryAxisAggregateFieldMetadataId`,
    `seriesMetadataIds`, cumulative) is ignored; only the primary axis and one aggregate render.
 2. Relation dimensions (`company`) and Select option labels fall back to the raw id/value in
-   `format_dimension`/`option_or_text` (`chart_data.rs:370` region) - the reference resolves the
-   related record label and the option `label` from `field.options`; the lookup path is untested live.
-3. Ordering uses an ascending raw-value key with nulls last (`sort_key` `chart_data.rs`); the
+   `format_dimension` `chart_data.rs:412-425` / `option_or_text` `:427`; the reference resolves the
+   related record label and the option `label` from `field.options`, and neither lookup is live-captured.
+3. Ordering uses an ascending raw-value key with nulls last (`sort_key` `chart_data.rs:405`); the
    reference `GraphOrderBy` set (FIELD/FIELD_POSITION/VALUE/MANUAL, direction) and numeric-aware
    sort are not reproduced.
 4. No date gap-filling / zero-filling of empty buckets and no `hasTooManyGroups` beyond the
-   `MAX_GROUPS+1` cap; WEEK label format falls back to the short-day form (unverified).
-5. Timezone defaults to `UTC` unless `configuration.dateGroupingTz` is set (`chart_data.rs:164`
-   region); the reference uses the viewer timezone.
-6. Group-by `PERMISSION_DENIED` maps to INTERNAL (`chart_data.rs:329`); the reference's masked-field
-   behaviour for chart dimensions is unmeasured.
+   (`MAX_GROUPS+1` cap at `chart_data.rs:328`); `Granularity::Week` falls through the catch-all arm
+   of `date_label` (`chart_data.rs:472`) and renders the short-day form, unverified.
+5. Timezone defaults to `UTC` unless `configuration.dateGroupingTz` is set (`chart_data.rs:166`);
+   the reference uses the viewer timezone.
+6. Every `group_by` failure - including a permission denial from the runner - is reported as
+   INTERNAL (`chart_data.rs:332`); the reference's masked-field behaviour for chart dimensions is
+   unmeasured.
 7. Client wiring (other lane, out of write scope): `crates/front-app/src/dashboard.rs` reads widget
-   `configuration` (`:26`, `has_chart_configuration` `:101`) but never issues the three chart queries,
-   so `WidgetCard` (`:386`) still falls through to `NO_DATA_TOOLTIP` (`:45`). Needs the fetch + the
-   DTO->recharts mapping; also `createDashboard` still provisions no layout (open task 3 above).
+   `configuration` (`:26`, `has_chart_configuration` `:101`) but never issues the three chart
+   queries, so `WidgetCard` (`:386`) reaches the `NO_DATA_TOOLTIP` branch at `:534` and renders the
+   text at `:565`. Needs the fetch plus the DTO->chart mapping; `createDashboard` still provisions no
+   layout (open task 3 above).
 
-Gate: `cargo check -j 2 -p nudge-server --bins` clean; new tests are `chart_data.rs` unit tests
-(date labels, line prefix, operation map) and `selection.rs` `chart_data_*` validation tests. The
-live two-sided parity capture against the running port is still outstanding (needs the seeded lane
-DB + a second `nudge-server` on `NUDGE_FRONTEND_DIST`).
+Gate (measured on this branch): `cargo test -j 2 -p nudge-server --bins chart_` -> 7 passed,
+0 failed, 1521 filtered out; `cargo clippy -j 2 -p nudge-server --bins` -> 0 warnings after removing
+the two `needless_return` hits in `format_dimension`; `cargo fmt --all` clean. The live two-sided
+parity capture against the running port is still outstanding (needs the seeded lane DB + a second
+`nudge-server`), so no pixel/row equality is claimed here - only the reference contract above.

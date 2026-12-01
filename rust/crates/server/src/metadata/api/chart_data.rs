@@ -416,8 +416,8 @@ fn format_dimension(
     is_date: bool,
 ) -> String {
     match raw {
-        None | Some(Value::Null) => return String::from("Not Set"),
-        Some(Value::String(text)) if text.is_empty() => return String::from("Not Set"),
+        None | Some(Value::Null) => String::from("Not Set"),
+        Some(Value::String(text)) if text.is_empty() => String::from("Not Set"),
         Some(Value::String(text)) if is_date => date_label(text, granularity),
         Some(Value::String(text)) => option_or_text(dimension, text),
         Some(other) => other.to_string(),
