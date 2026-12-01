@@ -3256,6 +3256,9 @@ Everything else in the owned files already matches the upstream source rule-for-
 `EmptyState.tsx:6`, `Skeleton.module.scss:23`, `Avatar.module.scss:87`) and the live reference
 values, so no duration or easing was rewritten there.
 
+Gate on `4d9a095`: `cargo fmt --all` clean, 0 warnings, `nudge-front-app` 241/0 and
+`nudge-front-ui` 168/0 (`cargo test -j 2`).
+
 Open items (not this lane's files, listed with the reference value it must reach):
 
 1. `assets/drawer-tabs.css:179,240` - `background 0.15s ease` on `.drawer-header-button` and

@@ -155,3 +155,13 @@ surfaces: welcome, people, people row-hover, people side-panel, command-menu, se
   (`migration 20260101000200 … missing in the resolved migrations`); use `target/debug/nudge-server`.
 * A second server on a non-`:3000` port renders the shell and drawer but not the profile
   body buttons, so before/after runs must use the same port to be comparable.
+
+## Gate
+
+`cd rust && cargo fmt --all && cargo test -j 2 -p nudge-front-app -p nudge-front-ui`
+on `4d9a095`: fmt clean, **0 compiler warnings**, `nudge-front-app` 241 passed / 0 failed,
+`nudge-front-ui` 168 passed / 0 failed, `gen-tokens` 0 tests, process exit 0.
+The first run was piped through `tail -40`, so its reported exit code belonged to `tail`
+rather than `cargo`; the verdict above comes from a re-run that redirected the full log to a
+file and echoed `$?` - capture gates this way, a truncated pipe cannot distinguish a green
+suite from one that failed to compile.
