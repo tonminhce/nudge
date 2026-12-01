@@ -75,20 +75,10 @@
       ],
       "nudge": [
         {
-          "cls": "app-header",
-          "rect": {
-            "x": 220,
-            "y": 0,
-            "w": 1220,
-            "h": 48
-          },
-          "bg": "color(display-p3 1 1 1)"
-        },
-        {
           "cls": "settings-page-header",
           "rect": {
             "x": 441,
-            "y": 48,
+            "y": 0,
             "w": 984,
             "h": 48
           },
@@ -282,28 +272,6 @@
     ],
     "deltas": [
       {
-        "text": "Picture",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 72,
-            "nudge": 120
-          }
-        }
-      },
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 104,
-            "nudge": 152
-          }
-        }
-      },
-      {
         "text": "button",
         "kind": "button",
         "style": {
@@ -316,10 +284,6 @@
           "w": {
             "reference": 80,
             "nudge": 82
-          },
-          "y": {
-            "reference": 104,
-            "nudge": 152
           }
         }
       },
@@ -336,10 +300,6 @@
           "w": {
             "reference": 86,
             "nudge": 88
-          },
-          "y": {
-            "reference": 104,
-            "nudge": 152
           }
         }
       },
@@ -356,12 +316,7 @@
             "nudge": "4px"
           }
         },
-        "geometry": {
-          "y": {
-            "reference": 405,
-            "nudge": 453
-          }
-        }
+        "geometry": {}
       },
       {
         "text": "button",
@@ -372,12 +327,7 @@
             "nudge": "4px"
           }
         },
-        "geometry": {
-          "y": {
-            "reference": 662,
-            "nudge": 710
-          }
-        }
+        "geometry": {}
       },
       {
         "text": "button",
@@ -415,117 +365,7 @@
           },
           "y": {
             "reference": 834,
-            "nudge": 925
-          }
-        }
-      },
-      {
-        "text": "Upload",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 112,
-            "nudge": 160
-          }
-        }
-      },
-      {
-        "text": "Remove",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 112,
-            "nudge": 160
-          }
-        }
-      },
-      {
-        "text": "We support your square PNGs, JPEGs and GIFs under 10MB",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 148,
-            "nudge": 196
-          }
-        }
-      },
-      {
-        "text": "Name",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 204,
-            "nudge": 252
-          }
-        }
-      },
-      {
-        "text": "Your name as it will be displayed",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 228,
-            "nudge": 276
-          }
-        }
-      },
-      {
-        "text": "Email",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 346,
-            "nudge": 394
-          }
-        }
-      },
-      {
-        "text": "The email associated to your account",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 370,
-            "nudge": 418
-          }
-        }
-      },
-      {
-        "text": "Two Factor Authentication",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 469,
-            "nudge": 517
-          }
-        }
-      },
-      {
-        "text": "Enhances security by requiring a code along with your password",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 493,
-            "nudge": 541
-          }
-        }
-      },
-      {
-        "text": "/settings/profile/two-factor-authentication/TOTP",
-        "kind": "link",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 530,
-            "nudge": 578
+            "nudge": 877
           }
         }
       },
@@ -542,10 +382,6 @@
           "w": {
             "reference": 519,
             "nudge": 543
-          },
-          "y": {
-            "reference": 542,
-            "nudge": 590
           }
         }
       },
@@ -557,65 +393,6 @@
           "left": {
             "reference": 584,
             "nudge": 592
-          },
-          "y": {
-            "reference": 542,
-            "nudge": 590
-          }
-        }
-      },
-      {
-        "text": "Change Password",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 603,
-            "nudge": 651
-          }
-        }
-      },
-      {
-        "text": "Receive an email containing password update link",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 627,
-            "nudge": 675
-          }
-        }
-      },
-      {
-        "text": "Change Password",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 670,
-            "nudge": 718
-          }
-        }
-      },
-      {
-        "text": "Devices",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 726,
-            "nudge": 774
-          }
-        }
-      },
-      {
-        "text": "Devices with an active session on your account",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 750,
-            "nudge": 798
           }
         }
       },
@@ -626,7 +403,7 @@
         "geometry": {
           "y": {
             "reference": 8212,
-            "nudge": 866
+            "nudge": 818
           }
         }
       },
@@ -637,7 +414,7 @@
         "geometry": {
           "y": {
             "reference": 8236,
-            "nudge": 890
+            "nudge": 842
           }
         }
       },
@@ -648,1023 +425,7 @@
         "geometry": {
           "y": {
             "reference": 8279,
-            "nudge": 933
-          }
-        }
-      }
-    ]
-  },
-  {
-    "route": "settings-experience",
-    "leaves": {
-      "reference": 49,
-      "nudge": 49
-    },
-    "container": {
-      "reference": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "24px 32px 80px",
-        "gap": "32px",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "column",
-        "maxWidth": "760px",
-        "margin": "0px 222px",
-        "textAlign": "start",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "1089.5px"
-      },
-      "nudge": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "24px 32px 80px",
-        "gap": "32px",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "column",
-        "maxWidth": "760px",
-        "margin": "0px 112px",
-        "textAlign": "start",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "1089.5px"
-      },
-      "delta": {}
-    },
-    "headerTopBar": {
-      "reference": [
-        {
-          "cls": "s11skfdf",
-          "rect": {
-            "x": 221,
-            "y": 0,
-            "w": 1219,
-            "h": 48
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "skbu4f7",
-          "rect": {
-            "x": 221,
-            "y": 0,
-            "w": 1219,
-            "h": 48
-          },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
-        }
-      ],
-      "nudge": [
-        {
-          "cls": "app-header",
-          "rect": {
-            "x": 220,
-            "y": 0,
-            "w": 1220,
-            "h": 48
-          },
-          "bg": "color(display-p3 1 1 1)"
-        },
-        {
-          "cls": "settings-page-header",
-          "rect": {
-            "x": 441,
-            "y": 48,
-            "w": 984,
-            "h": 48
-          },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
-        }
-      ]
-    },
-    "missing": [
-      {
-        "node": "System settings · Sunday",
-        "kind": "text",
-        "count": 1
-      }
-    ],
-    "extra": [
-      {
-        "node": "Monday",
-        "kind": "text",
-        "count": 1
-      }
-    ],
-    "deltas": [
-      {
-        "text": "Appearance",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 72,
-            "nudge": 120
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 104,
-            "nudge": 152
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 104,
-            "nudge": 152
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 104,
-            "nudge": 152
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 104,
-            "nudge": 152
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 506,
-            "nudge": 554
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 522,
-            "nudge": 570
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 579,
-            "nudge": 627
-          }
-        }
-      },
-      {
-        "text": "label",
-        "kind": "label",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 595,
-            "nudge": 643
-          }
-        }
-      },
-      {
-        "text": "Aa",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 127,
-            "nudge": 175
-          }
-        }
-      },
-      {
-        "text": "Aa",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 127,
-            "nudge": 175
-          }
-        }
-      },
-      {
-        "text": "Aa",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 127,
-            "nudge": 175
-          }
-        }
-      },
-      {
-        "text": "Aa",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 127,
-            "nudge": 175
-          }
-        }
-      },
-      {
-        "text": "Aa",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 127,
-            "nudge": 175
-          }
-        }
-      },
-      {
-        "text": "Light",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "Light",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 192,
-            "nudge": 240
-          }
-        }
-      },
-      {
-        "text": "Dark",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "Dark",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 192,
-            "nudge": 240
-          }
-        }
-      },
-      {
-        "text": "System",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "System settings",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 192,
-            "nudge": 240
-          }
-        }
-      },
-      {
-        "text": "Enterprise only",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 108,
-            "nudge": 156
-          }
-        }
-      },
-      {
-        "text": "Salesfarce",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          },
-          "color": {
-            "reference": "rgb(0, 0, 0)",
-            "nudge": "rgb(84, 84, 84)"
-          }
-        },
-        "geometry": {
-          "left": {
-            "reference": -475,
-            "nudge": -585
-          }
-        }
-      },
-      {
-        "text": "Salesfarce",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 192,
-            "nudge": 240
-          }
-        }
-      },
-      {
-        "text": "Interface",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 238,
-            "nudge": 286
-          }
-        }
-      },
-      {
-        "text": "Select your language and adjust the size of the interface",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 262,
-            "nudge": 310
-          }
-        }
-      },
-      {
-        "text": "Language",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 298,
-            "nudge": 346
-          }
-        }
-      },
-      {
-        "text": "English",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 324,
-            "nudge": 372
-          }
-        }
-      },
-      {
-        "text": "Scale",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 364,
-            "nudge": 412
-          }
-        }
-      },
-      {
-        "text": "Default · 100%",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 390,
-            "nudge": 438
-          }
-        }
-      },
-      {
-        "text": "Navigation",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 446,
-            "nudge": 494
-          }
-        }
-      },
-      {
-        "text": "Choose where records open by default. Some objects may use a workspace setting",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 470,
-            "nudge": 518
-          }
-        }
-      },
-      {
-        "text": "Side panel",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 523,
-            "nudge": 571
-          }
-        }
-      },
-      {
-        "text": "Open records alongside the current page",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 547,
-            "nudge": 595
-          }
-        }
-      },
-      {
-        "text": "SIDE_PANEL",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "y": {
-            "reference": 542,
-            "nudge": 590
-          }
-        }
-      },
-      {
-        "text": "Full page",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 596,
-            "nudge": 644
-          }
-        }
-      },
-      {
-        "text": "Open records on a dedicated page",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 620,
-            "nudge": 668
-          }
-        }
-      },
-      {
-        "text": "RECORD_PAGE",
-        "kind": "input",
-        "style": {
-          "fontSize": {
-            "reference": "13.3333px",
-            "nudge": "13px"
-          }
-        },
-        "geometry": {
-          "y": {
-            "reference": 615,
-            "nudge": 663
-          }
-        }
-      },
-      {
-        "text": "Formats",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 684,
-            "nudge": 732
-          }
-        }
-      },
-      {
-        "text": "Configure date, time, number, timezone, and calendar start day",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 708,
-            "nudge": 756
-          }
-        }
-      },
-      {
-        "text": "Time zone",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 744,
-            "nudge": 792
-          }
-        }
-      },
-      {
-        "text": "System settings · (GMT+07:00) Indochina Time - Saigon",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 770,
-            "nudge": 818
-          }
-        }
-      },
-      {
-        "text": "Date format",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 810,
-            "nudge": 858
-          }
-        }
-      },
-      {
-        "text": "System settings · Mar 12, 2024",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 836,
-            "nudge": 884
-          }
-        }
-      },
-      {
-        "text": "Time format",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 876,
-            "nudge": 924
-          }
-        }
-      },
-      {
-        "text": "System settings · 4:30 PM",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 902,
-            "nudge": 950
-          }
-        }
-      },
-      {
-        "text": "Number format",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 942,
-            "nudge": 990
-          }
-        }
-      },
-      {
-        "text": "System settings · 1,234.56",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 968,
-            "nudge": 1016
-          }
-        }
-      },
-      {
-        "text": "Calendar start day",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 1008,
-            "nudge": 1056
-          }
-        }
-      }
-    ]
-  },
-  {
-    "route": "settings-developers",
-    "leaves": {
-      "reference": 16,
-      "nudge": 18
-    },
-    "container": {
-      "reference": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "24px 32px 80px",
-        "gap": "32px",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "column",
-        "maxWidth": "760px",
-        "margin": "0px 229.5px",
-        "textAlign": "start",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "594px"
-      },
-      "nudge": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "24px 32px 80px",
-        "gap": "32px",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "column",
-        "maxWidth": "760px",
-        "margin": "0px",
-        "textAlign": "start",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "586px"
-      },
-      "delta": {}
-    },
-    "headerTopBar": {
-      "reference": [
-        {
-          "cls": "s11skfdf",
-          "rect": {
-            "x": 221,
-            "y": 0,
-            "w": 1219,
-            "h": 48
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "skbu4f7",
-          "rect": {
-            "x": 221,
-            "y": 0,
-            "w": 1219,
-            "h": 48
-          },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
-        },
-        {
-          "cls": "s11skfdf",
-          "rect": {
-            "x": 221,
-            "y": 48,
-            "w": 1219,
-            "h": 40
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "sozpxo5",
-          "rect": {
-            "x": 221,
-            "y": 48,
-            "w": 1219,
-            "h": 40
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "s1piqqza",
-          "rect": {
-            "x": 233,
-            "y": 48,
-            "w": 1195,
-            "h": 40
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "sow4vvn",
-          "rect": {
-            "x": 233,
-            "y": 48,
-            "w": 1195,
-            "h": 40
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        },
-        {
-          "cls": "s12besq4",
-          "rect": {
-            "x": 233,
-            "y": 48,
-            "w": 1195,
-            "h": 40
-          },
-          "bg": "rgba(0, 0, 0, 0)"
-        }
-      ],
-      "nudge": [
-        {
-          "cls": "app-header",
-          "rect": {
-            "x": 220,
-            "y": 0,
-            "w": 1220,
-            "h": 48
-          },
-          "bg": "color(display-p3 1 1 1)"
-        },
-        {
-          "cls": "settings-page-header",
-          "rect": {
-            "x": 441,
-            "y": 48,
-            "w": 999,
-            "h": 48
-          },
-          "bg": "color(display-p3 0.988 0.988 0.988)"
-        }
-      ]
-    },
-    "missing": [
-      {
-        "node": "button",
-        "kind": "button",
-        "count": 1
-      }
-    ],
-    "extra": [],
-    "deltas": [
-      {
-        "text": "button",
-        "kind": "button",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 166,
-            "nudge": 214
-          }
-        }
-      },
-      {
-        "text": "Documentation",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 320,
-            "nudge": 368
-          }
-        }
-      },
-      {
-        "text": "Try our REST or GraphQL API playgrounds",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 344,
-            "nudge": 392
-          }
-        }
-      },
-      {
-        "text": "Schema",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 380,
-            "nudge": 428
-          }
-        }
-      },
-      {
-        "text": "Core",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "w": {
-            "reference": 250,
-            "nudge": 244
-          },
-          "y": {
-            "reference": 406,
-            "nudge": 454
-          }
-        }
-      },
-      {
-        "text": "API",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 380,
-            "nudge": 428
-          }
-        }
-      },
-      {
-        "text": "REST",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "w": {
-            "reference": 250,
-            "nudge": 244
-          },
-          "y": {
-            "reference": 406,
-            "nudge": 454
-          }
-        }
-      },
-      {
-        "text": "Launch",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 406,
-            "nudge": 454
-          }
-        }
-      },
-      {
-        "text": "API Keys",
-        "kind": "heading",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 470,
-            "nudge": 518
-          }
-        }
-      },
-      {
-        "text": "Active API keys created by you or your team.",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 494,
-            "nudge": 542
-          }
-        }
-      },
-      {
-        "text": "Name",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 529,
-            "nudge": 577
-          }
-        }
-      },
-      {
-        "text": "Role",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 529,
-            "nudge": 577
-          }
-        }
-      },
-      {
-        "text": "Expiration",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 529,
-            "nudge": 577
-          }
-        }
-      },
-      {
-        "text": "/settings/developers/apis/new",
-        "kind": "link",
-        "style": {
-          "gap": {
-            "reference": "normal",
-            "nudge": "4px"
-          }
-        },
-        "geometry": {
-          "w": {
-            "reference": 127,
-            "nudge": 129
-          },
-          "y": {
-            "reference": 570,
-            "nudge": 618
-          }
-        }
-      },
-      {
-        "text": "Create API key",
-        "kind": "text",
-        "style": {},
-        "geometry": {
-          "y": {
-            "reference": 574,
-            "nudge": 622
+            "nudge": 885
           }
         }
       }
@@ -1746,20 +507,10 @@
       ],
       "nudge": [
         {
-          "cls": "app-header",
-          "rect": {
-            "x": 220,
-            "y": 0,
-            "w": 1220,
-            "h": 48
-          },
-          "bg": "color(display-p3 1 1 1)"
-        },
-        {
           "cls": "settings-page-header",
           "rect": {
             "x": 441,
-            "y": 48,
+            "y": 0,
             "w": 999,
             "h": 48
           },
@@ -1808,7 +559,7 @@
         "geometry": {
           "y": {
             "reference": 256,
-            "nudge": 120
+            "nudge": 72
           }
         }
       },
@@ -1819,7 +570,7 @@
         "geometry": {
           "y": {
             "reference": 280,
-            "nudge": 144
+            "nudge": 96
           }
         }
       },
@@ -1830,7 +581,7 @@
         "geometry": {
           "y": {
             "reference": 317,
-            "nudge": 181
+            "nudge": 133
           }
         }
       },
@@ -1846,7 +597,7 @@
         "geometry": {
           "y": {
             "reference": 329,
-            "nudge": 193
+            "nudge": 145
           }
         }
       },
@@ -1857,7 +608,7 @@
         "geometry": {
           "y": {
             "reference": 317,
-            "nudge": 181
+            "nudge": 133
           }
         }
       },
@@ -1873,7 +624,7 @@
         "geometry": {
           "y": {
             "reference": 329,
-            "nudge": 193
+            "nudge": 145
           }
         }
       },
@@ -1884,7 +635,7 @@
         "geometry": {
           "y": {
             "reference": 390,
-            "nudge": 254
+            "nudge": 206
           }
         }
       },
@@ -1895,7 +646,7 @@
         "geometry": {
           "y": {
             "reference": 414,
-            "nudge": 278
+            "nudge": 230
           }
         }
       },
@@ -1906,7 +657,7 @@
         "geometry": {
           "y": {
             "reference": 450,
-            "nudge": 314
+            "nudge": 266
           }
         }
       },
@@ -1922,7 +673,7 @@
         "geometry": {
           "y": {
             "reference": 462,
-            "nudge": 326
+            "nudge": 278
           }
         }
       },
@@ -1933,7 +684,7 @@
         "geometry": {
           "y": {
             "reference": 523,
-            "nudge": 387
+            "nudge": 339
           }
         }
       },
@@ -1944,7 +695,7 @@
         "geometry": {
           "y": {
             "reference": 547,
-            "nudge": 411
+            "nudge": 363
           }
         }
       },
@@ -1955,7 +706,7 @@
         "geometry": {
           "y": {
             "reference": 742,
-            "nudge": 448
+            "nudge": 400
           }
         }
       },
@@ -1971,9 +722,203 @@
         "geometry": {
           "y": {
             "reference": 754,
-            "nudge": 460
+            "nudge": 412
           }
         }
+      }
+    ]
+  },
+  {
+    "route": "settings-experience",
+    "leaves": {
+      "reference": 49,
+      "nudge": 49
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 222px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1089.5px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 112px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1089.5px"
+      },
+      "delta": {}
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 984,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "System settings · Sunday",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [
+      {
+        "node": "Monday",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "Light",
+        "kind": "input",
+        "style": {
+          "fontSize": {
+            "reference": "13.3333px",
+            "nudge": "13px"
+          }
+        },
+        "geometry": {
+          "left": {
+            "reference": -475,
+            "nudge": -585
+          }
+        }
+      },
+      {
+        "text": "Dark",
+        "kind": "input",
+        "style": {
+          "fontSize": {
+            "reference": "13.3333px",
+            "nudge": "13px"
+          }
+        },
+        "geometry": {
+          "left": {
+            "reference": -475,
+            "nudge": -585
+          }
+        }
+      },
+      {
+        "text": "System",
+        "kind": "input",
+        "style": {
+          "fontSize": {
+            "reference": "13.3333px",
+            "nudge": "13px"
+          }
+        },
+        "geometry": {
+          "left": {
+            "reference": -475,
+            "nudge": -585
+          }
+        }
+      },
+      {
+        "text": "Salesfarce",
+        "kind": "input",
+        "style": {
+          "fontSize": {
+            "reference": "13.3333px",
+            "nudge": "13px"
+          },
+          "color": {
+            "reference": "rgb(0, 0, 0)",
+            "nudge": "rgb(84, 84, 84)"
+          }
+        },
+        "geometry": {
+          "left": {
+            "reference": -475,
+            "nudge": -585
+          }
+        }
+      },
+      {
+        "text": "SIDE_PANEL",
+        "kind": "input",
+        "style": {
+          "fontSize": {
+            "reference": "13.3333px",
+            "nudge": "13px"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "RECORD_PAGE",
+        "kind": "input",
+        "style": {
+          "fontSize": {
+            "reference": "13.3333px",
+            "nudge": "13px"
+          }
+        },
+        "geometry": {}
       }
     ]
   }

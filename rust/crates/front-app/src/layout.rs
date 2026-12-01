@@ -252,7 +252,11 @@ pub fn WorkspaceLayout() -> impl IntoView {
             when=move || auth_for_show.is_authenticated()
             fallback=|| view! { <div class="app-loading">Loading workspace...</div> }
         >
-            <div class="workspace-shell" class:is-rail=move || drawer_collapsed.get()>
+            <div
+                class="workspace-shell"
+                class:is-rail=move || drawer_collapsed.get()
+                class:is-settings-view=move || is_settings_tab.get()
+            >
                 <header class="app-header">
                     <div class="header-brand">
                         <A href="/objects/people" attr:class="header-logo">
@@ -281,7 +285,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                             <IconChevronDown size=16 color=FONT_TERTIARY />
                         </button>
                         <div class="drawer-header-actions">
-                            <button class="drawer-header-button" aria-label="Search" on:click=move |_| command_menu_open.set(true)>
+                            <button class="drawer-header-button" aria-label="Search" title="Search" on:click=move |_| command_menu_open.set(true)>
                                 <IconSearch size=14 color=FONT_SECONDARY />
                             </button>
                             <button

@@ -24,72 +24,6 @@
   },
   "headerBand": [
     {
-      "text": "Search",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 705,
-        "y": 16,
-        "w": 233,
-        "h": 16
-      },
-      "style": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.6 0.6 0.6)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.6 0.6 0.6)",
-        "lineHeight": "normal",
-        "display": "block",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "left",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "16px"
-      }
-    },
-    {
-      "text": "⌘ K",
-      "tag": "kbd",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 946,
-        "y": 15,
-        "w": 33,
-        "h": 18
-      },
-      "style": {
-        "fontSize": "11px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.6 0.6 0.6)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "1px 5px",
-        "gap": "normal",
-        "borderRadius": "3px",
-        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
-        "lineHeight": "normal",
-        "display": "block",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "left",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "18px"
-      }
-    },
-    {
       "text": "N",
       "tag": "span",
       "href": null,
@@ -130,7 +64,7 @@
       "rect": {
         "x": 36,
         "y": 16,
-        "w": 113,
+        "w": 98,
         "h": 16
       },
       "style": {
@@ -189,13 +123,79 @@
       }
     },
     {
+      "text": "User",
+      "tag": "div",
+      "href": null,
+      "aria": "Settings",
+      "rect": {
+        "x": 233,
+        "y": 20,
+        "w": 195,
+        "h": 10
+      },
+      "style": {
+        "fontSize": "8.125px",
+        "fontWeight": "600",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px 10px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.6 0.6 0.6)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "4px 0px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "10px"
+      }
+    },
+    {
+      "text": "Profile",
+      "tag": "span",
+      "href": null,
+      "aria": "Settings",
+      "rect": {
+        "x": 269,
+        "y": 45,
+        "w": 34,
+        "h": 14
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "left",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "14px"
+      }
+    },
+    {
       "text": "Other",
       "tag": "a",
       "href": "/settings/community",
       "aria": "Breadcrumb",
       "rect": {
         "x": 453,
-        "y": 64,
+        "y": 16,
         "w": 35,
         "h": 16
       },
@@ -228,7 +228,7 @@
       "aria": "Breadcrumb",
       "rect": {
         "x": 492,
-        "y": 64,
+        "y": 16,
         "w": 5,
         "h": 16
       },
@@ -261,7 +261,7 @@
       "aria": "Breadcrumb",
       "rect": {
         "x": 501,
-        "y": 64,
+        "y": 16,
         "w": 72,
         "h": 16
       },
@@ -294,7 +294,7 @@
       "aria": null,
       "rect": {
         "x": 904,
-        "y": 64,
+        "y": 16,
         "w": 73,
         "h": 16
       },
@@ -323,40 +323,10 @@
   ],
   "topBars": [
     {
-      "cls": "app-header",
-      "rect": {
-        "x": 220,
-        "y": 0,
-        "w": 1220,
-        "h": 48
-      },
-      "style": {
-        "fontSize": "13px",
-        "fontWeight": "400",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "color(display-p3 1 1 1)",
-        "padding": "0px 12px",
-        "gap": "normal",
-        "borderRadius": "0px",
-        "border": "",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "start",
-        "justifyContent": "space-between",
-        "alignItems": "center",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "48px"
-      }
-    },
-    {
       "cls": "settings-page-header",
       "rect": {
         "x": 441,
-        "y": 48,
+        "y": 0,
         "w": 999,
         "h": 48
       },
@@ -396,7 +366,7 @@
       "aria": null,
       "rect": {
         "x": 593,
-        "y": 120,
+        "y": 72,
         "w": 124,
         "h": 16
       },
@@ -434,7 +404,7 @@
       "aria": null,
       "rect": {
         "x": 593,
-        "y": 144,
+        "y": 96,
         "w": 696,
         "h": 20
       },
@@ -472,7 +442,7 @@
       "aria": null,
       "rect": {
         "x": 594,
-        "y": 181,
+        "y": 133,
         "w": 342,
         "h": 40
       },
@@ -510,7 +480,7 @@
       "aria": null,
       "rect": {
         "x": 634,
-        "y": 193,
+        "y": 145,
         "w": 272,
         "h": 16
       },
@@ -548,7 +518,7 @@
       "aria": null,
       "rect": {
         "x": 946,
-        "y": 181,
+        "y": 133,
         "w": 342,
         "h": 40
       },
@@ -586,7 +556,7 @@
       "aria": null,
       "rect": {
         "x": 986,
-        "y": 193,
+        "y": 145,
         "w": 272,
         "h": 16
       },
@@ -624,7 +594,7 @@
       "aria": null,
       "rect": {
         "x": 593,
-        "y": 254,
+        "y": 206,
         "w": 54,
         "h": 16
       },
@@ -662,7 +632,7 @@
       "aria": null,
       "rect": {
         "x": 593,
-        "y": 278,
+        "y": 230,
         "w": 696,
         "h": 20
       },
@@ -700,7 +670,7 @@
       "aria": null,
       "rect": {
         "x": 594,
-        "y": 314,
+        "y": 266,
         "w": 694,
         "h": 40
       },
@@ -738,7 +708,7 @@
       "aria": null,
       "rect": {
         "x": 634,
-        "y": 326,
+        "y": 278,
         "w": 624,
         "h": 16
       },
@@ -776,7 +746,7 @@
       "aria": null,
       "rect": {
         "x": 593,
-        "y": 387,
+        "y": 339,
         "w": 55,
         "h": 16
       },
@@ -814,7 +784,7 @@
       "aria": null,
       "rect": {
         "x": 593,
-        "y": 411,
+        "y": 363,
         "w": 696,
         "h": 20
       },
@@ -852,7 +822,7 @@
       "aria": null,
       "rect": {
         "x": 594,
-        "y": 448,
+        "y": 400,
         "w": 694,
         "h": 40
       },
@@ -890,7 +860,7 @@
       "aria": null,
       "rect": {
         "x": 634,
-        "y": 460,
+        "y": 412,
         "w": 624,
         "h": 16
       },
@@ -925,7 +895,7 @@
       "text": null,
       "rect": {
         "x": 561,
-        "y": 96,
+        "y": 48,
         "w": 760,
         "h": 473
       },
@@ -958,7 +928,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 120,
+        "y": 72,
         "w": 696,
         "h": 102
       },
@@ -991,7 +961,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 120,
+        "y": 72,
         "w": 696,
         "h": 44
       },
@@ -1024,7 +994,7 @@
       "text": "Join the community",
       "rect": {
         "x": 593,
-        "y": 120,
+        "y": 72,
         "w": 124,
         "h": 16
       },
@@ -1057,7 +1027,7 @@
       "text": "Stay up to date with product news and community updates.",
       "rect": {
         "x": 593,
-        "y": 144,
+        "y": 96,
         "w": 696,
         "h": 20
       },
@@ -1090,7 +1060,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 180,
+        "y": 132,
         "w": 696,
         "h": 42
       },
@@ -1123,7 +1093,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 180,
+        "y": 132,
         "w": 344,
         "h": 42
       },
@@ -1156,7 +1126,7 @@
       "text": null,
       "rect": {
         "x": 594,
-        "y": 181,
+        "y": 133,
         "w": 342,
         "h": 40
       },
@@ -1189,7 +1159,7 @@
       "text": null,
       "rect": {
         "x": 602,
-        "y": 189,
+        "y": 141,
         "w": 24,
         "h": 24
       },
@@ -1222,7 +1192,7 @@
       "text": null,
       "rect": {
         "x": 602,
-        "y": 189,
+        "y": 141,
         "w": 24,
         "h": 24
       },
@@ -1255,7 +1225,7 @@
       "text": null,
       "rect": {
         "x": 610,
-        "y": 200,
+        "y": 152,
         "w": 2,
         "h": 2
       },
@@ -1288,7 +1258,7 @@
       "text": null,
       "rect": {
         "x": 616,
-        "y": 200,
+        "y": 152,
         "w": 2,
         "h": 2
       },
@@ -1321,7 +1291,7 @@
       "text": null,
       "rect": {
         "x": 604,
-        "y": 193,
+        "y": 145,
         "w": 19,
         "h": 16
       },
@@ -1354,7 +1324,7 @@
       "text": null,
       "rect": {
         "x": 609,
-        "y": 205,
+        "y": 157,
         "w": 10,
         "h": 1
       },
@@ -1387,7 +1357,7 @@
       "text": "Join our Discord",
       "rect": {
         "x": 634,
-        "y": 193,
+        "y": 145,
         "w": 272,
         "h": 16
       },
@@ -1420,7 +1390,7 @@
       "text": null,
       "rect": {
         "x": 914,
-        "y": 194,
+        "y": 146,
         "w": 14,
         "h": 14
       },
@@ -1453,7 +1423,7 @@
       "text": null,
       "rect": {
         "x": 914,
-        "y": 194,
+        "y": 146,
         "w": 14,
         "h": 14
       },
@@ -1486,7 +1456,7 @@
       "text": null,
       "rect": {
         "x": 919,
-        "y": 197,
+        "y": 149,
         "w": 4,
         "h": 7
       },
@@ -1519,7 +1489,7 @@
       "text": null,
       "rect": {
         "x": 945,
-        "y": 180,
+        "y": 132,
         "w": 344,
         "h": 42
       },
@@ -1552,7 +1522,7 @@
       "text": null,
       "rect": {
         "x": 946,
-        "y": 181,
+        "y": 133,
         "w": 342,
         "h": 40
       },
@@ -1585,7 +1555,7 @@
       "text": null,
       "rect": {
         "x": 954,
-        "y": 189,
+        "y": 141,
         "w": 24,
         "h": 24
       },
@@ -1618,7 +1588,7 @@
       "text": null,
       "rect": {
         "x": 954,
-        "y": 189,
+        "y": 141,
         "w": 24,
         "h": 24
       },
@@ -1651,7 +1621,7 @@
       "text": null,
       "rect": {
         "x": 958,
-        "y": 193,
+        "y": 145,
         "w": 16,
         "h": 16
       },
@@ -1684,7 +1654,7 @@
       "text": null,
       "rect": {
         "x": 958,
-        "y": 193,
+        "y": 145,
         "w": 16,
         "h": 16
       },
@@ -1717,7 +1687,7 @@
       "text": "Follow us on X",
       "rect": {
         "x": 986,
-        "y": 193,
+        "y": 145,
         "w": 272,
         "h": 16
       },
@@ -1750,7 +1720,7 @@
       "text": null,
       "rect": {
         "x": 1266,
-        "y": 194,
+        "y": 146,
         "w": 14,
         "h": 14
       },
@@ -1783,7 +1753,7 @@
       "text": null,
       "rect": {
         "x": 1266,
-        "y": 194,
+        "y": 146,
         "w": 14,
         "h": 14
       },
@@ -1816,7 +1786,7 @@
       "text": null,
       "rect": {
         "x": 1271,
-        "y": 197,
+        "y": 149,
         "w": 4,
         "h": 7
       },
@@ -1849,7 +1819,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 254,
+        "y": 206,
         "w": 696,
         "h": 102
       },
@@ -1882,7 +1852,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 254,
+        "y": 206,
         "w": 696,
         "h": 44
       },
@@ -1915,7 +1885,7 @@
       "text": "Partners",
       "rect": {
         "x": 593,
-        "y": 254,
+        "y": 206,
         "w": 54,
         "h": 16
       },
@@ -1948,7 +1918,7 @@
       "text": "Hire a partner to help you implement and customize Twenty.",
       "rect": {
         "x": 593,
-        "y": 278,
+        "y": 230,
         "w": 696,
         "h": 20
       },
@@ -1981,7 +1951,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 313,
+        "y": 265,
         "w": 696,
         "h": 42
       },
@@ -2014,7 +1984,7 @@
       "text": null,
       "rect": {
         "x": 594,
-        "y": 314,
+        "y": 266,
         "w": 694,
         "h": 40
       },
@@ -2047,7 +2017,7 @@
       "text": null,
       "rect": {
         "x": 602,
-        "y": 322,
+        "y": 274,
         "w": 24,
         "h": 24
       },
@@ -2080,7 +2050,7 @@
       "text": null,
       "rect": {
         "x": 602,
-        "y": 322,
+        "y": 274,
         "w": 24,
         "h": 24
       },
@@ -2113,7 +2083,7 @@
       "text": null,
       "rect": {
         "x": 605,
-        "y": 329,
+        "y": 281,
         "w": 18,
         "h": 13
       },
@@ -2146,7 +2116,7 @@
       "text": null,
       "rect": {
         "x": 610,
-        "y": 325,
+        "y": 277,
         "w": 8,
         "h": 4
       },
@@ -2179,7 +2149,7 @@
       "text": null,
       "rect": {
         "x": 614,
-        "y": 334,
+        "y": 286,
         "w": 0,
         "h": 0
       },
@@ -2212,7 +2182,7 @@
       "text": null,
       "rect": {
         "x": 605,
-        "y": 335,
+        "y": 287,
         "w": 18,
         "h": 2
       },
@@ -2245,7 +2215,7 @@
       "text": "Browse partners",
       "rect": {
         "x": 634,
-        "y": 326,
+        "y": 278,
         "w": 624,
         "h": 16
       },
@@ -2278,7 +2248,7 @@
       "text": null,
       "rect": {
         "x": 1266,
-        "y": 327,
+        "y": 279,
         "w": 14,
         "h": 14
       },
@@ -2311,7 +2281,7 @@
       "text": null,
       "rect": {
         "x": 1266,
-        "y": 327,
+        "y": 279,
         "w": 14,
         "h": 14
       },
@@ -2344,7 +2314,7 @@
       "text": null,
       "rect": {
         "x": 1271,
-        "y": 331,
+        "y": 283,
         "w": 4,
         "h": 7
       },
@@ -2377,7 +2347,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 387,
+        "y": 339,
         "w": 696,
         "h": 102
       },
@@ -2410,7 +2380,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 387,
+        "y": 339,
         "w": 696,
         "h": 44
       },
@@ -2443,7 +2413,7 @@
       "text": "Features",
       "rect": {
         "x": 593,
-        "y": 387,
+        "y": 339,
         "w": 55,
         "h": 16
       },
@@ -2476,7 +2446,7 @@
       "text": "Try our upcoming features. Note they are still in beta. Please bear wi",
       "rect": {
         "x": 593,
-        "y": 411,
+        "y": 363,
         "w": 696,
         "h": 20
       },
@@ -2509,7 +2479,7 @@
       "text": null,
       "rect": {
         "x": 593,
-        "y": 447,
+        "y": 399,
         "w": 696,
         "h": 42
       },
@@ -2542,7 +2512,7 @@
       "text": null,
       "rect": {
         "x": 594,
-        "y": 448,
+        "y": 400,
         "w": 694,
         "h": 40
       },
@@ -2575,7 +2545,7 @@
       "text": null,
       "rect": {
         "x": 602,
-        "y": 456,
+        "y": 408,
         "w": 24,
         "h": 24
       },
@@ -2608,7 +2578,7 @@
       "text": null,
       "rect": {
         "x": 602,
-        "y": 456,
+        "y": 408,
         "w": 24,
         "h": 24
       },
@@ -2641,7 +2611,7 @@
       "text": null,
       "rect": {
         "x": 605,
-        "y": 459,
+        "y": 411,
         "w": 6,
         "h": 6
       },
@@ -2674,7 +2644,7 @@
       "text": null,
       "rect": {
         "x": 615,
-        "y": 459,
+        "y": 411,
         "w": 8,
         "h": 8
       },
@@ -2707,7 +2677,7 @@
       "text": null,
       "rect": {
         "x": 605,
-        "y": 469,
+        "y": 421,
         "w": 8,
         "h": 8
       },
@@ -2740,7 +2710,7 @@
       "text": null,
       "rect": {
         "x": 617,
-        "y": 471,
+        "y": 423,
         "w": 6,
         "h": 6
       },
@@ -2773,7 +2743,7 @@
       "text": "Read changelog",
       "rect": {
         "x": 634,
-        "y": 460,
+        "y": 412,
         "w": 624,
         "h": 16
       },
@@ -2806,7 +2776,7 @@
       "text": null,
       "rect": {
         "x": 1266,
-        "y": 461,
+        "y": 413,
         "w": 14,
         "h": 14
       },
@@ -2839,7 +2809,7 @@
       "text": null,
       "rect": {
         "x": 1266,
-        "y": 461,
+        "y": 413,
         "w": 14,
         "h": 14
       },
@@ -2872,7 +2842,7 @@
       "text": null,
       "rect": {
         "x": 1271,
-        "y": 464,
+        "y": 416,
         "w": 4,
         "h": 7
       },
@@ -2911,5 +2881,5 @@
     "--t-background-secondary": "color(display-p3 0.988 0.988 0.988)",
     "--t-border-color-medium": "color(display-p3 0.922 0.922 0.922)"
   },
-  "bodyText": "Search\n⌘ K\nN\nNudge workspace\nHome\nSettings\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nOther\n/\nCommunity\nCommunity\nJoin the community\n\nStay up to date with product news and community updates.\n\nJoin our Discord\nFollow us on X\nPartners\n\nHire a partner to help you implement and customize Twenty.\n\nBrowse partners\nFeatures\n\nTry our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.\n\nRead changelog"
+  "bodyText": "N\nNudge workspace\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nOther\n/\nCommunity\nCommunity\nJoin the community\n\nStay up to date with product news and community updates.\n\nJoin our Discord\nFollow us on X\nPartners\n\nHire a partner to help you implement and customize Twenty.\n\nBrowse partners\nFeatures\n\nTry our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.\n\nRead changelog"
 }
