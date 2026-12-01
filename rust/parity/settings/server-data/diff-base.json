@@ -1,0 +1,1035 @@
+[
+  {
+    "route": "settings-layout",
+    "leaves": {
+      "reference": 17,
+      "nudge": 17
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "auto",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 229.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "483.203px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "visible",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 119.5px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "481.5px"
+      },
+      "delta": {
+        "color": {
+          "reference": "color(display-p3 0.922 0.922 0.922)",
+          "nudge": "color(display-p3 0.2 0.2 0.2)"
+        }
+      }
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 999,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "1",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "28",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "2",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [
+      {
+        "node": "113",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "59",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          },
+          "backgroundColor": {
+            "reference": "color(display-p3 0.09 0.09 0.09)",
+            "nudge": "color(display-p3 1 1 1)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Customize layout",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Customize how your workspace looks.",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Overview",
+        "kind": "heading",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "All the layout items declared on your workspace",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.702 0.702 0.702)",
+            "nudge": "color(display-p3 0.4 0.4 0.4)"
+          }
+        },
+        "geometry": {}
+      },
+      {
+        "text": "Commands",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 164,
+            "nudge": 151
+          }
+        }
+      },
+      {
+        "text": "Sidebar items",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 164,
+            "nudge": 162
+          }
+        }
+      },
+      {
+        "text": "Views",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 153,
+            "nudge": 162
+          }
+        }
+      },
+      {
+        "text": "Pages",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 161,
+            "nudge": 154
+          }
+        }
+      },
+      {
+        "text": "Widgets",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.506 0.506 0.506)",
+            "nudge": "color(display-p3 0.6 0.6 0.6)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 161,
+            "nudge": 162
+          }
+        }
+      },
+      {
+        "text": "0",
+        "kind": "text",
+        "style": {
+          "color": {
+            "reference": "color(display-p3 0.922 0.922 0.922)",
+            "nudge": "color(display-p3 0.2 0.2 0.2)"
+          }
+        },
+        "geometry": {
+          "left": {
+            "reference": 670,
+            "nudge": 201
+          },
+          "y": {
+            "reference": 394,
+            "nudge": 422
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "settings-ai",
+    "leaves": {
+      "reference": 99,
+      "nudge": 51
+    },
+    "container": {
+      "reference": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.922 0.922 0.922)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.922 0.922 0.922)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 222px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1674.5px"
+      },
+      "nudge": {
+        "fontSize": "13px",
+        "fontFamily": "Inter, sans-serif",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "24px 32px 80px",
+        "gap": "32px",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "transform": "none",
+        "whiteSpace": "normal",
+        "textOverflow": "clip",
+        "overflow": "visible",
+        "flexShrink": "1",
+        "display": "flex",
+        "flexDirection": "column",
+        "maxWidth": "760px",
+        "margin": "0px 112px",
+        "textAlign": "start",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "1183px"
+      },
+      "delta": {
+        "color": {
+          "reference": "color(display-p3 0.922 0.922 0.922)",
+          "nudge": "color(display-p3 0.2 0.2 0.2)"
+        }
+      }
+    },
+    "headerTopBar": {
+      "reference": [
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "skbu4f7",
+          "rect": {
+            "x": 221,
+            "y": 0,
+            "w": 1219,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.106 0.106 0.106)"
+        },
+        {
+          "cls": "s11skfdf",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sozpxo5",
+          "rect": {
+            "x": 221,
+            "y": 48,
+            "w": 1219,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s1piqqza",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "sow4vvn",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "cls": "s12besq4",
+          "rect": {
+            "x": 233,
+            "y": 48,
+            "w": 1195,
+            "h": 40
+          },
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "nudge": [
+        {
+          "cls": "settings-page-header",
+          "rect": {
+            "x": 441,
+            "y": 0,
+            "w": 984,
+            "h": 48
+          },
+          "bg": "color(display-p3 0.988 0.988 0.988)"
+        }
+      ]
+    },
+    "missing": [
+      {
+        "node": "Quick install",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Open a maintained integration or prefill clients that accept MCP install links.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "ChatGPT",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Official app",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Open",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Open Twenty's official ChatGPT integration for your workspace.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Claude",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Preset link",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Open Claude with the Twenty connector name and MCP URL prefilled.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Manual configuration",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Access your workspace data from your favorite MCP client like Claude, Codex or Cursor.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "MCP client configuration",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "{",
+        "kind": "text",
+        "count": 4
+      },
+      {
+        "node": "\"mcpServers\"",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": ":",
+        "kind": "text",
+        "count": 5
+      },
+      {
+        "node": "\"twenty\"",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"url\"",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "/mcp",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": ",",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"headers\"",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"Authorization\"",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "\"Bearer <YOUR_API_KEY>\"",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "}",
+        "kind": "text",
+        "count": 4
+      },
+      {
+        "node": "input",
+        "kind": "input",
+        "count": 1
+      },
+      {
+        "node": "Other clients",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Connect additional MCP clients using install links or client docs.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Cursor",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Install link",
+        "kind": "text",
+        "count": 5
+      },
+      {
+        "node": "Install",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Open Cursor's MCP installer with the Twenty remote server config.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "VS Code",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Install",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Install the remote MCP server into a VS Code profile.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Goose",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Install",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add Twenty as a Streamable HTTP extension in Goose.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Replit Agent",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Open Replit with the Twenty remote server config.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "LM Studio",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Install",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add the Twenty remote server with LM Studio's install link.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Cline",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Manual",
+        "kind": "text",
+        "count": 3
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Configure the Twenty MCP server manually in Cline.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Zed",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add the Twenty MCP server as a remote context server in Zed.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Windsurf / Cascade",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Configure the Twenty MCP server manually in Cascade.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Raycast",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Settings",
+        "kind": "text",
+        "count": 4
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add the Twenty MCP server from Raycast's MCP commands or settings.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Warp",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Configure the remote MCP server through Warp's agent settings.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "JetBrains AI / Junie",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Import or add the MCP configuration from JetBrains settings.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Gemini CLI",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "CLI config",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add the Twenty MCP server in Gemini CLI settings.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Amazon Q Developer CLI",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Configure the remote server in Amazon Q Developer's MCP settings.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "LibreChat",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "YAML config",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add the Twenty MCP server to your LibreChat configuration file.",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Augment Code",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Docs",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Add the Twenty MCP server from Augment Code settings.",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "extra": [
+      {
+        "node": "Picture",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Upload",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Remove",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "We support your square PNGs, JPEGs and GIFs under 10MB",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Name",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Your name as it will be displayed",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "label",
+        "kind": "label",
+        "count": 2
+      },
+      {
+        "node": "First Name",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "input",
+        "kind": "input",
+        "count": 2
+      },
+      {
+        "node": "Last Name",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Email",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "The email associated to your account",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "probe@local.test",
+        "kind": "input",
+        "count": 1
+      },
+      {
+        "node": "Two Factor Authentication",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Enhances security by requiring a code along with your password",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "/settings/profile/two-factor-authentication/TOTP",
+        "kind": "link",
+        "count": 1
+      },
+      {
+        "node": "Authenticator App",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Deactivated",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Change Password",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Receive an email containing password update link",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Change Password",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Devices",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Devices with an active session on your account",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Unknown device",
+        "kind": "text",
+        "count": 5
+      },
+      {
+        "node": "Last active now · 127.0.0.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "This device",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 6 minutes ago · 127.0.0.1",
+        "kind": "text",
+        "count": 2
+      },
+      {
+        "node": "Last active 7 minutes ago · 127.0.0.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Last active 12 minutes ago · 127.0.0.1",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Log out all other devices",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Danger zone",
+        "kind": "heading",
+        "count": 1
+      },
+      {
+        "node": "Delete account and all the associated data",
+        "kind": "text",
+        "count": 1
+      },
+      {
+        "node": "Delete account",
+        "kind": "text",
+        "count": 1
+      }
+    ],
+    "deltas": [
+      {
+        "text": "button",
+        "kind": "button",
+        "style": {
+          "fontWeight": {
+            "reference": "500",
+            "nudge": "400"
+          },
+          "backgroundColor": {
+            "reference": "rgba(0, 0, 0, 0)",
+            "nudge": "color(display-p3 0.988 0.988 0.988)"
+          }
+        },
+        "geometry": {
+          "w": {
+            "reference": 24,
+            "nudge": 68
+          },
+          "h": {
+            "reference": 24,
+            "nudge": 68
+          },
+          "left": {
+            "reference": 659,
+            "nudge": 0
+          },
+          "y": {
+            "reference": 551,
+            "nudge": 104
+          }
+        }
+      }
+    ]
+  }
+]

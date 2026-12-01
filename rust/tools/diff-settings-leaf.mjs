@@ -1,7 +1,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dir = new URL('../parity/settings/leaf/', import.meta.url).pathname;
+const dir = new URL(process.env.LEAF_DIFF_DIR ?? '../parity/settings/leaf/', import.meta.url)
+  .pathname;
+const refDir = new URL(process.env.LEAF_DIFF_REF_DIR ?? process.env.LEAF_DIFF_DIR ?? '../parity/settings/leaf/', import.meta.url).pathname;
+const prefix = process.env.LEAF_DIFF_PREFIX ?? 'nudge';
+const base = process.env.LEAF_DIFF_OUT ?? 'leaf-diff';
 const routes = (process.env.LEAF_DIFF_ROUTES ?? 'settings-profile,settings-community,settings-experience').split(',');
 
 const num = (value) => Number.parseFloat(String(value ?? '').replace(/px$/, '')) || 0;
@@ -37,8 +41,8 @@ const index = (page) => {
 
 const report = [];
 for (const route of routes) {
-  const refPath = join(dir, `reference-${route}.json`);
-  const nudgePath = join(dir, `nudge-${route}.json`);
+  const refPath = join(refDir, `reference-${route}.json`);
+  const nudgePath = join(dir, `${prefix}-${route}.json`);
   if (!existsSync(refPath) || !existsSync(nudgePath)) {
     report.push({ route, skipped: 'missing capture', reference: existsSync(refPath), nudge: existsSync(nudgePath) });
     continue;
@@ -85,7 +89,7 @@ for (const route of routes) {
   });
 }
 
-writeFileSync(join(dir, 'leaf-diff.json'), JSON.stringify(report, null, 2));
+writeFileSync(join(dir, `${base}.json`), JSON.stringify(report, null, 2));
 const md = [];
 for (const item of report) {
   md.push(`## ${item.route}`);
@@ -98,5 +102,5 @@ for (const item of report) {
   for (const d of item.deltas) md.push(`- ${d.kind} "${String(d.text).slice(0, 40)}" ${JSON.stringify({ ...d.style, ...d.geometry })}`);
   md.push('');
 }
-writeFileSync(join(dir, 'leaf-diff.md'), `# Settings leaf diff (reference 2.61.0 vs nudge ${new Date().toISOString().slice(0, 10)})\n\n${md.join('\n')}\n`);
-process.stdout.write(`wrote ${join(dir, 'leaf-diff.md')} and ${join(dir, 'leaf-diff.json')}\n`);
+writeFileSync(join(dir, `${base}.md`), `# Settings leaf diff (reference 2.61.0 vs nudge ${new Date().toISOString().slice(0, 10)})\n\n${md.join('\n')}\n`);
+process.stdout.write(`wrote ${join(dir, `${base}.md`)} and ${join(dir, `${base}.json`)}\n`);
