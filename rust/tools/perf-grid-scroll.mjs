@@ -77,6 +77,7 @@ socket.onmessage = (message) => {
     requests.push({ at: Date.now(), method: request.method, url, operationName, roots });
   }
 };
+
 const send = (method, params = {}) =>
   new Promise((settle, fail) => {
     const id = ++nextId;
@@ -94,6 +95,11 @@ const evaluate = async (expression) => {
 await send('Network.enable');
 await send('Page.enable');
 await send('Runtime.enable');
+const throttle = Number(args.throttle ?? 1);
+await send('Network.setCacheDisabled', { cacheDisabled: true });
+if (throttle > 1) {
+  await send('Emulation.setCPUThrottlingRate', { rate: throttle });
+}
 
 if (!reference && statePath) {
   const state = JSON.parse(await readFile(resolve(statePath), 'utf8'));
@@ -108,6 +114,7 @@ if (!reference && statePath) {
 }
 
 requests.length = 0;
+const navigationAt = Date.now();
 await send('Page.navigate', { url: origin + path });
 await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'grid page');
 await waitFor(
@@ -115,10 +122,29 @@ await waitFor(
   'grid rows',
   120000,
 );
-await delay(2500);
+
+const rowTimeline = [];
+for (let sample = 0; sample < 50; sample += 1) {
+  rowTimeline.push(
+    await evaluate(
+      'JSON.stringify([Date.now() - ' +
+        navigationAt +
+        ', document.querySelectorAll(\'[role="row"]\').length, document.querySelectorAll(\'.record-table-skeleton-row\').length])',
+    ),
+  );
+  await delay(50);
+}
+const timeline = rowTimeline.map((entry) => JSON.parse(entry));
+const firstDataRowAtMs = timeline.find(([, rows, skeleton]) => rows - skeleton > 5)?.[0] ?? null;
+const skeletonDips = timeline
+  .map(([, rows, skeleton]) => skeleton)
+  .filter((skeleton, index, all) => index > 0 && skeleton > 0 && all[index - 1] === 0).length;
 
 const loadRequests = requests.length;
-const loadOperations = requests.map((request) => request.operationName ?? request.roots[0] ?? 'anon');
+const loadOperations = requests.map((request) => ({
+  operation: request.operationName ?? request.roots[0] ?? 'anon',
+  offsetMs: request.at - navigationAt,
+}));
 
 await evaluate(`(() => {
   window.__perf = { frames: [], longTasks: [], mutations: 0, texts: 0, nodes: [] };
@@ -136,18 +162,23 @@ await evaluate(`(() => {
     observer.observe({ entryTypes: ['longtask'] });
   } catch {}
   const grid = document.scrollingElement || document.documentElement;
-  window.__perf.scrollHost = (() => {
+  window.__perf.pickScrollHost = () => {
     const marked = document.querySelector('.record-table-body');
-    if (marked && marked.scrollHeight > marked.clientHeight + 50) return marked;
+    if (marked && marked.scrollHeight > marked.clientHeight) return marked;
     const candidates = [grid, ...document.querySelectorAll('*')].filter((element) => {
       const style = getComputedStyle(element);
       return element.scrollHeight > element.clientHeight + 200
         && /(auto|scroll)/.test(style.overflowY);
     });
     return candidates.sort((a, b) => b.scrollHeight - a.scrollHeight)[0] ?? null;
-  })();
+  };
+  window.__perf.scrollHost = window.__perf.pickScrollHost();
+  window.__perf.scrollEvents = 0;
   const target = window.__perf.scrollHost;
   if (target) {
+    target.addEventListener('scroll', () => {
+      window.__perf.scrollEvents += 1;
+    });
     const mo = new MutationObserver((records) => {
       for (const record of records) {
         window.__perf.mutations += 1;
@@ -168,21 +199,44 @@ await evaluate(`(() => {
 
 const stepStats = [];
 for (let step = 0; step < steps; step += 1) {
-  const before = await evaluate('JSON.stringify([__perf.mutations, __perf.addedNodes, document.querySelectorAll(\'[role="row"]\').length])');
-  const [beforeMutations, beforeNodes, beforeRows] = JSON.parse(before);
+  const before = await evaluate(`(() => {
+    if (!window.__perf.scrollHost || window.__perf.scrollHost.clientHeight === 0) {
+      window.__perf.scrollHost = window.__perf.pickScrollHost();
+    }
+    const target = window.__perf.scrollHost;
+    return JSON.stringify([
+      __perf.mutations,
+      __perf.addedNodes,
+      document.querySelectorAll('[role="row"]').length,
+      target ? target.scrollTop : -1,
+      __perf.scrollEvents,
+    ]);
+  })()`);
+  const [beforeMutations, beforeNodes, beforeRows, beforeTop, beforeEvents] = JSON.parse(before);
   await evaluate(`(() => {
     const target = window.__perf.scrollHost;
     if (target) target.scrollTop += ${stepPixels};
     return true;
   })()`);
   await delay(120);
-  const after = await evaluate('JSON.stringify([__perf.mutations, __perf.addedNodes, document.querySelectorAll(\'[role="row"]\').length])');
-  const [afterMutations, afterNodes, afterRows] = JSON.parse(after);
+  const after = await evaluate(`(() => {
+    const target = window.__perf.scrollHost;
+    return JSON.stringify([
+      __perf.mutations,
+      __perf.addedNodes,
+      document.querySelectorAll('[role="row"]').length,
+      target ? target.scrollTop : -1,
+      __perf.scrollEvents,
+    ]);
+  })()`);
+  const [afterMutations, afterNodes, afterRows, afterTop, afterEvents] = JSON.parse(after);
   stepStats.push({
     step,
     mutations: afterMutations - beforeMutations,
     addedNodes: afterNodes - beforeNodes,
     rows: afterRows,
+    scrollTop: afterTop,
+    scrollEvents: afterEvents - beforeEvents,
   });
 }
 
@@ -205,6 +259,15 @@ const collected = await evaluate(`(() => {
     addedNodes: window.__perf.addedNodes,
     topCreatedTags: Object.entries(window.__perf.nodes.reduce((acc, tag) => ({ ...acc, [tag]: (acc[tag] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 8),
     scrollTop: window.__perf.scrollHost ? window.__perf.scrollHost.scrollTop : null,
+    scrollEvents: window.__perf.scrollEvents,
+    scrollHost: window.__perf.scrollHost
+      ? {
+          className: window.__perf.scrollHost.className,
+          scrollHeight: window.__perf.scrollHost.scrollHeight,
+          clientHeight: window.__perf.scrollHost.clientHeight,
+        }
+      : null,
+    skeletonRows: document.querySelectorAll('.record-table-skeleton-row').length,
     rowElements: document.querySelectorAll('[role="row"]').length,
     cellElements: document.querySelectorAll('[role="cell"], [role="gridcell"]').length,
   };
@@ -216,8 +279,15 @@ const report = {
   label,
   origin,
   path,
+  cpuThrottleRate: throttle,
   viewport: await evaluate('JSON.stringify([innerWidth, innerHeight, devicePixelRatio])').then(JSON.parse),
-  initialLoad: { requests: loadRequests, operations: loadOperations },
+  initialLoad: {
+    requests: loadRequests,
+    operations: loadOperations,
+    firstDataRowAtMs,
+    skeletonReappearances: skeletonDips,
+    maxRows: Math.max(...timeline.map(([, rows]) => rows)),
+  },
   scroll: { steps, stepPixels, requestsDuringScroll: scrollRequests, steps: stepStats },
   frameTiming: collected,
 };
