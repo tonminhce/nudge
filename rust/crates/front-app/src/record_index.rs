@@ -118,8 +118,10 @@ use crate::record_views::kanban_group_values;
 use crate::record_views::view_type_icon;
 use crate::record_views::KanbanViewOptions;
 use crate::record_views::RecordViewType;
+use crate::records::column_drag_destination;
 use crate::records::create_record;
 use crate::records::create_view_from_current;
+use crate::records::dragged_view_field_position;
 use crate::records::end_cursor;
 use crate::records::load_group_records_page;
 use crate::records::load_kanban_group_pages;
@@ -131,9 +133,12 @@ use crate::records::load_relation_options;
 use crate::records::move_view;
 use crate::records::records_from_response;
 use crate::records::rename_view;
+use crate::records::set_view_field_position;
 use crate::records::set_view_field_visibility;
 use crate::records::set_view_filters;
 use crate::records::set_view_sort;
+use crate::records::view_field_id_for;
+use crate::records::view_field_positions;
 use crate::records::view_filter_payloads;
 use crate::records::KanbanGroupPage;
 use crate::records::KanbanGroupQuery;
@@ -528,16 +533,582 @@ fn field_description_tooltip(label: String, description: String) -> AnyView {
     .into_any()
 }
 
-fn record_table_header_cell(field: FieldMetadata) -> AnyView {
+const COLUMN_DRAG_ACTIVATION_DISTANCE: f64 = 8.0;
+const COLUMN_DRAG_BODY_CLASS: &str = "record-column-dragging";
+const COLUMN_DRAG_DESCRIPTION: &str = "To pick up a draggable item, press the space bar. \
+    While dragging, use the arrow keys to move the item in a given direction. \
+    Press space again to drop the item in its new position, or press escape to cancel.";
+
+#[derive(Clone, Copy, PartialEq)]
+struct ColumnDrag {
+    index: usize,
+    seam: Option<usize>,
+    destination: Option<usize>,
+    target: Option<usize>,
+    keyboard: bool,
+    left: f64,
+    top: f64,
+    width: f64,
+    height: f64,
+    translate_x: f64,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct PendingColumnDrag {
+    index: usize,
+    pointer_x: f64,
+    pointer_y: f64,
+}
+
+impl ColumnDrag {
+    fn highlight_slot(&self) -> Option<usize> {
+        let seam = self.seam?;
+        if !self.keyboard {
+            return Some(seam);
+        }
+        Some(keyboard_highlight(self.index, seam))
+    }
+}
+
+fn keyboard_highlight(index: usize, seam: usize) -> usize {
+    if seam == index - 1 {
+        index
+    } else {
+        seam
+    }
+}
+
+fn destination_for_slot(seam: usize, source_index: usize, sortable_count: usize) -> usize {
+    column_drag_destination(seam, source_index).min(sortable_count.saturating_sub(1))
+}
+
+#[derive(Clone, Copy)]
+struct ColumnDragState {
+    head: NodeRef<leptos::html::Div>,
+    columns: RwSignal<Vec<FieldMetadata>>,
+    pending: RwSignal<Option<PendingColumnDrag>>,
+    drag: RwSignal<Option<ColumnDrag>>,
+    clone_slot: RwSignal<Option<(usize, FieldMetadata)>>,
+    announcement: RwSignal<Option<String>>,
+    on_commit: Callback<(usize, usize)>,
+}
+
+impl ColumnDragState {
+    fn nodes(&self, selector: &str) -> Vec<web_sys::Element> {
+        let Some(head) = self.head.get() else {
+            return Vec::new();
+        };
+        let Ok(nodes) = head.query_selector_all(selector) else {
+            return Vec::new();
+        };
+        (0..nodes.length())
+            .filter_map(|index| nodes.item(index))
+            .filter_map(|node| node.dyn_into::<web_sys::Element>().ok())
+            .collect()
+    }
+
+    fn sortable_cells(&self) -> Vec<web_sys::Element> {
+        self.nodes(":scope > .record-header-cell")
+            .into_iter()
+            .skip(1)
+            .collect()
+    }
+
+    fn rect(node: &web_sys::Element) -> Option<(f64, f64, f64, f64)> {
+        let rect = node.get_bounding_client_rect();
+        Some((rect.left(), rect.top(), rect.width(), rect.height()))
+    }
+
+    fn cell_left(&self, slice_index: usize) -> Option<f64> {
+        let cells = self.sortable_cells();
+        if let Some(cell) = cells.get(slice_index).and_then(Self::rect) {
+            return Some(cell.0);
+        }
+        let last = Self::rect(cells.last()?)?;
+        Some(last.0 + last.2)
+    }
+
+    fn layout_seams(&self) {
+        let cells = self.sortable_cells();
+        let seams = self.nodes(".record-column-drop-slot");
+        if cells.is_empty() || seams.len() != cells.len() + 1 {
+            return;
+        }
+        let origin = self
+            .nodes(".record-column-drop-layers")
+            .first()
+            .and_then(Self::rect)
+            .map(|rect| rect.0)
+            .unwrap_or_default();
+        let trailing = self.cell_left(cells.len()).unwrap_or_default();
+        for (index, seam) in seams.iter().enumerate() {
+            let left = self.cell_left(index).unwrap_or(trailing);
+            let Ok(seam) = seam.clone().dyn_into::<web_sys::HtmlElement>() else {
+                continue;
+            };
+            let _ = seam
+                .style()
+                .set_property("left", &format!("{}px", (left - origin - 1.0).round()));
+        }
+    }
+
+    fn drop_slot_at(&self, x: f64) -> Option<(usize, usize)> {
+        let mut best: Option<(f64, usize, f64)> = None;
+        for (index, cell) in self.sortable_cells().iter().enumerate() {
+            let (left, _, width, _) = Self::rect(cell)?;
+            let midpoint = left + width / 2.0;
+            let distance = (midpoint - x).abs();
+            if best
+                .as_ref()
+                .is_none_or(|(best_distance, _, _)| distance < *best_distance)
+            {
+                best = Some((distance, index, midpoint));
+            }
+        }
+        let (_, index, midpoint) = best?;
+        Some((if x < midpoint { index } else { index + 1 }, index))
+    }
+
+    fn field_id(&self, index: usize) -> String {
+        self.columns
+            .get_untracked()
+            .get(index)
+            .map(|field| field.id.clone())
+            .unwrap_or_default()
+    }
+
+    fn slot_at(&self, x: f64, source_index: usize) -> Option<(usize, usize, usize)> {
+        let sortable_count = self.sortable_cells().len();
+        let (seam, closest) = self.drop_slot_at(x)?;
+        Some((
+            seam,
+            destination_for_slot(seam, source_index - 1, sortable_count),
+            closest + 1,
+        ))
+    }
+
+    fn keyboard_target(seam: usize, sortable_count: usize) -> usize {
+        (seam + 1).min(sortable_count)
+    }
+
+    fn announce(&self, text: String) {
+        self.announcement.set(Some(text));
+    }
+
+    fn announce_pickup(&self, index: usize) {
+        self.announce(format!(
+            "Picked up draggable item {}.",
+            self.field_id(index)
+        ));
+    }
+
+    fn announce_moved(&self, index: usize, target: usize) {
+        self.announce(format!(
+            "Draggable item {} was moved over droppable target {}.",
+            self.field_id(index),
+            self.field_id(target)
+        ));
+    }
+
+    fn announce_dropped(&self, index: usize, target: usize) {
+        self.announce(format!(
+            "Draggable item {} was dropped over droppable target {}.",
+            self.field_id(index),
+            self.field_id(target)
+        ));
+    }
+
+    fn announce_cancelled(&self, index: usize) {
+        self.announce(format!(
+            "Dragging was cancelled. Draggable item {} was dropped.",
+            self.field_id(index)
+        ));
+    }
+
+    fn set_body_dragging(&self, active: bool) {
+        let Some(body) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.body())
+        else {
+            return;
+        };
+        let classes = body.class_list();
+        if active {
+            let _ = classes.add_1(COLUMN_DRAG_BODY_CLASS);
+        } else {
+            let _ = classes.remove_1(COLUMN_DRAG_BODY_CLASS);
+        }
+    }
+
+    fn reset(&self) {
+        self.drag.set(None);
+        self.pending.set(None);
+        self.clone_slot.set(None);
+        self.set_body_dragging(false);
+    }
+
+    fn begin_pointer(
+        &self,
+        index: usize,
+        pointer_x: f64,
+        pointer_y: f64,
+        target: &web_sys::Element,
+    ) {
+        if index == 0 || self.drag.get_untracked().is_some() {
+            return;
+        }
+        if target
+            .closest(".record-header-cell")
+            .ok()
+            .flatten()
+            .is_none()
+        {
+            return;
+        }
+        self.pending.set(Some(PendingColumnDrag {
+            index,
+            pointer_x,
+            pointer_y,
+        }));
+    }
+
+    fn cell_box(&self, slice_index: usize) -> Option<(f64, f64, f64, f64)> {
+        let (left, top, width, height) =
+            self.sortable_cells().get(slice_index).and_then(Self::rect)?;
+        let head_height = self
+            .head
+            .get()
+            .map(|head| head.get_bounding_client_rect().height())
+            .unwrap_or(height);
+        Some((left, top, width, head_height))
+    }
+
+    fn activate(&self, pending: PendingColumnDrag, pointer_x: f64) {
+        let Some((left, top, width, height)) = self.cell_box(pending.index - 1) else {
+            return;
+        };
+        let slot = self.slot_at(pointer_x, pending.index);
+        let Some(field) = self.columns.get_untracked().get(pending.index).cloned() else {
+            return;
+        };
+        self.clone_slot.set(Some((pending.index, field)));
+        self.drag.set(Some(ColumnDrag {
+            index: pending.index,
+            seam: slot.map(|(seam, _, _)| seam),
+            destination: slot.map(|(_, destination, _)| destination),
+            target: slot.map(|(_, _, target)| target),
+            keyboard: false,
+            left,
+            top,
+            width,
+            height,
+            translate_x: pointer_x - pending.pointer_x,
+        }));
+        self.set_body_dragging(true);
+        self.layout_seams();
+        if let Some((_, _, target)) = slot {
+            self.announce_moved(pending.index, target);
+        }
+    }
+
+    fn move_pointer(&self, pointer_x: f64, pointer_y: f64) {
+        if self
+            .drag
+            .get_untracked()
+            .is_some_and(|state| state.keyboard)
+        {
+            return;
+        }
+        let Some(pending) = self.pending.get_untracked() else {
+            return;
+        };
+        let Some(active) = self.drag.get_untracked() else {
+            let delta_x = pointer_x - pending.pointer_x;
+            let delta_y = pointer_y - pending.pointer_y;
+            if delta_x.hypot(delta_y) < COLUMN_DRAG_ACTIVATION_DISTANCE {
+                return;
+            }
+            self.activate(pending, pointer_x);
+            return;
+        };
+        let slot = self.slot_at(pointer_x, active.index);
+        self.drag.set(Some(ColumnDrag {
+            seam: slot.map(|(seam, _, _)| seam).or(active.seam),
+            destination: slot
+                .map(|(_, destination, _)| destination)
+                .or(active.destination),
+            target: slot.map(|(_, _, target)| target).or(active.target),
+            translate_x: pointer_x - pending.pointer_x,
+            ..active
+        }));
+        if let Some((seam, _, target)) = slot {
+            if active.seam != Some(seam) {
+                self.announce_moved(active.index, target);
+            }
+        }
+    }
+
+    fn end_pointer(&self) {
+        let Some(active) = self.drag.get_untracked() else {
+            self.pending.set(None);
+            return;
+        };
+        if active.keyboard {
+            return;
+        }
+        match (active.seam, active.destination, active.target) {
+            (Some(seam), Some(_), Some(target)) => {
+                self.announce_dropped(active.index, target);
+                self.on_commit.run((active.index, seam));
+            }
+            _ => self.announce_cancelled(active.index),
+        }
+        self.reset();
+    }
+
+    fn pick_up(&self, index: usize) {
+        if index == 0 {
+            return;
+        }
+        let seam_count = self.sortable_cells().len();
+        let Some((left, top, width, height)) = self.cell_box(index - 1) else {
+            return;
+        };
+        self.pending.set(Some(PendingColumnDrag {
+            index,
+            pointer_x: left,
+            pointer_y: top,
+        }));
+        let Some(field) = self.columns.get_untracked().get(index).cloned() else {
+            return;
+        };
+        self.clone_slot.set(Some((index, field)));
+        self.drag.set(Some(ColumnDrag {
+            index,
+            seam: None,
+            destination: None,
+            target: Some(Self::keyboard_target(index, seam_count)),
+            keyboard: true,
+            left,
+            top,
+            width,
+            height,
+            translate_x: 0.0,
+        }));
+        self.set_body_dragging(true);
+        self.layout_seams();
+        self.announce_pickup(index);
+    }
+
+    fn step(&self, direction: i32) {
+        let Some(active) = self.drag.get_untracked().filter(|state| state.keyboard) else {
+            return;
+        };
+        let seam_count = self.sortable_cells().len();
+        let current = active.seam.unwrap_or(active.index - 1);
+        let next = if direction > 0 {
+            current + 1
+        } else {
+            current.saturating_sub(1)
+        };
+        let next = next.min(seam_count);
+        if next == current {
+            return;
+        }
+        let translate =
+            self.cell_left(next).unwrap_or_default() - self.cell_left(current).unwrap_or_default();
+        let destination = destination_for_slot(next, active.index - 1, seam_count);
+        let target = Self::keyboard_target(keyboard_highlight(active.index, next), seam_count);
+        self.drag.set(Some(ColumnDrag {
+            seam: Some(next),
+            destination: Some(destination),
+            target: Some(target),
+            translate_x: active.translate_x + translate,
+            ..active
+        }));
+        self.announce_moved(active.index, target);
+    }
+
+    fn drop_keyboard(&self) {
+        let Some(active) = self.drag.get_untracked().filter(|state| state.keyboard) else {
+            return;
+        };
+        match active.target {
+            Some(target) => self.announce_dropped(active.index, target),
+            None => self.announce_cancelled(active.index),
+        }
+        if let Some(seam) = active.seam {
+            self.on_commit.run((active.index, seam));
+        }
+        self.reset();
+    }
+
+    fn cancel_keyboard(&self, index: usize) {
+        self.announce_cancelled(index);
+        self.reset();
+    }
+
+    fn handle_key_down(&self, index: usize, event: &web_sys::KeyboardEvent) {
+        if index == 0 {
+            return;
+        }
+        let active = self.drag.get_untracked();
+        if active.is_some_and(|state| state.keyboard && state.index == index) {
+            match event.key().as_str() {
+                " " | "Enter" => {
+                    event.prevent_default();
+                    self.drop_keyboard();
+                }
+                "Escape" => {
+                    event.prevent_default();
+                    self.cancel_keyboard(index);
+                }
+                "ArrowRight" => {
+                    event.prevent_default();
+                    self.step(1);
+                }
+                "ArrowLeft" => {
+                    event.prevent_default();
+                    self.step(-1);
+                }
+                _ => {}
+            }
+            return;
+        }
+        if active.is_some() {
+            return;
+        }
+        if event.key() == " " || event.key() == "Enter" {
+            event.prevent_default();
+            self.pick_up(index);
+        }
+    }
+
+    fn handle_window_key_down(&self, event: &web_sys::KeyboardEvent) {
+        let Some(active) = self.drag.get_untracked() else {
+            return;
+        };
+        if active.keyboard || event.key() != "Escape" {
+            return;
+        }
+        self.announce_cancelled(active.index);
+        self.reset();
+    }
+}
+
+fn install_column_drag_listeners(state: ColumnDragState) {
+    let move_state = state;
+    let on_move = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::PointerEvent)>::new(
+        move |event: &web_sys::PointerEvent| {
+            move_state.move_pointer(event.client_x() as f64, event.client_y() as f64);
+        },
+    ));
+    let end_state = state;
+    let on_end = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::PointerEvent)>::new(
+        move |_event: &web_sys::PointerEvent| end_state.end_pointer(),
+    ));
+    let key_state = state;
+    let on_key = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::KeyboardEvent)>::new(
+        move |event: &web_sys::KeyboardEvent| key_state.handle_window_key_down(event),
+    ));
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    on_move.with_value(|callback| {
+        let _ = window
+            .add_event_listener_with_callback("pointermove", callback.as_ref().unchecked_ref());
+    });
+    on_end.with_value(|callback| {
+        let _ =
+            window.add_event_listener_with_callback("pointerup", callback.as_ref().unchecked_ref());
+        let _ = window
+            .add_event_listener_with_callback("pointercancel", callback.as_ref().unchecked_ref());
+    });
+    on_key.with_value(|callback| {
+        let _ =
+            window.add_event_listener_with_callback("keydown", callback.as_ref().unchecked_ref());
+    });
+    on_cleanup(move || {
+        let Some(window) = web_sys::window() else {
+            return;
+        };
+        on_move.with_value(|callback| {
+            let _ = window.remove_event_listener_with_callback(
+                "pointermove",
+                callback.as_ref().unchecked_ref(),
+            );
+        });
+        on_end.with_value(|callback| {
+            let _ = window.remove_event_listener_with_callback(
+                "pointerup",
+                callback.as_ref().unchecked_ref(),
+            );
+            let _ = window.remove_event_listener_with_callback(
+                "pointercancel",
+                callback.as_ref().unchecked_ref(),
+            );
+        });
+        on_key.with_value(|callback| {
+            let _ = window
+                .remove_event_listener_with_callback("keydown", callback.as_ref().unchecked_ref());
+        });
+    });
+}
+
+fn record_table_drag_clone(drag: ColumnDragState, field: FieldMetadata, index: usize) -> AnyView {
+    view! {
+        <div
+            class="record-column-drag-clone"
+            data-dnd-dragging="true"
+            style=move || {
+                drag.drag
+                    .get()
+                    .filter(|state| state.index == index)
+                    .map(|state| format!("left: {}px; top: {}px; width: {}px; height: {}px; translate: {}px 0px",
+                        state.left.round(), state.top.round(), state.width.round(), state.height.round(), state.translate_x.round()))
+            }
+        >
+            {record_table_header_cell(field, index, drag)}
+        </div>
+    }
+    .into_any()
+}
+
+fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDragState) -> AnyView {
     let label = field_label(&field).to_string();
     let description = field
         .description
         .clone()
         .filter(|text| !text.trim().is_empty())
         .unwrap_or_default();
+    let sortable = index > 0;
     view! {
         <span role="columnheader" class="record-header-cell">
-            <div class="record-header-title">
+            <div
+                class="record-header-title"
+                data-dnd-sortable-handle=move || if sortable { Some("true") } else { None }
+                role=move || if sortable { Some("button") } else { None }
+                tabindex=move || if sortable { Some("0") } else { None }
+                aria-roledescription=move || if sortable { Some("draggable") } else { None }
+                aria-pressed=move || {
+                    sortable.then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
+                }
+                aria-grabbed=move || {
+                    sortable.then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
+                }
+                aria-disabled=move || if sortable { Some("false") } else { None }
+                aria-describedby=move || if sortable { Some("dnd-kit-description-1") } else { None }
+                on:pointerdown=move |event| {
+                    let Some(target) = event
+                        .target()
+                        .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                    else {
+                        return;
+                    };
+                    drag.begin_pointer(index, event.client_x() as f64, event.client_y() as f64, &target);
+                }
+                on:keydown=move |event| drag.handle_key_down(index, &event)
+            >
                 {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
                 {field_description_tooltip(label, description)}
             </div>
@@ -628,9 +1199,16 @@ fn record_table_head(
     state: RecordTableState,
     all_visible_selected: Memo<bool>,
     on_select_all: UnsyncCallback<bool>,
+    drag: ColumnDragState,
 ) -> AnyView {
+    let column_slots = move || {
+        (0..state.columns.get().len())
+            .zip(state.columns.get())
+            .collect::<Vec<(usize, FieldMetadata)>>()
+    };
+    let seam_slots = move || (0..state.columns.get().len()).collect::<Vec<usize>>();
     view! {
-        <div class="record-table-head" role="row">
+        <div node_ref=drag.head class="record-table-head" role="row">
             <span class="cell-drag" aria-hidden="true"></span>
             <span class="cell-checkbox" role="columnheader">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
@@ -649,13 +1227,41 @@ fn record_table_head(
                 </Show>
             </span>
             <For
-                each=move || state.columns.get()
-                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
-                let(field)
+                each=column_slots
+                key=|(index, field)| (*index, if field.id.is_empty() { field.name.clone() } else { field.id.clone() })
+                let((index, field))
             >
-                {record_table_header_cell(field)}
+                {record_table_header_cell(field, index, drag)}
             </For>
             <span role="columnheader"></span>
+            <div class="record-column-drop-layers" aria-hidden="true">
+                <For each=seam_slots key=|slot| *slot let(slot)>
+                    <div class="record-column-drop-slot">
+                        <div
+                            class="record-column-drop-target"
+                            data-orientation="vertical"
+                            data-drag-over=move || {
+                                drag.drag
+                                    .get()
+                                    .and_then(|state| state.highlight_slot())
+                                    .filter(|highlight| *highlight == slot)
+                                    .map(|_| "true")
+                            }
+                        />
+                    </div>
+                </For>
+            </div>
+            {move || {
+                let Some((index, field)) = drag.clone_slot.get() else {
+                    return view! { <span /> }.into_any();
+                };
+                record_table_drag_clone(drag, field, index)
+            }}
+            <div id="dnd-kit-description-1" class="record-dnd-description">{COLUMN_DRAG_DESCRIPTION}</div>
+            <div id="dnd-kit-announcement-1" role="status" aria-live="polite" class="record-dnd-live">
+                {move || drag.announcement.get().unwrap_or_default()}
+            </div>
+            <div id="dnd-kit-announcement-2" role="status" aria-live="polite" class="record-dnd-live"></div>
         </div>
     }
     .into_any()
@@ -870,6 +1476,7 @@ pub fn RecordIndexPage() -> impl IntoView {
 
     let metadata_cache_for_create = metadata_cache.clone();
     let metadata_cache_for_columns = metadata_cache.clone();
+    let metadata_cache_for_drag = metadata_cache.clone();
     let metadata_cache_for_sort = StoredValue::new(metadata_cache.clone());
     let metadata_cache_for_filters = StoredValue::new(metadata_cache.clone());
     #[cfg(target_arch = "wasm32")]
@@ -2062,6 +2669,97 @@ pub fn RecordIndexPage() -> impl IntoView {
             })
             .unwrap_or(false)
     });
+    let column_drag_head = NodeRef::<leptos::html::Div>::new();
+    let column_drag_state = ColumnDragState {
+        head: column_drag_head,
+        columns,
+        pending: RwSignal::new(None::<PendingColumnDrag>),
+        drag: RwSignal::new(None::<ColumnDrag>),
+        clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
+        announcement: RwSignal::new(None::<String>),
+        on_commit: Callback::new(move |(source, seam): (usize, usize)| {
+            let ordered = columns.get_untracked();
+            let Some(moved) = ordered.get(source) else {
+                return;
+            };
+            let destination = column_drag_destination(seam, source - 1) + 1;
+            let Some(target) = ordered.get(destination) else {
+                return;
+            };
+            if destination == source {
+                return;
+            }
+            let moved_id = moved.id.clone();
+            let target_id = target.id.clone();
+            let mut widths = column_widths.get_untracked();
+            let mut aggregates = column_aggregates.get_untracked();
+            columns.update(|columns| {
+                let moved = columns.remove(source);
+                columns.insert(destination, moved);
+            });
+            if widths.len() == ordered.len() {
+                let width = widths.remove(source);
+                widths.insert(destination, width);
+                column_widths.set(widths);
+            }
+            if aggregates.len() == ordered.len() {
+                let operation = aggregates.remove(source);
+                aggregates.insert(destination, operation);
+                column_aggregates.set(aggregates);
+            }
+            if !can_persist_view_changes.get_untracked() {
+                return;
+            }
+            let Some(token) = auth.token.get_untracked() else {
+                return;
+            };
+            let Some(record_metadata) = metadata.get_untracked() else {
+                return;
+            };
+            let view_id = selected_view_id.get_untracked().or_else(|| {
+                record_metadata.objects.first().and_then(|object| {
+                    preferred_view(&record_metadata, object, None, None).map(|view| view.id.clone())
+                })
+            });
+            let Some(view_id) = view_id else {
+                return;
+            };
+            let view_metadata = record_metadata.view_metadata.clone();
+            let fields = view_field_positions(&view_id, &view_metadata);
+            let Some(moved_view_field_id) = view_field_id_for(&view_id, &moved_id, &view_metadata)
+            else {
+                return;
+            };
+            let Some(target_view_field_id) =
+                view_field_id_for(&view_id, &target_id, &view_metadata)
+            else {
+                return;
+            };
+            let Some(position) =
+                dragged_view_field_position(&fields, &moved_view_field_id, &target_view_field_id)
+            else {
+                return;
+            };
+            let cache = metadata_cache_for_drag.clone();
+            error.set(None);
+            leptos::task::spawn_local(async move {
+                match set_view_field_position(&token, &moved_view_field_id, position).await {
+                    Ok(()) => {
+                        cache.invalidate();
+                        revision.update(|revision| *revision += 1);
+                    }
+                    Err(message) => error.set(Some(message)),
+                }
+            });
+        }),
+    };
+    install_column_drag_listeners(column_drag_state);
+    Effect::new(move |_| {
+        let _ = columns.get();
+        if column_drag_state.drag.get().is_some() {
+            column_drag_state.layout_seams();
+        }
+    });
     let column_choices = Memo::new(move |_| {
         let Some(metadata) = metadata.get() else {
             return Vec::new();
@@ -2949,7 +3647,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         return view! {
                             <div class="record-loading record-table-skeleton-host">
                                 <div class="record-table record-table-skeleton" role="table" aria-label="Records" aria-busy="true" style=table_style>
-                                    {record_table_head(table_state, all_visible_selected, on_select_all)}
+                                    {record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state)}
                                     <div class="record-table-body record-table-skeleton-body" role="rowgroup"
                                         style=format!("height: {}px", RECORD_TABLE_SKELETON_ROW_COUNT * ROW_HEIGHT)>
                                         {move || (0..RECORD_TABLE_SKELETON_ROW_COUNT)
@@ -2978,7 +3676,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
                 <div class="record-table" role="table" aria-label="Records" style=table_style>
-                    {move || record_table_head(table_state, all_visible_selected, on_select_all)}
+                    {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state)}
                     <div class="record-table-body" role="rowgroup"
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
                         on:scroll=move |event| {
@@ -3592,6 +4290,18 @@ mod tests {
         assert!(!row_keydown_activates(" ", true));
     }
 
+    fn column_drag_fixture(columns: RwSignal<Vec<FieldMetadata>>) -> ColumnDragState {
+        ColumnDragState {
+            head: NodeRef::new(),
+            columns,
+            pending: RwSignal::new(None::<PendingColumnDrag>),
+            drag: RwSignal::new(None::<ColumnDrag>),
+            clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
+            announcement: RwSignal::new(None::<String>),
+            on_commit: Callback::new(|_: (usize, usize)| {}),
+        }
+    }
+
     fn rendered_record_table() -> String {
         let owner = Owner::default();
         owner.with(|| {
@@ -3612,7 +4322,12 @@ mod tests {
                 label_field_id: RwSignal::new(Some(String::from("name"))),
             };
             Memo::new(move |_| {
-                let head = record_table_head(state, all_visible_selected, on_select_all);
+                let head = record_table_head(
+                    state,
+                    all_visible_selected,
+                    on_select_all,
+                    column_drag_fixture(columns),
+                );
                 let row = record_table_row(
                     0,
                     serde_json::json!({
@@ -3655,7 +4370,12 @@ mod tests {
                 label_field_id: RwSignal::new(None),
             };
             Memo::new(move |_| {
-                let head = record_table_head(state, all_visible_selected, on_select_all);
+                let head = record_table_head(
+                    state,
+                    all_visible_selected,
+                    on_select_all,
+                    column_drag_fixture(columns),
+                );
                 view! {
                     <div class="record-table" role="table" aria-label="Records">
                         {head}
@@ -3699,6 +4419,188 @@ mod tests {
             label_at < description_at,
             "the cell carries the label then the field description: {html}"
         );
+    }
+
+    #[test]
+    fn header_titles_carry_the_drag_handle_and_the_head_lays_drop_slots() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+        let titles = nodes
+            .iter()
+            .filter(|node| node.has_class("record-header-title"))
+            .collect::<Vec<_>>();
+        assert_eq!(titles.len(), 2, "{html}");
+        assert_eq!(
+            titles[0].attribute("data-dnd-sortable-handle"),
+            None,
+            "the label column is not a drag source"
+        );
+        let handle = titles[1];
+        assert_eq!(
+            handle.attribute("data-dnd-sortable-handle"),
+            Some("true"),
+            "{html}"
+        );
+        assert_eq!(handle.attribute("role"), Some("button"));
+        assert_eq!(handle.attribute("tabindex"), Some("0"));
+        assert_eq!(handle.attribute("aria-roledescription"), Some("draggable"));
+        assert_eq!(handle.attribute("aria-pressed"), Some("false"));
+        assert_eq!(handle.attribute("aria-grabbed"), Some("false"));
+        assert_eq!(handle.attribute("aria-disabled"), Some("false"));
+        assert_eq!(
+            handle.attribute("aria-describedby"),
+            Some("dnd-kit-description-1")
+        );
+        let layers = nodes
+            .iter()
+            .find(|node| node.has_class("record-column-drop-layers"))
+            .expect("drop layer");
+        assert_eq!(layers.attribute("aria-hidden"), Some("true"));
+        let slots = nodes
+            .iter()
+            .filter(|node| node.has_class("record-column-drop-slot"))
+            .count();
+        assert_eq!(slots, 2, "one seam per visible column");
+        let targets = nodes
+            .iter()
+            .filter(|node| node.has_class("record-column-drop-target"))
+            .collect::<Vec<_>>();
+        assert_eq!(targets.len(), 2);
+        for target in targets {
+            assert_eq!(target.attribute("data-orientation"), Some("vertical"));
+            assert_eq!(target.attribute("data-drag-over"), None, "{html}");
+        }
+        assert!(
+            html.contains("To pick up a draggable item, press the space bar."),
+            "{html}"
+        );
+        let live = nodes
+            .iter()
+            .filter(|node| node.has_class("record-dnd-live"))
+            .collect::<Vec<_>>();
+        assert_eq!(live.len(), 2);
+        for region in live {
+            assert_eq!(region.role.as_deref(), Some("status"));
+            assert_eq!(region.attribute("aria-live"), Some("polite"));
+        }
+        assert!(
+            !html.contains("record-column-drag-clone"),
+            "no feedback clone while idle: {html}"
+        );
+    }
+
+    #[test]
+    fn the_column_drag_stylesheet_carries_the_measured_reference_geometry() {
+        let css = include_str!("../assets/record-table.css");
+        let rule = |selector: &str| -> String {
+            css.split(selector)
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let handle = rule("\n.record-header-title[data-dnd-sortable-handle] {");
+        for measured in ["cursor: grab", "outline: none", "user-select: none"] {
+            assert!(handle.contains(measured), "handle rule missing {measured}");
+        }
+        let focus = rule(".record-header-title[data-dnd-sortable-handle]:focus-visible {");
+        assert!(
+            focus.contains("outline: 2px solid var(--t-color-blue)")
+                && focus.contains("outline-offset: -2px"),
+            "{focus}"
+        );
+        let cell = rule(".record-table-head span.record-header-cell {");
+        assert!(
+            cell.contains("transition: background 0.1s ease")
+                && cell.contains("will-change: transform"),
+            "{cell}"
+        );
+        let slot = rule(".record-column-drop-slot {");
+        assert!(
+            slot.contains("position: absolute")
+                && slot.contains("width: 2px")
+                && slot.contains("height: 100%"),
+            "{slot}"
+        );
+        let line = rule(".record-column-drop-target::before {");
+        for measured in [
+            "background-color: var(--t-color-blue)",
+            "border-radius: var(--t-border-radius-sm)",
+            "width: 2px",
+            "height: 100%",
+            "left: 50%",
+            "opacity: 0",
+            "transform: translateX(-50%) scaleY(0.7)",
+            "transform-origin: center",
+            "transition: opacity 120ms ease-out, transform 120ms ease-out",
+        ] {
+            assert!(line.contains(measured), "drop line rule missing {measured}");
+        }
+        let over = rule(".record-column-drop-target[data-drag-over='true'] {");
+        assert!(
+            over.contains("background-color: var(--t-background-transparent-blue)"),
+            "{over}"
+        );
+        let over_line = rule(".record-column-drop-target[data-drag-over='true']::before {");
+        assert!(
+            over_line.contains("opacity: 1")
+                && over_line.contains("transform: translateX(-50%) scaleY(1)"),
+            "{over_line}"
+        );
+        let clone = rule(".record-column-drag-clone {");
+        for measured in [
+            "position: fixed",
+            "cursor: grabbing",
+            "pointer-events: none",
+            "will-change: translate",
+            "z-index: 2147483647",
+        ] {
+            assert!(clone.contains(measured), "clone rule missing {measured}");
+        }
+        let feedback = rule("[data-dnd-dragging='true'] {");
+        assert!(
+            feedback.contains("opacity: var(--dnd-drag-feedback-opacity) !important"),
+            "{feedback}"
+        );
+        assert!(
+            css.contains("--dnd-drag-feedback-opacity: 0.6"),
+            "feedback opacity token missing"
+        );
+        assert!(
+            css.contains("body.record-column-dragging {\n  cursor: grabbing;"),
+            "dragging cursor rule missing"
+        );
+    }
+
+    #[test]
+    fn the_keyboard_drag_highlights_the_seam_the_reference_measures() {
+        let keyboard = |seam: Option<usize>| ColumnDrag {
+            index: 2,
+            seam,
+            destination: seam,
+            target: seam.map(|slot| slot + 1),
+            keyboard: true,
+            left: 0.0,
+            top: 0.0,
+            width: 0.0,
+            height: 0.0,
+            translate_x: 0.0,
+        };
+        assert_eq!(keyboard(None).highlight_slot(), None);
+        assert_eq!(keyboard(Some(1)).highlight_slot(), Some(2));
+        assert_eq!(keyboard(Some(2)).highlight_slot(), Some(2));
+        assert_eq!(keyboard(Some(3)).highlight_slot(), Some(3));
+        let pointer = ColumnDrag {
+            keyboard: false,
+            ..keyboard(Some(1))
+        };
+        assert_eq!(pointer.highlight_slot(), Some(1));
+        let sortable = 7;
+        assert_eq!(destination_for_slot(2, 1, sortable) + 1, 2);
+        assert_eq!(destination_for_slot(3, 1, sortable) + 1, 3);
+        assert_eq!(destination_for_slot(0, 1, sortable) + 1, 1);
+        assert_eq!(ColumnDragState::keyboard_target(2, sortable), 3);
+        assert_eq!(ColumnDragState::keyboard_target(7, sortable), 7);
     }
 
     #[test]

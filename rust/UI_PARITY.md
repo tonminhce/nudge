@@ -5198,3 +5198,51 @@ Open tasks:
 Gate on this lane's tip: `cargo fmt --all -- --check` clean, `cargo clippy -j 2 -p nudge-front-ui
 -p nudge-front-app --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-ui` 170/0 and
 `cargo test -j 2 -p nudge-front-app` 282/0. The server crates were not touched.
+## Record-index column drag (2026-12-02, record-drag-drop lane)
+
+Files: `crates/front-app/src/record_index.rs:526-1023` (drag state machine),
+`record_index.rs:1024-1042` (feedback clone), `record_index.rs:1043-1164`
+(draggable header cell), `record_index.rs:1165-1250` (seam layers + a11y nodes),
+`record_index.rs:2638-2712` (component wiring, optimistic reorder, persist),
+`crates/front-app/src/records.rs:866-968` (view-field position helpers and the
+`updateViewField` call), `crates/front-app/assets/record-table.css:247-365`.
+
+Scope deviation: the brief listed `record_index.rs` plus the record CSS. The wire
+helpers live in `records.rs` because that is where the view-field query shapes and
+`metadata_mutation` already are. No server file changed: `views.rs:1451-1453` already
+accepts `position` in `UpdateViewFieldInput`.
+
+### Reference measurement
+
+Capture: `rust/tools/capture-record-column-drag.mjs` with `PARITY_MODE=reference`,
+`PARITY_SKIP_COMMIT=1`, `/objects/people`, 1440x900, dark theme, the authenticated
+reference origin. Artifacts: `rust/parity/record-drag/reference-2026-12-01-ref3-capture.json`
+plus `-01-idle/-02-drag-near/-03-drag-over/-04-after-escape/-06-keyboard-pickup/-07-keyboard-moved`
+PNGs. Three reads (`-ref`, `-ref2`, `-ref3`) agree. The reference is read-only, so the
+drop was never committed there: 0 wire mutations and an identical column order before
+and after in every run.
+
+7 sortable handles (the label column is excluded, `visibleRecordFields.slice(1)`) and
+8 seam slots, i.e. one slot per column boundary.
+
+| measured on the reference | value |
+| --- | --- |
+| handle node | `div` inside the header cell, `data-dnd-sortable-handle="true"`, `role=button`, `tabindex=0`, `aria-roledescription=draggable`, `aria-pressed=false`, `aria-grabbed=false`, `aria-disabled=false`, `aria-describedby=dnd-kit-description-1` |
+| handle box / cell | 149x31 inside a 150x32 cell in a 33px row |
+| idle cursor | `grab` on the handle, `pointer` on the header cell, focus outline `2px solid color(display-p3 0.276 0.384 0.837)` |
+| seam slot | 2x33 `div` at column-left minus 1 (470, 620, 770, 920, 1070, 1220, 1370, 1520), wrapper `position: relative; z-index: 100`, target `position: relative; transition: background-color 0.12s ease-out` |
+| drop line | `::before` 2x33, `background: var(--t-color-blue)`, `border-radius: 8px` (`--t-border-radius-sm` under squircles), `left: 50%`, `opacity: 0`, `transform: translate(-50%) scaleY(0.7)`, `transition: opacity 0.12s ease-out, transform 0.12s ease-out` |
+| over state | slot background `rgba(53, 102, 255, 0.34)` (dark `--t-background-transparent-blue` = `#3566ff57`), line `opacity: 1` and `scaleY(1)` |
+| feedback clone | `position: fixed`, 150x33, `z-index: 2147483647`, `opacity: 0.6` (`--dnd-drag-feedback-opacity`), `cursor: grabbing`, `will-change: translate`, moved with the CSS `translate` property (`transform` stays `none`), `data-dnd-dragging="true"`, no box-shadow, no border-radius |
+| source cell while dragging | keeps its own rect, `transform: none`, `opacity: 1` - it is not faded and it does not slide |
+| drag cursor | `html` and `body` both compute `grabbing` with no inline style on either |
+| keyboard | Space pick-up puts the clone on the source rect (621); one ArrowRight moves the clone exactly one column (621 to 771) and highlights the 770 seam; the source cell never moves; Escape returns the order and clears the clone; `aria-pressed`/`aria-grabbed` are `true` on both the source and the clone |
+| live regions | `div#dnd-kit-description-1` (`display: none`, the dnd-kit instructions sentence) and two `role=status aria-live=polite` regions, each 1x1px at (-1, 899) |
+| announced strings | `Picked up draggable item {recordFieldId}.` / `Draggable item {sourceId} was moved over droppable target {targetId}.` / `Dragging was cancelled. Draggable item {id} was dropped.` - the tokens are recordField UUIDs, not labels, and every sentence ends with a period |
+| column model | the dragged item moves to `getDestinationIndex(dropTarget, source)`, then one `updateViewField(input: {id, update: {aggregateOperation, isVisible, position, size}})` carries the new `position`; unchanged fields are skipped by a deep-equality filter |
+
+Source of the contract: `RecordTableHeaderDnd.tsx`, `useRecordTableHeaderDndKit.ts:67-105`,
+`getDestinationIndex.ts:20`, `resolveDropFromPointer.ts:44-53`,
+`useReorderVisibleRecordFields.ts:27-36`, `useSaveCurrentViewFields.ts:30-137`,
+`usePerformViewEntityApiPersistOperation.ts:100-130`, `DragDropItemSortableCell.tsx`,
+`DragDropItemDropTarget.tsx`, `index.css:55-64`, `viewport-zoom.css:7-15`.

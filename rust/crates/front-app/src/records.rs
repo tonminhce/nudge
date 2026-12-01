@@ -863,6 +863,111 @@ pub async fn set_view_field_visibility(
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub struct ViewFieldPosition {
+    pub id: String,
+    pub position: f64,
+}
+
+pub fn view_field_positions(
+    view_id: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Vec<ViewFieldPosition> {
+    let mut fields = view_metadata
+        .view_fields
+        .iter()
+        .filter(|field| field.view_id == view_id && field.is_visible && field.is_active)
+        .map(|field| ViewFieldPosition {
+            id: field.id.clone(),
+            position: field.position,
+        })
+        .collect::<Vec<_>>();
+    fields.sort_by(|left, right| {
+        left.position
+            .partial_cmp(&right.position)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    fields
+}
+
+pub fn view_field_id_for(
+    view_id: &str,
+    field_metadata_id: &str,
+    view_metadata: &front_core::metadata_store::RecordViewMetadata,
+) -> Option<String> {
+    view_metadata
+        .view_fields
+        .iter()
+        .find(|field| {
+            field.view_id == view_id
+                && field.field_metadata_id == field_metadata_id
+                && field.is_active
+        })
+        .map(|field| field.id.clone())
+}
+
+pub fn column_drag_destination(seam: usize, source_index: usize) -> usize {
+    if seam > source_index {
+        seam - 1
+    } else {
+        seam
+    }
+}
+
+pub fn dragged_view_field_position(
+    fields: &[ViewFieldPosition],
+    moved_id: &str,
+    target_id: &str,
+) -> Option<f64> {
+    let target_index = fields.iter().position(|field| field.id == target_id)?;
+    let target = &fields[target_index];
+
+    if moved_id == target_id {
+        return Some(target.position);
+    }
+
+    if target_index == 0 {
+        return Some(target.position - 1.0);
+    }
+
+    let before_target = || fields.get(target_index - 1).map(|field| field.position);
+    let after_target = || fields.get(target_index + 1).map(|field| field.position);
+
+    let moved_index = fields.iter().position(|field| field.id == moved_id);
+    let Some(moved_index) = moved_index else {
+        let before = before_target()?;
+        return Some(target.position - (target.position - before) / 2.0);
+    };
+
+    if moved_index < target_index {
+        let Some(after) = after_target() else {
+            return Some(target.position + 1.0);
+        };
+        return Some(target.position + (after - target.position) / 2.0);
+    }
+
+    let Some(before) = before_target() else {
+        return Some(target.position - 1.0);
+    };
+
+    Some(target.position - (target.position - before) / 2.0)
+}
+
+pub async fn set_view_field_position(
+    token: &str,
+    view_field_id: &str,
+    position: f64,
+) -> Result<(), String> {
+    metadata_mutation(
+        token,
+        UPDATE_VIEW_FIELD_MUTATION,
+        json!({ "input": { "id": view_field_id, "update": { "position": position } } }),
+    )
+    .await?;
+
+    Ok(())
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct ViewFilterPayload {
     pub field_metadata_id: String,
     pub operand: String,
@@ -1511,6 +1616,122 @@ mod tests {
                 ]
             })
         );
+    }
+
+    fn dragged_fields() -> Vec<ViewFieldPosition> {
+        ["0.0", "1.0", "2.0", "4.0", "8.0"]
+            .iter()
+            .enumerate()
+            .map(|(index, position)| ViewFieldPosition {
+                id: format!("field-{}", index + 1),
+                position: position.parse().expect("position"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_drag_destination_gap_after_the_source_shifts_down_by_one() {
+        assert_eq!(column_drag_destination(0, 2), 0);
+        assert_eq!(column_drag_destination(2, 2), 2);
+        assert_eq!(column_drag_destination(3, 2), 2);
+        assert_eq!(column_drag_destination(4, 2), 3);
+    }
+
+    #[test]
+    fn a_dragged_view_field_lands_halfway_between_its_new_neighbours() {
+        let fields = dragged_fields();
+
+        assert_eq!(
+            dragged_view_field_position(&fields, "field-5", "field-2"),
+            Some(0.5)
+        );
+        assert_eq!(
+            dragged_view_field_position(&fields, "field-1", "field-3"),
+            Some(3.0)
+        );
+    }
+
+    #[test]
+    fn dragged_positions_match_the_upstream_fixture_cases() {
+        let fields = ["1.0", "2.0", "3.0", "4.0"]
+            .iter()
+            .zip(["a", "b", "c", "d"])
+            .map(|(position, id)| ViewFieldPosition {
+                id: id.to_string(),
+                position: position.parse().expect("position"),
+            })
+            .collect::<Vec<_>>();
+
+        assert_eq!(dragged_view_field_position(&fields, "b", "b"), Some(2.0));
+        assert_eq!(dragged_view_field_position(&fields, "c", "a"), Some(0.0));
+        assert_eq!(dragged_view_field_position(&fields, "a", "b"), Some(2.5));
+        assert_eq!(dragged_view_field_position(&fields, "d", "c"), Some(2.5));
+        assert_eq!(
+            dragged_view_field_position(&fields, "new-item", "c"),
+            Some(2.5)
+        );
+        assert_eq!(dragged_view_field_position(&fields, "a", "d"), Some(5.0));
+        assert_eq!(dragged_view_field_position(&fields, "a", "unknown"), None);
+    }
+
+    #[test]
+    fn a_view_field_moved_to_the_first_slot_sits_before_the_current_first() {
+        let fields = dragged_fields();
+
+        assert_eq!(
+            dragged_view_field_position(&fields, "field-4", "field-1"),
+            Some(-1.0)
+        );
+    }
+
+    #[test]
+    fn a_view_field_moved_past_the_last_slot_sits_after_it() {
+        let fields = dragged_fields();
+
+        assert_eq!(
+            dragged_view_field_position(&fields, "field-1", "field-5"),
+            Some(9.0)
+        );
+        assert_eq!(
+            dragged_view_field_position(&fields, "field-3", "field-3"),
+            Some(2.0)
+        );
+    }
+
+    #[test]
+    fn a_view_field_dropped_over_an_unknown_slot_is_not_moved() {
+        assert_eq!(
+            dragged_view_field_position(&dragged_fields(), "field-1", "gone"),
+            None
+        );
+    }
+
+    #[test]
+    fn view_field_positions_follow_the_visible_fields_of_the_view_only() {
+        let positions = view_field_positions("view-1", &view_metadata());
+
+        assert_eq!(
+            positions,
+            vec![
+                ViewFieldPosition {
+                    id: String::from("field-1"),
+                    position: 0.0
+                },
+                ViewFieldPosition {
+                    id: String::from("field-2"),
+                    position: 3.0
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn view_field_id_for_resolves_the_row_carried_by_a_metadata_field() {
+        assert_eq!(
+            view_field_id_for("view-1", "emails", &view_metadata()).as_deref(),
+            Some("field-2")
+        );
+        assert_eq!(view_field_id_for("view-2", "name", &view_metadata()), None);
     }
 
     #[test]

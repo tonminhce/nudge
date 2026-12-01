@@ -1,0 +1,5731 @@
+{
+  "mode": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/people",
+  "handleSelector": "[data-dnd-sortable-handle]",
+  "capturedAt": "2026-12-01T17:35:49.184Z",
+  "orderBefore": [
+    {
+      "text": "EmailsContact's Emai",
+      "x": 471
+    },
+    {
+      "text": "Created byThe creato",
+      "x": 621
+    },
+    {
+      "text": "CompanyContact's com",
+      "x": 771
+    },
+    {
+      "text": "PhonesContact's phon",
+      "x": 921
+    },
+    {
+      "text": "Creation dateCreatio",
+      "x": 1071
+    },
+    {
+      "text": "Job TitleContact's j",
+      "x": 1221
+    },
+    {
+      "text": "LinkedinContact's Li",
+      "x": 1371
+    }
+  ],
+  "handles": [
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 471,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "EmailsContact's Emails"
+    },
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 621,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "Created byThe creator of"
+    },
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 771,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "CompanyContact's company"
+    },
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 921,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "PhonesContact's phone nu"
+    },
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 1071,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "Creation dateCreation da"
+    },
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 1221,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "Job TitleContact's job t"
+    },
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 1371,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "LinkedinContact's Linked"
+    }
+  ],
+  "dropTargets": [
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 470,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 470,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 620,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 620,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 770,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 770,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 920,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 920,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 1070,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 1070,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 1220,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 1220,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 1370,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 1370,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "vertical"
+      },
+      "box": {
+        "x": 1520,
+        "y": 88,
+        "w": 2,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "2px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "2px",
+          "height": "33px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "1px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "vertical",
+      "parent": {
+        "tag": "div",
+        "cls": "s6t2ava",
+        "attrs": {},
+        "box": {
+          "x": 1520,
+          "y": 88,
+          "w": 2,
+          "h": 33
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "100",
+          "willChange": "auto",
+          "flex": "0 0 2px",
+          "margin": "0px -1px",
+          "width": "2px",
+          "height": "33px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "horizontal",
+        "data-leading": "true"
+      },
+      "box": {
+        "x": 221,
+        "y": 120,
+        "w": 1332,
+        "h": 0
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "1332px",
+        "height": "0px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "1332px",
+          "height": "2px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "0px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(0.7, 0, 0, 1, 0, 0)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "horizontal",
+      "parent": {
+        "tag": "div",
+        "cls": "so5h021",
+        "attrs": {},
+        "box": {
+          "x": 221,
+          "y": 120,
+          "w": 1332,
+          "h": 0
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "absolute",
+          "inset": "-1px 0px 34px",
+          "zIndex": "9",
+          "willChange": "auto",
+          "flex": "0 1 auto",
+          "margin": "0px",
+          "width": "1332px",
+          "height": "0px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": ""
+      }
+    },
+    {
+      "tag": "div",
+      "cls": "seaqonp",
+      "attrs": {
+        "data-orientation": "horizontal"
+      },
+      "box": {
+        "x": 221,
+        "y": 154,
+        "w": 1340,
+        "h": 0
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background-color 0.12s ease-out",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "1340px",
+        "height": "0px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": {
+        "::before": {
+          "content": "\"\"",
+          "width": "1340px",
+          "height": "2px",
+          "background": "color(display-p3 0.276 0.384 0.837)",
+          "position": "absolute",
+          "left": "0px",
+          "top": "0px",
+          "opacity": "0",
+          "transform": "matrix(0.7, 0, 0, 1, 0, -1)",
+          "borderRadius": "8px",
+          "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+        }
+      },
+      "text": "",
+      "dragOver": null,
+      "orientation": "horizontal",
+      "parent": {
+        "tag": "div",
+        "cls": "sr6iurn",
+        "attrs": {},
+        "box": {
+          "x": 221,
+          "y": 154,
+          "w": 1340,
+          "h": 32
+        },
+        "style": {
+          "cursor": "auto",
+          "transition": "all",
+          "transform": "none",
+          "opacity": "1",
+          "background": "rgba(0, 0, 0, 0)",
+          "position": "relative",
+          "inset": "0px",
+          "zIndex": "auto",
+          "willChange": "auto",
+          "flex": "0 1 auto",
+          "margin": "0px",
+          "width": "1340px",
+          "height": "32px",
+          "borderRadius": "0px",
+          "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+          "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+          "userSelect": "auto",
+          "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+          "boxShadow": "none",
+          "color": "color(display-p3 0.922 0.922 0.922)"
+        },
+        "pseudo": null,
+        "text": "Add New"
+      }
+    }
+  ],
+  "a11y": {
+    "description": {
+      "id": "dnd-kit-description-1",
+      "tag": "div",
+      "outer": "<div id=\"dnd-kit-description-1\" style=\"display: none;\">To pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.</div>",
+      "parent": "body",
+      "role": null,
+      "position": "static",
+      "inset": "auto",
+      "width": "auto",
+      "height": "auto",
+      "clip": "auto",
+      "clipPath": "none",
+      "overflow": "visible",
+      "whiteSpace": "normal",
+      "border": "0px none color(display-p3 0.922 0.922 0.922)",
+      "padding": "0px",
+      "margin": "0px"
+    },
+    "liveRegions": [
+      {
+        "id": "dnd-kit-announcement-1",
+        "tag": "div",
+        "live": "polite",
+        "text": ""
+      },
+      {
+        "id": "dnd-kit-announcement-2",
+        "tag": "div",
+        "live": "polite",
+        "text": ""
+      }
+    ],
+    "describedbyIds": [
+      "dnd-kit-description-1"
+    ]
+  },
+  "cellChain": [
+    {
+      "tag": "div",
+      "cls": "s15hjodz",
+      "attrs": {
+        "data-dnd-sortable-handle": "true",
+        "tabindex": "0",
+        "role": "button",
+        "aria-roledescription": "draggable",
+        "aria-describedby": "dnd-kit-description-1",
+        "aria-pressed": "false",
+        "aria-grabbed": "false",
+        "aria-disabled": "false"
+      },
+      "box": {
+        "x": 621,
+        "y": 88,
+        "w": 149,
+        "h": 31
+      },
+      "style": {
+        "cursor": "grab",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "static",
+        "inset": "auto",
+        "zIndex": "auto",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "149px",
+        "height": "31px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+        "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "Created byThe creator of",
+      "inline": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;"
+    },
+    {
+      "tag": "div",
+      "cls": "header-cell.record-table-column-field-2.s1jglerr",
+      "attrs": {},
+      "box": {
+        "x": 621,
+        "y": 88,
+        "w": 150,
+        "h": 32
+      },
+      "style": {
+        "cursor": "pointer",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "color(display-p3 0.09 0.09 0.09)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "10",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "150px",
+        "height": "32px",
+        "borderRadius": "0px",
+        "borderRight": "1px color(display-p3 0.114 0.114 0.114)",
+        "borderBottom": "1px color(display-p3 0.114 0.114 0.114)",
+        "userSelect": "none",
+        "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.506 0.506 0.506)"
+      },
+      "pseudo": null,
+      "text": "Created byThe creator of",
+      "inline": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+    },
+    {
+      "tag": "div",
+      "cls": "s5e6ds0",
+      "attrs": {},
+      "box": {
+        "x": 621,
+        "y": 88,
+        "w": 150,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "background 0.1s",
+        "transform": "none",
+        "opacity": "1",
+        "background": "rgba(0, 0, 0, 0)",
+        "position": "relative",
+        "inset": "0px",
+        "zIndex": "auto",
+        "willChange": "transform",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "150px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "none",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": null,
+      "text": "Created byThe creator of",
+      "inline": "--s5e6ds0-0: transparent; --s5e6ds0-1: 0; --s5e6ds0-2: grab; --s5e6ds0-3: block; --s5e6ds0-4: initial; --s5e6ds0-5: auto; --s5e6ds0-6: auto; --s5e6ds0-7: 1;"
+    },
+    {
+      "tag": "div",
+      "cls": "s1jb8d3w",
+      "attrs": {},
+      "box": {
+        "x": 221,
+        "y": 88,
+        "w": 1340,
+        "h": 33
+      },
+      "style": {
+        "cursor": "auto",
+        "transition": "all",
+        "transform": "none",
+        "opacity": "1",
+        "background": "color(display-p3 0.09 0.09 0.09)",
+        "position": "sticky",
+        "inset": "0px auto auto",
+        "zIndex": "10",
+        "willChange": "auto",
+        "flex": "0 1 auto",
+        "margin": "0px",
+        "width": "1340px",
+        "height": "33px",
+        "borderRadius": "0px",
+        "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+        "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+        "userSelect": "auto",
+        "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+        "boxShadow": "color(display-p3 0.09 0.09 0.09) 0px -1px 0px 0px",
+        "color": "color(display-p3 0.922 0.922 0.922)"
+      },
+      "pseudo": null,
+      "text": "NameContact's nameEmails",
+      "inline": null
+    }
+  ],
+  "cssRules": [
+    ".seaqonp { --drop-line-nudge: var(--seaqonp-0); min-height: var(--seaqonp-1); position: var(--seaqonp-2); transition: background-color 0.12s ease-out; }",
+    ".seaqonp[data-orientation=\"vertical\"] { width: 100%; height: 100%; }",
+    ".seaqonp[data-orientation=\"horizontal\"] { width: 100%; }",
+    ".seaqonp[data-orientation=\"vertical\"]::before { width: 2px; height: 100%; top: 0px; left: 50%; transform: translate(-50%) scaleY(0.7); }",
+    ".seaqonp[data-orientation=\"horizontal\"]::before { height: 2px; transform: translateY(calc(-50% - var(--drop-line-nudge))) scaleX(.7); width: 100%; top: 50%; left: 0px; }",
+    ".seaqonp[data-drag-over=\"true\"] { background-color: var(--t-background-transparent-blue); }",
+    ".seaqonp[data-orientation=\"vertical\"][data-drag-over=\"true\"]::before { opacity: 1; transform: translate(-50%) scaleY(1); }",
+    ".seaqonp[data-orientation=\"horizontal\"][data-drag-over=\"true\"]::before { opacity: 1; transform: translateY(calc(-50% - var(--drop-line-nudge))) scaleX(1); }",
+    ".seaqonp[data-orientation=\"horizontal\"][data-leading=\"true\"]::before { z-index: 1; top: 0px; transform: scaleX(0.7); }",
+    ".seaqonp[data-orientation=\"horizontal\"][data-leading=\"true\"][data-drag-over=\"true\"]::before { transform: scaleX(1); }",
+    ".s5e6ds0:has([data-dnd-sortable-handle]) { cursor: inherit; }",
+    ".s1e51d2w[data-dragging] { background: 0px 0px; border-bottom-color: rgba(0, 0, 0, 0); }",
+    ".s1f5mhhy { cursor: grab; z-index: 30; border-color: rgba(0, 0, 0, 0); height: 32px; display: flex; }",
+    ".s197sa1j { border-radius: var(--t-border-radius-sm); box-sizing: border-box; cursor: grab; user-select: none; justify-content: center; align-items: center; width: 20px; height: 20px; display: flex; }",
+    ".s197sa1j:active { background: var(--t-background-tertiary); cursor: grabbing; }",
+    ".react-flow__pane.draggable { cursor: grab; }",
+    ".react-flow__pane.dragging { cursor: grabbing; }",
+    ".react-flow__node.draggable { cursor: grab; pointer-events: all; }",
+    ".react-flow__node.draggable.dragging { cursor: grabbing; }",
+    ".react-flow__nodesselection-rect { pointer-events: all; cursor: grab; position: absolute; }",
+    ".sl8tkl1 .react-grid-item:not(.react-draggable-dragging) { user-select: auto; }",
+    ".sl8tkl1 .react-grid-item.react-draggable-dragging { z-index: 3; }",
+    "[data-dnd-dragging] .s9e6t59 { display: none; }",
+    ".s1fbhgtz { box-sizing: content-box; cursor: grab; align-items: center; gap: var(--t-spacing-2); height: calc(32px - 2 * var(--t-spacing-2)); padding: var(--t-spacing-2) var(--t-spacing-1); display: flex; }",
+    "[data-dnd-dragging=\"true\"], [data-floating-ui-viewport] { zoom: calc(1 / var(--t-zoom,1)); }",
+    "[data-dnd-dragging=\"true\"] > *, [data-floating-ui-viewport] > * { zoom: var(--t-zoom,1); }",
+    ":root { --dnd-drag-feedback-opacity: .6; --dnd-drag-source-opacity: .3; }",
+    "[data-dnd-dragging=\"true\"] { opacity: var(--dnd-drag-feedback-opacity) !important; }",
+    ".snnr98n[data-drag-over=\"true\"] { background-color: var(--t-background-transparent-blue); }",
+    ".snnr98n[data-drag-over=\"true\"]::before { content: \"\"; background-color: var(--t-color-blue); width: 100%; height: 2px; position: absolute; left: 0px; }"
+  ],
+  "steps": [
+    {
+      "action": "hover",
+      "target": "Created byThe creator of",
+      "cursor": "grab"
+    },
+    {
+      "action": "drag-10px",
+      "dropTargets": [
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 470,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 470,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 620,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 620,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 770,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 770,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 920,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 920,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical",
+            "data-drag-over": "true"
+          },
+          "box": {
+            "x": 1070,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(53, 102, 255, 0.34)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "1",
+              "transform": "matrix(1, 0, 0, 1, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": "true",
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1070,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 1220,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1220,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 1370,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1370,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 1520,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1520,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "horizontal",
+            "data-leading": "true"
+          },
+          "box": {
+            "x": 221,
+            "y": 120,
+            "w": 1332,
+            "h": 0
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "1332px",
+            "height": "0px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "1332px",
+              "height": "2px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "0px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(0.7, 0, 0, 1, 0, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "horizontal",
+          "parent": {
+            "tag": "div",
+            "cls": "so5h021",
+            "attrs": {},
+            "box": {
+              "x": 221,
+              "y": 120,
+              "w": 1332,
+              "h": 0
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "absolute",
+              "inset": "-1px 0px 34px",
+              "zIndex": "9",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1332px",
+              "height": "0px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "horizontal"
+          },
+          "box": {
+            "x": 221,
+            "y": 154,
+            "w": 1340,
+            "h": 0
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "1340px",
+            "height": "0px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "1340px",
+              "height": "2px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "0px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(0.7, 0, 0, 1, 0, -1)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "horizontal",
+          "parent": {
+            "tag": "div",
+            "cls": "sr6iurn",
+            "attrs": {},
+            "box": {
+              "x": 221,
+              "y": 154,
+              "w": 1340,
+              "h": 32
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1340px",
+              "height": "32px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Add New"
+          }
+        }
+      ]
+    },
+    {
+      "action": "drag-over-target",
+      "pointer": {
+        "x": 1091,
+        "y": 104
+      },
+      "dropTargets": [
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 470,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 470,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 620,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 620,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 770,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 770,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 920,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 920,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical",
+            "data-drag-over": "true"
+          },
+          "box": {
+            "x": 1070,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(53, 102, 255, 0.34)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "1",
+              "transform": "matrix(1, 0, 0, 1, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": "true",
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1070,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 1220,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1220,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 1370,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1370,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "vertical"
+          },
+          "box": {
+            "x": 1520,
+            "y": 88,
+            "w": 2,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "2px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "2px",
+              "height": "33px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "1px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(1, 0, 0, 0.7, -1, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "vertical",
+          "parent": {
+            "tag": "div",
+            "cls": "s6t2ava",
+            "attrs": {},
+            "box": {
+              "x": 1520,
+              "y": 88,
+              "w": 2,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "100",
+              "willChange": "auto",
+              "flex": "0 0 2px",
+              "margin": "0px -1px",
+              "width": "2px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "horizontal",
+            "data-leading": "true"
+          },
+          "box": {
+            "x": 221,
+            "y": 120,
+            "w": 1332,
+            "h": 0
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "1332px",
+            "height": "0px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "1332px",
+              "height": "2px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "0px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(0.7, 0, 0, 1, 0, 0)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "horizontal",
+          "parent": {
+            "tag": "div",
+            "cls": "so5h021",
+            "attrs": {},
+            "box": {
+              "x": 221,
+              "y": 120,
+              "w": 1332,
+              "h": 0
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "absolute",
+              "inset": "-1px 0px 34px",
+              "zIndex": "9",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1332px",
+              "height": "0px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "seaqonp",
+          "attrs": {
+            "data-orientation": "horizontal"
+          },
+          "box": {
+            "x": 221,
+            "y": 154,
+            "w": 1340,
+            "h": 0
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background-color 0.12s ease-out",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "1340px",
+            "height": "0px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": {
+            "::before": {
+              "content": "\"\"",
+              "width": "1340px",
+              "height": "2px",
+              "background": "color(display-p3 0.276 0.384 0.837)",
+              "position": "absolute",
+              "left": "0px",
+              "top": "0px",
+              "opacity": "0",
+              "transform": "matrix(0.7, 0, 0, 1, 0, -1)",
+              "borderRadius": "8px",
+              "transition": "opacity 0.12s ease-out, transform 0.12s ease-out"
+            }
+          },
+          "text": "",
+          "dragOver": null,
+          "orientation": "horizontal",
+          "parent": {
+            "tag": "div",
+            "cls": "sr6iurn",
+            "attrs": {},
+            "box": {
+              "x": 221,
+              "y": 154,
+              "w": 1340,
+              "h": 32
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1340px",
+              "height": "32px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Add New"
+          }
+        }
+      ],
+      "dragging": {
+        "dragging": [
+          {
+            "tag": "div",
+            "cls": "s5e6ds0",
+            "attrs": {
+              "data-dnd-dragging": "true"
+            },
+            "box": {
+              "x": 1071,
+              "y": 88,
+              "w": 150,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "background 0.1s, translate linear",
+              "transform": "none",
+              "opacity": "0.6",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "88px 669px 779px 621px",
+              "zIndex": "2147483647",
+              "willChange": "translate",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "150px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Created byThe creator of"
+          }
+        ],
+        "body": {
+          "cursor": "grabbing",
+          "inline": null,
+          "htmlCursor": "grabbing",
+          "htmlInline": "--t-scale-user: 1; --navigation-drawer-width: 220px; --side-panel-width: 400px;"
+        },
+        "fixedLayers": [
+          {
+            "tag": "div",
+            "cls": "_root_1q2cc_1",
+            "attrs": {
+              "role": "region",
+              "aria-label": "Notifications",
+              "data-globally-prevent-click-outside": "true"
+            },
+            "box": {
+              "x": 1428,
+              "y": 888,
+              "w": 0,
+              "h": 0
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "888px 12px 12px 1428px",
+              "zIndex": "10002",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "0px",
+              "height": "0px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {
+              "role": "status"
+            },
+            "box": {
+              "x": -1,
+              "y": 899,
+              "w": 1,
+              "h": 1
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "900px 1441px 1px 0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "-1px",
+              "width": "1px",
+              "height": "1px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Draggable item 1c946a89-"
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {
+              "role": "status"
+            },
+            "box": {
+              "x": -1,
+              "y": 899,
+              "w": 1,
+              "h": 1
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "900px 1441px 1px 0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "-1px",
+              "width": "1px",
+              "height": "1px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        ],
+        "grabbing": [
+          {
+            "tag": "noscript",
+            "cls": "",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "auto",
+              "height": "auto",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "You need to enable JavaS"
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1440px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "sxgdxmx",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "color(display-p3 0.098 0.098 0.098)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1440px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "scyij79",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "1 1 auto",
+              "margin": "0px",
+              "width": "1440px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "spqk3i9",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 0 auto",
+              "margin": "0px",
+              "width": "220px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "sufr6t7",
+            "attrs": {
+              "data-click-outside-id": "navigation-drawer"
+            },
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "width 0.3s",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "220px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          }
+        ]
+      },
+      "handles": [
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 471,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "EmailsContact's Emails"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "true",
+            "aria-grabbed": "true",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 1071,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "true",
+            "aria-grabbed": "true",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 621,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 771,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "CompanyContact's company"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 921,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "PhonesContact's phone nu"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 1071,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Creation dateCreation da"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 1221,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Job TitleContact's job t"
+        },
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 1371,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "LinkedinContact's Linked"
+        }
+      ],
+      "cellChain": [
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "true",
+            "aria-grabbed": "true",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 1071,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of",
+          "inline": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;"
+        },
+        {
+          "tag": "div",
+          "cls": "header-cell.record-table-column-field-2.s1jglerr",
+          "attrs": {},
+          "box": {
+            "x": 1071,
+            "y": 88,
+            "w": 150,
+            "h": 32
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "color(display-p3 0.114 0.114 0.114)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "10",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "150px",
+            "height": "32px",
+            "borderRadius": "0px",
+            "borderRight": "1px color(display-p3 0.114 0.114 0.114)",
+            "borderBottom": "1px color(display-p3 0.114 0.114 0.114)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of",
+          "inline": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+        },
+        {
+          "tag": "div",
+          "cls": "s5e6ds0",
+          "attrs": {
+            "data-dnd-dragging": "true"
+          },
+          "box": {
+            "x": 1071,
+            "y": 88,
+            "w": 150,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background 0.1s, translate linear",
+            "transform": "none",
+            "opacity": "0.6",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "fixed",
+            "inset": "88px 669px 779px 621px",
+            "zIndex": "2147483647",
+            "willChange": "translate",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "150px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of",
+          "inline": "--s5e6ds0-0: transparent; --s5e6ds0-1: 0; --s5e6ds0-2: grab; --s5e6ds0-3: block; --s5e6ds0-4: initial; --s5e6ds0-5: auto; --s5e6ds0-6: auto; --s5e6ds0-7: 1; --dnd-width: 150px; --dnd-height: 33px; --dnd-top: 88px; --dnd-left: 621px; --dnd-translate: 450px 0px 0; --dnd-transition: background 0.1s, translate 0ms linear; --dnd-transform-origin: 13.333333333333334% 48.484848484848484%;"
+        },
+        {
+          "tag": "div",
+          "cls": "s1jb8d3w",
+          "attrs": {},
+          "box": {
+            "x": 221,
+            "y": 88,
+            "w": 1340,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "color(display-p3 0.09 0.09 0.09)",
+            "position": "sticky",
+            "inset": "0px auto auto",
+            "zIndex": "10",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "1340px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "color(display-p3 0.09 0.09 0.09) 0px -1px 0px 0px",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": null,
+          "text": "NameContact's nameEmails",
+          "inline": null
+        }
+      ],
+      "a11y": {
+        "description": {
+          "id": "dnd-kit-description-1",
+          "tag": "div",
+          "outer": "<div id=\"dnd-kit-description-1\" style=\"display: none;\">To pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.</div>",
+          "parent": "body",
+          "role": null,
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto",
+          "clip": "auto",
+          "clipPath": "none",
+          "overflow": "visible",
+          "whiteSpace": "normal",
+          "border": "0px none color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "margin": "0px"
+        },
+        "liveRegions": [
+          {
+            "id": "dnd-kit-announcement-1",
+            "tag": "div",
+            "live": "polite",
+            "text": "Draggable item 1c946a89-d104-54bf-bbc0-597b5a0cc804 was moved over droppable target a52d6dbb-99f5-5d9e-a684-4a07223f4879"
+          },
+          {
+            "id": "dnd-kit-announcement-2",
+            "tag": "div",
+            "live": "polite",
+            "text": ""
+          }
+        ],
+        "describedbyIds": [
+          "dnd-kit-description-1"
+        ]
+      },
+      "order": [
+        {
+          "text": "EmailsContact's Emai",
+          "x": 471
+        },
+        {
+          "text": "Created byThe creato",
+          "x": 621
+        },
+        {
+          "text": "CompanyContact's com",
+          "x": 771
+        },
+        {
+          "text": "PhonesContact's phon",
+          "x": 921
+        },
+        {
+          "text": "Created byThe creato",
+          "x": 1071
+        },
+        {
+          "text": "Creation dateCreatio",
+          "x": 1071
+        },
+        {
+          "text": "Job TitleContact's j",
+          "x": 1221
+        },
+        {
+          "text": "LinkedinContact's Li",
+          "x": 1371
+        }
+      ]
+    },
+    {
+      "action": "escape-cancel",
+      "order": [
+        {
+          "text": "EmailsContact's Emai",
+          "x": 471
+        },
+        {
+          "text": "Created byThe creato",
+          "x": 621
+        },
+        {
+          "text": "CompanyContact's com",
+          "x": 771
+        },
+        {
+          "text": "PhonesContact's phon",
+          "x": 921
+        },
+        {
+          "text": "Creation dateCreatio",
+          "x": 1071
+        },
+        {
+          "text": "Job TitleContact's j",
+          "x": 1221
+        },
+        {
+          "text": "LinkedinContact's Li",
+          "x": 1371
+        }
+      ],
+      "dragging": {
+        "dragging": [],
+        "body": {
+          "cursor": "auto",
+          "inline": null,
+          "htmlCursor": "auto",
+          "htmlInline": "--t-scale-user: 1; --navigation-drawer-width: 220px; --side-panel-width: 400px;"
+        },
+        "fixedLayers": [
+          {
+            "tag": "div",
+            "cls": "_root_1q2cc_1",
+            "attrs": {
+              "role": "region",
+              "aria-label": "Notifications",
+              "data-globally-prevent-click-outside": "true"
+            },
+            "box": {
+              "x": 1428,
+              "y": 888,
+              "w": 0,
+              "h": 0
+            },
+            "style": {
+              "cursor": "auto",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "888px 12px 12px 1428px",
+              "zIndex": "10002",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "0px",
+              "height": "0px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "auto",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {
+              "role": "status"
+            },
+            "box": {
+              "x": -1,
+              "y": 899,
+              "w": 1,
+              "h": 1
+            },
+            "style": {
+              "cursor": "auto",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "900px 1441px 1px 0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "-1px",
+              "width": "1px",
+              "height": "1px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "auto",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Dragging was cancelled. "
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {
+              "role": "status"
+            },
+            "box": {
+              "x": -1,
+              "y": 899,
+              "w": 1,
+              "h": 1
+            },
+            "style": {
+              "cursor": "auto",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "900px 1441px 1px 0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "-1px",
+              "width": "1px",
+              "height": "1px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "auto",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        ],
+        "grabbing": []
+      }
+    },
+    {
+      "action": "keyboard-pickup",
+      "state": [
+        {
+          "text": "EmailsContact's Em",
+          "x": 471,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Created byThe crea",
+          "x": 621,
+          "ariaGrabbed": "true",
+          "ariaPressed": "true",
+          "focused": true,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.276 0.384 0.837) solid 2px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Created byThe crea",
+          "x": 621,
+          "ariaGrabbed": "true",
+          "ariaPressed": "true",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "CompanyContact's c",
+          "x": 771,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "PhonesContact's ph",
+          "x": 921,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Creation dateCreat",
+          "x": 1071,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Job TitleContact's",
+          "x": 1221,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "LinkedinContact's ",
+          "x": 1371,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        }
+      ],
+      "dragging": {
+        "dragging": [
+          {
+            "tag": "div",
+            "cls": "s5e6ds0",
+            "attrs": {
+              "data-dnd-dragging": "true"
+            },
+            "box": {
+              "x": 621,
+              "y": 88,
+              "w": 150,
+              "h": 33
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "background 0.1s, translate linear",
+              "transform": "none",
+              "opacity": "0.6",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "88px 669px 779px 621px",
+              "zIndex": "2147483647",
+              "willChange": "translate",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "150px",
+              "height": "33px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Created byThe creator of"
+          }
+        ],
+        "body": {
+          "cursor": "grabbing",
+          "inline": null,
+          "htmlCursor": "grabbing",
+          "htmlInline": "--t-scale-user: 1; --navigation-drawer-width: 220px; --side-panel-width: 400px;"
+        },
+        "fixedLayers": [
+          {
+            "tag": "div",
+            "cls": "_root_1q2cc_1",
+            "attrs": {
+              "role": "region",
+              "aria-label": "Notifications",
+              "data-globally-prevent-click-outside": "true"
+            },
+            "box": {
+              "x": 1428,
+              "y": 888,
+              "w": 0,
+              "h": 0
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "888px 12px 12px 1428px",
+              "zIndex": "10002",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "0px",
+              "height": "0px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {
+              "role": "status"
+            },
+            "box": {
+              "x": -1,
+              "y": 899,
+              "w": 1,
+              "h": 1
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "900px 1441px 1px 0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "-1px",
+              "width": "1px",
+              "height": "1px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "Picked up draggable item"
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {
+              "role": "status"
+            },
+            "box": {
+              "x": -1,
+              "y": 899,
+              "w": 1,
+              "h": 1
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "fixed",
+              "inset": "900px 1441px 1px 0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "-1px",
+              "width": "1px",
+              "height": "1px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": ""
+          }
+        ],
+        "grabbing": [
+          {
+            "tag": "noscript",
+            "cls": "",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "auto",
+              "height": "auto",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "You need to enable JavaS"
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1440px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "sxgdxmx",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "color(display-p3 0.098 0.098 0.098)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "1440px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "scyij79",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "1 1 auto",
+              "margin": "0px",
+              "width": "1440px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "spqk3i9",
+            "attrs": {},
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "all",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "static",
+              "inset": "auto",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 0 auto",
+              "margin": "0px",
+              "width": "220px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          },
+          {
+            "tag": "div",
+            "cls": "sufr6t7",
+            "attrs": {
+              "data-click-outside-id": "navigation-drawer"
+            },
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 900
+            },
+            "style": {
+              "cursor": "grabbing",
+              "transition": "width 0.3s",
+              "transform": "none",
+              "opacity": "1",
+              "background": "rgba(0, 0, 0, 0)",
+              "position": "relative",
+              "inset": "0px",
+              "zIndex": "auto",
+              "willChange": "auto",
+              "flex": "0 1 auto",
+              "margin": "0px",
+              "width": "220px",
+              "height": "900px",
+              "borderRadius": "0px",
+              "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+              "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+              "userSelect": "none",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "boxShadow": "none",
+              "color": "color(display-p3 0.922 0.922 0.922)"
+            },
+            "pseudo": null,
+            "text": "MMy WorkspaceHomeSetting"
+          }
+        ]
+      },
+      "a11y": {
+        "description": {
+          "id": "dnd-kit-description-1",
+          "tag": "div",
+          "outer": "<div id=\"dnd-kit-description-1\" style=\"display: none;\">To pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.</div>",
+          "parent": "body",
+          "role": null,
+          "position": "static",
+          "inset": "auto",
+          "width": "auto",
+          "height": "auto",
+          "clip": "auto",
+          "clipPath": "none",
+          "overflow": "visible",
+          "whiteSpace": "normal",
+          "border": "0px none color(display-p3 0.922 0.922 0.922)",
+          "padding": "0px",
+          "margin": "0px"
+        },
+        "liveRegions": [
+          {
+            "id": "dnd-kit-announcement-1",
+            "tag": "div",
+            "live": "polite",
+            "text": "Picked up draggable item 1c946a89-d104-54bf-bbc0-597b5a0cc804."
+          },
+          {
+            "id": "dnd-kit-announcement-2",
+            "tag": "div",
+            "live": "polite",
+            "text": ""
+          }
+        ],
+        "describedbyIds": [
+          "dnd-kit-description-1"
+        ]
+      },
+      "cellChain": [
+        {
+          "tag": "div",
+          "cls": "s15hjodz",
+          "attrs": {
+            "data-dnd-sortable-handle": "true",
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-pressed": "true",
+            "aria-grabbed": "true",
+            "aria-disabled": "false"
+          },
+          "box": {
+            "x": 621,
+            "y": 88,
+            "w": 149,
+            "h": 31
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.276 0.384 0.837) solid 2px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of",
+          "inline": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;"
+        },
+        {
+          "tag": "div",
+          "cls": "header-cell.record-table-column-field-2.s1jglerr",
+          "attrs": {},
+          "box": {
+            "x": 621,
+            "y": 88,
+            "w": 150,
+            "h": 32
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "color(display-p3 0.09 0.09 0.09)",
+            "position": "relative",
+            "inset": "0px",
+            "zIndex": "10",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "150px",
+            "height": "32px",
+            "borderRadius": "0px",
+            "borderRight": "1px color(display-p3 0.114 0.114 0.114)",
+            "borderBottom": "1px color(display-p3 0.114 0.114 0.114)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of",
+          "inline": "--s1jglerr-0: 1px solid var(--t-border-color-light); --s1jglerr-1: pointer; --s1jglerr-2: var(--t-background-secondary); --s1jglerr-3: var(--t-background-tertiary);"
+        },
+        {
+          "tag": "div",
+          "cls": "s5e6ds0",
+          "attrs": {
+            "data-dnd-dragging": "true"
+          },
+          "box": {
+            "x": 621,
+            "y": 88,
+            "w": 150,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "background 0.1s, translate linear",
+            "transform": "none",
+            "opacity": "0.6",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "fixed",
+            "inset": "88px 669px 779px 621px",
+            "zIndex": "2147483647",
+            "willChange": "translate",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "150px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": null,
+          "text": "Created byThe creator of",
+          "inline": "--s5e6ds0-0: transparent; --s5e6ds0-1: 0; --s5e6ds0-2: grab; --s5e6ds0-3: block; --s5e6ds0-4: initial; --s5e6ds0-5: auto; --s5e6ds0-6: auto; --s5e6ds0-7: 1; --dnd-width: 150px; --dnd-height: 33px; --dnd-top: 88px; --dnd-left: 621px; --dnd-translate: 0px 0px 0; --dnd-transition: background 0.1s, translate 0ms linear; --dnd-transform-origin: 50% 50%;"
+        },
+        {
+          "tag": "div",
+          "cls": "s1jb8d3w",
+          "attrs": {},
+          "box": {
+            "x": 221,
+            "y": 88,
+            "w": 1340,
+            "h": 33
+          },
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "color(display-p3 0.09 0.09 0.09)",
+            "position": "sticky",
+            "inset": "0px auto auto",
+            "zIndex": "10",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "1340px",
+            "height": "33px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.922 0.922 0.922)",
+            "borderBottom": "0px color(display-p3 0.922 0.922 0.922)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "boxShadow": "color(display-p3 0.09 0.09 0.09) 0px -1px 0px 0px",
+            "color": "color(display-p3 0.922 0.922 0.922)"
+          },
+          "pseudo": null,
+          "text": "NameContact's nameEmails",
+          "inline": null
+        }
+      ]
+    },
+    {
+      "action": "keyboard-arrow-right",
+      "state": [
+        {
+          "text": "EmailsContact's Em",
+          "x": 471,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Created byThe crea",
+          "x": 771,
+          "ariaGrabbed": "true",
+          "ariaPressed": "true",
+          "focused": true,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.276 0.384 0.837) solid 2px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Created byThe crea",
+          "x": 621,
+          "ariaGrabbed": "true",
+          "ariaPressed": "true",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "CompanyContact's c",
+          "x": 771,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "PhonesContact's ph",
+          "x": 921,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Creation dateCreat",
+          "x": 1071,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Job TitleContact's",
+          "x": 1221,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "LinkedinContact's ",
+          "x": 1371,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grabbing",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        }
+      ],
+      "order": [
+        {
+          "text": "EmailsContact's Emai",
+          "x": 471
+        },
+        {
+          "text": "Created byThe creato",
+          "x": 621
+        },
+        {
+          "text": "Created byThe creato",
+          "x": 771
+        },
+        {
+          "text": "CompanyContact's com",
+          "x": 771
+        },
+        {
+          "text": "PhonesContact's phon",
+          "x": 921
+        },
+        {
+          "text": "Creation dateCreatio",
+          "x": 1071
+        },
+        {
+          "text": "Job TitleContact's j",
+          "x": 1221
+        },
+        {
+          "text": "LinkedinContact's Li",
+          "x": 1371
+        }
+      ]
+    },
+    {
+      "action": "keyboard-cancel",
+      "state": [
+        {
+          "text": "EmailsContact's Em",
+          "x": 471,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Created byThe crea",
+          "x": 621,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "CompanyContact's c",
+          "x": 771,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "PhonesContact's ph",
+          "x": 921,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Creation dateCreat",
+          "x": 1071,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "Job TitleContact's",
+          "x": 1221,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        },
+        {
+          "text": "LinkedinContact's ",
+          "x": 1371,
+          "ariaGrabbed": "false",
+          "ariaPressed": "false",
+          "focused": false,
+          "transform": "--s15hjodz-0: grab; --s15hjodz-1: block; --s15hjodz-2: auto;",
+          "style": {
+            "cursor": "grab",
+            "transition": "all",
+            "transform": "none",
+            "opacity": "1",
+            "background": "rgba(0, 0, 0, 0)",
+            "position": "static",
+            "inset": "auto",
+            "zIndex": "auto",
+            "willChange": "auto",
+            "flex": "0 1 auto",
+            "margin": "0px",
+            "width": "149px",
+            "height": "31px",
+            "borderRadius": "0px",
+            "borderRight": "0px color(display-p3 0.506 0.506 0.506)",
+            "borderBottom": "0px color(display-p3 0.506 0.506 0.506)",
+            "userSelect": "none",
+            "outline": "color(display-p3 0.506 0.506 0.506) none 3px",
+            "boxShadow": "none",
+            "color": "color(display-p3 0.506 0.506 0.506)"
+          }
+        }
+      ],
+      "order": [
+        {
+          "text": "EmailsContact's Emai",
+          "x": 471
+        },
+        {
+          "text": "Created byThe creato",
+          "x": 621
+        },
+        {
+          "text": "CompanyContact's com",
+          "x": 771
+        },
+        {
+          "text": "PhonesContact's phon",
+          "x": 921
+        },
+        {
+          "text": "Creation dateCreatio",
+          "x": 1071
+        },
+        {
+          "text": "Job TitleContact's j",
+          "x": 1221
+        },
+        {
+          "text": "LinkedinContact's Li",
+          "x": 1371
+        }
+      ]
+    }
+  ],
+  "focusProbe": {
+    "focused": true,
+    "outline": "color(display-p3 0.276 0.384 0.837) solid 2px",
+    "tabbable": 0
+  },
+  "orderAfter": [
+    {
+      "text": "EmailsContact's Emai",
+      "x": 471
+    },
+    {
+      "text": "Created byThe creato",
+      "x": 621
+    },
+    {
+      "text": "CompanyContact's com",
+      "x": 771
+    },
+    {
+      "text": "PhonesContact's phon",
+      "x": 921
+    },
+    {
+      "text": "Creation dateCreatio",
+      "x": 1071
+    },
+    {
+      "text": "Job TitleContact's j",
+      "x": 1221
+    },
+    {
+      "text": "LinkedinContact's Li",
+      "x": 1371
+    }
+  ],
+  "wireMutations": [],
+  "orderChanged": false
+}
