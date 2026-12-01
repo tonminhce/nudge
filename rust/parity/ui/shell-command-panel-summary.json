@@ -1,0 +1,89 @@
+{
+  "capturedAt": "2026-12-01T18:02:06.860Z",
+  "surfaces": {},
+  "commandMenu": {
+    "defaultRows": {
+      "reference": [
+        "MWorkspace",
+        "Collapse sidebar",
+        "Collapse sidebar",
+        "Copy link to page",
+        "Copy link to page",
+        "Change theme to dark",
+        "Change theme to dark",
+        "Change theme to light",
+        "Change theme to light",
+        "Go to",
+        "Go to Probes",
+        "Go to Probes",
+        "Go to Probes",
+        "Developer",
+        "Show logs",
+        "Show logs",
+        "Show logs"
+      ],
+      "port": []
+    },
+    "queries": {
+      "compan": {
+        "reference": [],
+        "port": []
+      },
+      "peopl": {
+        "reference": [],
+        "port": []
+      },
+      "Bob": {
+        "reference": [],
+        "port": []
+      },
+      "page layout": {
+        "reference": [],
+        "port": []
+      }
+    },
+    "objectFilter": {
+      "reference": [],
+      "port": [],
+      "afterShowHiddenReference": [],
+      "afterShowHiddenPort": []
+    }
+  },
+  "sidePanel": {
+    "openedRows": {
+      "reference": [
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz",
+        "BBob Diaz"
+      ],
+      "port": []
+    },
+    "deepLinkRows": {
+      "reference": [
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "BBob Diaz",
+        "BBob Diaz"
+      ],
+      "port": []
+    },
+    "urlAfterClick": {
+      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    },
+    "afterEscape": {
+      "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+    },
+    "leftovers": {
+      "reference": {
+        "inertDelta": 0,
+        "ariaHiddenDelta": 0,
+        "bodyOverflow": "restored"
+      }
+    }
+  }
+}

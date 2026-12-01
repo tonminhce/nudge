@@ -1,0 +1,1241 @@
+{
+  "capturedAt": "2026-12-01T18:02:59.474Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 2
+  },
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "theme": "dark|color(display-p3 0.114 0.114 0.114)",
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+  },
+  "port": {
+    "origin": "http://127.0.0.1:3131",
+    "theme": "dark|rgb(27, 27, 27)",
+    "url": "http://127.0.0.1:3131/objects/people"
+  },
+  "surfaces": {
+    "menu-workspace": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": "menu",
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "0px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "auto",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 200,
+          "container.height": 143,
+          "container.x": 13,
+          "container.y": 6.5,
+          "host.kind": "body-div.unnamed",
+          "items.count": 3,
+          "items.radius": "12px",
+          "items.padding": "0px 4px",
+          "items.fontSize": "13px",
+          "items.color": "color(display-p3 0.702 0.702 0.702)",
+          "items.height": 32,
+          "focus.inside": true,
+          "focus.tag": "BUTTON",
+          "background.inert": 0,
+          "background.ariaHidden": 19,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": {
+          "container.tag": "DIV",
+          "container.role": "dialog",
+          "container.position": "fixed",
+          "container.zIndex": "2147483647",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "0px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "auto",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 200,
+          "container.height": 143,
+          "container.x": 13,
+          "container.y": 6.5,
+          "host.kind": "body-div.unnamed",
+          "items.count": 3,
+          "items.radius": "12px",
+          "items.padding": "0px 4px",
+          "items.fontSize": "13px",
+          "items.color": "color(display-p3 0.702 0.702 0.702)",
+          "items.height": 32,
+          "focus.inside": true,
+          "focus.tag": "BUTTON",
+          "background.inert": 2,
+          "background.ariaHidden": 13,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 2
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.role",
+          "reference": "menu",
+          "nudge": "dialog"
+        },
+        {
+          "path": "container.position",
+          "reference": "static",
+          "nudge": "fixed"
+        },
+        {
+          "path": "container.zIndex",
+          "reference": "auto",
+          "nudge": "2147483647"
+        },
+        {
+          "path": "background.inert",
+          "reference": 0,
+          "nudge": 2,
+          "delta": 2
+        },
+        {
+          "path": "background.ariaHidden",
+          "reference": 19,
+          "nudge": 13,
+          "delta": -6
+        },
+        {
+          "path": "dismiss.mounted",
+          "reference": 0,
+          "nudge": 2,
+          "delta": 2
+        }
+      ]
+    },
+    "menu-options": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": null,
+          "container.position": "static",
+          "container.zIndex": "30",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "hidden",
+          "container.transition": "all 0s ease",
+          "container.width": 202,
+          "container.height": 158,
+          "container.x": 1230,
+          "container.y": 87.5,
+          "host.kind": "floating-ui-viewport",
+          "items.count": 0,
+          "focus.inside": false,
+          "focus.tag": "BUTTON",
+          "background.inert": 0,
+          "background.ariaHidden": 10,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": {
+          "container.tag": "DIV",
+          "container.role": "menu",
+          "container.position": "fixed",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "hidden",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 218.78,
+          "container.height": 890,
+          "container.x": 1021.58,
+          "container.y": 87.5,
+          "host.kind": "body-div.unnamed",
+          "items.count": 25,
+          "items.radius": "12px",
+          "items.padding": "0px 4px",
+          "items.fontSize": "13px",
+          "items.color": "color(display-p3 0.702 0.702 0.702)",
+          "items.height": 32,
+          "focus.inside": true,
+          "focus.tag": "BUTTON",
+          "background.inert": 1,
+          "background.ariaHidden": 12,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 2
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.role",
+          "reference": null,
+          "nudge": "menu"
+        },
+        {
+          "path": "container.position",
+          "reference": "static",
+          "nudge": "fixed"
+        },
+        {
+          "path": "container.zIndex",
+          "reference": "30",
+          "nudge": "auto"
+        },
+        {
+          "path": "container.transition",
+          "reference": "all 0s ease",
+          "nudge": "opacity 0.15s ease-out"
+        },
+        {
+          "path": "container.width",
+          "reference": 202,
+          "nudge": 218.78,
+          "delta": 16.78
+        },
+        {
+          "path": "container.height",
+          "reference": 158,
+          "nudge": 890,
+          "delta": 732
+        },
+        {
+          "path": "container.x",
+          "reference": 1230,
+          "nudge": 1021.58,
+          "delta": -208.42
+        },
+        {
+          "path": "host.kind",
+          "reference": "floating-ui-viewport",
+          "nudge": "body-div.unnamed"
+        },
+        {
+          "path": "items.count",
+          "reference": 0,
+          "nudge": 25,
+          "delta": 25
+        },
+        {
+          "path": "focus.inside",
+          "reference": false,
+          "nudge": true
+        },
+        {
+          "path": "background.ariaHidden",
+          "reference": 10,
+          "nudge": 12,
+          "delta": 2
+        },
+        {
+          "path": "dismiss.mounted",
+          "reference": 0,
+          "nudge": 2,
+          "delta": 2
+        },
+        {
+          "path": "items.radius",
+          "nudge": "12px"
+        },
+        {
+          "path": "items.padding",
+          "nudge": "0px 4px"
+        },
+        {
+          "path": "items.fontSize",
+          "nudge": "13px"
+        },
+        {
+          "path": "items.color",
+          "nudge": "color(display-p3 0.702 0.702 0.702)"
+        },
+        {
+          "path": "items.height",
+          "nudge": 32
+        }
+      ]
+    },
+    "menu-column-header": {
+      "present": false,
+      "onlyOn": "reference",
+      "reference": "MMy Workspace",
+      "port": null,
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": "menu",
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "0px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "auto",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 200,
+          "container.height": 143,
+          "container.x": 13,
+          "container.y": 6.5,
+          "host.kind": "body-div.unnamed",
+          "items.count": 3,
+          "items.radius": "12px",
+          "items.padding": "0px 4px",
+          "items.fontSize": "13px",
+          "items.color": "color(display-p3 0.702 0.702 0.702)",
+          "items.height": 32,
+          "focus.inside": true,
+          "focus.tag": "BUTTON",
+          "background.inert": 0,
+          "background.ariaHidden": 19,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": null
+      },
+      "deltas": [
+        {
+          "path": "surface.present",
+          "reference": true,
+          "nudge": false
+        }
+      ]
+    },
+    "popover-sort": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": "dialog",
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "0px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "auto",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 320,
+          "container.height": 566.28,
+          "container.x": 1044.5,
+          "container.y": 87.5,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": true,
+          "focus.tag": "INPUT",
+          "background.inert": 0,
+          "background.ariaHidden": 18,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": {
+          "container.tag": "DIV",
+          "container.role": null,
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "0px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 0.922 0.922 0.922)",
+          "container.background": "rgba(0, 0, 0, 0)",
+          "container.shadow": "none",
+          "container.backdropFilter": "none",
+          "container.padding": "12px 24px",
+          "container.gap": "4px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "visible",
+          "container.transition": "all 0s ease",
+          "container.width": 1219,
+          "container.height": 57,
+          "container.x": 99,
+          "container.y": 48,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": false,
+          "focus.tag": "BUTTON",
+          "background.inert": 2,
+          "background.ariaHidden": 12,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 1,
+          "dismiss.mounted": 1
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.role",
+          "reference": "dialog",
+          "nudge": null
+        },
+        {
+          "path": "container.radius",
+          "reference": "16px",
+          "nudge": "0px"
+        },
+        {
+          "path": "container.border",
+          "reference": "1px color(display-p3 0.133 0.133 0.133)",
+          "nudge": "0px color(display-p3 0.922 0.922 0.922)"
+        },
+        {
+          "path": "container.background",
+          "reference": "color(display-p3 0 0 0 / 0.5)",
+          "nudge": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "path": "container.shadow",
+          "reference": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "nudge": "none"
+        },
+        {
+          "path": "container.backdropFilter",
+          "reference": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "nudge": "none"
+        },
+        {
+          "path": "container.padding",
+          "reference": "0px",
+          "nudge": "12px 24px"
+        },
+        {
+          "path": "container.gap",
+          "reference": "0px",
+          "nudge": "4px"
+        },
+        {
+          "path": "container.overflowY",
+          "reference": "auto",
+          "nudge": "visible"
+        },
+        {
+          "path": "container.transition",
+          "reference": "opacity 0.15s ease-out",
+          "nudge": "all 0s ease"
+        },
+        {
+          "path": "container.width",
+          "reference": 320,
+          "nudge": 1219,
+          "delta": 899
+        },
+        {
+          "path": "container.height",
+          "reference": 566.28,
+          "nudge": 57,
+          "delta": -509.28
+        },
+        {
+          "path": "container.x",
+          "reference": 1044.5,
+          "nudge": 99,
+          "delta": -945.5
+        },
+        {
+          "path": "container.y",
+          "reference": 87.5,
+          "nudge": 48,
+          "delta": -39.5
+        },
+        {
+          "path": "focus.inside",
+          "reference": true,
+          "nudge": false
+        },
+        {
+          "path": "focus.tag",
+          "reference": "INPUT",
+          "nudge": "BUTTON"
+        },
+        {
+          "path": "background.inert",
+          "reference": 0,
+          "nudge": 2,
+          "delta": 2
+        },
+        {
+          "path": "background.ariaHidden",
+          "reference": 18,
+          "nudge": 12,
+          "delta": -6
+        }
+      ]
+    },
+    "popover-filter": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": null,
+          "container.position": "static",
+          "container.zIndex": "30",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "hidden",
+          "container.transition": "all 0s ease",
+          "container.width": 322,
+          "container.height": 674.28,
+          "container.x": 997,
+          "container.y": 87.5,
+          "host.kind": "floating-ui-viewport",
+          "items.count": 0,
+          "focus.inside": true,
+          "focus.tag": "INPUT",
+          "background.inert": 0,
+          "background.ariaHidden": 10,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": {
+          "container.tag": "BUTTON",
+          "container.role": null,
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "4px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0.09 0.09 0.09)",
+          "container.shadow": "none",
+          "container.backdropFilter": "none",
+          "container.padding": "0px 12px",
+          "container.gap": "8px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "visible",
+          "container.transition": "background 0.1s ease",
+          "container.width": 1171,
+          "container.height": 32,
+          "container.x": 123,
+          "container.y": 157,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": false,
+          "focus.tag": "BUTTON",
+          "background.inert": 2,
+          "background.ariaHidden": 12,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 1,
+          "dismiss.mounted": 1
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.tag",
+          "reference": "DIV",
+          "nudge": "BUTTON"
+        },
+        {
+          "path": "container.zIndex",
+          "reference": "30",
+          "nudge": "auto"
+        },
+        {
+          "path": "container.radius",
+          "reference": "16px",
+          "nudge": "4px"
+        },
+        {
+          "path": "container.background",
+          "reference": "color(display-p3 0 0 0 / 0.5)",
+          "nudge": "color(display-p3 0.09 0.09 0.09)"
+        },
+        {
+          "path": "container.shadow",
+          "reference": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "nudge": "none"
+        },
+        {
+          "path": "container.backdropFilter",
+          "reference": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "nudge": "none"
+        },
+        {
+          "path": "container.padding",
+          "reference": "0px",
+          "nudge": "0px 12px"
+        },
+        {
+          "path": "container.gap",
+          "reference": "normal",
+          "nudge": "8px"
+        },
+        {
+          "path": "container.overflowY",
+          "reference": "hidden",
+          "nudge": "visible"
+        },
+        {
+          "path": "container.transition",
+          "reference": "all 0s ease",
+          "nudge": "background 0.1s ease"
+        },
+        {
+          "path": "container.width",
+          "reference": 322,
+          "nudge": 1171,
+          "delta": 849
+        },
+        {
+          "path": "container.height",
+          "reference": 674.28,
+          "nudge": 32,
+          "delta": -642.28
+        },
+        {
+          "path": "container.x",
+          "reference": 997,
+          "nudge": 123,
+          "delta": -874
+        },
+        {
+          "path": "container.y",
+          "reference": 87.5,
+          "nudge": 157,
+          "delta": 69.5
+        },
+        {
+          "path": "host.kind",
+          "reference": "floating-ui-viewport",
+          "nudge": "body-div.unnamed"
+        },
+        {
+          "path": "focus.inside",
+          "reference": true,
+          "nudge": false
+        },
+        {
+          "path": "focus.tag",
+          "reference": "INPUT",
+          "nudge": "BUTTON"
+        },
+        {
+          "path": "background.inert",
+          "reference": 0,
+          "nudge": 2,
+          "delta": 2
+        },
+        {
+          "path": "background.ariaHidden",
+          "reference": 10,
+          "nudge": 12,
+          "delta": 2
+        }
+      ]
+    },
+    "dialog-add-column": {
+      "present": false,
+      "onlyOn": "reference",
+      "reference": "Add column",
+      "port": null,
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": "dialog",
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "0px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "auto",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 200,
+          "container.height": 256,
+          "container.x": 1232,
+          "container.y": 120,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": true,
+          "focus.tag": "INPUT",
+          "background.inert": 0,
+          "background.ariaHidden": 15,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": null
+      },
+      "deltas": [
+        {
+          "path": "surface.present",
+          "reference": true,
+          "nudge": false
+        }
+      ]
+    },
+    "dialog-aggregate": {
+      "present": false,
+      "onlyOn": "reference",
+      "reference": "Calculate",
+      "port": "Calculate",
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": "dialog",
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "1px color(display-p3 0.133 0.133 0.133)",
+          "container.background": "color(display-p3 0 0 0 / 0.5)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "0px",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "auto",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 200,
+          "container.height": 110,
+          "container.x": 260,
+          "container.y": 218,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": true,
+          "focus.tag": "BUTTON",
+          "background.inert": 0,
+          "background.ariaHidden": 18,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": null
+      },
+      "deltas": [
+        {
+          "path": "surface.present",
+          "reference": true,
+          "nudge": false
+        }
+      ]
+    },
+    "panel-command-menu": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "ASIDE",
+          "container.role": null,
+          "container.position": "relative",
+          "container.zIndex": "auto",
+          "container.radius": "0px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 0.922 0.922 0.922)",
+          "container.background": "color(display-p3 0.09 0.09 0.09)",
+          "container.shadow": "none",
+          "container.backdropFilter": "none",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "hidden",
+          "container.transition": "all 0s ease",
+          "container.width": 400,
+          "container.height": 900,
+          "container.x": 1040,
+          "container.y": 0,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": true,
+          "focus.tag": "INPUT",
+          "background.inert": 0,
+          "background.ariaHidden": 10,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 1
+        },
+        "port": {
+          "container.tag": "ASIDE",
+          "container.role": null,
+          "container.position": "fixed",
+          "container.zIndex": "21",
+          "container.radius": "0px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 0.922 0.922 0.922)",
+          "container.background": "color(display-p3 0.09 0.09 0.09)",
+          "container.shadow": "none",
+          "container.backdropFilter": "none",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "visible",
+          "container.transition": "transform 0.3s ease",
+          "container.width": 400,
+          "container.height": 900,
+          "container.x": 1040,
+          "container.y": 0,
+          "host.kind": "body-div.unnamed",
+          "items.count": 30,
+          "items.radius": "12px",
+          "items.padding": "0px 4px",
+          "items.fontSize": "13px",
+          "items.color": "color(display-p3 0.702 0.702 0.702)",
+          "items.height": 32,
+          "focus.inside": true,
+          "focus.tag": "INPUT",
+          "background.inert": 15,
+          "background.ariaHidden": 26,
+          "background.bodyOverflow": "hidden",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.position",
+          "reference": "relative",
+          "nudge": "fixed"
+        },
+        {
+          "path": "container.zIndex",
+          "reference": "auto",
+          "nudge": "21"
+        },
+        {
+          "path": "container.overflowY",
+          "reference": "hidden",
+          "nudge": "visible"
+        },
+        {
+          "path": "container.transition",
+          "reference": "all 0s ease",
+          "nudge": "transform 0.3s ease"
+        },
+        {
+          "path": "items.count",
+          "reference": 0,
+          "nudge": 30,
+          "delta": 30
+        },
+        {
+          "path": "background.inert",
+          "reference": 0,
+          "nudge": 15,
+          "delta": 15
+        },
+        {
+          "path": "background.ariaHidden",
+          "reference": 10,
+          "nudge": 26,
+          "delta": 16
+        },
+        {
+          "path": "background.bodyOverflow",
+          "reference": "visible",
+          "nudge": "hidden"
+        },
+        {
+          "path": "items.radius",
+          "nudge": "12px"
+        },
+        {
+          "path": "items.padding",
+          "nudge": "0px 4px"
+        },
+        {
+          "path": "items.fontSize",
+          "nudge": "13px"
+        },
+        {
+          "path": "items.color",
+          "nudge": "color(display-p3 0.702 0.702 0.702)"
+        },
+        {
+          "path": "items.height",
+          "nudge": 32
+        }
+      ]
+    },
+    "panel-record-search": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "DIV",
+          "container.role": "tooltip",
+          "container.position": "static",
+          "container.zIndex": "auto",
+          "container.radius": "16px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 1 1 1)",
+          "container.background": "rgba(0, 0, 0, 0)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "blur(20px) saturate(2) contrast(1) brightness(1.3)",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "11.96px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 1 1 1)",
+          "container.overflowY": "visible",
+          "container.transition": "opacity 0.15s ease-out",
+          "container.width": 360,
+          "container.height": 280,
+          "container.x": 673,
+          "container.y": 82,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": false,
+          "focus.tag": "INPUT",
+          "background.inert": 0,
+          "background.ariaHidden": 18,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        },
+        "port": {
+          "container.tag": "ASIDE",
+          "container.role": null,
+          "container.position": "fixed",
+          "container.zIndex": "21",
+          "container.radius": "0px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 0.922 0.922 0.922)",
+          "container.background": "color(display-p3 0.09 0.09 0.09)",
+          "container.shadow": "none",
+          "container.backdropFilter": "none",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "visible",
+          "container.transition": "transform 0.3s ease",
+          "container.width": 400,
+          "container.height": 900,
+          "container.x": 1040,
+          "container.y": 0,
+          "host.kind": "body-div.unnamed",
+          "items.count": 30,
+          "items.radius": "12px",
+          "items.padding": "0px 4px",
+          "items.fontSize": "13px",
+          "items.color": "color(display-p3 0.702 0.702 0.702)",
+          "items.height": 32,
+          "focus.inside": true,
+          "focus.tag": "INPUT",
+          "background.inert": 15,
+          "background.ariaHidden": 26,
+          "background.bodyOverflow": "hidden",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.tag",
+          "reference": "DIV",
+          "nudge": "ASIDE"
+        },
+        {
+          "path": "container.role",
+          "reference": "tooltip",
+          "nudge": null
+        },
+        {
+          "path": "container.position",
+          "reference": "static",
+          "nudge": "fixed"
+        },
+        {
+          "path": "container.zIndex",
+          "reference": "auto",
+          "nudge": "21"
+        },
+        {
+          "path": "container.radius",
+          "reference": "16px",
+          "nudge": "0px"
+        },
+        {
+          "path": "container.border",
+          "reference": "0px color(display-p3 1 1 1)",
+          "nudge": "0px color(display-p3 0.922 0.922 0.922)"
+        },
+        {
+          "path": "container.background",
+          "reference": "rgba(0, 0, 0, 0)",
+          "nudge": "color(display-p3 0.09 0.09 0.09)"
+        },
+        {
+          "path": "container.shadow",
+          "reference": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "nudge": "none"
+        },
+        {
+          "path": "container.backdropFilter",
+          "reference": "blur(20px) saturate(2) contrast(1) brightness(1.3)",
+          "nudge": "none"
+        },
+        {
+          "path": "container.fontSize",
+          "reference": "11.96px",
+          "nudge": "13px"
+        },
+        {
+          "path": "container.color",
+          "reference": "color(display-p3 1 1 1)",
+          "nudge": "color(display-p3 0.922 0.922 0.922)"
+        },
+        {
+          "path": "container.transition",
+          "reference": "opacity 0.15s ease-out",
+          "nudge": "transform 0.3s ease"
+        },
+        {
+          "path": "container.width",
+          "reference": 360,
+          "nudge": 400,
+          "delta": 40
+        },
+        {
+          "path": "container.height",
+          "reference": 280,
+          "nudge": 900,
+          "delta": 620
+        },
+        {
+          "path": "container.x",
+          "reference": 673,
+          "nudge": 1040,
+          "delta": 367
+        },
+        {
+          "path": "container.y",
+          "reference": 82,
+          "nudge": 0,
+          "delta": -82
+        },
+        {
+          "path": "items.count",
+          "reference": 0,
+          "nudge": 30,
+          "delta": 30
+        },
+        {
+          "path": "focus.inside",
+          "reference": false,
+          "nudge": true
+        },
+        {
+          "path": "background.inert",
+          "reference": 0,
+          "nudge": 15,
+          "delta": 15
+        },
+        {
+          "path": "background.ariaHidden",
+          "reference": 18,
+          "nudge": 26,
+          "delta": 8
+        },
+        {
+          "path": "background.bodyOverflow",
+          "reference": "visible",
+          "nudge": "hidden"
+        },
+        {
+          "path": "items.radius",
+          "nudge": "12px"
+        },
+        {
+          "path": "items.padding",
+          "nudge": "0px 4px"
+        },
+        {
+          "path": "items.fontSize",
+          "nudge": "13px"
+        },
+        {
+          "path": "items.color",
+          "nudge": "color(display-p3 0.702 0.702 0.702)"
+        },
+        {
+          "path": "items.height",
+          "nudge": 32
+        }
+      ]
+    },
+    "panel-side-panel": {
+      "present": true,
+      "onlyOn": "both",
+      "facets": {
+        "reference": {
+          "container.tag": "ASIDE",
+          "container.role": null,
+          "container.position": "relative",
+          "container.zIndex": "auto",
+          "container.radius": "0px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 0.922 0.922 0.922)",
+          "container.background": "color(display-p3 0.09 0.09 0.09)",
+          "container.shadow": "none",
+          "container.backdropFilter": "none",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "hidden",
+          "container.transition": "all 0s ease",
+          "container.width": 400,
+          "container.height": 900,
+          "container.x": 1040,
+          "container.y": 0,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": false,
+          "focus.tag": "BODY",
+          "background.inert": 0,
+          "background.ariaHidden": 15,
+          "background.bodyOverflow": "visible",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 1
+        },
+        "port": {
+          "container.tag": "ASIDE",
+          "container.role": "dialog",
+          "container.position": "relative",
+          "container.zIndex": "auto",
+          "container.radius": "0px",
+          "container.cornerShape": "superellipse(2.2)",
+          "container.border": "0px color(display-p3 0.922 0.922 0.922)",
+          "container.background": "color(display-p3 0.09 0.09 0.09)",
+          "container.shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "container.backdropFilter": "none",
+          "container.padding": "0px",
+          "container.gap": "normal",
+          "container.fontSize": "13px",
+          "container.fontFamily": "Inter, sans-serif",
+          "container.color": "color(display-p3 0.922 0.922 0.922)",
+          "container.overflowY": "hidden",
+          "container.transition": "all 0s ease",
+          "container.width": 400,
+          "container.height": 900,
+          "container.x": 1040,
+          "container.y": 0,
+          "host.kind": "body-div.unnamed",
+          "items.count": 0,
+          "focus.inside": true,
+          "focus.tag": "BUTTON",
+          "background.inert": 5,
+          "background.ariaHidden": 16,
+          "background.bodyOverflow": "hidden",
+          "dismiss.visible": 0,
+          "dismiss.mounted": 0
+        }
+      },
+      "deltas": [
+        {
+          "path": "container.role",
+          "reference": null,
+          "nudge": "dialog"
+        },
+        {
+          "path": "container.shadow",
+          "reference": "none",
+          "nudge": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px"
+        },
+        {
+          "path": "focus.inside",
+          "reference": false,
+          "nudge": true
+        },
+        {
+          "path": "focus.tag",
+          "reference": "BODY",
+          "nudge": "BUTTON"
+        },
+        {
+          "path": "background.inert",
+          "reference": 0,
+          "nudge": 5,
+          "delta": 5
+        },
+        {
+          "path": "background.bodyOverflow",
+          "reference": "visible",
+          "nudge": "hidden"
+        }
+      ]
+    }
+  },
+  "totalDeltas": 108
+}
