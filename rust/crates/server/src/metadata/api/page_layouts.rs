@@ -5,9 +5,11 @@ use uuid::Uuid;
 
 use super::errors::GraphQlError;
 use super::events::publish_metadata_event;
+use super::handlers::trim_and_collapse_whitespaces;
 use super::service::page_layout_dto;
 use super::service::page_layout_tab_dto;
 use super::service::page_layout_widget_dto;
+use super::service::resolve_applications;
 use super::service::OperationContext;
 use super::service::PageLayoutRow;
 use super::service::PageLayoutTabRow;
@@ -90,6 +92,56 @@ const WIDGET_TYPES: &[&str] = &[
     "CHAT",
 ];
 
+const WIDGET_CONFIGURATION_TYPES: &[&str] = &[
+    "AGGREGATE_CHART",
+    "PIE_CHART",
+    "BAR_CHART",
+    "LINE_CHART",
+    "IFRAME",
+    "STANDALONE_RICH_TEXT",
+    "VIEW",
+    "FIELD",
+    "FIELDS",
+    "TIMELINE",
+    "TASKS",
+    "NOTES",
+    "FILES",
+    "EMAILS",
+    "CALENDAR",
+    "FIELD_RICH_TEXT",
+    "WORKFLOW",
+    "WORKFLOW_VERSION",
+    "WORKFLOW_RUN",
+    "FRONT_COMPONENT",
+    "RECORD_TABLE",
+    "EMAIL_THREAD",
+    "CALL_RECORDING_SUMMARY",
+    "CALL_RECORDING_TRANSCRIPT",
+    "MESSAGE_CAMPAIGN_BODY",
+    "MESSAGE_CAMPAIGN_DETAILS",
+    "FORM_FIELD",
+    "CHAT_THREADS",
+    "CHAT",
+];
+
+fn unsupported_widget_configuration_type(configuration_type: &str) -> Option<&'static str> {
+    match configuration_type {
+        "VIEW" => Some("View"),
+        "FIELDS" => Some("Fields"),
+        "TIMELINE" => Some("Timeline"),
+        "TASKS" => Some("Tasks"),
+        "NOTES" => Some("Notes"),
+        "FILES" => Some("Files"),
+        "EMAILS" => Some("Emails"),
+        "CALENDAR" => Some("Calendar"),
+        "FIELD_RICH_TEXT" => Some("Field rich text"),
+        "WORKFLOW" => Some("Workflow"),
+        "WORKFLOW_VERSION" => Some("Workflow version"),
+        "WORKFLOW_RUN" => Some("Workflow run"),
+        _ => None,
+    }
+}
+
 pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     match ctx.selection.name.as_str() {
         "getPageLayout" if ctx.is_query => get_page_layout(ctx).await,
@@ -97,12 +149,18 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         "getPageLayoutTab" if ctx.is_query => get_page_layout_tab(ctx).await,
         "getPageLayoutWidgets" if ctx.is_query => get_page_layout_widgets(ctx).await,
         "getPageLayoutWidget" if ctx.is_query => get_page_layout_widget(ctx).await,
+        "createPageLayout" if !ctx.is_query => create_page_layout(ctx).await,
+        "createPageLayoutTab" if !ctx.is_query => create_page_layout_tab(ctx).await,
+        "createPageLayoutWidget" if !ctx.is_query => create_page_layout_widget(ctx).await,
         "updatePageLayout" if !ctx.is_query => update_page_layout(ctx).await,
         "updatePageLayoutTab" if !ctx.is_query => update_page_layout_tab(ctx).await,
         "updatePageLayoutWidget" if !ctx.is_query => update_page_layout_widget(ctx).await,
         "updatePageLayoutWithTabsAndWidgets" if !ctx.is_query => {
             update_page_layout_with_tabs_and_widgets(ctx).await
         }
+        "destroyPageLayout" if !ctx.is_query => destroy_page_layout(ctx).await,
+        "destroyPageLayoutTab" if !ctx.is_query => destroy_page_layout_tab(ctx).await,
+        "destroyPageLayoutWidget" if !ctx.is_query => destroy_page_layout_widget(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{}\" on type.",
             ctx.selection.name
@@ -159,6 +217,75 @@ fn widget_not_found() -> GraphQlError {
         "subCode": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
         "userFriendlyMessage": "Page layout widget not found.",
     }))
+}
+
+fn invalid_layout_data(message: impl Into<String>) -> GraphQlError {
+    GraphQlError::user_input(message).with_extensions(json!({
+        "subCode": "INVALID_PAGE_LAYOUT_DATA",
+        "userFriendlyMessage": "Invalid page layout data.",
+    }))
+}
+
+fn invalid_tab_data(message: impl Into<String>) -> GraphQlError {
+    GraphQlError::user_input(message).with_extensions(json!({
+        "subCode": "INVALID_PAGE_LAYOUT_TAB_DATA",
+        "userFriendlyMessage": "Invalid page layout tab data.",
+    }))
+}
+
+fn invalid_widget_data(message: impl Into<String>) -> GraphQlError {
+    GraphQlError::user_input(message).with_extensions(json!({
+        "subCode": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+        "userFriendlyMessage": "Invalid page layout widget data.",
+    }))
+}
+
+fn text_of(value: &Value) -> String {
+    match value {
+        Value::String(raw) => raw.clone(),
+        Value::Null => "null".to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn validate_widget_configuration(configuration: &Value) -> Result<String, GraphQlError> {
+    let Some(object) = configuration.as_object() else {
+        return Err(invalid_widget_data("Invalid configuration: not an object"));
+    };
+    if object.is_empty() {
+        return Err(invalid_widget_data("Invalid configuration: not an object"));
+    }
+    let Some(raw) = object.get("configurationType") else {
+        return Err(invalid_widget_data(
+            "Invalid configuration: missing configuration type",
+        ));
+    };
+    let configuration_type = text_of(raw);
+    if !WIDGET_CONFIGURATION_TYPES.contains(&configuration_type.as_str()) {
+        return Err(invalid_widget_data(format!(
+            "Invalid configuration type: {configuration_type}"
+        )));
+    }
+    if let Some(label) = unsupported_widget_configuration_type(&configuration_type) {
+        return Err(invalid_widget_data(format!(
+            "{label} configuration is not supported yet"
+        )));
+    }
+    Ok(configuration_type)
+}
+
+fn grid_position_of(position: Option<&Value>) -> Value {
+    let grid = position
+        .filter(|value| value.get("layoutMode").and_then(Value::as_str) == Some("GRID"))
+        .map(|value| {
+            json!({
+                "row": value.get("row").cloned().unwrap_or(Value::Null),
+                "column": value.get("column").cloned().unwrap_or(Value::Null),
+                "rowSpan": value.get("rowSpan").cloned().unwrap_or(Value::Null),
+                "columnSpan": value.get("columnSpan").cloned().unwrap_or(Value::Null),
+            })
+        });
+    grid.unwrap_or_else(|| json!({"row": 0, "column": 0, "rowSpan": 1, "columnSpan": 12}))
 }
 
 fn validate_enum(
@@ -386,6 +513,281 @@ async fn get_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, Gra
         .await?
         .ok_or_else(widget_not_found)?;
     Ok(page_layout_widget_dto(&widget))
+}
+
+async fn create_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_layouts_write(ctx).await?;
+    let input = input_of(ctx);
+    let name = trim_and_collapse_whitespaces(
+        input
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default(),
+    );
+    if name.is_empty() {
+        return Err(invalid_layout_data("Page layout name is required"));
+    }
+    let layout_type = validate_enum(
+        input.get("type").and_then(Value::as_str),
+        PAGE_LAYOUT_TYPES,
+        "type",
+    )?
+    .unwrap_or_else(|| "RECORD_PAGE".to_string());
+    let object_metadata_id = match input.get("objectMetadataId") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(require_uuid(value, "objectMetadataId")?),
+    };
+    let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
+    let pool = &ctx.state.core_pool;
+    let id = Uuid::new_v4();
+    let created = sqlx::query_as::<_, PageLayoutRow>(sqlx::AssertSqlSafe(format!(
+        "INSERT INTO core.\"pageLayout\" \
+         (id, \"universalIdentifier\", name, type, \"objectMetadataId\", \"workspaceId\", \
+          \"applicationId\", \"isSystemSideEffect\", \"isFirstTabPinned\") \
+         VALUES ($1, $2, $3, $4::core.\"pageLayout_type_enum\", $5, $6, $7, false, true) \
+         RETURNING {LAYOUT_COLUMNS}"
+    )))
+    .bind(id)
+    .bind(id)
+    .bind(&name)
+    .bind(&layout_type)
+    .bind(object_metadata_id)
+    .bind(ctx.workspace_id)
+    .bind(applications.custom_id)
+    .fetch_one(pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let node = layout_node(pool, ctx.workspace_id, &created).await?;
+    publish_metadata_event(
+        ctx,
+        "pageLayout",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(node.clone()),
+        None,
+    )
+    .await;
+    Ok(node)
+}
+
+async fn create_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_layouts_write(ctx).await?;
+    let input = input_of(ctx);
+    let Some(raw_title) = input.get("title").and_then(Value::as_str) else {
+        return Err(invalid_tab_data("Page layout tab title is required"));
+    };
+    let title = trim_and_collapse_whitespaces(raw_title);
+    let Some(raw_layout_id) = input.get("pageLayoutId").filter(|value| !value.is_null()) else {
+        return Err(invalid_tab_data("Page layout ID is required"));
+    };
+    let page_layout_id = require_uuid(raw_layout_id, "pageLayoutId")?;
+    let position = input.get("position").and_then(Value::as_f64).unwrap_or(0.0);
+    let layout_mode = validate_enum(
+        input.get("layoutMode").and_then(Value::as_str),
+        LAYOUT_MODES,
+        "layoutMode",
+    )?
+    .unwrap_or_else(|| "GRID".to_string());
+    let pool = &ctx.state.core_pool;
+    if fetch_layout(pool, ctx.workspace_id, page_layout_id)
+        .await?
+        .is_none()
+    {
+        return Err(layout_not_found());
+    }
+    let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
+    let id = Uuid::new_v4();
+    let created = sqlx::query_as::<_, PageLayoutTabRow>(sqlx::AssertSqlSafe(format!(
+        "INSERT INTO core.\"pageLayoutTab\" \
+         (id, \"universalIdentifier\", title, position, \"pageLayoutId\", icon, \"layoutMode\", \
+          \"workspaceId\", \"applicationId\", \"isActive\", \"isSystemSideEffect\") \
+         VALUES ($1, $2, $3, $4, $5, NULL, $6::core.\"pageLayoutTab_layoutmode_enum\", $7, $8, \
+          true, false) RETURNING {TAB_COLUMNS}"
+    )))
+    .bind(id)
+    .bind(id)
+    .bind(&title)
+    .bind(position)
+    .bind(page_layout_id)
+    .bind(&layout_mode)
+    .bind(ctx.workspace_id)
+    .bind(applications.custom_id)
+    .fetch_one(pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let widgets = widgets_of_tabs(pool, ctx.workspace_id, &[created.id]).await?;
+    let node = tab_node(&created, &widgets);
+    publish_metadata_event(
+        ctx,
+        "pageLayoutTab",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(node.clone()),
+        None,
+    )
+    .await;
+    Ok(node)
+}
+
+async fn create_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_layouts_write(ctx).await?;
+    let input = input_of(ctx);
+    let Some(raw_tab_id) = input
+        .get("pageLayoutTabId")
+        .filter(|value| !value.is_null())
+    else {
+        return Err(invalid_widget_data("Page layout tab ID is required"));
+    };
+    let page_layout_tab_id = require_uuid(raw_tab_id, "pageLayoutTabId")?;
+    let Some(raw_title) = input.get("title").and_then(Value::as_str) else {
+        return Err(invalid_widget_data("Page layout widget title is required"));
+    };
+    let title = trim_and_collapse_whitespaces(raw_title);
+    let Some(raw_type) = input.get("type").and_then(Value::as_str) else {
+        return Err(invalid_widget_data("Page layout widget type is required"));
+    };
+    let widget_type = validate_enum(Some(raw_type), WIDGET_TYPES, "type")?
+        .ok_or_else(|| invalid_widget_data("Page layout widget type is required"))?;
+    let object_metadata_id = match input.get("objectMetadataId") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(require_uuid(value, "objectMetadataId")?),
+    };
+    let Some(configuration) = input.get("configuration").filter(|value| !value.is_null()) else {
+        return Err(invalid_widget_data("Invalid configuration: not an object"));
+    };
+    validate_widget_configuration(configuration)?;
+    let position = input
+        .get("position")
+        .filter(|value| !value.is_null())
+        .cloned();
+    let grid_position = grid_position_of(position.as_ref());
+    let pool = &ctx.state.core_pool;
+    if fetch_tab(pool, ctx.workspace_id, page_layout_tab_id)
+        .await?
+        .is_none()
+    {
+        return Err(tab_not_found());
+    }
+    let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
+    let id = Uuid::new_v4();
+    let created = sqlx::query_as::<_, PageLayoutWidgetRow>(sqlx::AssertSqlSafe(format!(
+        "INSERT INTO core.\"pageLayoutWidget\" \
+         (id, \"universalIdentifier\", \"pageLayoutTabId\", title, type, \"objectMetadataId\", \
+          position, \"gridPosition\", configuration, \"conditionalDisplay\", \
+          \"conditionalAvailabilityExpression\", \"workspaceId\", \"applicationId\", \"isActive\", \
+          \"isSystemSideEffect\") \
+         VALUES ($1, $2, $3, $4, $5::core.\"pageLayoutWidget_type_enum\", $6, $7, $8, $9, NULL, \
+          NULL, $10, $11, true, false) RETURNING {WIDGET_COLUMNS}"
+    )))
+    .bind(id)
+    .bind(id)
+    .bind(page_layout_tab_id)
+    .bind(&title)
+    .bind(&widget_type)
+    .bind(object_metadata_id)
+    .bind(&position)
+    .bind(&grid_position)
+    .bind(configuration)
+    .bind(ctx.workspace_id)
+    .bind(applications.custom_id)
+    .fetch_one(pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let node = page_layout_widget_dto(&created);
+    publish_metadata_event(
+        ctx,
+        "pageLayoutWidget",
+        MetadataEventType::Created,
+        &created.id.to_string(),
+        None,
+        Some(node.clone()),
+        None,
+    )
+    .await;
+    Ok(node)
+}
+
+async fn destroy_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_layouts_write(ctx).await?;
+    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let pool = &ctx.state.core_pool;
+    let existing = fetch_layout(pool, ctx.workspace_id, id)
+        .await?
+        .ok_or_else(layout_not_found)?;
+    sqlx::query("DELETE FROM core.\"pageLayout\" WHERE id = $1 AND \"workspaceId\" = $2")
+        .bind(id)
+        .bind(ctx.workspace_id)
+        .execute(pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    publish_metadata_event(
+        ctx,
+        "pageLayout",
+        MetadataEventType::Deleted,
+        &id.to_string(),
+        Some(page_layout_dto(&existing)),
+        None,
+        None,
+    )
+    .await;
+    Ok(json!(true))
+}
+
+async fn destroy_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_layouts_write(ctx).await?;
+    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let pool = &ctx.state.core_pool;
+    let existing = fetch_tab(pool, ctx.workspace_id, id)
+        .await?
+        .ok_or_else(tab_not_found)?;
+    sqlx::query("DELETE FROM core.\"pageLayoutTab\" WHERE id = $1 AND \"workspaceId\" = $2")
+        .bind(id)
+        .bind(ctx.workspace_id)
+        .execute(pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    publish_metadata_event(
+        ctx,
+        "pageLayoutTab",
+        MetadataEventType::Deleted,
+        &id.to_string(),
+        Some(page_layout_tab_dto(&existing)),
+        None,
+        None,
+    )
+    .await;
+    Ok(json!(true))
+}
+
+async fn destroy_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_layouts_write(ctx).await?;
+    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let pool = &ctx.state.core_pool;
+    let existing = fetch_widget(pool, ctx.workspace_id, id)
+        .await?
+        .ok_or_else(widget_not_found)?;
+    sqlx::query("DELETE FROM core.\"pageLayoutWidget\" WHERE id = $1 AND \"workspaceId\" = $2")
+        .bind(id)
+        .bind(ctx.workspace_id)
+        .execute(pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    publish_metadata_event(
+        ctx,
+        "pageLayoutWidget",
+        MetadataEventType::Deleted,
+        &id.to_string(),
+        Some(page_layout_widget_dto(&existing)),
+        None,
+        None,
+    )
+    .await;
+    Ok(json!(true))
 }
 
 async fn update_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -730,4 +1132,152 @@ async fn update_page_layout_with_tabs_and_widgets(
     )
     .await;
     Ok(node)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::metadata::api::errors::BAD_USER_INPUT;
+
+    #[test]
+    fn widget_configuration_rejects_the_cases_the_reference_rejects() {
+        for (configuration, message) in [
+            (json!("chart"), "Invalid configuration: not an object"),
+            (json!([]), "Invalid configuration: not an object"),
+            (json!(null), "Invalid configuration: not an object"),
+            (json!(42), "Invalid configuration: not an object"),
+            (json!({}), "Invalid configuration: not an object"),
+            (
+                json!({ "title": "t" }),
+                "Invalid configuration: missing configuration type",
+            ),
+            (
+                json!({ "configurationType": "NOT_A_TYPE" }),
+                "Invalid configuration type: NOT_A_TYPE",
+            ),
+            (
+                json!({ "configurationType": null }),
+                "Invalid configuration type: null",
+            ),
+            (
+                json!({ "configurationType": "VIEW" }),
+                "View configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "FIELDS" }),
+                "Fields configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "TIMELINE" }),
+                "Timeline configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "TASKS" }),
+                "Tasks configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "NOTES" }),
+                "Notes configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "FILES" }),
+                "Files configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "EMAILS" }),
+                "Emails configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "CALENDAR" }),
+                "Calendar configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "FIELD_RICH_TEXT" }),
+                "Field rich text configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "WORKFLOW" }),
+                "Workflow configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "WORKFLOW_VERSION" }),
+                "Workflow version configuration is not supported yet",
+            ),
+            (
+                json!({ "configurationType": "WORKFLOW_RUN" }),
+                "Workflow run configuration is not supported yet",
+            ),
+        ] {
+            let error = validate_widget_configuration(&configuration)
+                .err()
+                .unwrap_or_else(|| panic!("{configuration} must be rejected"));
+            assert_eq!(error.message, message, "{configuration}");
+            assert_eq!(error.code, BAD_USER_INPUT, "{configuration}");
+            assert_eq!(
+                error.extensions["subCode"], "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+                "{configuration}"
+            );
+        }
+    }
+
+    #[test]
+    fn widget_configuration_accepts_the_types_the_reference_validates() {
+        for configuration_type in [
+            "AGGREGATE_CHART",
+            "PIE_CHART",
+            "BAR_CHART",
+            "LINE_CHART",
+            "IFRAME",
+            "STANDALONE_RICH_TEXT",
+            "FIELD",
+            "FRONT_COMPONENT",
+            "RECORD_TABLE",
+            "EMAIL_THREAD",
+            "CALL_RECORDING_SUMMARY",
+            "CALL_RECORDING_TRANSCRIPT",
+            "MESSAGE_CAMPAIGN_BODY",
+            "MESSAGE_CAMPAIGN_DETAILS",
+            "FORM_FIELD",
+            "CHAT_THREADS",
+            "CHAT",
+        ] {
+            let configuration =
+                json!({ "configurationType": configuration_type, "maxDecimalScale": 2 });
+            assert_eq!(
+                validate_widget_configuration(&configuration)
+                    .ok()
+                    .as_deref(),
+                Some(configuration_type),
+                "{configuration_type}"
+            );
+        }
+    }
+
+    #[test]
+    fn grid_position_follows_the_reference_legacy_default() {
+        assert_eq!(
+            grid_position_of(None),
+            json!({ "row": 0, "column": 0, "rowSpan": 1, "columnSpan": 12 })
+        );
+        assert_eq!(
+            grid_position_of(Some(&json!({ "layoutMode": "VERTICAL_LIST" }))),
+            json!({ "row": 0, "column": 0, "rowSpan": 1, "columnSpan": 12 })
+        );
+        assert_eq!(
+            grid_position_of(Some(
+                &json!({ "layoutMode": "GRID", "row": 3, "column": 4 })
+            )),
+            json!({ "row": 3, "column": 4, "rowSpan": null, "columnSpan": null })
+        );
+        assert_eq!(
+            grid_position_of(Some(&json!({
+                "layoutMode": "GRID",
+                "row": 1,
+                "column": 2,
+                "rowSpan": 3,
+                "columnSpan": 4
+            }))),
+            json!({ "row": 1, "column": 2, "rowSpan": 3, "columnSpan": 4 })
+        );
+    }
 }

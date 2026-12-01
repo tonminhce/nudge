@@ -259,7 +259,10 @@ fn metadata_command_route(
             .find(|object| object.name_singular == "task")
             .map(object_route),
         "GO_TO_WORKFLOWS" => Some("/workflows".to_string()),
-        "GO_TO_DASHBOARDS" => Some("/dashboards".to_string()),
+        "GO_TO_DASHBOARDS" => objects
+            .iter()
+            .find(|object| object.name_singular == "dashboard")
+            .map(object_route),
         "GO_TO_RUNS" => Some("/workflows/runs".to_string()),
         "GO_TO_SETTINGS" => Some("/settings/profile".to_string()),
         "ASK_AI" | "NEW_AI_CHAT" => Some("/chat".to_string()),
@@ -1396,6 +1399,52 @@ mod tests {
         assert!(!command_items("", &objects, &[item], &company, &json!({}))
             .iter()
             .any(|item| item.id == "metadata:create"));
+    }
+
+    #[test]
+    fn engine_navigation_commands_resolve_their_route_from_object_metadata() {
+        let objects = vec![
+            object("person", "people", true),
+            object("company", "companies", true),
+            object("opportunity", "opportunities", true),
+            object("note", "notes", true),
+            object("task", "tasks", true),
+            object("dashboard", "dashboards", true),
+        ];
+        let context = context_for_path("/objects/people", &objects);
+        let item = |key: &str| CommandMenuItem {
+            id: key.to_string(),
+            label: key.to_string(),
+            engine_component_key: key.to_string(),
+            is_active: true,
+            ..Default::default()
+        };
+        for (key, href) in [
+            ("GO_TO_PEOPLE", "/objects/people"),
+            ("GO_TO_COMPANIES", "/objects/companies"),
+            ("GO_TO_OPPORTUNITIES", "/objects/opportunities"),
+            ("GO_TO_NOTES", "/objects/notes"),
+            ("GO_TO_TASKS", "/objects/tasks"),
+            ("GO_TO_DASHBOARDS", "/objects/dashboards"),
+        ] {
+            assert_eq!(
+                metadata_command_route(&item(key), &objects, &context).as_deref(),
+                Some(href),
+                "{key}"
+            );
+        }
+        let objects_without_dashboards = vec![
+            object("person", "people", true),
+            object("task", "tasks", true),
+        ];
+        assert_eq!(
+            metadata_command_route(
+                &item("GO_TO_DASHBOARDS"),
+                &objects_without_dashboards,
+                &context
+            ),
+            None
+        );
     }
 
     #[test]

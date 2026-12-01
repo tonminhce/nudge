@@ -132,6 +132,10 @@ pub(crate) async fn create_many_in_transaction(
     )
     .await?;
 
+    if object_name_singular == "dashboard" {
+        provision_dashboard_page_layouts(pool, model, &mut records).await?;
+    }
+
     let validate_rls = requires_row_access(
         schema,
         object_name_singular,
@@ -279,6 +283,80 @@ pub(crate) async fn create_many_in_transaction(
         ids,
         updated_snapshots: Vec::new(),
     })
+}
+
+async fn provision_dashboard_page_layouts(
+    pool: &sqlx::PgPool,
+    model: &ObjectModel,
+    records: &mut [Map<String, Value>],
+) -> Result<(), RunnerError> {
+    if !records.iter().any(|record| {
+        !record
+            .get("pageLayoutId")
+            .is_some_and(|value| !value.is_null())
+    }) {
+        return Ok(());
+    }
+
+    let workspace_id = model.object.workspace_id;
+    let application_id = sqlx::query_scalar::<_, Uuid>(
+        "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+    )
+    .bind(workspace_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(RunnerError::database)?
+    .ok_or_else(|| {
+        RunnerError::new(
+            "INTERNAL_SERVER_ERROR",
+            "Could not find workspace custom application",
+        )
+    })?;
+
+    for record in records.iter_mut() {
+        if record
+            .get("pageLayoutId")
+            .is_some_and(|value| !value.is_null())
+        {
+            continue;
+        }
+        let layout_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"pageLayout\" \
+             (id, \"universalIdentifier\", name, type, \"objectMetadataId\", \"workspaceId\", \
+              \"applicationId\", \"isSystemSideEffect\", \"isFirstTabPinned\") \
+             VALUES ($1, $1, 'Dashboard Layout', $2::core.\"pageLayout_type_enum\", NULL, $3, $4, \
+              false, true)",
+        )
+        .bind(layout_id)
+        .bind("DASHBOARD")
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(pool)
+        .await
+        .map_err(RunnerError::database)?;
+        sqlx::query(
+            "INSERT INTO core.\"pageLayoutTab\" \
+             (id, \"universalIdentifier\", title, position, \"pageLayoutId\", icon, \"layoutMode\", \
+              \"workspaceId\", \"applicationId\", \"isActive\", \"isSystemSideEffect\") \
+             VALUES ($1, $1, 'Tab 1', 0, $2, NULL, $3::core.\"pageLayoutTab_layoutmode_enum\", $4, \
+              $5, true, false)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(layout_id)
+        .bind("GRID")
+        .bind(workspace_id)
+        .bind(application_id)
+        .execute(pool)
+        .await
+        .map_err(RunnerError::database)?;
+        record.insert(
+            String::from("pageLayoutId"),
+            Value::String(layout_id.to_string()),
+        );
+    }
+
+    Ok(())
 }
 
 pub async fn create_many_with_snapshots(
@@ -704,6 +782,7 @@ mod db_tests {
     use crate::query::runner::test_support;
     use crate::query::runner::FilteredMutationKind;
     use serde_json::json;
+    use sqlx::Row;
 
     #[tokio::test]
     async fn eventful_create_and_mutation_snapshots_capture_stored_before_and_after_values() {
@@ -1710,5 +1789,239 @@ mod db_tests {
             .await
             .expect("delete test-created relation rule");
         test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn creating_a_dashboard_provisions_the_upstream_layout_and_tab() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded dashboard layout workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let pool = &seeded.state.core_pool;
+
+        let custom_application_id = sqlx::query_scalar::<_, Uuid>(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(pool)
+        .await
+        .expect("workspace custom application");
+        let layouts_before = layout_count(pool).await;
+
+        let created = create_many_with_snapshots(
+            pool,
+            &schema,
+            "dashboard",
+            &CreateArgs {
+                records: vec![test_support::record(r#"{"title": "Revenue"}"#)],
+                backfill_position_undefined: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("created dashboard")
+        .into_iter()
+        .next()
+        .expect("created dashboard record");
+        let layout_id = Uuid::parse_str(
+            created["pageLayoutId"]
+                .as_str()
+                .expect("provisioned pageLayoutId on the stored record"),
+        )
+        .expect("layout uuid");
+
+        let layout_row = sqlx::query(
+            "SELECT name, type::text AS type, \"objectMetadataId\", \"isFirstTabPinned\", \
+             \"applicationId\", \
+             \"universalIdentifier\", \"workspaceId\" \
+             FROM core.\"pageLayout\" WHERE id = $1",
+        )
+        .bind(layout_id)
+        .fetch_one(pool)
+        .await
+        .expect("provisioned layout row");
+        assert_eq!(
+            layout_row
+                .try_get::<String, _>("name")
+                .expect("layout name"),
+            String::from("Dashboard Layout")
+        );
+        assert_eq!(
+            layout_row
+                .try_get::<String, _>("type")
+                .expect("layout type"),
+            String::from("DASHBOARD")
+        );
+        assert!(layout_row
+            .try_get::<Option<Uuid>, _>("objectMetadataId")
+            .expect("layout object")
+            .is_none());
+        assert!(layout_row
+            .try_get::<bool, _>("isFirstTabPinned")
+            .expect("layout pinned"));
+        assert_eq!(
+            layout_row
+                .try_get::<Uuid, _>("applicationId")
+                .expect("layout application"),
+            custom_application_id
+        );
+        assert_eq!(
+            layout_row
+                .try_get::<Uuid, _>("universalIdentifier")
+                .expect("layout universal identifier"),
+            layout_id
+        );
+        assert_eq!(
+            layout_row
+                .try_get::<Uuid, _>("workspaceId")
+                .expect("layout workspace"),
+            seeded.workspace_id
+        );
+
+        let tab_rows = sqlx::query(
+            "SELECT title, position, \"layoutMode\"::text AS \"layoutMode\", \"isActive\", \
+             \"applicationId\" \
+             FROM core.\"pageLayoutTab\" WHERE \"pageLayoutId\" = $1",
+        )
+        .bind(layout_id)
+        .fetch_all(pool)
+        .await
+        .expect("provisioned tabs");
+        assert_eq!(tab_rows.len(), 1);
+        assert_eq!(
+            tab_rows[0]
+                .try_get::<String, _>("title")
+                .expect("tab title"),
+            String::from("Tab 1")
+        );
+        assert_eq!(
+            tab_rows[0]
+                .try_get::<f64, _>("position")
+                .expect("tab position"),
+            0.0
+        );
+        assert_eq!(
+            tab_rows[0]
+                .try_get::<String, _>("layoutMode")
+                .expect("tab layout mode"),
+            String::from("GRID")
+        );
+        assert!(tab_rows[0]
+            .try_get::<bool, _>("isActive")
+            .expect("tab active"));
+        assert_eq!(
+            tab_rows[0]
+                .try_get::<Uuid, _>("applicationId")
+                .expect("tab application"),
+            custom_application_id
+        );
+        assert_eq!(layout_count(pool).await, layouts_before + 1);
+
+        let supplied = create_many_with_snapshots(
+            pool,
+            &schema,
+            "dashboard",
+            &CreateArgs {
+                records: vec![test_support::record(&format!(
+                    r#"{{"title": "Pipeline", "pageLayoutId": "{layout_id}"}}"#
+                ))],
+                backfill_position_undefined: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("created dashboard with an explicit layout")
+        .into_iter()
+        .next()
+        .expect("explicit dashboard record");
+        assert_eq!(supplied["pageLayoutId"], json!(layout_id.to_string()));
+        assert_eq!(
+            layout_count(pool).await,
+            layouts_before + 1,
+            "an explicit pageLayoutId must not provision another layout"
+        );
+
+        let person = create_many_with_snapshots(
+            pool,
+            &schema,
+            "person",
+            &CreateArgs {
+                records: vec![test_support::record(
+                    r#"{"name": {"firstName": "Ada", "lastName": "Lovelace"}}"#,
+                )],
+                backfill_position_undefined: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("created person")
+        .into_iter()
+        .next()
+        .expect("person record");
+        assert!(
+            person.get("pageLayoutId").is_none_or(Value::is_null),
+            "only the dashboard object provisions a layout"
+        );
+        assert_eq!(layout_count(pool).await, layouts_before + 1);
+
+        let batch = create_many_with_snapshots(
+            pool,
+            &schema,
+            "dashboard",
+            &CreateArgs {
+                records: vec![
+                    test_support::record(r#"{"title": "Ops"}"#),
+                    test_support::record(r#"{"title": "Finance"}"#),
+                ],
+                backfill_position_undefined: true,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("created dashboards");
+        assert_eq!(batch.len(), 2);
+        let batch_ids = batch
+            .iter()
+            .map(|record| {
+                Uuid::parse_str(record["pageLayoutId"].as_str().expect("batch layout id"))
+                    .expect("batch layout uuid")
+            })
+            .collect::<Vec<_>>();
+        assert_ne!(batch_ids[0], batch_ids[1]);
+        assert_eq!(layout_count(pool).await, layouts_before + 3);
+
+        let stored = find_one(
+            pool,
+            &schema,
+            "dashboard",
+            &FindOneArgs {
+                filter: Some(json!({"id": {"eq": created["id"].as_str().expect("dashboard id")}})),
+                selected_field_names: vec![
+                    String::from("id"),
+                    String::from("title"),
+                    String::from("pageLayoutId"),
+                ],
+                ..Default::default()
+            },
+            &[],
+        )
+        .await
+        .expect("read dashboard back")
+        .expect("stored dashboard");
+        assert_eq!(stored["title"], json!("Revenue"));
+        assert_eq!(stored["pageLayoutId"], json!(layout_id.to_string()));
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn layout_count(pool: &sqlx::PgPool) -> i64 {
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM core.\"pageLayout\"")
+            .fetch_one(pool)
+            .await
+            .expect("layout count")
     }
 }

@@ -4213,6 +4213,137 @@ Open tasks (outside this lane's files, each with the reference behaviour it must
    tasks 2 and 3 and an `isEditable` path into the card; the hover and border rules it
    must reach are recorded above from `WidgetCard.tsx:100-112`.
 
+## Page-layout surface close-out (2026-12-01, dashboards-data lane)
+
+Reference contract was measured before the code changed: the metadata SDL was
+introspected and 13 validation strings plus the DTO field lists were captured
+read-only against `127.0.0.1:3001` (token re-minted through
+`crates/../rust/tools/mint-reference-token.py`, never printed). Two artifacts hold
+the evidence: `parity/dashboards/reference-pagelayout-schema-2026-12-01.json`
+(roots, input types, enums) and
+`parity/dashboards/reference-pagelayout-validation-2026-12-01.json` (the exact
+messages the port must answer). `parity/dashboards/reference-dashboard-layouts-2026-12-01.json`
+is the third capture; it records that the reference workspace holds **zero**
+DASHBOARD layouts and zero dashboards (`getPageLayouts(pageLayoutType: DASHBOARD)`
+-> `[]`, `dashboards` -> `totalCount: 0`), so the provisioning strings below come
+from the upstream source rather than a live row, and it pins the reference DTO
+field lists used by the deviation notes.
+
+Open tasks 2 and 3 from the previous section are now carried by code:
+
+- Six write roots reach the metadata API: `createPageLayout`,
+  `createPageLayoutTab`, `createPageLayoutWidget`, `destroyPageLayout`,
+  `destroyPageLayoutTab`, `destroyPageLayoutWidget`
+  (`crates/server/src/metadata/api.rs:491-500`,
+  `crates/server/src/metadata/api/handlers.rs:206-211`, handlers at
+  `crates/server/src/metadata/api/page_layouts.rs:518`, `:575`, `:636`, `:715`,
+  `:741`, `:767`). Each returns the reference node shape and publishes the
+  Created/Deleted metadata events; the destroys answer `true`.
+  `assert_layouts_write` (`page_layouts.rs:309`) gates them on the LAYOUTS
+  permission flag.
+- The reference validation contract is registered, not approximated:
+  `PAGE_LAYOUT_TYPES` / `LAYOUT_MODES` / `WIDGET_TYPES` (26 values) /
+  `WIDGET_CONFIGURATION_TYPES` (30 values) at `page_layouts.rs:56`, `:64`, `:66`,
+  `:95`, with `unsupported_widget_configuration_type` (`:127`) and
+  `validate_widget_configuration` (`:251`) reproducing the measured messages.
+  `grid_position_of` (`:277`) applies the upstream
+  `DEFAULT_LEGACY_GRID_POSITION` (`{row:0,column:0,rowSpan:1,columnSpan:12}`)
+  unless the tab is in GRID mode.
+- Root/input/enum registration for the six creates, six destroys and the four
+  `updatePageLayout*` roots: `selection.rs:1044-1050` (ROOT_FIELDS), `:1120-1129`
+  (ROOT_TYPE_TEXTS), `:1215-1288` (ARG_SPECS), `:1757`+ (INPUT_TYPES, including
+  `UpdatePageLayoutWithTabsInput`, `UpdatePageLayoutTabWithWidgetsInput`,
+  `UpdatePageLayoutWidgetWithIdInput`), `PageLayoutTabLayoutMode` and `WidgetType`
+  in ENUM_VALUES. The four update roots were previously unregistered, which made
+  the required-argument assertion observe `[]`.
+- `createDashboard` now provisions its layout the way the upstream create hook
+  does: `crates/server/src/query/runner/create.rs:136` calls
+  `provision_dashboard_page_layouts` (`:288`), which skips a record that already
+  carries `pageLayoutId`, resolves the owning application from
+  `core.workspace."workspaceCustomApplicationId"`, inserts
+  `'Dashboard Layout'`/`DASHBOARD`/`objectMetadataId NULL`/`isFirstTabPinned true`
+  plus one `'Tab 1'`/`position 0`/`GRID`/`isActive true` tab, and writes the id
+  back into the record before the row insert. Upstream reference:
+  `modules/dashboard/services/dashboard-to-page-layout-sync.service.ts:28-48`,
+  `dashboard-create-one.pre-query.hook.ts:30-41`,
+  `from-create-page-layout-input-to-flat-page-layout-to-create.util.ts` (`isFirstTabPinned: true`,
+  `applicationId = workspaceCustomFlatApplication`),
+  `from-create-page-layout-tab-input-to-flat-page-layout-tab-to-create.util.ts`
+  (`position ?? 0`, `isActive: true`, `icon: null`, `layoutMode ?? GRID`).
+
+Open tasks 4 and 5 are carried by the frontend:
+`crates/front-app/src/command_menu.rs:262-264` resolves `GO_TO_DASHBOARDS` from object
+metadata (`objects.iter().find(|o| o.name_singular == "dashboard")` ->
+`object_route` -> `/objects/dashboards`; the item drops out when the object is
+absent) instead of hardcoding `/dashboards`, and `NotFoundPage` in
+`crates/front-app/src/pages.rs:740` renders the reference copy
+("Off the beaten path" / "The page you're seeking is either gone or never was.
+Let's get you back on track" / "Back to content") with
+`PageTitle "Page Not Found | Nudge"`.
+`crates/front-app/src/command_menu.rs:1428` pins the resolved route in a test.
+
+Tests added (all run against a lane-private Postgres, no assertion weakened):
+
+- `metadata::api::selection::tests::page_layout_create_and_destroy_roots_match_the_reference_contract`
+  - the captured messages verbatim, 10 valid literal documents, one variable
+    document (log `parity/dashboards/test-selection.log`: 1 passed / 0 failed).
+- `metadata::api::collections::reference_root_tests::page_layout_create_operations_return_the_reference_nodes`,
+  `..._destroy_operations_hard_delete_and_answer_true`,
+  `..._create_operations_answer_the_reference_error_codes`
+  (log `parity/dashboards/test-pagelayout-db.log`: 3 passed / 0 failed; they cover
+  whitespace collapse `"  My   Dashboard  "` -> `"My Dashboard"`, the stored
+  `"gridPosition"` JSON round-trip, cascade counts and the BAD_USER_INPUT /
+  NOT_FOUND codes).
+- `query::runner::create::db_tests::creating_a_dashboard_provisions_the_upstream_layout_and_tab`
+  (log `parity/dashboards/test-create-dashboard.log`: 1 passed / 0 failed; asserts
+  the layout and tab columns, that an explicit `pageLayoutId` provisions nothing,
+  that a person create provisions nothing, and that a two-record batch gets two
+  distinct layouts).
+
+Deliberate deviations, each still open:
+
+1. Three reference metadata roots are not ported: `resetPageLayoutToDefault`,
+   `resetPageLayoutTabToDefault`, `resetPageLayoutWidgetToDefault` (measured list
+   in `parity/dashboards/reference-dashboard-layouts-2026-12-01.json`,
+   `root_naming.metadata_page_layout_mutations`).
+2. Dashboard destroy does not cascade to its layout, so a destroyed dashboard
+   leaves an orphan `core.pageLayout`. Upstream:
+   `dashboard-destroy-{one,many}.pre-query.hook.ts:29` ->
+   `destroyPageLayoutsForDashboards` -> `pageLayoutService.destroyMany`
+   (`dashboard-to-page-layout-sync.service.ts:50-81`). Landing point: the destroy
+   arm of `crates/server/src/query/runner/mutation.rs:47`
+   (`FilteredMutationKind::Destroy`, executed by `run_mutation_one` at `:731`).
+3. `updateLinkedDashboardsUpdatedAtBy{Tab,Widget}Id` side effects are unported -
+   touching a tab or widget does not bump the linked dashboards' `updatedAt`.
+4. Per-widget-type configuration validation is only shape-level here
+   (`page_layouts.rs:251`); the reference runs class-validator DTOs per type
+   (`validate-widget-configuration-input.util.ts:52-259`).
+5. `PageLayoutWidgetPosition` and `WidgetConfiguration` are registered as empty
+   union types (`selection.rs:694`), so a subfield selection cannot resolve even
+   though the reference exposes three position members with their scalar fields
+   (measured in the same artifact, `unions.PageLayoutWidgetPosition.possibleTypes`).
+6. The port's widget DTO still carries `gridPosition`
+   (`crates/server/src/metadata/api/service.rs:1679`); the reference
+   `PageLayoutWidget` has 18 fields and `gridPosition` is not one of them
+   (measured `unions.WidgetDto.fields` list).
+7. `LAYOUT_MODES` (`page_layouts.rs:64`) accepts `CANVAS` beyond the reference
+   `PageLayoutTabLayoutMode` values, which the capture lists as GRID and
+   VERTICAL_LIST plus the canvas member of the position union.
+8. `crates/front-app/assets/style.css:499` (`.stub-page p, .not-found a`) leaves the
+   new `<p>` in `NotFoundPage` unstyled; that file belongs to the dm-mono-font
+   lane, so the colour rule was not touched here.
+9. Items 1, 6 and 7 of the previous section (chart-data transport,
+   `PlaceholderType` NoWidgets slug, edit-mode surface) remain open and were not
+   in this lane's scope.
+10. The 404 is copy-level parity only. The reference renders a fixed backdrop
+    overlay (`NotFound.tsx:21-34` `StyledBackDrop` with
+    `z-index: RootStackingContextZIndices.NotFound`, `backdrop-filter`,
+    `background.transparent.secondary`), an `ErrorState.Root` around
+    `AnimatedPlaceholder type="error404"` (`:46-48`) and a `BackgroundMockPage`
+    behind it (`:69-71`), and the button is a `MainButton` inside a 200 px
+    container (`:36-38`, `:60-66`). The port renders a plain `.not-found` grid
+    (`crates/front-app/src/pages.rs:736-745`). Same wording, different DOM.
+
 ## Live motion-token residual close-out (2026-12-01, animation-residuals lane)
 
 Closes the open items the animation-tokens section listed. Same reference and same token

@@ -202,7 +202,13 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         | "updatePageLayout"
         | "updatePageLayoutTab"
         | "updatePageLayoutWidget"
-        | "updatePageLayoutWithTabsAndWidgets" => super::page_layouts::dispatch(ctx).await,
+        | "updatePageLayoutWithTabsAndWidgets"
+        | "createPageLayout"
+        | "createPageLayoutTab"
+        | "createPageLayoutWidget"
+        | "destroyPageLayout"
+        | "destroyPageLayoutTab"
+        | "destroyPageLayoutWidget" => super::page_layouts::dispatch(ctx).await,
         "commandMenuItem"
         | "createCommandMenuItem"
         | "updateCommandMenuItem"
