@@ -1041,6 +1041,9 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("getPageLayoutTabs", "PageLayoutTab"),
     ("getPageLayoutWidget", "PageLayoutWidget"),
     ("getPageLayoutWidgets", "PageLayoutWidget"),
+    ("createPageLayout", "PageLayout"),
+    ("createPageLayoutTab", "PageLayoutTab"),
+    ("createPageLayoutWidget", "PageLayoutWidget"),
     ("getView", "View"),
     ("getViewField", "ViewField"),
     ("getViewFieldGroup", "ViewFieldGroup"),
@@ -1110,6 +1113,12 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("getPageLayoutTabs", "[PageLayoutTab!]!"),
     ("getPageLayoutWidget", "PageLayoutWidget!"),
     ("getPageLayoutWidgets", "[PageLayoutWidget!]!"),
+    ("createPageLayout", "PageLayout!"),
+    ("createPageLayoutTab", "PageLayoutTab!"),
+    ("createPageLayoutWidget", "PageLayoutWidget!"),
+    ("destroyPageLayout", "Boolean!"),
+    ("destroyPageLayoutTab", "Boolean!"),
+    ("destroyPageLayoutWidget", "Boolean!"),
     ("getView", "View"),
     ("getViewField", "ViewField"),
     ("getViewFieldGroup", "ViewFieldGroup"),
@@ -1194,6 +1203,36 @@ const ARG_SPECS: &[ArgSet] = &[
         "getPageLayoutWidgets",
         &[("pageLayoutTabId", "String!", true, "")],
     ),
+    (
+        "createPageLayout",
+        &[(
+            "input",
+            "CreatePageLayoutInput!",
+            true,
+            "I:CreatePageLayoutInput",
+        )],
+    ),
+    (
+        "createPageLayoutTab",
+        &[(
+            "input",
+            "CreatePageLayoutTabInput!",
+            true,
+            "I:CreatePageLayoutTabInput",
+        )],
+    ),
+    (
+        "createPageLayoutWidget",
+        &[(
+            "input",
+            "CreatePageLayoutWidgetInput!",
+            true,
+            "I:CreatePageLayoutWidgetInput",
+        )],
+    ),
+    ("destroyPageLayout", &[("id", "String!", true, "")]),
+    ("destroyPageLayoutTab", &[("id", "String!", true, "")]),
+    ("destroyPageLayoutWidget", &[("id", "String!", true, "")]),
     ("getView", &[("id", "String!", true, "")]),
     ("getViewField", &[("id", "String!", true, "")]),
     ("getViewFieldGroup", &[("id", "String!", true, "")]),
@@ -1439,6 +1478,38 @@ const ENUM_VALUES: &[(&str, &[&str])] = &[
             "RECORD_FORM",
         ],
     ),
+    ("PageLayoutTabLayoutMode", &["GRID", "VERTICAL_LIST"]),
+    (
+        "WidgetType",
+        &[
+            "VIEW",
+            "IFRAME",
+            "FIELD",
+            "FIELDS",
+            "GRAPH",
+            "STANDALONE_RICH_TEXT",
+            "TIMELINE",
+            "TASKS",
+            "NOTES",
+            "FILES",
+            "EMAILS",
+            "CALENDAR",
+            "FIELD_RICH_TEXT",
+            "WORKFLOW",
+            "WORKFLOW_VERSION",
+            "WORKFLOW_RUN",
+            "FRONT_COMPONENT",
+            "RECORD_TABLE",
+            "EMAIL_THREAD",
+            "CALL_RECORDING_SUMMARY",
+            "CALL_RECORDING_TRANSCRIPT",
+            "MESSAGE_CAMPAIGN_BODY",
+            "MESSAGE_CAMPAIGN_DETAILS",
+            "FORM_FIELD",
+            "CHAT_THREADS",
+            "CHAT",
+        ],
+    ),
     ("AnalyticsType", &["PAGEVIEW", "TRACK"]),
     (
         "AggregateOperations",
@@ -1625,6 +1696,39 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "CreateOneObjectInput",
         &[("object", "CreateObjectInput!", true, "I:CreateObjectInput")],
+    ),
+    (
+        "CreatePageLayoutInput",
+        &[
+            ("name", "String!", true, ""),
+            ("type", "PageLayoutType", false, "E:PageLayoutType"),
+            ("objectMetadataId", "UUID", false, ""),
+        ],
+    ),
+    (
+        "CreatePageLayoutTabInput",
+        &[
+            ("title", "String!", true, ""),
+            ("position", "Float", false, ""),
+            ("pageLayoutId", "UUID!", true, ""),
+            (
+                "layoutMode",
+                "PageLayoutTabLayoutMode",
+                false,
+                "E:PageLayoutTabLayoutMode",
+            ),
+        ],
+    ),
+    (
+        "CreatePageLayoutWidgetInput",
+        &[
+            ("pageLayoutTabId", "UUID!", true, ""),
+            ("title", "String!", true, ""),
+            ("type", "WidgetType!", true, "E:WidgetType"),
+            ("objectMetadataId", "UUID", false, ""),
+            ("position", "JSON", false, ""),
+            ("configuration", "JSON!", true, ""),
+        ],
     ),
     (
         "CreateValidationRuleInput",
@@ -3969,5 +4073,127 @@ mod tests {
             ),
             vec!["Field \"bogusZzz\" is not defined by type \"CreateViewInput\"."]
         );
+    }
+
+    #[test]
+    fn page_layout_create_and_destroy_roots_match_the_reference_contract() {
+        assert_eq!(
+            messages("mutation{ createPageLayout{ id } }", json!({})),
+            vec![
+                "Field \"createPageLayout\" argument \"input\" of type \"CreatePageLayoutInput!\" is required, but it was not provided."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayout(input:{}){ id name type isFirstTabPinned } }",
+                json!({})
+            ),
+            vec!["Field \"CreatePageLayoutInput.name\" of required type \"String!\" was not provided."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayout(input:{name:\"x\",type:NOT_A_TYPE}){ id } }",
+                json!({})
+            ),
+            vec!["Value \"NOT_A_TYPE\" does not exist in \"PageLayoutType\" enum."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayout(input:{name:\"x\",bogusZzz:1}){ id } }",
+                json!({})
+            ),
+            vec!["Field \"bogusZzz\" is not defined by type \"CreatePageLayoutInput\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayout(input:{name:\"x\"}){ bogusZzz } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"PageLayout\"."]
+        );
+        assert_eq!(
+            messages("mutation{ createPageLayoutTab(input:{}){ id } }", json!({})),
+            vec![
+                "Field \"CreatePageLayoutTabInput.title\" of required type \"String!\" was not provided.",
+                "Field \"CreatePageLayoutTabInput.pageLayoutId\" of required type \"UUID!\" was not provided."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayoutWidget(input:{}){ id } }",
+                json!({})
+            ),
+            vec![
+                "Field \"CreatePageLayoutWidgetInput.pageLayoutTabId\" of required type \"UUID!\" was not provided.",
+                "Field \"CreatePageLayoutWidgetInput.title\" of required type \"String!\" was not provided.",
+                "Field \"CreatePageLayoutWidgetInput.type\" of required type \"WidgetType!\" was not provided.",
+                "Field \"CreatePageLayoutWidgetInput.configuration\" of required type \"JSON!\" was not provided."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayoutWidget(input:{pageLayoutTabId:\"00000000-0000-4000-8000-000000000001\",title:\"t\",type:NOT_A_TYPE,configuration:{}}){ id } }",
+                json!({})
+            ),
+            vec!["Value \"NOT_A_TYPE\" does not exist in \"WidgetType\" enum."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createPageLayoutTab(input:{title:\"t\",pageLayoutId:\"00000000-0000-4000-8000-000000000001\",layoutMode:NOT_A_MODE}){ id } }",
+                json!({})
+            ),
+            vec!["Value \"NOT_A_MODE\" does not exist in \"PageLayoutTabLayoutMode\" enum."]
+        );
+        assert_eq!(
+            messages("mutation{ updatePageLayoutWithTabsAndWidgets{ id } }", json!({})),
+            vec![
+                "Field \"updatePageLayoutWithTabsAndWidgets\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+                "Field \"updatePageLayoutWithTabsAndWidgets\" argument \"input\" of type \"UpdatePageLayoutWithTabsInput!\" is required, but it was not provided."
+            ]
+        );
+        for root in [
+            "destroyPageLayout",
+            "destroyPageLayoutTab",
+            "destroyPageLayoutWidget",
+        ] {
+            assert_eq!(
+                messages(&format!("mutation{{ {root} }}"), json!({})),
+                vec![format!("Field \"{root}\" argument \"id\" of type \"String!\" is required, but it was not provided.")],
+                "{root}"
+            );
+            assert_eq!(
+                messages(
+                    &format!("mutation{{ {root}(id:\"00000000-0000-4000-8000-000000000000\"){{ id }} }}"),
+                    json!({})
+                ),
+                vec![format!("Field \"{root}\" must not have a selection since type \"Boolean!\" has no subfields.")],
+                "{root}"
+            );
+        }
+        for document in [
+            "mutation{ createPageLayout(input:{name:\"x\",type:DASHBOARD,objectMetadataId:\"00000000-0000-4000-8000-000000000001\"}){ id name tabs{ id widgets{ id type } } } }",
+            "mutation{ createPageLayoutTab(input:{title:\"t\",position:0,pageLayoutId:\"00000000-0000-4000-8000-000000000001\",layoutMode:VERTICAL_LIST}){ id title } }",
+            "mutation{ createPageLayoutWidget(input:{pageLayoutTabId:\"00000000-0000-4000-8000-000000000001\",title:\"t\",type:GRAPH,objectMetadataId:\"00000000-0000-4000-8000-000000000002\",position:{row:0,column:0,rowSpan:4,columnSpan:6},configuration:{configurationType:\"AGGREGATE_CHART\"}}){ id title } }",
+            "mutation{ destroyPageLayout(id:\"00000000-0000-4000-8000-000000000001\") }",
+            "mutation{ destroyPageLayoutTab(id:\"00000000-0000-4000-8000-000000000001\") }",
+            "mutation{ destroyPageLayoutWidget(id:\"00000000-0000-4000-8000-000000000001\") }",
+        ] {
+            assert!(
+                messages(document, json!({})).is_empty(),
+                "{document}: {:?}",
+                messages(document, json!({}))
+            );
+        }
+        let variable = messages(
+            "mutation W($input: CreatePageLayoutWidgetInput!){ createPageLayoutWidget(input:$input){ id } }",
+            json!({"input":{
+                "pageLayoutTabId":"00000000-0000-4000-8000-000000000001",
+                "title":"t",
+                "type":"GRAPH",
+                "position":{"kind":"GRID","row":0,"column":0,"rowSpan":4,"columnSpan":6},
+                "configuration":{"configurationType":"AGGREGATE_CHART"}
+            }}),
+        );
+        assert!(variable.is_empty(), "{variable:?}");
     }
 }

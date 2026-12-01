@@ -972,6 +972,12 @@ mod parity_capture {
             "updatePageLayoutTab",
             "updatePageLayoutWidget",
             "updatePageLayoutWithTabsAndWidgets",
+            "createPageLayout",
+            "createPageLayoutTab",
+            "createPageLayoutWidget",
+            "destroyPageLayout",
+            "destroyPageLayoutTab",
+            "destroyPageLayoutWidget",
             "commandMenuItems",
             "commandMenuItem",
             "createCommandMenuItem",
@@ -1086,6 +1092,315 @@ mod reference_root_tests {
             seeded_types,
             vec![json!("RECORD_PAGE"), json!("RECORD_FORM")]
         );
+    }
+
+    #[tokio::test]
+    async fn page_layout_create_operations_return_the_reference_nodes() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutInput!){ createPageLayout(input:$input){ id name type objectMetadataId isFirstTabPinned universalIdentifier applicationId tabs{ id } } }",
+            json!({ "input": { "name": "  My   Dashboard  ", "type": "DASHBOARD" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["createPageLayout"]["name"], "My Dashboard");
+        assert_eq!(data["createPageLayout"]["type"], "DASHBOARD");
+        assert_eq!(data["createPageLayout"]["isFirstTabPinned"], true);
+        assert_eq!(data["createPageLayout"]["objectMetadataId"], Value::Null);
+        assert_eq!(data["createPageLayout"]["tabs"], json!([]));
+        let layout_id = data["createPageLayout"]["id"].as_str().expect("layout id");
+        assert_eq!(
+            data["createPageLayout"]["universalIdentifier"].as_str(),
+            Some(layout_id)
+        );
+        assert_ne!(
+            data["createPageLayout"]["applicationId"],
+            Value::Null,
+            "the reference stamps the owning application"
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutTabInput!){ createPageLayoutTab(input:$input){ id title position layoutMode pageLayoutId isActive widgets{ id } universalIdentifier applicationId } }",
+            json!({ "input": { "title": "  Tab   1 ", "pageLayoutId": layout_id } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let tab = &data["createPageLayoutTab"];
+        assert_eq!(tab["title"], "Tab 1");
+        assert_eq!(tab["position"], 0);
+        assert_eq!(tab["layoutMode"], "GRID");
+        assert_eq!(tab["isActive"], true);
+        assert_eq!(tab["pageLayoutId"], layout_id);
+        assert_eq!(tab["widgets"], json!([]));
+        assert_eq!(tab["universalIdentifier"], tab["id"]);
+        let tab_id = tab["id"].as_str().expect("tab id");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutWidgetInput!){ createPageLayoutWidget(input:$input){ id title type objectMetadataId position configuration isActive universalIdentifier pageLayoutTabId } }",
+            json!({ "input": {
+                "pageLayoutTabId": tab_id,
+                "title": "  Pipeline   Graph ",
+                "type": "GRAPH",
+                "objectMetadataId": fx.object_id.to_string(),
+                "position": { "layoutMode": "GRID", "row": 1, "column": 2, "rowSpan": 3, "columnSpan": 4 },
+                "configuration": { "configurationType": "AGGREGATE_CHART", "maxDecimalScale": 2 }
+            } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let widget = &data["createPageLayoutWidget"];
+        assert_eq!(widget["title"], "Pipeline Graph");
+        assert_eq!(widget["type"], "GRAPH");
+        assert_eq!(widget["isActive"], true);
+        assert_eq!(widget["pageLayoutTabId"], tab_id);
+        assert_eq!(widget["universalIdentifier"], widget["id"]);
+        assert_eq!(
+            widget["position"],
+            json!({ "layoutMode": "GRID", "row": 1, "column": 2, "rowSpan": 3, "columnSpan": 4 })
+        );
+        assert_eq!(
+            widget["configuration"],
+            json!({ "configurationType": "AGGREGATE_CHART", "maxDecimalScale": 2 })
+        );
+        let widget_id = widget["id"].as_str().expect("widget id");
+
+        let grid_position: String = sqlx::query_scalar(
+            "SELECT \"gridPosition\"::text FROM core.\"pageLayoutWidget\" WHERE id = $1",
+        )
+        .bind(Uuid::parse_str(widget_id).expect("widget uuid"))
+        .fetch_one(&fx.state.core_pool)
+        .await
+        .expect("stored grid position");
+        assert_eq!(
+            serde_json::from_str::<Value>(&grid_position).expect("grid position json"),
+            json!({ "row": 1, "column": 2, "rowSpan": 3, "columnSpan": 4 })
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: String!){ getPageLayout(id:$id){ id tabs{ id widgets{ id type } } } }",
+            json!({ "id": layout_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(
+            data["getPageLayout"]["tabs"][0]["widgets"][0]["type"],
+            "GRAPH"
+        );
+    }
+
+    #[tokio::test]
+    async fn page_layout_destroy_operations_hard_delete_and_answer_true() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutInput!){ createPageLayout(input:$input){ id tabs{ id widgets{ id } } } }",
+            json!({ "input": { "name": "Temporary", "type": "DASHBOARD", "objectMetadataId": fx.object_id.to_string() } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let layout_id = data["createPageLayout"]["id"].as_str().expect("layout id");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutTabInput!){ createPageLayoutTab(input:$input){ id widgets{ id } } }",
+            json!({ "input": { "title": "Tab 1", "pageLayoutId": layout_id, "layoutMode": "VERTICAL_LIST" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let tab_id = data["createPageLayoutTab"]["id"].as_str().expect("tab id");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutWidgetInput!){ createPageLayoutWidget(input:$input){ id } }",
+            json!({ "input": {
+                "pageLayoutTabId": tab_id,
+                "title": "Notes",
+                "type": "STANDALONE_RICH_TEXT",
+                "configuration": { "configurationType": "STANDALONE_RICH_TEXT", "content": null }
+            } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let widget_id = data["createPageLayoutWidget"]["id"]
+            .as_str()
+            .expect("widget id");
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: String!){ destroyPageLayoutWidget(id:$id) }",
+            json!({ "id": widget_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["destroyPageLayoutWidget"], true);
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: String!){ destroyPageLayoutWidget(id:$id) }",
+            json!({ "id": widget_id }),
+        )
+        .await;
+        assert_eq!(codes, vec!["NOT_FOUND".to_string()], "{codes:?}");
+        assert_eq!(data, Value::Null);
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: String!){ destroyPageLayoutTab(id:$id) }",
+            json!({ "id": tab_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["destroyPageLayoutTab"], true);
+
+        let (data, codes) = run(
+            &fx,
+            "mutation($id: String!){ destroyPageLayout(id:$id) }",
+            json!({ "id": layout_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["destroyPageLayout"], true);
+        for (root, id) in [
+            ("getPageLayout", layout_id),
+            ("getPageLayoutTab", tab_id),
+            ("getPageLayoutWidget", widget_id),
+        ] {
+            let (data, codes) = run(
+                &fx,
+                &format!("query($id: String!){{ {root}(id:$id){{ id }} }}"),
+                json!({ "id": id }),
+            )
+            .await;
+            assert_eq!(codes, vec!["NOT_FOUND".to_string()], "{root}: {codes:?}");
+            assert_eq!(data, Value::Null, "{root} must be gone");
+        }
+
+        let rows: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM core.\"pageLayoutTab\" WHERE \"pageLayoutId\" = $1",
+        )
+        .bind(Uuid::parse_str(layout_id).expect("layout uuid"))
+        .fetch_one(&fx.state.core_pool)
+        .await
+        .expect("cascade count");
+        assert_eq!(rows, 0, "the reference deletes tabs with the layout");
+    }
+
+    #[tokio::test]
+    async fn page_layout_create_operations_answer_the_reference_error_codes() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let missing_name = run(
+            &fx,
+            "mutation($input: CreatePageLayoutInput!){ createPageLayout(input:$input){ id } }",
+            json!({ "input": { "name": "   " } }),
+        )
+        .await;
+        assert_eq!(missing_name.1, vec!["BAD_USER_INPUT".to_string()]);
+
+        let bad_layout_type = run(
+            &fx,
+            "mutation($input: CreatePageLayoutInput!){ createPageLayout(input:$input){ id } }",
+            json!({ "input": { "name": "x", "type": "NOT_A_TYPE" } }),
+        )
+        .await;
+        assert_eq!(
+            bad_layout_type.1,
+            vec!["BAD_USER_INPUT".to_string()],
+            "a type outside the reference enum is rejected before the insert"
+        );
+
+        let orphan_tab = run(
+            &fx,
+            "mutation($input: CreatePageLayoutTabInput!){ createPageLayoutTab(input:$input){ id } }",
+            json!({ "input": { "title": "Tab", "pageLayoutId": Uuid::new_v4().to_string() } }),
+        )
+        .await;
+        assert_eq!(orphan_tab.1, vec!["NOT_FOUND".to_string()]);
+
+        let orphan_widget = run(
+            &fx,
+            "mutation($input: CreatePageLayoutWidgetInput!){ createPageLayoutWidget(input:$input){ id } }",
+            json!({ "input": {
+                "pageLayoutTabId": Uuid::new_v4().to_string(),
+                "title": "Widget",
+                "type": "GRAPH",
+                "configuration": { "configurationType": "AGGREGATE_CHART" }
+            } }),
+        )
+        .await;
+        assert_eq!(orphan_widget.1, vec!["NOT_FOUND".to_string()]);
+
+        let (layout_data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutInput!){ createPageLayout(input:$input){ id tabs{ id } } }",
+            json!({ "input": { "name": "Config gate", "type": "DASHBOARD" } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let layout_id = layout_data["createPageLayout"]["id"]
+            .as_str()
+            .expect("layout id");
+        let (tab_data, codes) = run(
+            &fx,
+            "mutation($input: CreatePageLayoutTabInput!){ createPageLayoutTab(input:$input){ id } }",
+            json!({ "input": { "title": "Tab", "pageLayoutId": layout_id } }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let tab_id = tab_data["createPageLayoutTab"]["id"]
+            .as_str()
+            .expect("tab id");
+        for configuration in [
+            json!(null),
+            json!([]),
+            json!({}),
+            json!({ "title": "x" }),
+            json!({ "configurationType": "NOT_A_TYPE" }),
+            json!({ "configurationType": "VIEW" }),
+            json!({ "configurationType": "WORKFLOW" }),
+        ] {
+            let (data, codes) = run(
+                &fx,
+                "mutation($input: CreatePageLayoutWidgetInput!){ createPageLayoutWidget(input:$input){ id } }",
+                json!({ "input": {
+                    "pageLayoutTabId": tab_id,
+                    "title": "Widget",
+                    "type": "GRAPH",
+                    "configuration": configuration
+                } }),
+            )
+            .await;
+            assert_eq!(
+                codes,
+                vec!["BAD_USER_INPUT".to_string()],
+                "{configuration} must be rejected"
+            );
+            assert_eq!(data, Value::Null, "{configuration} must not persist");
+        }
+        let (widgets, codes) = run(
+            &fx,
+            "query($pageLayoutTabId: String!){ getPageLayoutWidgets(pageLayoutTabId:$pageLayoutTabId){ id } }",
+            json!({ "pageLayoutTabId": tab_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(widgets["getPageLayoutWidgets"], json!([]));
+        let (destroyed, codes) = run(
+            &fx,
+            "mutation($id: String!){ destroyPageLayout(id:$id) }",
+            json!({ "id": layout_id }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(destroyed["destroyPageLayout"], true);
     }
 
     #[tokio::test]
