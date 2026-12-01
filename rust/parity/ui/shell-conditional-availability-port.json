@@ -1,0 +1,2035 @@
+{
+  "side": "port",
+  "capturedAt": "2026-12-01T19:14:34.545Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "auth": {
+    "url": "http://127.0.0.1:3131/objects/people",
+    "theme": "dark|rgb(27, 27, 27)"
+  },
+  "wire": {
+    "hooked": true,
+    "nodesSource": "js-hook",
+    "net": {
+      "calls": [
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "PublicWorkspaceData",
+          "selection": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "GetPublicWorkspaceDataByDomain",
+          "selection": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "PublicWorkspaceData",
+          "selection": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "PublicWorkspaceData",
+          "selection": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplica",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "FindAllViews",
+          "selection": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspac",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "FindFieldsWidgetViews",
+          "selection": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUse",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "FindTableWidgetViews",
+          "selection": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUser",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": null,
+          "selection": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId av",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "FindManyPeople",
+          "selection": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderB",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "FindManyPeople",
+          "selection": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderB",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "Search",
+          "selection": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput,",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": null,
+          "selection": "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canD",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://127.0.0.1:3131/graphql",
+          "operation": "Search",
+          "selection": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput,",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        }
+      ],
+      "callCount": 19,
+      "errors": [],
+      "nodeCount": 0,
+      "commandMenuQueries": []
+    },
+    "calls": [
+      {
+        "url": "http://127.0.0.1:3131/metadata",
+        "root": "commandMenuItems",
+        "count": 113
+      }
+    ],
+    "parseError": "Unexpected token '\u0000', \"\u0000asm\u0001\u0000\u0000\u0000\u0001�\"... is not valid JSON",
+    "commandMenuRequests": [
+      {
+        "url": "http://127.0.0.1:3131/metadata",
+        "operation": null,
+        "fields": [],
+        "mentionsCommandMenu": true,
+        "responseLength": 78106
+      }
+    ],
+    "recentRequests": [
+      "/nudge-front-app-73751cf3212f1c89_bg.wasm",
+      "http://127.0.0.1:3131/client-config",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/metadata",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql",
+      "http://127.0.0.1:3131/graphql"
+    ],
+    "transport": {
+      "wsFrames": [],
+      "wsCommandFrames": 0,
+      "httpRequests": 19
+    },
+    "roots": [
+      "ACTIVATE_WORKFLOW",
+      "ADD_TO_FAVORITES",
+      "ADD_TO_MESSAGE_LIST",
+      "ADD_VIEW_TO_MESSAGE_LIST",
+      "ASK_AI",
+      "ASSIGN_AI_CHAT",
+      "CANCEL_DASHBOARD_LAYOUT",
+      "CANCEL_MESSAGE_CAMPAIGN",
+      "COMPOSE_CAMPAIGN",
+      "COMPOSE_EMAIL",
+      "CREATE_NEW_RECORD",
+      "CREATE_NEW_VIEW",
+      "DEACTIVATE_WORKFLOW",
+      "DELETE_RECORDS",
+      "DESTROY_RECORDS",
+      "DISCARD_DRAFT_WORKFLOW",
+      "DUPLICATE_DASHBOARD",
+      "DUPLICATE_MESSAGE_CAMPAIGN",
+      "DUPLICATE_MESSAGE_LIST",
+      "DUPLICATE_WORKFLOW",
+      "EDIT_DASHBOARD_LAYOUT",
+      "EDIT_RECORD_PAGE_LAYOUT",
+      "EMAIL_BLOCK_SETTINGS",
+      "EMAIL_PAGE_STYLE",
+      "EXPORT_RECORDS",
+      "EXPORT_VIEW",
+      "HIDE_DELETED_RECORDS",
+      "IMPORT_RECORDS",
+      "MARK_AI_CHAT_AS_DONE",
+      "MARK_AI_CHAT_AS_READ",
+      "MARK_AI_CHAT_AS_UNREAD",
+      "MERGE_MULTIPLE_RECORDS",
+      "MERGE_WITH_RECORD",
+      "NAVIGATE_TO_NEXT_RECORD",
+      "NAVIGATE_TO_PREVIOUS_RECORD",
+      "NAVIGATION",
+      "NEW_AI_CHAT",
+      "REMOVE_FROM_FAVORITES",
+      "REOPEN_AI_CHAT",
+      "REPLY_TO_EMAIL_THREAD",
+      "RESTORE_RECORDS",
+      "RETRY_WORKFLOW_RUN",
+      "SAVE_DASHBOARD_LAYOUT",
+      "SEARCH_RECORDS",
+      "SEARCH_RECORDS_FALLBACK",
+      "SEE_DELETED_RECORDS",
+      "SEE_RUNS_WORKFLOW",
+      "SEE_VERSIONS_WORKFLOW",
+      "SEE_WORKFLOW_WORKFLOW_RUN",
+      "SEND_MESSAGE_CAMPAIGN",
+      "SEND_MESSAGE_CAMPAIGN_TEST",
+      "SHARE_RECORD",
+      "SNOOZE_AI_CHAT",
+      "STOP_WORKFLOW_RUN",
+      "SUBSCRIBE_TO_AI_CHAT",
+      "TEST_WORKFLOW",
+      "TIDY_UP_WORKFLOW",
+      "TOGGLE_WORKFLOW_VISIBILITY",
+      "UNSUBSCRIBE_FROM_AI_CHAT",
+      "UPDATE_MULTIPLE_RECORDS",
+      "VIEW_PREVIOUS_AI_CHATS"
+    ],
+    "totalNodes": 113,
+    "nodesWithoutExpression": 7,
+    "gatedCount": 106,
+    "gatedActive": 106,
+    "expressionRoots": {
+      "pageType": 22,
+      "RECORD_PAGE": 11,
+      "and": 57,
+      "not": 17,
+      "isInSidePanel": 3,
+      "objectMetadataItem": 9,
+      "messageCampaign": 4,
+      "agentChatThread": 3,
+      "numberOfSelectedRecords": 38,
+      "noneDefined": 37,
+      "selectedRecords": 42,
+      "deletedAt": 39,
+      "INDEX_PAGE": 10,
+      "permissionFlags": 32,
+      "objectPermissions": 13,
+      "hasAnySoftDeleteFilterOnView": 12,
+      "featureFlags": 10,
+      "isSelectAll": 6,
+      "or": 12,
+      "noneEquals": 12,
+      "recordPermissions": 10,
+      "false": 12,
+      "everyDefined": 10,
+      "arrayLength": 2,
+      "favoriteRecordIds": 2,
+      "workflow": 4,
+      "dashboard": 2,
+      "SETTINGS_PAGE": 1,
+      "isLayoutCustomizationModeEnabled": 2,
+      "isDashboardPageLayoutInEditMode": 3,
+      "pageLayoutId": 3,
+      "currentVersion": 6,
+      "every": 7,
+      "everyEquals": 17,
+      "DRAFT": 6,
+      "includesNone": 1,
+      "statuses": 2,
+      "ACTIVE": 2,
+      "includesEvery": 1,
+      "lastPublishedVersionId": 1,
+      "MANUAL": 1,
+      "WEBHOOK": 1,
+      "CRON": 1,
+      "visibility": 2,
+      "PRIVATE": 1,
+      "canChangeVisibility": 2,
+      "WORKSPACE": 1,
+      "someEquals": 2,
+      "status": 7,
+      "NOT_STARTED": 1,
+      "ENQUEUED": 1,
+      "RUNNING": 1,
+      "FAILED": 1,
+      "canImpersonate": 1,
+      "canAccessFullAdminPanel": 1,
+      "SCHEDULED": 3,
+      "SENDING": 1,
+      "inboxStatus": 8,
+      "targetObjectWritePermissions": 2,
+      "INBOX": 1,
+      "SNOOZED": 2,
+      "ARCHIVED": 1,
+      "true": 1,
+      "targetObjectReadPermissions": 30
+    },
+    "gatedNodes": [
+      {
+        "label": "Navigate to next {objectLabelSingular}",
+        "engine": "NAVIGATE_TO_NEXT_RECORD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and not isInSidePanel and objectMetadataItem.nameSingular != \"messageCampaign\" and objectMetadataItem.nameSingular != \"agentChatThread\""
+      },
+      {
+        "label": "Navigate to previous {objectLabelSingular}",
+        "engine": "NAVIGATE_TO_PREVIOUS_RECORD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and not isInSidePanel and objectMetadataItem.nameSingular != \"messageCampaign\" and objectMetadataItem.nameSingular != \"agentChatThread\""
+      },
+      {
+        "label": "Share {objectLabelSingular}",
+        "engine": "SHARE_RECORD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Create Workflow",
+        "engine": "CREATE_NEW_RECORD",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and permissionFlags.WORKFLOWS"
+      },
+      {
+        "label": "Create {objectLabelSingular}",
+        "engine": "CREATE_NEW_RECORD",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and objectPermissions.canCreateObjectRecords and not hasAnySoftDeleteFilterOnView and objectMetadataItem.isUICreatable and objectMetadataItem.isUIEditable and not objectMetadataItem.isRemote"
+      },
+      {
+        "label": "Share {objectLabelSingular}",
+        "engine": "SHARE_RECORD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and featureFlags.IS_RECORD_LEVEL_SHARING_ENABLED and not objectMetadataItem.isSystem and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Delete {objectLabel}",
+        "engine": "DELETE_RECORDS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and not hasAnySoftDeleteFilterOnView and objectPermissions.canSoftDeleteObjectRecords and (isSelectAll or noneDefined(selectedRecords, \"deletedAt\")) and (isSelectAll or noneEquals(selectedRecords, \"recordPermissions.canSoftDelete\", false))"
+      },
+      {
+        "label": "Restore {objectLabel}",
+        "engine": "RESTORE_RECORDS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and (isSelectAll or everyDefined(selectedRecords, \"deletedAt\")) and objectPermissions.canSoftDeleteObjectRecords and (pageType == \"RECORD_PAGE\" or hasAnySoftDeleteFilterOnView) and (isSelectAll or noneEquals(selectedRecords, \"recordPermissions.canSoftDelete\", false))"
+      },
+      {
+        "label": "Permanently destroy {objectLabel}",
+        "engine": "DESTROY_RECORDS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and objectPermissions.canDestroyObjectRecords and (isSelectAll or everyDefined(selectedRecords, \"deletedAt\")) and (pageType == \"RECORD_PAGE\" or hasAnySoftDeleteFilterOnView) and (isSelectAll or noneEquals(selectedRecords, \"recordPermissions.canDelete\", false))"
+      },
+      {
+        "label": "Add to Favorites",
+        "engine": "ADD_TO_FAVORITES",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "arrayLength(favoriteRecordIds) < numberOfSelectedRecords and noneDefined(selectedRecords, \"deletedAt\") and not hasAnySoftDeleteFilterOnView and objectMetadataItem.nameSingular != \"messageCampaign\" and objectMetadataItem.nameSingular != \"workflow\""
+      },
+      {
+        "label": "Remove from Favorites",
+        "engine": "REMOVE_FROM_FAVORITES",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "arrayLength(favoriteRecordIds) == numberOfSelectedRecords and noneDefined(selectedRecords, \"deletedAt\") and not hasAnySoftDeleteFilterOnView and objectMetadataItem.nameSingular != \"messageCampaign\" and objectMetadataItem.nameSingular != \"workflow\""
+      },
+      {
+        "label": "Export {objectLabel}",
+        "engine": "EXPORT_RECORDS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV"
+      },
+      {
+        "label": "Update {objectLabelPlural}",
+        "engine": "UPDATE_MULTIPLE_RECORDS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 2 and objectPermissions.canUpdateObjectRecords"
+      },
+      {
+        "label": "Merge {objectLabelPlural}",
+        "engine": "MERGE_MULTIPLE_RECORDS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "not isSelectAll and numberOfSelectedRecords >= 2 and not objectMetadataItem.isSystem and objectMetadataItem.nameSingular != \"workflow\" and objectMetadataItem.nameSingular != \"dashboard\" and objectPermissions.canUpdateObjectRecords and objectPermissions.canDestroyObjectRecords and numberOfSelectedRecords <= 9 and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false) and noneEquals(selectedRecords, \"recordPermissions.canDelete\", false)"
+      },
+      {
+        "label": "Merge with Another {objectLabelSingular}",
+        "engine": "MERGE_WITH_RECORD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\") and not objectMetadataItem.isSystem and objectMetadataItem.nameSingular != \"workflow\" and objectMetadataItem.nameSingular != \"dashboard\" and objectPermissions.canUpdateObjectRecords and objectPermissions.canDestroyObjectRecords and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false) and noneEquals(selectedRecords, \"recordPermissions.canDelete\", false)"
+      },
+      {
+        "label": "Import {objectLabelPlural}",
+        "engine": "IMPORT_RECORDS",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView and permissionFlags.IMPORT_CSV"
+      },
+      {
+        "label": "Export View",
+        "engine": "EXPORT_VIEW",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV"
+      },
+      {
+        "label": "See deleted {objectLabelPlural}",
+        "engine": "SEE_DELETED_RECORDS",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView"
+      },
+      {
+        "label": "Create View",
+        "engine": "CREATE_NEW_VIEW",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView"
+      },
+      {
+        "label": "Hide deleted {objectLabelPlural}",
+        "engine": "HIDE_DELETED_RECORDS",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\" and hasAnySoftDeleteFilterOnView"
+      },
+      {
+        "label": "Edit Layout",
+        "engine": "EDIT_RECORD_PAGE_LAYOUT",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "pageType != \"SETTINGS_PAGE\" and not isLayoutCustomizationModeEnabled and permissionFlags.LAYOUTS"
+      },
+      {
+        "label": "Edit Dashboard",
+        "engine": "EDIT_DASHBOARD_LAYOUT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and not isDashboardPageLayoutInEditMode and not isLayoutCustomizationModeEnabled and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(selectedRecords, \"pageLayoutId\") and objectPermissions.canUpdateObjectRecords"
+      },
+      {
+        "label": "Save Dashboard",
+        "engine": "SAVE_DASHBOARD_LAYOUT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and isDashboardPageLayoutInEditMode and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(selectedRecords, \"pageLayoutId\") and objectPermissions.canUpdateObjectRecords"
+      },
+      {
+        "label": "Cancel Edition",
+        "engine": "CANCEL_DASHBOARD_LAYOUT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and isDashboardPageLayoutInEditMode and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(selectedRecords, \"pageLayoutId\") and objectPermissions.canUpdateObjectRecords"
+      },
+      {
+        "label": "Duplicate Dashboard",
+        "engine": "DUPLICATE_DASHBOARD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords"
+      },
+      {
+        "label": "Activate Workflow",
+        "engine": "ACTIVATE_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(selectedRecords, \"currentVersion.steps.length\") and (everyEquals(selectedRecords, \"currentVersion.status\", \"DRAFT\") or includesNone(selectedRecords, \"statuses\", \"ACTIVE\")) and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Deactivate Workflow",
+        "engine": "DEACTIVATE_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"currentVersion.status\", \"ACTIVE\") or includesEvery(selectedRecords, \"statuses\", \"ACTIVE\")) and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)"
+      },
+      {
+        "label": "Discard Draft",
+        "engine": "DISCARD_DRAFT_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "every(selectedRecords, \"lastPublishedVersionId\") and everyEquals(selectedRecords, \"currentVersion.status\", \"DRAFT\") and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Test Workflow",
+        "engine": "TEST_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(selectedRecords, \"currentVersion.steps.length\") and ((everyEquals(selectedRecords, \"currentVersion.trigger.type\", \"MANUAL\") and noneDefined(selectedRecords, \"currentVersion.trigger.settings.objectType\")) or everyEquals(selectedRecords, \"currentVersion.trigger.type\", \"WEBHOOK\") or everyEquals(selectedRecords, \"currentVersion.trigger.type\", \"CRON\")) and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "See Runs",
+        "engine": "SEE_RUNS_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "See Versions History",
+        "engine": "SEE_VERSIONS_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Tidy up Workflow",
+        "engine": "TIDY_UP_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(selectedRecords, \"currentVersion.steps.length\") and every(selectedRecords, \"currentVersion.hasManualLayout\") and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)"
+      },
+      {
+        "label": "Duplicate Workflow",
+        "engine": "DUPLICATE_WORKFLOW",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "everyDefined(selectedRecords, \"currentVersion\") and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)"
+      },
+      {
+        "label": "Share Workflow with Workspace",
+        "engine": "TOGGLE_WORKFLOW_VISIBILITY",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"visibility\", \"PRIVATE\") and every(selectedRecords, \"canChangeVisibility\") and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Make Workflow Private",
+        "engine": "TOGGLE_WORKFLOW_VISIBILITY",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"visibility\", \"WORKSPACE\") and every(selectedRecords, \"canChangeVisibility\") and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)"
+      },
+      {
+        "label": "Stop",
+        "engine": "STOP_WORKFLOW_RUN",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "isSelectAll or someEquals(selectedRecords, \"status\", \"NOT_STARTED\") or someEquals(selectedRecords, \"status\", \"ENQUEUED\") or someEquals(selectedRecords, \"status\", \"RUNNING\")"
+      },
+      {
+        "label": "Retry",
+        "engine": "RETRY_WORKFLOW_RUN",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "someEquals(selectedRecords, \"status\", \"FAILED\")"
+      },
+      {
+        "label": "New chat",
+        "engine": "NEW_AI_CHAT",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.AI"
+      },
+      {
+        "label": "Ask AI",
+        "engine": "ASK_AI",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.AI and not isInSidePanel and objectMetadataItem.nameSingular != \"agentChatThread\""
+      },
+      {
+        "label": "Open chat",
+        "engine": "VIEW_PREVIOUS_AI_CHATS",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.AI"
+      },
+      {
+        "label": "Reply",
+        "engine": "REPLY_TO_EMAIL_THREAD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1"
+      },
+      {
+        "label": "Compose Email",
+        "engine": "COMPOSE_EMAIL",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.SEND_EMAIL_TOOL"
+      },
+      {
+        "label": "Go to Apps preferences",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.CONNECTED_ACCOUNTS"
+      },
+      {
+        "label": "Go to General Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.WORKSPACE"
+      },
+      {
+        "label": "Go to Data Model Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.DATA_MODEL"
+      },
+      {
+        "label": "Go to Members Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.WORKSPACE_MEMBERS"
+      },
+      {
+        "label": "Go to Roles Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.WORKSPACE_MEMBERS"
+      },
+      {
+        "label": "Go to Domains Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.WORKSPACE"
+      },
+      {
+        "label": "Go to Billing Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.WORKSPACE"
+      },
+      {
+        "label": "Go to Developers Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.API_KEYS_AND_WEBHOOKS"
+      },
+      {
+        "label": "Go to Apps Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.APPLICATIONS"
+      },
+      {
+        "label": "Go to AI Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.WORKSPACE"
+      },
+      {
+        "label": "Go to Security Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "permissionFlags.SECURITY"
+      },
+      {
+        "label": "Go to Admin Panel Settings",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "canImpersonate or canAccessFullAdminPanel"
+      },
+      {
+        "label": "Send Email",
+        "engine": "COMPOSE_EMAIL",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.SEND_EMAIL_TOOL"
+      },
+      {
+        "label": "Send Email",
+        "engine": "COMPOSE_EMAIL",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and permissionFlags.SEND_EMAIL_TOOL"
+      },
+      {
+        "label": "Send Email",
+        "engine": "COMPOSE_EMAIL",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and permissionFlags.SEND_EMAIL_TOOL"
+      },
+      {
+        "label": "Create Campaign",
+        "engine": "COMPOSE_CAMPAIGN",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "pageType == \"INDEX_PAGE\""
+      },
+      {
+        "label": "Send Campaign",
+        "engine": "SEND_MESSAGE_CAMPAIGN",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"status\", \"DRAFT\") or everyEquals(selectedRecords, \"status\", \"SCHEDULED\")) and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Send Test Email",
+        "engine": "SEND_MESSAGE_CAMPAIGN_TEST",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"status\", \"DRAFT\") or everyEquals(selectedRecords, \"status\", \"SCHEDULED\")) and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Add Block",
+        "engine": "EMAIL_BLOCK_SETTINGS",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"status\", \"DRAFT\") and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Email Style",
+        "engine": "EMAIL_PAGE_STYLE",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "pageType == \"RECORD_PAGE\" and numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"status\", \"DRAFT\") and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Duplicate List",
+        "engine": "DUPLICATE_MESSAGE_LIST",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords"
+      },
+      {
+        "label": "Cancel Campaign",
+        "engine": "CANCEL_MESSAGE_CAMPAIGN",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"status\", \"SCHEDULED\") or everyEquals(selectedRecords, \"status\", \"SENDING\")) and noneDefined(selectedRecords, \"deletedAt\")"
+      },
+      {
+        "label": "Duplicate Campaign",
+        "engine": "DUPLICATE_MESSAGE_CAMPAIGN",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords"
+      },
+      {
+        "label": "Mark as read",
+        "engine": "MARK_AI_CHAT_AS_READ",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and every(selectedRecords, \"inboxStatus.isUnread\")"
+      },
+      {
+        "label": "Add to List",
+        "engine": "ADD_TO_MESSAGE_LIST",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "targetObjectWritePermissions.messageListMember and numberOfSelectedRecords >= 1 and not hasAnySoftDeleteFilterOnView and (isSelectAll or noneDefined(selectedRecords, \"deletedAt\"))"
+      },
+      {
+        "label": "Add View to List",
+        "engine": "ADD_VIEW_TO_MESSAGE_LIST",
+        "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+        "isActive": true,
+        "expression": "targetObjectWritePermissions.messageListMember and pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView"
+      },
+      {
+        "label": "Mark as unread",
+        "engine": "MARK_AI_CHAT_AS_UNREAD",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(selectedRecords, \"inboxStatus.isUnread\", false)"
+      },
+      {
+        "label": "Mark as done",
+        "engine": "MARK_AI_CHAT_AS_DONE",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(selectedRecords, \"inboxStatus.scope\", \"INBOX\")"
+      },
+      {
+        "label": "Unsnooze",
+        "engine": "REOPEN_AI_CHAT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(selectedRecords, \"inboxStatus.scope\", \"SNOOZED\")"
+      },
+      {
+        "label": "Reopen",
+        "engine": "REOPEN_AI_CHAT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(selectedRecords, \"inboxStatus.scope\", \"ARCHIVED\")"
+      },
+      {
+        "label": "Snooze",
+        "engine": "SNOOZE_AI_CHAT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(selectedRecords, \"inboxStatus\") and noneEquals(selectedRecords, \"inboxStatus.scope\", \"SNOOZED\")"
+      },
+      {
+        "label": "Subscribe",
+        "engine": "SUBSCRIBE_TO_AI_CHAT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(selectedRecords, \"inboxStatus.isSubscribed\", false)"
+      },
+      {
+        "label": "Unsubscribe",
+        "engine": "UNSUBSCRIBE_FROM_AI_CHAT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(selectedRecords, \"inboxStatus.isSubscribed\", true) and noneEquals(selectedRecords, \"inboxStatus.isAssignedToMe\", true)"
+      },
+      {
+        "label": "Assign",
+        "engine": "ASSIGN_AI_CHAT",
+        "availabilityType": "RECORD_SELECTION",
+        "isActive": true,
+        "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.company"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.dashboard"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.note"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.opportunity"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.person"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.task"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.agentChatThread"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.agentChatThreadTarget"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.agentChatThreadParticipant"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.attachment"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.blocklist"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.calendarChannelEventAssociation"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.calendarEventParticipant"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.calendarEvent"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.calendarEventTarget"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.callRecording"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageCampaign"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageList"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageListMember"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageChannelMessageAssociation"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageChannelMessageAssociationMessageFolder"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageParticipant"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageThread"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.messageThreadTarget"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.message"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.noteTarget"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.taskTarget"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.timelineActivity"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.workflowRun"
+      },
+      {
+        "label": "Go to {objectLabelPlural}",
+        "engine": "NAVIGATION",
+        "availabilityType": "GLOBAL",
+        "isActive": true,
+        "expression": "targetObjectReadPermissions.workspaceMember"
+      }
+    ]
+  },
+  "menu": {
+    "found": true,
+    "rowCount": 30,
+    "labels": [
+      "BBob DiazPerson",
+      "Go to SettingsSettingsG",
+      "Go to Experience SettingsExperience",
+      "Go to General SettingsGeneral",
+      "Go to Data Model SettingsData Model",
+      "Go to Members SettingsMembers",
+      "Go to Roles SettingsRoles",
+      "Go to Domains SettingsDomains",
+      "Go to Billing SettingsBilling",
+      "Go to Developers SettingsDevelopers",
+      "Go to Apps SettingsApps",
+      "Go to AI SettingsAI",
+      "Go to Security SettingsSecurity",
+      "Go to Admin Panel SettingsAdmin Panel",
+      "Go to Community SettingsCommunity",
+      "New CompanyCreate a company",
+      "New DashboardCreate a dashboard",
+      "New NoteCreate a note",
+      "New OpportunityCreate a opportunity",
+      "New PersonCreate a person",
+      "New TaskCreate a task",
+      "CompaniesOpen company records",
+      "DashboardsOpen dashboard records",
+      "NotesOpen note records",
+      "OpportunitiesOpen opportunity records",
+      "PeopleOpen person records",
+      "TasksOpen task records",
+      "WorkflowsOpen workflows",
+      "AI chatOpen AI chat",
+      "SettingsOpen workspace settings"
+    ],
+    "panelText": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to Experience SettingsExperienceGo to General SettingsGeneralGo to Data Model SettingsData ModelGo to Members SettingsMembersGo to Roles SettingsRolesGo to Domains SettingsDomainsGo to Billing SettingsBillingGo to Developers SettingsDevelopersGo to Apps SettingsAppsGo to AI SettingsAIGo to Security SettingsSecurityGo to Admin Panel SettingsAd"
+  },
+  "verdict": [
+    {
+      "label": "Navigate to next {objectLabelSingular}",
+      "engine": "NAVIGATE_TO_NEXT_RECORD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and not isInSidePanel and objectMetadataItem.nameSingular != \"messageCampaign\" and objectMetadataItem.nameSingular != \"agentChatThread",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Navigate to previous {objectLabelSingular}",
+      "engine": "NAVIGATE_TO_PREVIOUS_RECORD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and not isInSidePanel and objectMetadataItem.nameSingular != \"messageCampaign\" and objectMetadataItem.nameSingular != \"agentChatThread",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Share {objectLabelSingular}",
+      "engine": "SHARE_RECORD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Create Workflow",
+      "engine": "CREATE_NEW_RECORD",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and permissionFlags.WORKFLOWS",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Create {objectLabelSingular}",
+      "engine": "CREATE_NEW_RECORD",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and objectPermissions.canCreateObjectRecords and not hasAnySoftDeleteFilterOnView and objectMetadataItem.isUICreatable and objectMetada",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Share {objectLabelSingular}",
+      "engine": "SHARE_RECORD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and featureFlags.IS_RECORD_LEVEL_SHARING_ENABLED and not objectMetadataItem.isSystem and noneDefined(selectedRecords, \"deletedAt\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Delete {objectLabel}",
+      "engine": "DELETE_RECORDS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and not hasAnySoftDeleteFilterOnView and objectPermissions.canSoftDeleteObjectRecords and (isSelectAll or noneDefined(selectedRecor",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Restore {objectLabel}",
+      "engine": "RESTORE_RECORDS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and (isSelectAll or everyDefined(selectedRecords, \"deletedAt\")) and objectPermissions.canSoftDeleteObjectRecords and (pageType == \"",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Permanently destroy {objectLabel}",
+      "engine": "DESTROY_RECORDS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and objectPermissions.canDestroyObjectRecords and (isSelectAll or everyDefined(selectedRecords, \"deletedAt\")) and (pageType == \"REC",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Add to Favorites",
+      "engine": "ADD_TO_FAVORITES",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "arrayLength(favoriteRecordIds) < numberOfSelectedRecords and noneDefined(selectedRecords, \"deletedAt\") and not hasAnySoftDeleteFilterOnView and objectMetadataIt",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Remove from Favorites",
+      "engine": "REMOVE_FROM_FAVORITES",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "arrayLength(favoriteRecordIds) == numberOfSelectedRecords and noneDefined(selectedRecords, \"deletedAt\") and not hasAnySoftDeleteFilterOnView and objectMetadataI",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Export {objectLabel}",
+      "engine": "EXPORT_RECORDS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Update {objectLabelPlural}",
+      "engine": "UPDATE_MULTIPLE_RECORDS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 2 and objectPermissions.canUpdateObjectRecords",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Merge {objectLabelPlural}",
+      "engine": "MERGE_MULTIPLE_RECORDS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "not isSelectAll and numberOfSelectedRecords >= 2 and not objectMetadataItem.isSystem and objectMetadataItem.nameSingular != \"workflow\" and objectMetadataItem.na",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Merge with Another {objectLabelSingular}",
+      "engine": "MERGE_WITH_RECORD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\") and not objectMetadataItem.isSystem and objectMetadataI",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Import {objectLabelPlural}",
+      "engine": "IMPORT_RECORDS",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView and permissionFlags.IMPORT_CSV",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Export View",
+      "engine": "EXPORT_VIEW",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "See deleted {objectLabelPlural}",
+      "engine": "SEE_DELETED_RECORDS",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Create View",
+      "engine": "CREATE_NEW_VIEW",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Hide deleted {objectLabelPlural}",
+      "engine": "HIDE_DELETED_RECORDS",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\" and hasAnySoftDeleteFilterOnView",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Edit Layout",
+      "engine": "EDIT_RECORD_PAGE_LAYOUT",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "pageType != \"SETTINGS_PAGE\" and not isLayoutCustomizationModeEnabled and permissionFlags.LAYOUTS",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Edit Dashboard",
+      "engine": "EDIT_DASHBOARD_LAYOUT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and not isDashboardPageLayoutInEditMode and not isLayoutCustomizationModeEnabled and noneDefined(selectedRecords, \"deletedAt\") and eve",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Save Dashboard",
+      "engine": "SAVE_DASHBOARD_LAYOUT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and isDashboardPageLayoutInEditMode and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(selectedRecords, \"pageLayoutId\") an",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Cancel Edition",
+      "engine": "CANCEL_DASHBOARD_LAYOUT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and isDashboardPageLayoutInEditMode and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(selectedRecords, \"pageLayoutId\") an",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Duplicate Dashboard",
+      "engine": "DUPLICATE_DASHBOARD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Activate Workflow",
+      "engine": "ACTIVATE_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(sel",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Deactivate Workflow",
+      "engine": "DEACTIVATE_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"currentVersion.status\", \"ACTIVE\") or includesEvery(selectedRecords, \"statuses\", \"ACTIVE\")) and n",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Discard Draft",
+      "engine": "DISCARD_DRAFT_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "every(selectedRecords, \"lastPublishedVersionId\") and everyEquals(selectedRecords, \"currentVersion.status\", \"DRAFT\") and noneDefined(selectedRecords, \"deletedAt\"",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Test Workflow",
+      "engine": "TEST_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(sel",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "See Runs",
+      "engine": "SEE_RUNS_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "See Versions History",
+      "engine": "SEE_VERSIONS_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Tidy up Workflow",
+      "engine": "TIDY_UP_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and everyDefined(selectedRecords, \"currentVersion.trigger\") and everyDefined(selectedRecords, \"currentVersion.steps\") and every(select",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Duplicate Workflow",
+      "engine": "DUPLICATE_WORKFLOW",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "everyDefined(selectedRecords, \"currentVersion\") and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", fal",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Share Workflow with Workspace",
+      "engine": "TOGGLE_WORKFLOW_VISIBILITY",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"visibility\", \"PRIVATE\") and every(selectedRecords, \"canChangeVisibility\") and noneDefined(selecte",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Make Workflow Private",
+      "engine": "TOGGLE_WORKFLOW_VISIBILITY",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"visibility\", \"WORKSPACE\") and every(selectedRecords, \"canChangeVisibility\") and noneDefined(selec",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Stop",
+      "engine": "STOP_WORKFLOW_RUN",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "isSelectAll or someEquals(selectedRecords, \"status\", \"NOT_STARTED\") or someEquals(selectedRecords, \"status\", \"ENQUEUED\") or someEquals(selectedRecords, \"status\"",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Retry",
+      "engine": "RETRY_WORKFLOW_RUN",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "someEquals(selectedRecords, \"status\", \"FAILED\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "New chat",
+      "engine": "NEW_AI_CHAT",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.AI",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Ask AI",
+      "engine": "ASK_AI",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.AI and not isInSidePanel and objectMetadataItem.nameSingular != \"agentChatThread\"",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Open chat",
+      "engine": "VIEW_PREVIOUS_AI_CHATS",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.AI",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Reply",
+      "engine": "REPLY_TO_EMAIL_THREAD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Compose Email",
+      "engine": "COMPOSE_EMAIL",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.SEND_EMAIL_TOOL",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to Apps preferences",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.CONNECTED_ACCOUNTS",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to General Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.WORKSPACE",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Data Model Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.DATA_MODEL",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Members Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.WORKSPACE_MEMBERS",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Roles Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.WORKSPACE_MEMBERS",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Domains Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.WORKSPACE",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Billing Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.WORKSPACE",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Developers Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.API_KEYS_AND_WEBHOOKS",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Apps Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.APPLICATIONS",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to AI Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.WORKSPACE",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Security Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "permissionFlags.SECURITY",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Go to Admin Panel Settings",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "canImpersonate or canAccessFullAdminPanel",
+      "inDefaultMenu": true
+    },
+    {
+      "label": "Send Email",
+      "engine": "COMPOSE_EMAIL",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.SEND_EMAIL_TOOL",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Send Email",
+      "engine": "COMPOSE_EMAIL",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and permissionFlags.SEND_EMAIL_TOOL",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Send Email",
+      "engine": "COMPOSE_EMAIL",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and permissionFlags.SEND_EMAIL_TOOL",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Create Campaign",
+      "engine": "COMPOSE_CAMPAIGN",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "pageType == \"INDEX_PAGE\"",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Send Campaign",
+      "engine": "SEND_MESSAGE_CAMPAIGN",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"status\", \"DRAFT\") or everyEquals(selectedRecords, \"status\", \"SCHEDULED\")) and noneDefined(select",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Send Test Email",
+      "engine": "SEND_MESSAGE_CAMPAIGN_TEST",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"status\", \"DRAFT\") or everyEquals(selectedRecords, \"status\", \"SCHEDULED\")) and noneDefined(select",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Add Block",
+      "engine": "EMAIL_BLOCK_SETTINGS",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"status\", \"DRAFT\") and noneDefined(selectedRecords, \"deletedAt\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Email Style",
+      "engine": "EMAIL_PAGE_STYLE",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "pageType == \"RECORD_PAGE\" and numberOfSelectedRecords == 1 and everyEquals(selectedRecords, \"status\", \"DRAFT\") and noneDefined(selectedRecords, \"deletedAt\")",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Duplicate List",
+      "engine": "DUPLICATE_MESSAGE_LIST",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Cancel Campaign",
+      "engine": "CANCEL_MESSAGE_CAMPAIGN",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and (everyEquals(selectedRecords, \"status\", \"SCHEDULED\") or everyEquals(selectedRecords, \"status\", \"SENDING\")) and noneDefined(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Duplicate Campaign",
+      "engine": "DUPLICATE_MESSAGE_CAMPAIGN",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords == 1 and noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Mark as read",
+      "engine": "MARK_AI_CHAT_AS_READ",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and every(selectedRe",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Add to List",
+      "engine": "ADD_TO_MESSAGE_LIST",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "targetObjectWritePermissions.messageListMember and numberOfSelectedRecords >= 1 and not hasAnySoftDeleteFilterOnView and (isSelectAll or noneDefined(selectedRec",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Add View to List",
+      "engine": "ADD_VIEW_TO_MESSAGE_LIST",
+      "availabilityType": "GLOBAL_OBJECT_CONTEXT",
+      "isActive": true,
+      "expression": "targetObjectWritePermissions.messageListMember and pageType == \"INDEX_PAGE\" and not hasAnySoftDeleteFilterOnView",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Mark as unread",
+      "engine": "MARK_AI_CHAT_AS_UNREAD",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Mark as done",
+      "engine": "MARK_AI_CHAT_AS_DONE",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Unsnooze",
+      "engine": "REOPEN_AI_CHAT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Reopen",
+      "engine": "REOPEN_AI_CHAT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Snooze",
+      "engine": "SNOOZE_AI_CHAT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyDefined(sel",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Subscribe",
+      "engine": "SUBSCRIBE_TO_AI_CHAT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Unsubscribe",
+      "engine": "UNSUBSCRIBE_FROM_AI_CHAT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and everyEquals(sele",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Assign",
+      "engine": "ASSIGN_AI_CHAT",
+      "availabilityType": "RECORD_SELECTION",
+      "isActive": true,
+      "expression": "numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selec",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.company",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.dashboard",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.note",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.opportunity",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.person",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.task",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.agentChatThread",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.agentChatThreadTarget",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.agentChatThreadParticipant",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.attachment",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.blocklist",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.calendarChannelEventAssociation",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.calendarEventParticipant",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.calendarEvent",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.calendarEventTarget",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.callRecording",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageCampaign",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageList",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageListMember",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageChannelMessageAssociation",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageChannelMessageAssociationMessageFolder",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageParticipant",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageThread",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.messageThreadTarget",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.message",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.noteTarget",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.taskTarget",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.timelineActivity",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.workflowRun",
+      "inDefaultMenu": false
+    },
+    {
+      "label": "Go to {objectLabelPlural}",
+      "engine": "NAVIGATION",
+      "availabilityType": "GLOBAL",
+      "isActive": true,
+      "expression": "targetObjectReadPermissions.workspaceMember",
+      "inDefaultMenu": false
+    }
+  ],
+  "selection": {
+    "attempted": true,
+    "before": {
+      "boxes": 2,
+      "checked": 0,
+      "ariaSelectedNodes": 0,
+      "counterText": []
+    },
+    "afterClick": {
+      "boxes": 2,
+      "checked": 2,
+      "ariaSelectedNodes": 0,
+      "counterText": [
+        "1 selectedClear selection",
+        "1 selected"
+      ]
+    },
+    "renderedAfterSelect": [
+      "BBob DiazPerson",
+      "Go to SettingsSettingsG",
+      "Go to Experience SettingsExperience",
+      "Go to General SettingsGeneral",
+      "Go to Data Model SettingsData Model",
+      "Go to Members SettingsMembers",
+      "Go to Roles SettingsRoles",
+      "Go to Domains SettingsDomains",
+      "Go to Billing SettingsBilling",
+      "Go to Developers SettingsDevelopers",
+      "Go to Apps SettingsApps",
+      "Go to AI SettingsAI",
+      "Go to Security SettingsSecurity",
+      "Go to Admin Panel SettingsAdmin Panel",
+      "Go to Community SettingsCommunity",
+      "New CompanyCreate a company",
+      "New DashboardCreate a dashboard",
+      "New NoteCreate a note",
+      "New OpportunityCreate a opportunity",
+      "New PersonCreate a person",
+      "New TaskCreate a task",
+      "CompaniesOpen company records",
+      "DashboardsOpen dashboard records",
+      "NotesOpen note records",
+      "OpportunitiesOpen opportunity records",
+      "PeopleOpen person records",
+      "TasksOpen task records",
+      "WorkflowsOpen workflows",
+      "AI chatOpen AI chat",
+      "SettingsOpen workspace settings"
+    ],
+    "newLabels": [],
+    "droppedLabels": []
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "side": "reference",
+  "capturedAt": "2026-12-01T19:14:14.404Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "auth": {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "theme": "dark|color(display-p3 0.114 0.114 0.114)"
+  },
+  "wire": {
+    "hooked": true,
+    "nodesSource": "js-hook",
+    "net": {
+      "calls": [
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "GetPublicWorkspaceDataByDomain",
+          "selection": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo displayName workspaceUrls { ...WorkspaceUrlsF",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "TrackAnalytics",
+          "selection": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, prope",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "CheckUserExists",
+          "selection": "query CheckUserExists($email: String!, $captchaToken: String) { checkUserExists(email: $email, captchaToken: $captchaToken) { exists availableWorkspacesCount is",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "GetLoginTokenFromCredentials",
+          "selection": "mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) { getLoginTokenFromCredentials( email: $emai",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "getAuthTokensFromLoginToken",
+          "selection": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "GetCurrentUser",
+          "selection": "query GetCurrentUser { currentUser { ...UserQueryFragment __typename } } fragment WorkspaceMemberQueryFragment on WorkspaceMember { id name { firstName lastName",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "MyConnectedAccounts",
+          "selection": "query MyConnectedAccounts { myConnectedAccounts { id handle provider authFailedAt authFailedReason archivedAt scopes handleAliases lastSignedInAt userWorkspaceI",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindMinimalMetadata",
+          "selection": "query FindMinimalMetadata { minimalMetadata { objectMetadataItems { id nameSingular namePlural labelSingular labelPlural icon isActive isSystem isRemote __typen",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindManyApplications",
+          "selection": "query FindManyApplications { findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindTableWidgetViews",
+          "selection": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } } fragment ViewFieldFragment on ViewField {",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindFieldsWidgetViews",
+          "selection": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } } fragment ViewFieldFragment on ViewField ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "ObjectMetadataItems",
+          "selection": "fragment ObjectMetadataFields on Object { id universalIdentifier nameSingular namePlural labelSingular labelPlural color description icon isRemote isActive isSy",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindAllViews",
+          "selection": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { ...ViewFragment __typename } } fragment ViewFieldFragment on ViewField { id fiel",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindAllRecordPageLayouts",
+          "selection": "query FindAllRecordPageLayouts { getPageLayouts(pageLayoutType: RECORD_PAGE) { ...PageLayoutFragment __typename } } fragment PageLayoutWidgetFragment on PageLay",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindAllRecordFormPageLayouts",
+          "selection": "query FindAllRecordFormPageLayouts { getPageLayouts(pageLayoutType: RECORD_FORM) { ...PageLayoutFragment __typename } } fragment PageLayoutWidgetFragment on Pag",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindManyLogicFunctions",
+          "selection": "query FindManyLogicFunctions { findManyLogicFunctions { ...LogicFunctionFields __typename } } fragment LogicFunctionFields on LogicFunction { id name descriptio",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindManyNavigationMenuItems",
+          "selection": "query FindManyNavigationMenuItems { navigationMenuItems { ...NavigationMenuItemQueryFields __typename } } fragment NavigationMenuItemFields on NavigationMenuIte",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindManyFrontComponents",
+          "selection": "query FindManyFrontComponents { frontComponents { id name applicationId builtComponentChecksum builtComponentPath componentName createdAt description isHeadless",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindManyCommandMenuItems",
+          "selection": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIden",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregateProbes",
+          "selection": "query AggregateProbes($filter: ProbeFilterInput) { probes(filter: $filter) { totalCount __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "FindManyProbes",
+          "selection": "query FindManyProbes($filter: ProbeFilterInput, $orderBy: [ProbeOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { probes( filter: $filter orderBy",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "FindManyProbes",
+          "selection": "query FindManyProbes($filter: ProbeFilterInput, $orderBy: [ProbeOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { probes( filter: $filter orderBy",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "TrackAnalytics",
+          "selection": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, prope",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "FindOneWorkspaceMember",
+          "selection": "query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { __typename accountOwnerForCompanies { edges { node",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindMinimalMetadata",
+          "selection": "query FindMinimalMetadata { minimalMetadata { objectMetadataItems { id nameSingular namePlural labelSingular labelPlural icon isActive isSystem isRemote __typen",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "GetPublicWorkspaceDataByDomain",
+          "selection": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo displayName workspaceUrls { ...WorkspaceUrlsF",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "FindManyApplications",
+          "selection": "query FindManyApplications { findManyApplications { id name description logoUrl version universalIdentifier applicationRegistrationId applicationRegistration { ",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "MyConnectedAccounts",
+          "selection": "query MyConnectedAccounts { myConnectedAccounts { id handle provider authFailedAt authFailedReason archivedAt scopes handleAliases lastSignedInAt userWorkspaceI",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "GetCurrentUser",
+          "selection": "query GetCurrentUser { currentUser { ...UserQueryFragment __typename } } fragment WorkspaceMemberQueryFragment on WorkspaceMember { id name { firstName lastName",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "TrackAnalytics",
+          "selection": "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, prope",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "FindManyPeople",
+          "selection": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people( filter: $filter order",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { percentageEmptyPhones __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { countUniqueValuesEmails __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { minCreatedAt __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "FindOneWorkspaceMember",
+          "selection": "query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { __typename accountOwnerForCompanies { edges { node",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+          "operation": "AddQueryToEventStream",
+          "selection": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { percentageEmptyPhones __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        },
+        {
+          "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+          "operation": "AggregatePeople",
+          "selection": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { countUniqueValuesEmails __typename } }",
+          "nodes": 0,
+          "mentions": false,
+          "responseLength": 0
+        }
+      ],
+      "callCount": 46,
+      "errors": [],
+      "nodeCount": 0,
+      "commandMenuQueries": []
+    },
+    "calls": [],
+    "parseError": null,
+    "commandMenuRequests": [],
+    "recentRequests": [],
+    "transport": {
+      "wsFrames": [],
+      "wsCommandFrames": 0,
+      "httpRequests": 0
+    },
+    "roots": [],
+    "totalNodes": 0,
+    "nodesWithoutExpression": 0,
+    "gatedCount": 0,
+    "gatedActive": 0,
+    "expressionRoots": {},
+    "gatedNodes": []
+  },
+  "menu": {
+    "found": true,
+    "rowCount": 17,
+    "labels": [
+      "MWorkspace",
+      "Collapse sidebar",
+      "Collapse sidebar",
+      "Copy link to page",
+      "Copy link to page",
+      "Change theme to dark",
+      "Change theme to dark",
+      "Change theme to light",
+      "Change theme to light",
+      "Go to",
+      "Go to Probes",
+      "Go to Probes",
+      "Go to Probes",
+      "Developer",
+      "Show logs",
+      "Show logs",
+      "Show logs"
+    ],
+    "panelText": "MWorkspaceCollapse sidebarCopy link to pageChange theme to darkChange theme to lightGo toGo to ProbesDeveloperShow logs"
+  },
+  "verdict": [],
+  "selection": {
+    "attempted": false,
+    "before": {
+      "boxes": 0,
+      "checked": 0,
+      "ariaSelectedNodes": 0,
+      "counterText": []
+    }
+  }
+}
