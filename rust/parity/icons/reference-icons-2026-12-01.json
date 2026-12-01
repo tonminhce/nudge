@@ -21,11 +21,19 @@
     },
     "sweep": {
       "tabler-icon-chevron-down": [],
-      "tabler-icon-x": [],
       "tabler-icon-search": [],
-      "tabler-icon-plus": [],
+      "tabler-icon-home": [],
+      "tabler-icon-user": [],
       "tabler-icon-table": [],
-      "tabler-icon-layout-kanban": []
+      "tabler-icon-x": [],
+      "tabler-icon-settings": []
+    },
+    "svgs": [],
+    "grid": {
+      "headers": [],
+      "rows": [],
+      "addNew": [],
+      "addNewRow": []
     }
   },
   "route_capture": {
@@ -63,7 +71,6 @@
           "context": "s1ydfx95 < szxq27e < DIV < DIV"
         }
       ],
-      "tabler-icon-x": [],
       "tabler-icon-search": [
         {
           "index": 0,
@@ -73,20 +80,36 @@
           "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1._button_prhtf_1"
         }
       ],
-      "tabler-icon-plus": [
+      "tabler-icon-home": [
         {
           "index": 0,
-          "stroke": "color(display-p3 0.6 0.6 0.6)",
-          "color": "color(display-p3 0.6 0.6 0.6)",
+          "stroke": "color(display-p3 0.2 0.2 0.2)",
+          "color": "color(display-p3 0.2 0.2 0.2)",
           "strokeAttr": "currentColor",
-          "context": "s153snif < sd8bg2s < header-cell.record-table-column-add-column-button.sil5uss < s1jb8d3w"
+          "context": "s1j1cjwt < s1uu8zwp < s1359mz0 < s1i3kk9u"
+        }
+      ],
+      "tabler-icon-user": [
+        {
+          "index": 0,
+          "stroke": "color(display-p3 0.234 0.343 0.801)",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "strokeAttr": "var(--t-color-blue10)",
+          "context": "s1gytbgq < s1eultq7 < navigation-drawer-item.ssah544 < s1jqciu"
         },
         {
           "index": 1,
+          "stroke": "color(display-p3 0.234 0.343 0.801)",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "strokeAttr": "var(--t-color-blue10)",
+          "context": "s9pz9l0 < s5vs2pt < skbu4f7 < s11skfdf"
+        },
+        {
+          "index": 2,
           "stroke": "color(display-p3 0.6 0.6 0.6)",
-          "color": "color(display-p3 0.4 0.4 0.4)",
-          "strokeAttr": "color(display-p3 .6 .6 .6)",
-          "context": "s1rxj04e < s196h8oe < sr6iurn < s7zmklp"
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "strokeAttr": "currentColor",
+          "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < header-cell.record-table-column-field-0.s1jglerr"
         }
       ],
       "tabler-icon-table": [
@@ -98,7 +121,204 @@
           "context": "s1nibxrs < sx5718n < s1cjc50x < ss5bjoo"
         }
       ],
-      "tabler-icon-layout-kanban": []
+      "tabler-icon-x": [],
+      "tabler-icon-settings": [
+        {
+          "index": 0,
+          "stroke": "color(display-p3 0.6 0.6 0.6)",
+          "color": "color(display-p3 0.6 0.6 0.6)",
+          "strokeAttr": "currentColor",
+          "context": "s1j1cjwt < s1uu8zwp < s1359mz0 < s1i3kk9u"
+        }
+      ]
+    },
+    "svgs": [
+      {
+        "index": 0,
+        "class": "tabler-icon tabler-icon-chevron-down ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1fml6tp < s1cfqird < sifyr2q < s1jucczu < s1wp4mbq"
+      },
+      {
+        "index": 1,
+        "class": "tabler-icon tabler-icon-search ",
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeAttr": "currentColor",
+        "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1 < strockt"
+      },
+      {
+        "index": 2,
+        "class": "tabler-icon tabler-icon-layout-sidebar-left-collapse ",
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeAttr": "currentColor",
+        "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1 < strockt"
+      },
+      {
+        "index": 3,
+        "class": "tabler-icon tabler-icon-home ",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor",
+        "context": "s1j1cjwt < s1uu8zwp < s1359mz0 < s1i3kk9u < sj5kk0d"
+      },
+      {
+        "index": 4,
+        "class": "tabler-icon tabler-icon-settings ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1j1cjwt < s1uu8zwp < s1359mz0 < s1i3kk9u < sj5kk0d"
+      },
+      {
+        "index": 5,
+        "class": "tabler-icon tabler-icon-chevron-right ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "var(--t-font-color-tertiary)",
+        "context": "s1gro1wk < s16oxxo6 < section-title-container.s1ii6tsv < s1cfqird < s1i3kk9u"
+      },
+      {
+        "index": 6,
+        "class": "tabler-icon tabler-icon-user ",
+        "stroke": "color(display-p3 0.234 0.343 0.801)",
+        "strokeAttr": "var(--t-color-blue10)",
+        "context": "s1gytbgq < s1eultq7 < navigation-drawer-item.ssah544 < s1jqciu < s1i3kk9u"
+      },
+      {
+        "index": 7,
+        "class": "tabler-icon tabler-icon-chevron-right ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "var(--t-font-color-tertiary)",
+        "context": "s1gro1wk < s16oxxo6 < section-title-container.s1ii6tsv < s1cfqird < s1i3kk9u"
+      },
+      {
+        "index": 8,
+        "class": "tabler-icon tabler-icon-tool ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1 < DIV"
+      },
+      {
+        "index": 9,
+        "class": "tabler-icon tabler-icon-user ",
+        "stroke": "color(display-p3 0.234 0.343 0.801)",
+        "strokeAttr": "var(--t-color-blue10)",
+        "context": "s9pz9l0 < s5vs2pt < skbu4f7 < s11skfdf < s9iz60d"
+      },
+      {
+        "index": 10,
+        "class": "tabler-icon tabler-icon-dots-vertical ",
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeAttr": "currentColor",
+        "context": "_icon_1qwl0_33 < _icon_1tycy_223 < _content_1tycy_208 < _button_1tycy_1._button_1qwl0_1 < DIV"
+      },
+      {
+        "index": 11,
+        "class": "tabler-icon tabler-icon-table ",
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeAttr": "currentColor",
+        "context": "s1nibxrs < sx5718n < s1cjc50x < ss5bjoo < si9z1zl"
+      },
+      {
+        "index": 12,
+        "class": "tabler-icon tabler-icon-chevron-down ",
+        "stroke": "color(display-p3 0.702 0.702 0.702)",
+        "strokeAttr": "currentColor",
+        "context": "s1oavrdv < sx5718n < s1cjc50x < ss5bjoo < si9z1zl"
+      },
+      {
+        "index": 13,
+        "class": "tabler-icon tabler-icon-user ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < header-cell.record-table-column-field-0 < s1jb8d3w"
+      },
+      {
+        "index": 14,
+        "class": "tabler-icon tabler-icon-mail ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-1"
+      },
+      {
+        "index": 15,
+        "class": "tabler-icon tabler-icon-creative-commons-sa ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-2"
+      },
+      {
+        "index": 16,
+        "class": "tabler-icon tabler-icon-building-skyscraper ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-3"
+      },
+      {
+        "index": 17,
+        "class": "tabler-icon tabler-icon-phone ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-4"
+      },
+      {
+        "index": 18,
+        "class": "tabler-icon tabler-icon-calendar ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-5"
+      },
+      {
+        "index": 19,
+        "class": "tabler-icon tabler-icon-briefcase ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-6"
+      },
+      {
+        "index": 20,
+        "class": "tabler-icon tabler-icon-brand-linkedin ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1huc87v < record-table-cell-content.spk8ud6 < DIV < s15hjodz < header-cell.record-table-column-field-7"
+      },
+      {
+        "index": 21,
+        "class": "tabler-icon tabler-icon-plus ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s153snif < sd8bg2s < header-cell.record-table-column-add-column-button < s1jb8d3w < s16b0281"
+      },
+      {
+        "index": 22,
+        "class": null,
+        "stroke": "none",
+        "strokeAttr": null,
+        "context": "icon.s19ruk3m < s1f5mhhy < table-cell.record-table-column-drag-and-drop < slojy2m < si3e5pu"
+      },
+      {
+        "index": 23,
+        "class": "tabler-icon tabler-icon-plus ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "color(display-p3 .6 .6 .6)",
+        "context": "s1rxj04e < s196h8oe < sr6iurn < s7zmklp < so46kut"
+      },
+      {
+        "index": 24,
+        "class": "tabler-icon tabler-icon-chevron-down ",
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "context": "s1ydfx95 < szxq27e < DIV < DIV < record-table-cell-content.sisn43w"
+      }
+    ],
+    "grid": {
+      "headers": [],
+      "rows": [],
+      "addNew": [
+        "Add New",
+        "Add New",
+        "Add New",
+        "Add New"
+      ],
+      "addNewRow": []
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "label": "nudge-port-3027-rebased",
-  "origin": "http://127.0.0.1:3027",
+  "label": "nudge-3000-icons",
+  "origin": "http://127.0.0.1:3000",
   "route": "/objects/people",
   "theme": "light",
   "authed": true,
@@ -24,7 +24,9 @@
       "tabler-icon-search": [],
       "tabler-icon-home": [],
       "tabler-icon-user": [],
-      "tabler-icon-table": []
+      "tabler-icon-table": [],
+      "tabler-icon-x": [],
+      "tabler-icon-settings": []
     },
     "svgs": [],
     "grid": {
@@ -83,13 +85,20 @@
       "tabler-icon-user": [
         {
           "index": 0,
+          "stroke": "color(display-p3 0.2 0.2 0.2)",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "strokeAttr": "currentColor",
+          "context": "user-avatar < header-actions < app-header < workspace-shell"
+        },
+        {
+          "index": 1,
           "stroke": "color(display-p3 0.234 0.343 0.801)",
           "color": "color(display-p3 0.4 0.4 0.4)",
           "strokeAttr": "var(--t-color-blue10)",
           "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer"
         },
         {
-          "index": 1,
+          "index": 2,
           "stroke": "color(display-p3 0.6 0.6 0.6)",
           "color": "color(display-p3 0.6 0.6 0.6)",
           "strokeAttr": "currentColor",
@@ -132,6 +141,16 @@
           "strokeAttr": "currentColor",
           "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root"
         }
+      ],
+      "tabler-icon-x": [],
+      "tabler-icon-settings": [
+        {
+          "index": 0,
+          "stroke": "color(display-p3 0.6 0.6 0.6)",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "strokeAttr": "var(--t-font-color-tertiary)",
+          "context": "drawer-item < drawer-bottom < navigation-drawer < workspace-shell"
+        }
       ]
     },
     "svgs": [
@@ -172,108 +191,108 @@
       },
       {
         "index": 5,
+        "class": "tabler-icon tabler-icon-user ",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor",
+        "context": "user-avatar < header-actions < app-header < workspace-shell < DIV"
+      },
+      {
+        "index": 6,
         "class": "tabler-icon tabler-icon-home ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "var(--t-font-color-tertiary)",
         "context": "drawer-item < drawer-nav < navigation-drawer < workspace-shell < DIV"
       },
       {
-        "index": 6,
+        "index": 7,
         "class": "tabler-icon tabler-icon-building-skyscraper ",
         "stroke": "color(display-p3 0.234 0.343 0.801)",
         "strokeAttr": "var(--t-color-blue10)",
         "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer < workspace-shell"
       },
       {
-        "index": 7,
+        "index": 8,
         "class": "tabler-icon tabler-icon-layout-dashboard ",
         "stroke": "color(display-p3 0.748 0.27 0.581)",
         "strokeAttr": "var(--t-color-pink10)",
         "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer < workspace-shell"
       },
       {
-        "index": 8,
+        "index": 9,
         "class": "tabler-icon tabler-icon-notes ",
         "stroke": "color(display-p3 0.275 0.599 0.542)",
         "strokeAttr": "var(--t-color-turquoise10)",
         "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer < workspace-shell"
       },
       {
-        "index": 9,
+        "index": 10,
         "class": "tabler-icon tabler-icon-target-arrow ",
         "stroke": "color(display-p3 0.798 0.294 0.285)",
         "strokeAttr": "var(--t-color-red10)",
         "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer < workspace-shell"
       },
       {
-        "index": 10,
+        "index": 11,
         "class": "tabler-icon tabler-icon-user ",
         "stroke": "color(display-p3 0.234 0.343 0.801)",
         "strokeAttr": "var(--t-color-blue10)",
         "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer < workspace-shell"
       },
       {
-        "index": 11,
+        "index": 12,
         "class": "tabler-icon tabler-icon-checkbox ",
         "stroke": "color(display-p3 0.275 0.599 0.542)",
         "strokeAttr": "var(--t-color-turquoise10)",
         "context": "drawer-item-icon < drawer-item < drawer-nav < navigation-drawer < workspace-shell"
       },
       {
-        "index": 12,
+        "index": 13,
         "class": "tabler-icon tabler-icon-dots ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "var(--t-font-color-tertiary)",
         "context": "drawer-item < drawer-nav < navigation-drawer < workspace-shell < DIV"
       },
       {
-        "index": 13,
+        "index": 14,
         "class": "tabler-icon tabler-icon-star ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "var(--t-font-color-tertiary)",
         "context": "drawer-item < drawer-nav < navigation-drawer < workspace-shell < DIV"
       },
       {
-        "index": 14,
+        "index": 15,
         "class": "tabler-icon tabler-icon-settings ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "var(--t-font-color-tertiary)",
         "context": "drawer-item < drawer-bottom < navigation-drawer < workspace-shell < DIV"
       },
       {
-        "index": 15,
+        "index": 16,
         "class": "tabler-icon tabler-icon-plus ",
         "stroke": "color(display-p3 0.276 0.384 0.837)",
         "strokeAttr": "currentColor",
         "context": "drawer-item.drawer-create < drawer-bottom < navigation-drawer < workspace-shell < DIV"
       },
       {
-        "index": 16,
+        "index": 17,
         "class": "tabler-icon tabler-icon-users ",
         "stroke": "color(display-p3 0.2 0.2 0.2)",
         "strokeAttr": "currentColor",
         "context": "record-title < record-index-header < record-index < workspace-main < workspace-shell"
       },
       {
-        "index": 17,
+        "index": 18,
         "class": "tabler-icon tabler-icon-table ",
         "stroke": "color(display-p3 0.4 0.4 0.4)",
         "strokeAttr": "currentColor",
         "context": "view-picker-trigger < view-picker < record-index-toolbar < record-index < workspace-main"
       },
       {
-        "index": 18,
+        "index": 19,
         "class": "tabler-icon tabler-icon-chevron-down ",
         "stroke": "color(display-p3 0.702 0.702 0.702)",
         "strokeAttr": "var(--t-color-gray8)",
         "context": "view-picker-trigger < view-picker < record-index-toolbar < record-index < workspace-main"
-      },
-      {
-        "index": 19,
-        "class": "tabler-icon tabler-icon-table ",
-        "stroke": "color(display-p3 0.2 0.2 0.2)",
-        "strokeAttr": "currentColor",
-        "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root < view-picker"
       },
       {
         "index": 20,
@@ -298,90 +317,97 @@
       },
       {
         "index": 23,
+        "class": "tabler-icon tabler-icon-table ",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor",
+        "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root < view-picker"
+      },
+      {
+        "index": 24,
         "class": "tabler-icon tabler-icon-check ",
         "stroke": "color(display-p3 0.2 0.2 0.2)",
         "strokeAttr": "currentColor",
         "context": "t-menu-itemEnd < t-menu-item < t-menu-content < t-menu-root < view-picker"
       },
       {
-        "index": 24,
+        "index": 25,
         "class": "tabler-icon tabler-icon-layout-kanban ",
         "stroke": "color(display-p3 0.2 0.2 0.2)",
         "strokeAttr": "currentColor",
         "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root < view-picker"
       },
       {
-        "index": 25,
-        "class": "tabler-icon tabler-icon-calendar ",
-        "stroke": "color(display-p3 0.2 0.2 0.2)",
-        "strokeAttr": "currentColor",
-        "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root < view-picker"
-      },
-      {
         "index": 26,
-        "class": "tabler-icon tabler-icon-layout-list ",
+        "class": "tabler-icon tabler-icon-calendar ",
         "stroke": "color(display-p3 0.2 0.2 0.2)",
         "strokeAttr": "currentColor",
         "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root < view-picker"
       },
       {
         "index": 27,
+        "class": "tabler-icon tabler-icon-layout-list ",
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor",
+        "context": "t-menu-itemStartIcon < t-menu-item < t-menu-content < t-menu-root < view-picker"
+      },
+      {
+        "index": 28,
         "class": "tabler-icon tabler-icon-user ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 28,
+        "index": 29,
         "class": "tabler-icon tabler-icon-mail ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 29,
+        "index": 30,
         "class": "tabler-icon tabler-icon-creative-commons-sa ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 30,
+        "index": 31,
         "class": "tabler-icon tabler-icon-building-skyscraper ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 31,
+        "index": 32,
         "class": "tabler-icon tabler-icon-phone ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 32,
+        "index": 33,
         "class": "tabler-icon tabler-icon-calendar ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 33,
+        "index": 34,
         "class": "tabler-icon tabler-icon-briefcase ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 34,
+        "index": 35,
         "class": "tabler-icon tabler-icon-brand-linkedin ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
         "context": "record-column-icon < record-header-title < record-header-cell < record-table-head < record-table"
       },
       {
-        "index": 35,
+        "index": 36,
         "class": "tabler-icon tabler-icon-plus ",
         "stroke": "color(display-p3 0.6 0.6 0.6)",
         "strokeAttr": "currentColor",
