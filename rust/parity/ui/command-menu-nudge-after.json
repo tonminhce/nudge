@@ -1,6 +1,6 @@
 {
   "label": "command-menu-nudge-after",
-  "mode": "nudge-after",
+  "mode": "nudge",
   "origin": "http://127.0.0.1:3118",
   "route": "/objects/people",
   "query": "acme",
@@ -8,11 +8,6 @@
   "attempts": [
     {
       "name": "search-button",
-      "open": false,
-      "kids": "13->13"
-    },
-    {
-      "name": "global-search",
       "open": true,
       "kids": "13->13"
     }
@@ -7111,18 +7106,13 @@
   },
   "summary": {
     "label": "command-menu-nudge-after",
-    "mode": "nudge-after",
+    "mode": "nudge",
     "origin": "http://127.0.0.1:3118",
     "route": "/objects/people",
     "opened": true,
     "attempts": [
       {
         "name": "search-button",
-        "open": false,
-        "kids": "13->13"
-      },
-      {
-        "name": "global-search",
         "open": true,
         "kids": "13->13"
       }
