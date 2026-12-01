@@ -1,6 +1,15 @@
 .record-table-aggregates .record-aggregate-cell {
   position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--t-spacing-1);
+  min-width: 0;
+  height: 32px;
   overflow: visible;
+  border-right: 1px solid var(--t-border-color-light);
+  background: var(--t-background-primary);
+  font-weight: var(--t-font-weight-regular);
   cursor: pointer;
 }
 
@@ -8,10 +17,38 @@
   background: var(--t-background-secondary);
 }
 
+.record-table-aggregates .record-aggregate-cell > .record-aggregate-label {
+  padding-left: var(--t-spacing-2);
+}
+
+.record-table-aggregates .record-aggregate-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t-font-color-secondary);
+}
+
+.record-table-aggregates .record-aggregate-computed {
+  flex: 1;
+  justify-content: space-between;
+  gap: var(--t-spacing-1);
+  padding-inline: var(--t-spacing-2);
+}
+
+.record-table-aggregates .record-aggregate-computed .record-aggregate-label {
+  padding-left: 0;
+}
+
+.record-table-aggregates .record-aggregate-computed .record-aggregate-value {
+  padding-right: 0;
+  text-align: right;
+}
+
 .record-aggregate-menu {
   position: absolute;
-  left: var(--t-spacing-2);
-  bottom: calc(100% + var(--t-spacing-1));
+  left: -1px;
+  top: 100%;
   z-index: var(--t-last-layer-z-index);
   overflow: visible;
 }

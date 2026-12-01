@@ -463,7 +463,8 @@ fn aggregate_footer_cell(
     field: FieldMetadata,
 ) -> AnyView {
     let is_open = Signal::derive(move || active_menu.get() == Some(index));
-    let toggle = move |_| {
+    let toggle = move |event| {
+        event.stop_propagation();
         active_menu.update(|open| {
             *open = if *open == Some(index) {
                 None
@@ -542,7 +543,7 @@ fn aggregate_footer_cell(
                 <span class="record-aggregate-menu">
                     <Menu
                         open=is_open
-                        placement=MenuPlacement::TopStart
+                        placement=MenuPlacement::BottomStart
                         aria_label="Aggregate operation"
                         on_close=on_close
                         on_select=on_select
