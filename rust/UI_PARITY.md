@@ -2877,3 +2877,76 @@ Two more entries for the open list above:
     (`RecordBoardColumnHeader.tsx:116`, used at `:258-268`); the port's number is the lane's record count from the
     records it already has (`record_views.rs:1248`), so a `count`/`sum` aggregate over a group
     larger than the fetched page needs a query the port does not issue.
+### Record filter/sort popover parity (feature/record-filters-sort lane, 2026-12-01)
+
+Measured live: reference `ws-17jjf9u2…:3001/objects/people` (real Twenty 2.61.0) against a
+bundle built from this worktree and served on a second server (`NODE_PORT=3127`,
+`NUDGE_FRONTEND_DIST`, token seeded per origin). Captures in `rust/parity/ui/filters-sort-*`
+(`capture-filters-sort.mjs`, compared by `diff-filters-sort.mjs`).
+
+Reference popover shape (ground truth):
+
+- Filter popover: a fixed 322px panel anchored under the trigger — header `Filter`, a search
+  input (`Search fields` placeholder), a `Visible fields` list (Name, Emails, Created by,
+  Company, Phones, Creation date, Job Title, Linkedin), a `Hidden fields` list (Avatar, Avatar
+  File, Deleted at, ID, Last update, Updated by), a `Search any field` row and an `Advanced
+  filter` row; choosing a field reveals an operator menu with human labels (`Contains`, …) and a
+  value editor. 196 DOM nodes.
+- Sort popover: header `Sort`, an `Ascending`/`Descending` direction control, and the same
+  Visible/Hidden field lists, each field a clickable row. 146 DOM nodes.
+- Filter/Sort/Options toolbar triggers: `padding 0 8px`, `border 1px solid transparent`,
+  `border-radius 16px`, height 24px, `color` font-secondary; while the popover is open the
+  trigger gets `background rgba(0,0,0,0.078)` and keeps the secondary text colour (not accent).
+
+Port shape before this lane:
+
+- Filter: an inline full-width `form.record-filter-bar` (`record_index.rs:2621`) with a search
+  input, per-rule `select`/`select`/`input` rows (`record_index.rs:353` `FilterRuleRow`), an
+  `Add filter` button and an `Apply` button — 8 DOM nodes. The operator `select` renders the raw
+  wire strings (`eq`, `contains`, …) as labels (`record_index.rs:440`).
+- Sort: a `select.record-sort` (`record_index.rs:2559`) with four canned options (`Name A-Z`,
+  `Name Z-A`, `Newest first`, `Oldest first`) — 6 DOM nodes.
+
+Ported in this lane (owned files only):
+
+- `crates/front-app/assets/record-filters.css` (new, imported last in
+  `crates/front-app/index.html`) overrides `.record-index-toolbar-button` to
+  `padding 0 var(--t-spacing-2)`, `border 1px solid transparent`, `border-radius 16px`, and
+  `.record-index-toolbar-button[data-active]` to `color var(--t-font-color-secondary)` +
+  `background color(display-p3 0 0 0 / 0.078)` (same background on `[data-active]:hover`),
+  replacing the prior accent-blue active state. The `data-active` flag tracks the popover-open
+  state (`record_index.rs:2774`, `record_index.rs:2777`), which matches the reference
+  open-highlight; an applied filter leaves the trigger plain on both sides (consistent with
+  `UI_PARITY.md:1206`).
+
+Node-pair / computed-style result (`diff-filters-sort.mjs`):
+
+- Filter trigger (closed): 6/10 props matched → 10/10 after.
+- Sort trigger (closed): 6/10 → 10/10.
+- Filter trigger (open/active): 4/10 → 10/10.
+- Popover interior node pairs unchanged: filter 8 (port) vs 196 (reference), sort 6 vs 146 — the
+  interior is DOM/copy, not style, so CSS cannot move these counts.
+
+Residuals, with the file:line that owns them (all in `crates/front-app/src/record_index.rs`,
+outside this lane's ownership — the popover DOM and copy are not in `record_filters.rs` /
+`record_order.rs`, which hold only the filter/order-by logic):
+
+1. Filter popover structure: field-list popover (header, `Search fields`, Visible/Hidden field
+   rows, `Search any field`, `Advanced filter`) vs the inline `form.record-filter-bar`
+   (`record_index.rs:2621`) and `FilterRuleRow` (`record_index.rs:353`).
+2. Sort popover structure: field-list popover + Ascending/Descending toggle vs the four-option
+   `select.record-sort` (`record_index.rs:2559`, options `record_index.rs:2614`).
+3. Operator labels: the port shows wire strings (`eq`, `contains`, …) because `FilterRuleRow`
+   renders `operator.as_str()` as the option text (`record_index.rs:440`); a human-label method
+   on `FilterOperator` would be dead code until `record_index.rs` consumes it.
+4. Field list contents: the reference enumerates visible + hidden fields; the port's operator
+   allow-list is metadata-driven (`record_filters.rs:94`) but the popover never lists fields.
+
+Gates: `cargo fmt --all` clean; `cargo test -j 2 -p nudge-front-app` 239 passed / 0 failed,
+warning-free. No Rust source changed (the owned logic modules needed no consumable edit); the
+lane's code change is the new CSS plus its `index.html` import.
+
+Environment notes: the port after-capture uses a private second server on `:3127` over the
+shared `nudge_ui_parity` DB (same APP_SECRET as `/tmp/nudge-server.env`), stopped by PID after
+capture; `:3000` was left running and untouched. Reference auth is the live welcome-form flow
+(`capture-filters-sort.mjs`), token re-minted with `/tmp/ref-login.py`.
