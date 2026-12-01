@@ -4274,22 +4274,47 @@ mod tests {
             value: String::from("Grace"),
             ..rule.clone()
         };
-        let base = load_signature("people", "", RecordSort::NameAsc, std::slice::from_ref(&rule));
+        let base = load_signature(
+            "people",
+            "",
+            RecordSort::NameAsc,
+            std::slice::from_ref(&rule),
+        );
         assert_eq!(
             base,
-            load_signature("people", "", RecordSort::NameAsc, std::slice::from_ref(&rule))
+            load_signature(
+                "people",
+                "",
+                RecordSort::NameAsc,
+                std::slice::from_ref(&rule)
+            )
         );
         assert_ne!(
             base,
-            load_signature("companies", "", RecordSort::NameAsc, std::slice::from_ref(&rule))
+            load_signature(
+                "companies",
+                "",
+                RecordSort::NameAsc,
+                std::slice::from_ref(&rule)
+            )
         );
         assert_ne!(
             base,
-            load_signature("people", "ada", RecordSort::NameAsc, std::slice::from_ref(&rule))
+            load_signature(
+                "people",
+                "ada",
+                RecordSort::NameAsc,
+                std::slice::from_ref(&rule)
+            )
         );
         assert_ne!(
             base,
-            load_signature("people", "", RecordSort::NameDesc, std::slice::from_ref(&rule))
+            load_signature(
+                "people",
+                "",
+                RecordSort::NameDesc,
+                std::slice::from_ref(&rule)
+            )
         );
         assert_ne!(base, load_signature("people", "", RecordSort::NameAsc, &[]));
         assert_ne!(
