@@ -15,8 +15,8 @@
       "btnWrap": ".auth-submit-row",
       "submit": ".auth-submit",
       "footer": ".auth-footer",
-      "privacy": "a[href*=\"privacy\"]",
-      "terms": "a[href*=\"terms\"]"
+      "privacy": ".auth-footer a[href*=\"privacy\"]",
+      "terms": ".auth-footer a[href*=\"terms\"]"
     },
     "settleMs": 900,
     "screenshot": true,
@@ -30,7 +30,7 @@
   },
   "document": {
     "title": "Sign in or Create an account",
-    "url": "http://127.0.0.1:3024/welcome",
+    "url": "http://127.0.0.1:3023/welcome",
     "scrollWidth": 1440,
     "scrollHeight": 900,
     "bodyBackground": "color(display-p3 0.114 0.114 0.114)",
@@ -43,14 +43,13 @@
       "tag": "SECTION",
       "text": "NWelcome, Nudge.ContinuePrivacy Policy•Terms of Service",
       "attributes": {
-        "class": "auth-card",
-        "aria-label": "Welcome to Nudge"
+        "class": "auth-card"
       },
       "rect": {
         "x": 500,
-        "y": 269.5,
+        "y": 268.484375,
         "width": 440,
-        "height": 362,
+        "height": 363.015625,
         "right": 500,
         "bottom": 268.5
       },
@@ -72,13 +71,13 @@
         "gridTemplateColumns": "none",
         "gridTemplateRows": "none",
         "width": "440px",
-        "height": "362px",
+        "height": "363.016px",
         "minWidth": "auto",
         "minHeight": "auto",
         "maxWidth": "none",
         "maxHeight": "none",
-        "margin": "269px 500px",
-        "padding": "15px 0px 0px",
+        "margin": "0px",
+        "padding": "0px",
         "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "borderRadius": "0px",
         "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
@@ -94,14 +93,14 @@
         "fontStyle": "normal",
         "lineHeight": "normal",
         "letterSpacing": "normal",
-        "textAlign": "center",
+        "textAlign": "start",
         "textDecoration": "none",
         "textTransform": "none",
         "whiteSpace": "normal",
         "overflow": "visible",
         "overflowX": "visible",
         "overflowY": "visible",
-        "transform": "matrix(1, 0, 0, 1, 0, 0.5)",
+        "transform": "none",
         "transition": "all",
         "animationName": "none",
         "animationDuration": "0s",
@@ -116,11 +115,11 @@
           "text": "N",
           "rect": {
             "x": 696,
-            "y": 284.5,
+            "y": 268.484375,
             "width": 48,
-            "height": 48,
+            "height": 80,
             "right": 696,
-            "bottom": 567.5
+            "bottom": 551.515625
           }
         },
         {
@@ -128,23 +127,23 @@
           "text": "Welcome, Nudge.",
           "rect": {
             "x": 634.03125,
-            "y": 388.5,
+            "y": 388.484375,
             "width": 171.921875,
-            "height": 56,
+            "height": 56.015625,
             "right": 634.046875,
             "bottom": 455.5
           }
         },
         {
-          "tag": "FORM",
+          "tag": "DIV",
           "text": "Continue",
           "rect": {
             "x": 500,
-            "y": 484.5,
+            "y": 468.5,
             "width": 440,
-            "height": 76,
+            "height": 124,
             "right": 500,
-            "bottom": 339.5
+            "bottom": 307.5
           }
         },
         {
@@ -174,20 +173,20 @@
       },
       "rect": {
         "x": 696,
-        "y": 284.5,
+        "y": 268.484375,
         "width": 48,
-        "height": 48,
+        "height": 80,
         "right": 696,
-        "bottom": 567.5
+        "bottom": 551.515625
       },
       "style": {
         "display": "block",
-        "position": "relative",
-        "inset": "0px",
-        "top": "0px",
-        "right": "0px",
-        "bottom": "0px",
-        "left": "0px",
+        "position": "static",
+        "inset": "auto",
+        "top": "auto",
+        "right": "auto",
+        "bottom": "auto",
+        "left": "auto",
         "zIndex": "auto",
         "flexDirection": "row",
         "flexWrap": "nowrap",
@@ -198,7 +197,7 @@
         "gridTemplateColumns": "none",
         "gridTemplateRows": "none",
         "width": "48px",
-        "height": "48px",
+        "height": "80px",
         "minWidth": "auto",
         "minHeight": "auto",
         "maxWidth": "none",
@@ -220,7 +219,7 @@
         "fontStyle": "normal",
         "lineHeight": "normal",
         "letterSpacing": "normal",
-        "textAlign": "center",
+        "textAlign": "start",
         "textDecoration": "none",
         "textTransform": "none",
         "whiteSpace": "normal",
@@ -238,27 +237,15 @@
       },
       "children": [
         {
-          "tag": "A",
-          "text": "",
-          "rect": {
-            "x": 696,
-            "y": 284.5,
-            "width": 48,
-            "height": 48,
-            "right": 696,
-            "bottom": 567.5
-          }
-        },
-        {
           "tag": "DIV",
           "text": "N",
           "rect": {
-            "x": 728,
-            "y": 316.5,
-            "width": 28,
-            "height": 28,
-            "right": 684,
-            "bottom": 555.5
+            "x": 696,
+            "y": 284.484375,
+            "width": 48,
+            "height": 48,
+            "right": 696,
+            "bottom": 567.515625
           }
         }
       ],
@@ -277,11 +264,11 @@
       },
       "rect": {
         "x": 696,
-        "y": 284.5,
+        "y": 284.484375,
         "width": 48,
         "height": 48,
         "right": 696,
-        "bottom": 567.5
+        "bottom": 567.515625
       },
       "style": {
         "display": "inline",
@@ -308,10 +295,10 @@
         "maxHeight": "none",
         "margin": "0px",
         "padding": "0px",
-        "border": "0px none rgb(0, 0, 238)",
+        "border": "0px none rgb(158, 158, 255)",
         "borderRadius": "0px",
-        "outline": "rgb(0, 0, 238) none 3px",
-        "color": "rgb(0, 0, 238)",
+        "outline": "rgb(158, 158, 255) none 3px",
+        "color": "rgb(158, 158, 255)",
         "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "backgroundImage": "none",
@@ -345,11 +332,11 @@
           "text": "",
           "rect": {
             "x": 696,
-            "y": 284.5,
+            "y": 284.484375,
             "width": 48,
             "height": 48,
             "right": 696,
-            "bottom": 567.5
+            "bottom": 567.515625
           }
         }
       ],
@@ -366,11 +353,11 @@
       },
       "rect": {
         "x": 728,
-        "y": 316.5,
+        "y": 316.484375,
         "width": 28,
         "height": 28,
         "right": 684,
-        "bottom": 555.5
+        "bottom": 555.515625
       },
       "style": {
         "display": "flex",
@@ -412,7 +399,7 @@
         "fontStyle": "normal",
         "lineHeight": "normal",
         "letterSpacing": "normal",
-        "textAlign": "center",
+        "textAlign": "start",
         "textDecoration": "none",
         "textTransform": "none",
         "whiteSpace": "normal",
@@ -430,15 +417,15 @@
       },
       "children": [
         {
-          "tag": "DIV",
+          "tag": "SPAN",
           "text": "N",
           "rect": {
             "x": 730,
-            "y": 318.5,
+            "y": 318.484375,
             "width": 24,
             "height": 24,
             "right": 686,
-            "bottom": 557.5
+            "bottom": 557.515625
           }
         }
       ],
@@ -448,7 +435,7 @@
     "badge": {
       "found": true,
       "matchCount": 1,
-      "tag": "DIV",
+      "tag": "SPAN",
       "text": "N",
       "attributes": {
         "style": "block-size: 24px; inline-size: 24px; font-size: 13px; --tw-avatar-color: var(--t-color-tomato12); --tw-avatar-background: var(--t-color-tomato4); --tw-avatar-border: none;",
@@ -458,11 +445,11 @@
       },
       "rect": {
         "x": 730,
-        "y": 318.5,
+        "y": 318.484375,
         "width": 24,
         "height": 24,
         "right": 686,
-        "bottom": 557.5
+        "bottom": 557.515625
       },
       "style": {
         "display": "flex",
@@ -526,11 +513,11 @@
           "text": "N",
           "rect": {
             "x": 737.078125,
-            "y": 322.5,
+            "y": 322.484375,
             "width": 9.84375,
             "height": 16,
             "right": 693.078125,
-            "bottom": 561.5
+            "bottom": 561.515625
           }
         }
       ],
@@ -548,11 +535,11 @@
       },
       "rect": {
         "x": 737.078125,
-        "y": 322.5,
+        "y": 322.484375,
         "width": 9.84375,
         "height": 16,
         "right": 693.078125,
-        "bottom": 561.5
+        "bottom": 561.515625
       },
       "style": {
         "display": "flex",
@@ -624,14 +611,14 @@
       },
       "rect": {
         "x": 634.03125,
-        "y": 388.5,
+        "y": 388.484375,
         "width": 171.921875,
-        "height": 56,
+        "height": 56.015625,
         "right": 634.046875,
         "bottom": 455.5
       },
       "style": {
-        "display": "flex",
+        "display": "block",
         "position": "static",
         "inset": "auto",
         "top": "auto",
@@ -641,19 +628,19 @@
         "zIndex": "auto",
         "flexDirection": "row",
         "flexWrap": "nowrap",
-        "alignItems": "center",
+        "alignItems": "normal",
         "alignSelf": "auto",
-        "justifyContent": "center",
+        "justifyContent": "normal",
         "gap": "normal",
         "gridTemplateColumns": "none",
         "gridTemplateRows": "none",
         "width": "171.922px",
-        "height": "56px",
+        "height": "56.0156px",
         "minWidth": "auto",
-        "minHeight": "56px",
+        "minHeight": "auto",
         "maxWidth": "none",
         "maxHeight": "none",
-        "margin": "56px 0px 0px",
+        "margin": "40px 0px 0px",
         "padding": "0px",
         "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "borderRadius": "0px",
@@ -668,9 +655,9 @@
         "fontSize": "13px",
         "fontWeight": "400",
         "fontStyle": "normal",
-        "lineHeight": "normal",
+        "lineHeight": "15.6px",
         "letterSpacing": "normal",
-        "textAlign": "center",
+        "textAlign": "start",
         "textDecoration": "none",
         "textTransform": "none",
         "whiteSpace": "normal",
@@ -815,11 +802,11 @@
         "gridTemplateRows": "none",
         "width": "440px",
         "height": "76px",
-        "minWidth": "auto",
-        "minHeight": "auto",
+        "minWidth": "0px",
+        "minHeight": "0px",
         "maxWidth": "100%",
         "maxHeight": "none",
-        "margin": "40px 0px 0px",
+        "margin": "0px",
         "padding": "0px",
         "border": "0px none color(display-p3 0.922 0.922 0.922)",
         "borderRadius": "0px",
@@ -955,7 +942,7 @@
       },
       "children": [
         {
-          "tag": "INPUT",
+          "tag": "DIV",
           "text": "",
           "rect": {
             "x": 500,
@@ -980,8 +967,7 @@
         "autocomplete": "email",
         "tabindex": "0",
         "value": "",
-        "placeholder": "Email",
-        "autofocus": ""
+        "placeholder": "Email"
       },
       "rect": {
         "x": 500,
@@ -1010,8 +996,8 @@
         "gridTemplateRows": "none",
         "width": "440px",
         "height": "32px",
-        "minWidth": "0px",
-        "minHeight": "0px",
+        "minWidth": "auto",
+        "minHeight": "auto",
         "maxWidth": "none",
         "maxHeight": "none",
         "margin": "0px",
@@ -1069,12 +1055,12 @@
       },
       "style": {
         "display": "block",
-        "position": "static",
-        "inset": "auto",
-        "top": "auto",
-        "right": "auto",
-        "bottom": "auto",
-        "left": "auto",
+        "position": "relative",
+        "inset": "0px",
+        "top": "0px",
+        "right": "0px",
+        "bottom": "0px",
+        "left": "0px",
         "zIndex": "auto",
         "flexDirection": "row",
         "flexWrap": "nowrap",
@@ -1275,7 +1261,7 @@
         "minHeight": "auto",
         "maxWidth": "100%",
         "maxHeight": "none",
-        "margin": "56px 0px 0px",
+        "margin": "0px",
         "padding": "0px",
         "border": "0px none color(display-p3 0.506 0.506 0.506)",
         "borderRadius": "0px",
