@@ -1,0 +1,80 @@
+{
+ "authenticated": true,
+ "capturedAt": "2026-12-01T20:46:50+0700",
+ "note": "fixed per-request cost on the cached entry path, release binary at defe1ff",
+ "origin": "http://127.0.0.1:3199",
+ "sample_plan": {
+  "concurrent_requests_per_worker": 10,
+  "concurrent_workers": 8,
+  "sequential_samples": 40,
+  "sequential_warmup": 10
+ },
+ "scenarios": {
+  "fixed_core_current_user": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 87.97,
+    "mean_ms": 18.41,
+    "p50_ms": 8.86,
+    "p95_ms": 65.16,
+    "p99_ms": 87.97,
+    "rps": 225.1
+   },
+   "query_chars": 52,
+   "sequential": {
+    "count": 40,
+    "max_ms": 56.5,
+    "mean_ms": 5.3,
+    "p50_ms": 3.6,
+    "p95_ms": 8.89,
+    "p99_ms": 56.5
+   },
+   "variables": {}
+  },
+  "fixed_typename": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 35.97,
+    "mean_ms": 3.74,
+    "p50_ms": 2.74,
+    "p95_ms": 5.92,
+    "p99_ms": 35.97,
+    "rps": 480.4
+   },
+   "query_chars": 35,
+   "sequential": {
+    "count": 40,
+    "max_ms": 8.79,
+    "mean_ms": 1.09,
+    "p50_ms": 0.89,
+    "p95_ms": 1.07,
+    "p99_ms": 8.79
+   },
+   "variables": {}
+  },
+  "fixed_unknown_root": {
+   "concurrent": {
+    "count": 80,
+    "failures": {
+     "graphql-errors": 80
+    },
+    "max_ms": 54.3,
+    "mean_ms": 6.2,
+    "p50_ms": 3.45,
+    "p95_ms": 46.6,
+    "p99_ms": 54.3,
+    "rps": 351.0
+   },
+   "query_chars": 56,
+   "sequential": {
+    "failures": {
+     "graphql-errors": 40
+    }
+   },
+   "variables": {}
+  }
+ },
+ "side": "nudge"
+}

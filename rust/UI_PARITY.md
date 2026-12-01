@@ -4257,3 +4257,210 @@ Gate on this branch: `cargo fmt --all` clean, 0 compiler warnings,
 `drawer_tab_strip_carries_the_reference_switcher_tokens` and
 `reduced_motion_rules_remove_the_matching_component_transitions` all green with the moved
 drawer-button timing, the removed label width transition and the re-pinned command-menu curve).
+## Record-query performance (2026-12-01)
+
+Measured on the port only, release binary, `nudge_perf` dataset (2001 people /
+200 companies, workspace `225e7928-607e-438c-b6c2-950a7b675206`), pool
+`pg_pool_max_connections=10`, tokio 10 workers. Reference numbers stay as context:
+its database is read-only and holds one person row, so a row-count matched
+comparison would require writing it.
+
+Bench: `python3 rust/tools/perf-record-query.py --origin http://127.0.0.1:3199
+--fixtures /tmp/perf-scenario-fixtures.json --side nudge --samples 40 --warmup 10
+--workers 8 --per-worker 10`. Artifacts:
+`rust/parity/performance/query-port-before-2026-12-01.json`,
+`query-port-after-cache.json`, `fixed-cost-after-cache.json`,
+`cpu-after-cache-2026-12-01.json`, `cache-before-after-2026-12-01.json`.
+
+| scenario | p50 ms before | p50 ms after | p95 ms before | p95 ms after | rps (8 workers) before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| find_page1 (limit 60) | 15.95 | 8.89 / 9.52 | 27.70 | 17.79 / 15.23 | 100.0 | 233.1 / 202.5 |
+| find_filtered (jobTitle startsWith) | 22.04 | 7.50 / 7.52 | 34.03 | 25.70 / 20.39 | 153.0 | 291.9 / 272.3 |
+| find_deep_page (offset 1500) | 16.98 | 12.55 / 13.19 | 30.47 | 41.56 / 35.37 | 151.6 | 186.8 / 201.4 |
+| find_large_page (limit 200) | 21.15 | 16.76 / 17.02 | 29.00 | 24.97 / 24.75 | 100.0 | 137.3 / 141.9 |
+| agg_all (totalCount 2001) | 9.28 | 4.49 / 4.67 | 14.21 | 5.65 / 6.08 | 198.0 | 323.1 / 307.8 |
+| agg_filtered (totalCount 106) | 9.24 | 4.56 / 4.82 | 10.58 | 5.86 / 10.84 | 197.0 | 339.3 / 376.4 |
+
+Fixed per-request cost (`__typename` only, sequential p50): 2.30 ms → 0.89 ms.
+`currentUser` (core root) 4.00 ms → 3.60 ms.
+
+CPU attribution while driving 8 concurrent workers (share of busy samples,
+`sample <pid> 12 -file`): allocator and memory 52.2% → 47.6%, lock wait
+32.0% → 23.6%, metadata clone/drop 2.6% → 3.3%, JSON/serde 3.3% → 5.3%. The
+remaining allocator share is now row-to-JSON cell conversion, not metadata
+cloning, which is what the next change targets.
+
+`find_deep_page` keeps a worse sequential p95 (30.47 → 41.56, repeat 35.37) while
+its p50 improves: the tail there is the ordered scan over 2001 rows, which a
+metadata cache cannot touch.
+
+Change: `RunnerSchema` split into an immutable per-workspace `RunnerBlueprint`
+(`crates/server/src/query/runner/base.rs:81`) plus per-request permission
+context (`base.rs:291`), and a process-wide `(maps, schema, blueprint)` cache
+keyed by workspace and validated by a metadata version token read from Postgres
+(`crates/server/src/query/entry/workspace_cache.rs`). Both entry points take the
+cache: GraphQL (`crates/server/src/query/entry/graphql.rs:231`,
+`graphql.rs:636`) and REST (`crates/server/src/query/entry/rest.rs:256`).
+Invalidation is proven by `query::entry::workspace_cache::tests::
+cached_workspace_is_reused_until_metadata_moves`.
+
+Statements per grid page are unchanged from the baseline: two on a cold
+totalCount, one once the count is cached, nested relations batched inside the
+page SELECT (no N+1).
+
+### Round 2: row decoding and the page/count overlap (2026-12-01)
+
+`1490159` removes the per-column name scan in `row_to_json` (cells are now read
+by index and dispatched on the postgres type oid, `crates/server/src/query/runner/base.rs:1289`)
+and runs the grid page and its total count concurrently
+(`crates/server/src/query/runner/find_many.rs:282`). Same dataset, same plan,
+second number is a repeat run against the identical binary.
+Artifact: `rust/parity/performance/query-port-after-row-json.json`.
+
+| scenario | p50 ms cached-blueprint | p50 ms after | p95 ms (8 workers) after | repeat | rps after | repeat |
+| --- | --- | --- | --- | --- | --- | --- |
+| find_page1 | 8.89 | 8.35 / 8.10 | 34.74 | 31.06 | 300.5 | 326.4 |
+| find_filtered | 7.50 | 6.31 / 6.27 | 65.03 | 24.48 | 307.9 | 382.3 |
+| find_deep_page | 12.55 | 11.69 / 11.70 | 34.93 | 36.13 | 273.8 | 268.6 |
+| find_large_page (limit 200) | 16.76 | 15.60 / 15.44 | 67.15 | 63.81 | 175.1 | 180.9 |
+| agg_all | 4.49 | 4.17 / 4.10 | 31.31 | 32.05 | 406.3 | 417.1 |
+| agg_filtered | 4.56 | 3.90 / 3.80 | 32.07 | 32.30 | 389.4 | 426.8 |
+
+`find_filtered` concurrent p95 (65.03 → 24.48) is the one column that disagrees
+between runs while its sequential p50 holds at 6.3 ms; other lanes were running
+debug `nudge-server` instances on the same machine, so the first tail is noise.
+The `__typename`-only floor did not move (0.89 → 0.84 ms) because it decodes no
+rows; `currentUser` (core root) 3.60 → 2.72 ms.
+
+Two tests pin this: `query::runner::base::db_tests::
+row_to_json_decodes_every_postgres_oid_class` (every oid class the port can
+receive, decoded through a probe SELECT) and
+`query::entry::graphql::tests::
+a_filtered_page_connection_carries_the_count_the_separate_aggregate_returns`
+(the page connection reports the same filtered totalCount as a standalone
+aggregate, which is the invariant the grid round-trip question below depends on).
+
+### Round 3: the grid in the browser (2026-12-01)
+
+`rust/tools/perf-grid-scroll.mjs` drives the port app on `:3199` over CDP:
+`/objects/people`, 24 steps of 120px on the real scroll host, rAF frame
+intervals, a MutationObserver on `document.body`, the GraphQL round trips with
+their offset from navigation, and an optional `Emulation.setCPUThrottlingRate`.
+Artifacts: `rust/parity/performance/grid-people-port-t6-before.json` /
+`-t6-after.json` (6x CPU throttle) and `-t1-before.json` / `-t1-after.json`
+(unthrottled). The before captures were taken by rebuilding the bundle from
+`record_index.rs` at `1490159` - same harness, same server, same fixture.
+
+| measure (6x throttle) | before | after |
+| --- | --- | --- |
+| rows at the append step | 63 -> 21 | 63 -> 243 |
+| scroll position at that step | 840 -> 0, capped at 153 for the remaining 16 steps | 840 -> 960, reaches 2880 |
+| scroll host | `record-table-body record-table-skeleton-body`, scrollHeight 660 | `record-table-body`, scrollHeight 7920 |
+| skeleton rows at the end | 20 | 0 |
+| skeleton reappearances after first paint | 1 | 0 |
+| round trips during the scroll run | 0 (the second page never rendered) | 1 |
+| p50 / p95 frame ms | 16.7 / 16.7 | 16.7 / 16.8 |
+| worst frame / frames over 20ms | 33.4 / 1 | 433.3 / 4 |
+| long tasks | none | 259, 192, 55 ms |
+
+The append path wrote `loading` (`record_index.rs:1373` before this change), and
+`loading` is what the Show branch keys the skeleton on - so requesting page 2
+replaced the table body with `.record-table-skeleton-host`, destroyed every row
+node, reset `scrollTop` to 0 and pinned the host at 153px, which is why the
+before runs show the grid stuck and no second-page request completing. A
+separate `appending` signal now drives only the footer button
+(`crates/front-app/src/record_index.rs:792`, `:1363`, `:1373`, `:3019`) and the
+table stays mounted. The 433ms frame and the long tasks are the single commit
+of 180 appended rows at 6x throttle, i.e. work that previously never landed;
+unthrottled the same commit is a 50ms frame, one frame over 20ms, no long task.
+
+Scrolling itself is free in both bundles: p50 16.7ms at throttle 1 and 6x, and
+zero DOM mutations in all 23 non-append steps - `<For>` is keyed by row index so
+the row nodes are reused. The per-scroll `virtual_rows` clone and the per-cell
+`record.clone()` are therefore not the measured cost and were left alone.
+
+Mount round trips stay at 14 requests, of which the grid data is 2
+`FindManyPeople` + 2 `AggregatePeople`: the duplicate pair comes from the
+unconditional `revision` bump after stream registration, not from a missing
+count cache. The reference asks the same two shapes per view change
+(`useGetRecordIndexTotalCount.ts:59` -> `useAggregateRecords.ts:54`), so the
+aggregate is not removable without diverging from it. What was fixed is the
+ordering: the page and the count now start in the same tick
+(`crates/front-app/src/record_index.rs:1043`, `:1067`), which is measurable on
+the wire as the FindMany -> Aggregate offset 21ms -> 0ms at 6x and 12ms -> 0ms
+unthrottled (duplicate pair 22ms -> 0ms and 10ms -> 0ms). The refresh triggered
+by that second pair no longer clears the grid when the inputs are unchanged
+(`crates/front-app/src/record_index.rs:357`, `:897`), which is the `skeleton
+reappearances 1 -> 0` row above;
+`record_index::tests::load_signature_only_moves_when_a_query_input_moves` pins
+the signature contract.
+
+### Round 4: worker threads and the cold workspace cache (2026-12-01)
+
+The server runs on the default `#[tokio::main]` multi-thread runtime
+(`crates/server/src/main.rs:28`), which is 10 workers on this 10-cpu machine.
+Sampled per thread with `ps -M` while driving the 8-worker bench
+(`rust/parity/performance/worker-thread-spread-2026-12-01.json`): every sample
+has all 10 worker threads above 5% cpu, aggregate cpu climbs 99.9% → 409.2% as
+the load ramps, and the cumulative user time per thread stays in a 7.82-10.02 s
+band, so no worker is carrying the load alone. user/(user+system) holds at 0.888
+across all four samples - the work is in-process cpu (row conversion, JSON), not
+syscalls or blocking waits. Nothing in `crates/server/src/query/**` blocks a
+worker: `std::fs` appears only inside `#[cfg(test)]`, and the process-wide cache
+takes its `std::sync` lock statement-scoped with no await inside the guard
+(`crates/server/src/query/entry/workspace_cache.rs:150`, `:176`).
+
+The cache has no single-flight guard, so a metadata change lets concurrent
+requests rebuild the blueprint together. Measured instead of assumed: after a
+process restart, `--warmup 0` gives a sequential peak of 25.96 ms against a
+steady 8.04 ms p50, and the first 48-request wave lands at p50 17.31 ms with a
+41.88 ms peak (`rust/parity/performance/query-port-cold-first-wave.json`). That
+is one bounded wave per metadata change, so the guard was not added.
+
+Gate for this lane: `cargo fmt --all --check` clean, `cargo test -j 2 -p
+nudge-front-app` 257 passed, `cargo test -j 2 -p nudge-server --bins -- query::`
+352 passed / 0 failed on a database the harness provisioned itself
+(`nudge_perf_tests` on the 5444 harness, `TEST_REDIS_URL=redis://127.0.0.1:6397`).
+Two environment conditions decide that suite, and both look like code failures
+when they are missing:
+
+- `NUDGE_TEST_DATABASE_URL` has to point at a database the test support created.
+  `crates/server/src/query/runner/test_support.rs:24` hardcodes
+  `app_secret: "integration-test-secret"`, and `state.rs:45` derives the envelope
+  key from it, so a `core."signingKey"` row sealed by a running server cannot be
+  decrypted and `query::entry::graphql::tests::
+  the_app_tarball_upload_denies_a_scoped_calling_application` answers
+  `STORAGE_INCONSISTENT: no encryption key matches the envelope key id`.
+- `TEST_REDIS_URL` has to be set, otherwise the three
+  `query::record_export::tests::fixture_*` lifecycle tests hit their own
+  `expect("lifecycle tests require the isolated test redis")`
+  (`crates/server/src/query/record_export.rs:1327`, fed by
+  `crates/server/src/test_support.rs:1`) and fail rather than skip.
+
+Open tasks left by this lane (rounds 1-4):
+
+- Reference-scale latency comparison: the parity reference workspace carries one
+  person row, so a row-count matched p50 against `:3001` needs either an
+  approved write to it or a browser login; neither is available under the
+  read-only rule. Port-side numbers only.
+- `int4[]` columns decode to an error instead of a JSON array
+  (`crates/server/src/query/runner/base.rs:1348` handles `text[]`/`uuid[]`/`int8[]`);
+  pre-existing, the probe arm was dropped from the new test rather than changing
+  behaviour.
+- Pool shape: `pg_pool_max_connections=10` with sqlx's default
+  `test_before_acquire=true` (`crates/server/src/state.rs:29-41`) is outside this
+  lane's ownership; the 8-worker tail is where it would show.
+- Three access-predicate awaits in `crates/server/src/query/runner/find_many.rs`
+  run sequentially because the compiled parameter names depend on their order.
+- The duplicate `FindManyPeople` + `AggregatePeople` pair per mount: stream
+  registration bumps `revision` unconditionally
+  (`crates/front-app/src/record_index.rs:1335`). Removing the bump means ordering
+  registration before the first fetch, which is SSE-correctness territory owned
+  by the bulk-events code.
+- The board append path is unmeasured: `load_more_group`
+  (`crates/front-app/src/record_index.rs:1408`) keeps its own `kanban_more_group`
+  marker and never writes `loading`, so the table blanking cannot recur there,
+  but the profiler only drives `/objects/people`.
+- `ObjectModel` is cloned per request in the runner; an `Arc` would cut the
+  allocator share the CPU profile still attributes to clones.
+

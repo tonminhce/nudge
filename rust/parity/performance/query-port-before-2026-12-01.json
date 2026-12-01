@@ -1,0 +1,245 @@
+{
+ "authenticated": true,
+ "capturedAt": "2026-12-01T20:15:26+0700",
+ "note": "release binary feature/perf-measure, nudge_perf dataset 2001 people / 200 companies, pool max=10",
+ "origin": "http://127.0.0.1:3199",
+ "sample_plan": {
+  "concurrent_requests_per_worker": 10,
+  "concurrent_workers": 8,
+  "sequential_samples": 40,
+  "sequential_warmup": 10
+ },
+ "scenarios": {
+  "agg_all": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 61.97,
+    "mean_ms": 32.07,
+    "p50_ms": 30.97,
+    "p95_ms": 52.12,
+    "p99_ms": 61.97,
+    "rps": 198.0
+   },
+   "query_chars": 92,
+   "result_rows_or_total_count": 2001,
+   "sequential": {
+    "count": 40,
+    "max_ms": 37.85,
+    "mean_ms": 10.29,
+    "p50_ms": 9.28,
+    "p95_ms": 14.21,
+    "p99_ms": 37.85
+   },
+   "variables": {
+    "filter": {}
+   }
+  },
+  "agg_filtered": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 53.88,
+    "mean_ms": 32.34,
+    "p50_ms": 32.55,
+    "p95_ms": 46.98,
+    "p99_ms": 53.88,
+    "rps": 197.0
+   },
+   "query_chars": 92,
+   "result_rows_or_total_count": 106,
+   "sequential": {
+    "count": 40,
+    "max_ms": 11.05,
+    "mean_ms": 9.33,
+    "p50_ms": 9.24,
+    "p95_ms": 10.58,
+    "p99_ms": 11.05
+   },
+   "variables": {
+    "filter": {
+     "jobTitle": {
+      "startsWith": "Role 3"
+     }
+    }
+   }
+  },
+  "find_deep_page": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 68.41,
+    "mean_ms": 42.71,
+    "p50_ms": 42.21,
+    "p95_ms": 60.21,
+    "p99_ms": 68.41,
+    "rps": 151.6
+   },
+   "query_chars": 1210,
+   "result_rows_or_total_count": 60,
+   "sequential": {
+    "count": 40,
+    "max_ms": 38.84,
+    "mean_ms": 17.82,
+    "p50_ms": 16.98,
+    "p95_ms": 30.47,
+    "p99_ms": 38.84
+   },
+   "variables": {
+    "filter": {},
+    "lastCursor": null,
+    "limit": 60,
+    "offset": 1500,
+    "orderBy": [
+     {
+      "name": {
+       "firstName": "AscNullsLast"
+      }
+     },
+     {
+      "name": {
+       "lastName": "AscNullsLast"
+      }
+     },
+     {
+      "position": "AscNullsFirst"
+     }
+    ]
+   }
+  },
+  "find_filtered": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 126.27,
+    "mean_ms": 44.25,
+    "p50_ms": 39.62,
+    "p95_ms": 105.29,
+    "p99_ms": 126.27,
+    "rps": 153.0
+   },
+   "query_chars": 1210,
+   "result_rows_or_total_count": 60,
+   "sequential": {
+    "count": 40,
+    "max_ms": 37.27,
+    "mean_ms": 21.23,
+    "p50_ms": 22.04,
+    "p95_ms": 34.03,
+    "p99_ms": 37.27
+   },
+   "variables": {
+    "filter": {
+     "jobTitle": {
+      "startsWith": "Role 3"
+     }
+    },
+    "lastCursor": null,
+    "limit": 60,
+    "offset": 0,
+    "orderBy": [
+     {
+      "name": {
+       "firstName": "AscNullsLast"
+      }
+     },
+     {
+      "name": {
+       "lastName": "AscNullsLast"
+      }
+     },
+     {
+      "position": "AscNullsFirst"
+     }
+    ]
+   }
+  },
+  "find_large_page": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 131.84,
+    "mean_ms": 69.21,
+    "p50_ms": 67.13,
+    "p95_ms": 101.13,
+    "p99_ms": 131.84,
+    "rps": 100.0
+   },
+   "query_chars": 1210,
+   "result_rows_or_total_count": 200,
+   "sequential": {
+    "count": 40,
+    "max_ms": 29.06,
+    "mean_ms": 21.93,
+    "p50_ms": 21.15,
+    "p95_ms": 29.0,
+    "p99_ms": 29.06
+   },
+   "variables": {
+    "filter": {},
+    "lastCursor": null,
+    "limit": 200,
+    "offset": 0,
+    "orderBy": [
+     {
+      "name": {
+       "firstName": "AscNullsLast"
+      }
+     },
+     {
+      "name": {
+       "lastName": "AscNullsLast"
+      }
+     },
+     {
+      "position": "AscNullsFirst"
+     }
+    ]
+   }
+  },
+  "find_page1": {
+   "concurrent": {
+    "count": 80,
+    "failures": {},
+    "max_ms": 141.74,
+    "mean_ms": 65.2,
+    "p50_ms": 57.96,
+    "p95_ms": 106.25,
+    "p99_ms": 141.74,
+    "rps": 100.0
+   },
+   "query_chars": 1210,
+   "result_rows_or_total_count": 60,
+   "sequential": {
+    "count": 40,
+    "max_ms": 45.87,
+    "mean_ms": 17.54,
+    "p50_ms": 15.95,
+    "p95_ms": 27.7,
+    "p99_ms": 45.87
+   },
+   "variables": {
+    "filter": {},
+    "lastCursor": null,
+    "limit": 60,
+    "offset": 0,
+    "orderBy": [
+     {
+      "name": {
+       "firstName": "AscNullsLast"
+      }
+     },
+     {
+      "name": {
+       "lastName": "AscNullsLast"
+      }
+     },
+     {
+      "position": "AscNullsFirst"
+     }
+    ]
+   }
+  }
+ },
+ "side": "nudge"
+}

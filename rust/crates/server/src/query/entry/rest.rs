@@ -20,6 +20,7 @@ use uuid::Uuid;
 
 use crate::auth::error::AuthError;
 use crate::auth::middleware::AuthContext;
+#[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
 use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::flat::FlatWorkspaceMaps;
@@ -29,6 +30,7 @@ use crate::metadata::names::pascal_case;
 use crate::permissions::records_permissions_for_auth;
 use crate::permissions::PermissionError;
 use crate::query::cursor::decode_cursor;
+use crate::query::entry::workspace_cache;
 use crate::query::runner::aggregate::Aggregate;
 use crate::query::runner::aggregate::AggregateOperation;
 use crate::query::runner::create_many_with_event_snapshots;
@@ -51,7 +53,6 @@ use crate::query::runner::GroupByOrder;
 use crate::query::runner::MergeManyArgs;
 use crate::query::runner::NestedRelationSelection;
 use crate::query::runner::RunnerSchema;
-use crate::query::runner::RunnerValidationMetadata;
 use crate::query::runner::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 use crate::state::AppState;
 
@@ -237,71 +238,32 @@ async fn rest_endpoint(
         .response();
     };
 
-    let maps = match load_flat_maps(&state, workspace_id).await {
-        Ok(maps) => maps,
+    let cached = match workspace_cache::cached_workspace(&state, workspace_id).await {
+        Ok(cached) => cached,
         Err(error) => return RestError::internal(error.message.clone()).response(),
     };
-    let schema = WorkspaceSchema::build(&maps);
+    let maps = cached.maps();
+    let schema = cached.schema();
     let permissions = match records_permissions_for_auth(&state, &auth).await {
         Ok(permissions) => permissions,
         Err(error) => return rest_permission_error(error).response(),
     };
-    let runner_schema = Arc::new(match permissions {
-        Some(permissions) => {
-            match RunnerSchema::build_for_rest_with_permissions_and_validation_rules(
-                &workspace_id,
-                schema.objects(),
-                &maps.field_metadata_maps,
-                &maps.index_metadata_maps,
-                permissions,
-                auth.workspace_member_id,
-                RunnerValidationMetadata {
-                    validation_rules: &maps.validation_rules,
-                    field_options: &maps.field_metadata_option_maps,
-                    workspace_custom_application_universal_identifier: maps
-                        .workspace_custom_application_universal_identifier
-                        .as_deref(),
-                },
-            ) {
-                Ok(built) => built
-                    .with_user_workspace_id(auth.user_workspace_id)
-                    .with_application_id(
-                        auth.application
-                            .as_ref()
-                            .map(|application| application.application_id),
-                    )
-                    .with_application_auth(
-                        auth.token_type == crate::auth::jwt_service::TokenType::Application,
-                    ),
-                Err(error) => return RestError::internal(error.message().to_string()).response(),
-            }
-        }
-        None => match RunnerSchema::build_with_validation_rules(
-            &workspace_id,
-            schema.objects(),
-            &maps.field_metadata_maps,
-            &maps.index_metadata_maps,
-            RunnerValidationMetadata {
-                validation_rules: &maps.validation_rules,
-                field_options: &maps.field_metadata_option_maps,
-                workspace_custom_application_universal_identifier: maps
-                    .workspace_custom_application_universal_identifier
-                    .as_deref(),
-            },
-        ) {
-            Ok(built) => built
-                .with_user_workspace_id(auth.user_workspace_id)
-                .with_application_id(
-                    auth.application
-                        .as_ref()
-                        .map(|application| application.application_id),
-                )
-                .with_application_auth(
-                    auth.token_type == crate::auth::jwt_service::TokenType::Application,
-                ),
-            Err(error) => return RestError::internal(error.message().to_string()).response(),
-        },
-    });
+    let mask_unreadable = permissions.is_some();
+    let runner_schema = Arc::new(
+        RunnerSchema::from_blueprint(
+            cached.blueprint(),
+            permissions,
+            mask_unreadable,
+            auth.workspace_member_id,
+        )
+        .with_user_workspace_id(auth.user_workspace_id)
+        .with_application_id(
+            auth.application
+                .as_ref()
+                .map(|application| application.application_id),
+        )
+        .with_application_auth(auth.token_type == crate::auth::jwt_service::TokenType::Application),
+    );
     let path_parts = path
         .split('/')
         .filter(|part| !part.is_empty())

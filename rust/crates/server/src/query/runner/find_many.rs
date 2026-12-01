@@ -279,7 +279,17 @@ pub async fn find_many(
 
     let compiled = crate::query::compile::compile_named_parameters(&sql, &parameter_map)
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
-    let raw_rows = execute_json_rows(pool, &compiled.text, &compiled.values).await?;
+    let (raw_rows, total_count) = if include_total_count {
+        let page = execute_json_rows(pool, &compiled.text, &compiled.values);
+        let count = count_matching_records(pool, &from_sql, &total_where_sql, &parameter_map);
+        let (rows, total) = tokio::try_join!(page, count)?;
+        (rows, Some(total))
+    } else {
+        (
+            execute_json_rows(pool, &compiled.text, &compiled.values).await?,
+            None,
+        )
+    };
     let page = build_cursor_page(
         raw_rows,
         page_size,
@@ -325,12 +335,6 @@ pub async fn find_many(
         &crate::query::cursor::encode_cursor_data,
     );
     let records = format_result_rows(model, &mapped_columns, &page.items)?;
-
-    let total_count = if include_total_count {
-        Some(count_matching_records(pool, &from_sql, &total_where_sql, &parameter_map).await?)
-    } else {
-        None
-    };
     let mut result = FindManyResult {
         records,
         page_info,

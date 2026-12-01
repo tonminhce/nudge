@@ -1,0 +1,338 @@
+{
+  "authenticated": true,
+  "capturedAt": "2026-12-01T21:01:56+0700",
+  "note": "release binary feature/perf-measure at 1490159 (oid row decode + page/count overlapped), nudge_perf dataset 2001 people / 200 companies, pool max=10",
+  "origin": "http://127.0.0.1:3199",
+  "sample_plan": {
+    "concurrent_requests_per_worker": 10,
+    "concurrent_workers": 8,
+    "sequential_samples": 40,
+    "sequential_warmup": 10
+  },
+  "scenarios": {
+    "agg_all": {
+      "concurrent": {
+        "count": 80,
+        "failures": {},
+        "max_ms": 35.94,
+        "mean_ms": 11.34,
+        "p50_ms": 8.4,
+        "p95_ms": 31.31,
+        "p99_ms": 35.94,
+        "rps": 406.3
+      },
+      "query_chars": 92,
+      "result_rows_or_total_count": 2001,
+      "sequential": {
+        "count": 40,
+        "max_ms": 4.55,
+        "mean_ms": 4.18,
+        "p50_ms": 4.17,
+        "p95_ms": 4.36,
+        "p99_ms": 4.55
+      },
+      "variables": {
+        "filter": {}
+      }
+    },
+    "agg_filtered": {
+      "concurrent": {
+        "count": 80,
+        "failures": {},
+        "max_ms": 38.49,
+        "mean_ms": 10.93,
+        "p50_ms": 9.19,
+        "p95_ms": 32.07,
+        "p99_ms": 38.49,
+        "rps": 389.4
+      },
+      "query_chars": 92,
+      "result_rows_or_total_count": 106,
+      "sequential": {
+        "count": 40,
+        "max_ms": 4.35,
+        "mean_ms": 3.92,
+        "p50_ms": 3.9,
+        "p95_ms": 4.32,
+        "p99_ms": 4.35
+      },
+      "variables": {
+        "filter": {
+          "jobTitle": {
+            "startsWith": "Role 3"
+          }
+        }
+      }
+    },
+    "find_deep_page": {
+      "concurrent": {
+        "count": 80,
+        "failures": {},
+        "max_ms": 39.0,
+        "mean_ms": 21.18,
+        "p50_ms": 19.81,
+        "p95_ms": 34.93,
+        "p99_ms": 39.0,
+        "rps": 273.8
+      },
+      "query_chars": 1210,
+      "result_rows_or_total_count": 60,
+      "sequential": {
+        "count": 40,
+        "max_ms": 32.86,
+        "mean_ms": 12.6,
+        "p50_ms": 11.69,
+        "p95_ms": 25.77,
+        "p99_ms": 32.86
+      },
+      "variables": {
+        "filter": {},
+        "lastCursor": null,
+        "limit": 60,
+        "offset": 1500,
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ]
+      }
+    },
+    "find_filtered": {
+      "concurrent": {
+        "count": 80,
+        "failures": {},
+        "max_ms": 68.47,
+        "mean_ms": 17.3,
+        "p50_ms": 13.27,
+        "p95_ms": 65.03,
+        "p99_ms": 68.47,
+        "rps": 307.9
+      },
+      "query_chars": 1210,
+      "result_rows_or_total_count": 60,
+      "sequential": {
+        "count": 40,
+        "max_ms": 28.15,
+        "mean_ms": 7.22,
+        "p50_ms": 6.31,
+        "p95_ms": 22.14,
+        "p99_ms": 28.15
+      },
+      "variables": {
+        "filter": {
+          "jobTitle": {
+            "startsWith": "Role 3"
+          }
+        },
+        "lastCursor": null,
+        "limit": 60,
+        "offset": 0,
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ]
+      }
+    },
+    "find_large_page": {
+      "concurrent": {
+        "count": 80,
+        "failures": {},
+        "max_ms": 97.26,
+        "mean_ms": 35.98,
+        "p50_ms": 33.09,
+        "p95_ms": 67.15,
+        "p99_ms": 97.26,
+        "rps": 175.1
+      },
+      "query_chars": 1210,
+      "result_rows_or_total_count": 200,
+      "sequential": {
+        "count": 40,
+        "max_ms": 28.67,
+        "mean_ms": 16.59,
+        "p50_ms": 15.6,
+        "p95_ms": 23.4,
+        "p99_ms": 28.67
+      },
+      "variables": {
+        "filter": {},
+        "lastCursor": null,
+        "limit": 200,
+        "offset": 0,
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ]
+      }
+    },
+    "find_page1": {
+      "concurrent": {
+        "count": 80,
+        "failures": {},
+        "max_ms": 37.03,
+        "mean_ms": 18.7,
+        "p50_ms": 17.86,
+        "p95_ms": 34.74,
+        "p99_ms": 37.03,
+        "rps": 300.5
+      },
+      "query_chars": 1210,
+      "result_rows_or_total_count": 60,
+      "sequential": {
+        "count": 40,
+        "max_ms": 28.46,
+        "mean_ms": 8.8,
+        "p50_ms": 8.35,
+        "p95_ms": 8.71,
+        "p99_ms": 28.46
+      },
+      "variables": {
+        "filter": {},
+        "lastCursor": null,
+        "limit": 60,
+        "offset": 0,
+        "orderBy": [
+          {
+            "name": {
+              "firstName": "AscNullsLast"
+            }
+          },
+          {
+            "name": {
+              "lastName": "AscNullsLast"
+            }
+          },
+          {
+            "position": "AscNullsFirst"
+          }
+        ]
+      }
+    }
+  },
+  "side": "nudge",
+  "comparison": {
+    "baselineArtifact": "parity/performance/query-port-after-cache.json",
+    "baselineCommit": "defe1ff",
+    "changeCommit": "1490159",
+    "scenarios": {
+      "agg_all": {
+        "sequentialP50MsBefore": 4.49,
+        "sequentialP50MsAfter": 4.17,
+        "sequentialP50MsRepeat": 4.1,
+        "concurrentRpsBefore": 323.1,
+        "concurrentRpsAfter": 406.3,
+        "concurrentRpsRepeat": 417.1,
+        "concurrentP95MsBefore": 37.37,
+        "concurrentP95MsAfter": 31.31,
+        "concurrentP95MsRepeat": 32.05
+      },
+      "agg_filtered": {
+        "sequentialP50MsBefore": 4.56,
+        "sequentialP50MsAfter": 3.9,
+        "sequentialP50MsRepeat": 3.8,
+        "concurrentRpsBefore": 339.3,
+        "concurrentRpsAfter": 389.4,
+        "concurrentRpsRepeat": 426.8,
+        "concurrentP95MsBefore": 39.59,
+        "concurrentP95MsAfter": 32.07,
+        "concurrentP95MsRepeat": 32.3
+      },
+      "find_deep_page": {
+        "sequentialP50MsBefore": 12.55,
+        "sequentialP50MsAfter": 11.69,
+        "sequentialP50MsRepeat": 11.7,
+        "concurrentRpsBefore": 186.8,
+        "concurrentRpsAfter": 273.8,
+        "concurrentRpsRepeat": 268.6,
+        "concurrentP95MsBefore": 43.92,
+        "concurrentP95MsAfter": 34.93,
+        "concurrentP95MsRepeat": 36.13
+      },
+      "find_filtered": {
+        "sequentialP50MsBefore": 7.5,
+        "sequentialP50MsAfter": 6.31,
+        "sequentialP50MsRepeat": 6.27,
+        "concurrentRpsBefore": 291.9,
+        "concurrentRpsAfter": 307.9,
+        "concurrentRpsRepeat": 382.3,
+        "concurrentP95MsBefore": 30.99,
+        "concurrentP95MsAfter": 65.03,
+        "concurrentP95MsRepeat": 24.48
+      },
+      "find_large_page": {
+        "sequentialP50MsBefore": 16.76,
+        "sequentialP50MsAfter": 15.6,
+        "sequentialP50MsRepeat": 15.44,
+        "concurrentRpsBefore": 137.3,
+        "concurrentRpsAfter": 175.1,
+        "concurrentRpsRepeat": 180.9,
+        "concurrentP95MsBefore": 69.66,
+        "concurrentP95MsAfter": 67.15,
+        "concurrentP95MsRepeat": 63.81
+      },
+      "find_page1": {
+        "sequentialP50MsBefore": 8.89,
+        "sequentialP50MsAfter": 8.35,
+        "sequentialP50MsRepeat": 8.1,
+        "concurrentRpsBefore": 233.1,
+        "concurrentRpsAfter": 300.5,
+        "concurrentRpsRepeat": 326.4,
+        "concurrentP95MsBefore": 43.85,
+        "concurrentP95MsAfter": 34.74,
+        "concurrentP95MsRepeat": 31.06
+      }
+    },
+    "fixedCostSequentialP50Ms": {
+      "fixed_core_current_user": {
+        "before": 3.6,
+        "after": 2.72
+      },
+      "fixed_typename": {
+        "before": 0.89,
+        "after": 0.84
+      },
+      "fixed_unknown_root": {
+        "before": null,
+        "after": null
+      }
+    },
+    "fixedCostNote": "fixed_unknown_root always errors so only the concurrent column is comparable; the sequential estimator reports no sample for it in either capture. The __typename-only request stays at ~0.84 ms, which is the per-request floor this lane did not move.",
+    "noiseCheck": "find_filtered reported concurrent p95 65.03 ms in the first run and 24.48 ms in the repeat run against the identical binary; its sequential p50 was 6.31 and 6.27 ms, so the first tail is measurement noise from other nudge-server processes sharing the machine, not a regression.",
+    "caveats": [
+      "other lanes ran debug nudge-server instances concurrently on the same M4, so absolute tails carry that noise",
+      "find_deep_page concurrent p95 is still above the pre-cache baseline (30.47 ms on 2026-12-01) because its tail is the ordered offset scan rather than the removed fixed cost"
+    ]
+  }
+}

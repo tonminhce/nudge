@@ -78,11 +78,40 @@ struct RunnerBuildOptions<'a> {
     workspace_member_id: Option<Uuid>,
 }
 
-pub struct RunnerSchema {
+pub struct RunnerBlueprint {
     objects_by_name: HashMap<String, ObjectModel>,
     objects_by_id: HashMap<Uuid, ObjectModel>,
     fields_by_id: HashMap<Uuid, FlatFieldMetadata>,
     validation_rules_by_object_id: HashMap<Uuid, Vec<FlatValidationRule>>,
+}
+
+impl RunnerBlueprint {
+    pub fn object(&self, name_singular: &str) -> Option<&ObjectModel> {
+        self.objects_by_name.get(name_singular)
+    }
+
+    pub fn object_by_id(&self, id: &Uuid) -> Option<&ObjectModel> {
+        self.objects_by_id.get(id)
+    }
+
+    pub fn objects(&self) -> impl Iterator<Item = &ObjectModel> + '_ {
+        self.objects_by_name.values()
+    }
+
+    pub fn field_metadata(&self, field_metadata_id: Uuid) -> Option<&FlatFieldMetadata> {
+        self.fields_by_id.get(&field_metadata_id)
+    }
+
+    pub fn validation_rules_for_object(&self, object_metadata_id: Uuid) -> &[FlatValidationRule] {
+        self.validation_rules_by_object_id
+            .get(&object_metadata_id)
+            .map(Vec::as_slice)
+            .unwrap_or_default()
+    }
+}
+
+pub struct RunnerSchema {
+    blueprint: Arc<RunnerBlueprint>,
     records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
     mask_unreadable_fields: bool,
     workspace_member_id: Option<Uuid>,
@@ -245,6 +274,44 @@ impl RunnerSchema {
         indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
         options: RunnerBuildOptions<'_>,
     ) -> Result<Self, RunnerError> {
+        let blueprint =
+            Self::build_blueprint(workspace_id, objects, fields, indexes, options.validation)?;
+
+        Ok(Self {
+            blueprint,
+            records_permissions: options.records_permissions,
+            mask_unreadable_fields: options.mask_unreadable_fields,
+            workspace_member_id: options.workspace_member_id,
+            user_workspace_id: None,
+            application_id: None,
+            application_auth: false,
+        })
+    }
+
+    pub fn from_blueprint(
+        blueprint: Arc<RunnerBlueprint>,
+        records_permissions: Option<crate::permissions::RoleRecordsPermissions>,
+        mask_unreadable_fields: bool,
+        workspace_member_id: Option<Uuid>,
+    ) -> Self {
+        Self {
+            blueprint,
+            records_permissions,
+            mask_unreadable_fields,
+            workspace_member_id,
+            user_workspace_id: None,
+            application_id: None,
+            application_auth: false,
+        }
+    }
+
+    pub fn build_blueprint(
+        workspace_id: &Uuid,
+        objects: &[FlatObjectMetadata],
+        fields: &FlatEntityMaps<FlatFieldMetadata>,
+        indexes: &FlatEntityMaps<crate::metadata::flat::FlatIndexMetadata>,
+        validation: RunnerValidationMetadata<'_>,
+    ) -> Result<Arc<RunnerBlueprint>, RunnerError> {
         let mut objects_by_name = HashMap::new();
         let mut objects_by_id = HashMap::new();
         let mut fields_by_id = HashMap::new();
@@ -252,8 +319,7 @@ impl RunnerSchema {
         let mut validation_rules_by_object_id: HashMap<Uuid, Vec<FlatValidationRule>> =
             HashMap::new();
 
-        for validation_rule in options
-            .validation
+        for validation_rule in validation
             .validation_rules
             .iter()
             .filter(|rule| rule.is_active)
@@ -325,10 +391,8 @@ impl RunnerSchema {
                     let mut resolved_field = field.clone();
                     if let Some(options) = resolved_field_options(
                         field,
-                        options.validation.field_options,
-                        options
-                            .validation
-                            .workspace_custom_application_universal_identifier,
+                        validation.field_options,
+                        validation.workspace_custom_application_universal_identifier,
                     ) {
                         resolved_field.options = Some(options);
                     }
@@ -350,18 +414,12 @@ impl RunnerSchema {
             objects_by_id.insert(object.id, model);
         }
 
-        Ok(Self {
+        Ok(Arc::new(RunnerBlueprint {
             objects_by_name,
             objects_by_id,
             fields_by_id,
             validation_rules_by_object_id,
-            records_permissions: options.records_permissions,
-            mask_unreadable_fields: options.mask_unreadable_fields,
-            workspace_member_id: options.workspace_member_id,
-            user_workspace_id: None,
-            application_id: None,
-            application_auth: false,
-        })
+        }))
     }
 
     pub fn with_user_workspace_id(mut self, user_workspace_id: Option<Uuid>) -> Self {
@@ -436,14 +494,12 @@ impl RunnerSchema {
     }
 
     pub fn field_metadata(&self, field_metadata_id: Uuid) -> Option<&FlatFieldMetadata> {
-        self.fields_by_id.get(&field_metadata_id)
+        self.blueprint.field_metadata(field_metadata_id)
     }
 
     pub fn validation_rules_for_object(&self, object_metadata_id: Uuid) -> &[FlatValidationRule] {
-        self.validation_rules_by_object_id
-            .get(&object_metadata_id)
-            .map(Vec::as_slice)
-            .unwrap_or_default()
+        self.blueprint
+            .validation_rules_for_object(object_metadata_id)
     }
 
     pub fn is_field_unreadable(&self, object_metadata_id: Uuid, field_metadata_id: Uuid) -> bool {
@@ -473,18 +529,18 @@ impl RunnerSchema {
     }
 
     pub fn object(&self, name_singular: &str) -> Result<&ObjectModel, RunnerError> {
-        self.objects_by_name
-            .get(name_singular)
+        self.blueprint
+            .object(name_singular)
             .ok_or_else(|| RunnerError::unknown_object(name_singular))
     }
 
     pub fn objects(&self) -> impl Iterator<Item = &ObjectModel> + '_ {
-        self.objects_by_name.values()
+        self.blueprint.objects()
     }
 
     pub fn object_by_id(&self, id: &Uuid) -> Result<&ObjectModel, RunnerError> {
-        self.objects_by_id
-            .get(id)
+        self.blueprint
+            .object_by_id(id)
             .ok_or_else(|| RunnerError::unknown_object(&id.to_string()))
     }
 
@@ -749,7 +805,7 @@ impl Selection {
 
 impl FilterSchema for RunnerSchema {
     fn lookup(&self, object_name: &str, key: &str) -> Option<FilterKeyInfo> {
-        let model = self.objects_by_name.get(object_name)?;
+        let model = self.blueprint.object(object_name)?;
 
         if let Some(column) = model.shape.column(key) {
             if column.composite_parent_field_name.is_none()
@@ -776,7 +832,7 @@ impl FilterSchema for RunnerSchema {
 
         if let Some(relation) = relation_shape {
             let target_id = relation.target_object_metadata_id?;
-            let child = self.objects_by_id.get(&target_id)?;
+            let child = self.blueprint.object_by_id(&target_id)?;
             let to_many = relation.relation_type != RelationType::ManyToOne;
             let join_column = relation
                 .join_column_name
@@ -1233,54 +1289,100 @@ pub fn raw_json_text(value: &Value) -> String {
 pub fn row_to_json(
     row: &sqlx::postgres::PgRow,
 ) -> Result<serde_json::Map<String, Value>, RunnerError> {
-    let mut record = serde_json::Map::new();
+    let columns = row.columns();
+    let mut record = serde_json::Map::with_capacity(columns.len());
 
-    for column in row.columns() {
-        let name = column.name();
-        let value = json_cell(row, name)?;
-        record.insert(name.to_string(), value);
+    for (index, column) in columns.iter().enumerate() {
+        record.insert(column.name().to_string(), json_cell_at(row, index)?);
     }
 
     Ok(record)
 }
 
 pub(crate) fn json_cell(row: &sqlx::postgres::PgRow, name: &str) -> Result<Value, RunnerError> {
-    let raw = row.try_get_raw(name).map_err(RunnerError::database)?;
+    let Some(index) = row
+        .columns()
+        .iter()
+        .position(|column| column.name() == name)
+    else {
+        return Err(RunnerError::database(sqlx::Error::ColumnNotFound(
+            name.to_string(),
+        )));
+    };
+
+    json_cell_at(row, index)
+}
+
+fn cell_kind(info: &sqlx::postgres::PgTypeInfo) -> &str {
+    let Some(oid) = info.oid() else {
+        return info.name();
+    };
+
+    match oid.0 {
+        16 => "BOOL",
+        21 => "INT2",
+        23 => "INT4",
+        20 => "INT8",
+        700 => "FLOAT4",
+        701 => "FLOAT8",
+        25 => "TEXT",
+        1043 => "VARCHAR",
+        1042 => "CHAR",
+        19 => "NAME",
+        2950 => "UUID",
+        1082 => "DATE",
+        1083 => "TIME",
+        1114 => "TIMESTAMP",
+        1184 => "TIMESTAMPTZ",
+        114 => "JSON",
+        3802 => "JSONB",
+        17 => "BYTEA",
+        1009 => "TEXT[]",
+        2951 => "UUID[]",
+        1007 => "INT4[]",
+        1016 => "INT8[]",
+        _ => info.name(),
+    }
+}
+
+fn json_cell_at(row: &sqlx::postgres::PgRow, index: usize) -> Result<Value, RunnerError> {
+    let raw = row.try_get_raw(index).map_err(RunnerError::database)?;
 
     if raw.is_null() {
         return Ok(Value::Null);
     }
 
-    let kind = raw.type_info().name().to_string();
-    let value = match kind.as_str() {
-        "BOOL" => row.try_get::<bool, _>(name).map(Value::Bool),
-        "INT2" => row.try_get::<i16, _>(name).map(|v| number(v as i64)),
-        "INT4" => row.try_get::<i32, _>(name).map(|v| number(v as i64)),
-        "INT8" => row.try_get::<i64, _>(name).map(number),
+    let type_info = raw.type_info();
+    let kind = cell_kind(&type_info);
+    let value = match kind {
+        "BOOL" => row.try_get::<bool, _>(index).map(Value::Bool),
+        "INT2" => row.try_get::<i16, _>(index).map(|v| number(v as i64)),
+        "INT4" => row.try_get::<i32, _>(index).map(|v| number(v as i64)),
+        "INT8" => row.try_get::<i64, _>(index).map(number),
         "FLOAT4" => row
-            .try_get::<f32, _>(name)
+            .try_get::<f32, _>(index)
             .map(|value| number_f64(value as f64)),
-        "FLOAT8" => row.try_get::<f64, _>(name).map(number_f64),
+        "FLOAT8" => row.try_get::<f64, _>(index).map(number_f64),
         "TEXT" | "VARCHAR" | "CHAR" | "NAME" | "CITEXT" | "UNKNOWN" => {
-            row.try_get::<String, _>(name).map(Value::String)
+            row.try_get::<String, _>(index).map(Value::String)
         }
         "UUID" => row
-            .try_get::<Uuid, _>(name)
+            .try_get::<Uuid, _>(index)
             .map(|v| Value::String(v.to_string())),
         "DATE" => row
-            .try_get::<chrono::NaiveDate, _>(name)
+            .try_get::<chrono::NaiveDate, _>(index)
             .map(|v| Value::String(v.to_string())),
         "TIME" => row
-            .try_get::<chrono::NaiveTime, _>(name)
+            .try_get::<chrono::NaiveTime, _>(index)
             .map(|v| Value::String(v.to_string())),
         "TIMESTAMP" => row
-            .try_get::<chrono::NaiveDateTime, _>(name)
+            .try_get::<chrono::NaiveDateTime, _>(index)
             .map(|v| Value::String(v.to_string())),
         "TIMESTAMPTZ" => row
-            .try_get::<chrono::DateTime<chrono::Utc>, _>(name)
+            .try_get::<chrono::DateTime<chrono::Utc>, _>(index)
             .map(|v| Value::String(v.to_rfc3339_opts(chrono::SecondsFormat::Millis, true))),
-        "JSON" | "JSONB" => row.try_get::<Value, _>(name),
-        "BYTEA" => row.try_get::<Vec<u8>, _>(name).map(|v| {
+        "JSON" | "JSONB" => row.try_get::<Value, _>(index),
+        "BYTEA" => row.try_get::<Vec<u8>, _>(index).map(|v| {
             Value::String(
                 v.iter()
                     .map(|byte| format!("{byte:02x}"))
@@ -1288,9 +1390,9 @@ pub(crate) fn json_cell(row: &sqlx::postgres::PgRow, name: &str) -> Result<Value
             )
         }),
         "TEXT[]" => row
-            .try_get::<Vec<String>, _>(name)
+            .try_get::<Vec<String>, _>(index)
             .map(|items| Value::Array(items.into_iter().map(Value::String).collect())),
-        "UUID[]" => row.try_get::<Vec<Uuid>, _>(name).map(|items| {
+        "UUID[]" => row.try_get::<Vec<Uuid>, _>(index).map(|items| {
             Value::Array(
                 items
                     .into_iter()
@@ -1299,9 +1401,9 @@ pub(crate) fn json_cell(row: &sqlx::postgres::PgRow, name: &str) -> Result<Value
             )
         }),
         "INT4[]" | "INT8[]" => row
-            .try_get::<Vec<i64>, _>(name)
+            .try_get::<Vec<i64>, _>(index)
             .map(|items| Value::Array(items.into_iter().map(number).collect())),
-        _ => row.try_get::<String, _>(name).map(Value::String),
+        _ => row.try_get::<String, _>(index).map(Value::String),
     };
 
     value.map_err(RunnerError::database)
@@ -1863,5 +1965,95 @@ mod tests {
 
         assert!(resolved_field_options(&text, &FlatEntityMaps::default(), None).is_none());
         assert!(resolved_field_options(&empty, &FlatEntityMaps::default(), None).is_none());
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+    use serde_json::json;
+
+    const PROBE_SQL: &str = r#"
+        SELECT
+            true AS flag,
+            7::smallint AS small_int,
+            42::integer AS plain_int,
+            9007199254740991::bigint AS big_int,
+            1.5::real AS single,
+            2.25::double precision AS double,
+            'text'::text AS txt,
+            'varchar'::varchar(16) AS varchar_col,
+            'c'::char(2) AS bpchar_col,
+            'nm'::name AS name_col,
+            '225e7928-607e-438c-b6c2-950a7b675206'::uuid AS uuid_col,
+            '2026-01-02'::date AS date_col,
+            '03:04:05'::time AS time_col,
+            '2026-01-02 03:04:05'::timestamp AS timestamp_col,
+            '2026-01-02 03:04:05+00'::timestamptz AS timestamptz_col,
+            '{"a":1}'::json AS json_col,
+            '{"b":2}'::jsonb AS jsonb_col,
+            '\x00ff'::bytea AS bytea_col,
+            ARRAY['a','b']::text[] AS text_array,
+            ARRAY['225e7928-607e-438c-b6c2-950a7b675206']::uuid[] AS uuid_array,
+            ARRAY[3,4]::bigint[] AS bigint_array,
+            NULL::text AS missing
+    "#;
+
+    #[tokio::test]
+    async fn row_to_json_decodes_every_postgres_oid_class() -> Result<(), RunnerError> {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return Ok(());
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(2)
+            .connect(&url)
+            .await
+            .map_err(RunnerError::database)?;
+        let mut rows = execute_json_rows(&pool, PROBE_SQL, &[]).await?;
+        let row = rows.pop().expect("one decoded probe row");
+
+        assert_eq!(row["flag"], json!(true));
+        assert_eq!(row["small_int"], json!(7));
+        assert_eq!(row["plain_int"], json!(42));
+        assert_eq!(row["big_int"], json!(9007199254740991i64));
+        assert_eq!(row["single"], json!(1.5));
+        assert_eq!(row["double"], json!(2.25));
+        assert_eq!(row["txt"], json!("text"));
+        assert_eq!(row["varchar_col"], json!("varchar"));
+        assert_eq!(row["bpchar_col"], json!("c "));
+        assert_eq!(row["name_col"], json!("nm"));
+        assert_eq!(
+            row["uuid_col"],
+            json!("225e7928-607e-438c-b6c2-950a7b675206")
+        );
+        assert_eq!(row["date_col"], json!("2026-01-02"));
+        assert_eq!(row["time_col"], json!("03:04:05"));
+        assert_eq!(row["timestamp_col"], json!("2026-01-02 03:04:05"));
+        assert_eq!(row["timestamptz_col"], json!("2026-01-02T03:04:05.000Z"));
+        assert_eq!(row["json_col"], json!({"a": 1}));
+        assert_eq!(row["jsonb_col"], json!({"b": 2}));
+        assert_eq!(row["bytea_col"], json!("00ff"));
+        assert_eq!(row["text_array"], json!(["a", "b"]));
+        assert_eq!(
+            row["uuid_array"],
+            json!(["225e7928-607e-438c-b6c2-950a7b675206"])
+        );
+        assert_eq!(row["bigint_array"], json!([3, 4]));
+        assert_eq!(row["missing"], Value::Null);
+
+        let named = sqlx::query("SELECT 1 AS only_column")
+            .fetch_one(&pool)
+            .await
+            .map_err(RunnerError::database)?;
+        let error = json_cell(&named, "absent_column").expect_err("absent column must fail");
+        assert!(matches!(
+            error,
+            RunnerError::Database(message) if message.contains("absent_column")
+        ));
+
+        pool.close().await;
+        Ok(())
     }
 }

@@ -1,0 +1,151 @@
+{
+ "capturedAt": "2026-12-01T20:50:00+0700",
+ "change": "defe1ff Serve GraphQL and REST from a cached per-workspace runner blueprint",
+ "dataset": {
+  "database": "nudge_perf",
+  "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206",
+  "schema": "workspace_2190d9uoeg8tjf8kgv258ik1y",
+  "people": 2001,
+  "companies": 200,
+  "peopleWithCompany": 2000,
+  "jobTitleBuckets": 19
+ },
+ "server": "release binary, same process configuration (pool max=10, tokio workers=10)",
+ "latency": {
+  "agg_all": {
+   "p50MsBefore": 9.28,
+   "p50MsAfter": 4.49,
+   "p95MsBefore": 14.21,
+   "p95MsAfter": 5.65,
+   "rps8Before": 198.0,
+   "rps8After": 323.1,
+   "concurrentP95MsBefore": 52.12,
+   "concurrentP95MsAfter": 37.37
+  },
+  "agg_filtered": {
+   "p50MsBefore": 9.24,
+   "p50MsAfter": 4.56,
+   "p95MsBefore": 10.58,
+   "p95MsAfter": 5.86,
+   "rps8Before": 197.0,
+   "rps8After": 339.3,
+   "concurrentP95MsBefore": 46.98,
+   "concurrentP95MsAfter": 39.59
+  },
+  "find_deep_page": {
+   "p50MsBefore": 16.98,
+   "p50MsAfter": 12.55,
+   "p95MsBefore": 30.47,
+   "p95MsAfter": 41.56,
+   "rps8Before": 151.6,
+   "rps8After": 186.8,
+   "concurrentP95MsBefore": 60.21,
+   "concurrentP95MsAfter": 43.92
+  },
+  "find_filtered": {
+   "p50MsBefore": 22.04,
+   "p50MsAfter": 7.5,
+   "p95MsBefore": 34.03,
+   "p95MsAfter": 25.7,
+   "rps8Before": 153.0,
+   "rps8After": 291.9,
+   "concurrentP95MsBefore": 105.29,
+   "concurrentP95MsAfter": 30.99
+  },
+  "find_large_page": {
+   "p50MsBefore": 21.15,
+   "p50MsAfter": 16.76,
+   "p95MsBefore": 29.0,
+   "p95MsAfter": 24.97,
+   "rps8Before": 100.0,
+   "rps8After": 137.3,
+   "concurrentP95MsBefore": 101.13,
+   "concurrentP95MsAfter": 69.66
+  },
+  "find_page1": {
+   "p50MsBefore": 15.95,
+   "p50MsAfter": 8.89,
+   "p95MsBefore": 27.7,
+   "p95MsAfter": 17.79,
+   "rps8Before": 100.0,
+   "rps8After": 233.1,
+   "concurrentP95MsBefore": 106.25,
+   "concurrentP95MsAfter": 43.85
+  }
+ },
+ "fixedCostMs": {
+  "graphqlTypenameOnly": {
+   "before": 2.3,
+   "after": 0.89
+  },
+  "graphqlCoreCurrentUser": {
+   "before": 4.0,
+   "after": 3.6
+  },
+  "graphqlUnknownRootConcurrentP50": {
+   "before": 2.24,
+   "after": 3.45
+  },
+  "note": "typename-only and core currentUser are sequential p50 in both runs; the unknown-root probe only produces errors so its latency comes from the concurrent phase in both runs"
+ },
+ "cpuAttributionPercentOfBusy": {
+  "allocatorAndMemory": {
+   "before": 52.2,
+   "after": 47.6
+  },
+  "lockWait": {
+   "before": 32.0,
+   "after": 23.6
+  },
+  "metadataCloneAndDrop": {
+   "before": 2.6,
+   "after": 3.3
+  },
+  "jsonSerde": {
+   "before": 3.3,
+   "after": 5.3
+  }
+ },
+ "cpuBusySamples": {
+  "before": 45264,
+  "after": 13616,
+  "note": "before profile drove 8 workers x 10 requests, after profile drove 8 workers x 130 requests, so only the shares and the throughput-normalized latency are comparable"
+ },
+ "method": "same fixtures, same sample plan (40 sequential samples, 10 warmup, 8 workers x 10 requests) against the nudge_perf dataset",
+ "repeatRun": {
+  "agg_all": {
+   "p50Ms": 4.67,
+   "p95Ms": 6.08,
+   "rps8": 307.8
+  },
+  "agg_filtered": {
+   "p50Ms": 4.82,
+   "p95Ms": 10.84,
+   "rps8": 376.4
+  },
+  "find_deep_page": {
+   "p50Ms": 13.19,
+   "p95Ms": 35.37,
+   "rps8": 201.4
+  },
+  "find_filtered": {
+   "p50Ms": 7.52,
+   "p95Ms": 20.39,
+   "rps8": 272.3
+  },
+  "find_large_page": {
+   "p50Ms": 17.02,
+   "p95Ms": 24.75,
+   "rps8": 141.9
+  },
+  "find_page1": {
+   "p50Ms": 9.52,
+   "p95Ms": 15.23,
+   "rps8": 202.5
+  }
+ },
+ "caveats": [
+  "find_deep_page (offset 1500) keeps a higher sequential p95 after the change (30.47 -> 41.56, repeat 35.37) while its p50 improves 16.98 -> 12.55; the tail there is the ordered scan, which the cache does not touch",
+  "reference-side latency was not re-measured: its database is read-only and holds one person row, so a row-count matched comparison would require writing the reference"
+ ]
+}

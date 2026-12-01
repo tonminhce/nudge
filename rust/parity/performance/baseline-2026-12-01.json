@@ -1,0 +1,73 @@
+{
+  "capturedAt": "2026-12-01T20:20:00+0700",
+  "dataset": {
+    "database": "nudge_perf",
+    "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206",
+    "schema": "workspace_2190d9uoeg8tjf8kgv258ik1y",
+    "people": 2001,
+    "companies": 200,
+    "peopleWithCompany": 2000,
+    "jobTitleBuckets": 19
+  },
+  "server": {
+    "binary": ".worktrees/perf-measure/rust/target/release/nudge-server",
+    "commit": "463efb2",
+    "buildProfile": "release",
+    "port": 3199,
+    "poolMaxConnections": 10,
+    "tokioWorkers": 10,
+    "machine": "Apple M4, 10 cores"
+  },
+  "reference": {
+    "binary": "Twenty 2.61.0 node server on :3001",
+    "dataset": "1 person row (reference database is read-only, cannot be scaled)",
+    "aggregatePeopleP50Ms": 14.7,
+    "findManyPeopleP50Ms": 17.28,
+    "note": "context only, not a row-count-matched comparison"
+  },
+  "latencyMs": {
+    "find_page1": { "p50": 15.95, "p95": 27.7, "p99": 45.87, "concurrentRps8": 100.0, "concurrentP95Ms": 106.25, "rows": 60 },
+    "find_filtered": { "p50": 22.04, "p95": 34.03, "p99": 37.27, "concurrentRps8": 153.0, "concurrentP95Ms": 105.29, "rows": 60 },
+    "find_deep_page": { "p50": 16.98, "p95": 30.47, "p99": 38.84, "concurrentRps8": 151.6, "concurrentP95Ms": 60.21, "rows": 60 },
+    "find_large_page": { "p50": 21.15, "p95": 29.0, "p99": 29.06, "concurrentRps8": 100.0, "concurrentP95Ms": 101.13, "rows": 200 },
+    "agg_all": { "p50": 9.28, "p95": 14.21, "p99": 37.85, "concurrentRps8": 198.0, "concurrentP95Ms": 52.12, "totalCount": 2001 },
+    "agg_filtered": { "p50": 9.24, "p95": 10.58, "p99": 11.05, "concurrentRps8": 197.0, "concurrentP95Ms": 46.98, "totalCount": 106 }
+  },
+  "fixedCostMs": {
+    "graphqlTypenameOnly": 2.3,
+    "graphqlUnknownRoot": 2.24,
+    "graphqlCoreCurrentUser": 4.0,
+    "interpretation": "auth + body parse + full FlatWorkspaceMaps clone + WorkspaceSchema::build + classification"
+  },
+  "statementsPerRequest": {
+    "find_page1": ["SELECT publicKey FROM core.signingKey (first request only)", "main page SELECT", "count(*) SELECT"],
+    "find_filtered": ["main page SELECT", "count(*) SELECT"],
+    "find_deep_page": ["main page SELECT (total count served from cache)"],
+    "find_large_page": ["main page SELECT"],
+    "agg_all": ["no statement - totalCount served from the cached count for the same filter"],
+    "nestedRelations": "batched with id = ANY(ARRAY[...]) inside the single page SELECT, no per-row statement",
+    "conclusion": "no N+1; two statements per cold grid page"
+  },
+  "explainAnalyzeBuffers": {
+    "find_page1_page": { "executionMs": 2.66, "planningMs": 0.4, "buffersSharedHit": 300, "plan": "Limit -> Sort(2001 rows, width 705) -> Seq Scan on person" },
+    "find_page1_count": { "executionMs": 0.176, "planningMs": 0.229, "buffersSharedHit": 153, "plan": "Aggregate -> Index Only Scan on the unique index" },
+    "find_deep_page_page": { "executionMs": 6.65, "planningMs": 0.244, "buffersSharedHit": 231, "plan": "Limit(offset 1500) -> Sort(rows=1561) -> Seq Scan" }
+  },
+  "cpuAttribution": {
+    "method": "sample <pid> 12 -file while driving 8 concurrent workers",
+    "selfSamplesTotal": 94649,
+    "idleParkSamples": 46254,
+    "busySamplesApprox": 45264,
+    "allocatorAndMemory": { "samples": 23625, "percentOfBusy": 52.2 },
+    "lockWait": { "samples": 14499, "percentOfBusy": 32.0, "frames": ["__ulock_wait2", "__ulock_wake", "__psynch_mutexwait", "_os_unfair_lock_lock_slow"] },
+    "metadataCloneAndDrop": { "samples": 1170, "percentOfBusy": 2.6, "frames": ["FlatFieldMetadata::clone", "drop_glue<FlatFieldMetadata>", "IndexMap<String,Value>::clone_from", "sip13::Hasher::write"] },
+    "jsonSerde": { "samples": 1495, "percentOfBusy": 3.3 },
+    "runnerSchemaBuildInner": { "samples": 123, "percentOfBusy": 0.3 }
+  },
+  "conclusions": [
+    "The port already sends two SQL statements per cold grid page and zero per row, so the gap to the reference is not query shape.",
+    "Per request the whole workspace metadata is deep-cloned several times: the flat-maps cache peek, WorkspaceSchema::build, then once per registration inside RunnerSchema::build_inner (fields_by_name + fields_by_id, objects_by_name + objects_by_id).",
+    "Allocation and lock waiting are the majority of busy CPU; the SQL itself is 0.2-6.7 ms of the 16 ms request.",
+    "Throughput at 8 concurrent find requests (100 rps) is barely above one sequential stream (63 rps), which points at the shared mutex and clone cost rather than the database."
+  ]
+}
