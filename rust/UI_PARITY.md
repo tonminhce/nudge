@@ -3521,6 +3521,23 @@ classes in `empty-states.css` instead of the private
 `AnimatedPlaceholder`/`bind_placeholder_parallax` pair
 (`record_empty_state.rs:219-241`, `:266`).
 
+Environment churn: the local parity Postgres on 127.0.0.1:5444 was rebuilt after the `-after`
+captures above (which ran against a private clone on 5447, now retired - they stay as the original
+evidence), so every capture step was re-run against the canonical database with a workspace signed
+up at runtime and no workspace id hardcoded anywhere in the lane. The dashboard fixture is now
+reproducible: `tools/seed-dashboards-fixture.py <database>` recreates the captured page layout (tab
+plus the eight widgets read from `port-layout-2026-12-01.json`) and the empty layout, links both to
+dashboard rows in the workspace schema because `createDashboard` provisions no layout (open task 3
+below), and resolves graph `objectMetadataId` from the target database's `opportunities` object
+instead of copying ids. The canonical person fixture (Bob Diaz) was inserted alongside; this surface
+renders no person rows, so it does not move any number below.
+
+Reproduction on that rebuilt environment: `dashboards-nudge-rebuild-summary-2026-12-01.json` compares
+the fresh captures with the originals - show 241 vs 241 nodes (8 grid items, 8 cards, 7 headers,
+6 chart surfaces, 1 iframe) and empty 163 vs 163 nodes (1 placeholder, 7 empty-state nodes), titles
+in the same order, `styleDiff` empty on both routes, screenshots
+`dashboards-nudge-show-rebuild.png` and `dashboards-nudge-empty-rebuild.png`.
+
 Gate: `cargo fmt --all` clean, `cargo test -j 2 -p nudge-front-app` 268/0 with 0
 warnings, `cargo clippy -j 2 -p nudge-front-app --all-targets` clean, `trunk build`
 re-hashed to `dashboard-808363ca56a000ae.css` with the new rules confirmed in `dist/`.
