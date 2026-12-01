@@ -1,0 +1,7 @@
+{
+  "source": "nudge front at http://127.0.0.1:3057",
+  "state": "permission-denied",
+  "path": "/objects/companies",
+  "note": "currentUser objectRecordsPermissions.canCreateAllRecords forced to false in the browser response to emulate a create-denied role",
+  "emptyText": "No records found\nYou are not allowed to create records for this object"
+}

@@ -1,0 +1,7 @@
+{
+  "source": "nudge front at http://127.0.0.1:3057",
+  "state": "no-match",
+  "path": "/objects/opportunities",
+  "emptyText": "No Opportunity found\nNo records matching the filter criteria were found.\nAdd a Opportunity",
+  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nE\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nSettings\nCreate new\nOpportunities\n0\nAdd filter\nApply\nAll Opportunities\n· 0\nFilter\nSort\nOptions\nNo Opportunity found\nNo records matching the filter criteria were found.\nAdd a Opportunity"
+}

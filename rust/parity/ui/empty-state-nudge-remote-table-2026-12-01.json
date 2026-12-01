@@ -1,0 +1,7 @@
+{
+  "source": "nudge front at http://127.0.0.1:3057",
+  "state": "remote-table",
+  "path": "/objects/attachments",
+  "emptyText": "No Data Available for Remote Table\nIf this is unexpected, please verify your settings.\nGo to Settings",
+  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nE\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nSettings\nCreate new\nAttachments\n0\nAll Attachments\n· 0\nFilter\nSort\nOptions\nNo Data Available for Remote Table\nIf this is unexpected, please verify your settings.\nGo to Settings"
+}
