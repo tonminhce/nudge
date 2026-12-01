@@ -3735,6 +3735,28 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         ],
     }));
 
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileUploadTarget",
+        "fields": [
+            field_entry("fileId", non_null(scalar_type("UUID"))),
+            field_entry("uploadUrl", non_null(scalar_type("String"))),
+            field_entry("contentType", non_null(scalar_type("String"))),
+            field_entry("expiresAt", non_null(scalar_type("DateTime"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileWithSignedUrl",
+        "fields": [
+            field_entry("id", non_null(scalar_type("UUID"))),
+            field_entry("path", non_null(scalar_type("String"))),
+            field_entry("size", non_null(scalar_type("Float"))),
+            field_entry("createdAt", non_null(scalar_type("DateTime"))),
+            field_entry("url", non_null(scalar_type("String"))),
+        ],
+    }));
+
     for name in ["Date", "DateTime", "JSON", "RawJson", "UUID"] {
         specs.push(json!({
             "kind": "SCALAR",
@@ -4046,6 +4068,32 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         merge["args"][2]["defaultValue"] = Value::String(String::from("false"));
         mutation_fields.push(merge);
     }
+
+    let mut create_file_upload =
+        field_entry("createFileUpload", non_null(named_type("FileUploadTarget")));
+    create_file_upload["args"] = Value::Array(vec![
+        input_value_entry("filename", non_null(scalar_type("String"))),
+        input_value_entry("size", non_null(scalar_type("Float"))),
+        input_value_entry("fileFolder", non_null(scalar_type("String"))),
+        input_value_entry("fieldMetadataId", scalar_type("String")),
+        input_value_entry("fieldMetadataUniversalIdentifier", scalar_type("String")),
+    ]);
+    mutation_fields.push(create_file_upload);
+    let mut complete_file_upload = field_entry(
+        "completeFileUpload",
+        non_null(named_type("FileWithSignedUrl")),
+    );
+    complete_file_upload["args"] = Value::Array(vec![input_value_entry(
+        "fileId",
+        non_null(scalar_type("String")),
+    )]);
+    mutation_fields.push(complete_file_upload);
+    let mut abort_file_upload = field_entry("abortFileUpload", non_null(scalar_type("Boolean")));
+    abort_file_upload["args"] = Value::Array(vec![input_value_entry(
+        "fileId",
+        non_null(scalar_type("String")),
+    )]);
+    mutation_fields.push(abort_file_upload);
 
     specs.push(json!({
         "kind": "OBJECT",
@@ -5400,6 +5448,66 @@ mod tests {
         assert_eq!(attachments["type"]["kind"], "LIST");
         assert_eq!(attachments["type"]["ofType"]["kind"], "OBJECT");
         assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
+    }
+
+    #[test]
+    fn introspection_declares_the_upload_mutation_contract() {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation type");
+        let fields = mutation["fields"].as_array().expect("mutation fields");
+        let field = |name: &str| {
+            fields
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .cloned()
+                .expect("mutation field")
+        };
+        let create = field("createFileUpload");
+        let args = create["args"].as_array().expect("create args");
+
+        assert_eq!(create["type"]["kind"], "NON_NULL");
+        assert_eq!(create["type"]["ofType"]["name"], "FileUploadTarget");
+        assert_eq!(
+            args.iter()
+                .map(|arg| arg["name"].as_str().expect("arg name"))
+                .collect::<Vec<_>>(),
+            [
+                "filename",
+                "size",
+                "fileFolder",
+                "fieldMetadataId",
+                "fieldMetadataUniversalIdentifier"
+            ]
+        );
+        assert_eq!(args[0]["type"]["kind"], "NON_NULL");
+        assert_eq!(args[2]["type"]["kind"], "NON_NULL");
+        assert_eq!(args[2]["type"]["ofType"]["name"], "String");
+        assert_eq!(args[3]["type"]["kind"], "SCALAR");
+
+        let complete = field("completeFileUpload");
+        assert_eq!(complete["type"]["ofType"]["name"], "FileWithSignedUrl");
+        assert_eq!(complete["args"].as_array().expect("complete args").len(), 1);
+        assert_eq!(
+            field("abortFileUpload")["type"]["ofType"]["name"],
+            "Boolean"
+        );
+
+        let target = specs
+            .iter()
+            .find(|spec| spec["name"] == "FileUploadTarget")
+            .expect("FileUploadTarget type");
+        let signed = specs
+            .iter()
+            .find(|spec| spec["name"] == "FileWithSignedUrl")
+            .expect("FileWithSignedUrl type");
+
+        assert_eq!(target["kind"], "OBJECT");
+        assert_eq!(target["fields"].as_array().expect("fields").len(), 4);
+        assert_eq!(signed["kind"], "OBJECT");
+        assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
     }
 
     #[test]

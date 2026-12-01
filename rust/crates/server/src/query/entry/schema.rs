@@ -227,6 +227,8 @@ impl WorkspaceSchema {
         let mut sdl = String::from("schema {\n  query: Query\n  mutation: Mutation\n}\n\n");
         sdl.push_str("scalar DateTime\nscalar JSON\nscalar RawJson\nscalar UUID\n\n");
         sdl.push_str("type FileObject {\n  fileId: UUID!\n  label: String!\n  extension: String\n  url: String\n}\n\n");
+        sdl.push_str("type FileUploadTarget {\n  fileId: UUID!\n  uploadUrl: String!\n  contentType: String!\n  expiresAt: DateTime!\n}\n\n");
+        sdl.push_str("type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}\n\n");
         sdl.push_str("enum FilterIs {\n  NULL\n  NOT_NULL\n}\n\n");
         sdl.push_str("input UUIDFilter {\n  eq: UUID\n  gt: UUID\n  gte: UUID\n  in: [UUID]\n  lt: UUID\n  lte: UUID\n  neq: UUID\n  is: FilterIs\n}\n\n");
         sdl.push_str("input DateTimeFilter {\n  eq: DateTime\n  gt: DateTime\n  gte: DateTime\n  in: [DateTime!]\n  lt: DateTime\n  lte: DateTime\n  neq: DateTime\n  is: FilterIs\n  gtField: String\n  gteField: String\n  ltField: String\n  lteField: String\n}\n\n");
@@ -400,6 +402,9 @@ impl WorkspaceSchema {
         }
 
         sdl.push_str("}\n\ntype Mutation {\n");
+        sdl.push_str("  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n");
+        sdl.push_str("  completeFileUpload(fileId: String!): FileWithSignedUrl!\n");
+        sdl.push_str("  abortFileUpload(fileId: String!): Boolean!\n");
 
         for object in &self.objects {
             let type_name = pascal_case(&object.name_singular);
@@ -894,6 +899,19 @@ mod tests {
         assert!(schema_with_person().sdl().contains(
             "type FileObject {\n  fileId: UUID!\n  label: String!\n  extension: String\n  url: String\n}"
         ));
+    }
+
+    #[test]
+    fn the_sdl_declares_the_upload_mutation_contract() {
+        let sdl = schema_with_person().sdl();
+
+        assert!(sdl.contains(
+            "type FileUploadTarget {\n  fileId: UUID!\n  uploadUrl: String!\n  contentType: String!\n  expiresAt: DateTime!\n}"
+        ));
+        assert!(sdl.contains(
+            "type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}"
+        ));
+        assert!(sdl.contains("type Mutation {\n  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n  completeFileUpload(fileId: String!): FileWithSignedUrl!\n  abortFileUpload(fileId: String!): Boolean!\n"));
     }
 
     #[test]
