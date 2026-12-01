@@ -463,7 +463,7 @@ fn aggregate_footer_cell(
     field: FieldMetadata,
 ) -> AnyView {
     let is_open = Signal::derive(move || active_menu.get() == Some(index));
-    let toggle = move |event| {
+    let toggle = move |event: leptos::ev::MouseEvent| {
         event.stop_propagation();
         active_menu.update(|open| {
             *open = if *open == Some(index) {
