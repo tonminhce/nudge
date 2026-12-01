@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-12-01T15:57:27Z",
+  "database": "nudge_roles_members_live",
+  "roleEndpoint": "/metadata",
+  "roleQuery": "query GetRoles { getRoles { id label isEditable workspaceMembers { id userId userEmail name { firstName lastName } avatarUrl } } }",
+  "memberEndpoint": "/graphql",
+  "memberQuery": "query FindMany { workspaceMembers(first: 20) { edges { node { id userId userEmail name { firstName lastName } avatarUrl position } } totalCount } }",
+  "roles": {
+    "getRoles": [
+      {
+        "id": "95d9ad4e-a019-4290-83a5-3cbeb4ed230e",
+        "label": "Member",
+        "isEditable": true,
+        "workspaceMembers": []
+      },
+      {
+        "id": "c9862177-4a8e-4a42-a6cc-848cda35e268",
+        "label": "Admin",
+        "isEditable": true,
+        "workspaceMembers": [
+          {
+            "id": "d16dd7f5-5b16-4a0d-9dc9-537c96f5cdd3",
+            "userId": "d7f3c2bc-6f39-4f2a-9560-4b3f4c8af99e",
+            "userEmail": "roles-lane-1796140646@nudge.test",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": ""
+          }
+        ]
+      }
+    ]
+  },
+  "members": {
+    "workspaceMembers": {
+      "edges": [
+        {
+          "node": {
+            "id": "d16dd7f5-5b16-4a0d-9dc9-537c96f5cdd3",
+            "userId": "d7f3c2bc-6f39-4f2a-9560-4b3f4c8af99e",
+            "userEmail": "roles-lane-1796140646@nudge.test",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": "",
+            "position": 0
+          }
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+}
