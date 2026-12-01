@@ -4945,3 +4945,79 @@ Artifacts: `rust/parity/settings/server-data/aiport-settings-ai.{json,png}` and
 
 Gate on this lane's tip: `cargo fmt -p nudge-front-app` clean; `cargo test -j 2 -p nudge-front-app
 --bins settings::tests::ai` (the two AI tests, including the new NBSP pin).
+## Live chart-data transport (2026-12-02, feature/chart-data-transport lane)
+
+Closes open task 1 of `UI_PARITY.md:4180-4186` ("No chart-data transport"): the port now
+answers `barChartData` / `pieChartData` / `lineChartData` on `/metadata`. The operation names,
+input types, argument contract and DTO shapes were captured live against the authenticated
+reference before any code changed; the capture is `rust/parity/dashboards/chart-data-reference-2026-12-01.json`
+produced by `rust/tools/capture-chart-data-reference.py`.
+
+### Reference contract measured (read-only, authenticated, 2026-12-01)
+
+- Roots live on `/metadata` (the reference resolves them via `@MetadataResolver`), not `/graphql`.
+- Input shape, all three: `input: {objectMetadataId: UUID!, configuration: JSON!}`.
+- Real single-axis results (people object `28e267a8-…`, `name`/`jobTitle`/`createdAt` fields):
+  pie by jobTitle -> `data:[{key:"Not Set",value:1}]`, `formattedToRawLookup:{}`;
+  bar by jobTitle -> `data:[{jobTitle:"Not Set",name:1}]`, `indexBy:"jobTitle"`, `keys:["name"]`,
+  `series:[{key:"name",label:"Name"}]`, `xAxisLabel:"Job Title"`, `yAxisLabel:"Count all of Name"`,
+  `layout:"VERTICAL"`, `groupMode:"GROUPED"`;
+  line MONTH by createdAt -> `series:[{key:"lc_2e9cdb0304be2c03:name",label:"Name",data:[{x:"November 2026",y:1}]}]`,
+  `xAxisLabel:"Creation date"`, `formattedToRawLookup:{"November 2026":"2026-11-01"}`.
+- The line series prefix is `lc_<sha256(objectMetadataId + ":" + JSON.stringify(configuration))[..16]>:<fieldName>`;
+  reproduced byte-exactly and pinned by `chart_data.rs` `line_series_prefix_matches_the_reference_hash`.
+- Error wording (captured, reproduced): invalid uuid scalar -> GRAPHQL_VALIDATION_FAILED
+  `Invalid UUID: 'not-a-uuid'`; missing configuration -> BAD_USER_INPUT
+  `Field "configuration" of required type "JSON!" was not provided.`; non-object configuration ->
+  BAD_USER_INPUT `nested property configuration must be either object or array`; empty/invalid ids ->
+  combined BAD_USER_INPUT `aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must
+  be a UUID, …`; bad enum -> `aggregateOperation must be one of the following values: …`;
+  unknown object -> NOT_FOUND `Object metadata not found: <id>`; unknown field -> NOT_FOUND
+  `Field metadata not found: <id>`.
+
+### Port implementation
+
+- Roots allowed at `crates/server/src/metadata/api.rs:534-536`; dispatched at
+  `crates/server/src/metadata/api/handlers.rs:244-246`.
+- Registries (`ROOT_FIELDS` `selection.rs:1135-1137`, `ROOT_TYPE_TEXTS` `:1210-1212`, `ARG_SPECS`
+  `:1582-1593`, `INPUT_TYPES` the `*ChartDataInput` entries, `TYPE_REGISTRY` `:1035-1075` for the
+  seven output types) drive the
+  presence/coercion errors; the variable-driven path yields the bare `Field "configuration" …`
+  wording while a literal yields `BarChartDataInput.configuration` (`selection.rs:3007-3020`),
+  matching the reference.
+- Handler `crates/server/src/metadata/api/chart_data.rs`: `dispatch` `:83`, input/uuid gate
+  `uuid_argument` `:94`, class-validator replication `parse_configuration` `:115`, aggregate-op
+  mapping `aggregate_operation` `:211`, line prefix `series_prefix` `:241`, the group-by reuse
+  `build` `:250`, row->label transform `group_entry` `:380` / `format_dimension` `:412`, DTO render
+  `render` `:498`. It calls the existing `query::runner::group_by` (no second aggregation engine);
+  the DATE_TRUNC buckets already match the reference raw `YYYY-MM-DD`.
+
+### Divergences recorded as open tasks (not implemented, single-axis MVP only)
+
+1. Secondary axis / two-dimensional grouping (`secondaryAxisAggregateFieldMetadataId`,
+   `seriesMetadataIds`, cumulative) is ignored; only the primary axis and one aggregate render.
+2. Relation dimensions (`company`) and Select option labels fall back to the raw id/value in
+   `format_dimension` `chart_data.rs:412-425` / `option_or_text` `:427`; the reference resolves the
+   related record label and the option `label` from `field.options`, and neither lookup is live-captured.
+3. Ordering uses an ascending raw-value key with nulls last (`sort_key` `chart_data.rs:405`); the
+   reference `GraphOrderBy` set (FIELD/FIELD_POSITION/VALUE/MANUAL, direction) and numeric-aware
+   sort are not reproduced.
+4. No date gap-filling / zero-filling of empty buckets and no `hasTooManyGroups` beyond the
+   (`MAX_GROUPS+1` cap at `chart_data.rs:328`); `Granularity::Week` falls through the catch-all arm
+   of `date_label` (`chart_data.rs:472`) and renders the short-day form, unverified.
+5. Timezone defaults to `UTC` unless `configuration.dateGroupingTz` is set (`chart_data.rs:166`);
+   the reference uses the viewer timezone.
+6. Every `group_by` failure - including a permission denial from the runner - is reported as
+   INTERNAL (`chart_data.rs:332`); the reference's masked-field behaviour for chart dimensions is
+   unmeasured.
+7. Client wiring (other lane, out of write scope): `crates/front-app/src/dashboard.rs` reads widget
+   `configuration` (`:26`, `has_chart_configuration` `:101`) but never issues the three chart
+   queries, so `WidgetCard` (`:386`) reaches the `NO_DATA_TOOLTIP` branch at `:534` and renders the
+   text at `:565`. Needs the fetch plus the DTO->chart mapping; `createDashboard` still provisions no
+   layout (open task 3 above).
+
+Gate (measured on this branch): `cargo test -j 2 -p nudge-server --bins chart_` -> 7 passed,
+0 failed, 1521 filtered out; `cargo clippy -j 2 -p nudge-server --bins` -> 0 warnings after removing
+the two `needless_return` hits in `format_dimension`; `cargo fmt --all` clean. The live two-sided
+parity capture against the running port is still outstanding (needs the seeded lane DB + a second
+`nudge-server`), so no pixel/row equality is claimed here - only the reference contract above.

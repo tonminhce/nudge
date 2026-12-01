@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+pub mod chart_data;
 pub mod collections;
 pub mod errors;
 pub mod events;
@@ -553,6 +554,9 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "findManyLogicFunctions"
             | "myConnectedAccounts"
             | "currentUserSessions"
+            | "barChartData"
+            | "pieChartData"
+            | "lineChartData"
             | handlers::CHECK_USER_EXISTS_FIELD
             | handlers::GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD
             | handlers::TRACK_ANALYTICS_FIELD
