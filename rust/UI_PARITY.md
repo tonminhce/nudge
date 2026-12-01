@@ -5550,3 +5550,210 @@ per lane.
 Gate on this lane's tip: `cargo fmt --all --check` clean, `cargo clippy -j 2 -p nudge-front-app
 --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app` 293/0.
 
+
+## Dashboard edit-mode surface (2026-12-02, dashboard-edit-mode lane)
+
+Frontend items 6 and 7 of the dashboards-plane section above. Item 6 landed on main
+before this lane started; item 7 (picker, drag affordance, resize handles, tab bar,
+remove action) is the work below, plus two client defects that the item-7 measurement
+exposed on the save path.
+
+### Reference authority, and why the reference leg is source rather than pixels
+
+A live reference dashboard cannot be captured from the read-only workspace, and the
+blocker is measured rather than assumed (`parity/dashboards/edit-reference-refdiag-refdiag.json`,
+`routes-reference-recordpage-diag.json`). `getPageLayouts` returns exactly two rows, both
+bound to the `Probes` custom object (`objectMetadataId: bbf1f80d-8042-4328-a986-8454ac75f6ee`):
+`044284c2-2604-45e2-a433-7e9b291f1ca7` type `RECORD_PAGE` "Default Probe Layout" with five
+`VERTICAL_LIST` tabs (Home, Timeline, Tasks, Notes, Files), and `fd29b588-194b-4e2a-a5bf-eb4ec6590008`
+type `RECORD_FORM` "Creation Form" with one tab (Fields). There is no `DASHBOARD` layout,
+no dashboard record and no dashboard query root - `getDashboards`, `dashboards` and
+`findManyDashboards` each answer `Cannot query field` - the `Probes` grid renders
+`All Probes · 0`, `getPageLayouts` accepts no `filter` argument, and
+`__schema.queryFields` is rejected, so the surface cannot be enumerated further. Probing
+the nearest live page-layout surface (a company record page, which is authenticated
+through the tool's form-login path - cookie/token seeding answers `/welcome`) returns an
+empty strip: `[role=tab]`, `[data-testid^="tab-"]` and `.page-layout-tab-list` are all
+absent, because Company has no bound `RECORD_PAGE` layout in this workspace. Item 7 is
+therefore pinned against the upstream source, which is readable locally, and every claim
+below carries its file:line:
+
+- `ui/layout/tab-list/constants/TabListGap.ts:1` `TAB_LIST_GAP = 4`
+- `ui/layout/tab-list/constants/TabListHeight.ts` `TAB_LIST_HEIGHT = themeCssVariables.spacing[10]`
+- `ui/layout/tab-list/constants/TabListPadding.ts` `TAB_LIST_HORIZONTAL_PADDING = 8`
+- `ui/layout/tab-list/constants/TabListRowHeightCssVariable.ts` `'--tab-list-row-height'`
+- `page-layout/constants/PageLayoutRecordIdentifierBarHeight.ts` `= 40`
+- `page-layout/components/PageLayoutTabList.tsx:65-97` (container, hairline), `:358`
+  (the strip returns null only for zero tabs), `:477-502` (`direct` vs `dropdown` add-tab)
+- `ui/layout/tab-list/components/TabListRow.tsx:3-11,26-33` (`gap`, `overflow-x`,
+  `Tabs.List` plus `Tabs.Indicator`)
+- `twenty-ui/src/primitives/navigation/internal/tab/Tab.module.scss:13-41` `.list`,
+  `:43-111` `.tab`, `:113-124` `.content`, `:163-187` `.indicator`
+- `page-layout/components/PageLayoutGridResizeHandle.tsx:22-163` (all eight axes:
+  corner wrappers `spacing[4]` = 16px with `nwse`/`nesw-resize`, side wrappers padding
+  `spacing[2]`, bars `spacing[5]` long and `icon.stroke.lg` thick, `row-resize`/`col-resize`,
+  insets `spacing[1.5]`, corner icons transparent until hover)
+- `page-layout/widgets/widget-card/components/WidgetCard.tsx:62-112` (1px border when
+  editable, `border.radius.md`, hover border `border.color.strong`)
+- `side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:283-383`
+  (picker groups: Charts, Views, Other, Front Components)
+
+Every token and geometry above already matched the port. Five rules were missing and were
+added:
+
+- `crates/front-app/assets/dashboard.css:265` `min-inline-size: 0` on
+  `.page-layout-tab-list` (`Tab.module.scss:16`), `:311` the same on
+  `.page-layout-tab-content` (`Tab.module.scss:119`)
+- `dashboard.css:290` `cursor: pointer` and `:297` `min-block-size: 0` on
+  `.page-layout-tab` (`Tab.module.scss:55,64`)
+- `crates/front-app/src/dashboard.rs:1777` `data-testid="tab-{id}"` on each tab, from
+  `TabListItem.tsx:14,53` (`TAB_TEST_ID_PREFIX = 'tab-'`)
+- `crates/front-app/src/dashboard.rs:1996` the strip's visibility condition changed from
+  `tab_count.get() > 1 || editing.get()` to `tab_count.get() > 0`, because the reference
+  hides the strip only when there are no tabs (`PageLayoutTabList.tsx:358`). Measured
+  before on the captured one-tab dashboard: `tabs: 0` in view mode - no chip, no 40px band,
+  no hairline, and no way to re-select a tab after switching
+  (`edit-nudge-diag-diag3.json`). After: `Tab 1` renders in view mode in both themes and
+  the `New Tab` control stays edit-only, pinned by the flipped assertion in
+  `view_mode_hides_the_editing_affordances` (`dashboard.rs:3507-3550`); the strip is
+  asserted present and `.page-layout-tab-new` absent.
+
+### Two save-path defects, both measured before and after
+
+1. `dashboard.rs:1198-1221` - the save chain ran inside `spawn_scoped`, which is bound to
+   the reactive owner that built it, so a click-initiated request was cancelled before it
+   reached the wire. Measured: the header stayed in edit mode with nothing saved
+   (`after-save-dom: "360 | true | Save|Cancel"`, zero mutation legs in the request log,
+   `edit-nudge-populated-save-save.json`). Now dispatched through the crate's own idiom
+   for click-driven network (`crate::app::spawn_detached`, the pattern at
+   `file_field.rs:733`) with `spawn_scoped` kept for the host test build behind the same cfg pair.
+2. `dashboard.rs:1358-1366` - `operation_name` returned the whole second whitespace token,
+   so the body carried `operationName: "UpdatePageLayoutWidget($id:"` and the server
+   answered `Unknown operation named "UpdatePageLayoutWidget($id:"`
+   (`GRAPHQL_VALIDATION_FAILED`). Measured in `edit-nudge-populated-save-savefix.json`:
+   with defect 1 fixed the mutations do reach the wire and the app renders
+   `Could not save the dashboard layout.`. After the parse fix the same leg carries
+   `operationName: UpdatePageLayoutWidget`, leaves edit mode cleanly
+   (`after-save-dom: "0 |  | Edit | "`) and persists the cell
+   (`edit-nudge-populated-save-committed.json`). `the_mutation_documents_name_their_own_operation`
+   (`dashboard.rs:3378-3390`) pins the derived name for all six mutation documents; no
+   existing assertion was relaxed, and the reload leg below is recorded as an open task
+   rather than papered over.
+
+### Port measurements on the final build (both themes)
+
+`parity/dashboards/edit-nudge-final-final.json` (light) and
+`edit-nudge-final-finaldark.json` (dark), repro with `routes-final.json`:
+
+- tab list: `h 40`, `gap 4px`, `padding-left 8px`, `--tab-list-row-height: 40px`,
+  `user-select: none`, `min-inline-size: 0px`, `::after` `1px` at
+  `border.color.light` (`0.945` light / `0.114` dark)
+- tab: `data-testid="tab-7a7a…011"`, `48x40`, `cursor: pointer`,
+  `min-block-size: 40px`, `13px/500`, `aria-selected="true"`, `data-active`,
+  content `padding-block 4px`, `padding-inline 8px`, `gap 4px`, radius `16px`
+  (the squircle-doubled `border.radius.md`, `front-ui/src/components/theme.rs:8-15`)
+- active underline: `1px`, `border.color.inverted` (`0.2` light / `0.922` dark),
+  width `48px` = tab width, `z-index 1`
+- `New Tab` (edit mode only): `40px` tall, `margin-left: 4px`, `13px`, label `New Tab`
+- grip: `20x20`, `cursor: grab`, 14px icon, `data-state="expanded"`
+- resize handles: `n`/`s` `36x19` `row-resize`, `e`/`w` `19x36` `col-resize`,
+  four corners `16x16` with `nwse`/`nesw-resize`, insets `spacing[1.5]` - matching
+  `PageLayoutGridResizeHandle.tsx:22-163`
+- remove: `24x24`, `opacity 1`, `aria-label="Remove widget"`; idle: `data-visible`
+  removed, `opacity 0`, width `0`, handles `display: none`
+- card: `1px` border, radius `16px`, background flips with the theme, no shadow
+
+Only colours differ between the two themes; every geometry value is identical. The
+drag/resize/picker/tab legs re-run on this build reproduce the earlier numbers exactly
+(`after-drag "5 | 4 | span 6 | span 6"`, `during-drag "… react-draggable-dragging | 5 | 4 |
+true | 0"`, `after-resize "4 | 19 | span 4 | span 5 | false"`, `picked-count 9`,
+`tab-titles "Tab 1|Untitled|New Tab"`, `cancel-restores "7 | 1 | 0 | 8 |  | Edit"` -
+compare `edit-nudge-populated-edit-{editlight,editdark}.json` with the retained
+`routes-nudge5.json`), and the empty-state placeholder legs are unchanged
+(`routes-parallax.json`, item 6).
+
+### Structural deviations kept
+
+- Active underline: the port paints `.page-layout-tab[data-active]::after`
+  (`dashboard.css:329-338`); the reference renders a separate `Tabs.Indicator` element
+  sized by `--active-tab-width`/`--active-tab-left` (`Tab.module.scss:163-187`,
+  `TabListRow.tsx:31`). Same colour, same 1px, same width, and neither side declares a
+  transition, so there is no motion difference to measure.
+- Handle hit area: the port keeps `.widget-card-resize-handle` at
+  `display: none` until the grid item is hovered (`dashboard.css:464-472`), while the
+  reference always lays the wrappers out and hides only the icon
+  (`PageLayoutGridResizeHandle.tsx:26-27`). With a mouse the two are equivalent; on touch
+  the port has no handle to press. Not changed, because no touch capture exists on either
+  side.
+- Picker groups: the port renders Charts (5) + Other (2) = 7 items, matching
+  `GRAPH_TYPE_OPTIONS` plus the iFrame/Rich Text rows; the reference's Views and Front
+  Components groups come from record-table views and `FIND_MANY_FRONT_COMPONENTS`
+  (`SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:107-133,283-383`), which the port has
+  no surface for yet (open task 5).
+- Save transport: the port sends one mutation per layout diff
+  (`run_layout_ops`, `dashboard.rs:1261-1356`); the reference sends a single bulk
+  `updatePageLayoutWithTabsAndWidgets` (`useSavePageLayout.ts:55-96`,
+  `convertPageLayoutDraftToUpdateInput.ts:38-87`). Blocked server-side (open task 3).
+- `data-disabled`, `data-variant="filled"` and the compact tab size have no port rules;
+  the port never renders a disabled or filled tab (`dashboard.rs:1773-1783`).
+
+### Gate
+
+`cargo fmt --all --check` clean, `cargo clippy -j 2 -p nudge-front-app --all-targets` 0
+warnings, `cargo test -j 2 -p nudge-front-app --bins` 308/0, `tools/build-frontend.sh`
+re-hashed to `dashboard-f883fc17689e739f.css` with the new rules confirmed in `dist/` and
+re-measured through the browser. The clippy leg required one honest fix:
+`move_interaction`/`end_interaction` (`dashboard.rs:1037,1048`) are reachable only from the
+wasm-only `bind_grid_listeners` (`dashboard.rs:2039`) and from host tests, so the host
+bin build reported them as dead code. Both now carry
+`#[cfg(any(target_arch = "wasm32", test))]` - the same cfg-on-the-item idiom as
+`record_empty_state.rs:267`. The warning is reproducible at this lane's previous tip
+(`bc9e3cdf`) with the same command.
+
+### Open tasks
+
+1. A drag does not survive a reload, server-side. `apply_widget_update`
+   (`crates/server/src/metadata/api/page_layouts.rs:931-935,956-961`) writes `position` but
+   never derives `"gridPosition"`, while the create path does (`grid_position_of` at
+   `:667`, inserted at `:680`) and both the read projection and the ordering key use it
+   (`:47`, `:412-414`). Measured: after a successful save the DB row carries the new
+   `position` and the stale `gridPosition`, and the reloaded grid renders the old cell
+   (`reloaded: "8 | f821fcc5-1caa-5e52-978e-fdc02105d7d7 | 7 | 1"` in
+   `edit-nudge-populated-save-committed.json`). Landing point: bind
+   `grid_position_of(position.as_ref())` and add `"gridPosition" = $12` to that UPDATE.
+2. `PageLayoutWidgetPosition` is an empty union
+   (`crates/server/src/metadata/api/selection.rs:691-694`), so the port cannot use the
+   reference's read order (`position.__typename === 'PageLayoutWidgetGridPosition'` first,
+   legacy `gridPosition` as fallback, `page-layout/utils/getWidgetGridPosition.ts:3-6`); the
+   port's query selects only `gridPosition` (`dashboard.rs:41`, parsed at `:1439`).
+3. Bulk save is unreachable for new rows: `update_page_layout_with_tabs_and_widgets`
+   requires UUID ids for every tab and widget
+   (`crates/server/src/metadata/api/page_layouts.rs:1065,1108`), which is why the port saves
+   per operation instead of in the reference's single request.
+4. View-mode tabs do not own the URL. The reference navigates to `#<tabId>` when the
+   surface owns the route and the layout is not being edited
+   (`PageLayoutTabList.tsx:193-217`), so a tab survives a reload and a deep link; the port
+   only sets signals (`select_tab`, `dashboard.rs:918-925`).
+5. Picker groups Views and Front Components are absent, pending the record-table view
+   widgets and the `frontComponents` query root
+   (`SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:107-133,123-133,283-383`); the port's
+   picker is the direct-create variant (`dashboard.rs:1789-1802`) where the reference
+   supports both `direct` and `dropdown` (`PageLayoutTabList.tsx:477-502`).
+6. Overflow tabs: the reference measures the row and moves the rest into a `More`
+   dropdown, reorderable by drag (`PageLayoutTabList.tsx:154-167,444-475`,
+   `useTabListMeasurements`); the port renders every tab with no measurement and no
+   overflow control (`dashboard.rs:1763-1804`).
+7. Keyboard model: `Tabs.List` sets `activateOnFocus={false}` and roves focus with the
+   arrow keys (`TabListRow.tsx:26-33`, `TabsList.tsx:14-24`, `focusNextEnabledTab.ts`); the
+   port's tabs are plain buttons inside a `role="tablist"` div.
+8. react-grid-layout compaction and collision are not modelled, so two widgets can share
+   cells and an overlapped card loses its handle hit area (deviation 2 above); the
+   reference also places the drop preview through `cssTransforms`, and the port maps the
+   pointer onto grid lines directly.
+9. Chart default field selection still comes from the port's own projection
+   (`crates/front-core/src/projection.rs:7-32`), where the reference builds it from the
+   opportunity fields (`useOpportunityDefaultChartConfig`, used at
+   `SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:159`).
+10. The widget/tab settings side-panel pages (rename, colour, filters, layout mode) are
+    outside this lane's files and are not ported
+    (`side-panel/pages/page-layout/components/{SidePanelPageLayoutWidgetSettings,SidePanelPageLayoutTabSettings,ChartSettings,ChartFiltersSettings}.tsx`).

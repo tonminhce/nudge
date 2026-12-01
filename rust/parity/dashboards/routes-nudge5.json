@@ -1,0 +1,447 @@
+[
+ {
+  "name": "populated-edit",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "steps": [
+   {
+    "do": "clickSel",
+    "sel": ".dashboard-layout-actions button"
+   },
+   {
+    "do": "wait",
+    "ms": 1800
+   },
+   {
+    "do": "eval",
+    "name": "picker-on-enter",
+    "expr": "Boolean(document.querySelector('.dashboard-widget-picker'))"
+   },
+   {
+    "do": "shot",
+    "name": "edit"
+   },
+   {
+    "do": "eval",
+    "name": "se-hit",
+    "expr": "(() => { const h = document.querySelector('.react-grid-item:has(.widget .drag-handle) .widget-card-resize-handle[data-axis=\"se\"]'); if (!h) return null; h.scrollIntoView({ block: 'center' }); const r = h.getBoundingClientRect(); const x = +(r.x + r.width / 2).toFixed(1), y = +(r.y + r.height / 2).toFixed(1); const t = document.elementFromPoint(x, y); return [Math.round(r.width), Math.round(r.height), x, y, t ? t.tagName + '|' + (t.getAttribute('class') || '') : 'none'].join(' | '); })()"
+   },
+   {
+    "do": "hover",
+    "name": "hover-card",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget"
+   },
+   {
+    "do": "wait",
+    "ms": 600
+   },
+   {
+    "do": "probe",
+    "name": "grip-hover",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .drag-handle"
+   },
+   {
+    "do": "probe",
+    "name": "handle-se-hover",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget-card-resize-handle[data-axis=\"se\"]"
+   },
+   {
+    "do": "probe",
+    "name": "handle-n-hover",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget-card-resize-handle[data-axis=\"n\"]"
+   },
+   {
+    "do": "probe",
+    "name": "remove-hover",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget-card-remove"
+   },
+   {
+    "do": "eval",
+    "name": "hover-item-style",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item:has(.widget .drag-handle)'); if (!n) return null; const s = getComputedStyle(n); return [n.className, s.gridColumnStart, s.gridRowStart, s.gridRowEnd, s.gridColumnEnd].join(' | '); })()"
+   },
+   {
+    "do": "hover",
+    "name": "hover-last",
+    "find": "([...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop()).querySelector('.widget')"
+   },
+   {
+    "do": "wait",
+    "ms": 500
+   },
+   {
+    "do": "eval",
+    "name": "last-before-resize",
+    "expr": "(() => { const n = [...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop(); if (!n) return null; const s = getComputedStyle(n); return [s.gridColumnStart, s.gridRowStart, s.gridColumnEnd, s.gridRowEnd].join(' | '); })()"
+   },
+   {
+    "do": "eval",
+    "name": "se-hit-last",
+    "expr": "(() => { const h = ([...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop()).querySelector('.widget-card-resize-handle[data-axis=\"se\"]'); if (!h) return null; const r = h.getBoundingClientRect(); const x = +(r.x + r.width/2).toFixed(1), y = +(r.y + r.height/2).toFixed(1); const t = document.elementFromPoint(x, y); return [Math.round(r.width), Math.round(r.height), x, y, t ? t.tagName + '|' + (t.getAttribute('class') || '') : 'none'].join(' | '); })()"
+   },
+   {
+    "do": "dragMouse",
+    "name": "resize-se",
+    "find": "([...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop()).querySelector('.widget-card-resize-handle[data-axis=\"se\"]')",
+    "dx": 100,
+    "dy": 200,
+    "frames": 10,
+    "hold": true
+   },
+   {
+    "do": "wait",
+    "ms": 400
+   },
+   {
+    "do": "eval",
+    "name": "during-resize",
+    "expr": "(() => { const n = [...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop(); const card = n?.querySelector('.widget'); const s = getComputedStyle(n); return [s.gridColumnEnd, s.gridRowEnd, card?.getAttribute('data-resizing'), document.querySelectorAll('.react-grid-placeholder').length].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "during-resize"
+   },
+   {
+    "do": "releaseMouse"
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "eval",
+    "name": "after-resize",
+    "expr": "(() => { const n = [...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop(); if (!n) return null; const s = getComputedStyle(n); const card = n.querySelector('.widget'); return [s.gridColumnStart, s.gridRowStart, s.gridColumnEnd, s.gridRowEnd, card?.hasAttribute('data-resizing')].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "after-resize"
+   },
+   {
+    "do": "hover",
+    "name": "hover-card-again",
+    "find": "([...document.querySelectorAll('.react-grid-item:has(.widget .drag-handle)')].pop()).querySelector('.widget')"
+   },
+   {
+    "do": "wait",
+    "ms": 400
+   },
+   {
+    "do": "dragMouse",
+    "name": "hold",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .drag-handle",
+    "dx": -150,
+    "dy": 190,
+    "frames": 10,
+    "hold": true
+   },
+   {
+    "do": "wait",
+    "ms": 400
+   },
+   {
+    "do": "eval",
+    "name": "during-drag",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item.react-draggable-dragging'); if (!n) return 'NO_DRAGGING_ITEM'; const s = getComputedStyle(n); return [n.className, s.gridColumnStart, s.gridRowStart, n.querySelector('.widget')?.getAttribute('data-dragging'), document.querySelectorAll('.react-grid-placeholder').length].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "during-drag"
+   },
+   {
+    "do": "releaseMouse"
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "eval",
+    "name": "after-drag",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item:has(.widget .drag-handle)'); if (!n) return null; const s = getComputedStyle(n); const card = n.querySelector('.widget'); return [s.gridColumnStart, s.gridRowStart, s.gridRowEnd, s.gridColumnEnd, card?.hasAttribute('data-dragging'), document.querySelectorAll('.react-draggable-dragging').length].join(' | '); })()"
+   },
+   {
+    "do": "probe",
+    "name": "card-after-drag",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget"
+   },
+   {
+    "do": "shot",
+    "name": "after-drag"
+   },
+   {
+    "do": "hover",
+    "name": "hover-card-2",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget"
+   },
+   {
+    "do": "wait",
+    "ms": 500
+   },
+   {
+    "do": "wait",
+    "ms": 400
+   },
+   {
+    "do": "releaseMouse"
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "hover",
+    "name": "hover-cell",
+    "sel": ".page-layout-grid-cell:nth-of-type(40)"
+   },
+   {
+    "do": "wait",
+    "ms": 400
+   },
+   {
+    "do": "eval",
+    "name": "cell-hover",
+    "expr": "(() => { const n = document.querySelector('.page-layout-grid-cell:nth-of-type(40)'); if (!n) return null; const s = getComputedStyle(n); return [n.getAttribute('data-selectable-id'), s.border, s.borderRadius, s.backgroundColor, s.outlineStyle, s.cursor].join(' | '); })()"
+   },
+   {
+    "do": "unhover",
+    "x": 6,
+    "y": 300
+   },
+   {
+    "do": "clickSel",
+    "sel": ".page-layout-grid-cell:nth-of-type(40)"
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "eval",
+    "name": "cell-selected",
+    "expr": "document.querySelector('.page-layout-grid-cell[data-selected]')?.getAttribute('data-selectable-id') ?? null"
+   },
+   {
+    "do": "probe",
+    "name": "picker",
+    "sel": ".dashboard-widget-picker"
+   },
+   {
+    "do": "eval",
+    "name": "picker-heading",
+    "expr": "document.querySelector('.dashboard-widget-picker')?.innerText?.replace(/\\s+/g, ' ').trim().slice(0, 220) ?? null"
+   },
+   {
+    "do": "eval",
+    "name": "picker-items",
+    "expr": "[...document.querySelectorAll('.dashboard-widget-picker button')].map((n) => n.textContent.trim().replace(/\\s+/g, ' ')).filter(Boolean).join(' | ')"
+   },
+   {
+    "do": "shot",
+    "name": "picker"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".dashboard-widget-picker button:nth-of-type(3)"
+   },
+   {
+    "do": "wait",
+    "ms": 1200
+   },
+   {
+    "do": "eval",
+    "name": "picked-count",
+    "expr": "document.querySelectorAll('.react-grid-item').length"
+   },
+   {
+    "do": "eval",
+    "name": "picked-last",
+    "expr": "(() => { const items = [...document.querySelectorAll('.react-grid-item')]; const n = items[items.length - 1]; if (!n) return null; const s = getComputedStyle(n); return [s.gridColumnStart, s.gridRowStart, s.gridRowEnd, s.gridColumnEnd, n.querySelector('.widget')?.getAttribute('data-widget-id')].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "picked"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".page-layout-tab-new .page-layout-tab"
+   },
+   {
+    "do": "wait",
+    "ms": 1200
+   },
+   {
+    "do": "eval",
+    "name": "tab-titles",
+    "expr": "[...document.querySelectorAll('.page-layout-tab')].map((n) => n.textContent.trim()).join('|')"
+   },
+   {
+    "do": "eval",
+    "name": "tab-selected",
+    "expr": "[...document.querySelectorAll('[role=tab]')].map((n) => n.getAttribute('aria-selected')).join('|')"
+   },
+   {
+    "do": "probe",
+    "name": "tab-second",
+    "sel": ".page-layout-tab:nth-of-type(2)"
+   },
+   {
+    "do": "shot",
+    "name": "new-tab"
+   },
+   {
+    "do": "eval",
+    "name": "new-tab-empty",
+    "expr": "document.querySelectorAll('.react-grid-item').length"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".page-layout-tab:nth-of-type(1)"
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "eval",
+    "name": "tab-back",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item:has(.widget .drag-handle)'); return [document.querySelectorAll('.react-grid-item').length, n ? getComputedStyle(n).gridRowStart : 'no-grip-item'].join(' | '); })()"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')][1]"
+   },
+   {
+    "do": "wait",
+    "ms": 1200
+   },
+   {
+    "do": "eval",
+    "name": "cancel-restores",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item:nth-of-type(2)'); const s = n ? getComputedStyle(n) : null; return [s?.gridColumnStart, s?.gridRowStart, document.querySelectorAll('.page-layout-grid-cell').length, document.querySelectorAll('.react-grid-item').length, document.querySelector('.page-layout-grid')?.getAttribute('data-editing'), [...document.querySelectorAll('.dashboard-layout-actions button')].map((b) => b.textContent.trim()).join('|')].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "after-cancel"
+   }
+  ]
+ },
+ {
+  "name": "empty-edit",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+  "steps": [
+   {
+    "do": "wait",
+    "ms": 1500
+   },
+   {
+    "do": "probe",
+    "name": "placeholder-view",
+    "sel": ".dashboard-widget-placeholder"
+   },
+   {
+    "do": "eval",
+    "name": "placeholder-text",
+    "expr": "document.querySelector('.dashboard-widget-placeholder')?.innerText?.replace(/\\s+/g, ' ').trim() ?? null"
+   },
+   {
+    "do": "eval",
+    "name": "placeholder-img",
+    "expr": "document.querySelector('.dashboard-widget-placeholder img')?.getAttribute('src') ?? null"
+   },
+   {
+    "do": "eval",
+    "name": "placeholder-animated",
+    "expr": "(() => { const i = document.querySelector('.dashboard-widget-placeholder img'); if (!i) return null; const s = getComputedStyle(i); return [s.animationName, s.animationDuration, s.width, s.height].join(' | '); })()"
+   },
+   {
+    "do": "probe",
+    "name": "placeholder-title",
+    "sel": ".dashboard-widget-placeholder-heading, .dashboard-widget-placeholder [class*=title]"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".dashboard-widget-placeholder"
+   },
+   {
+    "do": "wait",
+    "ms": 1500
+   },
+   {
+    "do": "eval",
+    "name": "placeholder-click",
+    "expr": "[Boolean(document.querySelector('.page-layout-grid[data-editing]')), Boolean(document.querySelector('.dashboard-widget-picker')), document.querySelectorAll('.page-layout-grid-cell').length].join(' | ')"
+   },
+   {
+    "do": "shot",
+    "name": "edit-empty"
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.dashboard-widget-picker [aria-label=\"Close side panel\"], .dashboard-widget-picker button[class*=close]')"
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "eval",
+    "name": "picker-closed",
+    "expr": "[Boolean(document.querySelector('.dashboard-widget-picker')), document.querySelectorAll('.page-layout-grid[data-editing]').length].join(' | ')"
+   },
+   {
+    "do": "eval",
+    "name": "empty-item-count",
+    "expr": "document.querySelectorAll('.react-grid-item').length"
+   },
+   {
+    "do": "eval",
+    "name": "empty-cell-count",
+    "expr": "document.querySelectorAll('.page-layout-grid-cell').length"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".page-layout-grid-cell:nth-of-type(5)"
+   },
+   {
+    "do": "wait",
+    "ms": 1200
+   },
+   {
+    "do": "probe",
+    "name": "pending",
+    "sel": ".dashboard-placeholder-item"
+   },
+   {
+    "do": "eval",
+    "name": "pending-style",
+    "expr": "(() => { const n = document.querySelector('.dashboard-placeholder-item'); if (!n) return null; const s = getComputedStyle(n); return [n.className, s.gridColumnStart, s.gridRowStart, s.gridRowEnd, s.gridColumnEnd].join(' | '); })()"
+   },
+   {
+    "do": "eval",
+    "name": "pending-css-vars",
+    "expr": "(() => { const n = document.querySelector('.dashboard-placeholder-item'); if (!n) return null; const s = getComputedStyle(n); return [s.getPropertyValue('--widget-column-start'), s.getPropertyValue('--widget-column-span'), s.getPropertyValue('--widget-row-start'), s.getPropertyValue('--widget-row-span')].join(','); })()"
+   },
+   {
+    "do": "shot",
+    "name": "pending"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".dashboard-widget-picker button:nth-of-type(2)"
+   },
+   {
+    "do": "wait",
+    "ms": 1500
+   },
+   {
+    "do": "eval",
+    "name": "empty-after-pick",
+    "expr": "(() => { const items = [...document.querySelectorAll('.react-grid-item')]; return [items.length, items.map((n) => { const s = getComputedStyle(n); return s.gridColumnStart + ':' + s.gridRowStart + ':' + s.gridColumnEnd + ':' + s.gridRowEnd; }).join(',')].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "empty-picked"
+   }
+  ]
+ }
+]

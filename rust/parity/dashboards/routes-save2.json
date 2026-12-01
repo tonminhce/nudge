@@ -1,0 +1,71 @@
+[
+ {
+  "name": "populated-save",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "steps": [
+   {
+    "do": "clickSel",
+    "sel": ".dashboard-layout-actions button"
+   },
+   {
+    "do": "wait",
+    "ms": 1800
+   },
+   {
+    "do": "eval",
+    "name": "before",
+    "expr": "(() => { const n=document.querySelector('.react-grid-item:has(.widget .drag-handle)'); const s=getComputedStyle(n); return [n.querySelector('.widget').getAttribute('data-widget-id'), s.gridColumnStart, s.gridRowStart].join(' | '); })()"
+   },
+   {
+    "do": "dragMouse",
+    "name": "drag",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .drag-handle",
+    "dx": -150,
+    "dy": 190,
+    "frames": 10
+   },
+   {
+    "do": "wait",
+    "ms": 900
+   },
+   {
+    "do": "eval",
+    "name": "after-drag",
+    "expr": "(() => { const n=document.querySelector('.react-grid-item:has(.widget .drag-handle)'); const s=getComputedStyle(n); return [s.gridColumnStart, s.gridRowStart, s.gridRowEnd, s.gridColumnEnd].join(' | '); })()"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".dashboard-layout-actions button"
+   },
+   {
+    "do": "wait",
+    "ms": 4000
+   },
+   {
+    "do": "eval",
+    "name": "after-save-dom",
+    "expr": "[document.querySelectorAll('.page-layout-grid-cell').length, document.querySelector('.page-layout-grid')?.getAttribute('data-editing'), [...document.querySelectorAll('.dashboard-layout-actions button')].map((b)=>b.textContent.trim()).join('|'), document.querySelector('.record-error')?.textContent.trim() ?? null].join(' | ')"
+   },
+   {
+    "do": "shot",
+    "name": "after-save"
+   },
+   {
+    "do": "reload"
+   },
+   {
+    "do": "wait",
+    "ms": 9000
+   },
+   {
+    "do": "eval",
+    "name": "reloaded",
+    "expr": "(() => { const items=[...document.querySelectorAll('.react-grid-item')]; const n=items[1]; if(!n) return null; const s=getComputedStyle(n); return [items.length, n.querySelector('.widget')?.getAttribute('data-widget-id'), s.gridColumnStart, s.gridRowStart].join(' | '); })()"
+   },
+   {
+    "do": "shot",
+    "name": "reloaded"
+   }
+  ]
+ }
+]

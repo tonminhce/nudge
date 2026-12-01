@@ -278,6 +278,11 @@ const formLogin = async () => {
 
 await session.goto(`${origin}/welcome`);
 await must('document.readyState === "complete"', 'welcome load');
+if (process.env.PARITY_THEME) {
+  await session.evaluate(
+    `localStorage.setItem('nudge.theme', ${JSON.stringify(process.env.PARITY_THEME)})`,
+  );
+}
 if (process.env.PARITY_LOGIN !== 'form' && token) await signInWithToken();
 await session.goto(`${origin}${ROUTES[0].path}`);
 await session.settle(4000);
@@ -291,8 +296,80 @@ if (!(await session.wait(signedInCheck, MODE === 'nudge' ? 90000 : 12000))) {
 mkdirSync(OUT_DIR, { recursive: true });
 const index = [];
 
+const realPoint = async (step) =>
+  JSON.parse(
+    await session.evaluate(`(() => {
+      const node = ${nodeOf(step)};
+      if (!node) return '{"missing": true}';
+      node.scrollIntoView({ block: 'center', inline: 'center' });
+      const rect = node.getBoundingClientRect();
+      return JSON.stringify({
+        x: +(rect.x + rect.width / 2).toFixed(1),
+        y: +(rect.y + rect.height / 2).toFixed(1),
+      });
+    })()`),
+  );
+
+let heldPoint = null;
+const mouse = (type, point, buttons = 0) =>
+  session.cdp('Input.dispatchMouseEvent', {
+    type,
+    x: +(point?.x ?? 0).toFixed(1),
+    y: +(point?.y ?? 0).toFixed(1),
+    button: type === 'mouseReleased' || buttons ? 'left' : 'none',
+    buttons,
+    clickCount: type === 'mouseReleased' || buttons ? 1 : 0,
+  });
+
+const dragTo = async (from, to, frames) => {
+  for (let i = 1; i <= frames; i += 1) {
+    await mouse('mouseMoved', {
+      x: from.x + ((to.x - from.x) * i) / frames,
+      y: from.y + ((to.y - from.y) * i) / frames,
+    }, 1);
+  }
+};
+
 const runStep = async (step) => {
-  if (step.do === 'wait') return { waited: step.ms ?? 1000 };
+  if (step.do === 'hover') {
+    const point = await realPoint(step);
+    if (point.missing) return false;
+    await mouse('mouseMoved', point);
+    return point;
+  }
+  if (step.do === 'unhover') {
+    await mouse('mouseMoved', { x: step.x ?? 4, y: step.y ?? 4 });
+    return true;
+  }
+  if (step.do === 'dragMouse') {
+    const from = await realPoint(step);
+    if (from.missing) return false;
+    const to = { x: from.x + (step.dx ?? 0), y: from.y + (step.dy ?? 0) };
+    await mouse('mouseMoved', from);
+    await mouse('mousePressed', from, 1);
+    await dragTo(from, to, step.frames ?? 6);
+    if (step.hold) {
+      heldPoint = to;
+      return { from, to, held: true };
+    }
+    await mouse('mouseReleased', to);
+    return { from, to };
+  }
+  if (step.do === 'releaseMouse') {
+    if (!heldPoint) return false;
+    const point = heldPoint;
+    heldPoint = null;
+    await mouse('mouseReleased', point);
+    return point;
+  }
+  if (step.do === 'reload') {
+    await session.reload(true);
+    return true;
+  }
+  if (step.do === 'wait') {
+    await new Promise((resolve) => setTimeout(resolve, step.ms ?? 1000));
+    return { waited: step.ms ?? 1000 };
+  }
   if (step.do === 'mousemove') {
     return session.evaluate(`(() => {
       window.dispatchEvent(new MouseEvent('mousemove', { clientX: ${step.x}, clientY: ${step.y}, bubbles: true }));
@@ -437,6 +514,7 @@ for (const route of ROUTES) {
   }
 
   capture.finalDom = await session.evaluate(extractor);
+  capture.requests = requests.slice(before);
   const base = `${OUT_DIR}/edit-${MODE}-${route.name}-${SUFFIX}`;
   writeFileSync(`${base}.json`, JSON.stringify(capture, null, 2));
   index.push({ route: route.name, path: route.path, json: `${base}.json` });

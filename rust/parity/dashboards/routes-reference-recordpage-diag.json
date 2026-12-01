@@ -1,0 +1,19 @@
+[
+  {
+    "name": "refdiag",
+    "path": "/object/company/5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",
+    "settle": 9000,
+    "steps": [
+      { "do": "eval", "name": "url", "expr": "location.pathname" },
+      { "do": "eval", "name": "testid-tabs", "expr": "[...document.querySelectorAll('[data-testid^=\"tab-\"]')].map((n) => n.getAttribute('data-testid') + ':' + n.textContent.trim()).join('|')" },
+      { "do": "eval", "name": "roles", "expr": "[...document.querySelectorAll('[role=tab],[role=tablist],[role=tabpanel]')].map((n) => n.tagName + '/' + n.getAttribute('role')).join('|')" },
+      { "do": "eval", "name": "tab-parent-chain", "expr": "(() => { const n = document.querySelector('[data-testid^=\"tab-\"]'); if (!n) return null; let out = []; let cur = n.parentElement; for (let i = 0; i < 4 && cur; i++) { const s = getComputedStyle(cur); out.push(cur.tagName + '.' + cur.className + ' h=' + cur.getBoundingClientRect().height + ' gap=' + s.gap + ' pad=' + s.paddingLeft + ' sel=' + s.userSelect); cur = cur.parentElement; } return out.join(' >> '); })()" },
+      { "do": "eval", "name": "tab-cssvars", "expr": "(() => { const n = document.querySelector('[data-testid^=\"tab-\"]'); if (!n) return null; const s = getComputedStyle(n); return JSON.stringify({ testid: n.getAttribute('data-testid'), text: n.textContent.trim(), height: n.getBoundingClientRect().height, fontSize: s.fontSize, color: s.color, weight: s.fontWeight, pad: s.padding, borderBottom: s.borderBottomWidth + ' ' + s.borderBottomColor, aria: n.getAttribute('aria-selected') }); })()" },
+      { "do": "eval", "name": "active-tab-css", "expr": "(() => { const all = [...document.querySelectorAll('[data-testid^=\"tab-\"]')]; return all.map((n) => { const s = getComputedStyle(n); const a = n.getBoundingClientRect(); return n.textContent.trim() + ' x=' + Math.round(a.x) + ' w=' + Math.round(a.width) + ' h=' + Math.round(a.height) + ' sel=' + n.getAttribute('aria-selected') + ' color=' + s.color + ' bw=' + s.borderBottomWidth + ' bc=' + s.borderBottomColor + ' fs=' + s.fontSize; }).join(' | '); })()" },
+      { "do": "eval", "name": "indicator", "expr": "(() => { const n = document.querySelector('[data-testid^=\"tab-\"]'); if (!n) return null; const list = n.parentElement; const kids = [...list.children].map((c) => c.tagName + '.' + c.className.slice(0, 18) + ' h=' + Math.round(c.getBoundingClientRect().height) + ' bg=' + getComputedStyle(c).backgroundColor); return kids.join(' | '); })()" },
+      { "do": "eval", "name": "new-tab", "expr": "(() => { const n = [...document.querySelectorAll('button')].find((b) => /new tab/i.test(b.textContent ?? '')); if (!n) return null; const a = n.getBoundingClientRect(); const s = getComputedStyle(n); return 'x=' + Math.round(a.x) + ' w=' + Math.round(a.width) + ' h=' + Math.round(a.height) + ' fs=' + s.fontSize + ' ml=' + s.marginLeft + ' gap=' + getComputedStyle(n.parentElement).gap; })()" },
+      { "do": "eval", "name": "container-after", "expr": "(() => { const n = document.querySelector('[data-testid^=\"tab-\"]'); if (!n) return null; const list = n.closest('div[class]'); const after = getComputedStyle(list, '::after'); return JSON.stringify({ cls: list.className, var: getComputedStyle(list).getPropertyValue('--tab-list-row-height'), afterH: after.height, afterBg: after.backgroundColor, afterDisplay: after.display, sel: getComputedStyle(list).userSelect, justify: getComputedStyle(list).justifyContent, padL: getComputedStyle(list).paddingLeft }); })()" },
+      { "do": "shot", "name": "refdiag" }
+    ]
+  }
+]

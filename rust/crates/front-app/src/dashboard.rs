@@ -886,6 +886,8 @@ impl DashboardEditState {
         }
         self.viewed_tab.set(String::new());
         self.persisted.set(self.tabs.get_untracked());
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
         self.editing.set(true);
     }
 
@@ -930,8 +932,6 @@ impl DashboardEditState {
         if !self.editing.get_untracked() {
             self.enter();
         }
-        self.dragged_area.set(None);
-        self.selected_cell.set(None);
         self.picker_open.set(true);
     }
 
@@ -1034,7 +1034,7 @@ impl DashboardEditState {
         }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", test))]
     pub fn move_interaction(self, pointer_x: f64, pointer_y: f64) {
         let Some(interaction) = self.interaction.get_untracked() else {
             return;
@@ -1045,7 +1045,7 @@ impl DashboardEditState {
         });
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", test))]
     pub fn end_interaction(self) {
         let Some(interaction) = self.interaction.get_untracked() else {
             return;
@@ -1067,7 +1067,7 @@ impl DashboardEditState {
             }
         });
         self.geometries.update(|map| {
-            map.remove(&id);
+            map.insert(id.clone(), geometry);
         });
         self.interaction.set(None);
         self.dragging_id.set(None);
@@ -1195,7 +1195,7 @@ impl DashboardEditState {
         self.saving.set(true);
         self.message.set(None);
         let state = self;
-        spawn_scoped(async move {
+        let dispatch = async move {
             match run_layout_ops(&token, &layout_id, &ops).await {
                 Ok((tab_ids, widget_ids)) => {
                     let draft = apply_geometries(
@@ -1214,7 +1214,11 @@ impl DashboardEditState {
                     state.saving.set(false);
                 }
             }
-        });
+        };
+        #[cfg(target_arch = "wasm32")]
+        crate::app::spawn_detached(dispatch);
+        #[cfg(not(target_arch = "wasm32"))]
+        spawn_scoped(dispatch);
     }
 }
 
@@ -1356,7 +1360,9 @@ fn operation_name(query: &str) -> String {
         .split_whitespace()
         .nth(1)
         .unwrap_or_default()
-        .to_string()
+        .chars()
+        .take_while(|character| character.is_alphanumeric() || *character == '_')
+        .collect()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1768,6 +1774,7 @@ fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
                                 type="button"
                                 class="page-layout-tab"
                                 role="tab"
+                                data-testid=format!("tab-{id}")
                                 aria-selected=if is_active { "true" } else { "false" }
                                 data-active=is_active.then_some("")
                                 on:click=move |_| select.select_tab(&id)
@@ -1868,7 +1875,7 @@ fn DashboardEditActions(state: DashboardEditState) -> impl IntoView {
                                     size=ButtonSize::Sm
                                     start_icon=view! { <Icon name="pencil" size=16 /> }.into_any()
                                     on_click=move |_: leptos::web_sys::MouseEvent| {
-                                        enter.start_editing();
+                                        enter.enter();
                                     }
                                 >
                                     {ACTION_EDIT_LABEL}
@@ -1986,7 +1993,7 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
     let body_state = state;
     let picker_state = state;
     let view_layout = layout;
-    let show_tabs = Signal::derive(move || tab_count.get() > 1 || editing.get());
+    let show_tabs = Signal::derive(move || tab_count.get() > 0);
     let viewed = state.viewed_tab;
     let placeholder_click = {
         let start = state;
@@ -3369,6 +3376,20 @@ mod tests {
     }
 
     #[test]
+    fn the_mutation_documents_name_their_own_operation() {
+        for (query, name) in [
+            (CREATE_TAB_MUTATION, "CreatePageLayoutTab"),
+            (UPDATE_TAB_MUTATION, "UpdatePageLayoutTab"),
+            (DESTROY_TAB_MUTATION, "DestroyPageLayoutTab"),
+            (CREATE_WIDGET_MUTATION, "CreatePageLayoutWidget"),
+            (UPDATE_WIDGET_MUTATION, "UpdatePageLayoutWidget"),
+            (DESTROY_WIDGET_MUTATION, "DestroyPageLayoutWidget"),
+        ] {
+            assert_eq!(operation_name(query), name, "{query}");
+        }
+    }
+
+    #[test]
     fn the_rendered_grid_prefers_the_viewed_tab() {
         let layout = parse_layout(&json!({
             "type": "DASHBOARD",
@@ -3515,9 +3536,15 @@ mod tests {
             "{html}"
         );
         assert!(
-            !nodes
+            nodes
                 .iter()
                 .any(|node| node.has_class("page-layout-tab-list")),
+            "{html}"
+        );
+        assert!(
+            !nodes
+                .iter()
+                .any(|node| node.has_class("page-layout-tab-new")),
             "{html}"
         );
     }
@@ -3695,6 +3722,90 @@ mod tests {
             assert_eq!(widget.geometry.row, 8);
             state.cancel();
             assert!(state.pending_ops().is_empty());
+        });
+    }
+
+    #[test]
+    fn a_released_drag_keeps_its_cell() {
+        Owner::default().with(|| {
+            let layout = parse_layout(&json!({
+                "type": "DASHBOARD",
+                "tabs": [{
+                    "id": "tab-1",
+                    "title": "Tab 1",
+                    "position": 0,
+                    "layoutMode": "GRID",
+                    "widgets": [graph_widget("w1", "Chart", json!({ "configurationType": "BAR_CHART" }))]
+                }]
+            }));
+            let state = DashboardEditState::new();
+            state.sync(&layout);
+            state.enter();
+            let widget = state.tab_widgets().remove(0);
+            state.begin_interaction(&widget, None, 0.0, 0.0, 1000.0);
+            state.move_interaction(-2.0 * 73.333_4, 3.0 * 63.0);
+            assert!(state.is_dragging("w1").get());
+            state.end_interaction();
+            assert!(!state.is_dragging("w1").get());
+            let committed = state.tab_widgets().remove(0);
+            assert_eq!(
+                committed.geometry,
+                WidgetGeometry {
+                    column: widget.geometry.column - 2,
+                    column_span: widget.geometry.column_span,
+                    row: widget.geometry.row + 3,
+                    row_span: widget.geometry.row_span,
+                },
+                "{committed:?}"
+            );
+            assert_eq!(state.geometry_of(&committed), committed.geometry);
+            assert_eq!(state.live_geometry(&widget).get(), committed.geometry);
+            let ops = state.pending_ops();
+            let LayoutOp::UpdateWidget { widget: op, .. } = &ops[0] else {
+                panic!("expected a widget update, got {ops:?}");
+            };
+            assert_eq!(op.geometry, committed.geometry);
+            state.begin_interaction(&committed, None, 0.0, 0.0, 1000.0);
+            assert_eq!(
+                state.geometries.get_untracked().get("w1").copied(),
+                Some(committed.geometry)
+            );
+            state.end_interaction();
+            assert_eq!(
+                state.tab_widgets().remove(0).geometry,
+                committed.geometry
+            );
+            state.cancel();
+            assert!(state.pending_ops().is_empty());
+            assert_eq!(state.tab_widgets().remove(0).geometry, widget.geometry);
+        });
+    }
+
+    #[test]
+    fn the_header_edit_action_leaves_the_picker_closed() {
+        Owner::default().with(|| {
+            let layout = parse_layout(&json!({
+                "type": "DASHBOARD",
+                "tabs": [{ "id": "tab-1", "title": "Tab 1", "position": 0, "layoutMode": "GRID", "widgets": [] }]
+            }));
+            let state = DashboardEditState::new();
+            state.sync(&layout);
+            state.dragged_area.set(Some(WidgetGeometry {
+                column: 3,
+                column_span: 4,
+                row: 3,
+                row_span: 4,
+            }));
+            state.selected_cell.set(Some(cell_id(3, 3)));
+            state.enter();
+            assert!(state.editing.get());
+            assert!(!state.picker_open.get(), "the header button only edits");
+            assert_eq!(state.dragged_area.get(), None);
+            assert_eq!(state.selected_cell.get(), None);
+            state.cancel();
+            state.start_editing();
+            assert!(state.editing.get());
+            assert!(state.picker_open.get(), "the placeholder picks a widget type");
         });
     }
 }
