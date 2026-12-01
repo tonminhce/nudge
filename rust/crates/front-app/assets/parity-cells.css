@@ -20,7 +20,7 @@
 .record-index-toolbar-actions {
   display: flex;
   align-items: center;
-  gap: var(--t-spacing-1);
+  gap: 2px;
   font-weight: var(--t-font-weight-regular);
 }
 
@@ -67,6 +67,7 @@
   text-align: left;
   background: var(--t-background-primary);
   border-right: 1px solid var(--t-border-color-light);
+  cursor: pointer;
   user-select: none;
 }
 
@@ -103,10 +104,11 @@
 .record-table-row span.record-table-cell {
   display: block;
   box-sizing: border-box;
-  height: var(--t-spacing-8);
+  height: 33px;
   padding: 0;
   overflow: hidden;
   text-align: left;
+  background: var(--t-background-primary);
   transition: background-color 0.12s ease-out;
 }
 
@@ -244,4 +246,59 @@
 .t-chip-endElementDivider {
   align-self: stretch;
   border-inline-start: 1px solid var(--t-border-color-light);
+}
+
+.record-table {
+  position: relative;
+}
+
+.record-table-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--t-background-primary);
+}
+
+.record-table-head span.cell-drag,
+.record-table-row span.cell-drag {
+  box-sizing: border-box;
+  width: 12px;
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  background: var(--t-background-primary);
+}
+
+.record-table-head span.cell-checkbox {
+  background: var(--t-background-primary);
+}
+
+.record-table-row span.cell-checkbox {
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  background: var(--t-background-primary);
+}
+
+.record-table-row:hover span.record-table-cell,
+.record-table-row:hover span.cell-checkbox,
+.record-table-row:hover span.cell-drag {
+  background: var(--t-background-secondary);
+}
+
+.record-table-add-new-row {
+  background: var(--t-background-primary);
+}
+
+.record-table-row {
+  cursor: auto;
+}
+
+.view-picker-count {
+  padding-inline: 8px;
+  font-weight: var(--t-font-weight-medium);
+}
+
+.record-table-row {
+  width: fit-content;
 }

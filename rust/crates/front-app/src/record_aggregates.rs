@@ -9,10 +9,18 @@ use front_ui::components::MenuPlacement;
 use front_ui::icons::IconChevronDown;
 use leptos::prelude::*;
 use serde_json::Value;
+use wasm_bindgen::JsCast;
 
 pub const CALCULATE_LABEL: &str = "Calculate";
 pub const COUNT_LABEL: &str = "Count all";
 const NONE_VALUE: &str = "NONE";
+const GROUP_COUNT_VALUE: &str = "GROUP:COUNT";
+const GROUP_PERCENT_VALUE: &str = "GROUP:PERCENT";
+const GROUP_BACK_VALUE: &str = "GROUP:BACK";
+const SUBMENU_COUNT: &str = "COUNT";
+const SUBMENU_PERCENT: &str = "PERCENT";
+const MENU_ACCENT_SUBMENU: &str = "submenu";
+const MENU_ACCENT_GROUP_HEADER: &str = "group-header";
 
 #[derive(Clone, Copy)]
 pub struct AggregateFooterState {
@@ -158,19 +166,75 @@ fn available_operations(field: &FieldMetadata) -> Vec<AggregateOperation> {
     operations
 }
 
-fn operation_menu_items(field: &FieldMetadata, current: Option<&str>) -> Vec<MenuItemDef> {
-    let mut items = available_operations(field)
-        .into_iter()
-        .map(|operation| MenuItemDef {
-            selected: current == Some(operation.code()),
-            ..MenuItemDef::with_value(operation.menu_label(field), operation.code())
-        })
-        .collect::<Vec<_>>();
-    items.push(MenuItemDef {
+fn aggregate_menu_items(
+    field: &FieldMetadata,
+    current: Option<&str>,
+    submenu: Option<&str>,
+) -> Vec<MenuItemDef> {
+    let none_item = MenuItemDef {
         selected: current.is_none(),
         ..MenuItemDef::with_value("None", NONE_VALUE)
-    });
-    items
+    };
+    match submenu {
+        Some(SUBMENU_COUNT) => {
+            let mut items = vec![MenuItemDef {
+                accent: MENU_ACCENT_GROUP_HEADER,
+                ..MenuItemDef::with_value("Count", GROUP_BACK_VALUE)
+            }];
+            items.extend(
+                group_operations(field)
+                    .into_iter()
+                    .map(|operation| MenuItemDef {
+                        selected: current == Some(operation.code()),
+                        ..MenuItemDef::with_value(operation.menu_label(field), operation.code())
+                    }),
+            );
+            items.push(none_item);
+            items
+        }
+        Some(SUBMENU_PERCENT) => {
+            let mut items = vec![MenuItemDef {
+                accent: MENU_ACCENT_GROUP_HEADER,
+                ..MenuItemDef::with_value("Percent", GROUP_BACK_VALUE)
+            }];
+            items.extend(
+                [
+                    AggregateOperation::PercentageEmpty,
+                    AggregateOperation::PercentageNotEmpty,
+                ]
+                .into_iter()
+                .map(|operation| MenuItemDef {
+                    selected: current == Some(operation.code()),
+                    ..MenuItemDef::with_value(operation.menu_label(field), operation.code())
+                }),
+            );
+            items.push(none_item);
+            items
+        }
+        _ => vec![
+            MenuItemDef {
+                accent: MENU_ACCENT_SUBMENU,
+                ..MenuItemDef::with_value("Count", GROUP_COUNT_VALUE)
+            },
+            MenuItemDef {
+                accent: MENU_ACCENT_SUBMENU,
+                ..MenuItemDef::with_value("Percent", GROUP_PERCENT_VALUE)
+            },
+            none_item,
+        ],
+    }
+}
+
+fn group_operations(field: &FieldMetadata) -> Vec<AggregateOperation> {
+    available_operations(field)
+        .into_iter()
+        .filter(|operation| {
+            !matches!(
+                operation,
+                AggregateOperation::PercentageEmpty | AggregateOperation::PercentageNotEmpty
+            )
+        })
+        .collect()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -431,6 +495,8 @@ fn current_time_millis() -> i64 {
 
 pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
     let active_menu = RwSignal::new(None::<usize>);
+    let active_submenu = RwSignal::new(None::<&'static str>);
+    let submenu_pending = RwSignal::new(false);
     view! {
         <Show
             when=move || !state.records.with(|records| records.is_empty())
@@ -445,7 +511,14 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
                         .into_iter()
                         .enumerate()
                         .map(|(index, field)| {
-                            aggregate_footer_cell(state, active_menu, index, field)
+                            aggregate_footer_cell(
+                                state,
+                                active_menu,
+                                active_submenu,
+                                submenu_pending,
+                                index,
+                                field,
+                            )
                         })
                         .collect::<Vec<_>>()
                 }}
@@ -459,11 +532,25 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
 fn aggregate_footer_cell(
     state: AggregateFooterState,
     active_menu: RwSignal<Option<usize>>,
+    active_submenu: RwSignal<Option<&'static str>>,
+    submenu_pending: RwSignal<bool>,
     index: usize,
     field: FieldMetadata,
 ) -> AnyView {
     let is_open = Signal::derive(move || active_menu.get() == Some(index));
-    let toggle = move |_| {
+    let toggle = move |event: leptos::ev::MouseEvent| {
+        let from_menu = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+            .and_then(|element| element.closest(".record-aggregate-menu").ok())
+            .flatten()
+            .is_some();
+        if from_menu {
+            return;
+        }
+        event.stop_propagation();
+        submenu_pending.set(false);
+        active_submenu.set(None);
         active_menu.update(|open| {
             *open = if *open == Some(index) {
                 None
@@ -521,9 +608,26 @@ fn aggregate_footer_cell(
                 .cloned()
                 .flatten()
                 .filter(|raw| AggregateOperation::parse(raw).is_some());
-            let items = operation_menu_items(&field, current.as_deref());
+            let items = aggregate_menu_items(&field, current.as_deref(), active_submenu.get());
             let operations = state.operations;
             let on_select = Callback::new(move |value: String| {
+                if value == GROUP_COUNT_VALUE || value == GROUP_PERCENT_VALUE {
+                    let next = if value == GROUP_COUNT_VALUE {
+                        SUBMENU_COUNT
+                    } else {
+                        SUBMENU_PERCENT
+                    };
+                    submenu_pending.set(true);
+                    let submenu = active_submenu;
+                    request_animation_frame(move || submenu.set(Some(next)));
+                    return;
+                }
+                if value == GROUP_BACK_VALUE {
+                    submenu_pending.set(true);
+                    let submenu = active_submenu;
+                    request_animation_frame(move || submenu.set(None));
+                    return;
+                }
                 let picked = if value == NONE_VALUE {
                     None
                 } else {
@@ -536,13 +640,22 @@ fn aggregate_footer_cell(
                     list[index] = picked;
                 });
                 active_menu.set(None);
+                active_submenu.set(None);
+                submenu_pending.set(false);
             });
-            let on_close = Callback::new(move |_: ()| active_menu.set(None));
+            let on_close = Callback::new(move |_: ()| {
+                if submenu_pending.get_untracked() {
+                    submenu_pending.set(false);
+                    return;
+                }
+                active_menu.set(None);
+                active_submenu.set(None);
+            });
             Some(view! {
                 <span class="record-aggregate-menu">
                     <Menu
                         open=is_open
-                        placement=MenuPlacement::TopStart
+                        placement=MenuPlacement::BottomStart
                         aria_label="Aggregate operation"
                         on_close=on_close
                         on_select=on_select
@@ -939,7 +1052,7 @@ mod tests {
     #[test]
     fn a_date_column_labels_its_extremes_as_dates() {
         let created = field("createdAt", "DATE_TIME", None);
-        let items = operation_menu_items(&created, None);
+        let items = aggregate_menu_items(&created, None, Some(SUBMENU_COUNT));
         let labels = items
             .iter()
             .map(|item| item.label.as_str())
@@ -951,7 +1064,7 @@ mod tests {
     #[test]
     fn every_operation_menu_ends_with_the_none_choice() {
         let emails = field("emails", "EMAILS", None);
-        let items = operation_menu_items(&emails, Some("COUNT_UNIQUE_VALUES"));
+        let items = aggregate_menu_items(&emails, Some("COUNT_UNIQUE_VALUES"), Some(SUBMENU_COUNT));
         let last = items.last().expect("menu items");
         assert_eq!(last.value, NONE_VALUE);
         assert_eq!(last.label, "None");
@@ -964,5 +1077,35 @@ mod tests {
             .find(|item| item.value == "COUNT_UNIQUE_VALUES")
             .expect("unique option");
         assert!(unique.selected, "the active aggregate is checked");
+    }
+
+    #[test]
+    fn the_collapsed_menu_offers_the_count_and_percent_groups() {
+        let emails = field("emails", "EMAILS", None);
+        let items = aggregate_menu_items(&emails, None, None);
+        assert_eq!(items.len(), 3, "{items:?}");
+        assert_eq!(items[0].label, "Count");
+        assert_eq!(items[0].accent, MENU_ACCENT_SUBMENU);
+        assert_eq!(items[0].value, GROUP_COUNT_VALUE);
+        assert_eq!(items[1].label, "Percent");
+        assert_eq!(items[1].accent, MENU_ACCENT_SUBMENU);
+        assert_eq!(items[2].label, "None");
+        assert!(items[2].selected, "no aggregate is active");
+    }
+
+    #[test]
+    fn the_count_group_hides_the_percent_operations() {
+        let emails = field("emails", "EMAILS", None);
+        let items = aggregate_menu_items(&emails, None, Some(SUBMENU_COUNT));
+        let values = items
+            .iter()
+            .map(|item| item.value.as_str())
+            .collect::<Vec<_>>();
+        assert!(!values.contains(&"PERCENTAGE_EMPTY"), "{values:?}");
+        assert!(!values.contains(&"PERCENTAGE_NOT_EMPTY"), "{values:?}");
+        assert_eq!(
+            items.first().map(|item| item.value.as_str()),
+            Some(GROUP_BACK_VALUE)
+        );
     }
 }
