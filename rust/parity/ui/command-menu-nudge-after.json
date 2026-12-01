@@ -7171,8 +7171,8 @@
       "Note"
     ],
     "wireCount": 1,
-    "filterPopup": "Object All objects Companies Dashboards Notes Opportunities People Tas",
-    "filterRowCount": 13,
+    "filterPopup": "Object All objects Campaigns Companies Dashboards Lists Notes Opportun",
+    "filterRowCount": 17,
     "wireSample": [
       {
         "url": "http://localhost:3118/graphql",
