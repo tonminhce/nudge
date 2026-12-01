@@ -509,6 +509,7 @@ fn PanelFooter(nav: PanelNav, menu_open: RwSignal<bool>) -> impl IntoView {
                     <div
                         class="side-panel-options-menu"
                         role="menu"
+                        tabindex="-1"
                         data-side="top"
                         data-align="end"
                         data-click-outside-id="side-panel"
@@ -1374,6 +1375,7 @@ mod tests {
         for marker in [
             "class=\"side-panel-options-menu\"",
             "role=\"menu\"",
+            "tabindex=\"-1\"",
             "role=\"group\"",
             "data-align=\"end\"",
             "data-click-outside-id=\"side-panel\"",
