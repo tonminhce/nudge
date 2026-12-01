@@ -436,7 +436,7 @@ a.settings-card {
   box-sizing: border-box;
   width: 100%;
   height: 80px;
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
 }
 
 .appearance-tile:focus-within {
@@ -450,7 +450,7 @@ a.settings-card {
   width: 100%;
   height: 80px;
   overflow: hidden;
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
 }
 
 .appearance-segment {
@@ -463,7 +463,17 @@ a.settings-card {
   padding-block-start: var(--t-spacing-6);
   padding-inline-start: var(--t-spacing-6);
   border: 1px solid;
-  border-radius: var(--t-border-radius-lg);
+  overflow: hidden;
+}
+
+.appearance-segment:first-child {
+  border-end-start-radius: var(--t-border-radius-md);
+  border-start-start-radius: var(--t-border-radius-md);
+}
+
+.appearance-segment:last-child {
+  border-end-end-radius: var(--t-border-radius-md);
+  border-start-end-radius: var(--t-border-radius-md);
 }
 
 .appearance-segment-light {
@@ -483,8 +493,11 @@ a.settings-card {
   padding: var(--t-spacing-2) 0 0 var(--t-spacing-2);
   border-top: 1px solid;
   border-inline-start: 1px solid;
-  border-start-start-radius: var(--t-border-radius-lg);
+  border-start-start-radius: var(--t-border-radius-md);
   font-size: 20px;
+  transition:
+    height 0.1s ease-in-out,
+    font-size 0.1s ease-in-out;
 }
 
 .appearance-segment-light .appearance-content {
@@ -500,7 +513,7 @@ a.settings-card {
 }
 
 @media (hover: hover) {
-  .appearance-content:hover {
+  .appearance-tile:hover .appearance-content {
     height: 61px;
     font-size: 22px;
   }
@@ -529,13 +542,16 @@ a.settings-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .appearance-check {
+  .appearance-check,
+  .appearance-content {
     transition: none;
   }
 }
 
 .appearance-radio {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   margin: 0;
@@ -580,7 +596,7 @@ a.settings-card {
   padding: 0 6px;
   border-radius: 3px;
   background: rgb(227, 147, 33);
-  color: color(display-p3 1 1 1);
+  color: #fff;
   font-family: Arial, sans-serif;
   font-size: 11px;
   font-weight: 700;
@@ -616,7 +632,7 @@ a.settings-card {
   height: 32px;
   padding: 0 var(--t-spacing-2);
   border: 1px solid var(--t-border-color-medium);
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
   background: var(--t-background-transparent-lighter);
 }
 
@@ -642,17 +658,45 @@ a.settings-card {
 .record-open-card {
   box-sizing: border-box;
   border: 1px solid var(--t-border-color-medium);
-  border-radius: var(--t-border-radius-lg);
-  background: var(--t-background-secondary);
+  border-radius: var(--t-border-radius-md);
+  color: var(--t-font-color-secondary);
+  overflow: hidden;
 }
 
 .record-open-row {
   display: block;
+  box-sizing: border-box;
+  isolation: isolate;
+  position: relative;
   padding: var(--t-spacing-4);
+  background: var(--t-background-secondary);
+  cursor: pointer;
 }
 
-.record-open-row + .record-open-row {
-  border-top: 1px solid var(--t-border-color-medium);
+.record-open-row:not(:last-child) {
+  border-bottom: 1px solid var(--t-border-color-medium);
+}
+
+.record-open-action {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  inset: 0;
+  padding: 0;
+  position: absolute;
+  z-index: 0;
+}
+
+@media (hover: hover) {
+  .record-open-row:hover {
+    --card-section-background-color: transparent;
+
+    background: var(--t-background-transparent-light);
+  }
 }
 
 .record-open-header {
@@ -729,40 +773,52 @@ a.settings-card {
 }
 
 .record-open-control {
-  position: relative;
   display: flex;
+  position: relative;
   flex: 0 0 auto;
   align-items: center;
+  margin-left: auto;
+  z-index: 1;
 }
 
 .record-open-radio {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 17px;
-  height: 17px;
-  margin-left: 3px;
-  border: 1px solid var(--t-background-quaternary);
-  border-radius: 100%;
-  background: var(--t-background-primary);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-inline-start: 3px;
+  border: 1px solid var(--t-font-color-secondary);
+  border-radius: var(--t-border-radius-rounded);
+  background: transparent;
+  transform: scale(0.95);
+  transition: transform calc(var(--t-animation-duration-normal) * 1s) ease;
 }
 
 .record-open-radio[data-checked="true"] {
-  border-color: var(--t-color-blue);
+  border: none;
   background: var(--t-color-blue);
+  transform: scale(1.05);
 }
 
 .record-open-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: color(display-p3 1 1 1);
+  background: var(--t-gray-scale-gray1);
   visibility: hidden;
 }
 
 .record-open-radio[data-checked="true"] .record-open-dot {
   visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-open-radio {
+    transition: none;
+  }
 }
 
 .record-open-control input {
