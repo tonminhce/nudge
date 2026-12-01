@@ -492,19 +492,6 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .settings-nav-item:hover, .settings-nav-item[aria-current="page"] { color: var(--t-font-color-primary); background: var(--t-background-tertiary); }
 .settings-nav-item svg { color: var(--t-font-color-secondary); }
 .settings-nav-logout { cursor: pointer; }
-.settings-content { padding: 48px; max-width: 880px; }
-.settings-content h1 { margin: 16px 0 8px; font-size: var(--t-font-size-xxl); }
-.settings-content p { color: var(--t-font-color-secondary); }
-.profile-section { display: grid; gap: 8px; max-width: 640px; padding: 24px 0; border-bottom: 1px solid var(--t-color-gray5); }
-.profile-section-title { margin: 0; font-size: var(--t-font-size-md); font-weight: var(--t-font-weight-semi-bold); }
-.profile-section-description { margin: 0; color: var(--t-font-color-tertiary); font-size: var(--t-font-size-xs); }
-.profile-picture-controls { display: flex; align-items: center; gap: 12px; }
-.profile-picture-preview { display: grid; place-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--t-background-tertiary); color: var(--t-font-color-secondary); }
-.profile-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.profile-field { display: grid; gap: 6px; }
-.profile-field-label { color: var(--t-font-color-secondary); font-size: var(--t-font-size-xxs); font-weight: var(--t-font-weight-semi-bold); }
-.profile-action-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.profile-action-label { font-weight: var(--t-font-weight-medium); }
 .stub-page, .not-found, .app-loading { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 12px; padding: 32px; }
 .stub-page p, .not-found a { color: var(--t-font-color-secondary); }
 
