@@ -198,8 +198,81 @@
     border-radius: var(--t-border-radius-md);
     display: flex;
     height: var(--t-spacing-7);
+    justify-content: space-between;
     padding: var(--t-spacing-1) 2px var(--t-spacing-1) var(--t-spacing-1);
     font-weight: var(--t-font-weight-semi-bold);
+  }
+
+  .drawer-section-action {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--t-border-radius-md);
+    color: var(--t-font-color-tertiary);
+    cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: var(--t-spacing-6);
+    justify-content: center;
+    margin-left: auto;
+    padding: 0;
+    transition: background calc(var(--t-animation-duration-fast) * 1s) ease;
+    width: var(--t-spacing-6);
+  }
+
+  .drawer-section-action:hover {
+    background: var(--t-background-transparent-lighter);
+    color: var(--t-font-color-primary);
+  }
+
+  .workspace-shell.is-rail {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .workspace-shell.is-rail .workspace-switcher span:not(.workspace-avatar),
+  .workspace-shell.is-rail .workspace-switcher svg,
+  .workspace-shell.is-rail .drawer-item > span,
+  .workspace-shell.is-rail .drawer-section-label > span,
+  .workspace-shell.is-rail .drawer-section-action,
+  .workspace-shell.is-rail .drawer-header-button[aria-label="Search"] {
+    display: none;
+  }
+
+  .workspace-shell.is-rail .drawer-header,
+  .workspace-shell.is-rail .drawer-section {
+    align-items: center;
+  }
+
+  .workspace-shell.is-rail .drawer-header-actions {
+    margin-left: 0;
+  }
+
+  .workspace-shell.is-rail .workspace-switcher {
+    justify-content: center;
+    padding: 3px;
+  }
+
+  .workspace-shell.is-rail .drawer-tab-switcher {
+    align-items: center;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+  }
+
+  .workspace-shell.is-rail .drawer-tab,
+  .workspace-shell.is-rail .drawer-item {
+    justify-content: center;
+    padding: 0;
+    width: 32px;
+  }
+
+  .workspace-shell.is-rail .drawer-tab.is-active .drawer-tab-label {
+    width: 0;
+  }
+
+  .workspace-shell.is-rail .drawer-nav {
+    align-items: center;
+    padding: var(--t-spacing-2) 0 0;
   }
 
   .drawer-item {
