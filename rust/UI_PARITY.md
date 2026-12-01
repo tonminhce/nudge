@@ -4512,17 +4512,36 @@ sort was added, the Admin/Member order difference is fixture data.
 
 Open tasks (not this lane's files, listed with file:line):
 
-1. `crates/server/src/metadata/api/roles.rs:317-320` - the role-members query selects
-   `roleTarget.userWorkspaceId` (a userWorkspace join-row id, e.g. `e8d7f19e-...`), while
-   the reference `Role.workspaceMembers` returns workspaceMember rows whose ids match the
-   ids served by the `workspaceMembers` root query (`1f5a713a-...`, verified live against
-   the reference). The two id spaces never meet, so client-side matching fails.
-2. `crates/server/src/metadata/api/roles.rs:391-394` - `workspaceMembers` serializes
-   `{"id": ...}` only; the reference rows carry `userEmail`/`userId`/`name`/`avatarUrl`
-   (all null on the port today). Together with (1) this blocks
-   `assigned_members` (`crates/front-app/src/settings.rs:2625`) from resolving names, so
-   the Assigned-to avatars render empty. The client is fixture-shaped and correct once the
-   server serves real member rows; no rows were fabricated.
+1. Closed by `feature/roles-members`. `crates/server/src/metadata/api/roles.rs` - the
+   role-members query used to select `roleTarget.userWorkspaceId` (a userWorkspace join-row
+   id) so the nested ids never met the `workspaceMembers` root ids. `load_children`
+   (`crates/server/src/metadata/api/roles.rs:341`) now joins `roleTarget` ->
+   `core."userWorkspace"` -> `"{schema}"."workspaceMember"` on `userId` and serves the
+   workspaceMember view-entity id, the same id the `workspaceMembers` root returns.
+   Reference-verified live: role-member ids and root member ids fully intersect.
+2. Closed by `feature/roles-members`. `crates/server/src/metadata/api/roles.rs:262` -
+   `member_dto` now serializes the reference field set `{id, userId, userEmail,
+   name{firstName,lastName}, avatarUrl}` (null email/avatar coerced to `""` to match the
+   reference wire and the port's own `workspaceMembers` root). Together with (1) this lets
+   `assigned_members` (`crates/front-app/src/settings.rs:2625`) resolve names once the
+   client selects the fields. Test:
+   `metadata::api::roles::surface_tests::role_workspace_members_match_the_reference_verified_rows`
+   pins the shape against both a populated and a null-avatar workspaceMember row. Evidence:
+   `parity/settings/leaf/reference-role-members-live.json` (reference goldens) and
+   `parity/settings/leaf/nudge-role-members-live.json` (port capture on a second server,
+   id intersection non-empty, fields populated).
+2b. New open task, client-owned: `crates/front-app/src/settings.rs:40` - `ROLES_QUERY`
+   still selects only `workspaceMembers { id }`. The server now serves the full nested row,
+   so the client can switch `assigned_members` to read `name`/`avatarUrl` from the nested
+   rows (fixture-shaped; no server change needed).
+2c. New open task, server follow-up (out of this fix's write scope): role *assignment*
+   writes still key on the userWorkspace join id - `update_workspace_member_role`
+   (`crates/server/src/metadata/api/roles.rs:752`, writes/deletes by `userWorkspaceId` at
+   :765/:779) and `update_workspace_member_settings`
+   (`crates/server/src/metadata/api/roles.rs:1473`) treat the incoming `workspaceMemberId`
+   as `core."userWorkspace".id`. The reference exposes `WorkspaceMember.userWorkspaceId` as
+   a separate nullable UUID, so the read path (1/2) and the write path use different ids.
+   No live write path was changed; only flagged for when role assignment is wired.
 3. DM Mono is not vendored: `crates/front-app/assets/fonts/` ships only
    `inter-400/500/600.woff2`. `@font-face` belongs in `assets/style.css:1-3` (not this
    lane's file). Effect: AI editor tokens measure h 14 vs 16 with ~1px per-token advance;
