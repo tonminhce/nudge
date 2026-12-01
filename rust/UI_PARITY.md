@@ -860,3 +860,26 @@ routes layout/developers/applications/ai/communications/community/profiles pages
 Open task for the next settings lane: port the grouped settings navigation to this measured
 structure, then the profile page against the reference DOM, then the remaining leaves one by one
 with captures per page.
+
+### Missed-lane audit (2026-12-01)
+
+Every local branch not reachable from main was audited against `git cherry` plus a symbol search:
+
+- `research/permissions` (`0409e00`): patch-equivalent content already on main - nothing to do.
+- `feature/bulk-record-events-rate-limit` (`8f12ed8`): SUPERSEDED duplicate. Main already ships the
+  same webhook admission feature under different code (`admit_record_events`,
+  `slice_admitted_events`, `admit_webhook_event`, `QueuedWebhookJob::with_rate_limit_admission` in
+  rust/crates/server/src/webhook/{service,queue}.rs). Do not merge; the branch stays on origin as
+  history.
+- `feature/file-attachment-hardening-gpt` (`a7b2ccb`): REAL unmerged work - file deletion
+  lifecycle (`record_files_for_deletion`, `soft_delete_record_files`, `files_for_record` in
+  query/runner/files_field_sync.rs), upload hardening (file/upload.rs +685), auth middleware (+215)
+  and graphql entry (+194). A merge against current main conflicts across 10+ files (auth,
+  permissions, graphql entry all evolved); a replay lane must rebase it commit by commit
+  (`6f7a7fa`, `a7b2ccb`) and gate each step.
+- `feature/kanban-hardening-gpt` (`4deec9a`): REAL unmerged work - write guards for uneditable
+  fields (`reject_uneditable_field_rows`, `row_uneditable_field_access_filter` in
+  query/runner/{mutation,rls}.rs), bulk private-view mutation guards and the
+  `verify-kanban-browser.mjs` tool. The merge attempt meets 44 conflict hunks across 7 files
+  (record_index/record_views/records evolved with the kanban-hotkeys port meanwhile); replay lane
+  required, do not hand-merge blind.
