@@ -3415,3 +3415,54 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+## Record-query performance (2026-12-01)
+
+Measured on the port only, release binary, `nudge_perf` dataset (2001 people /
+200 companies, workspace `225e7928-607e-438c-b6c2-950a7b675206`), pool
+`pg_pool_max_connections=10`, tokio 10 workers. Reference numbers stay as context:
+its database is read-only and holds one person row, so a row-count matched
+comparison would require writing it.
+
+Bench: `python3 rust/tools/perf-record-query.py --origin http://127.0.0.1:3199
+--fixtures /tmp/perf-scenario-fixtures.json --side nudge --samples 40 --warmup 10
+--workers 8 --per-worker 10`. Artifacts:
+`rust/parity/performance/query-port-before-2026-12-01.json`,
+`query-port-after-cache.json`, `fixed-cost-after-cache.json`,
+`cpu-after-cache-2026-12-01.json`, `cache-before-after-2026-12-01.json`.
+
+| scenario | p50 ms before | p50 ms after | p95 ms before | p95 ms after | rps (8 workers) before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| find_page1 (limit 60) | 15.95 | 8.89 / 9.52 | 27.70 | 17.79 / 15.23 | 100.0 | 233.1 / 202.5 |
+| find_filtered (jobTitle startsWith) | 22.04 | 7.50 / 7.52 | 34.03 | 25.70 / 20.39 | 153.0 | 291.9 / 272.3 |
+| find_deep_page (offset 1500) | 16.98 | 12.55 / 13.19 | 30.47 | 41.56 / 35.37 | 151.6 | 186.8 / 201.4 |
+| find_large_page (limit 200) | 21.15 | 16.76 / 17.02 | 29.00 | 24.97 / 24.75 | 100.0 | 137.3 / 141.9 |
+| agg_all (totalCount 2001) | 9.28 | 4.49 / 4.67 | 14.21 | 5.65 / 6.08 | 198.0 | 323.1 / 307.8 |
+| agg_filtered (totalCount 106) | 9.24 | 4.56 / 4.82 | 10.58 | 5.86 / 10.84 | 197.0 | 339.3 / 376.4 |
+
+Fixed per-request cost (`__typename` only, sequential p50): 2.30 ms → 0.89 ms.
+`currentUser` (core root) 4.00 ms → 3.60 ms.
+
+CPU attribution while driving 8 concurrent workers (share of busy samples,
+`sample <pid> 12 -file`): allocator and memory 52.2% → 47.6%, lock wait
+32.0% → 23.6%, metadata clone/drop 2.6% → 3.3%, JSON/serde 3.3% → 5.3%. The
+remaining allocator share is now row-to-JSON cell conversion, not metadata
+cloning, which is what the next change targets.
+
+`find_deep_page` keeps a worse sequential p95 (30.47 → 41.56, repeat 35.37) while
+its p50 improves: the tail there is the ordered scan over 2001 rows, which a
+metadata cache cannot touch.
+
+Change: `RunnerSchema` split into an immutable per-workspace `RunnerBlueprint`
+(`crates/server/src/query/runner/base.rs:64`) plus per-request permission
+context (`base.rs:296`), and a process-wide `(maps, schema, blueprint)` cache
+keyed by workspace and validated by a metadata version token read from Postgres
+(`crates/server/src/query/entry/workspace_cache.rs`). Both entry points take the
+cache: GraphQL (`crates/server/src/query/entry/graphql.rs:231`,
+`graphql.rs:638`) and REST (`crates/server/src/query/entry/rest.rs:256`).
+Invalidation is proven by `query::entry::workspace_cache::tests::
+cached_workspace_is_reused_until_metadata_moves`.
+
+Statements per grid page are unchanged from the baseline: two on a cold
+totalCount, one once the count is cached, nested relations batched inside the
+page SELECT (no N+1).

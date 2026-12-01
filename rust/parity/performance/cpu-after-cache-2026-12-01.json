@@ -1,0 +1,88 @@
+{
+ "method": "sample <pid> 12 -file while driving 8 concurrent workers x 130 requests of find_page1 (1040 successful page loads, 0 failures)",
+ "selfSamplesTotal": 101023,
+ "idleParkSamples": 87407,
+ "busySamplesApprox": 13616,
+ "allocatorAndMemory": {
+  "samples": 6476,
+  "percentOfBusy": 47.6
+ },
+ "lockWait": {
+  "samples": 3217,
+  "percentOfBusy": 23.6
+ },
+ "metadataCloneAndDrop": {
+  "samples": 444,
+  "percentOfBusy": 3.3
+ },
+ "jsonSerde": {
+  "samples": 722,
+  "percentOfBusy": 5.3
+ },
+ "sqlxDecode": {
+  "samples": 118,
+  "percentOfBusy": 0.9
+ },
+ "topBusyFrames": [
+  {
+   "frame": "__ulock_wait2",
+   "samples": 1708,
+   "percentOfBusy": 12.5
+  },
+  {
+   "frame": "tiny_malloc_from_free_list",
+   "samples": 1339,
+   "percentOfBusy": 9.8
+  },
+  {
+   "frame": "free_tiny",
+   "samples": 1194,
+   "percentOfBusy": 8.8
+  },
+  {
+   "frame": "tiny_free_no_lock",
+   "samples": 803,
+   "percentOfBusy": 5.9
+  },
+  {
+   "frame": "__psynch_mutexwait",
+   "samples": 667,
+   "percentOfBusy": 4.9
+  },
+  {
+   "frame": "__ulock_wake",
+   "samples": 627,
+   "percentOfBusy": 4.6
+  },
+  {
+   "frame": "_platform_memmove",
+   "samples": 581,
+   "percentOfBusy": 4.3
+  },
+  {
+   "frame": "tiny_free_list_add_ptr",
+   "samples": 480,
+   "percentOfBusy": 3.5
+  },
+  {
+   "frame": "tiny_malloc_should_clear",
+   "samples": 400,
+   "percentOfBusy": 2.9
+  },
+  {
+   "frame": "tiny_free_list_remove_ptr",
+   "samples": 399,
+   "percentOfBusy": 2.9
+  },
+  {
+   "frame": "_platform_memset",
+   "samples": 251,
+   "percentOfBusy": 1.8
+  },
+  {
+   "frame": "_szone_free",
+   "samples": 242,
+   "percentOfBusy": 1.8
+  }
+ ]
+}

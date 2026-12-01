@@ -1,0 +1,22 @@
+{
+ "nudge": [
+  {
+   "label": "fixed_typename",
+   "operationName": "fixed_typename",
+   "query": "query fixed_typename { __typename }",
+   "variables": {}
+  },
+  {
+   "label": "fixed_unknown_root",
+   "operationName": "fixed_unknown_root",
+   "query": "query fixed_unknown_root { thisRootDoesNotExist { id } }",
+   "variables": {}
+  },
+  {
+   "label": "fixed_core_current_user",
+   "operationName": "fixed_core_current_user",
+   "query": "query fixed_core_current_user { currentUser { id } }",
+   "variables": {}
+  }
+ ]
+}
