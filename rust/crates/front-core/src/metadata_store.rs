@@ -536,6 +536,23 @@ impl MetadataEntityKey {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MetadataEventAction {
+    Refresh,
+    Skip,
+}
+
+pub fn metadata_event_action(
+    seen_collection_hash: Option<&str>,
+    updated_collection_hash: Option<&str>,
+) -> MetadataEventAction {
+    if updated_collection_hash.is_some() && updated_collection_hash == seen_collection_hash {
+        MetadataEventAction::Skip
+    } else {
+        MetadataEventAction::Refresh
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -809,5 +826,73 @@ mod tests {
                 .as_deref(),
             Some("hash-1")
         );
+    }
+
+    #[test]
+    fn a_distinct_metadata_collection_hash_refreshes_the_cache_once() {
+        assert_eq!(
+            metadata_event_action(None, Some("hash-1")),
+            MetadataEventAction::Refresh
+        );
+        assert_eq!(
+            metadata_event_action(Some("hash-1"), Some("hash-2")),
+            MetadataEventAction::Refresh
+        );
+    }
+
+    #[test]
+    fn a_repeated_metadata_collection_hash_does_not_refresh_the_cache() {
+        assert_eq!(
+            metadata_event_action(Some("hash-1"), Some("hash-1")),
+            MetadataEventAction::Skip
+        );
+    }
+
+    #[test]
+    fn an_event_without_a_collection_hash_always_refreshes() {
+        assert_eq!(
+            metadata_event_action(Some("hash-1"), None),
+            MetadataEventAction::Refresh
+        );
+        assert_eq!(
+            metadata_event_action(None, None),
+            MetadataEventAction::Refresh
+        );
+    }
+
+    #[test]
+    fn replaying_the_same_event_stream_only_refreshes_on_the_first_hash() {
+        let mut seen = None;
+        let mut refreshes = 0_usize;
+        for event_hash in ["h1", "h1", "h2", "h2", "h2", "h3"] {
+            match metadata_event_action(seen.as_deref(), Some(event_hash)) {
+                MetadataEventAction::Refresh => {
+                    refreshes += 1;
+                    seen = Some(event_hash.to_string());
+                }
+                MetadataEventAction::Skip => {}
+            }
+        }
+        assert_eq!(refreshes, 3);
+        assert_eq!(seen.as_deref(), Some("h3"));
+    }
+
+    #[test]
+    fn collection_hash_round_trips_through_the_store_and_the_event_action() {
+        let mut store = MetadataStore::new();
+        store.hydrate_minimal(minimal_payload());
+        let seen = store
+            .state(MetadataEntityKey::ObjectMetadataItems)
+            .and_then(|state| state.current_collection_hash.clone());
+        assert_eq!(seen.as_deref(), Some("h1"));
+        assert_eq!(
+            metadata_event_action(seen.as_deref(), Some("h1")),
+            MetadataEventAction::Skip
+        );
+        assert_eq!(
+            metadata_event_action(seen.as_deref(), Some("h2")),
+            MetadataEventAction::Refresh
+        );
+        assert!(store.is_stale(MetadataEntityKey::ObjectMetadataItems, "h2"));
     }
 }
