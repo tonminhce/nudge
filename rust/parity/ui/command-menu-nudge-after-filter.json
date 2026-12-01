@@ -1,37 +1,37 @@
 {
   "popup": {
     "rect": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 700
+      "x": 1204,
+      "y": 36,
+      "w": 200,
+      "h": 289
     },
     "style": {
-      "position": "fixed",
-      "width": "1440px",
-      "maxHeight": "none",
+      "position": "absolute",
+      "width": "200px",
+      "maxHeight": "664px",
       "padding": "0px",
-      "borderRadius": "0px",
-      "boxShadow": "none",
-      "backgroundColor": "rgba(0, 0, 0, 0)",
-      "border": "0px none color(display-p3 0.2 0.2 0.2)",
-      "zIndex": "20"
+      "borderRadius": "16px",
+      "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+      "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+      "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+      "zIndex": "2147480000"
     },
-    "html": "<div class=\"command-menu-backdrop\" data-state=\"open\"><aside class=\"command-menu-panel\" data-state=\"open\" data-testid=\"command-menu\" data-click-outside-id=\"command-menu\"><header class=\"command-menu-search\"><input class=\"command-menu-input\" type=\"text\" data-testid=\"side-panel-focus\" placeholder=\"Type anything...\" aria-label=\"Search\" aria-autocomplete=\"list\" aria-controls=\"command-menu-results\" aria-activedescendant=\"record:company:7115bb69-163b-48d3-a442-2c8ad82cf9c7\"><button class=\"command-menu-filter\" type=\"button\" aria-label=\"Filter by object type\" aria-expanded=\"true\"><svg class=\"tabler-icon tabler-icon-filter \" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227\"></path><!----></svg></button><button class=\"app-icon-button command-menu-close\" aria-label=\"Close side panel\"><svg class=\"tabler-icon tabler-icon-x \" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6l-12 12\"></path><path d=\"M6 6l12 12\"></path><!----></svg></button><div class=\"command-menu-filter-popup\" role=\"dialog\" aria-label=\"Object\" id=\"comman",
-    "text": "Object All objects Campaigns Companies Dashboards Lists Notes Opportunities People Tasks Workspace Members Show hidden objects Results B Bob Diaz Person I Initech Company A Acme Corp Company - Note"
+    "html": "<div class=\"command-menu-filter-popup\" role=\"dialog\" aria-label=\"Object\" id=\"command-menu-filter-popup\"><div class=\"command-menu-filter-header\">Object</div><div class=\"command-menu-filter-search-container\"><input class=\"command-menu-filter-search\" type=\"search\" placeholder=\"Search\" aria-label=\"Search\"></div><div class=\"command-menu-filter-separator\" role=\"separator\" aria-orientation=\"horizontal\"></div><div class=\"command-menu-filter-section\" role=\"group\"><button class=\"command-menu-filter-option\" type=\"button\" data-selected=\"\"><span class=\"command-menu-filter-tile\"><span class=\"command-menu-dynamic-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--t-color-gray10)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"tabler-icon tabler-icon-cube \"><path d=\"M21 16.008v-8.018a1.98 1.98 0 0 0 -1 -1.717l-7 -4.008a2.016 2.016 0 0 0 -2 0l-7 4.008c-.619 .355 -1 1.01 -1 1.718v8.018c0 .709 .381 1.363 1 1.717l7 4.008a2.016 2.016 0 0 0 2 0l7 -4.008c.619 -.355 1 -1.01 1 -1.718\"></path><path d=\"M12 22v-10\"></path><path d=\"M12 12l8.73 -5.04\"></path><path d=\"M3.27 6.96l8.73 5.04\"></path></svg><!----></span></span><span class=\"command-menu-filter-label\">All objects</span><span class=\"command-menu-filter-check\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=",
+    "text": "Object All objects Campaigns Companies Dashboards Lists Notes Opportunities People Tasks Workspace Members Show hidden objects"
   },
   "rows": [
     {
       "tag": "div",
       "text": "Object",
       "rect": {
-        "x": 1233,
-        "y": 49,
-        "w": 183,
-        "h": 32
+        "x": 1205,
+        "y": 37,
+        "w": 198,
+        "h": 33
       },
       "style": {
-        "height": "32px",
+        "height": "33px",
         "padding": "8px",
         "gap": "normal",
         "alignItems": "normal",
@@ -47,9 +47,9 @@
       "tag": "button",
       "text": "All objects",
       "rect": {
-        "x": 1233,
-        "y": 122,
-        "w": 183,
+        "x": 1209,
+        "y": 111,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -58,7 +58,7 @@
         "gap": "8px",
         "alignItems": "center",
         "borderRadius": "12px",
-        "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
         "fontSize": "13px",
         "color": "color(display-p3 0.4 0.4 0.4)"
       },
@@ -72,9 +72,9 @@
       "tag": "button",
       "text": "Campaigns",
       "rect": {
-        "x": 1233,
-        "y": 156,
-        "w": 183,
+        "x": 1209,
+        "y": 145,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -97,9 +97,9 @@
       "tag": "button",
       "text": "Companies",
       "rect": {
-        "x": 1233,
-        "y": 190,
-        "w": 183,
+        "x": 1209,
+        "y": 179,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -122,9 +122,9 @@
       "tag": "button",
       "text": "Dashboards",
       "rect": {
-        "x": 1233,
-        "y": 224,
-        "w": 183,
+        "x": 1209,
+        "y": 213,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -140,16 +140,16 @@
       "hasSvg": true,
       "svg": {
         "w": "16",
-        "stroke": "color(display-p3 0.748 0.27 0.581)"
+        "stroke": "color(display-p3 0.514 0.514 0.514)"
       }
     },
     {
       "tag": "button",
       "text": "Lists",
       "rect": {
-        "x": 1233,
-        "y": 258,
-        "w": 183,
+        "x": 1209,
+        "y": 247,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -172,9 +172,9 @@
       "tag": "button",
       "text": "Notes",
       "rect": {
-        "x": 1233,
-        "y": 292,
-        "w": 183,
+        "x": 1209,
+        "y": 281,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -197,9 +197,9 @@
       "tag": "button",
       "text": "Opportunities",
       "rect": {
-        "x": 1233,
-        "y": 326,
-        "w": 183,
+        "x": 1209,
+        "y": 315,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -222,9 +222,9 @@
       "tag": "button",
       "text": "People",
       "rect": {
-        "x": 1233,
-        "y": 360,
-        "w": 183,
+        "x": 1209,
+        "y": 349,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -247,9 +247,9 @@
       "tag": "button",
       "text": "Tasks",
       "rect": {
-        "x": 1233,
-        "y": 394,
-        "w": 183,
+        "x": 1209,
+        "y": 383,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -272,9 +272,9 @@
       "tag": "button",
       "text": "Workspace Members",
       "rect": {
-        "x": 1233,
-        "y": 428,
-        "w": 183,
+        "x": 1209,
+        "y": 417,
+        "w": 175,
         "h": 32
       },
       "style": {
@@ -297,143 +297,33 @@
       "tag": "div",
       "text": "Show hidden objects",
       "rect": {
-        "x": 1233,
-        "y": 465,
-        "w": 183,
+        "x": 1205,
+        "y": 284,
+        "w": 198,
         "h": 40
       },
       "style": {
         "height": "40px",
-        "padding": "4px 0px",
+        "padding": "4px",
         "gap": "2px",
         "alignItems": "normal",
         "borderRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
-        "fontSize": "15.99px",
-        "color": "color(display-p3 0.6 0.6 0.6)"
+        "fontSize": "13px",
+        "color": "color(display-p3 0.2 0.2 0.2)"
       },
       "hasSvg": true,
       "svg": {
-        "w": "16",
-        "stroke": "color(display-p3 0.514 0.514 0.514)"
+        "w": "24",
+        "stroke": "color(display-p3 0.4 0.4 0.4)"
       }
-    },
-    {
-      "tag": "div",
-      "text": "Results",
-      "rect": {
-        "x": 1049,
-        "y": 56,
-        "w": 383,
-        "h": 26
-      },
-      "style": {
-        "height": "26px",
-        "padding": "8px 4px 4px",
-        "gap": "normal",
-        "alignItems": "normal",
-        "borderRadius": "0px",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "fontSize": "11.05px",
-        "color": "color(display-p3 0.702 0.702 0.702)"
-      },
-      "hasSvg": false,
-      "svg": null
-    },
-    {
-      "tag": "button",
-      "text": "B Bob Diaz Person",
-      "rect": {
-        "x": 1049,
-        "y": 82,
-        "w": 383,
-        "h": 32
-      },
-      "style": {
-        "height": "32px",
-        "padding": "0px 4px",
-        "gap": "8px",
-        "alignItems": "center",
-        "borderRadius": "12px",
-        "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
-        "fontSize": "13px",
-        "color": "color(display-p3 0.4 0.4 0.4)"
-      },
-      "hasSvg": false,
-      "svg": null
-    },
-    {
-      "tag": "button",
-      "text": "I Initech Company",
-      "rect": {
-        "x": 1049,
-        "y": 116,
-        "w": 383,
-        "h": 32
-      },
-      "style": {
-        "height": "32px",
-        "padding": "0px 4px",
-        "gap": "8px",
-        "alignItems": "center",
-        "borderRadius": "12px",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "fontSize": "13px",
-        "color": "color(display-p3 0.4 0.4 0.4)"
-      },
-      "hasSvg": false,
-      "svg": null
-    },
-    {
-      "tag": "button",
-      "text": "A Acme Corp Company",
-      "rect": {
-        "x": 1049,
-        "y": 150,
-        "w": 383,
-        "h": 32
-      },
-      "style": {
-        "height": "32px",
-        "padding": "0px 4px",
-        "gap": "8px",
-        "alignItems": "center",
-        "borderRadius": "12px",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "fontSize": "13px",
-        "color": "color(display-p3 0.4 0.4 0.4)"
-      },
-      "hasSvg": false,
-      "svg": null
-    },
-    {
-      "tag": "button",
-      "text": "- Note",
-      "rect": {
-        "x": 1049,
-        "y": 184,
-        "w": 383,
-        "h": 32
-      },
-      "style": {
-        "height": "32px",
-        "padding": "0px 4px",
-        "gap": "8px",
-        "alignItems": "center",
-        "borderRadius": "12px",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "fontSize": "13px",
-        "color": "color(display-p3 0.4 0.4 0.4)"
-      },
-      "hasSvg": false,
-      "svg": null
     }
   ],
   "headerText": [
     {
       "t": "Object",
       "fs": "13px",
-      "fw": "400",
+      "fw": "500",
       "color": "color(display-p3 0.2 0.2 0"
     },
     {

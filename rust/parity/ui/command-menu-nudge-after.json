@@ -1,7 +1,7 @@
 {
   "label": "command-menu-nudge-after",
-  "mode": "nudge",
-  "origin": "http://localhost:3118",
+  "mode": "nudge-after",
+  "origin": "http://127.0.0.1:3118",
   "route": "/objects/people",
   "query": "acme",
   "opened": true,
@@ -22,7 +22,7 @@
     "innerH": 700
   },
   "default": {
-    "href": "http://localhost:3118/objects/people",
+    "href": "http://127.0.0.1:3118/objects/people",
     "hasInput": true,
     "overlayCls": "command-menu-panel",
     "overlayTag": "aside",
@@ -69,17 +69,17 @@
       "role": null,
       "rect": {
         "x": 1049,
-        "y": 14.5,
+        "y": 15.5,
         "w": 283,
-        "h": 18
+        "h": 16
       },
       "style": {
         "fontSize": "13px",
         "color": "color(display-p3 0.2 0.2 0.2)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "padding": "1px 2px",
-        "height": "18px"
+        "padding": "0px",
+        "height": "16px"
       }
     },
     "headerBar": {
@@ -5737,9 +5737,9 @@
         "role": null,
         "pos": "static",
         "x": 1049,
-        "y": 15,
+        "y": 16,
         "w": 283,
-        "h": 18,
+        "h": 16,
         "z": "auto",
         "bg": "rgba(0, 0, 0, 0)"
       },
@@ -5826,7 +5826,7 @@
     "innerH": 700
   },
   "typed": {
-    "href": "http://localhost:3118/objects/people",
+    "href": "http://127.0.0.1:3118/objects/people",
     "hasInput": true,
     "overlayCls": "command-menu-panel",
     "overlayTag": "aside",
@@ -5873,17 +5873,17 @@
       "role": null,
       "rect": {
         "x": 1049,
-        "y": 14.5,
+        "y": 15.5,
         "w": 283,
-        "h": 18
+        "h": 16
       },
       "style": {
         "fontSize": "13px",
         "color": "color(display-p3 0.2 0.2 0.2)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "padding": "1px 2px",
-        "height": "18px"
+        "padding": "0px",
+        "height": "16px"
       }
     },
     "headerBar": {
@@ -7014,9 +7014,9 @@
         "role": null,
         "pos": "static",
         "x": 1049,
-        "y": 15,
+        "y": 16,
         "w": 283,
-        "h": 18,
+        "h": 16,
         "z": "auto",
         "bg": "rgba(0, 0, 0, 0)"
       },
@@ -7103,7 +7103,7 @@
     "innerH": 700,
     "wireRequests": [
       {
-        "url": "http://localhost:3118/graphql",
+        "url": "http://127.0.0.1:3118/graphql",
         "method": "POST",
         "postData": "{\"query\":\"query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars, filter: $filter) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl tsRankCD tsRank } cursor } pageInfo { endCursor hasNextPage } } }\",\"variables\":{\"searchInput\":\"acme\",\"limit\":30,\"includedObjectNameSingulars\":[\"company\",\"dashboard\",\"note\",\"opportunity\",\"person\",\"task\"],\"filter\":{}},\"operationName\":\"Search\"}"
       }
@@ -7111,8 +7111,8 @@
   },
   "summary": {
     "label": "command-menu-nudge-after",
-    "mode": "nudge",
-    "origin": "http://localhost:3118",
+    "mode": "nudge-after",
+    "origin": "http://127.0.0.1:3118",
     "route": "/objects/people",
     "opened": true,
     "attempts": [
@@ -7172,10 +7172,10 @@
     ],
     "wireCount": 1,
     "filterPopup": "Object All objects Campaigns Companies Dashboards Lists Notes Opportun",
-    "filterRowCount": 17,
+    "filterRowCount": 12,
     "wireSample": [
       {
-        "url": "http://localhost:3118/graphql",
+        "url": "http://127.0.0.1:3118/graphql",
         "hasSearch": true
       }
     ]

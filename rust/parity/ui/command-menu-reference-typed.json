@@ -40,7 +40,7 @@
   "backdrop": null,
   "input": {
     "placeholder": "Type anything...",
-    "value": "bob",
+    "value": "acme",
     "testid": "side-panel-focus",
     "ariaLabel": "Search",
     "role": null,
@@ -240,7 +240,7 @@
       "tag": "div",
       "role": null,
       "cls": "s1a5hded",
-      "text": "B Bob Diaz Person",
+      "text": "A Acme Corp Company",
       "rect": {
         "x": 1049,
         "y": 82,
@@ -339,11 +339,11 @@
             "w": 16,
             "h": 16
           },
-          "bg": "color(display-p3 0.821 0.941 0.959)",
-          "radius": "50%",
+          "bg": "color(display-p3 0.989 0.937 0.65)",
+          "radius": "4px",
           "fs": "12px",
           "fw": "400",
-          "color": "color(display-p3 0.108 0.232 0",
+          "color": "color(display-p3 0.294 0.208 0",
           "pos": "relative",
           "pad": "0px"
         },
@@ -351,16 +351,16 @@
           "tag": "span",
           "cls": "_fallback_1bbob_107",
           "rect": {
-            "x": 1057.05,
+            "x": 1056.73,
             "y": 90.5,
-            "w": 7.89,
+            "w": 8.52,
             "h": 15
           },
           "bg": "rgba(0, 0, 0, 0)",
           "radius": "0px",
           "fs": "12px",
           "fw": "500",
-          "color": "color(display-p3 0.108 0.232 0",
+          "color": "color(display-p3 0.294 0.208 0",
           "pos": "static",
           "pad": "0px"
         },
@@ -387,7 +387,7 @@
           "rect": {
             "x": 1077,
             "y": 90,
-            "w": 54.94,
+            "w": 69.38,
             "h": 16
           },
           "bg": "rgba(0, 0, 0, 0)",
@@ -404,7 +404,7 @@
           "rect": {
             "x": 1077,
             "y": 90,
-            "w": 54.94,
+            "w": 69.38,
             "h": 16
           },
           "bg": "rgba(0, 0, 0, 0)",
@@ -419,9 +419,9 @@
           "tag": "span",
           "cls": "_description_fylp5_94._inlineDescription_fylp5_102",
           "rect": {
-            "x": 1135.94,
+            "x": 1150.38,
             "y": 90,
-            "w": 50.8,
+            "w": 66.63,
             "h": 16
           },
           "bg": "rgba(0, 0, 0, 0)",
@@ -450,10 +450,10 @@
           "pad": "0px"
         }
       ],
-      "html": "<div class=\"s1a5hded\"><div class=\"sir3bn7\"><div><button type=\"button\" tabindex=\"0\" aria-disabled=\"false\" data-color=\"neutral\" data-indicator=\"none\" data-actions-visibility=\"hover\" data-actions-placement=\"auto\" data-description-placement=\"inline\" data-selection-appearance=\"default\" class=\"_root_fylp5_2\" data-highlighted=\"\"><span class=\"_startIcon_fylp5_59\"><span data-size=\"md\" data-shape=\"circle\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .108 .232 .277); --tw-avatar-background: color(display-p3 .821 .941 .959); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">B</span></span></span><span class=\"_label_fylp5_76\"><span class=\"_text_fylp5_86\"><div dir=\"auto\" id=\"base-ui-_r_ef_\" class=\"_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24\" data-trigger-disabled=\"\">Bob Diaz</div></span><span class=\"_description_fylp5_94 _inlineDes",
+      "html": "<div class=\"s1a5hded\"><div class=\"sir3bn7\"><div><button type=\"button\" tabindex=\"0\" aria-disabled=\"false\" data-color=\"neutral\" data-indicator=\"none\" data-actions-visibility=\"hover\" data-actions-placement=\"auto\" data-description-placement=\"inline\" data-selection-appearance=\"default\" class=\"_root_fylp5_2\" data-highlighted=\"\"><span class=\"_startIcon_fylp5_59\"><span data-size=\"md\" data-shape=\"square\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .294 .208 .145); --tw-avatar-background: color(display-p3 .989 .937 .65); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">A</span></span></span><span class=\"_label_fylp5_76\"><span class=\"_text_fylp5_86\"><div dir=\"auto\" id=\"base-ui-_r_cn_\" class=\"_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24\" data-trigger-disabled=\"\">Acme Corp</div></span><span class=\"_description_fylp5_94 _inlineDes",
       "avatar": {
         "kind": "letter",
-        "letter": "B",
+        "letter": "A",
         "rect": {
           "x": 1053,
           "y": 90,
@@ -463,11 +463,11 @@
         "style": {
           "width": "16px",
           "height": "16px",
-          "borderRadius": "50%",
-          "backgroundColor": "color(display-p3 0.821 0.941 0.959)",
+          "borderRadius": "4px",
+          "backgroundColor": "color(display-p3 0.989 0.937 0.65)",
           "fontSize": "12px",
           "fontWeight": "400",
-          "color": "color(display-p3 0.108 0.232 0.277)",
+          "color": "color(display-p3 0.294 0.208 0.145)",
           "padding": "0px",
           "margin": "0px",
           "textAlign": "start",
@@ -476,29 +476,29 @@
         "glyphStyle": {
           "fs": "12px",
           "fw": "500",
-          "color": "color(display-p3 0.108 0.2"
+          "color": "color(display-p3 0.294 0.2"
         },
         "svg": null
       },
       "leafs": [
         {
-          "t": "B",
+          "t": "A",
           "rect": {
-            "x": 1057.05,
+            "x": 1056.73,
             "y": 90.5,
-            "w": 7.89,
+            "w": 8.52,
             "h": 15
           },
           "fs": "12px",
           "fw": "500",
-          "color": "color(display-p3 0.108 0.2"
+          "color": "color(display-p3 0.294 0.2"
         },
         {
-          "t": "Bob Diaz",
+          "t": "Acme Corp",
           "rect": {
             "x": 1077,
             "y": 90,
-            "w": 54.94,
+            "w": 69.38,
             "h": 16
           },
           "fs": "13px",
@@ -506,11 +506,11 @@
           "color": "color(display-p3 0.4 0.4 0"
         },
         {
-          "t": "Person",
+          "t": "Company",
           "rect": {
-            "x": 1135.94,
+            "x": 1150.38,
             "y": 90,
-            "w": 50.8,
+            "w": 66.63,
             "h": 16
           },
           "fs": "13px",
@@ -544,12 +544,12 @@
       }
     },
     {
-      "text": "Bob Diaz",
+      "text": "Acme Corp",
       "cls": "_typography_qms7s_1",
       "rect": {
         "x": 1077,
         "y": 90,
-        "w": 54.94,
+        "w": 69.38,
         "h": 16
       },
       "style": {
@@ -565,12 +565,12 @@
       }
     },
     {
-      "text": "Person",
+      "text": "Company",
       "cls": "_description_fylp5_94",
       "rect": {
-        "x": 1135.94,
+        "x": 1150.38,
         "y": 90,
-        "w": 50.8,
+        "w": 66.63,
         "h": 16
       },
       "style": {
@@ -743,7 +743,12 @@
     {
       "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
       "method": "POST",
-      "postData": "{\"operationName\":\"Search\",\"variables\":{\"searchInput\":\"bob\",\"limit\":30,\"filter\":{},\"includedObjectNameSingulars\":[\"messageCampaign\",\"company\",\"dashboard\",\"messageList\",\"note\",\"opportunity\",\"person\",\"task\",\"workspaceMember\"]},\"query\":\"query Search($searchInput: String!, $limit: Int!, $after: String, $excludedObjectNameSingulars: [String!], $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) {\\n  search(\\n    searchInput: $searchInput\\n    limit: $limit\\n    after: $after\\n    excludedObjectNameSingulars: $excludedObjectNameSingulars\\n    includedObjectNameSingulars: $includedObjectNameSingulars\\n    filter: $filter\\n  ) {\\n    edges {\\n      node {\\n        recordId\\n        objectNameSingular\\n        objectLabelSingular\\n        label\\n        imageUrl\\n        tsRankCD\\n        tsRank\\n        __typename\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}"
+      "postData": "{\"operationName\":\"Search\",\"variables\":{\"searchInput\":\"acme\",\"limit\":30,\"filter\":{},\"includedObjectNameSingulars\":[\"messageCampaign\",\"company\",\"dashboard\",\"messageList\",\"note\",\"opportunity\",\"person\",\"task\",\"workspaceMember\"]},\"query\":\"query Search($searchInput: String!, $limit: Int!, $after: String, $excludedObjectNameSingulars: [String!], $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) {\\n  search(\\n    searchInput: $searchInput\\n    limit: $limit\\n    after: $after\\n    excludedObjectNameSingulars: $excludedObjectNameSingulars\\n    includedObjectNameSingulars: $includedObjectNameSingulars\\n    filter: $filter\\n  ) {\\n    edges {\\n      node {\\n        recordId\\n        objectNameSingular\\n        objectLabelSingular\\n        label\\n        imageUrl\\n        tsRankCD\\n        tsRank\\n        __typename\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}"
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "method": "POST",
+      "postData": "{\"operationName\":\"FindOneCompany\",\"variables\":{\"objectRecordId\":\"f9f99349-5a48-4c52-8482-b64b8a501b0a\"},\"query\":\"query FindOneCompany($objectRecordId: UUID!) {\\n  company(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwner {\\n      __typename\\n      avatarUrl\\n      id\\n      name {\\n        firstName\\n        lastName\\n        __typename\\n      }\\n    }\\n    accountOwnerId\\n    address {\\n      addressStreet1\\n      addressStreet2\\n      addressCity\\n      addressState\\n      addressCountry\\n      addressPostcode\\n      addressLat\\n      addressLng\\n      __typename\\n    }\\n    agentChatThreadTargets {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    annualRevenue {\\n      amountMicros\\n      currencyCode\\n      __typename\\n    }\\n    attachments {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    createdBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __type"
     }
   ]
 }
