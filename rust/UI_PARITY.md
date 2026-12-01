@@ -1981,3 +1981,88 @@ Residuals, with the file:line that owns them:
    is owned elsewhere); this lane overrides them from
    `crates/front-app/assets/drawer-tabs.css:88` onward, which loads later in
    `index.html` and therefore wins at equal specificity.
+
+### Drawer content port (feature/drawer-content lane, 2026-12-01)
+
+Closes the two content residuals the geometry section above left open (header action count, and the
+nav section model). Geometry is unchanged — this pass only adds content. Reference is the same
+read-only Twenty 2.61.0 fixture at `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, route
+`/objects/people`, light theme, 1440x700. Nudge is a second read-only `nudge-server` on `NODE_PORT
+=3130` with `NUDGE_FRONTEND_DIST` pointed at this worktree's `crates/front-app/dist`, sharing
+`/tmp/nudge-server.env` and the `nudge_ui_parity` database (workspace
+`aa77ebe9-93b9-421f-9b26-90f16b9043af`). Only reads were exercised; no row written on either
+database. Baseline "before" is main `b843521` — the `/tmp/drawer-regions-after.json` the geometry
+lane recorded (drawer column 7.75 %, row 1 85.15 %).
+
+Reference drawer content, read from the DOM (`/tmp/drawer-ref-rows.json` clickables + own-text):
+
+- Header actions are TWO 24x24 buttons (r=16, icon 14): `Search` at x=162 (opens the command menu)
+  and `Collapse sidebar` at x=188. Upstream `useNavigationDrawerTogglePresentation.ts` renders
+  `IconLayoutSidebarLeftCollapse` / `IconLayoutSidebarRightCollapse` and toggles
+  `isNavigationDrawerExpanded`; button is `NavigationDrawerCollapseButton.tsx:33`.
+- Nav is an `Opened` section (title y=96, one active row `People` y=126, upstream
+  `NavigationDrawerOpenedSection.tsx`) then a `Workspace` section (title y=166 carrying a 24x24
+  `Edit navigation` button at x=186 — `WorkspaceSection.tsx:127`, `IconTool`, opens
+  layout-customization mode). The `Workspace` rows are empty in this fixture and nothing paints below
+  y≈194; the old port content (`Getting started`, 7 objects, `Automations`, `Create new`) has no
+  counterpart in the reference drawer.
+
+Ported (only `layout.rs` + `drawer-tabs.css` touched):
+
+- Second header action `Collapse sidebar` (`crates/front-app/src/layout.rs:287`-`:298`), wired to the
+  same signal the tab strip already reads, so a click toggles a desktop rail (`class:is-rail`,
+  `layout.rs:255`, styled from `crates/front-app/assets/drawer-tabs.css:228` onward: grid→48px,
+  labels hidden, tab/nav icons centred, aria-label + icon swap to `Expand sidebar` /
+  `IconChevronRight`). `front-ui` has no `IconLayoutSidebarLeftCollapse` (57 icons,
+  `crates/front-ui/src/icons/generated.rs`), so the collapse glyph is the nearest available
+  `IconChevronsLeft` (`layout.rs:296`) — a substitution, not a new icon port.
+- Nav restructured to the Opened/Workspace model (`layout.rs:309`-`:367`): `Opened` is derived from
+  the metadata objects whose route is active (`opened_objects`, `layout.rs:174`), so the current
+  object renders there (one row `People`, `is-active`); `Workspace` keeps the real `navigation_objects`
+  list as the fallback the fixture lacks and carries the presentational `Edit navigation` button
+  (`layout.rs:340`). `Getting started`, `Automations` and the bottom `Create new` were removed and the
+  now-unused `IconDots`/`IconStar`/`IconPlus` imports dropped.
+- Tab strip + Settings tab behaviour from the drawer-tabs lane are untouched (both bands stay 0.00 %).
+
+Measured band deltas (reference `/tmp/drawer-ref-rows.png` versus port-after
+`/tmp/drawer-nudge-content-after.png`, tolerance 8, `compare-drawer-regions.py`, recorded in
+`/tmp/drawer-regions-content-after.json`):
+
+| band | before | after | delta |
+| --- | --- | --- | --- |
+| drawer-all (column) | 7.75 % | 2.76 % | −4.99 |
+| header band | 12.12 % | 14.98 % | +2.86 |
+| tab strip | 0.00 % | 0.00 % | 0.00 |
+| content gap | 0.00 % | 0.00 % | 0.00 |
+| section 1 (Opened title) | 12.16 % | 0.00 % | −12.16 |
+| row 1 (People active) | 85.15 % | 0.00 % | −85.15 |
+| section 2 (Workspace title) | 6.74 % | 0.50 % | −6.24 |
+| rows rest | 3.30 % | 2.38 % | −0.92 |
+| right edge | 0.00 % | 0.00 % | 0.00 |
+
+The `Opened` title, the active `People` row and the `Workspace` title now land on the reference's
+y=96 / y=126 / y=166 (verified in the port DOM capture), which is why row 1 falls 85 % → 0 and the
+drawer column halves. Whole frame 3.36 %, outside-drawer 3.46 % (unchanged — app bar and body were
+not touched). Gate: `cargo test -j 2 -p nudge-front-app` 232/232, zero warnings, `cargo fmt --all`
+clean.
+
+Residuals, with the file:line that owns them:
+
+1. Header band rose 12.12 → 14.98 % even though both buttons now sit at the reference x=162/188. The
+   switcher pill shrinks 169.45 → 154 px (flex-shrink) to make room for the second action, moving the
+   chevron to x=143.91 against the reference's 137.33, and the whole delta is dominated by the
+   workspace-name literal `"Nudge workspace"` (`layout.rs:280`) versus the fixture's `My Workspace` —
+   the data mismatch geometry residual 4 already records; converging it needs the name from
+   `currentUser`, not a content change here.
+2. `rows rest` 2.38 %: the port lists its real objects under `Workspace` (`layout.rs:344`) while the
+   reference fixture's `Workspace` section is empty, so the port paints rows the reference lacks.
+   This is the sanctioned "fall back to the port's object list where the reference has none"; it
+   converges only against a workspace with an empty navigation, not this fixture.
+3. The desktop rail visual (`drawer-tabs.css:228` onward) is wired and reversible but its collapsed
+   pixels are not captured — the parity harness measures the expanded default; the drawer-tabs lane's
+   open item 1 ("collapsed mode not reachable at desktop") stays open for a collapsed-state diff.
+4. `Edit navigation` (`layout.rs:340`) is presentational only: upstream opens layout-customization
+   mode (`WorkspaceSection.tsx:127`), a surface the port does not have, so it is a static action.
+5. `Opened` tracks only the currently-open route object (`layout.rs:174`), not a persisted recent
+   history; a fresh load reproduces the reference's single `People` row but multi-item recency across
+   navigation is not ported.
