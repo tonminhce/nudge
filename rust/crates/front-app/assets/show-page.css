@@ -313,17 +313,24 @@
 .record-side-panel-shell[data-side-panel] .side-panel-options-menu {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 8px);
   z-index: 3;
   display: flex;
-  min-width: 180px;
+  width: 200px;
   flex-direction: column;
   gap: var(--t-spacing-1);
   padding: var(--t-spacing-1);
+  overflow: auto;
   border: 1px solid var(--t-border-color-medium);
   border-radius: var(--t-border-radius-sm);
   background: var(--t-background-primary);
   box-shadow: var(--t-box-shadow-strong);
+}
+
+.record-side-panel-shell[data-side-panel] .side-panel-options-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-1);
 }
 
 .record-side-panel-shell[data-side-panel] .side-panel-options-menu button {

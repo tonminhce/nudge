@@ -506,7 +506,15 @@ fn PanelFooter(nav: PanelNav, menu_open: RwSignal<bool>) -> impl IntoView {
         <footer class="side-panel-footer">
             <div class="side-panel-footer-actions">
                 <Show when=move || menu_open.get() fallback=|| view! { <span /> }>
-                    <div class="side-panel-options-menu" role="menu">
+                    <div
+                        class="side-panel-options-menu"
+                        role="menu"
+                        data-side="top"
+                        data-align="end"
+                        data-click-outside-id="side-panel"
+                        data-dropdown-content=""
+                    >
+                        <div class="side-panel-options-group" role="group">
                         <button
                             role="menuitem"
                             disabled=move || !nav.can_back.get()
@@ -529,6 +537,7 @@ fn PanelFooter(nav: PanelNav, menu_open: RwSignal<bool>) -> impl IntoView {
                             <span class="side-panel-icon-slot" inner_html=panel_icon("arrow-right", 16)></span>
                             "Next record"
                         </button>
+                        </div>
                     </div>
                 </Show>
                 <button
@@ -585,15 +594,18 @@ pub fn RecordSidePanel(
         }
         was_motion_open.set(is_open);
     });
+    let options_menu_open = RwSignal::new(false);
     #[cfg(target_arch = "wasm32")]
     let command_menu_open = expect_context::<RwSignal<bool>>();
     #[cfg(target_arch = "wasm32")]
     {
+        let options_open_for_key = options_menu_open;
         let key_handle =
             leptos::leptos_dom::helpers::window_event_listener(leptos::ev::keydown, move |event| {
                 if keyboard_key(&event).as_deref() == Some("Escape")
                     && open.get_untracked()
                     && !command_menu_open.get_untracked()
+                    && !options_open_for_key.get_untracked()
                 {
                     event.prevent_default();
                     open.set(false);
@@ -611,7 +623,6 @@ pub fn RecordSidePanel(
     let record = RwSignal::new(Some(record));
     let object = RwSignal::new(Some(object));
     let view_metadata = RwSignal::new(Some(view_metadata));
-    let options_menu_open = RwSignal::new(false);
 
     view! {
         <Show when=move || mounted.get() fallback=|| view! { <span /> }>
@@ -1345,6 +1356,45 @@ mod tests {
     }
 
     #[test]
+    fn options_menu_matches_the_reference_popup_structure() {
+        let source = include_str!("side_panel.rs");
+        let footer_start = source
+            .find("fn PanelFooter")
+            .expect("panel footer component");
+        let footer_end = source[footer_start..]
+            .find("pub fn RecordSidePanel")
+            .map(|offset| footer_start + offset)
+            .expect("footer component ends before the panel frame");
+        let footer = &source[footer_start..footer_end];
+        assert_eq!(
+            footer.matches("role=\"menuitem\"").count(),
+            2,
+            "the reference groups its items under one menu"
+        );
+        for marker in [
+            "class=\"side-panel-options-menu\"",
+            "role=\"menu\"",
+            "role=\"group\"",
+            "data-align=\"end\"",
+            "data-click-outside-id=\"side-panel\"",
+            "data-dropdown-content=\"\"",
+            "aria-label=\"Options\"",
+            "aria-haspopup=\"menu\"",
+            "aria-expanded=",
+            "class=\"side-panel-footer\"",
+        ] {
+            assert!(footer.contains(marker), "options menu is missing {marker}");
+        }
+        assert!(
+            footer.find("role=\"menu\"").is_some_and(|menu| menu
+                < footer
+                    .find("role=\"group\"")
+                    .expect("the reference nests its items in a role=group container")),
+            "the group must sit inside the popup"
+        );
+    }
+
+    #[test]
     fn show_page_rules_carry_the_measured_reference_geometry() {
         let css = include_str!("../assets/show-page.css")
             .split_whitespace()
@@ -1364,6 +1414,9 @@ mod tests {
             ),
             format!(
                 "{scope} .side-panel-field-empty {{ display: flex; min-width: 0; height: 20px; align-items: center; overflow: hidden; color: var(--t-font-color-light); text-overflow: ellipsis; white-space: nowrap; }}"
+            ),
+            format!(
+                "{scope} .side-panel-options-menu {{ position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 3; display: flex; width: 200px; flex-direction: column; gap: var(--t-spacing-1); padding: var(--t-spacing-1); overflow: auto; border: 1px solid var(--t-border-color-medium); border-radius: var(--t-border-radius-sm); background: var(--t-background-primary); box-shadow: var(--t-box-shadow-strong); }}"
             ),
             format!(
                 "{scope} .record-side-panel-header {{ position: relative; gap: var(--t-spacing-4); padding: 0 var(--t-spacing-2); overflow: hidden; border-bottom: 1px solid var(--t-border-color-medium); background: var(--t-background-secondary); font-size: var(--t-font-size-lg); }}"

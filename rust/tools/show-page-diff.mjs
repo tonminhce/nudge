@@ -9,11 +9,30 @@ if (!REF || !PORT) throw new Error('SHOW_PAGE_REFERENCE_JSON and SHOW_PAGE_PORT_
 const reference = JSON.parse(readFileSync(REF, 'utf8'));
 const port = JSON.parse(readFileSync(PORT, 'utf8'));
 
-const ASIDE = 'p.0';
-const refNodes = (reference.nodes ?? [])
-  .filter((node) => node.chain === ASIDE || node.chain.startsWith(`${ASIDE}.`))
-  .map((node) => ({ ...node, chain: `p${node.chain.slice(ASIDE.length)}` }));
-const portNodes = port.nodes ?? [];
+const ALIGN = process.env.SHOW_PAGE_ALIGN ?? 'aside';
+const asideChain = (nodes) => {
+  const root = nodes.find((node) => node.chain === 'p');
+  if (!root) return null;
+  if (root.tag === 'aside') return 'p';
+  const child = nodes.find((node) => node.chain === 'p.0');
+  return child?.tag === 'aside' ? 'p.0' : null;
+};
+const align = (nodes) => {
+  const aside = asideChain(nodes);
+  if (!aside) return nodes;
+  if (ALIGN === 'root') {
+    if (aside !== 'p') return nodes;
+    return nodes.map((node) => ({
+      ...node,
+      chain: node.chain === 'p' ? 'p.0' : `p.0${node.chain.slice(1)}`,
+    }));
+  }
+  return nodes
+    .filter((node) => node.chain === aside || node.chain.startsWith(`${aside}.`))
+    .map((node) => ({ ...node, chain: `p${node.chain.slice(aside.length)}` }));
+};
+const refNodes = align(reference.nodes ?? []);
+const portNodes = align(port.nodes ?? []);
 
 const byChain = (nodes) => new Map(nodes.map((node) => [node.chain, node]));
 const refIndex = byChain(refNodes);
