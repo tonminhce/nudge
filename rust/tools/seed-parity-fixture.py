@@ -19,7 +19,7 @@ import urllib.request
 
 PG_PORT = 5444
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin"
-CREDS = "/tmp/nudge-parity-creds.json"
+CREDS = os.environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json")
 TOKEN_OUT = os.environ.get("NUDGE_TOKEN_OUT", "/tmp/nudge-token-mine.json")
 FIXTURE = {
     "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",

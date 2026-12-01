@@ -13,3 +13,4 @@ worktrees/
 __pycache__/
 
 .worktrees/
+rust/target-server/
