@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { openSession } from '/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/show-page-parity/rust/tools/ui-parity-cdp.mjs';
+import { openSession } from './ui-parity-cdp.mjs';
 
 const ORIGIN = process.env.PROBE_ORIGIN ?? 'http://127.0.0.1:3010';
 const seeded = JSON.parse(readFileSync(process.env.PROBE_TOKEN_FILE ?? '/tmp/nudge-token-3010.json', 'utf8'));
