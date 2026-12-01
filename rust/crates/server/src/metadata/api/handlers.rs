@@ -1819,7 +1819,13 @@ async fn track_analytics(
     variables: &Value,
 ) -> Result<Value, GraphQlError> {
     let analytics_type = public_argument_text(selection, variables, "type").unwrap_or_default();
-    if !matches!(analytics_type.as_str(), "PAGEVIEW" | "TRACK") {
+    let payload = match analytics_type.as_str() {
+        "PAGEVIEW" => public_argument_text(selection, variables, "name"),
+        "TRACK" => public_argument_text(selection, variables, "event"),
+        _ => None,
+    };
+
+    if payload.is_none_or(|text| text.is_empty()) {
         return Err(
             GraphQlError::user_input("Invalid analytics input").with_sub_code("INVALID_TYPE")
         );
