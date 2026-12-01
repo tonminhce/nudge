@@ -263,12 +263,12 @@ fn member_dto(row: &MemberRow) -> Value {
     json!({
         "id": row.id.to_string(),
         "userId": row.user_id.to_string(),
-        "userEmail": row.user_email,
+        "userEmail": row.user_email.clone().unwrap_or_default(),
         "name": {
             "firstName": row.first_name,
             "lastName": row.last_name,
         },
-        "avatarUrl": row.avatar_url,
+        "avatarUrl": row.avatar_url.clone().unwrap_or_default(),
     })
 }
 
@@ -2092,6 +2092,55 @@ mod surface_tests {
         .await
         .expect("insert workspace member");
 
+        let null_user_id = Uuid::new_v4();
+        let null_email = format!("role-member-null-{null_user_id}@example.test");
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"passwordHash\", \"isEmailVerified\") \
+             VALUES ($1, $2, 'hash', true)",
+        )
+        .bind(null_user_id)
+        .bind(&null_email)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert null-avatar user");
+        let null_user_workspace_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" (id, \"userId\", \"workspaceId\", locale) \
+             VALUES ($1, $2, $3, 'en')",
+        )
+        .bind(null_user_workspace_id)
+        .bind(null_user_id)
+        .bind(fx.workspace_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert null-avatar user workspace");
+        let null_member_id = Uuid::new_v4();
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "INSERT INTO \"{workspace_schema}\".\"workspaceMember\" \
+             (id, \"userId\", \"userEmail\", \"nameFirstName\", \"nameLastName\") \
+             VALUES ($1, $2, $3, '', '')"
+        )))
+        .bind(null_member_id)
+        .bind(null_user_id)
+        .bind(&null_email)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert null-avatar workspace member");
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" \
+             (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+              \"applicationId\") \
+             VALUES ($1, $1, $2, $3, $4, $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(fx.workspace_id)
+        .bind(role_id)
+        .bind(null_user_workspace_id)
+        .bind(fx.application_id)
+        .execute(&fx.state.core_pool)
+        .await
+        .expect("insert null-avatar role target");
+
         sqlx::query(
             "INSERT INTO core.\"roleTarget\" \
              (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \
@@ -2120,15 +2169,36 @@ mod surface_tests {
             .iter()
             .find(|role| role["id"] == json!(role_id.to_string()))
             .expect("created role");
+        let members = role["workspaceMembers"]
+            .as_array()
+            .expect("workspace members array");
+        let member = members
+            .iter()
+            .find(|m| m["id"] == json!(workspace_member_id.to_string()))
+            .expect("fixture member row");
         assert_eq!(
-            role["workspaceMembers"],
-            json!([{
+            member,
+            &json!({
                 "id": workspace_member_id.to_string(),
                 "userId": user_id.to_string(),
                 "userEmail": email,
                 "name": { "firstName": "Parity", "lastName": "Probe" },
                 "avatarUrl": "https://files.example/avatar.png",
-            }])
+            })
+        );
+        let null_member = members
+            .iter()
+            .find(|m| m["id"] == json!(null_member_id.to_string()))
+            .expect("null-avatar member row");
+        assert_eq!(
+            null_member,
+            &json!({
+                "id": null_member_id.to_string(),
+                "userId": null_user_id.to_string(),
+                "userEmail": null_email,
+                "name": { "firstName": "", "lastName": "" },
+                "avatarUrl": "",
+            })
         );
     }
 }
