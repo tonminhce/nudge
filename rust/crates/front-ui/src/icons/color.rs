@@ -54,7 +54,7 @@ pub const HUES: [&str; 25] = [
 
 const SYSTEM_OBJECT_COLOR: &str = "gray";
 
-const STANDARD_OBJECT_FALLBACK_COLOR: [(&str, &str); 7] = [
+const STANDARD_OBJECT_FALLBACK_COLOR: [(&str, &str); 9] = [
     ("company", "blue"),
     ("person", "blue"),
     ("task", "turquoise"),
@@ -62,6 +62,8 @@ const STANDARD_OBJECT_FALLBACK_COLOR: [(&str, &str); 7] = [
     ("note", "turquoise"),
     ("noteTarget", "turquoise"),
     ("opportunity", "red"),
+    ("dashboard", "gray"),
+    ("workflowRun", "gray"),
 ];
 
 fn custom_object_hue(seed: &str) -> &'static str {
@@ -153,6 +155,8 @@ mod tests {
         assert_eq!(object_hue("task", None, false), "turquoise");
         assert_eq!(object_hue("note", None, false), "turquoise");
         assert_eq!(object_hue("opportunity", None, false), "red");
+        assert_eq!(object_hue("dashboard", None, false), "gray");
+        assert_eq!(object_hue("workflowRun", None, false), "gray");
     }
 
     #[test]

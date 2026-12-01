@@ -1745,14 +1745,14 @@ Node diff (reference / port before / port after):
 | search execution | runs on empty input (recents), 300 ms debounce | requires len >= 2, 200 ms | empty-query recents, 300 ms |
 | Search wire | limit 30, filter {}, included list derived from searchable objects | included/filter null | limit 30, filter {}, derived included |
 | backdrop / footer | none / none | none / none | unchanged |
-| object filter | 200 px popup: "Object" header, search box, separator, 32 px rows, "Show hidden objects" | absent | 200 px popup with "Object" / "All objects" / plural labels, rows 13 |
+| object filter | 200 px popup: "Object" header, search box, separator, 32 px rows, "Show hidden objects" | absent | 200 px popup: header, search box, separator, 17 icon rows at 32 px, hidden-objects switch |
 
 Open items:
 
 1. `rust/crates/front-core/src/query_builder.rs:298` builds the Search document from only the
    variables that are set and never selects `__typename`; the reference always declares all six.
    `query_builder.rs` is not owned by this lane.
-2. The merged surface (`command_menu.rs:961` prepends records) cannot reproduce the reference
+2. The merged surface (`command_menu.rs:1023` prepends records) cannot reproduce the reference
    section taxonomy (Selection / View / This object / Ask & find / Create record / Workspace /
    Go to / Developer / Fallback) because `CommandMenuItem` in
    `rust/crates/front-core/src/metadata_store.rs` carries no `section` field.
@@ -1762,10 +1762,12 @@ Open items:
 4. Motion and placement: `rust/crates/front-app/assets/style.css:602` still slides a fixed
    overlay with `translateX` while the reference animates the docked wrapper width, and
    `style.css:629` keeps 100 vw on mobile. `style.css` is not owned by this lane.
-5. The header right cluster (`command_menu.rs:1062-1069`) lacks the reference expand button, and
-   the filter popup (`command_menu.rs:1071`) omits the reference search input and the
-   "Show hidden objects" toggle (`parity/ui/command-menu-reference-filter.json`).
-6. Selecting a task or note navigates (`command_menu.rs:1002-1006`); the reference opens those
+5. The header right cluster (`command_menu.rs:1120-1131`) lacks the reference expand button.
+   The filter popup (`command_menu.rs:1135`) now carries the reference row shape (32 px rows,
+   12 px radius, object icons, selection checks, hidden toggle, auto-focused search box), but
+   the toggle is a custom switch rather than the reference control and the object set differs
+   as noted in item 3 (`parity/ui/command-menu-nudge-after-filter.json`).
+6. Selecting a task or note navigates (`command_menu.rs:1063-1069`); the reference opens those
    two object types in the side panel instead.
 7. Input box is 18 px tall against the reference 16 px text height (browser default padding in
    `rust/crates/front-app/assets/command-menu.css:3`).

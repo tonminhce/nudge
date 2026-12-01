@@ -507,8 +507,8 @@ fn check_icon() -> String {
 }
 
 fn show_hidden_icon() -> String {
-    icon_def("eye")
-        .map(|def| render_icon(def, 16, IconStroke::Sm, "var(--t-color-gray10)"))
+    icon_def("cube")
+        .map(|def| render_icon(def, 24, IconStroke::Md, "currentColor"))
         .unwrap_or_default()
 }
 
