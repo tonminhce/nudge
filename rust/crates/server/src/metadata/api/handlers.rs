@@ -39,7 +39,6 @@ use super::service::translate_object_identifier_fields;
 use super::service::transpile_create_field;
 use super::service::transpile_create_object;
 use super::service::valid_metadata_name_shape;
-use super::service::view_dto;
 use super::service::view_field_dto;
 use super::service::view_filter_dto;
 use super::service::view_filter_group_dto;
@@ -123,9 +122,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "updateOneObject" if !ctx.is_query => update_one_object(ctx).await,
         "updateManyObjects" if !ctx.is_query => update_many_objects(ctx).await,
         "deleteOneObject" if !ctx.is_query => delete_one_object(ctx).await,
-        "createOneField" | "createFieldMetadata" if !ctx.is_query => create_one_field(ctx).await,
-        "updateOneField" | "updateFieldMetadata" if !ctx.is_query => update_one_field(ctx).await,
-        "deleteOneField" | "deleteFieldMetadata" if !ctx.is_query => delete_one_field(ctx).await,
+        "createOneField" if !ctx.is_query => create_one_field(ctx).await,
+        "updateOneField" if !ctx.is_query => update_one_field(ctx).await,
+        "deleteOneField" if !ctx.is_query => delete_one_field(ctx).await,
         "createOneIndex" if !ctx.is_query => create_one_index(ctx).await,
         "deleteOneIndex" if !ctx.is_query => delete_one_index(ctx).await,
         "validationRules"
@@ -140,7 +139,6 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "webhook" if ctx.is_query => get_webhook(ctx).await,
         "objects" if ctx.is_query => list_objects(ctx).await,
         "fields" if ctx.is_query => list_fields(ctx).await,
-        "views" if ctx.is_query => list_views(ctx).await,
         "getViews" if ctx.is_query => get_views(ctx).await,
         "getView" if ctx.is_query => get_view(ctx).await,
         "getViewFields" if ctx.is_query => get_view_fields(ctx).await,
@@ -155,9 +153,6 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "getViewGroup" if ctx.is_query => get_view_group(ctx).await,
         "getViewFieldGroups" if ctx.is_query => get_view_field_groups(ctx).await,
         "getViewFieldGroup" if ctx.is_query => get_view_field_group(ctx).await,
-        "viewFields" if ctx.is_query => list_view_fields(ctx).await,
-        "viewFilters" if ctx.is_query => list_view_filters(ctx).await,
-        "viewSorts" if ctx.is_query => list_view_sorts(ctx).await,
         "createView" if !ctx.is_query => views::create_view(ctx).await,
         "updateView" if !ctx.is_query => views::update_view(ctx).await,
         "deleteView" | "destroyView" if !ctx.is_query => views::destroy_view(ctx).await,
@@ -2109,12 +2104,18 @@ async fn upstream_view_id(ctx: &OperationContext<'_>, name: &str) -> Result<Uuid
 async fn upstream_view_children_id(
     ctx: &OperationContext<'_>,
     name: &str,
-) -> Result<Uuid, GraphQlError> {
-    let raw = argument_text(ctx, "viewId")
-        .ok_or_else(|| GraphQlError::user_input("viewId is required"))?;
+    required: bool,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let Some(raw) = argument_text(ctx, "viewId") else {
+        if required {
+            return Err(GraphQlError::user_input("viewId is required"));
+        }
+        return Ok(None);
+    };
 
     Uuid::parse_str(raw.trim())
         .map_err(|_| GraphQlError::validation(format!("{name} viewId must be a UUID")))
+        .map(Some)
 }
 
 async fn upstream_view_children<R>(
@@ -2122,24 +2123,26 @@ async fn upstream_view_children<R>(
     table: &str,
     columns: &str,
     order: &str,
-    view_id: Uuid,
+    view_id: Option<Uuid>,
     dto: impl Fn(&R) -> Value,
 ) -> Result<Value, GraphQlError>
 where
     R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
 {
-    views::assert_view_visible(ctx, view_id).await?;
-    let rows: Vec<R> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 \
-         AND \"viewId\" = $2 AND \"deletedAt\" IS NULL ORDER BY {order}, id"
-    )))
-    .bind(ctx.workspace_id)
-    .bind(view_id)
-    .fetch_all(&ctx.state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let mut sql = format!(
+        "SELECT {columns} FROM core.\"{table}\" WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL"
+    );
+    let mut params: Vec<ViewParam> = Vec::new();
 
-    Ok(Value::Array(rows.iter().map(dto).collect()))
+    if let Some(view_id) = view_id {
+        views::assert_view_visible(ctx, view_id).await?;
+        sql.push_str(" AND \"viewId\" = $2");
+        params.push(ViewParam::Uuid(view_id));
+    }
+
+    sql.push_str(&format!(" ORDER BY {order}, id"));
+
+    upstream_view_rows(ctx, &sql, &params, dto).await
 }
 
 async fn upstream_view_single<R>(
@@ -2300,78 +2303,6 @@ fn collect_view_ids(value: &Value, view_ids: &mut Vec<Uuid>) {
             view_ids.push(id);
         }
     }
-}
-
-fn attach_view_groups(value: &mut Value, groups_by_view: &mut HashMap<Uuid, Vec<Value>>) {
-    if let Some(items) = value.as_array_mut() {
-        for item in items {
-            attach_view_groups(item, groups_by_view);
-        }
-        return;
-    }
-
-    if let Some(edges) = value.get_mut("edges").and_then(Value::as_array_mut) {
-        for edge in edges {
-            if let Some(node) = edge.get_mut("node") {
-                attach_view_groups(node, groups_by_view);
-            }
-        }
-        return;
-    }
-
-    if let Some(node) = value.get_mut("node") {
-        attach_view_groups(node, groups_by_view);
-        return;
-    }
-
-    let Some(id) = value
-        .get("id")
-        .and_then(Value::as_str)
-        .and_then(|id| Uuid::parse_str(id).ok())
-    else {
-        return;
-    };
-
-    if let Some(object) = value.as_object_mut() {
-        object.insert(
-            "viewGroups".to_string(),
-            Value::Array(groups_by_view.remove(&id).unwrap_or_default()),
-        );
-    }
-}
-
-async fn include_view_groups(
-    ctx: &OperationContext<'_>,
-    mut payload: Value,
-) -> Result<Value, GraphQlError> {
-    let mut view_ids = Vec::new();
-    collect_view_ids(&payload, &mut view_ids);
-    view_ids.sort_unstable();
-    view_ids.dedup();
-    if view_ids.is_empty() {
-        return Ok(payload);
-    }
-
-    let groups: Vec<views::ViewGroupRow> = sqlx::query_as(
-        "SELECT id, \"isVisible\" AS is_visible, \"fieldValue\" AS field_value, position, \
-         \"viewId\" AS view_id FROM core.\"viewGroup\" WHERE \"workspaceId\" = $1 \
-         AND \"viewId\" = ANY($2) AND \"deletedAt\" IS NULL ORDER BY position, id",
-    )
-    .bind(ctx.workspace_id)
-    .bind(view_ids)
-    .fetch_all(&ctx.state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
-
-    let mut groups_by_view = HashMap::<Uuid, Vec<Value>>::new();
-    for group in &groups {
-        groups_by_view
-            .entry(group.view_id)
-            .or_default()
-            .push(view_group_dto(group));
-    }
-    attach_view_groups(&mut payload, &mut groups_by_view);
-    Ok(payload)
 }
 
 const VIEW_CHILD_SELECTIONS: &[&str] = &[
@@ -2654,7 +2585,7 @@ async fn include_view_children(
 }
 
 async fn get_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view field").await?;
+    let view_id = upstream_view_children_id(ctx, "view field", true).await?;
 
     upstream_view_children(
         ctx,
@@ -2674,7 +2605,7 @@ async fn get_view_field(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
 }
 
 async fn get_view_filters(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view filter").await?;
+    let view_id = upstream_view_children_id(ctx, "view filter", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2694,7 +2625,7 @@ async fn get_view_filter(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 }
 
 async fn get_view_filter_groups(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view filter group").await?;
+    let view_id = upstream_view_children_id(ctx, "view filter group", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2721,7 +2652,7 @@ async fn get_view_filter_group(ctx: &OperationContext<'_>) -> Result<Value, Grap
 }
 
 async fn get_view_sorts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view sort").await?;
+    let view_id = upstream_view_children_id(ctx, "view sort", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2741,7 +2672,7 @@ async fn get_view_sort(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError
 }
 
 async fn get_view_groups(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view group").await?;
+    let view_id = upstream_view_children_id(ctx, "view group", false).await?;
 
     upstream_view_children(
         ctx,
@@ -2761,7 +2692,7 @@ async fn get_view_group(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErro
 }
 
 async fn get_view_field_groups(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let view_id = upstream_view_children_id(ctx, "view field group").await?;
+    let view_id = upstream_view_children_id(ctx, "view field group", true).await?;
 
     upstream_view_children(
         ctx,
@@ -2783,62 +2714,6 @@ async fn get_view_field_group(ctx: &OperationContext<'_>) -> Result<Value, Graph
         VIEW_FIELD_GROUP_COLUMNS,
         id,
         view_field_group_dto,
-    )
-    .await
-}
-
-async fn list_views(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let views = list_ordered_page(
-        ctx,
-        "view",
-        "id, name, key::text AS key, \"objectMetadataId\" AS object_metadata_id, position, \
-         type::text AS view_type, icon, visibility::text AS visibility, \
-         \"createdByUserWorkspaceId\" AS created_by_user_workspace_id, \
-         \"mainGroupByFieldMetadataId\" AS main_group_by_field_metadata_id, \
-         \"shouldHideEmptyGroups\" AS should_hide_empty_groups, \
-         (SELECT o.\"labelSingular\" FROM core.\"objectMetadata\" o \
-          WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_singular, \
-         (SELECT o.\"labelPlural\" FROM core.\"objectMetadata\" o \
-          WHERE o.id = \"view\".\"objectMetadataId\") AS object_label_plural",
-        &[
-            ("id", "id", "uuid"),
-            ("name", "name", "string"),
-            ("objectMetadataId", "objectMetadataId", "uuid"),
-            ("position", "position", "float"),
-            ("isActive", "isActive", "boolean"),
-            ("key", "key", "enum"),
-            ("type", "type", "enum"),
-            ("visibility", "visibility", "enum"),
-        ],
-        MAX_VIEW_PAGE_SIZE,
-        view_dto,
-    )
-    .await?;
-    include_view_groups(ctx, views).await
-}
-
-async fn list_view_fields(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page(
-        ctx,
-        "viewField",
-        "id, \"fieldMetadataId\" AS field_metadata_id, \"viewId\" AS view_id, \
-         \"isVisible\" AS is_visible, position, size, \"isActive\" AS is_active, \
-         \"isCanonical\" AS is_canonical, \
-         \"aggregateOperation\"::text AS aggregate_operation, \
-         \"viewFieldGroupId\" AS view_field_group_id, \
-         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id",
-        &[
-            ("id", "id", "uuid"),
-            ("fieldMetadataId", "fieldMetadataId", "uuid"),
-            ("viewId", "viewId", "uuid"),
-            ("isVisible", "isVisible", "boolean"),
-            ("position", "position", "float"),
-            ("size", "size", "integer"),
-            ("isActive", "isActive", "boolean"),
-            ("isCanonical", "isCanonical", "boolean"),
-        ],
-        MAX_VIEW_FIELD_PAGE_SIZE,
-        view_field_dto,
     )
     .await
 }
@@ -2893,49 +2768,6 @@ async fn list_command_menu_items(ctx: &OperationContext<'_>) -> Result<Value, Gr
             })
             .unwrap_or_default(),
     ))
-}
-
-async fn list_view_filters(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page_with_options(
-        ctx,
-        "viewFilter",
-        "id, \"fieldMetadataId\" AS field_metadata_id, operand::text AS operand, value, \
-         \"viewFilterGroupId\" AS view_filter_group_id, \
-         COALESCE(\"positionInViewFilterGroup\", 0) AS position, \
-         \"subFieldName\" AS sub_field_name, \"viewId\" AS view_id, \
-         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id",
-        &[
-            ("id", "id", "uuid"),
-            ("viewId", "viewId", "uuid"),
-            ("fieldMetadataId", "fieldMetadataId", "uuid"),
-            ("operand", "operand", "enum"),
-        ],
-        MAX_VIEW_FILTER_PAGE_SIZE,
-        view_filter_dto,
-        true,
-    )
-    .await
-}
-
-async fn list_view_sorts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page_with_options(
-        ctx,
-        "viewSort",
-        "id, \"fieldMetadataId\" AS field_metadata_id, direction::text AS direction, \
-         \"viewId\" AS view_id, \"subFieldName\" AS sub_field_name, \
-         \"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id, \
-         0::double precision AS position",
-        &[
-            ("id", "id", "uuid"),
-            ("viewId", "viewId", "uuid"),
-            ("fieldMetadataId", "fieldMetadataId", "uuid"),
-            ("direction", "direction", "enum"),
-        ],
-        MAX_VIEW_SORT_PAGE_SIZE,
-        view_sort_dto,
-        true,
-    )
-    .await
 }
 
 const PAGE_LAYOUT_COLUMNS: &str = concat!(
@@ -3141,21 +2973,6 @@ async fn get_page_layouts(ctx: &OperationContext<'_>) -> Result<Value, GraphQlEr
     .map(Value::Array)
 }
 
-async fn list_ordered_page<R>(
-    ctx: &OperationContext<'_>,
-    table: &'static str,
-    columns: &'static str,
-    filter_fields: &'static [(&'static str, &'static str, &'static str)],
-    max_page_size: i64,
-    dto: impl Fn(&R) -> Value,
-) -> Result<Value, GraphQlError>
-where
-    R: for<'r> FromRow<'r, sqlx::postgres::PgRow> + Send + Unpin,
-{
-    list_ordered_page_with_options(ctx, table, columns, filter_fields, max_page_size, dto, true)
-        .await
-}
-
 async fn list_ordered_page_with_options<R>(
     ctx: &OperationContext<'_>,
     table: &'static str,
@@ -3292,10 +3109,6 @@ where
 
 const DEFAULT_METADATA_PAGE_SIZE: i64 = 10;
 const MAX_METADATA_PAGE_SIZE: i64 = 1000;
-const MAX_VIEW_PAGE_SIZE: i64 = 200;
-const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
-const MAX_VIEW_FILTER_PAGE_SIZE: i64 = 2000;
-const MAX_VIEW_SORT_PAGE_SIZE: i64 = 2000;
 const MAX_COMMAND_MENU_PAGE_SIZE: i64 = 500;
 
 struct PageCursor {
@@ -4437,8 +4250,8 @@ mod tests {
     use super::COMMAND_MENU_ITEM_FILTER_FIELDS;
     use super::MAX_COMMAND_MENU_PAGE_SIZE;
     use super::MAX_METADATA_PAGE_SIZE;
-    use super::MAX_VIEW_FIELD_PAGE_SIZE;
-    use super::MAX_VIEW_PAGE_SIZE;
+    const MAX_VIEW_PAGE_SIZE: i64 = 200;
+    const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
     use crate::metadata::actions::MetadataName;
     use crate::metadata::actions::UniversalAction;
     use crate::metadata::actions::UniversalFlatEntity;

@@ -3,6 +3,17 @@ use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Serialize;
 
+pub const MISSING_AUTHENTICATION_TOKEN: &str = "Missing authentication token";
+
+pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE: &str =
+    "You must be authenticated to perform this action.";
+
+pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID: &str = "z+7x/s";
+
+pub const AN_ERROR_OCCURRED_FRIENDLY_MESSAGE: &str = "An error occurred.";
+
+pub const AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID: &str = "XyOToQ";
+
 #[derive(Debug)]
 pub struct AuthError {
     pub status: u16,
@@ -23,6 +34,18 @@ impl AuthError {
         Self::new(401, "UNAUTHENTICATED", message)
     }
 
+    pub fn missing_authentication_token() -> Self {
+        Self::forbidden(MISSING_AUTHENTICATION_TOKEN)
+    }
+
+    pub fn is_missing_authentication_token(&self) -> bool {
+        self.code == "FORBIDDEN_EXCEPTION"
+            && self
+                .messages
+                .first()
+                .is_some_and(|message| message == MISSING_AUTHENTICATION_TOKEN)
+    }
+
     pub fn invalid_input(message: impl Into<String>) -> Self {
         Self::new(400, "INVALID_INPUT", message)
     }
@@ -33,6 +56,10 @@ impl AuthError {
 
     pub fn user_not_found(message: impl Into<String>) -> Self {
         Self::new(401, "USER_NOT_FOUND", message)
+    }
+
+    pub fn application_not_found() -> Self {
+        Self::new(401, "APPLICATION_NOT_FOUND", "Application not found")
     }
 
     pub fn workspace_not_found(message: impl Into<String>) -> Self {

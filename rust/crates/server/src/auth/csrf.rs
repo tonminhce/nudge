@@ -14,8 +14,8 @@ fn has_bearer_token(headers: &HeaderMap) -> bool {
     headers
         .get(axum::http::header::AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .is_some_and(|token| !token.is_empty())
+        .and_then(super::middleware::parse_bearer_scheme)
+        .is_some()
 }
 
 pub async fn cookie_session_csrf(

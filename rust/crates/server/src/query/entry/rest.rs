@@ -18,6 +18,7 @@ use serde_json::Map;
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::auth::error::AuthError;
 use crate::auth::middleware::AuthContext;
 use crate::metadata::api::service::load_flat_maps;
 use crate::metadata::flat::FieldMetadataType;
@@ -198,16 +199,10 @@ impl RestError {
     }
 }
 
-fn status_error(status: StatusCode) -> &'static str {
-    match status {
-        StatusCode::BAD_REQUEST => "BadRequestException",
-        StatusCode::UNAUTHORIZED => "UnauthorizedException",
-        StatusCode::FORBIDDEN => "ForbiddenException",
-        StatusCode::NOT_FOUND => "NotFoundException",
-        StatusCode::METHOD_NOT_ALLOWED => "MethodNotAllowedException",
-        StatusCode::CONFLICT => "ConflictException",
-        _ => "InternalServerErrorException",
-    }
+fn auth_failure(error: &AuthError) -> RestError {
+    let status = StatusCode::from_u16(error.status).unwrap_or(StatusCode::UNAUTHORIZED);
+
+    RestError::new(status, error.code, error.code, error.messages.join(", "))
 }
 
 async fn rest_endpoint(
@@ -219,17 +214,7 @@ async fn rest_endpoint(
     let (mut parts, body) = request.into_parts();
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
-        Err(error) => {
-            let status = StatusCode::from_u16(error.status).unwrap_or(StatusCode::UNAUTHORIZED);
-
-            return RestError::new(
-                status,
-                status_error(status),
-                error.code,
-                error.messages.join(", "),
-            )
-            .response();
-        }
+        Err(error) => return auth_failure(&error).response(),
     };
 
     if auth.agent_id.is_some() {
@@ -2149,6 +2134,34 @@ mod tests {
         )
         .await;
         assert!(body.get("code").is_none());
+    }
+
+    #[tokio::test]
+    async fn a_credential_less_rest_request_is_the_reference_forbidden_exception() {
+        let body = response_json(auth_failure(&AuthError::missing_authentication_token())).await;
+
+        assert_eq!(
+            body,
+            json!({
+                "statusCode": 403,
+                "error": "FORBIDDEN_EXCEPTION",
+                "messages": ["Missing authentication token"],
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn a_rejected_bearer_token_is_the_reference_unauthenticated_exception() {
+        let body = response_json(auth_failure(&AuthError::unauthenticated("Token invalid."))).await;
+
+        assert_eq!(
+            body,
+            json!({
+                "statusCode": 401,
+                "error": "UNAUTHENTICATED",
+                "messages": ["Token invalid."],
+            })
+        );
     }
 
     #[test]

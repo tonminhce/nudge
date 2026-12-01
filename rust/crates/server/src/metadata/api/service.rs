@@ -3203,6 +3203,15 @@ mod db_tests {
         Uuid::from_u128(workspace_id.as_u128().wrapping_add(rank))
     }
 
+    fn list_ids(value: &Value) -> Vec<String> {
+        value
+            .as_array()
+            .expect("the list has items")
+            .iter()
+            .map(|item| item["id"].as_str().expect("the item has an id").to_string())
+            .collect()
+    }
+
     fn edge_ids(value: &Value) -> Vec<String> {
         value["edges"]
             .as_array()
@@ -3534,13 +3543,16 @@ mod db_tests {
         let views = run_query(
             &state,
             workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#,
+            r#"query { getViews { id name key objectMetadataId } }"#,
         )
         .await;
         assert!(views.errors.is_empty(), "views failed: {}", views.to_json());
-        assert_eq!(edge_ids(&node(&views, "views")), vec![view_id.to_string()]);
         assert_eq!(
-            node(&views, "views")["edges"][0]["node"],
+            list_ids(&node(&views, "getViews")),
+            vec![view_id.to_string()]
+        );
+        assert_eq!(
+            node(&views, "getViews")[0],
             json!({
                 "id": view_id.to_string(),
                 "name": "All people",
@@ -3552,7 +3564,9 @@ mod db_tests {
         let fields = run_query(
             &state,
             workspace_id,
-            r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#,
+            &format!(
+                r#"query {{ getViewFields(viewId:"{view_id}") {{ id fieldMetadataId viewId isVisible position size isActive }} }}"#,
+            ),
         )
         .await;
         assert!(
@@ -3561,11 +3575,11 @@ mod db_tests {
             fields.to_json()
         );
         assert_eq!(
-            edge_ids(&node(&fields, "viewFields")),
+            list_ids(&node(&fields, "getViewFields")),
             vec![view_field_id.to_string()]
         );
         assert_eq!(
-            node(&fields, "viewFields")["edges"][0]["node"],
+            node(&fields, "getViewFields")[0],
             json!({
                 "id": view_field_id.to_string(),
                 "fieldMetadataId": field_id.to_string(),
@@ -3577,14 +3591,10 @@ mod db_tests {
             })
         );
 
-        let other_views = run_query(
-            &state,
-            other_workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#,
-        )
-        .await;
+        let other_views =
+            run_query(&state, other_workspace_id, r#"query { getViews { id } }"#).await;
         assert_eq!(
-            edge_ids(&node(&other_views, "views")),
+            list_ids(&node(&other_views, "getViews")),
             vec![other_view_id.to_string()]
         );
     }
@@ -4054,7 +4064,7 @@ mod db_tests {
         let filters = run_query(
             &state,
             workspace_id,
-            r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId operand value viewId positionInViewFilterGroup subFieldName } } } }"#,
+            r#"query { getViewFilters { id fieldMetadataId operand value viewId positionInViewFilterGroup subFieldName } }"#,
         )
         .await;
         assert!(
@@ -4063,11 +4073,11 @@ mod db_tests {
             filters.to_json()
         );
         assert_eq!(
-            edge_ids(&node(&filters, "viewFilters")),
+            list_ids(&node(&filters, "getViewFilters")),
             vec![filter_id.to_string()]
         );
         assert_eq!(
-            node(&filters, "viewFilters")["edges"][0]["node"],
+            node(&filters, "getViewFilters")[0],
             json!({
                 "id": filter_id.to_string(),
                 "fieldMetadataId": field_id.to_string(),
@@ -4082,7 +4092,7 @@ mod db_tests {
         let sorts = run_query(
             &state,
             workspace_id,
-            r#"query { viewSorts(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId direction viewId subFieldName } } } }"#,
+            r#"query { getViewSorts { id fieldMetadataId direction viewId subFieldName } }"#,
         )
         .await;
         assert!(
@@ -4091,11 +4101,11 @@ mod db_tests {
             sorts.to_json()
         );
         assert_eq!(
-            edge_ids(&node(&sorts, "viewSorts")),
+            list_ids(&node(&sorts, "getViewSorts")),
             vec![sort_id.to_string()]
         );
         assert_eq!(
-            node(&sorts, "viewSorts")["edges"][0]["node"],
+            node(&sorts, "getViewSorts")[0],
             json!({
                 "id": sort_id.to_string(),
                 "fieldMetadataId": field_id.to_string(),
@@ -4108,11 +4118,11 @@ mod db_tests {
         let other_filters = run_query(
             &state,
             other_workspace_id,
-            r#"query { viewFilters(paging: { first: 2000 }, filter: {}) { edges { node { id } } } }"#,
+            r#"query { getViewFilters { id } }"#,
         )
         .await;
         assert_eq!(
-            edge_ids(&node(&other_filters, "viewFilters")),
+            list_ids(&node(&other_filters, "getViewFilters")),
             vec![other_filter_id.to_string()]
         );
     }
@@ -4177,12 +4187,7 @@ mod db_tests {
         )
         .await;
 
-        let payload = run_query(
-            &state,
-            workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#,
-        )
-        .await;
+        let payload = run_query(&state, workspace_id, r#"query { getViews { id } }"#).await;
 
         assert!(
             payload.errors.is_empty(),
@@ -4190,7 +4195,7 @@ mod db_tests {
             payload.to_json()
         );
         assert_eq!(
-            edge_ids(&node(&payload, "views")),
+            list_ids(&node(&payload, "getViews")),
             vec![first.to_string(), second.to_string(), third.to_string()]
         );
     }
@@ -4268,7 +4273,7 @@ mod db_tests {
         let payload = run_query(
             &state,
             workspace_id,
-            r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id position } } } }"#,
+            &format!(r#"query {{ getViewFields(viewId:"{view_id}") {{ id position }} }}"#,),
         )
         .await;
 
@@ -4278,139 +4283,9 @@ mod db_tests {
             payload.to_json()
         );
         assert_eq!(
-            edge_ids(&node(&payload, "viewFields")),
+            list_ids(&node(&payload, "getViewFields")),
             vec![first.to_string(), second.to_string(), third.to_string()]
         );
-    }
-
-    #[tokio::test]
-    async fn ordered_view_cursors_carry_position_and_continue_without_duplicates() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
-        let _guard = TEST_LOCK.lock().await;
-        let state = test_state(&url).await;
-        let (workspace_id, _) = create_workspace(&state).await;
-        let (application_id, object_id, _) = view_fixture(&state, workspace_id, "person").await;
-        let first = ranked_id(workspace_id, 1);
-        let second = ranked_id(workspace_id, 2);
-        let third = ranked_id(workspace_id, 3);
-        let now = chrono::Utc::now();
-
-        for (id, position) in [(first, 0.0), (second, 0.0), (third, 1.0)] {
-            insert_view(
-                &state,
-                workspace_id,
-                application_id,
-                object_id,
-                ViewSeed {
-                    id,
-                    name: "All people",
-                    key: None,
-                    position,
-                    created_at: now,
-                    deleted: false,
-                },
-            )
-            .await;
-        }
-
-        let first_page = run_query(
-            &state,
-            workspace_id,
-            r#"query { views(paging: { first: 2 }, filter: {}) { edges { node { id } cursor } pageInfo { hasNextPage hasPreviousPage endCursor } } }"#,
-        )
-        .await;
-        assert!(
-            first_page.errors.is_empty(),
-            "first page failed: {}",
-            first_page.to_json()
-        );
-        let first_connection = node(&first_page, "views");
-        assert_eq!(
-            edge_ids(&first_connection),
-            vec![first.to_string(), second.to_string()]
-        );
-        assert_eq!(first_connection["pageInfo"]["hasNextPage"], json!(true));
-        assert_eq!(
-            first_connection["pageInfo"]["hasPreviousPage"],
-            json!(false)
-        );
-        let cursor = first_connection["pageInfo"]["endCursor"]
-            .as_str()
-            .expect("the first page has an end cursor");
-        let decoded: Value = serde_json::from_slice(
-            &base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(cursor)
-                .expect("the cursor is base64url"),
-        )
-        .expect("the cursor contains JSON");
-        assert_eq!(decoded["id"], json!(second.to_string()));
-        assert_eq!(decoded["position"], json!(0.0));
-
-        let next_page = run_query(
-            &state,
-            workspace_id,
-            &format!(
-                r#"query {{ views(paging: {{ first: 2, after: "{cursor}" }}, filter: {{}}) {{ edges {{ node {{ id }} }} pageInfo {{ hasNextPage hasPreviousPage }} }} }}"#
-            ),
-        )
-        .await;
-        assert!(
-            next_page.errors.is_empty(),
-            "next page failed: {}",
-            next_page.to_json()
-        );
-        let next_connection = node(&next_page, "views");
-        assert_eq!(edge_ids(&next_connection), vec![third.to_string()]);
-        assert_eq!(next_connection["pageInfo"]["hasNextPage"], json!(false));
-        assert_eq!(next_connection["pageInfo"]["hasPreviousPage"], json!(true));
-    }
-
-    #[tokio::test]
-    async fn view_handlers_enforce_paging_caps_before_querying() {
-        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
-        let _guard = TEST_LOCK.lock().await;
-        let state = test_state(&url).await;
-        let (workspace_id, _) = create_workspace(&state).await;
-
-        for (query, maximum) in [
-            (
-                r#"query { views(paging: { first: 201 }, filter: {}) { edges { node { id } } } }"#,
-                200,
-            ),
-            (
-                r#"query { viewFields(paging: { first: 2001 }, filter: {}) { edges { node { id } } } }"#,
-                2000,
-            ),
-        ] {
-            let payload = run_query(&state, workspace_id, query).await;
-            assert!(payload.data.is_none());
-            assert_eq!(payload.errors.len(), 1);
-            assert_eq!(payload.errors[0].code, "BAD_USER_INPUT");
-            assert_eq!(
-                payload.errors[0].message,
-                format!(
-                    "Requested page size of {} exceeds the maximum size of {maximum}",
-                    maximum + 1
-                )
-            );
-        }
-
-        let accepted = run_query(
-            &state,
-            workspace_id,
-            r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id } } } }"#,
-        )
-        .await;
-        assert!(
-            accepted.errors.is_empty(),
-            "the capped page was rejected: {}",
-            accepted.to_json()
-        );
-        assert!(edge_ids(&node(&accepted, "viewFields")).is_empty());
     }
 
     #[tokio::test]
@@ -5886,14 +5761,11 @@ mod db_tests {
         let views = run_query(
             &state,
             workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name type icon visibility position } } } }"#,
+            r#"query { getViews { id name type icon visibility position } }"#,
         )
         .await;
         assert!(views.errors.is_empty(), "views failed: {}", views.to_json());
-        assert_eq!(
-            node(&views, "views")["edges"][0]["node"]["name"],
-            "Renamed view"
-        );
+        assert_eq!(node(&views, "getViews")[0]["name"], "Renamed view");
 
         let placeholder_id = ranked_id(workspace_id, 103);
         let placeholder = run_operation(
@@ -5915,18 +5787,13 @@ mod db_tests {
         );
         assert_eq!(node(&placeholder, "createView")["name"], "All Persons");
 
-        let resolved = run_query(
-            &state,
-            workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name } } } }"#,
-        )
-        .await;
+        let resolved = run_query(&state, workspace_id, r#"query { getViews { id name } }"#).await;
         assert!(
-            node(&resolved, "views")["edges"]
+            node(&resolved, "getViews")
                 .as_array()
-                .expect("the views connection has edges")
+                .expect("the views list has items")
                 .iter()
-                .any(|edge| edge["node"]["name"] == "All Persons"),
+                .any(|view| view["name"] == "All Persons"),
             "the views query resolves the stored placeholder"
         );
 
@@ -6007,14 +5874,9 @@ mod db_tests {
         .expect("counting the children of the destroyed view");
         assert_eq!(orphaned, (0, 0, 0));
 
-        let remaining = run_query(
-            &state,
-            workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#,
-        )
-        .await;
+        let remaining = run_query(&state, workspace_id, r#"query { getViews { id } }"#).await;
         assert_eq!(
-            edge_ids(&node(&remaining, "views")),
+            list_ids(&node(&remaining, "getViews")),
             vec![kanban_id.to_string()]
         );
 
@@ -7084,7 +6946,7 @@ mod db_tests {
         let listed_views = run_query(
             &state,
             workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } } } }"#,
+            r#"query { getViews { id mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"#,
         )
         .await;
         assert!(
@@ -7092,19 +6954,19 @@ mod db_tests {
             "views with nested groups failed: {}",
             listed_views.to_json()
         );
-        let views_node = node(&listed_views, "views");
-        let listed_view = views_node["edges"]
+        let views_node = node(&listed_views, "getViews");
+        let listed_view = views_node
             .as_array()
-            .expect("views connection edges")
+            .expect("views list items")
             .iter()
-            .find(|edge| edge["node"]["id"] == view_id.to_string())
-            .expect("created view in views connection");
+            .find(|view| view["id"] == view_id.to_string())
+            .expect("created view in the views list");
         assert_eq!(
-            listed_view["node"]["mainGroupByFieldMetadataId"],
+            listed_view["mainGroupByFieldMetadataId"],
             field_id.to_string()
         );
-        assert_eq!(listed_view["node"]["shouldHideEmptyGroups"], false);
-        let listed_group = listed_view["node"]["viewGroups"]
+        assert_eq!(listed_view["shouldHideEmptyGroups"], false);
+        let listed_group = listed_view["viewGroups"]
             .as_array()
             .expect("view groups are returned as an array")
             .iter()
@@ -7576,7 +7438,7 @@ mod db_tests {
         let views = run_query(
             &state,
             workspace_id,
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id mainGroupByFieldMetadataId viewGroups { id fieldValue position isVisible viewId } } } } }"#,
+            r#"query { getViews { id mainGroupByFieldMetadataId viewGroups { id fieldValue position isVisible viewId } } }"#,
         )
         .await;
         assert!(
@@ -7584,18 +7446,18 @@ mod db_tests {
             "many-to-one nested view groups failed: {}",
             views.to_json()
         );
-        let views_node = node(&views, "views");
-        let view = views_node["edges"]
+        let views_node = node(&views, "getViews");
+        let view = views_node
             .as_array()
-            .expect("views connection edges")
+            .expect("views list items")
             .iter()
-            .find(|edge| edge["node"]["id"] == view_id.to_string())
+            .find(|view| view["id"] == view_id.to_string())
             .expect("many-to-one Kanban view");
         assert_eq!(
-            view["node"]["mainGroupByFieldMetadataId"],
+            view["mainGroupByFieldMetadataId"],
             relation_field_id.to_string()
         );
-        assert!(view["node"]["viewGroups"]
+        assert!(view["viewGroups"]
             .as_array()
             .expect("view groups array")
             .iter()
@@ -7802,17 +7664,16 @@ mod db_tests {
             .expect("second private view id")
             .to_string();
 
-        let views_query =
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#;
+        let views_query = r#"query { getViews { id } }"#;
         let denied_view_list =
             run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&denied)).await;
-        let denied_view_ids = edge_ids(&node(&denied_view_list, "views"));
+        let denied_view_ids = list_ids(&node(&denied_view_list, "getViews"));
         assert!(denied_view_ids.contains(&private_view_id));
         assert!(!denied_view_ids.contains(&other_private_view_id));
 
         let granted_view_list =
             run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&granted)).await;
-        let granted_view_ids = edge_ids(&node(&granted_view_list, "views"));
+        let granted_view_ids = list_ids(&node(&granted_view_list, "getViews"));
         assert!(granted_view_ids.contains(&other_private_view_id));
         assert!(!granted_view_ids.contains(&private_view_id));
 
@@ -8814,14 +8675,13 @@ mod db_tests {
             "the publisher owns the view they hid"
         );
 
-        let views_query =
-            r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id } } } }"#;
-        let creator_ids = edge_ids(&node(
+        let views_query = r#"query { getViews { id } }"#;
+        let creator_ids = list_ids(&node(
             &run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&creator))
                 .await,
-            "views",
+            "getViews",
         ));
-        let publisher_ids = edge_ids(&node(
+        let publisher_ids = list_ids(&node(
             &run_query_with_auth(
                 &state,
                 workspace_id,
@@ -8830,7 +8690,7 @@ mod db_tests {
                 Some(&publisher),
             )
             .await,
-            "views",
+            "getViews",
         ));
         assert!(
             !creator_ids.contains(&view_id),
@@ -8860,10 +8720,10 @@ mod db_tests {
             "sharing a view back does not move ownership"
         );
 
-        let creator_ids_after = edge_ids(&node(
+        let creator_ids_after = list_ids(&node(
             &run_query_with_auth(&state, workspace_id, views_query, json!({}), Some(&creator))
                 .await,
-            "views",
+            "getViews",
         ));
         assert!(
             creator_ids_after.contains(&view_id),

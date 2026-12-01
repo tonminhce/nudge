@@ -1,0 +1,123 @@
+{
+  "measured": "2026-12-01",
+  "source": "live reference http://127.0.0.1:3001/metadata, authenticated, read-only",
+  "view_roots": {
+    "getViews": {
+      "objectMetadataId": "String",
+      "viewTypes": "[ViewType!]"
+    },
+    "getView": {
+      "id": "String!"
+    },
+    "getViewFields": {
+      "viewId": "String!"
+    },
+    "getViewField": {
+      "id": "String!"
+    },
+    "getViewFieldGroups": {
+      "viewId": "String!"
+    },
+    "getViewFieldGroup": {
+      "id": "String!"
+    },
+    "getViewFilterGroups": {
+      "viewId": "String"
+    },
+    "getViewFilterGroup": {
+      "id": "String!"
+    },
+    "getViewFilters": {
+      "viewId": "String"
+    },
+    "getViewFilter": {
+      "id": "String!"
+    },
+    "getViewGroups": {
+      "viewId": "String"
+    },
+    "getViewGroup": {
+      "id": "String!"
+    },
+    "getViewSorts": {
+      "viewId": "String"
+    },
+    "getViewSort": {
+      "id": "String!"
+    }
+  },
+  "observations": {
+    "query{ getViewFields{ id } }": {
+      "http": 200,
+      "error": "Field \"getViewFields\" argument \"viewId\" of type \"String!\" is required, but it was not provided.",
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "len": null
+    },
+    "query{ getViewFields(viewId:\"148d2140-bd38-58e1-8796-da4dc40bf457\"){ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 3
+    },
+    "query{ getViewFilters{ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewFilters(viewId:\"148d2140-bd38-58e1-8796-da4dc40bf457\"){ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewSorts{ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewSorts(viewId:\"148d2140-bd38-58e1-8796-da4dc40bf457\"){ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewGroups{ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewGroups(viewId:\"148d2140-bd38-58e1-8796-da4dc40bf457\"){ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewFieldGroups{ id } }": {
+      "http": 200,
+      "error": "Field \"getViewFieldGroups\" argument \"viewId\" of type \"String!\" is required, but it was not provided.",
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "len": null
+    },
+    "query{ getViewFieldGroups(viewId:\"148d2140-bd38-58e1-8796-da4dc40bf457\"){ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewFilterGroups{ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    },
+    "query{ getViewFilterGroups(viewId:\"148d2140-bd38-58e1-8796-da4dc40bf457\"){ id } }": {
+      "http": 200,
+      "error": null,
+      "code": null,
+      "len": 0
+    }
+  }
+}

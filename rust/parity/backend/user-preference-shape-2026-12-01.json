@@ -1,0 +1,84 @@
+{
+ "document": "query{ currentUser { <field> } }",
+ "fields": {
+  "avatarUrl": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "calendarStartDay": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "colorScheme": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "currentUserWorkspace": {
+   "port": "served",
+   "reference": "rejected: Field \"currentUserWorkspace\" of type \"UserWorkspace\" must have a selection of su"
+  },
+  "dateFormat": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "email": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  },
+  "firstName": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  },
+  "id": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  },
+  "lastName": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  },
+  "locale": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  },
+  "name": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "numberFormat": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "openRecordIn": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "timeFormat": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "timeZone": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "uiScale": {
+   "port": "served",
+   "reference": "absent"
+  },
+  "userVars": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  },
+  "workspaceMember": {
+   "port": "served",
+   "reference": "rejected: Field \"workspaceMember\" of type \"WorkspaceMember\" must have a selection of subfi"
+  }
+ },
+ "nested": {
+  "workspaceMemberPreferences": {
+   "port": "served",
+   "reference": "resolved-past-validation"
+  }
+ },
+ "source": "live read-only probe, credential-less on the reference, 2026-12-01"
+}

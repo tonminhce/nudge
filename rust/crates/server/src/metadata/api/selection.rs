@@ -136,7 +136,28 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "views",
             "workflows",
         ],
-        &[],
+        &[
+            ("agents", "ApplicationContentItem"),
+            ("commandMenuItems", "ApplicationContentItem"),
+            ("connectionProviders", "ApplicationContentItem"),
+            ("fields", "ApplicationContentItem"),
+            ("frontComponents", "ApplicationContentItem"),
+            ("indexes", "ApplicationContentItem"),
+            ("logicFunctions", "ApplicationContentItem"),
+            ("mcpServers", "ApplicationContentItem"),
+            ("navigationMenuItems", "ApplicationContentItem"),
+            ("objects", "ApplicationContentItem"),
+            ("pageLayoutTabs", "ApplicationContentItem"),
+            ("pageLayouts", "ApplicationContentItem"),
+            ("permissionFlags", "ApplicationContentItem"),
+            ("publicAssets", "ApplicationContentItem"),
+            ("roles", "ApplicationContentItem"),
+            ("skills", "ApplicationContentItem"),
+            ("translations", "ApplicationContentItem"),
+            ("viewFields", "ApplicationContentItem"),
+            ("views", "ApplicationContentItem"),
+            ("workflows", "ApplicationContentItem"),
+        ],
     ),
     (
         "ApplicationRegistrationSummary",
@@ -146,7 +167,10 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     (
         "ApplicationTokenPair",
         &["applicationAccessToken", "applicationRefreshToken"],
-        &[],
+        &[
+            ("applicationAccessToken", "AuthToken"),
+            ("applicationRefreshToken", "AuthToken"),
+        ],
     ),
     (
         "ApplicationVariable",
@@ -469,7 +493,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "updatedAt",
             "widgets",
         ],
-        &[],
+        &[("widgets", "PageLayoutWidget")],
     ),
     (
         "PublicImapSmtpCaldavConnectionParameters",
@@ -512,7 +536,24 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "universalIdentifier",
             "workspaceMembers",
         ],
-        &[("agents", "Agent")],
+        &[
+            ("agents", "Agent"),
+            ("apiKeys", "ApiKeyForRole"),
+            ("fieldPermissions", "FieldPermission"),
+            ("objectPermissions", "ObjectPermission"),
+            ("permissionFlags", "RolePermissionFlag"),
+            ("rowLevelPermissionFieldPermissions", "FieldPermission"),
+            (
+                "rowLevelPermissionPredicateGroups",
+                "RowLevelPermissionPredicateGroup",
+            ),
+            (
+                "rowLevelPermissionPredicates",
+                "RowLevelPermissionPredicate",
+            ),
+            ("rowLevelPermissionRules", "RowLevelPermissionRule"),
+            ("workspaceMembers", "WorkspaceMember"),
+        ],
     ),
     (
         "SettingsMenuItem",
@@ -838,6 +879,149 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &[],
     ),
     ("WidgetConfiguration", &[], &[]),
+    (
+        "WorkspaceMember",
+        &[
+            "avatarUrl",
+            "calendarStartDay",
+            "colorScheme",
+            "dateFormat",
+            "id",
+            "locale",
+            "name",
+            "numberFormat",
+            "openRecordIn",
+            "roles",
+            "timeFormat",
+            "timeZone",
+            "uiScale",
+            "userEmail",
+            "userId",
+            "userWorkspaceId",
+        ],
+        &[("name", "FullName"), ("roles", "Role")],
+    ),
+    (
+        "RowLevelPermissionRule",
+        &[
+            "canCreateRecords",
+            "canDestroyRecords",
+            "canReadRecords",
+            "canSoftDeleteRecords",
+            "canUpdateRecords",
+            "id",
+            "objectMetadataId",
+        ],
+        &[],
+    ),
+    (
+        "RowLevelPermissionPredicateGroup",
+        &[
+            "canDestroyRecords",
+            "canReadRecords",
+            "canSoftDeleteRecords",
+            "canUpdateRecords",
+            "id",
+            "logicalOperator",
+            "objectMetadataId",
+            "parentRowLevelPermissionPredicateGroupId",
+            "positionInRowLevelPermissionPredicateGroup",
+            "roleId",
+            "rowLevelPermissionRuleId",
+        ],
+        &[],
+    ),
+    (
+        "RowLevelPermissionPredicate",
+        &[
+            "fieldMetadataId",
+            "id",
+            "objectMetadataId",
+            "operand",
+            "positionInRowLevelPermissionPredicateGroup",
+            "relationFieldMetadataId",
+            "roleId",
+            "rowLevelPermissionPredicateGroupId",
+            "rowLevelPermissionRuleId",
+            "subFieldName",
+            "value",
+            "workspaceMemberFieldMetadataId",
+            "workspaceMemberRelationFieldMetadataId",
+            "workspaceMemberSubFieldName",
+        ],
+        &[],
+    ),
+    ("RolePermissionFlag", &["flag", "id", "roleId"], &[]),
+    (
+        "PublicConnectionParametersOutput",
+        &["connectionSecurity", "host", "port", "username"],
+        &[],
+    ),
+    (
+        "ObjectPermission",
+        &[
+            "canDestroyObjectRecords",
+            "canReadObjectRecords",
+            "canSoftDeleteObjectRecords",
+            "canUpdateObjectRecords",
+            "objectMetadataId",
+            "restrictedFields",
+            "rowLevelPermissionPredicateGroups",
+            "rowLevelPermissionPredicates",
+            "uneditableFields",
+            "unreadableFields",
+        ],
+        &[
+            (
+                "rowLevelPermissionPredicateGroups",
+                "RowLevelPermissionPredicateGroup",
+            ),
+            (
+                "rowLevelPermissionPredicates",
+                "RowLevelPermissionPredicate",
+            ),
+        ],
+    ),
+    ("FullName", &["firstName", "lastName"], &[]),
+    (
+        "FieldPermission",
+        &[
+            "canReadFieldValue",
+            "canUpdateFieldValue",
+            "fieldMetadataId",
+            "id",
+            "objectMetadataId",
+            "roleId",
+            "rowLevelPermissionPredicateGroupId",
+        ],
+        &[],
+    ),
+    ("AuthToken", &["expiresAt", "token"], &[]),
+    (
+        "ApplicationContentItem",
+        &[
+            "color",
+            "count",
+            "description",
+            "fieldUniversalIdentifier",
+            "icon",
+            "id",
+            "label",
+            "objectUniversalIdentifier",
+            "parentLabel",
+            "parentUniversalIdentifier",
+            "position",
+            "tag",
+            "timeoutSeconds",
+            "universalIdentifier",
+        ],
+        &[],
+    ),
+    (
+        "ApiKeyForRole",
+        &["expiresAt", "id", "name", "revokedAt"],
+        &[],
+    ),
 ];
 
 const ROOT_FIELDS: &[(&str, &str)] = &[
@@ -3400,6 +3584,57 @@ mod tests {
                 "Field \"addQueryToEventStream\" must not have a selection since type \"Boolean!\" has no subfields.",
                 "Field \"addQueryToEventStream\" argument \"input\" of type \"AddQuerySubscriptionInput!\" is required, but it was not provided."
             ]
+        );
+    }
+
+    #[test]
+    fn the_permission_tree_rejects_fields_the_reference_does_not_expose() {
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ defaultLogicFunctionRole{ objectPermissions{ bogusZzz } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ObjectPermission\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ defaultLogicFunctionRole{ workspaceMembers{ name{ bogusZzz } } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"FullName\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ defaultLogicFunctionRole{ apiKeys{ bogusZzz } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"ApiKeyForRole\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ frontComponents{ applicationTokenPair{ applicationAccessToken{ bogusZzz } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"AuthToken\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"00000000-0000-4000-8000-000000000001\"){ widgets{ bogusZzz } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"PageLayoutWidget\"."]
+        );
+        assert!(
+            messages(
+                "query{ findManyApplications{ defaultLogicFunctionRole{ objectPermissions{ canReadObjectRecords restrictedFields rowLevelPermissionPredicates{ operand } } workspaceMembers{ name{ firstName } roles{ id } } } } }",
+                json!({})
+            )
+            .is_empty(),
+            "{:?}",
+            messages(
+                "query{ findManyApplications{ defaultLogicFunctionRole{ objectPermissions{ canReadObjectRecords restrictedFields rowLevelPermissionPredicates{ operand } } workspaceMembers{ name{ firstName } roles{ id } } } } }",
+                json!({})
+            )
         );
     }
 

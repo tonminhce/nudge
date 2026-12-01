@@ -198,17 +198,23 @@ impl JwtService {
             .verify_with_expiration(token, enforce_expiration)
             .await?;
 
-        let token_type = payload
-            .get("type")
-            .and_then(Value::as_str)
-            .ok_or_else(|| AuthError::unauthenticated("Token invalid."))?;
-
-        if token_type != expected.as_str() {
-            return Err(AuthError::unauthenticated("Token invalid."));
-        }
+        ensure_expected_type(&payload, expected)?;
 
         Ok(payload)
     }
+}
+
+fn ensure_expected_type(payload: &Value, expected: TokenType) -> AuthResult<()> {
+    let token_type = payload
+        .get("type")
+        .and_then(Value::as_str)
+        .ok_or_else(|| AuthError::unauthenticated("Token invalid."))?;
+
+    if token_type != expected.as_str() {
+        return Err(AuthError::invalid_jwt_token_type("Invalid token"));
+    }
+
+    Ok(())
 }
 
 fn split_token(token: &str) -> AuthResult<(&str, &str, &str)> {
@@ -272,7 +278,7 @@ fn verify_signature_parts(
         };
 
         let Some(body) = body else {
-            return Err(AuthError::unauthenticated("Token invalid."));
+            return Err(AuthError::invalid_jwt_token_type("Invalid token type"));
         };
 
         let token_type = payload
@@ -367,6 +373,49 @@ mod tests {
         .unwrap();
 
         assert_eq!(verified.get("sub").and_then(Value::as_str), Some("user-1"));
+    }
+
+    #[test]
+    fn a_mismatched_type_claim_is_the_reference_invalid_token() {
+        let error =
+            ensure_expected_type(&json!({ "type": "REFRESH" }), TokenType::Access).unwrap_err();
+
+        assert_eq!(error.status, 403);
+        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+        assert_eq!(error.messages, vec!["Invalid token".to_string()]);
+    }
+
+    #[test]
+    fn a_token_without_a_type_claim_stays_the_reference_token_invalid() {
+        let error =
+            ensure_expected_type(&json!({ "sub": "user-1" }), TokenType::Access).unwrap_err();
+
+        assert_eq!(error.status, 401);
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages, vec!["Token invalid.".to_string()]);
+    }
+
+    #[test]
+    fn a_legacy_token_without_an_identity_claim_is_the_reference_invalid_token_type() {
+        let header = URL_SAFE_NO_PAD.encode(json!({ "alg": "HS256", "typ": "JWT" }).to_string());
+        let payload = URL_SAFE_NO_PAD.encode(
+            json!({ "sub": "not-a-uuid", "type": "ACCESS", "exp": 4102444800i64 }).to_string(),
+        );
+        let signature = URL_SAFE_NO_PAD.encode([7u8; 32]);
+
+        let error = verify_signature_parts(
+            "HS256",
+            &header,
+            &payload,
+            &signature,
+            "test-app-secret",
+            None,
+        )
+        .unwrap_err();
+
+        assert_eq!(error.status, 403);
+        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+        assert_eq!(error.messages, vec!["Invalid token type".to_string()]);
     }
 
     #[test]

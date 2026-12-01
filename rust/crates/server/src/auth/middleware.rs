@@ -62,15 +62,21 @@ fn string_claim(payload: &Value, key: &str) -> Option<String> {
         .map(|raw| raw.to_string())
 }
 
+fn parsed_token_type(payload: &Value) -> AuthResult<TokenType> {
+    let Some(raw) = string_claim(payload, "type") else {
+        return Err(AuthError::unauthenticated("Token invalid."));
+    };
+
+    TokenType::parse(&raw).ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token"))
+}
+
 fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
-    let token_type = string_claim(payload, "type")
-        .and_then(|raw| TokenType::parse(&raw))
-        .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+    let token_type = parsed_token_type(payload)?;
 
     match token_type {
         TokenType::ApiKey => {
             let workspace_id = first_uuid_claim(payload, &["workspaceId", "sub"])?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+                .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
 
             Ok(AuthContext {
                 token_type,
@@ -101,10 +107,10 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
         }),
         TokenType::Access | TokenType::Playground => {
             let user_id = first_uuid_claim(payload, &["userId", "sub"])?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+                .ok_or_else(|| AuthError::user_not_found("User not found"))?;
 
             let workspace_id = uuid_claim(payload, "workspaceId")?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+                .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
 
             Ok(AuthContext {
                 token_type,
@@ -125,10 +131,10 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
         }
         TokenType::Application => {
             let application_id = first_uuid_claim(payload, &["sub", "applicationId"])?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+                .ok_or_else(AuthError::application_not_found)?;
 
             let workspace_id = uuid_claim(payload, "workspaceId")?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Unsupported token type"))?;
+                .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
 
             let application_authorization_id = match payload.get("applicationAuthorizationId") {
                 None => None,
@@ -160,7 +166,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 is_impersonating: false,
             })
         }
-        _ => Err(AuthError::invalid_jwt_token_type("Unsupported token type")),
+        _ => Err(AuthError::invalid_jwt_token_type("Invalid token")),
     }
 }
 
@@ -181,7 +187,7 @@ pub(crate) async fn resolve_application_identity(
         fetch_application_identity(&state.core_pool, application.application_id, workspace_id)
             .await?
     else {
-        return Err(AuthError::unauthenticated("Application not found"));
+        return Err(AuthError::application_not_found());
     };
 
     if let Some(authorization_id) = application.application_authorization_id {
@@ -386,6 +392,18 @@ async fn fetch_workspace_member_id(
     Ok(row.map(|(member_id,)| member_id))
 }
 
+pub(crate) fn parse_bearer_scheme(header: &str) -> Option<&str> {
+    let (scheme, token) = header.split_once(' ')?;
+
+    if !scheme.eq_ignore_ascii_case("bearer") {
+        return None;
+    }
+
+    let token = token.trim();
+
+    (!token.is_empty()).then_some(token)
+}
+
 impl FromRequestParts<AppState> for AuthContext {
     type Rejection = AuthError;
 
@@ -399,9 +417,7 @@ impl FromRequestParts<AppState> for AuthContext {
             .get(axum::http::header::AUTHORIZATION)
             .and_then(|value| value.to_str().ok());
 
-        let bearer_token = header
-            .and_then(|header| header.strip_prefix("Bearer "))
-            .filter(|token| !token.is_empty());
+        let bearer_token = header.and_then(parse_bearer_scheme);
 
         if let Some(token) = bearer_token {
             if token.starts_with(super::session::USER_SESSION_TOKEN_PREFIX) {
@@ -434,12 +450,6 @@ impl FromRequestParts<AppState> for AuthContext {
             return Ok(context);
         }
 
-        if header.is_some() {
-            return Err(AuthError::unauthenticated(
-                "Authorization header must use the Bearer scheme",
-            ));
-        }
-
         if let Some(session_token) =
             super::session::extract_session_token(&parts.headers, &state.config)
         {
@@ -448,7 +458,7 @@ impl FromRequestParts<AppState> for AuthContext {
             return parse_payload(&resolved.payload);
         }
 
-        Err(AuthError::unauthenticated("Missing authorization header"))
+        Err(AuthError::missing_authentication_token())
     }
 }
 
@@ -516,7 +526,8 @@ mod tests {
         }))
         .expect_err("a payload without a principal");
 
-        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+        assert_eq!(error.code, "APPLICATION_NOT_FOUND");
+        assert_eq!(error.messages, vec!["Application not found".to_string()]);
 
         let error = parse_payload(&json!({
             "type": "APPLICATION_ACCESS",
@@ -525,6 +536,53 @@ mod tests {
         .expect_err("a payload without a workspace");
 
         assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+    }
+
+    #[test]
+    fn an_unknown_type_claim_is_the_reference_invalid_token() {
+        for raw in ["MYSTERY", "REFRESH", "LOGIN", "FILE"] {
+            let error = parse_payload(&json!({
+                "type": raw,
+                "sub": Uuid::new_v4(),
+                "workspaceId": Uuid::new_v4(),
+            }))
+            .expect_err("a token type the guard does not serve");
+
+            assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+            assert_eq!(error.messages, vec!["Invalid token".to_string()]);
+        }
+    }
+
+    #[test]
+    fn a_payload_without_a_type_claim_is_the_reference_token_invalid() {
+        let error = parse_payload(&json!({ "sub": Uuid::new_v4() })).expect_err("no type claim");
+
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages, vec!["Token invalid.".to_string()]);
+    }
+
+    #[test]
+    fn an_access_payload_without_a_user_is_the_reference_user_not_found() {
+        let error = parse_payload(&json!({
+            "type": "ACCESS",
+            "workspaceId": Uuid::new_v4(),
+        }))
+        .expect_err("a payload without a user");
+
+        assert_eq!(error.code, "USER_NOT_FOUND");
+        assert_eq!(error.messages, vec!["User not found".to_string()]);
+    }
+
+    #[test]
+    fn an_access_payload_without_a_workspace_is_the_reference_invalid_token_type() {
+        let error = parse_payload(&json!({
+            "type": "ACCESS",
+            "sub": Uuid::new_v4(),
+        }))
+        .expect_err("a payload without a workspace");
+
+        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+        assert_eq!(error.messages, vec!["Invalid token type".to_string()]);
     }
 
     #[test]
@@ -1295,5 +1353,26 @@ mod tests {
         assert_eq!(context.workspace_member_id, None);
 
         pool.close().await;
+    }
+
+    #[test]
+    fn a_credential_less_request_is_the_missing_authentication_token_guard() {
+        let error = AuthError::missing_authentication_token();
+
+        assert_eq!(error.status, 403);
+        assert_eq!(error.code, "FORBIDDEN_EXCEPTION");
+        assert_eq!(error.messages[0], "Missing authentication token");
+        assert!(error.is_missing_authentication_token());
+        assert!(!AuthError::unauthenticated("Token invalid.").is_missing_authentication_token());
+    }
+
+    #[test]
+    fn the_bearer_scheme_is_case_insensitive_like_the_upstream_extractor() {
+        assert_eq!(parse_bearer_scheme("Bearer token"), Some("token"));
+        assert_eq!(parse_bearer_scheme("bearer token"), Some("token"));
+        assert_eq!(parse_bearer_scheme("BEARER  token "), Some("token"));
+        assert_eq!(parse_bearer_scheme("Bearer"), None);
+        assert_eq!(parse_bearer_scheme("Bearer "), None);
+        assert_eq!(parse_bearer_scheme("Basic dXNlcjpwYXNz"), None);
     }
 }
