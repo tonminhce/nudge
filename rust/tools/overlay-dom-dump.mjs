@@ -69,6 +69,79 @@ const paintDump = `(() => {
   };
 })()`;
 
+const pathKeyExpr = `(() => {
+  const pathOf = (el) => {
+    const parts = [];
+    let node = el;
+    while (node && node !== document.body) {
+      const parent = node.parentElement;
+      parts.unshift(node.tagName.toLowerCase() + '>' + (parent ? [...parent.children].indexOf(node) : -1));
+      node = parent;
+    }
+    return parts.join('/');
+  };
+  return [...document.querySelectorAll('body *')].map(pathOf);
+})()`;
+
+const appearedExpr = (beforeKeys) => `(() => {
+  ${facetChain}
+  const before = new Set(${JSON.stringify(beforeKeys)});
+  const pathOf = (el) => {
+    const parts = [];
+    let node = el;
+    while (node && node !== document.body) {
+      const parent = node.parentElement;
+      parts.unshift(node.tagName.toLowerCase() + '>' + (parent ? [...parent.children].indexOf(node) : -1));
+      node = parent;
+    }
+    return parts.join('/');
+  };
+  const appeared = [...document.querySelectorAll('body *')].filter((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 24 || r.height < 16) return false;
+    const p = pathOf(el);
+    return !before.has(p);
+  });
+  const roots = appeared.filter((el) => !appeared.includes(el.parentElement));
+  return {
+    appearedCount: appeared.length,
+    roots: roots.slice(0, 6).map((el) => chainOf(el)),
+  };
+})()`;
+
+const facetChain = `
+  const PX = (n) => Math.round(n * 100) / 100;
+  const chainOf = (el) => {
+    const chain = [];
+    let node = el;
+    for (let i = 0; i < 4 && node && node !== document.body; i += 1) {
+      const s = getComputedStyle(node);
+      const r = node.getBoundingClientRect();
+      chain.push({
+        tag: node.tagName,
+        role: node.getAttribute('role'),
+        cls: (node.getAttribute('class') || '').slice(0, 80),
+        attrs: Object.fromEntries([...node.attributes]
+          .filter((a) => a.name.startsWith('data-') || a.name === 'aria-modal' || a.name === 'aria-haspopup')
+          .map((a) => [a.name, a.value.slice(0, 30)])),
+        pos: s.position,
+        z: s.zIndex,
+        radius: s.borderRadius,
+        corner: s.getPropertyValue('corner-shape'),
+        bg: s.backgroundColor,
+        border: s.borderTopWidth + ' ' + s.borderTopColor,
+        blur: (s.backdropFilter || '').slice(0, 40),
+        shadow: (s.boxShadow || '').slice(0, 30),
+        tr: s.transitionProperty.slice(0, 30) + ' ' + s.transitionDuration,
+        rect: [PX(r.x), PX(r.y), PX(r.width), PX(r.height)],
+        kids: node.children.length,
+      });
+      node = node.parentElement;
+    }
+    return chain;
+  };
+`;
+
 const fieldBy = (matcher) => `(() => {
   const rx = new RegExp(${JSON.stringify(matcher)}, 'i');
   const node = [...document.querySelectorAll('input,textarea')].find((el) => {
@@ -103,10 +176,18 @@ const smallestBy = (matcher, scopeSel) => `(() => {
 const session = await openSession({ width: 1440, height: 900, port: Number(args.port ?? 9537) });
 const report = { origin, mode, steps: {} };
 
+const STEPS = (args.steps ?? '').split(',').filter(Boolean);
+
 async function act(name, action) {
+  if (STEPS.length && !STEPS.includes(name)) return;
+  const before = await session.evaluate(pathKeyExpr);
   const label = await action();
-  await settle(1000);
-  report.steps[name] = { trigger: label, dump: await session.evaluate(paintDump) };
+  await settle(1100);
+  report.steps[name] = {
+    trigger: label,
+    appeared: await session.evaluate(appearedExpr(before)),
+    dump: await session.evaluate(paintDump),
+  };
   await session.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
   await session.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
   await settle(600);
@@ -192,7 +273,14 @@ try {
   await act('cell-email', () => click(smallestBy('@')));
   writeFileSync(`${outDir}/${out}.json`, JSON.stringify(report, null, 2));
   for (const [name, step] of Object.entries(report.steps)) {
-    process.stdout.write(`[${name}] trigger=${step.trigger}\n`);
+    process.stdout.write(`[${name}] trigger=${step.trigger} appeared=${step.appeared?.appearedCount ?? '-'}\n`);
+    for (const chain of step.appeared?.roots ?? []) {
+      const head = chain[0];
+      process.stdout.write(`   ROOT <${head.tag}[${head.role ?? ''}] '${head.cls}'> ${head.rect.join(',')} pos=${head.pos} z=${head.z} r=${head.radius} bg=${head.bg} blur=${head.blur} attrs=${JSON.stringify(head.attrs)}\n`);
+      for (const link of chain.slice(1, 3)) {
+        process.stdout.write(`        ^ <${link.tag}[${link.role ?? ''}] '${link.cls}'> ${link.rect.join(',')} pos=${link.pos} r=${link.radius} bg=${link.bg} blur=${link.blur}\n`);
+      }
+    }
     for (const cand of step.dump.candidates) {
       const head = cand.top[0];
       process.stdout.write(`   ${head.tag}[${head.role ?? ''}] '${head.cls}' ${head.rect.join(',')} pos=${head.pos} z=${head.z} r=${head.radius} bg=${head.bg} blur=${head.blur}\n`);

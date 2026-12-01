@@ -174,6 +174,28 @@ const facetFn = `
   const mounted = (startSel) => startSel
     .split(',')
     .flatMap((sel) => [...document.querySelectorAll(sel.trim())]);
+  const floatInk = (el) => {
+    const s = getComputedStyle(el);
+    return parseFloat(s.borderRadius) > 0 || s.boxShadow !== 'none'
+      || (s.backdropFilter && s.backdropFilter !== 'none');
+  };
+  const panelOf = (root) => {
+    if (floatInk(root)) return root;
+    let frontier = [root];
+    for (let depth = 0; depth < 4 && frontier.length; depth += 1) {
+      const next = [];
+      for (const el of frontier) {
+        for (const child of el.children) {
+          const r = child.getBoundingClientRect();
+          if (r.width < 20 || r.height < 16) continue;
+          if (floatInk(child)) return child;
+          next.push(child);
+        }
+      }
+      frontier = next;
+    }
+    return root;
+  };
 `;
 
 const measureExpr = (startSel) => `(() => {
