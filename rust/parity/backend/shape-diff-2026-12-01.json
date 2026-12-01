@@ -1,0 +1,1796 @@
+{
+ "comparator": "tools/shape-diff-ops.py walk_raw with content-key list alignment",
+ "invalid_input_probe": {
+  "method": "live POST /metadata against both targets with the frontend FindAllViews document and mutated viewTypes values, plus root/filter/selection/argument/paging faults",
+  "other_faults": [
+   {
+    "case": "unknown metadata root",
+    "match": true,
+    "nudge": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "http": 200,
+     "message": "Cannot query field \"unknownMetadataRoot\" on type \"Query\"."
+    },
+    "ref": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "http": 200,
+     "message": "Cannot query field \"unknownMetadataRoot\" on type \"Query\"."
+    }
+   },
+   {
+    "case": "unknown filter field",
+    "match": false,
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Unknown filter field: nope"
+    },
+    "ref": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "http": 200,
+     "message": "Field \"nope\" is not defined by type \"ObjectFilter\"."
+    }
+   },
+   {
+    "case": "unknown selection field",
+    "match": false,
+    "nudge": {
+     "code": null,
+     "http": 200,
+     "message": "no error; the document is answered with the unknown key set to null"
+    },
+    "ref": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "http": 200,
+     "message": "Cannot query field \"definitelyNotAField\" on type \"View\"."
+    }
+   },
+   {
+    "case": "missing required argument",
+    "match": false,
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "The id of the view is required"
+    },
+    "ref": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "http": 200,
+     "message": "Field \"getView\" argument \"id\" of type \"String!\" is required, but it was not provided."
+    }
+   },
+   {
+    "case": "totalCount on a metadata connection",
+    "match": false,
+    "nudge": {
+     "code": null,
+     "http": 200,
+     "message": "answered from handlers.rs:3637"
+    },
+    "ref": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "http": 200,
+     "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+    }
+   },
+   {
+    "case": "resolver-thrown bad paging",
+    "match": true,
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Page size cannot be negative"
+    },
+    "ref": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Page size cannot be negative"
+    }
+   }
+  ],
+  "view_types_argument_after_fix": [
+   {
+    "input": [
+     "NOT_A_TYPE"
+    ],
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Value \"NOT_A_TYPE\" does not exist in \"ViewType\" enum."
+    },
+    "ref": {
+     "code": "BAD_USER_INPUT",
+     "http": 400,
+     "message": "Value \"NOT_A_TYPE\" does not exist in \"ViewType\" enum."
+    }
+   },
+   {
+    "input": [
+     123
+    ],
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Enum \"ViewType\" cannot represent non-string value: 123."
+    },
+    "ref": {
+     "code": "BAD_USER_INPUT",
+     "http": 400,
+     "message": "Enum \"ViewType\" cannot represent non-string value: 123."
+    }
+   },
+   {
+    "input": [
+     true
+    ],
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Enum \"ViewType\" cannot represent non-string value: true."
+    },
+    "ref": {
+     "code": "BAD_USER_INPUT",
+     "http": 400,
+     "message": "Enum \"ViewType\" cannot represent non-string value: true."
+    }
+   },
+   {
+    "input": [
+     null
+    ],
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Expected non-nullable type \"ViewType!\" not to be null."
+    },
+    "ref": {
+     "code": "BAD_USER_INPUT",
+     "http": 400,
+     "message": "Expected non-nullable type \"ViewType!\" not to be null."
+    }
+   },
+   {
+    "input": [
+     "table"
+    ],
+    "nudge": {
+     "code": "BAD_USER_INPUT",
+     "http": 200,
+     "message": "Value \"table\" does not exist in \"ViewType\" enum."
+    },
+    "ref": {
+     "code": "BAD_USER_INPUT",
+     "http": 400,
+     "message": "Value \"table\" does not exist in \"ViewType\" enum. Did you mean the enum value \"TABLE\"?"
+    }
+   }
+  ],
+  "view_types_argument_before_fix": "Nudge ignored unknown enum values: no error, HTTP 200, the filter simply matched nothing or everything",
+  "view_types_valid_inputs": {
+   "note": "extra Nudge rows are seeded content, not shape: the parity workspace carries FIELDS_WIDGET/TABLE_WIDGET/LIST views the reference workspace does not",
+   "nudge_rows": {
+    "KANBAN": 0,
+    "TABLE": 26,
+    "empty": 48,
+    "null": 48
+   },
+   "ref_rows": {
+    "KANBAN": 0,
+    "TABLE": 25,
+    "empty": 25,
+    "null": 25
+   }
+  }
+ },
+ "nudge": "lane build on 127.0.0.1:3077 from .worktrees/backend-ops-shape",
+ "operations": [
+  {
+   "endpoint": "/graphql",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "AggregatePeople",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "totalCount"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PersonConnection"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {
+     "filter": {}
+    },
+    "ref": {
+     "filter": {}
+    }
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "CheckUserExists",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "availableWorkspacesCount",
+      "exists",
+      "isEmailVerified"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "CheckUserExist"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {
+     "captchaToken": null,
+     "email": "probe@local.test"
+    },
+    "ref": {
+     "captchaToken": null,
+     "email": "parity-probe-55ec671a@refhq.test"
+    }
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.getPageLayouts: list length ref=0 nudge=37",
+    "$.getPageLayouts: no shared list key, comparing merged member shapes",
+    "$.getPageLayouts: empty list on one side (ref=0, nudge=37)"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindAllRecordFormPageLayouts",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "applicationId",
+      "createdAt",
+      "defaultTabToFocusOnMobileAndSidePanelId",
+      "id",
+      "isFirstTabPinned",
+      "isSystemSideEffect",
+      "name",
+      "objectMetadataId",
+      "tabs",
+      "type",
+      "universalIdentifier",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageLayout"
+    },
+    {
+     "emitted": [
+      "applicationId",
+      "createdAt",
+      "icon",
+      "id",
+      "isActive",
+      "isSystemSideEffect",
+      "layoutMode",
+      "pageLayoutId",
+      "position",
+      "title",
+      "universalIdentifier",
+      "updatedAt",
+      "widgets"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageLayoutTab"
+    },
+    {
+     "emitted": [
+      "applicationId",
+      "conditionalAvailabilityExpression",
+      "conditionalDisplay",
+      "configuration",
+      "createdAt",
+      "deletedAt",
+      "gridPosition",
+      "id",
+      "isActive",
+      "isSystemSideEffect",
+      "objectMetadataId",
+      "pageLayoutTabId",
+      "position",
+      "title",
+      "type",
+      "universalIdentifier",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageLayoutWidget"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.getPageLayouts: list length ref=0 nudge=21"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindAllRecordPageLayouts",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "applicationId",
+      "createdAt",
+      "defaultTabToFocusOnMobileAndSidePanelId",
+      "id",
+      "isFirstTabPinned",
+      "isSystemSideEffect",
+      "name",
+      "objectMetadataId",
+      "tabs",
+      "type",
+      "universalIdentifier",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageLayout"
+    },
+    {
+     "emitted": [
+      "applicationId",
+      "createdAt",
+      "icon",
+      "id",
+      "isActive",
+      "isSystemSideEffect",
+      "layoutMode",
+      "pageLayoutId",
+      "position",
+      "title",
+      "universalIdentifier",
+      "updatedAt",
+      "widgets"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageLayoutTab"
+    },
+    {
+     "emitted": [
+      "applicationId",
+      "conditionalAvailabilityExpression",
+      "conditionalDisplay",
+      "configuration",
+      "createdAt",
+      "deletedAt",
+      "gridPosition",
+      "id",
+      "isActive",
+      "isSystemSideEffect",
+      "objectMetadataId",
+      "pageLayoutTabId",
+      "position",
+      "title",
+      "type",
+      "universalIdentifier",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageLayoutWidget"
+    }
+   ],
+   "shape_issues": [
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Attachment Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Blocklist Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Calendar Channel Event Association Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Calendar Event Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Calendar Event Participant Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Call Recording Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Campaign Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Chat Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Company Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default List Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Message Channel Message Association Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Message Channel Message Association Message Folder Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Message Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Message Participant Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Message Thread Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Note Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Opportunity Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Person Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Task Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Workflow Run Layout]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getPageLayouts[name=Default Workspace Member Layout]",
+     "type": "extra_in_nudge"
+    }
+   ],
+   "shape_issues_after_fix": 21,
+   "shape_issues_before_lane": 21,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.getViews: list length ref=25 nudge=29",
+    "$.getViews: no shared list key, comparing merged member shapes",
+    "$.getViews[0].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[0].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[0].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[0].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[0].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[1].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[1].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[1].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[1].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[1].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[2].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[2].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[2].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[2].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[2].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[3].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[3].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[3].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[3].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[3].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[4].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[4].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[4].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[4].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[4].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[5].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[5].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[5].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[5].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[5].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[6].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[6].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[6].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[6].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[6].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[7].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[7].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[7].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[7].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[7].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[8].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[8].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[8].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[8].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[8].viewSorts: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[9].viewFieldGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[9].viewFilterGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[9].viewFilters: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[9].viewGroups: empty list on one side (ref=0, nudge=0)",
+    "$.getViews[9].viewSorts: empty list on one side (ref=0, nudge=0)"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindAllViews",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "anyFieldFilterValue",
+      "applicationId",
+      "calendarEndFieldMetadataId",
+      "calendarFieldMetadataId",
+      "calendarLayout",
+      "createdByUserWorkspaceId",
+      "groupLoadLimit",
+      "icon",
+      "id",
+      "isActive",
+      "isCompact",
+      "kanbanAggregateOperation",
+      "kanbanAggregateOperationFieldMetadataId",
+      "kanbanColumnWidth",
+      "key",
+      "mainGroupByFieldMetadataId",
+      "name",
+      "objectMetadataId",
+      "position",
+      "shouldDisplayGroupsAsTabs",
+      "shouldHideEmptyGroups",
+      "type",
+      "universalIdentifier",
+      "viewFieldGroups",
+      "viewFields",
+      "viewFilterGroups",
+      "viewFilters",
+      "viewGroups",
+      "viewSorts",
+      "visibility"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "View"
+    },
+    {
+     "emitted": [
+      "aggregateOperation",
+      "createdAt",
+      "deletedAt",
+      "fieldMetadataId",
+      "id",
+      "isActive",
+      "isCanonical",
+      "isVisible",
+      "position",
+      "relationTargetFieldMetadataId",
+      "size",
+      "updatedAt",
+      "viewFieldGroupId",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewField"
+    },
+    {
+     "emitted": [
+      "createdAt",
+      "deletedAt",
+      "fieldMetadataId",
+      "id",
+      "operand",
+      "positionInViewFilterGroup",
+      "relationTargetFieldMetadataId",
+      "subFieldName",
+      "updatedAt",
+      "value",
+      "viewFilterGroupId",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewFilter"
+    },
+    {
+     "emitted": [
+      "createdAt",
+      "deletedAt",
+      "fieldValue",
+      "id",
+      "isVisible",
+      "position",
+      "updatedAt",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewGroup"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 33,
+   "variables": {
+    "nudge": {
+     "viewTypes": [
+      "TABLE",
+      "KANBAN",
+      "CALENDAR",
+      "LIST"
+     ]
+    },
+    "ref": {
+     "viewTypes": [
+      "TABLE",
+      "KANBAN",
+      "CALENDAR",
+      "LIST"
+     ]
+    }
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.getViews: list length ref=0 nudge=18"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindFieldsWidgetViews",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "anyFieldFilterValue",
+      "applicationId",
+      "calendarEndFieldMetadataId",
+      "calendarFieldMetadataId",
+      "calendarLayout",
+      "createdByUserWorkspaceId",
+      "groupLoadLimit",
+      "icon",
+      "id",
+      "isActive",
+      "isCompact",
+      "kanbanAggregateOperation",
+      "kanbanAggregateOperationFieldMetadataId",
+      "kanbanColumnWidth",
+      "key",
+      "mainGroupByFieldMetadataId",
+      "name",
+      "objectMetadataId",
+      "position",
+      "shouldDisplayGroupsAsTabs",
+      "shouldHideEmptyGroups",
+      "type",
+      "universalIdentifier",
+      "viewFieldGroups",
+      "viewFields",
+      "viewFilterGroups",
+      "viewFilters",
+      "viewGroups",
+      "viewSorts",
+      "visibility"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "View"
+    },
+    {
+     "emitted": [
+      "aggregateOperation",
+      "createdAt",
+      "deletedAt",
+      "fieldMetadataId",
+      "id",
+      "isActive",
+      "isCanonical",
+      "isVisible",
+      "position",
+      "relationTargetFieldMetadataId",
+      "size",
+      "updatedAt",
+      "viewFieldGroupId",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewField"
+    },
+    {
+     "emitted": [
+      "createdAt",
+      "deletedAt",
+      "id",
+      "isActive",
+      "isVisible",
+      "name",
+      "position",
+      "updatedAt",
+      "viewFields",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewFieldGroup"
+    }
+   ],
+   "shape_issues": [
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Attachment Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Blocklist Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Calendar Channel Event Association Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Calendar Event Participant Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Calendar Event Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Call Recording Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Company Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Message Campaign Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Message Channel Message Association Message Folder Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Message Channel Message Association Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Message Participant Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Message Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Note Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Opportunity Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Person Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Task Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Workflow Run Record Page Fields]",
+     "type": "extra_in_nudge"
+    },
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=Workspace Member Record Page Fields]",
+     "type": "extra_in_nudge"
+    }
+   ],
+   "shape_issues_after_fix": 18,
+   "shape_issues_before_lane": 18,
+   "variables": {
+    "nudge": {
+     "viewTypes": [
+      "FIELDS_WIDGET"
+     ]
+    },
+    "ref": {
+     "viewTypes": [
+      "FIELDS_WIDGET"
+     ]
+    }
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindManyApplications",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "applicationRegistration",
+      "applicationRegistrationId",
+      "description",
+      "grantRoleId",
+      "id",
+      "logoUrl",
+      "name",
+      "requestedRoleId",
+      "universalIdentifier",
+      "version"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Application"
+    }
+   ],
+   "shape_issues": [
+    {
+     "nudge": "string",
+     "path": "$.findManyApplications[name=Standard].requestedRoleId",
+     "ref": "null",
+     "type": "null_vs_structure"
+    }
+   ],
+   "shape_issues_after_fix": 1,
+   "shape_issues_before_lane": 1,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.commandMenuItems: list length ref=0 nudge=10",
+    "$.commandMenuItems: no shared list key, comparing merged member shapes",
+    "$.commandMenuItems: empty list on one side (ref=0, nudge=10)"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindManyCommandMenuItems",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "applicationId",
+      "availabilityCoreObjectName",
+      "availabilityObjectMetadataId",
+      "availabilityType",
+      "conditionalAvailabilityExpression",
+      "conditionalPinnedExpression",
+      "coreWorkflowVersionId",
+      "engineComponentKey",
+      "frontComponent",
+      "frontComponentId",
+      "hotKeys",
+      "icon",
+      "id",
+      "isActive",
+      "isPinned",
+      "label",
+      "navigationTargetObjectMetadataId",
+      "pageLayoutId",
+      "payload",
+      "position",
+      "shortLabel",
+      "universalIdentifier",
+      "workflowVersionId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "CommandMenuItem"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindManyFrontComponents",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindManyLogicFunctions",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.navigationMenuItems: list length ref=0 nudge=13",
+    "$.navigationMenuItems: no shared list key, comparing merged member shapes",
+    "$.navigationMenuItems: empty list on one side (ref=0, nudge=13)"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindManyNavigationMenuItems",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "agentChatChannelId",
+      "agentId",
+      "applicationId",
+      "builtInSectionKey",
+      "color",
+      "createdAt",
+      "icon",
+      "id",
+      "isActive",
+      "link",
+      "name",
+      "nativePageKey",
+      "pageLayoutId",
+      "parentId",
+      "position",
+      "targetObjectMetadataId",
+      "targetRecordId",
+      "targetRecordIdentifier",
+      "type",
+      "updatedAt",
+      "userWorkspaceId",
+      "viewId",
+      "workflowId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "NavigationMenuItem"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.minimalMetadata.collectionHashes: list length ref=27 nudge=0",
+    "$.minimalMetadata.collectionHashes: no shared list key, comparing merged member shapes",
+    "$.minimalMetadata.collectionHashes: empty list on one side (ref=27, nudge=0)",
+    "$.minimalMetadata.views: list length ref=25 nudge=48",
+    "$.minimalMetadata.views: no shared list key, comparing merged member shapes"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindMinimalMetadata",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "collectionHashes",
+      "objectMetadataItems",
+      "views"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "MinimalMetadata"
+    },
+    {
+     "emitted": [
+      "icon",
+      "id",
+      "isActive",
+      "isRemote",
+      "isSystem",
+      "labelPlural",
+      "labelSingular",
+      "namePlural",
+      "nameSingular"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "MinimalObjectMetadata"
+    },
+    {
+     "emitted": [
+      "id",
+      "key",
+      "objectMetadataId",
+      "type"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "MinimalView"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/graphql",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindOneWorkspaceMember",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "context",
+      "name",
+      "source",
+      "workspaceMemberId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Actor"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "AgentChatThreadParticipantConnection"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "AgentMessageConnection"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "AgentMessageReactionConnection"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "BlocklistConnection"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "CompanyConnection"
+    },
+    {
+     "emitted": [
+      "firstName",
+      "lastName"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "FullName"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "OpportunityConnection"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "TaskConnection"
+    },
+    {
+     "emitted": [
+      "edges"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "TimelineActivityConnection"
+    },
+    {
+     "emitted": [
+      "accountOwnerForCompanies",
+      "agentChatThreadParticipants",
+      "agentMessageReactions",
+      "agentMessages",
+      "assignedTasks",
+      "avatarUrl",
+      "blocklist",
+      "calendarStartDay",
+      "colorScheme",
+      "createdAt",
+      "createdBy",
+      "dateFormat",
+      "deletedAt",
+      "id",
+      "jobTitle",
+      "locale",
+      "name",
+      "numberFormat",
+      "openRecordIn",
+      "ownedOpportunities",
+      "position",
+      "timeFormat",
+      "timeZone",
+      "timelineActivities",
+      "uiScale",
+      "updatedAt",
+      "updatedBy",
+      "userEmail",
+      "userId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "WorkspaceMember"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 10,
+   "variables": {
+    "nudge": {
+     "objectRecordId": "96d417e6-200e-447a-83be-5a3807f10c37"
+    },
+    "ref": {
+     "objectRecordId": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+    }
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.getViews: list length ref=0 nudge=1"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "FindTableWidgetViews",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "anyFieldFilterValue",
+      "applicationId",
+      "calendarEndFieldMetadataId",
+      "calendarFieldMetadataId",
+      "calendarLayout",
+      "createdByUserWorkspaceId",
+      "groupLoadLimit",
+      "icon",
+      "id",
+      "isActive",
+      "isCompact",
+      "kanbanAggregateOperation",
+      "kanbanAggregateOperationFieldMetadataId",
+      "kanbanColumnWidth",
+      "key",
+      "mainGroupByFieldMetadataId",
+      "name",
+      "objectMetadataId",
+      "position",
+      "shouldDisplayGroupsAsTabs",
+      "shouldHideEmptyGroups",
+      "type",
+      "universalIdentifier",
+      "viewFieldGroups",
+      "viewFields",
+      "viewFilterGroups",
+      "viewFilters",
+      "viewGroups",
+      "viewSorts",
+      "visibility"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "View"
+    },
+    {
+     "emitted": [
+      "aggregateOperation",
+      "createdAt",
+      "deletedAt",
+      "fieldMetadataId",
+      "id",
+      "isActive",
+      "isCanonical",
+      "isVisible",
+      "position",
+      "relationTargetFieldMetadataId",
+      "size",
+      "updatedAt",
+      "viewFieldGroupId",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewField"
+    },
+    {
+     "emitted": [
+      "createdAt",
+      "deletedAt",
+      "fieldMetadataId",
+      "id",
+      "operand",
+      "positionInViewFilterGroup",
+      "relationTargetFieldMetadataId",
+      "subFieldName",
+      "updatedAt",
+      "value",
+      "viewFilterGroupId",
+      "viewId"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ViewFilter"
+    }
+   ],
+   "shape_issues": [
+    {
+     "nudge": "object",
+     "path": "$.getViews[name=List Members Table]",
+     "type": "extra_in_nudge"
+    }
+   ],
+   "shape_issues_after_fix": 1,
+   "shape_issues_before_lane": 1,
+   "variables": {
+    "nudge": {
+     "viewTypes": [
+      "TABLE_WIDGET",
+      "KANBAN_WIDGET",
+      "LIST_WIDGET",
+      "CALENDAR_WIDGET"
+     ]
+    },
+    "ref": {
+     "viewTypes": [
+      "TABLE_WIDGET",
+      "KANBAN_WIDGET",
+      "LIST_WIDGET",
+      "CALENDAR_WIDGET"
+     ]
+    }
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "MyConnectedAccounts",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [
+    "$.objects.edges[nameSingular=agentChatThread].node.indexMetadataList[name=IDX_36a243090edb9abec66fdaf501b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThread].node.indexMetadataList[name=IDX_7579399b4a20615f1b1e4b06f61].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThread].node.indexMetadataList[name=IDX_UNIQUE_2e7fe677ecee1914250716dd94e].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThread].node.indexMetadataList[name=IDX_d2c427300cfaa66582eace551a6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadParticipant].node.indexMetadataList[name=IDX_7f4bdb408d2be2acc757c58b122].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadParticipant].node.indexMetadataList[name=IDX_UNIQUE_aba87cbda880a133d7bf08867c1].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_883e4188651697bc2a3d765462c].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_UNIQUE_06b56491f0f07b397a2593de27c].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_UNIQUE_5b7dc38ea61fa3881934d8d9c30].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_UNIQUE_7d44a0a2eb17d4a62633fdada52].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_aa4205942a2300605ed6531335f].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_d250cf8fc007e3ae5ab5c206b92].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentChatThreadTarget].node.indexMetadataList[name=IDX_f1441ffea34b02323606d22c751].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessage].node.indexMetadataList[name=IDX_1094cdc601242db548c93bb9f9a].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessage].node.indexMetadataList[name=IDX_13be808510150ca50bd11943549].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessage].node.indexMetadataList[name=IDX_8b3b9fa5cb58ad45fd61eba8c6c].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessage].node.indexMetadataList[name=IDX_df649f6cb2045b56149f294972f].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessagePart].node.indexMetadataList[name=IDX_46d260f179659e359685d025b55].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessageReaction].node.indexMetadataList[name=IDX_84ba2c3b79b6421fb7a5f55df28].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentMessageReaction].node.indexMetadataList[name=IDX_UNIQUE_1d5a5eaa9988b2094229723149a].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentTurn].node.indexMetadataList[name=IDX_9566d8b8725ff67e68363574be6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentTurn].node.indexMetadataList[name=IDX_a5dcf976f16b8ce26a74de4084d].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=agentTurn].node.indexMetadataList[name=IDX_ce2463a1837c7824ffbc5af165e].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_04d8ad72536bbeb4430998211f8].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_21649fe7fe250834d1dd37125b1].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_3491dc65669342b9bfb1637f5e0].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_4c7e63468918a5d5233ccb65de7].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_64d57b165b3cd64f71fe8a0ea4c].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_699ff395576ff0f73cc87464166].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_c4973918b795497fd7e41bda0f7].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.indexMetadataList[name=IDX_fde993c7020a17c3282edf5c9b8].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=attachment].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=blocklist].node.indexMetadataList[name=IDX_9e247b4ab168100e4aa8fb6a853].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=blocklist].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarChannelEventAssociation].node.indexMetadataList[name=IDX_733381453fca683f36c05af5478].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarChannelEventAssociation].node.indexMetadataList[name=IDX_968d4fd721a78b75c13a1b9ec12].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarChannelEventAssociation].node.indexMetadataList[name=IDX_f34c350d237f0199b4d33298cd8].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarChannelEventAssociation].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEvent].node.indexMetadataList[name=IDX_436a8c97506b504cd12f8058d68].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEvent].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventParticipant].node.indexMetadataList[name=IDX_40150517e4f1ab6154e426eafce].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventParticipant].node.indexMetadataList[name=IDX_70c8cfc3c0c8407789db32ad9cf].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventParticipant].node.indexMetadataList[name=IDX_ba8418718688702d3113fde2fe1].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventParticipant].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_8f0e8249c3a27735c4ab5e1f30d].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_UNIQUE_75e00e7c3d31b534e3817684e7b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_UNIQUE_9bf8fcb425674d0378395973a15].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_UNIQUE_d3c4f75ca45d2fa94b5860ec5fb].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_d296dac8d69327aaaf9aec27d65].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_e0b9688852672194885987500d0].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.indexMetadataList[name=IDX_ef1566ae69f6022f77d7f11b6c5].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=calendarEventTarget].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=callRecording].node.indexMetadataList[name=IDX_746238bc7fc291401a93df1e144].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=callRecording].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=campaignDelivery].node.indexMetadataList[name=IDX_UNIQUE_3726a3647f8a77e68a8b9d37c6b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=campaignDelivery].node.indexMetadataList[name=IDX_UNIQUE_9da382bc767f8645e027a4ede79].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=campaignDelivery].node.indexMetadataList[name=IDX_aed8933218379206df7a39000ee].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=campaignDelivery].node.indexMetadataList[name=IDX_db5edd55019fc47dc95b5da52e6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=campaignDelivery].node.indexMetadataList[name=IDX_eb0e80b3ed3d516f60454561450].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=company].node.indexMetadataList[name=IDX_UNIQUE_10f41e6e837c3c40fa07ca9d76f].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=company].node.indexMetadataList[name=IDX_f719a95179070eac397ba18dc70].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=company].node.indexMetadataList[name=IDX_fb1f4905546cfc6d70a971c76f7].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=company].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=dashboard].node.indexMetadataList[name=IDX_f3b76c5322b31cba175b2eccec8].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=dashboard].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=message].node.indexMetadataList[name=IDX_4036b3fcba7a72c35b74c91d0cb].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=message].node.indexMetadataList[name=IDX_543763e64093e0f69a67143ed76].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=message].node.indexMetadataList[name=IDX_5d002cd3b5be1cb05c0b7b28582].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=message].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageCampaign].node.indexMetadataList[name=IDX_1e9645a0d30e8ed309abf7bbfe1].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageCampaign].node.indexMetadataList[name=IDX_56d88cda062c63919db0ee7709d].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageCampaign].node.indexMetadataList[name=IDX_e91757c0ebb42004bef8307b426].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageCampaign].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociation].node.indexMetadataList[name=IDX_2e85541b739066142845bdef99a].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociation].node.indexMetadataList[name=IDX_3f4c0095cf17b62868bec089fab].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociation].node.indexMetadataList[name=IDX_UNIQUE_8b23e16629403e4eeef7178f9f6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociation].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociationMessageFolder].node.indexMetadataList[name=IDX_1db95a87400f7679efc43a15e68].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociationMessageFolder].node.indexMetadataList[name=IDX_UNIQUE_c1de2c38251a971648808f7e6a6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageChannelMessageAssociationMessageFolder].node.indexMetadataList[name=IDX_daf00d51b50634730fd77f16bb6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageList].node.indexMetadataList[name=IDX_d1c48fde83b0c0ec4a1203d88cb].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageList].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageListMember].node.indexMetadataList[name=IDX_40d619d1dff8a2fd54a8db17d87].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageListMember].node.indexMetadataList[name=IDX_UNIQUE_a4b191d45acc856a8561093dc3b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageListMember].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageParticipant].node.indexMetadataList[name=IDX_006c9e63c08353053e46e6f0966].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageParticipant].node.indexMetadataList[name=IDX_19ad12ae96a5d4357ff3a15ba2b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageParticipant].node.indexMetadataList[name=IDX_47a5ea9e149973d6ef980bdc4f1].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageParticipant].node.indexMetadataList[name=IDX_7a56509bca48a709378017a9135].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageParticipant].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageSuppression].node.indexMetadataList[name=IDX_UNIQUE_14866214efbeb5ae8a79feac12d].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThread].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_6096ed9e3b57556811612066e60].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_7bbbea99393fa98ed11835f096d].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_8aef81915781c02a4072c572f24].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_8b39f43d7bc0f901fcb343cf5e0].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_UNIQUE_20768e530f061d3d69d769c4086].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_UNIQUE_7c957b135288e84154710892971].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.indexMetadataList[name=IDX_UNIQUE_bc68c7cde7013367efffd85dff6].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=messageThreadTarget].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=note].node.indexMetadataList[name=IDX_f20de8d7fc74a405e4083051275].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=note].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_2f07fa4cf183061692f8d99df80].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_7e2582241f3b749d7a43d7d0231].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_9058210268a941b4b77a609e982].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_UNIQUE_af63af1fe284f1d0475a1a2a64b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_UNIQUE_d4caca2b253642e0f16cd7c1790].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_UNIQUE_da8767d0e1e917b432d57881b51].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.indexMetadataList[name=IDX_a1e176335c31525bf3cc12f0e00].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=noteTarget].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=opportunity].node.indexMetadataList[name=IDX_4b9feee3298c853326bf6ff8e42].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=opportunity].node.indexMetadataList[name=IDX_9f96d65260c4676faac27cb6bf3].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=opportunity].node.indexMetadataList[name=IDX_ae112c10e060420923011767b14].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=opportunity].node.indexMetadataList[name=IDX_c0ac950d77b75527f654b7f6a06].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=opportunity].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=person].node.indexMetadataList[name=IDX_UNIQUE_8a81f90474e54b2a831afb20864].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=person].node.indexMetadataList[name=IDX_ae09ff97967369e0644bacc0fce].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=person].node.indexMetadataList[name=IDX_bbd7aec1976fc684a0a5e4816c9].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=person].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=shortLink].node.indexMetadataList[name=IDX_UNIQUE_96a710d1ea663b548a879a47751].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=task].node.indexMetadataList[name=IDX_b5b4da613fc4d734f65fb1deb6b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=task].node.indexMetadataList[name=IDX_d01a000cf26e1225d894dc3d364].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=task].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_419778384cd97935db3e246f589].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_74ad70941560ba6b2a179ad460c].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_UNIQUE_356945c0521c3380d2fcfd42ecf].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_UNIQUE_a84a588c9b4600b1226535d4eca].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_UNIQUE_c59cfcdcf0d35ddea660770926b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_f0e95ec5e72b91f28fffac1201b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.indexMetadataList[name=IDX_f3d9b01b0d587804e7beeb2a534].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=taskTarget].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.fieldsList[name=target].morphRelations: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_126b38d940fc5029aad4149cb5a].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_1f72eb0faade7adfd7cd96a5e16].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_1ff229b8237e8368a92c08d11f0].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_26a021921ba73b428be8f244ded].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_3fa2da2cb337b36955206551cf9].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_58b130a455b1451066c84dc63e2].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_62d09af534224aa478109b2d585].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_6b2a27852dd0e0846577662a33a].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_9b267fc4a89dd1aaec4c5340f05].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_dc68847d0ff0b17baef8fb632c2].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.indexMetadataList[name=IDX_e49dd7da4ed5c919babcd31c93b].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=timelineActivity].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=workflowRun].node.indexMetadataList[name=IDX_261d8661b94dbb98cc85cffab46].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=workflowRun].node.indexMetadataList[name=IDX_84069e90156efdc5c72534df193].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=workflowRun].node.searchFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=workspaceMember].node.indexMetadataList[name=IDX_UNIQUE_ca288a7ac39c3f7781cef6f5596].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=workspaceMember].node.indexMetadataList[name=IDX_e47451872f70c8f187a6b460ac7].indexFieldMetadataList: no shared list key, comparing merged member shapes",
+    "$.objects.edges[nameSingular=workspaceMember].node.searchFieldMetadataList: no shared list key, comparing merged member shapes"
+   ],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "ObjectMetadataItems",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "applicationId",
+      "createdAt",
+      "defaultValue",
+      "description",
+      "icon",
+      "id",
+      "isActive",
+      "isLabelSyncedWithName",
+      "isNullable",
+      "isSearchable",
+      "isSystem",
+      "isSystemSideEffect",
+      "isUIEditable",
+      "isUnique",
+      "label",
+      "morphId",
+      "morphRelations",
+      "name",
+      "options",
+      "relation",
+      "settings",
+      "type",
+      "universalIdentifier",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Field"
+    },
+    {
+     "emitted": [
+      "applicationId",
+      "createdAt",
+      "id",
+      "indexFieldMetadataList",
+      "indexType",
+      "indexWhereClause",
+      "isSystemSideEffect",
+      "isUnique",
+      "name",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Index"
+    },
+    {
+     "emitted": [
+      "createdAt",
+      "fieldMetadataId",
+      "id",
+      "order",
+      "subFieldName",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "IndexField"
+    },
+    {
+     "emitted": [
+      "applicationId",
+      "color",
+      "createdAt",
+      "description",
+      "disabledObjectPermissionActions",
+      "duplicateCriteria",
+      "fieldsList",
+      "icon",
+      "id",
+      "imageIdentifierFieldMetadataId",
+      "indexMetadataList",
+      "isActive",
+      "isAuditLogged",
+      "isLabelSyncedWithName",
+      "isRemote",
+      "isSearchable",
+      "isSystem",
+      "isUICreatable",
+      "isUIEditable",
+      "labelIdentifierFieldMetadataId",
+      "labelPlural",
+      "labelSingular",
+      "namePlural",
+      "nameSingular",
+      "openRecordIn",
+      "searchFieldMetadataList",
+      "shortcut",
+      "universalIdentifier",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Object"
+    },
+    {
+     "emitted": [
+      "edges",
+      "pageInfo"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ObjectConnection"
+    },
+    {
+     "emitted": [
+      "node"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "ObjectEdge"
+    },
+    {
+     "emitted": [
+      "endCursor",
+      "hasNextPage",
+      "hasPreviousPage",
+      "startCursor"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "PageInfo"
+    },
+    {
+     "emitted": [
+      "sourceFieldMetadata",
+      "sourceObjectMetadata",
+      "targetFieldMetadata",
+      "targetObjectMetadata",
+      "type"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Relation"
+    },
+    {
+     "emitted": [
+      "createdAt",
+      "fieldMetadataId",
+      "id",
+      "position",
+      "tsVectorFieldMetadataId",
+      "updatedAt"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "SearchField"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 1581,
+   "variables": {
+    "nudge": {},
+    "ref": {}
+   }
+  },
+  {
+   "endpoint": "/metadata",
+   "notes": [],
+   "nudge_errors": [],
+   "nudge_http": 200,
+   "operation": "TrackAnalytics",
+   "ref_errors": [],
+   "ref_http": 200,
+   "schema_types": [
+    {
+     "emitted": [
+      "success"
+     ],
+     "extra_fields": [],
+     "status": "ok",
+     "typename": "Analytics"
+    }
+   ],
+   "shape_issues": [],
+   "shape_issues_after_fix": 0,
+   "shape_issues_before_lane": 0,
+   "variables": {
+    "nudge": {
+     "event": null,
+     "name": "Sign in or Create an account",
+     "properties": {
+      "locale": "en-US",
+      "pathname": "/objects/company"
+     },
+     "type": "PAGEVIEW"
+    },
+    "ref": {
+     "name": "Sign in or Create an account",
+     "properties": {
+      "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "locale": "en-US",
+      "pathname": "/welcome",
+      "referrer": "",
+      "sessionId": "52b96227-2925-4471-a0e8-7261b06acc60",
+      "timeZone": "Asia/Saigon",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+     },
+     "type": "PAGEVIEW"
+    }
+   }
+  }
+ ],
+ "reference": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 (container twenty-ref, read-only)",
+ "residual_open_items": [
+  "metadata/api.rs:209 and metadata/api.rs:266 answer every dispatched payload with StatusCode::OK; the reference answers variable-coercion failures with 400 while keeping validation-time and resolver-time errors at 200",
+  "metadata/api/views.rs:305 omits the graphql-js did-you-mean suffix for near-miss enum values",
+  "the metadata layer has no selection-set validation: unknown subfields are answered as null instead of GRAPHQL_VALIDATION_FAILED",
+  "metadata/api/handlers.rs:3637 answers totalCount on metadata connections, a field the reference metadata schema does not expose",
+  "argument faults are reported as BAD_USER_INPUT where the reference reports GRAPHQL_VALIDATION_FAILED (unknown filter field, missing required argument)",
+  "standard_application.rs:577 seeds requestedRoleId for standard applications; the reference workspace leaves it null (FindManyApplications, 1 issue)",
+  "FindAllRecordPageLayouts (21 issues), FindFieldsWidgetViews (18) and FindTableWidgetViews (1) compare against reference responses that carry zero rows, so those shapes were verified through __type introspection instead of live rows"
+ ],
+ "schema_check": "tools/schema-shape-check.py against __type(includeDeprecated: true)"
+}
