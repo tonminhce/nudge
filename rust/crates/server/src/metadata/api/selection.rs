@@ -1022,6 +1022,69 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["expiresAt", "id", "name", "revokedAt"],
         &[],
     ),
+    (
+        "BarChartData",
+        &[
+            "data",
+            "formattedToRawLookup",
+            "groupMode",
+            "hasTooManyGroups",
+            "indexBy",
+            "keys",
+            "layout",
+            "series",
+            "showDataLabels",
+            "showLegend",
+            "xAxisLabel",
+            "yAxisLabel",
+        ],
+        &[("series", "BarChartSeries")],
+    ),
+    (
+        "BarChartSeries",
+        &["key", "label"],
+        &[],
+    ),
+    (
+        "PieChartData",
+        &[
+            "data",
+            "formattedToRawLookup",
+            "hasTooManyGroups",
+            "showCenterMetric",
+            "showDataLabels",
+            "showLegend",
+        ],
+        &[("data", "PieChartDataItem")],
+    ),
+    (
+        "PieChartDataItem",
+        &["key", "value"],
+        &[],
+    ),
+    (
+        "LineChartData",
+        &[
+            "formattedToRawLookup",
+            "hasTooManyGroups",
+            "series",
+            "showDataLabels",
+            "showLegend",
+            "xAxisLabel",
+            "yAxisLabel",
+        ],
+        &[("series", "LineChartSeries")],
+    ),
+    (
+        "LineChartSeries",
+        &["data", "key", "label"],
+        &[("data", "LineChartDataPoint")],
+    ),
+    (
+        "LineChartDataPoint",
+        &["x", "y"],
+        &[],
+    ),
 ];
 
 const ROOT_FIELDS: &[(&str, &str)] = &[
@@ -1081,6 +1144,9 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("updateViewField", "ViewField"),
     ("updateViewFilter", "ViewFilter"),
     ("updateViewSort", "ViewSort"),
+    ("barChartData", "BarChartData"),
+    ("pieChartData", "PieChartData"),
+    ("lineChartData", "LineChartData"),
 ];
 
 const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
@@ -1153,6 +1219,9 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("minimalMetadata", "MinimalMetadata!"),
     ("myConnectedAccounts", "[ConnectedAccountPublicDTO!]!"),
     ("navigationMenuItems", "[NavigationMenuItem!]!"),
+    ("barChartData", "BarChartData!"),
+    ("pieChartData", "PieChartData!"),
+    ("lineChartData", "LineChartData!"),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
@@ -1520,6 +1589,18 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "updateWebhook",
         &[("input", "UpdateWebhookInput!", true, "I:UpdateWebhookInput")],
+    ),
+    (
+        "barChartData",
+        &[("input", "BarChartDataInput!", true, "I:BarChartDataInput")],
+    ),
+    (
+        "pieChartData",
+        &[("input", "PieChartDataInput!", true, "I:PieChartDataInput")],
+    ),
+    (
+        "lineChartData",
+        &[("input", "LineChartDataInput!", true, "I:LineChartDataInput")],
     ),
 ];
 
@@ -2400,6 +2481,27 @@ const INPUT_TYPES: &[InputEntry] = &[
             ("description", "String", false, ""),
             ("secret", "String", false, ""),
             ("roleId", "UUID", false, ""),
+        ],
+    ),
+    (
+        "BarChartDataInput",
+        &[
+            ("objectMetadataId", "UUID!", true, ""),
+            ("configuration", "JSON!", true, ""),
+        ],
+    ),
+    (
+        "PieChartDataInput",
+        &[
+            ("objectMetadataId", "UUID!", true, ""),
+            ("configuration", "JSON!", true, ""),
+        ],
+    ),
+    (
+        "LineChartDataInput",
+        &[
+            ("objectMetadataId", "UUID!", true, ""),
+            ("configuration", "JSON!", true, ""),
         ],
     ),
 ];
