@@ -3219,3 +3219,75 @@ now pins it for both sides). The lane server runs on `NODE_PORT=3006` with
 `/tmp/nudge-pg-create-form` (127.0.0.1:5447, db `nudge_create_form`) and redis 6380; a scratch DB
 left over from a different `APP_SECRET` fails sign-up with `no encryption key matches the
 envelope key id` and has to be recreated.
+
+### Members/Roles leaf parity (feature/settings-members lane, 2026-12-01)
+
+Scope: the `/settings/members` page — the three stateful Team/Invite/Roles tabs sharing the
+`DevelopersHero`, and the `/settings/members/roles/:id` + approved-domain link targets. Everything
+below is in `crates/front-app/src/settings.rs`, `crates/front-app/assets/settings-leaf.css`,
+`tools/capture-settings-leaf.mjs`, `tools/diff-settings-leaf.mjs` and this file.
+
+Measurement setup. Reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (read-only, authed, dark).
+The lane bundle is a release `sh tools/build-frontend.sh` of this worktree served by a second
+`nudge-server` on `NODE_PORT` 3140 with `NUDGE_FRONTEND_DIST` pointed at
+`crates/front-app/dist`, a private DB at 127.0.0.1:5455 (`nudge_sm_parity`) + redis 6391, token in
+`/tmp/nudge-token-sm.json`. The reference renders in dark, so `capture-settings-leaf.mjs` gained
+`LEAF_THEME` (seeds `localStorage['nudge.theme']`) and the port was recaptured `LEAF_THEME=dark`;
+without it every colour compared light-vs-dark. Artifacts:
+`parity/settings/leaf/{reference,nudge}-settings-members{,-invite,-roles}.{json,png}` and the
+regenerated `leaf-diff.{md,json}`.
+
+Structure (measured, all live in this session):
+- `currentUser` is on `/metadata`; the member rows are `workspaceMembers` on `/graphql`
+  (`Endpoint::Core`) — `WORKSPACE_MEMBERS_QUERY` (`settings.rs:35`) selects
+  `id name{firstName lastName} userEmail avatarUrl position`; the `name` composite is why
+  `member_display_name` joins trimmed parts. Roles come from `query GetRoles` on `/metadata`
+  (`ROLES_QUERY`, `settings.rs:36`).
+- The tab strip is one URL with client state; initial tab is Team (`settings.rs:280`, reset at
+  `:332`), so a plain `/settings/members` capture pairs with the reference `settings-members` slug.
+
+Node pairs (reference vs port, matched on `kind::text::href::inputType`, 2026-12-01, dark):
+
+| tab    | ref leaves | port leaves | paired | style/geometry deltas |
+|--------|-----------:|------------:|-------:|----------------------:|
+| Team   |         15 |          10 |      9 |                     2 |
+| Invite |         16 |          16 |     16 |                     6 |
+| Roles  |         17 |          16 |     12 |                     5 |
+
+Closed this session: the dual search pill (reference Team input is bare in a wrapper pill,
+radius 0; reference Roles input is itself the pill, radius 16 / padding-left 28 for the overlay
+icon — `settings-leaf.css:968` base, `.members-search-roles` `:997`), the flat App cell (reference
+"Custom" is plain text 11.96px = `--t-font-size-sm`, transparent, no pill — `.roles-app-chip`), the
+single-line invite email row + full-width flat approved-domain row (`.members-invite-email-row`
+`nowrap`, `.invite-domain-add` bg `--t-background-secondary` 0.106 / padding 8 / no radius), and the
+`settings-tab-content-members { padding-top: 0 }` (`:337`) that removed the uniform +24 vertical
+offset across all three tabs. Invite deltas went 9 → 6 from these. Both search inputs are now
+delta-free.
+
+Wire-derived gaps, left unfaked and recorded as open server tasks:
+- Invite link input renders empty (`settings.rs:2337`, `value=""`) because `currentWorkspace`
+  exposes no `inviteHash` to the client. The column exists
+  (`crates/server/src/metadata/api/service.rs:2496`) but `ClientConfig`
+  (`crates/front-core/src/client_config.rs:9-37`) has no field for it and no surfaced query returns
+  it. Server task: surface `inviteHash` so the input reads `{serverUrl}/invite/{hash}`.
+- The App chip is the hardcoded string "Custom" (`settings.rs:2307`) because `getRoles` selects
+  `applicationId` (`ROLES_QUERY`, `settings.rs:36`) but no resolvable application **name** —
+  the literal is the seeded workspace custom application name
+  (`crates/server/src/auth/service.rs:162`). Server task: expose application name from `applicationId`.
+- The Assigned-to cells are empty (`settings.rs:2309`) because `role.workspaceMembers` is an array
+  of `userWorkspaceId`s (`crates/server/src/metadata/api/roles.rs:391`) that do not match the Core
+  `workspaceMember.id` used by `WORKSPACE_MEMBERS_QUERY`; there is no join key, so the avatar strip
+  renders blank.
+- Existing approved-access domains are not listed in the Invite tab. The entity is registered
+  (`crates/server/src/metadata/builders.rs:52` `approvedAccessDomains`) but the page only renders the
+  "Add" link (`settings.rs:2378`); a list query is a client-wiring follow-up.
+- The per-row role dropdown and any set-default/assign mutation are not wired: `roles.rs` has no
+  `defaultRole`/`assignRole`/`updateRoleForUsers` op (grep empty).
+
+Residuals (visual, not server-blocked):
+- `t-button` carries `gap: 4px`; the reference filter/Open/Copy/Invite buttons compute `gap: normal`.
+  That lives in the shared `t-button` primitive (front-ui), outside this lane's owned files.
+- The App cell sits at `left 340` vs reference `360` (20px): the reference precedes the app name with
+  a small application-logo glyph; the port has text only (the same `applicationId`→name gap above).
+- Team/Roles "missing" role links, member names and `P`/`-` initials are own-5455 fixture divergence
+  (reference workspace has a `Parity Probe` member and different role UUIDs); data, not structure.
