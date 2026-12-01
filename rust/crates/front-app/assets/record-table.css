@@ -152,6 +152,10 @@ html {
 }
 
 @media (min-width: 769px) {
+  .record-table {
+    margin-inline-start: 1px;
+  }
+
   .record-index-header {
     position: absolute;
     top: 0;

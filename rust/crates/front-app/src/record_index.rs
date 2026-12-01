@@ -1905,7 +1905,7 @@ pub fn RecordIndexPage() -> impl IntoView {
              --record-min-width: {}px; \
              --record-field-widths-rest: {rest}; \
              --record-fields-sum: {rest_sum}px;",
-            total + 72
+            total + 72 + widths.len()
         )
     };
     let alternate = move || {
