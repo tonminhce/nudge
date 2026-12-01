@@ -233,22 +233,38 @@ async function run(side, config) {
   const session = await openSession({ width: WIDTH, height: HEIGHT, port: Number(args.cdp ?? 9333) + (side === 'port' ? 1 : 0) });
   const net = { calls: [], errors: [], nodes: [] };
   const watched = new Map();
+  const isApi = (url) => /\/(metadata|graphql|rest)([/?#]|$)/.test(url);
   session.onMessage((message) => {
-    if (message.method === 'Network.responseReceived') {
-      const url = message.params?.response?.url ?? '';
-      if (/\/(metadata|graphql|rest)([/?#]|$)/.test(url)) watched.set(message.params.requestId, url);
+    if (message.method === 'Network.requestWillBeSent') {
+      const request = message.params?.request ?? {};
+      if (!isApi(request.url ?? '')) return;
+      let operation = null;
+      let selection = null;
+      try {
+        const body = JSON.parse(request.postData || '{}');
+        operation = body.operationName ?? null;
+        selection = String(body.query ?? body.operation ?? '').replace(/\s+/g, ' ').slice(0, 160);
+      } catch {
+        selection = String(request.postData ?? '').replace(/\s+/g, ' ').slice(0, 160);
+      }
+      watched.set(message.params.requestId, { url: String(request.url).slice(0, 110), operation, selection, nodes: 0 });
       return;
     }
     if (message.method !== 'Network.loadingFinished') return;
-    const url = watched.get(message.params.requestId);
-    if (!url) return;
+    const entry = watched.get(message.params.requestId);
+    if (!entry) return;
     watched.delete(message.params.requestId);
     session.responseBody(message.params.requestId).then((result) => {
       const body = result.body ?? '';
-      net.calls.push(url.slice(0, 110));
-      if (!/commandMenu|conditionalAvailability|engineComponentKey/i.test(body)) return;
-      const nodes = extractCommandNodes(body);
-      if (nodes.length > net.nodes.length) net.nodes = nodes;
+      const mentions = /commandMenu|conditionalAvailability|engineComponentKey/i.test(body);
+      entry.mentions = mentions;
+      entry.responseLength = body.length;
+      if (mentions) {
+        const nodes = extractCommandNodes(body);
+        entry.nodeCount = nodes.length;
+        if (nodes.length > net.nodes.length) net.nodes = nodes;
+      }
+      net.calls.push(entry);
     }).catch((error) => net.errors.push(String(error?.message ?? error).slice(0, 90)));
   });
   await session.cdp('Page.addScriptToEvaluateOnNewDocument', { source: HOOK });
@@ -297,7 +313,15 @@ async function run(side, config) {
     wire: {
       hooked: wireEarly.hooked,
       nodesSource,
-      net: { calls: net.calls.slice(0, 30), callCount: net.calls.length, errors: net.errors, nodeCount: net.nodes.length },
+      net: {
+        calls: net.calls.slice(0, 60),
+        callCount: net.calls.length,
+        errors: net.errors,
+        nodeCount: net.nodes.length,
+        commandMenuQueries: net.calls
+          .filter((call) => call.mentions)
+          .map((call) => ({ operation: call.operation, nodeCount: call.nodeCount ?? 0, responseLength: call.responseLength, selection: call.selection })),
+      },
       calls: wireAfterMenu.calls,
       parseError: wireAfterMenu.error,
       commandMenuRequests: wireAfterMenu.commandRequests,
@@ -333,6 +357,7 @@ const summary = Object.fromEntries(
       wireNodes: c.wire.totalNodes,
       nodesSource: c.wire.nodesSource,
       netCalls: c.wire.net.callCount,
+      commandMenuQueries: (c.wire.net.commandMenuQueries ?? []).map((q) => `${q.operation ?? 'anon'}=${q.nodeCount}`),
       netErrors: c.wire.net.errors.slice(0, 3),
       gated: c.wire.gatedCount,
       gatedActive: c.wire.gatedActive,
