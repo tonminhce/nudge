@@ -1,5 +1,17 @@
 use front_core::access_context::PermissionContext;
+use front_core::access_context::SettingsSection;
+use front_core::client::BrowserGraphQLClient;
+use front_core::client::Endpoint;
+use front_core::client::GraphQLClient;
+use front_core::client::RequestOptions;
+use front_core::favicon::image_absolute_uri;
 use front_core::projection::ObjectMetadata;
+use front_ui::components::get_avatar_initial;
+use front_ui::components::Avatar;
+use front_ui::components::AvatarShape;
+use front_ui::components::AvatarSize;
+use front_ui::components::Popover;
+use front_ui::components::PopoverPlacement;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
 use front_ui::icons::color::object_icon_color;
@@ -20,16 +32,24 @@ use front_ui::icons::IconStroke;
 use front_ui::icons::IconUser;
 use front_ui::tokens::Scheme;
 use leptos::children::ChildrenFn;
+use leptos::children::ToChildren;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_url;
+use serde_json::Value;
 
+use crate::app::current_origin;
+use crate::app::read_storage;
+use crate::app::resolve_theme;
+use crate::app::server_url;
+use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
 use crate::auth::fetch_current_user;
 use crate::auth::ThemeToggle;
+use crate::head::PageHead;
 use crate::records::WorkspaceMetadata;
 use crate::side_panel::RoutedRecordSidePanel;
 
@@ -135,6 +155,718 @@ fn DrawerTab(
                 side=TooltipSide::Right
             />
         </Show>
+    }
+}
+
+const DEFAULT_WORKSPACE_NAME: &str = "Nudge workspace";
+const THEME_STORAGE_KEY: &str = "nudge.theme";
+const OPEN_RECORD_STORAGE_KEY: &str = "nudge.open_record_in";
+const WORKSPACE_NAME_QUERY: &str = r#"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }"#;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum WorkspaceMenuPage {
+    Root,
+    Themes,
+    OpenIn,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum MenuAction {
+    OpenThemes,
+    OpenOpenIn,
+    Back,
+    Theme(ThemeChoice),
+    OpenTarget(OpenTarget),
+    Invite,
+    Settings,
+    CreateWorkspace,
+    SignOut,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum MenuRowKind {
+    #[default]
+    Item,
+    Choice,
+    Back,
+}
+
+impl MenuRowKind {
+    pub fn role(self) -> Option<&'static str> {
+        match self {
+            MenuRowKind::Item => Some("menuitem"),
+            MenuRowKind::Choice | MenuRowKind::Back => None,
+        }
+    }
+
+    pub fn indicator(self) -> &'static str {
+        match self {
+            MenuRowKind::Choice => "check",
+            MenuRowKind::Item | MenuRowKind::Back => "none",
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ThemeChoice {
+    System,
+    Dark,
+    Light,
+}
+
+impl ThemeChoice {
+    pub fn from_text(text: &str) -> Option<Self> {
+        match text.trim().to_ascii_lowercase().as_str() {
+            "system" => Some(Self::System),
+            "dark" => Some(Self::Dark),
+            "light" => Some(Self::Light),
+            _ => None,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ThemeChoice::System => "System",
+            ThemeChoice::Dark => "Dark",
+            ThemeChoice::Light => "Light",
+        }
+    }
+
+    pub fn icon(self) -> &'static str {
+        match self {
+            ThemeChoice::System => "sun-moon",
+            ThemeChoice::Dark => "moon",
+            ThemeChoice::Light => "sun",
+        }
+    }
+
+    pub fn storage_value(self) -> &'static str {
+        match self {
+            ThemeChoice::System => "system",
+            ThemeChoice::Dark => "dark",
+            ThemeChoice::Light => "light",
+        }
+    }
+}
+
+pub const THEME_CHOICES: [ThemeChoice; 3] =
+    [ThemeChoice::System, ThemeChoice::Dark, ThemeChoice::Light];
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum OpenTarget {
+    SidePanel,
+    FullPage,
+}
+
+impl OpenTarget {
+    pub fn from_text(text: &str) -> Option<Self> {
+        match text
+            .trim()
+            .to_ascii_lowercase()
+            .replace([' ', '_', '-'], "")
+            .as_str()
+        {
+            "sidepanel" => Some(Self::SidePanel),
+            "fullpage" | "recordpage" => Some(Self::FullPage),
+            _ => None,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            OpenTarget::SidePanel => "Side panel",
+            OpenTarget::FullPage => "Full page",
+        }
+    }
+
+    pub fn icon(self) -> &'static str {
+        match self {
+            OpenTarget::SidePanel => "layout-sidebar-right",
+            OpenTarget::FullPage => "address-book",
+        }
+    }
+
+    pub fn storage_value(self) -> &'static str {
+        match self {
+            OpenTarget::SidePanel => "SIDE_PANEL",
+            OpenTarget::FullPage => "RECORD_PAGE",
+        }
+    }
+}
+
+pub const OPEN_TARGETS: [OpenTarget; 2] = [OpenTarget::SidePanel, OpenTarget::FullPage];
+
+fn workspace_display_name(response: &Value) -> Option<String> {
+    response
+        .get("getPublicWorkspaceDataByDomain")?
+        .get("displayName")?
+        .as_str()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+}
+
+async fn fetch_workspace_display_name(base_url: &str, origin: &str) -> Option<String> {
+    let response = BrowserGraphQLClient::new()
+        .execute_data(
+            base_url,
+            WORKSPACE_NAME_QUERY,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("PublicWorkspaceData")
+                .variables(serde_json::json!({ "origin": Value::String(origin.to_string()) })),
+        )
+        .await
+        .ok()?;
+    workspace_display_name(&response)
+}
+
+fn theme_choice_from(stored: Option<&str>) -> ThemeChoice {
+    stored
+        .and_then(ThemeChoice::from_text)
+        .unwrap_or(ThemeChoice::System)
+}
+
+fn open_target_from(stored: Option<&str>) -> OpenTarget {
+    stored
+        .and_then(OpenTarget::from_text)
+        .unwrap_or(OpenTarget::SidePanel)
+}
+
+fn avatar_image_url(logo: &str, base_url: &str) -> String {
+    if logo.trim().is_empty() {
+        return String::new();
+    }
+    image_absolute_uri(logo, base_url).unwrap_or_default()
+}
+
+fn menu_icon(name: &str, size: u16, stroke: IconStroke) -> String {
+    icon_def(name)
+        .or_else(|| icon_def("file"))
+        .map(|def| render_icon(def, size, stroke, "currentColor"))
+        .unwrap_or_default()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn rove_menu(event: &web_sys::KeyboardEvent) {
+    use leptos::wasm_bindgen::JsCast;
+
+    let key = event.key();
+    if !matches!(key.as_str(), "ArrowDown" | "ArrowUp" | "Home" | "End") {
+        return;
+    }
+    let Some(container) = event
+        .current_target()
+        .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+    else {
+        return;
+    };
+    let Ok(nodes) = container.query_selector_all("[data-dropdown-item]") else {
+        return;
+    };
+    let items: Vec<web_sys::HtmlElement> = (0..nodes.length())
+        .filter_map(|index| nodes.item(index))
+        .filter_map(|node| node.dyn_into::<web_sys::HtmlElement>().ok())
+        .collect();
+    if items.is_empty() {
+        return;
+    }
+    let active = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.active_element());
+    let active_node = active
+        .as_ref()
+        .map(|element| -> &web_sys::Node { element.unchecked_ref() });
+    let current = items
+        .iter()
+        .position(|item| item.contains(active_node))
+        .unwrap_or(0);
+    let last = items.len() - 1;
+    let next = match key.as_str() {
+        "ArrowDown" => {
+            if current == last {
+                0
+            } else {
+                current + 1
+            }
+        }
+        "ArrowUp" => {
+            if current == 0 {
+                last
+            } else {
+                current - 1
+            }
+        }
+        "Home" => 0,
+        _ => last,
+    };
+    event.prevent_default();
+    event.stop_propagation();
+    for (index, item) in items.iter().enumerate() {
+        let _ = item.set_attribute("tabindex", if index == next { "0" } else { "-1" });
+    }
+    let _ = items[next].focus();
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn rove_menu(event: &web_sys::KeyboardEvent) {
+    let _ = event;
+}
+
+#[component]
+fn WorkspaceMenuRow(
+    icon: &'static str,
+    label: &'static str,
+    action: MenuAction,
+    on_select: Callback<MenuAction>,
+    #[prop(optional)] description: Option<&'static str>,
+    #[prop(optional)] submenu_page: Option<&'static str>,
+    #[prop(optional)] selected: bool,
+    #[prop(optional)] kind: MenuRowKind,
+    #[prop(optional)] autofocus: bool,
+    #[prop(default = "-1")] tabindex: &'static str,
+    #[prop(optional, into)] href: Option<String>,
+) -> impl IntoView {
+    let row_icon = menu_icon(icon, 16, IconStroke::Sm);
+    let submenu_icon = submenu_page.map(|_| menu_icon("chevron-right", 14, IconStroke::Md));
+    let check_icon = selected.then(|| menu_icon("check", 16, IconStroke::Md));
+    let row_label = label.to_string();
+    let is_back = kind == MenuRowKind::Back;
+    let is_choice = kind == MenuRowKind::Choice;
+    let role = kind.role();
+    let indicator = kind.indicator();
+    let pressed = is_choice.then(|| selected.to_string());
+    let link = href.clone();
+    let row_data = move |event: web_sys::MouseEvent| {
+        if link.is_some() {
+            event.prevent_default();
+        }
+        on_select.run(action);
+    };
+    let icon_html = row_icon.clone();
+    let label_html = row_label.clone();
+    let row_body = view! {
+        <span class="t-menu-itemStartIcon" inner_html=row_icon></span>
+        <span class="t-menu-itemLabel workspace-menu-row-label">
+            <span class="workspace-menu-row-text">{row_label}</span>
+            {description.map(|text| view! { <span class="workspace-menu-row-description">{text}</span> }.into_any())}
+        </span>
+        {submenu_icon.map(|svg| view! { <span class="t-menu-itemEnd workspace-menu-row-chevron" inner_html=svg></span> }.into_any())}
+        {check_icon.map(|svg| view! { <span class="t-menu-itemEnd workspace-menu-row-check" inner_html=svg></span> }.into_any())}
+    };
+    match href {
+        Some(target) => view! {
+            <a
+                class="t-menu-item workspace-menu-row"
+                href=target
+                data-discover="true"
+                data-color="neutral"
+                data-indicator=indicator
+                data-dropdown-item=""
+                data-actions-visibility="hover"
+                data-actions-placement="auto"
+                data-description-placement="inline"
+                data-selection-appearance="default"
+                role=role
+                tabindex=tabindex
+                aria-pressed=pressed
+                data-selected=selected.then_some("")
+                autofocus=autofocus.then_some("")
+                on:click=row_data
+            >
+                <span class="t-menu-itemStartIcon" inner_html=icon_html></span>
+                <span class="t-menu-itemLabel workspace-menu-row-label">
+                    <span class="workspace-menu-row-text">{label_html}</span>
+                </span>
+            </a>
+        }
+        .into_any(),
+        None => view! {
+            <button
+                type="button"
+                class="t-menu-item workspace-menu-row"
+                class:workspace-menu-back=is_back
+                role=role
+                tabindex=tabindex
+                aria-pressed=pressed
+                data-color="neutral"
+                data-indicator=indicator
+                data-dropdown-item=""
+                data-dropdown-back=is_back.then_some("")
+                data-actions-visibility="hover"
+                data-actions-placement="auto"
+                data-description-placement="inline"
+                data-selection-appearance="default"
+                data-selected=selected.then_some("")
+                data-dropdown-page=submenu_page
+                autofocus=autofocus.then_some("")
+                on:click=row_data
+            >
+                {row_body}
+            </button>
+        }
+        .into_any(),
+    }
+}
+
+#[component]
+pub fn WorkspaceSwitcher(#[prop(into)] collapsed: Signal<bool>) -> impl IntoView {
+    let access = expect_context::<WorkspaceAccess>();
+    let auth = expect_context::<AuthState>();
+    let head = expect_context::<PageHead>();
+    let theme = expect_context::<RwSignal<Scheme>>();
+    let navigate = use_navigate();
+    let open = RwSignal::new(false);
+    let page = RwSignal::new(WorkspaceMenuPage::Root);
+    let more_open = RwSignal::new(false);
+    let display_name = RwSignal::new(DEFAULT_WORKSPACE_NAME.to_string());
+    let multi_workspace = Memo::new(move |_| access.config.get().is_multi_workspace_enabled);
+    let menu_logo = Memo::new(move |_| {
+        let logo = head.workspace_logo.get().unwrap_or_default();
+        avatar_image_url(&logo, &server_url())
+    });
+    let theme_choice = RwSignal::new(theme_choice_from(
+        read_storage(THEME_STORAGE_KEY).as_deref(),
+    ));
+    let open_target = RwSignal::new(open_target_from(
+        read_storage(OPEN_RECORD_STORAGE_KEY).as_deref(),
+    ));
+
+    Effect::new(move |_| {
+        let query_base_url = server_url();
+        let origin = current_origin();
+        crate::app::spawn_scoped(async move {
+            if let Some(name) = fetch_workspace_display_name(&query_base_url, &origin).await {
+                display_name.set(name);
+            }
+        });
+    });
+
+    let request_open = Callback::new(move |next: bool| {
+        open.set(next);
+        if !next {
+            page.set(WorkspaceMenuPage::Root);
+            more_open.set(false);
+        }
+    });
+    let select = Callback::new(move |action: MenuAction| match action {
+        MenuAction::OpenThemes => page.set(WorkspaceMenuPage::Themes),
+        MenuAction::OpenOpenIn => page.set(WorkspaceMenuPage::OpenIn),
+        MenuAction::Back => page.set(WorkspaceMenuPage::Root),
+        MenuAction::Theme(choice) => {
+            write_storage(THEME_STORAGE_KEY, choice.storage_value());
+            theme_choice.set(choice);
+            theme.set(resolve_theme(Some(choice.storage_value())));
+        }
+        MenuAction::OpenTarget(target) => {
+            write_storage(OPEN_RECORD_STORAGE_KEY, target.storage_value());
+            open_target.set(target);
+        }
+        MenuAction::Invite => {
+            request_open.run(false);
+            navigate(
+                &format!("{}#invite", SettingsSection::Members.route()),
+                Default::default(),
+            );
+        }
+        MenuAction::Settings => {
+            request_open.run(false);
+            navigate(SettingsSection::Profile.route(), Default::default());
+        }
+        MenuAction::CreateWorkspace => {
+            request_open.run(false);
+            navigate("/welcome?action=create-new-workspace", Default::default());
+        }
+        MenuAction::SignOut => {
+            request_open.run(false);
+            auth.sign_out();
+            navigate("/welcome", Default::default());
+        }
+    });
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        let current = page.get();
+        if current == WorkspaceMenuPage::Root {
+            return;
+        }
+        request_animation_frame(move || {
+            use leptos::wasm_bindgen::JsCast;
+            let element = web_sys::window()
+                .and_then(|window| window.document())
+                .and_then(|document| {
+                    document
+                        .query_selector(".workspace-switcher-popover [data-selected]")
+                        .ok()
+                        .flatten()
+                });
+            if let Some(html) =
+                element.and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                let _ = html.focus();
+            }
+        });
+    });
+
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        if !more_open.get() {
+            return;
+        }
+        request_animation_frame(move || {
+            use leptos::wasm_bindgen::JsCast;
+            let element = web_sys::window()
+                .and_then(|window| window.document())
+                .and_then(|document| {
+                    document
+                        .query_selector(".workspace-menu-nested [data-selected]")
+                        .ok()
+                        .flatten()
+                        .or_else(|| {
+                            document
+                                .query_selector(".workspace-menu-nested [data-dropdown-item]")
+                                .ok()
+                                .flatten()
+                        })
+                });
+            if let Some(html) =
+                element.and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                let _ = html.focus();
+            }
+        });
+    });
+
+    let toggle_more = {
+        let more_open_for_toggle = more_open;
+        move |_: web_sys::MouseEvent| more_open_for_toggle.update(|more| *more = !*more)
+    };
+    let show_open_in = move || !collapsed.get();
+
+    view! {
+        <Popover
+            open=move || open.get()
+            on_open_change=request_open
+            placement=PopoverPlacement::BottomStart
+            class="workspace-switcher-popover"
+            trigger=view! {
+                <div class="workspace-switcher" data-testid="workspace-dropdown">
+                    {move || {
+                        let name = display_name.get();
+                        view! {
+                            <Avatar
+                                name=name.clone()
+                                color_seed=get_avatar_initial(&name)
+                                size=AvatarSize::Md
+                                shape=AvatarShape::Square
+                                image_url=menu_logo.get()
+                            />
+                        }
+                    }}
+                    <span class="workspace-switcher-label">
+                        {move || display_name.get()}
+                    </span>
+                    <IconChevronDown size=16 color=FONT_TERTIARY />
+                </div>
+            }
+            .into_any()
+            content=ChildrenFn::to_children(move || {
+                let current_theme = theme_choice.get();
+                let current_target = open_target.get();
+                let header = {
+                    let name_for_header = display_name;
+                    let more_open_for_header = more_open;
+                    let page_for_header = page;
+                    view! {
+                        <Show when=move || page_for_header.get() == WorkspaceMenuPage::Root>
+                        <div class="workspace-menu-header">
+                            {move || {
+                                let name = name_for_header.get();
+                                view! {
+                                    <Avatar
+                                        name=name.clone()
+                                        color_seed=get_avatar_initial(&name)
+                                        size=AvatarSize::Md
+                                        shape=AvatarShape::Square
+                                        image_url=menu_logo.get()
+                                    />
+                                }
+                            }}
+                            <div class="workspace-menu-title">{move || display_name.get()}</div>
+                            <button
+                                type="button"
+                                class="workspace-menu-more"
+                                aria-label="More options"
+                                aria-haspopup="menu"
+                                aria-expanded=move || more_open_for_header.get().to_string()
+                                on:click=toggle_more
+                            >
+                                <span
+                                    class="workspace-menu-more-icon"
+                                    inner_html=menu_icon("dots-vertical", 14, IconStroke::Sm)
+                                ></span>
+                            </button>
+                        </div>
+                        </Show>
+                    }
+                    .into_any()
+                };
+                let more_panel = {
+                    let multi_for_more = multi_workspace;
+                    let select_for_more = select;
+                    view! {
+                        <Show when=move || more_open.get()>
+                            <div
+                                class="workspace-menu-nested"
+                                role="menu"
+                                aria-label="More options"
+                                on:keydown=move |event| rove_menu(&event)
+                            >
+                                <div class="workspace-menu-section">
+                                    <Show when=move || multi_for_more.get()>
+                                        <WorkspaceMenuRow
+                                            icon="plus"
+                                            label="Create Workspace"
+                                            action=MenuAction::CreateWorkspace
+                                            on_select=select_for_more
+                                        />
+                                    </Show>
+                                    <WorkspaceMenuRow
+                                        icon="logout"
+                                        label="Log out"
+                                        action=MenuAction::SignOut
+                                        on_select=select_for_more
+                                        autofocus=true
+                                        tabindex="0"
+                                    />
+                                </div>
+                            </div>
+                        </Show>
+                    }
+                    .into_any()
+                };
+                let body = match page.get() {
+                    WorkspaceMenuPage::Root => view! {
+                        <div class="workspace-menu-section">
+                            <Show when=move || collapsed.get()>
+                                <WorkspaceMenuRow
+                                    icon="settings"
+                                    label="Settings"
+                                    action=MenuAction::Settings
+                                    on_select=select
+                                    autofocus=collapsed.get()
+                                    tabindex=if collapsed.get() { "0" } else { "-1" }
+                                />
+                            </Show>
+                            <WorkspaceMenuRow
+                                icon=current_theme.icon()
+                                label="Theme"
+                                description=current_theme.label()
+                                submenu_page="themes"
+                                action=MenuAction::OpenThemes
+                                on_select=select
+                                autofocus=!collapsed.get()
+                                tabindex=if collapsed.get() { "-1" } else { "0" }
+                            />
+                            <Show when=show_open_in>
+                                <WorkspaceMenuRow
+                                    icon=current_target.icon()
+                                    label="Open in"
+                                    description=current_target.label()
+                                    submenu_page="open-record-in"
+                                    action=MenuAction::OpenOpenIn
+                                    on_select=select
+                                    tabindex="-1"
+                                />
+                            </Show>
+                            <WorkspaceMenuRow
+                                icon="user-plus"
+                                label="Invite user"
+                                action=MenuAction::Invite
+                                on_select=select
+                                href=format!("{}#invite", SettingsSection::Members.route())
+                                tabindex="-1"
+                            />
+                        </div>
+                    }
+                        .into_any(),
+                    WorkspaceMenuPage::Themes => view! {
+                        <>
+                            <WorkspaceMenuRow
+                                icon="chevron-left"
+                                label="Theme"
+                                action=MenuAction::Back
+                                on_select=select
+                                kind=MenuRowKind::Back
+                            />
+                            <div class="workspace-menu-section">
+                                {THEME_CHOICES
+                                    .iter()
+                                    .map(|choice| {
+                                        let is_current = current_theme == *choice;
+                                        view! {
+                                            <WorkspaceMenuRow
+                                                icon=choice.icon()
+                                                label=choice.label()
+                                                action=MenuAction::Theme(*choice)
+                                                on_select=select
+                                                kind=MenuRowKind::Choice
+                                                selected=is_current
+                                                autofocus=is_current
+                                                tabindex=if is_current { "0" } else { "-1" }
+                                            />
+                                        }
+                                    })
+                                    .collect::<Vec<_>>()}
+                            </div>
+                        </>
+                    }
+                        .into_any(),
+                    WorkspaceMenuPage::OpenIn => view! {
+                        <>
+                            <WorkspaceMenuRow
+                                icon="chevron-left"
+                                label="Open records in"
+                                action=MenuAction::Back
+                                on_select=select
+                                kind=MenuRowKind::Back
+                            />
+                            <div class="workspace-menu-section">
+                                {OPEN_TARGETS
+                                    .iter()
+                                    .map(|target| {
+                                        let is_current = current_target == *target;
+                                        view! {
+                                            <WorkspaceMenuRow
+                                                icon=target.icon()
+                                                label=target.label()
+                                                action=MenuAction::OpenTarget(*target)
+                                                on_select=select
+                                                kind=MenuRowKind::Choice
+                                                selected=is_current
+                                                autofocus=is_current
+                                                tabindex=if is_current { "0" } else { "-1" }
+                                            />
+                                        }
+                                    })
+                                    .collect::<Vec<_>>()}
+                            </div>
+                        </>
+                    }
+                        .into_any(),
+                };
+                view! {
+                    <div
+                        class="workspace-menu"
+                        role="menu"
+                        on:keydown=move |event| rove_menu(&event)
+                    >
+                        {header}
+                        {more_panel}
+                        {body}
+                    </div>
+                }
+                .into_any()
+            })
+        />
     }
 }
 
@@ -279,11 +1011,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                 </header>
                 <aside class="navigation-drawer">
                     <div class="drawer-header">
-                        <button class="workspace-switcher">
-                            <span class="workspace-avatar">"N"</span>
-                            <span>"Nudge workspace"</span>
-                            <IconChevronDown size=16 color=FONT_TERTIARY />
-                        </button>
+                        <WorkspaceSwitcher collapsed=drawer_collapsed />
                         <div class="drawer-header-actions">
                             <button class="drawer-header-button" aria-label="Search" title="Search" on:click=move |_| command_menu_open.set(true)>
                                 <IconSearch size=14 color=FONT_SECONDARY />
@@ -434,5 +1162,117 @@ mod tests {
         assert_eq!(visible.len(), 2);
         assert_eq!(visible[0].name_plural, "companies");
         assert_eq!(visible[1].name_plural, "people");
+    }
+
+    #[test]
+    fn the_menu_name_only_comes_from_a_usable_public_payload() {
+        assert_eq!(
+            workspace_display_name(&json!({
+                "getPublicWorkspaceDataByDomain": { "id": "ws-1", "displayName": " Acme " }
+            }))
+            .as_deref(),
+            Some("Acme")
+        );
+        assert_eq!(
+            workspace_display_name(&json!({
+                "getPublicWorkspaceDataByDomain": { "displayName": "   " }
+            })),
+            None
+        );
+        assert_eq!(
+            workspace_display_name(&json!({ "getPublicWorkspaceDataByDomain": { "id": "ws-1" } })),
+            None
+        );
+        assert_eq!(workspace_display_name(&json!({})), None);
+        assert_eq!(DEFAULT_WORKSPACE_NAME, "Nudge workspace");
+    }
+
+    #[test]
+    fn each_theme_choice_survives_a_storage_round_trip() {
+        for choice in THEME_CHOICES {
+            assert_eq!(ThemeChoice::from_text(choice.storage_value()), Some(choice));
+            assert_eq!(theme_choice_from(Some(choice.storage_value())), choice);
+        }
+        assert_eq!(ThemeChoice::from_text("  DARK  "), Some(ThemeChoice::Dark));
+        assert_eq!(
+            THEME_CHOICES
+                .iter()
+                .map(|choice| (choice.label(), choice.icon()))
+                .collect::<Vec<_>>(),
+            vec![("System", "sun-moon"), ("Dark", "moon"), ("Light", "sun"),]
+        );
+    }
+
+    #[test]
+    fn an_absent_or_unusable_theme_falls_back_to_the_system_choice() {
+        assert_eq!(theme_choice_from(None), ThemeChoice::System);
+        assert_eq!(theme_choice_from(Some("")), ThemeChoice::System);
+        assert_eq!(theme_choice_from(Some("sepia")), ThemeChoice::System);
+    }
+
+    #[test]
+    fn each_open_target_survives_a_storage_round_trip() {
+        for target in OPEN_TARGETS {
+            assert_eq!(OpenTarget::from_text(target.storage_value()), Some(target));
+            assert_eq!(open_target_from(Some(target.storage_value())), target);
+        }
+        assert_eq!(
+            OPEN_TARGETS
+                .iter()
+                .map(|target| (target.label(), target.icon()))
+                .collect::<Vec<_>>(),
+            vec![
+                ("Side panel", "layout-sidebar-right"),
+                ("Full page", "address-book"),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_open_target_accepts_the_upstream_spacings_and_names() {
+        for spelling in ["SIDE PANEL", "side_panel", "side-panel", "SidePanel"] {
+            assert_eq!(OpenTarget::from_text(spelling), Some(OpenTarget::SidePanel));
+        }
+        for spelling in ["Full  Page", "record_page", "RECORD_PAGE"] {
+            assert_eq!(OpenTarget::from_text(spelling), Some(OpenTarget::FullPage));
+        }
+        assert_eq!(open_target_from(None), OpenTarget::SidePanel);
+        assert_eq!(open_target_from(Some("new_tab")), OpenTarget::SidePanel);
+    }
+
+    #[test]
+    fn submenu_rows_carry_the_reference_attribute_contract() {
+        assert_eq!(MenuRowKind::Item.role(), Some("menuitem"));
+        assert_eq!(MenuRowKind::Choice.role(), None);
+        assert_eq!(MenuRowKind::Back.role(), None);
+        assert_eq!(MenuRowKind::Item.indicator(), "none");
+        assert_eq!(MenuRowKind::Back.indicator(), "none");
+        assert_eq!(MenuRowKind::Choice.indicator(), "check");
+    }
+
+    #[test]
+    fn the_menu_avatar_only_renders_a_configured_logo() {
+        assert_eq!(avatar_image_url("", "http://127.0.0.1:3000"), "");
+        assert_eq!(avatar_image_url("   ", "http://127.0.0.1:3000"), "");
+        assert_eq!(
+            avatar_image_url("/uploads/acme.png", "http://127.0.0.1:3000"),
+            "http://127.0.0.1:3000/files/uploads/acme.png"
+        );
+        assert_eq!(
+            avatar_image_url("https://cdn.example.com/a.png", "http://127.0.0.1:3000"),
+            "https://cdn.example.com/a.png"
+        );
+        assert_eq!(avatar_image_url("/uploads/acme.png", "no-base-url"), "");
+    }
+
+    #[test]
+    fn menu_icons_stroke_in_the_row_colour_and_fall_back_to_a_neutral_glyph() {
+        let plus = menu_icon("plus", 16, IconStroke::Sm);
+        assert!(plus.contains("tabler-icon-plus"), "{plus}");
+        assert!(plus.contains("stroke=\"currentColor\""), "{plus}");
+        assert!(plus.contains("stroke-width=\"1.6\""), "{plus}");
+        assert!(menu_icon("chevron-right", 14, IconStroke::Md).contains("stroke-width=\"2\""));
+        let fallback = menu_icon("not-an-icon", 16, IconStroke::Sm);
+        assert!(fallback.contains("tabler-icon-file"), "{fallback}");
     }
 }
