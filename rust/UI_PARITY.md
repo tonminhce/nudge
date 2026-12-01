@@ -3454,12 +3454,12 @@ its p50 improves: the tail there is the ordered scan over 2001 rows, which a
 metadata cache cannot touch.
 
 Change: `RunnerSchema` split into an immutable per-workspace `RunnerBlueprint`
-(`crates/server/src/query/runner/base.rs:64`) plus per-request permission
-context (`base.rs:296`), and a process-wide `(maps, schema, blueprint)` cache
+(`crates/server/src/query/runner/base.rs:81`) plus per-request permission
+context (`base.rs:291`), and a process-wide `(maps, schema, blueprint)` cache
 keyed by workspace and validated by a metadata version token read from Postgres
 (`crates/server/src/query/entry/workspace_cache.rs`). Both entry points take the
 cache: GraphQL (`crates/server/src/query/entry/graphql.rs:231`,
-`graphql.rs:638`) and REST (`crates/server/src/query/entry/rest.rs:256`).
+`graphql.rs:636`) and REST (`crates/server/src/query/entry/rest.rs:256`).
 Invalidation is proven by `query::entry::workspace_cache::tests::
 cached_workspace_is_reused_until_metadata_moves`.
 
