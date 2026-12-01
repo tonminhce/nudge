@@ -275,6 +275,7 @@
 
 .record-table-head span.cell-checkbox {
   background: var(--t-background-primary);
+  padding: 1px 0 0;
 }
 
 .record-table-head span.cell-checkbox,
@@ -285,6 +286,18 @@
 .record-table-head span.cell-checkbox input,
 .record-table-row span.cell-checkbox input {
   margin-right: 4px;
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--t-color-gray12);
+  border-radius: 4px;
+  background: transparent;
+}
+
+.record-table-head span.cell-checkbox input:checked,
+.record-table-row span.cell-checkbox input:checked {
+  appearance: auto;
 }
 
 .record-table-row span.cell-checkbox {
@@ -311,6 +324,37 @@
 .record-table-row .record-table-cell-display,
 .record-table-row .record-table-cell-inner {
   height: 32px;
+}
+
+@media (min-width: 769px) {
+  .record-table-row {
+    border-bottom: 0;
+  }
+
+  .record-table-row span.record-table-cell,
+  .record-table-row span.cell-checkbox {
+    border-bottom: 1px solid var(--t-border-color-light);
+  }
+
+  .record-table-add-new-row {
+    position: relative;
+    border-bottom: 0;
+  }
+
+  .record-table-add-new-row::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--t-border-color-light);
+    pointer-events: none;
+  }
+
+  .record-table-aggregates {
+    border-bottom: 0;
+  }
 }
 
 .view-picker-trigger {

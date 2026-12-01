@@ -329,11 +329,11 @@ try {
   const shot = clip.length === 4
     ? { format: 'png', clip: { x: clip[0], y: clip[1], width: clip[2], height: clip[3], scale: 2 } }
     : { format: 'png' };
-  writeFileSync(OUT.replace(/\.json$/, '.png'), await session.tab.screenshot());
   if (clip.length === 4) {
     const { data } = await session.cdp('Page.captureScreenshot', shot);
     writeFileSync(OUT.replace(/\.json$/, '-clip.png'), Buffer.from(data, 'base64'));
   }
+  writeFileSync(OUT.replace(/\.json$/, '.png'), await session.tab.screenshot());
   const missing = Object.entries(parsed.nodes).filter(([, v]) => !v.found).map(([k]) => k);
   console.log(`${TARGET} wrote ${OUT} nodes=${Object.keys(parsed.nodes).length} missing=${missing.length ? missing.join(',') : 'none'}`);
   console.log(`theme=${parsed.themeAttr} bodyBg=${parsed.bodyBackground} headPos=${parsed.headSticky.position}`);

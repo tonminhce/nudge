@@ -265,3 +265,11 @@ html {
     max-height: calc(100vh / var(--t-zoom) - 250px);
   }
 }
+
+html {
+  scrollbar-color: #ebebeb transparent;
+}
+
+html.dark {
+  scrollbar-color: #222 transparent;
+}
