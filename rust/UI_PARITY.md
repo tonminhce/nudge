@@ -3415,3 +3415,79 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+## Live settings-leaf measurement (2026-12-01, settings-leaves-rest lane)
+
+Ported the remaining reference leaves listed by the 2.61.0 sidebar
+(`parity/settings/reference-sidebar-rows.json`): the Members Roles tab, Data model
+(`/settings/objects`), Layout, Applications, AI and Communications. The reference sidebar in
+this workspace ends at Community - there is **no API-keys or Webhooks entry** upstream
+(self-hosted 2.61.0 without the enterprise license), so those leaves do not exist and were
+not ported. Roles is a tab of Members (`/settings/members#Roles`), not a sidebar entry.
+
+Evidence: `parity/settings/leaf/reference-*.json|png` (reference goldens),
+`parity/settings/leaf/nudge-*.json|png` (port captures on the second server :3111),
+`parity/settings/leaf/leaf-diff.md|json` (node-pair diff; diff key
+`kind::text::href::inputType` with href normalization - query strings stripped, UUIDs and
+16+-hex runs replaced by `<id>` - added this lane in `tools/diff-settings-leaf.mjs`).
+Capture tools: `tools/capture-settings-leaf.mjs`, `tools/mint-port-token.py`.
+
+Per-leaf verdict (before -> after node-pair deltas):
+
+- Members Team tab: 7 style/geometry deltas -> 0. Remaining missing/extra rows are fixture
+  members only (reference workspace carries "Parity Probe" + `parity-probe-*@refhq.test` and
+  one empty-name member; the parity fixture seeds `probe@local.test`).
+- Members Roles tab: 10 deltas + 3 missing/3 extra -> 0 deltas, missing "P" x3 only. The
+  "P" x3 are the Assigned-to avatar initials of the three reference members; they cannot
+  render because of the open server task below. Structure is complete: search + filter
+  toolbar, 4-column table (Name / App / Assigned to), header-cell borders, 32px rows,
+  16px radius, app chip (16px media + `Custom` label), right-aligned avatar stack with
+  -4px overlap, Create Role action row.
+- Data model (objects): 13 deltas, all fixture divergence - the reference workspace carries
+  the custom object "Probes" and different field counts (48 vs 43 leaves), which shifts
+  every later row. Structure is complete; the rows that exist on both sides pair cleanly.
+- Layout: 6 deltas, all data divergence - the port's stat queries return zeros in the
+  parity workspace (records/sidebar-views/pages are empty), and Widgets is a literal "0"
+  (open task below).
+- Applications: 0 deltas. Closed.
+- AI: 22 deltas - DM Mono is not vendored (open task below), plus the origin-derived
+  strings (reference links embed its own host) and the Open-link app id (open task below).
+  Badge, title, copy and Install/Docs link pairs are clean.
+- Communications: 3 deltas, all the port-wide +110px shell offset (content column 585/593
+  vs reference 475/483) owned by `layout.rs`, outside this lane's write scope; leftOf
+  normalization elsewhere keeps it out of other leaves.
+
+Reference roles ordering was verified live against the reference DB (read-only): `getRoles`
+returns rows in its database order (Admin, Member). The port server already orders
+`ORDER BY "createdAt", id` (`crates/server/src/metadata/api/roles.rs:424`); no client-side
+sort was added, the Admin/Member order difference is fixture data.
+
+Open tasks (not this lane's files, listed with file:line):
+
+1. `crates/server/src/metadata/api/roles.rs:317-320` - the role-members query selects
+   `roleTarget.userWorkspaceId` (a userWorkspace join-row id, e.g. `e8d7f19e-...`), while
+   the reference `Role.workspaceMembers` returns workspaceMember rows whose ids match the
+   ids served by the `workspaceMembers` root query (`1f5a713a-...`, verified live against
+   the reference). The two id spaces never meet, so client-side matching fails.
+2. `crates/server/src/metadata/api/roles.rs:391-394` - `workspaceMembers` serializes
+   `{"id": ...}` only; the reference rows carry `userEmail`/`userId`/`name`/`avatarUrl`
+   (all null on the port today). Together with (1) this blocks
+   `assigned_members` (`crates/front-app/src/settings.rs:2625`) from resolving names, so
+   the Assigned-to avatars render empty. The client is fixture-shaped and correct once the
+   server serves real member rows; no rows were fabricated.
+3. DM Mono is not vendored: `crates/front-app/assets/fonts/` ships only
+   `inter-400/500/600.woff2`. `@font-face` belongs in `assets/style.css:1-3` (not this
+   lane's file). Effect: AI editor tokens measure h 14 vs 16 with ~1px per-token advance;
+   font-family declarations and 12px/18px metrics already match.
+4. `crates/front-app/src/settings.rs:2804` - the AI "Open" link hardcodes
+   `https://chatgpt.com/apps/twenty`; the reference appends the workspace app id
+   (`/asdk_app_<id>`, live-verified). Requires the server to serve the workspace
+   application registration id.
+5. `crates/front-app/src/settings.rs:3193` - Layout Widgets is a literal `"0"`; the
+   reference shows the live widget count. The other four stats are real queries that
+   correctly return 0 in the parity workspace (no records/sidebar views/pages exist there).
+
+Gate on this lane's tip: `cargo fmt --all` clean, 0 warnings, `nudge-front-app` 256/0
+(`cargo test -j 2`); `settings::tests::members_and_roles_tables_carry_the_measured_reference_geometry`
+asserts the split app-chip geometry (16px media box + `--t-border-radius-xs` image radius)
+in `crates/front-app/src/settings.rs:4234`.
