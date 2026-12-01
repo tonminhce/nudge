@@ -3,9 +3,20 @@ use front_core::date_format::format_date_time;
 use front_core::projection::FieldMetadata;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::field_label;
+use front_ui::icons::IconChevronDown;
+use leptos::prelude::*;
 use serde_json::Value;
 
 pub const CALCULATE_LABEL: &str = "Calculate";
+pub const COUNT_LABEL: &str = "Count all";
+
+#[derive(Clone, Copy)]
+pub struct AggregateFooterState {
+    pub columns: RwSignal<Vec<FieldMetadata>>,
+    pub operations: RwSignal<Vec<Option<String>>>,
+    pub records: RwSignal<Vec<Value>>,
+    pub total_count: RwSignal<i64>,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AggregateOperation {
@@ -44,7 +55,6 @@ impl AggregateOperation {
 
     fn short_label(self, field: &FieldMetadata) -> &'static str {
         match self {
-            Self::Count if is_date_field(field) => "Earliest",
             Self::Min if is_date_field(field) => "Earliest",
             Self::Max if is_date_field(field) => "Latest",
             Self::Count => "All",
@@ -133,6 +143,7 @@ fn parse_millis(value: &str) -> Option<i64> {
 pub fn aggregate_label(operation: Option<&str>, field: &FieldMetadata) -> String {
     match operation.and_then(AggregateOperation::parse) {
         None => String::from(CALCULATE_LABEL),
+        Some(AggregateOperation::Count) => String::from(COUNT_LABEL),
         Some(operation) => format!("{} of {}", operation.short_label(field), field_label(field)),
     }
 }
@@ -324,6 +335,75 @@ fn current_time_millis() -> i64 {
         .unwrap_or_default()
 }
 
+pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
+    view! {
+        <Show
+            when=move || !state.records.with(|records| records.is_empty())
+            fallback=|| view! { <span /> }
+        >
+            <div class="record-table-aggregates" role="row">
+                <span class="cell-checkbox" role="cell"></span>
+                {move || {
+                    let operations = state.operations.get();
+                    let records = state.records.get();
+                    let total_count = state.total_count.get();
+                    state
+                        .columns
+                        .get()
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, field)| {
+                            let operation = operations.get(index).cloned().flatten();
+                            aggregate_footer_cell(
+                                index,
+                                &field,
+                                operation.as_deref(),
+                                &records,
+                                total_count,
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                }}
+                <span role="cell"></span>
+            </div>
+        </Show>
+    }
+    .into_any()
+}
+
+fn aggregate_footer_cell(
+    index: usize,
+    field: &FieldMetadata,
+    operation: Option<&str>,
+    records: &[Value],
+    total_count: i64,
+) -> AnyView {
+    let computed = operation
+        .filter(|raw| AggregateOperation::parse(raw).is_some())
+        .and_then(|raw| {
+            aggregate_value(Some(raw), field, records, total_count)
+                .map(|value| (aggregate_label(Some(raw), field), value))
+        });
+    let content = match computed {
+        Some((label, value)) => view! {
+            <span class="record-aggregate-computed">
+                <span class="record-aggregate-label">{label}</span>
+                <span class="record-aggregate-value">{value}</span>
+            </span>
+        }
+        .into_any(),
+        None if index == 0 => view! {
+            <span class="record-aggregate-label">{CALCULATE_LABEL}</span>
+            <span class="record-aggregate-caret">
+                <IconChevronDown size=14 />
+            </span>
+        }
+        .into_any(),
+        None => view! { <span /> }.into_any(),
+    };
+    view! { <span class="record-aggregate-cell" role="cell">{content}</span> }.into_any()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -372,7 +452,16 @@ mod tests {
             "Latest of createdAt"
         );
         assert_eq!(aggregate_label(Some("MIN"), &amount), "Min of amount");
-        assert_eq!(aggregate_label(Some("COUNT"), &amount), "All of amount");
+    }
+
+    #[test]
+    fn count_is_the_only_footer_label_without_the_field_name() {
+        let amount = field("amount", "NUMBER", None);
+        assert_eq!(aggregate_label(Some("COUNT"), &amount), "Count all");
+        assert_eq!(
+            aggregate_label(Some("COUNT_UNIQUE_VALUES"), &amount),
+            "Unique of amount"
+        );
     }
 
     #[test]
@@ -487,5 +576,140 @@ mod tests {
             aggregate_value(Some("COUNT"), &amount, &[], 0).as_deref(),
             Some("0")
         );
+    }
+
+    fn render_footer(
+        columns: Vec<FieldMetadata>,
+        operations: Vec<Option<String>>,
+        records: Vec<Value>,
+        total_count: i64,
+    ) -> String {
+        let owner = Owner::default();
+        owner.with(|| {
+            let state = AggregateFooterState {
+                columns: RwSignal::new(columns),
+                operations: RwSignal::new(operations),
+                records: RwSignal::new(records),
+                total_count: RwSignal::new(total_count),
+            };
+            Memo::new(move |_| record_table_aggregates(state).into_view().to_html()).get_untracked()
+        })
+    }
+
+    #[test]
+    fn the_footer_row_is_absent_while_the_table_has_no_rows() {
+        let html = render_footer(
+            vec![field("name", "FULL_NAME", None)],
+            vec![None],
+            vec![],
+            0,
+        );
+        assert!(!html.contains("record-table-aggregates"));
+    }
+
+    #[test]
+    fn the_footer_renders_a_cell_per_column_bounded_by_the_row_placeholders() {
+        let html = render_footer(
+            vec![
+                field("name", "FULL_NAME", None),
+                field("emails", "EMAILS", None),
+            ],
+            vec![None, None],
+            vec![json!({ "name": { "firstName": "Ada" } })],
+            1,
+        );
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        let footer = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-aggregates"))
+            .expect("rendered footer row");
+        assert_eq!(footer.tag, "div");
+        assert_eq!(footer.role.as_deref(), Some("row"));
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.role.as_deref() == Some("cell"))
+                .count(),
+            4
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("record-aggregate-cell"))
+                .count(),
+            2
+        );
+    }
+
+    #[test]
+    fn the_first_column_offers_to_calculate_and_the_rest_stay_empty() {
+        let html = render_footer(
+            vec![
+                field("name", "FULL_NAME", None),
+                field("emails", "EMAILS", None),
+            ],
+            vec![None, None],
+            vec![json!({ "name": { "firstName": "Ada" } })],
+            1,
+        );
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        assert_eq!(html.matches("Calculate").count(), 1);
+        assert_eq!(
+            nodes.iter().filter(|node| node.tag == "svg").count(),
+            1,
+            "only the first column carries the dropdown caret"
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("record-aggregate-computed"))
+                .count(),
+            0
+        );
+    }
+
+    #[test]
+    fn an_operated_column_replaces_the_prompt_with_label_and_value() {
+        let html = render_footer(
+            vec![
+                field("emails", "EMAILS", None),
+                field("name", "FULL_NAME", None),
+            ],
+            vec![Some(String::from("COUNT_UNIQUE_VALUES")), None],
+            vec![
+                json!({ "emails": { "primaryEmail": "ada@example.com" } }),
+                json!({ "emails": { "primaryEmail": "grace@example.com" } }),
+                json!({ "emails": {} }),
+            ],
+            9,
+        );
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        assert!(!html.contains("Calculate"));
+        assert!(html.contains("Unique of emails"));
+        assert!(html.contains(">2<"));
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("record-aggregate-computed"))
+                .count(),
+            1
+        );
+        assert_eq!(
+            nodes.iter().filter(|node| node.tag == "svg").count(),
+            0,
+            "a computed column has no dropdown caret"
+        );
+    }
+
+    #[test]
+    fn a_count_column_shows_the_filtered_total_without_the_field_name() {
+        let html = render_footer(
+            vec![field("name", "FULL_NAME", None)],
+            vec![Some(String::from("COUNT"))],
+            vec![json!({ "name": { "firstName": "Ada" } })],
+            482,
+        );
+        assert!(html.contains("Count all"));
+        assert!(html.contains(">482<"));
     }
 }

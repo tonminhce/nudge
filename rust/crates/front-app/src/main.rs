@@ -15,9 +15,7 @@ mod head;
 mod hotkeys;
 mod layout;
 mod pages;
-#[allow(dead_code)]
 mod record_aggregates;
-#[allow(dead_code)]
 mod record_empty_state;
 mod record_field_editor;
 mod record_filters;

@@ -1,6 +1,10 @@
 use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
+use front_ui::icons::Icon;
+use front_ui::icons::IconPlus;
+use front_ui::icons::IconSettings;
+use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use serde_json::Value;
 
@@ -8,7 +12,7 @@ use crate::record_filters::FilterOperator;
 use crate::record_filters::FilterRule;
 
 pub const SOFT_DELETE_FILTER_FIELD_NAME: &str = "deletedAt";
-const WORKFLOW_RUN_OBJECT_NAME: &str = "workflow";
+const WORKFLOW_RUN_OBJECT_NAME: &str = "workflowRun";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EmptyStateAction {
@@ -201,29 +205,75 @@ pub fn rules_have_soft_delete_filter(object: &ObjectMetadata, rules: &[FilterRul
 #[component]
 pub fn AnimatedPlaceholder(placeholder: PlaceholderType) -> impl IntoView {
     let slug = placeholder.slug();
+    let theme = expect_context::<RwSignal<Scheme>>();
+    let background = move || match theme.get() {
+        Scheme::Dark => format!("/placeholders/dark-background/{slug}_bg.png"),
+        Scheme::Light => format!("/placeholders/background/{slug}_bg.png"),
+    };
+    let moving = move || match theme.get() {
+        Scheme::Dark => format!("/placeholders/dark-moving-image/{slug}.png"),
+        Scheme::Light => format!("/placeholders/moving-image/{slug}.png"),
+    };
 
     view! {
         <div class="record-grid-empty-placeholder">
-            <img
-                class="record-grid-empty-placeholder-bg"
-                src=format!("/placeholders/background/{slug}_bg.png")
-                alt=""
-            />
-            <img
-                class="record-grid-empty-placeholder-bg record-grid-empty-placeholder-dark"
-                src=format!("/placeholders/dark-background/{slug}_bg.png")
-                alt=""
-            />
-            <img
-                class="record-grid-empty-placeholder-moving"
-                src=format!("/placeholders/moving-image/{slug}.png")
-                alt=""
-            />
-            <img
-                class="record-grid-empty-placeholder-moving record-grid-empty-placeholder-dark"
-                src=format!("/placeholders/dark-moving-image/{slug}.png")
-                alt=""
-            />
+            <img class="record-grid-empty-placeholder-bg" src=background alt="" />
+            <img class="record-grid-empty-placeholder-moving" src=moving alt="" />
+        </div>
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct GridEmptyStateActions {
+    pub add_record: Callback<()>,
+    pub go_to_settings: Callback<()>,
+    pub remove_deleted_filter: Callback<()>,
+}
+
+#[component]
+pub fn GridEmptyStateView(state: GridEmptyState, actions: GridEmptyStateActions) -> impl IntoView {
+    let title = state.title;
+    let subtitle = state.subtitle;
+    let placeholder = state.placeholder;
+    let button = state.button.map(|button| {
+        let action = button.action;
+        let label = button.label;
+        let icon = match action {
+            EmptyStateAction::AddRecord => view! { <IconPlus size=14 /> }.into_any(),
+            EmptyStateAction::GoToSettings => view! { <IconSettings size=14 /> }.into_any(),
+            EmptyStateAction::RemoveDeletedFilter => {
+                view! { <Icon name="filter-off" size=14 /> }.into_any()
+            }
+        };
+        view! {
+            <button
+                class="t-button record-grid-empty-action"
+                type="button"
+                data-variant="outline"
+                data-color="neutral"
+                data-size="md"
+                on:click=move |_| match action {
+                    EmptyStateAction::AddRecord => actions.add_record.run(()),
+                    EmptyStateAction::GoToSettings => actions.go_to_settings.run(()),
+                    EmptyStateAction::RemoveDeletedFilter => actions.remove_deleted_filter.run(()),
+                }
+            >
+                <span class="t-button-content">
+                    <span class="t-button-icon">{icon}</span>
+                    <span class="t-button-label">{label}</span>
+                </span>
+            </button>
+        }
+    });
+
+    view! {
+        <div class="record-grid-empty" data-animation="empty-state" data-empty-state="">
+            <AnimatedPlaceholder placeholder=placeholder />
+            <div class="record-grid-empty-content">
+                <div class="record-grid-empty-title">{title}</div>
+                <div class="record-grid-empty-description">{subtitle}</div>
+            </div>
+            {button}
         </div>
     }
 }
@@ -328,12 +378,26 @@ mod tests {
     #[test]
     fn workflow_run_plain_empty_uses_dedicated_copy() {
         let mut value = input();
-        value.object_name_singular = String::from("workflow");
+        value.object_name_singular = String::from("workflowRun");
+        value.label_singular = String::from("Workflow run");
         let state = resolve_grid_empty_state(&value);
         assert_eq!(state.title, "No workflow runs yet");
         assert_eq!(
             state.subtitle,
             "Run a workflow and return here to view its executions"
+        );
+    }
+
+    #[test]
+    fn workflow_object_keeps_the_generic_first_record_copy() {
+        let mut value = input();
+        value.object_name_singular = String::from("workflow");
+        value.label_singular = String::from("Workflow");
+        let state = resolve_grid_empty_state(&value);
+        assert_eq!(state.title, "Add your first Workflow");
+        assert_eq!(
+            state.subtitle,
+            "Use our API or add your first Workflow manually"
         );
     }
 
@@ -424,5 +488,101 @@ mod tests {
             value: String::new(),
         }];
         assert!(!rules_have_soft_delete_filter(&object, &other_field));
+    }
+
+    fn render_empty_state(input: &GridEmptyStateInput, scheme: Scheme) -> String {
+        let owner = Owner::default();
+        owner.with(|| {
+            provide_context(RwSignal::new(scheme));
+            let state = resolve_grid_empty_state(input);
+            let actions = GridEmptyStateActions {
+                add_record: Callback::new(|_: ()| {}),
+                go_to_settings: Callback::new(|_: ()| {}),
+                remove_deleted_filter: Callback::new(|_: ()| {}),
+            };
+            Memo::new(move |_| {
+                let state = state.clone();
+                view! { <GridEmptyStateView state=state actions=actions /> }
+                    .into_view()
+                    .to_html()
+            })
+            .get_untracked()
+        })
+    }
+
+    #[test]
+    fn the_plain_empty_state_renders_the_reference_structure() {
+        let html = render_empty_state(&input(), Scheme::Light);
+        let nodes = crate::rendered_dom::rendered_nodes(&html);
+        let root = nodes
+            .iter()
+            .find(|node| node.has_class("record-grid-empty"))
+            .expect("rendered empty state root");
+        assert_eq!(root.tag, "div");
+        assert_eq!(root.attribute("data-animation"), Some("empty-state"));
+        assert!(root.attributes.contains_key("data-empty-state"));
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("record-grid-empty-placeholder-bg"))
+                .count(),
+            1
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("record-grid-empty-placeholder-moving"))
+                .count(),
+            1
+        );
+        assert!(html.contains("Add your first Person"));
+        assert!(html.contains("Use our API or add your first Person manually"));
+        let button = nodes
+            .iter()
+            .find(|node| node.has_class("record-grid-empty-action"))
+            .expect("rendered action button");
+        assert_eq!(button.tag, "button");
+        assert_eq!(button.attribute("data-variant"), Some("outline"));
+        assert!(html.contains("Add a Person"));
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("t-button-content"))
+                .count(),
+            1
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("t-button-icon"))
+                .count(),
+            1
+        );
+        let label = nodes
+            .iter()
+            .find(|node| node.has_class("t-button-label"))
+            .expect("rendered button label");
+        assert_eq!(label.tag, "span");
+    }
+
+    #[test]
+    fn the_placeholder_swaps_both_images_with_the_active_scheme() {
+        let light = render_empty_state(&input(), Scheme::Light);
+        assert!(light.contains("/placeholders/background/no_record_bg.png"));
+        assert!(light.contains("/placeholders/moving-image/no_record.png"));
+        assert!(!light.contains("dark-background"));
+
+        let dark = render_empty_state(&input(), Scheme::Dark);
+        assert!(dark.contains("/placeholders/dark-background/no_record_bg.png"));
+        assert!(dark.contains("/placeholders/dark-moving-image/no_record.png"));
+    }
+
+    #[test]
+    fn a_filtered_empty_state_keeps_the_no_match_placeholder() {
+        let mut filtered = input();
+        filtered.has_applied_filters = true;
+        let html = render_empty_state(&filtered, Scheme::Light);
+        assert!(html.contains("No Person found"));
+        assert!(html.contains("/placeholders/background/no_match_record_bg.png"));
     }
 }

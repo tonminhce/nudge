@@ -195,6 +195,10 @@ html {
     display: none;
   }
 
+  .record-table-aggregates {
+    display: none;
+  }
+
   .record-table-body {
     max-height: calc(100vh / var(--t-zoom) - 250px);
   }

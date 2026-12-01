@@ -3,19 +3,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--t-spacing-6);
+  height: 100%;
   justify-content: center;
+  min-height: 0;
   text-align: center;
   width: 100%;
 }
 
-.record-grid-empty-visual {
-  background: var(--t-background-quaternary);
-  border: 1px solid var(--t-border-color-strong);
-  border-radius: 24px;
-  height: 132px;
-  max-height: 160px;
-  max-width: 160px;
-  width: 132px;
+.record-grid-empty-host {
+  color: var(--t-font-color-primary);
+  display: grid;
+  flex: 1;
+  padding: 0;
 }
 
 .record-grid-empty-placeholder {
@@ -40,19 +39,6 @@
   z-index: 2;
 }
 
-.record-grid-empty-placeholder-dark {
-  display: none;
-}
-
-html.dark .record-grid-empty-placeholder-dark {
-  display: block;
-}
-
-html.dark .record-grid-empty-placeholder-bg:not(.record-grid-empty-placeholder-dark),
-html.dark .record-grid-empty-placeholder-moving:not(.record-grid-empty-placeholder-dark) {
-  display: none;
-}
-
 .record-grid-empty-content {
   align-items: center;
   display: flex;
@@ -72,16 +58,46 @@ html.dark .record-grid-empty-placeholder-moving:not(.record-grid-empty-placehold
 .record-grid-empty-description {
   color: var(--t-font-color-tertiary);
   font-size: var(--t-font-size-sm);
-  font-weight: 400;
+  font-weight: var(--t-font-weight-regular);
   line-height: var(--t-text-line-height-lg);
   width: min(100%, max(50%, 48ch));
 }
 
 .record-grid-empty-action {
+  background: var(--t-background-transparent-lighter);
+  border: 1px solid var(--t-background-transparent-light);
+  border-radius: var(--t-border-radius-md);
+  color: var(--t-font-color-secondary);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+  gap: normal;
+  max-width: 100%;
+  padding: 0 var(--t-spacing-2);
+  position: relative;
+}
+.record-grid-empty-action .t-button-content {
   align-items: center;
   display: inline-flex;
-  gap: 6px;
-  justify-content: center;
+  gap: var(--t-spacing-1);
+  justify-content: inherit;
+  max-width: 100%;
+}
+.record-grid-empty-action .t-button-icon {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.record-grid-empty-action .t-button-icon > svg {
+  height: calc(var(--t-icon-size-sm) * 1px);
+  width: calc(var(--t-icon-size-sm) * 1px);
+}
+.record-grid-empty-action .t-button-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.record-grid-empty-action:hover {
+  background: var(--t-background-tertiary);
 }
 
 @media (prefers-reduced-motion: reduce) {
