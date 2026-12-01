@@ -506,6 +506,12 @@ fn check_icon() -> String {
         .unwrap_or_default()
 }
 
+fn show_hidden_icon() -> String {
+    icon_def("eye")
+        .map(|def| render_icon(def, 16, IconStroke::Sm, "var(--t-color-gray10)"))
+        .unwrap_or_default()
+}
+
 fn avatar_shape_for_object(singular: &str) -> AvatarShape {
     match singular {
         "person" | "workspaceMember" | "workspace_member" => AvatarShape::Circle,
