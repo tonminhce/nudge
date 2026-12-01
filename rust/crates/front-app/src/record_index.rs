@@ -555,6 +555,24 @@ struct PendingColumnDrag {
     pointer_y: f64,
 }
 
+impl ColumnDrag {
+    fn highlight_slot(&self) -> Option<usize> {
+        let seam = self.seam?;
+        if !self.keyboard {
+            return Some(seam);
+        }
+        Some(keyboard_highlight(self.index, seam))
+    }
+}
+
+fn keyboard_highlight(index: usize, seam: usize) -> usize {
+    if seam == index - 1 {
+        index
+    } else {
+        seam
+    }
+}
+
 fn destination_for_slot(seam: usize, source_index: usize, sortable_count: usize) -> usize {
     column_drag_destination(seam, source_index).min(sortable_count.saturating_sub(1))
 }
@@ -585,7 +603,7 @@ impl ColumnDragState {
     }
 
     fn sortable_cells(&self) -> Vec<web_sys::Element> {
-        self.nodes(".record-header-cell")
+        self.nodes(":scope > .record-header-cell")
             .into_iter()
             .skip(1)
             .collect()
@@ -611,6 +629,12 @@ impl ColumnDragState {
         if cells.is_empty() || seams.len() != cells.len() + 1 {
             return;
         }
+        let origin = self
+            .nodes(".record-column-drop-layers")
+            .first()
+            .and_then(Self::rect)
+            .map(|rect| rect.0)
+            .unwrap_or_default();
         let trailing = self.cell_left(cells.len()).unwrap_or_default();
         for (index, seam) in seams.iter().enumerate() {
             let left = self.cell_left(index).unwrap_or(trailing);
@@ -619,7 +643,7 @@ impl ColumnDragState {
             };
             let _ = seam
                 .style()
-                .set_property("left", &format!("{}px", (left - 1.0).round()));
+                .set_property("left", &format!("{}px", (left - origin - 1.0).round()));
         }
     }
 
@@ -743,12 +767,19 @@ impl ColumnDragState {
         }));
     }
 
+    fn cell_box(&self, slice_index: usize) -> Option<(f64, f64, f64, f64)> {
+        let (left, top, width, height) =
+            self.sortable_cells().get(slice_index).and_then(Self::rect)?;
+        let head_height = self
+            .head
+            .get()
+            .map(|head| head.get_bounding_client_rect().height())
+            .unwrap_or(height);
+        Some((left, top, width, head_height))
+    }
+
     fn activate(&self, pending: PendingColumnDrag, pointer_x: f64) {
-        let Some((left, top, width, height)) = self
-            .sortable_cells()
-            .get(pending.index - 1)
-            .and_then(Self::rect)
-        else {
+        let Some((left, top, width, height)) = self.cell_box(pending.index - 1) else {
             return;
         };
         let slot = self.slot_at(pointer_x, pending.index);
@@ -834,9 +865,8 @@ impl ColumnDragState {
         if index == 0 {
             return;
         }
-        let Some((left, top, width, height)) =
-            self.sortable_cells().get(index - 1).and_then(Self::rect)
-        else {
+        let seam_count = self.sortable_cells().len();
+        let Some((left, top, width, height)) = self.cell_box(index - 1) else {
             return;
         };
         self.pending.set(Some(PendingColumnDrag {
@@ -850,9 +880,9 @@ impl ColumnDragState {
         self.clone_slot.set(Some((index, field)));
         self.drag.set(Some(ColumnDrag {
             index,
-            seam: Some(index - 1),
-            destination: Some(index - 1),
-            target: Some(index),
+            seam: None,
+            destination: None,
+            target: Some(Self::keyboard_target(index, seam_count)),
             keyboard: true,
             left,
             top,
@@ -883,7 +913,7 @@ impl ColumnDragState {
         let translate =
             self.cell_left(next).unwrap_or_default() - self.cell_left(current).unwrap_or_default();
         let destination = destination_for_slot(next, active.index - 1, seam_count);
-        let target = Self::keyboard_target(next, seam_count);
+        let target = Self::keyboard_target(keyboard_highlight(active.index, next), seam_count);
         self.drag.set(Some(ColumnDrag {
             seam: Some(next),
             destination: Some(destination),
@@ -898,12 +928,12 @@ impl ColumnDragState {
         let Some(active) = self.drag.get_untracked().filter(|state| state.keyboard) else {
             return;
         };
-        match (active.seam, active.destination) {
-            (Some(seam), Some(destination)) => {
-                self.announce_dropped(active.index, destination);
-                self.on_commit.run((active.index, seam));
-            }
-            _ => self.announce_cancelled(active.index),
+        match active.target {
+            Some(target) => self.announce_dropped(active.index, target),
+            None => self.announce_cancelled(active.index),
+        }
+        if let Some(seam) = active.seam {
+            self.on_commit.run((active.index, seam));
         }
         self.reset();
     }
@@ -1208,7 +1238,8 @@ fn record_table_head(
                             data-drag-over=move || {
                                 drag.drag
                                     .get()
-                                    .filter(|state| !state.keyboard && state.seam == Some(slot))
+                                    .and_then(|state| state.highlight_slot())
+                                    .filter(|highlight| *highlight == slot)
                                     .map(|_| "true")
                             }
                         />
@@ -4528,6 +4559,37 @@ mod tests {
             css.contains("body.record-column-dragging {\n  cursor: grabbing;"),
             "dragging cursor rule missing"
         );
+    }
+
+    #[test]
+    fn the_keyboard_drag_highlights_the_seam_the_reference_measures() {
+        let keyboard = |seam: Option<usize>| ColumnDrag {
+            index: 2,
+            seam,
+            destination: seam,
+            target: seam.map(|slot| slot + 1),
+            keyboard: true,
+            left: 0.0,
+            top: 0.0,
+            width: 0.0,
+            height: 0.0,
+            translate_x: 0.0,
+        };
+        assert_eq!(keyboard(None).highlight_slot(), None);
+        assert_eq!(keyboard(Some(1)).highlight_slot(), Some(2));
+        assert_eq!(keyboard(Some(2)).highlight_slot(), Some(2));
+        assert_eq!(keyboard(Some(3)).highlight_slot(), Some(3));
+        let pointer = ColumnDrag {
+            keyboard: false,
+            ..keyboard(Some(1))
+        };
+        assert_eq!(pointer.highlight_slot(), Some(1));
+        let sortable = 7;
+        assert_eq!(destination_for_slot(2, 1, sortable) + 1, 2);
+        assert_eq!(destination_for_slot(3, 1, sortable) + 1, 3);
+        assert_eq!(destination_for_slot(0, 1, sortable) + 1, 1);
+        assert_eq!(ColumnDragState::keyboard_target(2, sortable), 3);
+        assert_eq!(ColumnDragState::keyboard_target(7, sortable), 7);
     }
 
     #[test]
