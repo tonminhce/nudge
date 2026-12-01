@@ -3321,6 +3321,20 @@ async fn core_operation(
     }
 }
 
+const OAUTH_ONLY_APPLICATION_SOURCE_TYPE: &str = "oauth-only";
+
+async fn calling_application_is_scoped(state: &AppState, application_id: Uuid) -> bool {
+    let source_type = sqlx::query_scalar::<_, String>(
+        r#"SELECT "sourceType" FROM core.application WHERE id = $1"#,
+    )
+    .bind(application_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .unwrap_or_default();
+
+    source_type.as_deref() != Some(OAUTH_ONLY_APPLICATION_SOURCE_TYPE)
+}
+
 fn permission_flag_denied() -> GraphQlError {
     GraphQlError::forbidden("Entity performing the request does not have permission")
         .with_extensions(json!({
@@ -3336,6 +3350,13 @@ async fn require_file_upload_permission(
     folder: Option<FileFolder>,
     allow_workspace_activation: bool,
 ) -> Result<(), GraphQlError> {
+    if folder == Some(FileFolder::AppTarball) {
+        if let Some(application) = &auth.application {
+            if calling_application_is_scoped(state, application.application_id).await {
+                return Err(permission_flag_denied());
+            }
+        }
+    }
     if allow_workspace_activation {
         let activation_status = sqlx::query_scalar::<_, String>(
             "SELECT \"activationStatus\"::text FROM core.workspace WHERE id = $1",
@@ -3724,6 +3745,39 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         ],
     }));
 
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileObject",
+        "fields": [
+            field_entry("fileId", non_null(scalar_type("UUID"))),
+            field_entry("label", non_null(scalar_type("String"))),
+            field_entry("extension", scalar_type("String")),
+            field_entry("url", scalar_type("String")),
+        ],
+    }));
+
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileUploadTarget",
+        "fields": [
+            field_entry("fileId", non_null(scalar_type("UUID"))),
+            field_entry("uploadUrl", non_null(scalar_type("String"))),
+            field_entry("contentType", non_null(scalar_type("String"))),
+            field_entry("expiresAt", non_null(scalar_type("DateTime"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FileWithSignedUrl",
+        "fields": [
+            field_entry("id", non_null(scalar_type("UUID"))),
+            field_entry("path", non_null(scalar_type("String"))),
+            field_entry("size", non_null(scalar_type("Float"))),
+            field_entry("createdAt", non_null(scalar_type("DateTime"))),
+            field_entry("url", non_null(scalar_type("String"))),
+        ],
+    }));
+
     for name in ["Date", "DateTime", "JSON", "RawJson", "UUID"] {
         specs.push(json!({
             "kind": "SCALAR",
@@ -4036,6 +4090,32 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         mutation_fields.push(merge);
     }
 
+    let mut create_file_upload =
+        field_entry("createFileUpload", non_null(named_type("FileUploadTarget")));
+    create_file_upload["args"] = Value::Array(vec![
+        input_value_entry("filename", non_null(scalar_type("String"))),
+        input_value_entry("size", non_null(scalar_type("Float"))),
+        input_value_entry("fileFolder", non_null(scalar_type("String"))),
+        input_value_entry("fieldMetadataId", scalar_type("String")),
+        input_value_entry("fieldMetadataUniversalIdentifier", scalar_type("String")),
+    ]);
+    mutation_fields.push(create_file_upload);
+    let mut complete_file_upload = field_entry(
+        "completeFileUpload",
+        non_null(named_type("FileWithSignedUrl")),
+    );
+    complete_file_upload["args"] = Value::Array(vec![input_value_entry(
+        "fileId",
+        non_null(scalar_type("String")),
+    )]);
+    mutation_fields.push(complete_file_upload);
+    let mut abort_file_upload = field_entry("abortFileUpload", non_null(scalar_type("Boolean")));
+    abort_file_upload["args"] = Value::Array(vec![input_value_entry(
+        "fileId",
+        non_null(scalar_type("String")),
+    )]);
+    mutation_fields.push(abort_file_upload);
+
     specs.push(json!({
         "kind": "OBJECT",
         "name": "ObjectRecordsPermissions",
@@ -4129,6 +4209,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
                     list(non_null(scalar_type("String")))
                 }
+                FieldMetadataType::Files => list(named_type("FileObject")),
                 _ => scalar_type(graphql_scalar_name(field.field_type)),
             };
 
@@ -4263,7 +4344,7 @@ fn graphql_scalar_name(field_type: FieldMetadataType) -> &'static str {
         | FieldMetadataType::Position => "Float",
         FieldMetadataType::Date => "Date",
         FieldMetadataType::DateTime => "DateTime",
-        FieldMetadataType::RawJson | FieldMetadataType::Files => "RawJson",
+        FieldMetadataType::RawJson => "RawJson",
         _ => "String",
     }
 }
@@ -4854,6 +4935,211 @@ mod tests {
         assert_eq!(after, before);
     }
 
+    async fn source_type_application(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        role_id: Uuid,
+        name: &str,
+        source_type: &str,
+    ) -> Uuid {
+        let application_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.application \
+             (id, \"universalIdentifier\", name, \"sourcePath\", \"workspaceId\", \"sourceType\", \
+              \"requestedRoleId\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(application_id)
+        .bind(application_id)
+        .bind(name)
+        .bind(name)
+        .bind(workspace_id)
+        .bind(source_type)
+        .bind(role_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("application row");
+        application_id
+    }
+
+    fn upload_field(folder: &str, filename: &str) -> FieldSelection {
+        core_field_with_selection(
+            "createFileUpload",
+            &[
+                ("filename", json!(filename)),
+                ("size", json!(12.0)),
+                ("fileFolder", json!(folder)),
+            ],
+            &["fileId"],
+        )
+    }
+
+    async fn tarball_caller(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        role_id: Uuid,
+        source_type: &str,
+    ) -> AuthContext {
+        let application_id = source_type_application(
+            state,
+            workspace_id,
+            role_id,
+            &format!("tarball-{source_type}"),
+            source_type,
+        )
+        .await;
+        let mut auth = upload_member(
+            state,
+            workspace_id,
+            role_id,
+            application_id,
+            "app-tarball-caller",
+        )
+        .await;
+        auth.application = Some(crate::auth::middleware::ApplicationIdentity {
+            application_id,
+            application_authorization_id: None,
+            universal_identifier: Some(format!("api-token-{application_id}")),
+            name: None,
+        });
+        auth
+    }
+
+    #[tokio::test]
+    async fn the_app_tarball_upload_denies_a_scoped_calling_application() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let mut seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded app tarball workspace");
+        let storage_root =
+            std::env::temp_dir().join(format!("nudge-upload-tarball-{}", Uuid::new_v4()));
+        let mut config = (*seeded.state.config).clone();
+        config.storage_local_path = storage_root.clone();
+        seeded.state.config = std::sync::Arc::new(config);
+        let (application_id, role_id): (Uuid, Uuid) = sqlx::query_as(
+            "SELECT \"workspaceCustomApplicationId\", \"defaultRoleId\" \
+             FROM core.workspace WHERE id = $1",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("workspace application and role");
+        let flag_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("upload permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(seeded.workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("granting the upload flag to the role");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+        let scoped = tarball_caller(&seeded.state, seeded.workspace_id, role_id, "local").await;
+        let oauth_only =
+            tarball_caller(&seeded.state, seeded.workspace_id, role_id, "oauth-only").await;
+        let denied = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &scoped,
+            &upload_field("app-tarball", "bundle.tar.gz"),
+        )
+        .await
+        .expect_err("a scoped calling application may not upload an application tarball");
+        assert_eq!(denied.code, crate::metadata::api::errors::FORBIDDEN);
+        assert_eq!(denied.extensions["subCode"], "PERMISSION_DENIED");
+        assert_eq!(
+            denied.message, "Entity performing the request does not have permission",
+            "expected the tarball upload rule to deny, not the application role lookup"
+        );
+        let picture = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &scoped,
+            &upload_field("core-picture", "avatar.png"),
+        )
+        .await
+        .expect("the same scoped application keeps every other file folder");
+        assert!(picture["fileId"].is_string());
+        let allowed = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &oauth_only,
+            &upload_field("app-tarball", "bundle.tar.gz"),
+        )
+        .await
+        .expect("an oauth-only calling application uploads like the member it acts for");
+        assert!(allowed["fileId"].is_string());
+        let tarball_rows = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.file WHERE \"workspaceId\" = $1 AND path LIKE 'app-tarball/%'",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("app-tarball rows");
+        assert_eq!(
+            tarball_rows, 1,
+            "only the request that passes the guard may store a row"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.file WHERE \"workspaceId\" = $1 AND path LIKE 'app-tarball/%'",
+        )
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("clearing app-tarball rows");
+        sqlx::query("DELETE FROM core.application WHERE \"workspaceId\" = $1 AND id != $2")
+            .bind(seeded.workspace_id)
+            .bind(
+                sqlx::query_scalar::<_, Uuid>(
+                    "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+                )
+                .bind(seeded.workspace_id)
+                .fetch_one(&seeded.state.core_pool)
+                .await
+                .expect("workspace application"),
+            )
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("clearing test applications");
+        let _ = std::fs::remove_dir_all(&storage_root);
+        test_support::drop_workspace(&seeded).await;
+    }
+
     async fn files_field_row(
         state: &crate::state::AppState,
         workspace_id: Uuid,
@@ -5309,6 +5595,145 @@ mod tests {
             normalize_locale(headers.get("x-locale").and_then(|v| v.to_str().ok())),
             "vi-VN"
         );
+    }
+
+    fn files_field_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Files,
+            name: String::from("attachments"),
+            label: String::from("attachments"),
+            ..Default::default()
+        };
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("note-object"),
+            name_singular: String::from("note"),
+            name_plural: String::from("notes"),
+            field_ids: vec![field.id.to_string()],
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        maps.field_metadata_maps.add(
+            field.id.to_string(),
+            field.clone(),
+            field.id.to_string(),
+            workspace_id.to_string(),
+        );
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_declares_the_upstream_file_object_output_shape() {
+        let specs = schema_type_specs(&files_field_schema());
+        let file_object = specs
+            .iter()
+            .find(|spec| spec["name"] == "FileObject")
+            .expect("FileObject type");
+        let fields = file_object["fields"].as_array().expect("file fields");
+        let type_of = |name: &str| {
+            fields
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .and_then(|entry| entry.get("type"))
+                .cloned()
+                .expect("field type")
+        };
+
+        assert_eq!(file_object["kind"], "OBJECT");
+        assert_eq!(type_of("fileId")["kind"], "NON_NULL");
+        assert_eq!(type_of("fileId")["ofType"]["kind"], "SCALAR");
+        assert_eq!(type_of("fileId")["ofType"]["name"], "UUID");
+        assert_eq!(type_of("label")["kind"], "NON_NULL");
+        assert_eq!(type_of("label")["ofType"]["name"], "String");
+        assert_eq!(type_of("extension")["kind"], "SCALAR");
+        assert_eq!(type_of("url")["kind"], "SCALAR");
+
+        let note = specs
+            .iter()
+            .find(|spec| spec["name"] == "Note")
+            .expect("Note type");
+        let attachments = note["fields"]
+            .as_array()
+            .expect("note fields")
+            .iter()
+            .find(|entry| entry["name"] == "attachments")
+            .expect("attachments field");
+
+        assert_eq!(attachments["type"]["kind"], "LIST");
+        assert_eq!(attachments["type"]["ofType"]["kind"], "OBJECT");
+        assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
+    }
+
+    #[test]
+    fn introspection_declares_the_upload_mutation_contract() {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation type");
+        let fields = mutation["fields"].as_array().expect("mutation fields");
+        let field = |name: &str| {
+            fields
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .cloned()
+                .expect("mutation field")
+        };
+        let create = field("createFileUpload");
+        let args = create["args"].as_array().expect("create args");
+
+        assert_eq!(create["type"]["kind"], "NON_NULL");
+        assert_eq!(create["type"]["ofType"]["name"], "FileUploadTarget");
+        assert_eq!(
+            args.iter()
+                .map(|arg| arg["name"].as_str().expect("arg name"))
+                .collect::<Vec<_>>(),
+            [
+                "filename",
+                "size",
+                "fileFolder",
+                "fieldMetadataId",
+                "fieldMetadataUniversalIdentifier"
+            ]
+        );
+        assert_eq!(args[0]["type"]["kind"], "NON_NULL");
+        assert_eq!(args[2]["type"]["kind"], "NON_NULL");
+        assert_eq!(args[2]["type"]["ofType"]["name"], "String");
+        assert_eq!(args[3]["type"]["kind"], "SCALAR");
+
+        let complete = field("completeFileUpload");
+        assert_eq!(complete["type"]["ofType"]["name"], "FileWithSignedUrl");
+        assert_eq!(complete["args"].as_array().expect("complete args").len(), 1);
+        assert_eq!(
+            field("abortFileUpload")["type"]["ofType"]["name"],
+            "Boolean"
+        );
+
+        let target = specs
+            .iter()
+            .find(|spec| spec["name"] == "FileUploadTarget")
+            .expect("FileUploadTarget type");
+        let signed = specs
+            .iter()
+            .find(|spec| spec["name"] == "FileWithSignedUrl")
+            .expect("FileWithSignedUrl type");
+
+        assert_eq!(target["kind"], "OBJECT");
+        assert_eq!(target["fields"].as_array().expect("fields").len(), 4);
+        assert_eq!(signed["kind"], "OBJECT");
+        assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
     }
 
     #[test]

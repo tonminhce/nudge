@@ -1552,3 +1552,82 @@ the files-field URL enrichment. A retry lane must continue from the branch diff 
   (file/upload.rs:1759-1810) — the same goal the branch served with `reap_expired_files_field_pending_prefixes`.
   Porting the invented timestamp would move main off the upstream `createdAt`/`expiresAt` semantics,
   so it is not ported.
+### File-attachment replay (`feature/replay-file-attachment`, 2026-12-01)
+
+`feature/file-attachment-hardening-gpt` (`6f7a7fa`, `a7b2ccb`) was replayed behaviour by behaviour
+against main `a757db7` rather than merged: a direct merge conflicts across 10+ files because the
+query entry, permissions engine and upload paths all moved after the branch was cut.
+
+Ported:
+
+- `updatedAt` refresh on every `core.file` lifecycle write — `3ee21c1`. TypeORM's
+  `@UpdateDateColumn` bumps the column on each of these statements upstream, so the age of a row is
+  the age of its last transition. Claim on attach
+  `rust/crates/server/src/query/runner/files_field_sync.rs:398`, detach and destroy tombstone
+  `:429` and `:237`, stale-temporary and cancellation claims
+  `rust/crates/server/src/file/upload.rs:45` and `:69`, completion `:1261`. Test
+  `every_files_field_write_of_a_carried_file_bumps_updated_at`
+  (`files_field_sync.rs:1139`) plus the strengthened completion and cancellation assertions in
+  `file/upload.rs`.
+- The upstream `FileObject` output type for FILES fields — `d3598ce`. Main already projected the
+  shape (`file_object_selection` `query/entry/graphql.rs:2442`, typename at `:2558`) but named the
+  field type `RawJson`, which is what the reference client never sees. Scalar mapping
+  `query/entry/schema.rs:759`, object spec `query/entry/graphql.rs:3748`, record emission arm
+  `:4212`, tests `schema.rs:892` and `graphql.rs:5638`.
+- The upload mutation contract — `a1bba47`. SDL `query/entry/schema.rs:229-231` and `:405`,
+  introspection `query/entry/graphql.rs:4093-4102`, tests `schema.rs:905` and `graphql.rs:5680`.
+  Shapes follow the upstream DTOs: `FileUploadTarget(fileId, uploadUrl, contentType, expiresAt)` and
+  `FileWithSignedUrl(id, path, size, createdAt, url)`.
+- The application-tarball denial for scoped calling applications — `2b7d141`, ported from
+  `a7b2ccb`. Upstream refuses `createFileUpload` for `app-tarball` whenever the calling application
+  exists and is not `oauth-only`
+  (`twenty-2610/packages/twenty-server/src/engine/core-modules/file/file-upload/guards/create-file-upload-permission.guard.ts:30`),
+  before the workspace-activation short circuit. Nudge accepted any principal holding `UPLOAD_FILE`:
+  `FileFolder::AppTarball` sits in `DIRECT_UPLOAD` (`file/folder.rs:72`) with no principal rule.
+  Predicate `query/entry/graphql.rs:3326`, call site `:3353`, test
+  `the_app_tarball_upload_denies_a_scoped_calling_application` `:5009`. The test seeds an
+  `UPLOAD_FILE` grant and shows the same scoped application still uploads a workspace picture, so a
+  red run means the tarball rule fired and not the flag lookup.
+
+Superseded on main, so not ported:
+
+- The branch's deletion queueing (`record_files_for_deletion`,
+  `record_files_for_deletion_in_transaction`, `soft_delete_record_files`,
+  `soft_delete_record_files_in_transaction`, `files_for_record`). Main releases the files a record
+  carries inside the destroy transaction itself — `query/runner/mutation.rs:456` calls
+  `release_file_fields_on_destroy` (`files_field_sync.rs:208`), and updates go through
+  `sync_file_fields_on_update` (`:99`). The branch's separate queue would double-write the same
+  tombstones.
+- The branch's `pendingUploadExpiresAt` marker for replayed presigned PUTs. Main reaps promoted rows
+  by age instead (`file/upload.rs:1759-1783`), covered by
+  `cleanup_removes_a_staged_copy_left_by_a_replayed_upload` (`:2151`).
+- The branch's `is_files_field_value_selection` / `FileFieldValue` projection — main's
+  `file_object_selection` carries the same job with the upstream typename.
+- The branch's flat `application_id` / `application_source_type` fields on the auth context and its
+  permissions delta — main models the same thing as `ApplicationIdentity` on the auth context and
+  `ApplicationPrincipalRole::OAuthOnlyWithoutRole` (`permissions/context.rs:252-278`).
+- The branch compared the literal `"OAUTH_ONLY"`, which no writer in this schema produces; a port as
+  written would deny the tarball rule for oauth-only applications and allow it for the rest. The
+  canonical literal is lowercase (`permissions/context.rs:320`) and the port matches it exactly.
+
+Left open:
+
+1. `fileFolder` is declared `String` in both the SDL and introspection, where upstream declares the
+   `FileFolder` enum. The stored wire values are kebab-case (`file/folder.rs:79-98`) and the client
+   sends `$fileFolder: String!` with `"files-field"`
+   (`rust/crates/front-core/src/file_upload.rs:13`, `:251`); kebab names are not legal GraphQL enum
+   values. An enum needs `FileFolder::parse` plus the front-core request change, which is outside
+   this lane's file ownership.
+2. Replay window for staged bytes: a files-field row that is hard deleted before a late presigned
+   PUT lands leaves the staged object with no row to reap it (`file/upload.rs:1759-1783` keys on the
+   row). Closing it needs an expiry token on the storage path, which is what the branch's
+   `pendingUploadExpiresAt` attempted.
+3. `cleanup_removes_a_staged_copy_left_by_a_replayed_upload` asserts a global counter
+   (`file/upload.rs:2189`), so it reads rows other tests leave behind when the database is reused;
+   `tools/test-workspace.sh:40` provisions a fresh database per run, which is why the assertion holds
+   there and not in a repeated local run.
+4. The branch's `tools/test-workspace.sh` environment overrides were not replayed — that file is
+   outside this lane's ownership.
+5. Suites run for this lane on a fresh database with `--test-threads=1`: `file::` 28 tests,
+   `query::entry` 58, `query::runner::files_field_sync` 12, `cargo clippy -p nudge-server --bins
+   --tests` without output. The whole-workspace gate was not run here.
