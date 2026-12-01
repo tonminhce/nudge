@@ -1,0 +1,240 @@
+{
+  "label": "feature-hotkeys",
+  "mode": "nudge",
+  "origin": "http://127.0.0.1:3079",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-01T00:54:28.642Z",
+  "steps": [
+    {
+      "action": "initial",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": -1,
+        "activeTag": "BODY",
+        "activeText": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOp",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "",
+        "debug": "none",
+        "lastKey": "none"
+      }
+    },
+    {
+      "action": "after-row-focus",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "",
+        "debug": "none",
+        "lastKey": "none"
+      }
+    },
+    {
+      "action": "press-j",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-capture:j > body-bubble:j > doc-bubble:j > win-bubble:j",
+        "debug": "none",
+        "lastKey": "j"
+      }
+    },
+    {
+      "action": "press-x",
+      "result": {
+        "selectedLabel": 1,
+        "rowCount": 1,
+        "checked": 1,
+        "pageChecked": 2,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\n1 selected\nClear selection\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 d",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:j > win-bubble:j > doc-capture:x > body-bubble:x > doc-bubble:x > win-bubble:x",
+        "debug": "none",
+        "lastKey": "x"
+      }
+    },
+    {
+      "action": "press-shift-x",
+      "result": {
+        "selectedLabel": 1,
+        "rowCount": 1,
+        "checked": 1,
+        "pageChecked": 2,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\n1 selected\nClear selection\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 d",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:x > win-bubble:x > doc-capture:X > body-bubble:X > doc-bubble:X > win-bubble:X",
+        "debug": "none",
+        "lastKey": "X+shift"
+      }
+    },
+    {
+      "action": "press-ctrl-a",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:X > win-bubble:X > doc-capture:a > body-bubble:a > doc-bubble:a > win-bubble:a",
+        "debug": "none",
+        "lastKey": "a+ctrl"
+      }
+    },
+    {
+      "action": "press-escape",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": -1,
+        "activeTag": "BODY",
+        "activeText": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOp",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:a > win-bubble:a > doc-capture:Escape > body-bubble:Escape > doc-bubble:Escape > win-bubble:Escape",
+        "debug": "none",
+        "lastKey": "Escape"
+      }
+    },
+    {
+      "action": "press-arrow-down",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:Escape > win-bubble:Escape > doc-capture:ArrowDown > body-bubble:ArrowDown > doc-bubble:ArrowDown > win-bubble:ArrowDown",
+        "debug": "none",
+        "lastKey": "ArrowDown"
+      }
+    },
+    {
+      "action": "press-arrow-up",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:ArrowDown > win-bubble:ArrowDown > doc-capture:ArrowUp > body-bubble:ArrowUp > doc-bubble:ArrowUp > win-bubble:ArrowUp",
+        "debug": "none",
+        "lastKey": "ArrowUp"
+      }
+    },
+    {
+      "action": "press-k",
+      "result": {
+        "selectedLabel": 0,
+        "rowCount": 1,
+        "checked": 0,
+        "pageChecked": 0,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 days ago\n→\nShowing 1 of 1\nLo",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:ArrowUp > win-bubble:ArrowUp > doc-capture:k > body-bubble:k > doc-bubble:k > win-bubble:k",
+        "debug": "none",
+        "lastKey": "k"
+      }
+    },
+    {
+      "action": "press-x-again",
+      "result": {
+        "selectedLabel": 1,
+        "rowCount": 1,
+        "checked": 1,
+        "pageChecked": 2,
+        "focusedRowIndex": 0,
+        "activeTag": "DIV",
+        "activeText": "B\nBob Diaz\n-\n3 days ago\n→",
+        "bodyHead": "P\nPeople\n1\n1 selected\nClear selection\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n3 d",
+        "branch": "none",
+        "seen": "no",
+        "registered": "no",
+        "htmlAttrs": "lang,translate,class,style,data-auth-result,data-auth-user",
+        "loadedWasm": "http://127.0.0.1:3079/nudge-front-app-d70be4085871e327_bg.wasm",
+        "path": "doc-bubble:k > win-bubble:k > doc-capture:x > body-bubble:x > doc-bubble:x > win-bubble:x",
+        "debug": "none",
+        "lastKey": "x"
+      }
+    }
+  ]
+}

@@ -29,6 +29,7 @@ use front_core::sse::RecordOperationSignature;
 use front_core::sse::RecordOperationVariables;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::SseEvent;
+use front_ui::components::overlay_support::has_open_overlay;
 use front_ui::components::Avatar;
 use front_ui::components::AvatarShape;
 use front_ui::components::AvatarSize;
@@ -56,6 +57,7 @@ use leptos_router::hooks::use_params_map;
 use leptos_router::hooks::use_query_map;
 use serde_json::Map;
 use serde_json::Value;
+use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 
@@ -66,13 +68,14 @@ use crate::app::server_url;
 use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
+use crate::command_menu::is_editable_event_target;
 #[cfg(target_arch = "wasm32")]
 use crate::file_field::abort_all_uploads;
 #[cfg(target_arch = "wasm32")]
 use crate::file_field::abort_uploads_missing_from_draft;
 use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
-use crate::hotkeys::focus_adjacent_row;
+use crate::hotkeys::focus_row_at;
 use crate::hotkeys::HotkeySpec;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
@@ -1622,6 +1625,95 @@ pub fn RecordIndexPage() -> impl IntoView {
     let grid_row_up = StoredValue::new_local(HotkeySpec::parse("ArrowUp, k"));
     let grid_row_down = StoredValue::new_local(HotkeySpec::parse("ArrowDown, j"));
     let create_submit = StoredValue::new_local(HotkeySpec::parse("ctrl+Enter, meta+Enter"));
+    let focused_row = RwSignal::new(None::<usize>);
+    let grid_hotkeys = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::KeyboardEvent)>::new(
+        move |event: &web_sys::KeyboardEvent| {
+            if has_open_overlay() || is_editable_event_target(event) {
+                return;
+            }
+            if params.get_untracked().get("id").is_some() {
+                return;
+            }
+            let visible = records.get_untracked();
+            if visible.is_empty() {
+                return;
+            }
+            let target_index = event
+                .target()
+                .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                .and_then(|element| element.closest(".record-table-row").ok().flatten())
+                .and_then(|row| row.get_attribute("data-row-index"))
+                .and_then(|value| value.parse::<usize>().ok());
+            let current = focused_row.get_untracked().or(target_index);
+            if grid_row_up.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                let next = current.map_or(0, |index| index.saturating_sub(1));
+                focused_row.set(Some(next));
+                focus_row_at(next);
+                return;
+            }
+            if grid_row_down.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                let next = current.map_or(0, |index| (index + 1).min(visible.len() - 1));
+                focused_row.set(Some(next));
+                focus_row_at(next);
+                return;
+            }
+            if grid_escape.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                focused_row.set(None);
+                if let Some(active) = web_sys::window()
+                    .and_then(|window| window.document())
+                    .and_then(|document| document.active_element())
+                    .and_then(|active| active.dyn_into::<web_sys::HtmlElement>().ok())
+                {
+                    if active.closest(".record-table-row").ok().flatten().is_some() {
+                        let _ = active.blur();
+                    }
+                }
+                on_reset_selection.run(());
+                return;
+            }
+            let Some(active_index) = current else {
+                return;
+            };
+            let Some(record) = visible.get(active_index) else {
+                return;
+            };
+            if grid_select.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                let id = record["id"].as_str().unwrap_or_default();
+                let selected = table_state
+                    .selected_records
+                    .get_untracked()
+                    .iter()
+                    .any(|item| item["id"].as_str() == Some(id));
+                on_row_toggle.run((record.clone(), !selected));
+            } else if grid_select_range.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                on_select_range.run(active_index);
+            } else if grid_select_all.with_value(|spec| spec.matches_event(event)) {
+                event.prevent_default();
+                on_select_all.run(!all_visible_selected.get_untracked());
+            }
+        },
+    ));
+    if let Some(window) = web_sys::window() {
+        grid_hotkeys.with_value(|callback| {
+            let _ = window
+                .add_event_listener_with_callback("keydown", callback.as_ref().unchecked_ref());
+        });
+    }
+    on_cleanup(move || {
+        if let Some(window) = web_sys::window() {
+            grid_hotkeys.with_value(|callback| {
+                let _ = window.remove_event_listener_with_callback(
+                    "keydown",
+                    callback.as_ref().unchecked_ref(),
+                );
+            });
+        }
+    });
     let on_merge_success = Callback::new(move |_: String| {
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
@@ -2571,84 +2663,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                             viewport_height.set(target.client_height() as usize);
                             if target.scroll_top() + target.client_height() >= target.scroll_height() - 600 {
                                 load_more_scroll();
-                            }
-                        }
-                        on:keydown=move |event| {
-                            let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
-                                return;
-                            };
-                            if grid_escape.with_value(|spec| spec.matches_event(&event)) {
-                                on_reset_selection.run(());
-                                if let Some(active) = web_sys::window()
-                                    .and_then(|window| window.document())
-                                    .and_then(|document| document.active_element())
-                                    .and_then(|active| active.dyn_into::<web_sys::HtmlElement>().ok())
-                                {
-                                    if active
-                                        .closest(".record-table-row")
-                                        .ok()
-                                        .flatten()
-                                        .is_some()
-                                    {
-                                        let _ = active.blur();
-                                    }
-                                }
-                                return;
-                            }
-                            let Some(row) = target.closest(".record-table-row").ok().flatten() else {
-                                return;
-                            };
-                            if target.closest("input,button,a").ok().flatten().is_some() {
-                                return;
-                            }
-                            let Some(id) = row.get_attribute("data-record-id") else {
-                                return;
-                            };
-                            if grid_select.with_value(|spec| spec.matches_event(&event)) {
-                                let selected_ids: HashSet<String> = table_state
-                                    .selected_records
-                                    .get_untracked()
-                                    .iter()
-                                    .filter_map(|record| record["id"].as_str().map(str::to_string))
-                                    .collect();
-                                if let Some(record) = records
-                                    .get_untracked()
-                                    .iter()
-                                    .find(|record| record["id"].as_str() == Some(id.as_str()))
-                                {
-                                    on_row_toggle.run((record.clone(), !selected_ids.contains(&id)));
-                                    event.prevent_default();
-                                }
-                            } else if grid_select_range.with_value(|spec| spec.matches_event(&event)) {
-                                if let Some(index) = row
-                                    .get_attribute("data-row-index")
-                                    .and_then(|value| value.parse::<usize>().ok())
-                                {
-                                    on_select_range.run(index);
-                                    event.prevent_default();
-                                }
-                            } else if grid_select_all.with_value(|spec| spec.matches_event(&event)) {
-                                let visible = records.get_untracked();
-                                let selected_ids: HashSet<String> = table_state
-                                    .selected_records
-                                    .get_untracked()
-                                    .iter()
-                                    .filter_map(|record| record["id"].as_str().map(str::to_string))
-                                    .collect();
-                                let all_selected = !visible.is_empty()
-                                    && visible.iter().all(|record| {
-                                        record["id"]
-                                            .as_str()
-                                            .is_some_and(|id| selected_ids.contains(id))
-                                    });
-                                on_select_all.run(!all_selected);
-                                event.prevent_default();
-                            } else if grid_row_up.with_value(|spec| spec.matches_event(&event)) {
-                                event.prevent_default();
-                                focus_adjacent_row(&row, -1);
-                            } else if grid_row_down.with_value(|spec| spec.matches_event(&event)) {
-                                event.prevent_default();
-                                focus_adjacent_row(&row, 1);
                             }
                         }
                         >

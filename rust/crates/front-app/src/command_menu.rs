@@ -441,7 +441,7 @@ fn section_items(items: Vec<MenuItem>) -> Vec<MenuSection> {
     sections
 }
 
-fn is_editable_event_target(event: &KeyboardEvent) -> bool {
+pub(crate) fn is_editable_event_target(event: &KeyboardEvent) -> bool {
     event
         .target()
         .and_then(|target| target.dyn_into::<HtmlElement>().ok())

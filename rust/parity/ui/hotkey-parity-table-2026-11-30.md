@@ -54,11 +54,11 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 | 23 | `Escape` → (RecordTitleDoubleTextInput) | N/A | Same. |
 | 24 | `tab` → (RecordTitleDoubleTextInput) | N/A | Same. |
 | 25 | `shift+tab` → (RecordTitleDoubleTextInput) | N/A | Same. |
-| 26 | `x` → handleSelectRow (useRecordTableRowHotkeys) | **Ported** | record_index.rs grid body keydown → `on_row_toggle` toggles the focused row; not gated on merge permission, per the measured upstream rule. |
-| 27 | `Shift+x` → handleSelectRowWithShift | **Ported** | record_index.rs body keydown → `on_select_range` selects from the first selected row to this row. |
+| 26 | `x` → handleSelectRow (useRecordTableRowHotkeys) | **Ported** | record_index.rs grid keydown listener → `on_row_toggle` toggles the focused row; not gated on merge permission, per the measured upstream rule. |
+| 27 | `Shift+x` → handleSelectRowWithShift | **Ported** | record_index.rs grid keydown listener → `on_select_range` selects from the first selected row to this row. |
 | 28 | `ctrl/meta+Enter` → handleOpenRecordInSidePanel | **Ported** | record_index.rs row Enter activation opens the record route `/objects/{plural}/{id}` (side panel); ctrl/meta+Enter maps to the same destination. |
 | 29 | `Enter` → handleEnterRow | Covered | record_index.rs:624 `row_keydown_activates`. |
-| 30 | `Escape` → handleEscape (row) | **Ported** | record_index.rs body keydown → `on_reset_selection` (row-scoped). |
+| 30 | `Escape` → handleEscape (row) | **Ported** | record_index.rs grid keydown listener → `on_reset_selection`, drops the logical row focus and blurs the row. |
 | 31 | `Backspace,Delete` → (RecordTableCellHotkeysEffect) | N/A | No inline cell editing. |
 | 32 | `Enter` → (RecordTableCellHotkeysEffect) | N/A | Same. |
 | 33 | `Escape` → (RecordTableCellHotkeysEffect) | N/A | Same. |
@@ -67,10 +67,10 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 | 36 | `ArrowDown` → (useRecordTableCellFocusHotkeys) | N/A | Same. |
 | 37 | `ArrowLeft` → (useRecordTableCellFocusHotkeys) | N/A | Same. |
 | 38 | `ArrowRight` → (useRecordTableCellFocusHotkeys) | N/A | Same. |
-| 39 | `ArrowUp, shift+Enter, k` → (useRecordTableRowFocusHotkeys) | **Ported** | record_index.rs body keydown `grid_row_up` → `focus_adjacent_row(-1)`. |
-| 40 | `ArrowDown, j` → (useRecordTableRowFocusHotkeys) | **Ported** | `grid_row_down` → `focus_adjacent_row(+1)`. |
+| 39 | `ArrowUp, shift+Enter, k` → (useRecordTableRowFocusHotkeys) | **Ported** | record_index.rs grid keydown listener `grid_row_up` → moves the logical row focus up (clamped) and focuses the mounted row. |
+| 40 | `ArrowDown, j` → (useRecordTableRowFocusHotkeys) | **Ported** | `grid_row_down` → moves the logical row focus down (clamped) and focuses the mounted row. |
 | 41 | `ctrl+a, meta+a` → selectAllRows (useRecordTableSelectAllHotkeys) | **Ported** | `grid_select_all` → `on_select_all(!all_selected)`: a toggle, matching the measured upstream rule. |
-| 42 | `Escape` → resetRecordSelection (RecordSelectionEscapeHotkeyEffect) | **Ported** | `on_reset_selection` clears `selected_records`. |
+| 42 | `Escape` → resetRecordSelection (RecordSelectionEscapeHotkeyEffect) | **Ported** | `on_reset_selection` clears `selected_records`; the row focus is dropped too. |
 | 43 | `Enter` → (useDebouncedSetAndPersistViewName) | Covered | View forms submit on Enter (record_index.rs:2185, 2480). |
 | 44 | `Escape` → (ObjectFilterDropdownOptionSelect) | N/A | Filters are an inline bar (record_index.rs:2286 filter form), no option-select dropdown. |
 | 45 | `ctrl/meta+Enter` → (UpdateMultipleRecordsFooter) | N/A | No bulk-update-records surface. |
@@ -111,28 +111,21 @@ Status legend: **Ported** (added this branch) · **Covered** (existing Nudge beh
 
 ## Notes on the ported grid bindings
 
-- Focus scope matches upstream `useHotkeysOnFocusedElement`: the binding fires only when a
-  `.record-table-row` is the event target's closest row, and inner controls
-  (`input,button,a`) are excluded so typing in the checkbox/search is not stolen.
-- Row focus movement (`j`/`k`/arrow up/down) walks the mounted `.record-table-row` siblings with
-  `focus_adjacent_row`, which works across the virtualised window that is currently in the DOM.
-- `x`, `Shift+x`, `ctrl/meta+a` are **not** gated on `table_state.can_merge`: the upstream
-  measurement shows `x` selecting a record in a workspace where merge is unavailable, so the port
-  keeps selection independent from the merge permission. The merge action itself stays gated.
-- The selection count is shown in the grid pagination (`Showing 1 of 1 · 1 selected`) because the
-  selection checkbox column only renders when merge is available; upstream surfaces the same state
-  as `→ 1 selected` in the page header.
+- Focus scope mirrors upstream: the grid bindings live in a document-level `keydown` listener that
+  the record index owns, and they resolve the active row from the logical `focused_row` index that
+  `j` / `k` / the arrow keys move — the same shape as upstream's focus stack entry
+  `${recordTableId}-row-${rowIndex}`. The DOM focus follows the logical focus when the row is
+  mounted.
+- The listener stands down while an overlay is open (`front_ui::components::overlay_support::
+  has_open_overlay`) and while the event target is an editable element
+  (`command_menu::is_editable_event_target`), so dialogs, popovers, the command menu and typing in
+  the search box keep the keyboard.
+- Record selection is **not** gated on merge permission: the upstream measurement shows `x`
+  selecting a record in a workspace where merge is unavailable, so the port keeps selection
+  independent from the merge permission. The merge action itself stays gated.
 - `ctrl/meta+a` toggles: when every visible row is selected it clears the selection, matching the
   upstream `useSelectAllRows` behaviour measured above.
-
-### Known divergence (open)
-
-Upstream keeps the focused row in a **logical** focus stack, so `x` still applies to the focused
-row after the user clicks somewhere else on the page. Nudge uses DOM focus on the row (the rows
-carry `tabindex="0"`), so the row shortcuts require the row to hold DOM focus: after `j`/`k`/arrow
-or a row click they do, and after `Escape` (which blurs the row, mirroring upstream's dropped row
-focus) they do not until the row is focused again. Closing it needs a logical row-focus state in
-Nudge plus a grid-scoped document listener; it is not part of this batch.
+- `Escape` clears the selection, drops the logical row focus and blurs the row, like upstream.
 - `shift+x` uses the first selected visible row as the range anchor (Nudge does not track a
   last-focused row); the cap is `MAX_MERGE_RECORDS`.
 
@@ -141,11 +134,10 @@ Nudge plus a grid-scoped document listener; it is not part of this batch.
 Captured live against `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (read-only) with
 `tools/hotkey-capture.mjs --mode reference` on the `People` view (`All People`, one row
 `Bob Diaz`, columns Name/Emails/Created by/Company/Phones/Creation date/Job Title/Linkedin).
-Evidence: `rust/parity/ui/hotkey-capture-reference-2026-12-01.json`.
 
-Upstream focus scopes that this measurement exercises: `j` / `k` / `ArrowUp` / `ArrowDown` are
-registered at `PageFocusId.RecordIndex` (`RecordTableBodyFocusKeyboardEffect`), and `x` /
-`shift+x` / `ctrl+meta+Enter` / `Enter` / `Escape` are registered per row with the row focus id
+Upstream focus scopes this exercises: `j` / `k` / `ArrowUp` / `ArrowDown` are registered at
+`PageFocusId.RecordIndex` (`RecordTableBodyFocusKeyboardEffect`), and `x` / `shift+x` /
+`ctrl+meta+Enter` / `Enter` / `Escape` are registered per row with the row focus id
 `${recordTableId}-row-${rowIndex}` (`RecordTableRowHotkeyEffect` → `useRecordTableRowHotkeys`).
 The row focus is **logical**, not DOM focus: the browser's `activeElement` stays on `BODY` while
 the focused row is marked with `data-focused="true"`.
@@ -153,15 +145,15 @@ the focused row is marked with `data-focused="true"`.
 | Step | Upstream result |
 | --- | --- |
 | load | no focused row, no selection (`All People · 1`) |
-| `j` | row focus moves to index 0 (`data-focused="true"`); DOM focus unchanged |
-| `x` | row selected — page header switches to `→ 1 selected` |
+| `j` | row focus moves to index 0; DOM focus unchanged |
+| `x` | row selected — the page header switches to `→ 1 selected` |
 | `shift+x` | selection unchanged at 1 selected (range over a single record) |
 | `ctrl+a` | selection **cleared** — select-all is a toggle: with every visible row selected it deselects them |
 | `Escape` | row focus dropped (`data-focused` gone) and selection reset |
 | `ArrowDown` | with no focused row, focus jumps to row 0 |
 | `ArrowUp` | stays on row 0 — the row focus clamps, it does not wrap |
 | `k` | stays on row 0 — same clamp |
-| `x` | selection back to `→ 1 selected` (row focus survived the `Escape`/`ctrl+a` sequence) |
+| `x` | selection back to `→ 1 selected` |
 
 Two upstream rules this measurement settles, both applied to the port:
 
@@ -169,41 +161,60 @@ Two upstream rules this measurement settles, both applied to the port:
   merge is unavailable.
 - `ctrl+a` is a **toggle**, not "select all".
 
-## Verification (browser) — status
+## Verification (browser) — measured on both sides
 
-Harness: `rust/tools/hotkey-capture.mjs` (new; drives `openSession` from `ui-parity-cdp.mjs`,
-Chrome for Testing only), reference `http://127.0.0.1:3001` (read-only) vs the port served by a
-second `nudge-server` with `NUDGE_FRONTEND_DIST` pointed at the branch trunk bundle.
+Harness: `rust/tools/hotkey-capture.mjs` (new; a self-contained CDP driver that sends real key
+events with modifiers, signs in through the reference welcome gate, and records the selection
+count, the checked checkboxes, the focused row and the raw key per step). Chrome for Testing only.
 
-Measured result this batch: the harness runs end to end — sign-in, grid reached, `row.focus()`,
-synthetic `KeyboardEvent` dispatch, state read, and teardown all work. **The new shortcuts are not
-yet browser-confirmed**, because the parity workspace only exposes 1 `person` and 0 `companies`
-rows, and the grid selection bindings (`x` / `shift+x` / `ctrl+meta+a` / `Escape`) are gated on
-`table_state.can_merge`, which is false for this seed. A single non-mergeable row cannot show a
-selection or focus-nav delta, so the port capture was identical to the `:3000` main baseline and was
-discarded rather than stored as evidence.
+- Reference: `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (read-only) — capture
+  `rust/parity/ui/hotkey-capture-reference-2026-12-01.json`.
+- Port: a second `nudge-server` with `NUDGE_FRONTEND_DIST` pointed at the branch trunk bundle —
+  capture `rust/parity/ui/hotkey-capture-port-2026-12-01.json`.
 
-Confidence in the ported bindings therefore rests on the executable gates that are green:
-`cargo test -p nudge-front-app hotkeys` (8 matcher cases incl. `x` vs `shift+x`, `Enter` vs
-`shift/ctrl/meta+Enter`, `ctrl+a`), plus `cargo check`/`clippy -D warnings` on host and the
-`wasm32-unknown-unknown` target. No "ported and browser-verified" claim is made.
+Both runs drive the same `People` view with the same upstream names (`All People`, one row
+`Bob Diaz`) and the same ten-step sequence. Measured side by side:
 
-To complete the browser confirmation, seed ≥2 merge-eligible records for a user whose object
-permissions allow update, then:
+| Step | Reference (Twenty 2.61.0) | Port (feature/hotkeys) | Same |
+| --- | --- | --- | --- |
+| load | no selection, no focused row | no selection, no focused row | yes |
+| `j` | focused row 0 | focused row 0 | yes |
+| `x` | `1 selected` | `1 selected` | yes |
+| `shift+x` | `1 selected` | `1 selected` | yes |
+| `ctrl+a` | selection cleared (toggle) | selection cleared (toggle) | yes |
+| `Escape` | selection cleared, row focus dropped | selection cleared, row focus dropped | yes |
+| `ArrowDown` | focused row 0 | focused row 0 | yes |
+| `ArrowUp` | focused row 0 (clamped) | focused row 0 (clamped) | yes |
+| `k` | focused row 0 (clamped) | focused row 0 (clamped) | yes |
+| `x` | `1 selected` | `1 selected` | yes |
+
+The `checked` column differs (reference `0`, port `1`): Nudge renders the selection as a real
+`<input type="checkbox">` inside the row, Twenty does not. The selection itself — the `1 selected`
+counter, the focus index and the key that produced it — is identical on both sides.
+
+### Remaining limits
+
+- The port clamps the row focus like upstream, but when the target row is outside the mounted
+  virtualised window only the logical index moves; upstream also scrolls the row into view.
+- The port skips every grid shortcut while the event target is an editable element. Upstream lets
+  the page-scope `j` / `k` bindings fire inside inputs (`enableOnFormTags` defaults to true); Nudge
+  protects typing in the search box instead.
+
+Reproduce:
 
 ```
 cd rust
-bash tools/build-frontend.sh                     # or: (cd crates/front-app && trunk build)
-source /tmp/nudge-server.env
-NODE_PORT=3024 SERVER_URL=http://127.0.0.1:3024 FRONTEND_URL=http://localhost:3024 \
+(cd crates/front-app && trunk build)
+set -a; source /tmp/nudge-server.env; set +a
+NODE_PORT=3079 SERVER_URL=http://127.0.0.1:3079 FRONTEND_URL=http://localhost:3079 \
   NUDGE_FRONTEND_DIST=$PWD/crates/front-app/dist SKIP_MIGRATIONS=true \
   ~/.cargo-shared-target/debug/nudge-server &
 CHROME_BIN="$HOME/.cache/puppeteer/chrome/mac_arm-158.0.8127.88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" \
-  node tools/hotkey-capture.mjs --origin http://127.0.0.1:3024 \
+  node tools/hotkey-capture.mjs --mode nudge --origin http://127.0.0.1:3079 \
     --creds /tmp/nudge-parity-creds.json --route /objects/people \
-    --out parity/ui/hotkey-capture-port.json
+    --out parity/ui/hotkey-capture-port-2026-12-01.json
 ```
 
-A pass is `checked` rising after `x`/`ctrl-a` and falling to 0 after `Escape`, with
-`activeRowIndex` stepping on `j`/`ArrowDown` and `k`/`ArrowUp`.
-
+The reference creds file (`/tmp/nudge-ref-parity-creds.json`, mode 0600) holds only
+`origin`, `email` and `password`; the password is never printed and the reference database stays
+read only.
