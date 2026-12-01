@@ -3499,3 +3499,85 @@ a_filtered_page_connection_carries_the_count_the_separate_aggregate_returns`
 (the page connection reports the same filtered totalCount as a standalone
 aggregate, which is the invariant the grid round-trip question below depends on).
 
+### Round 3: the grid in the browser (2026-12-01)
+
+`rust/tools/perf-grid-scroll.mjs` drives the port app on `:3199` over CDP:
+`/objects/people`, 24 steps of 120px on the real scroll host, rAF frame
+intervals, a MutationObserver on `document.body`, the GraphQL round trips with
+their offset from navigation, and an optional `Emulation.setCPUThrottlingRate`.
+Artifacts: `rust/parity/performance/grid-people-port-t6-before.json` /
+`-t6-after.json` (6x CPU throttle) and `-t1-before.json` / `-t1-after.json`
+(unthrottled). The before captures were taken by rebuilding the bundle from
+`record_index.rs` at `1490159` - same harness, same server, same fixture.
+
+| measure (6x throttle) | before | after |
+| --- | --- | --- |
+| rows at the append step | 63 -> 21 | 63 -> 243 |
+| scroll position at that step | 840 -> 0, capped at 153 for the remaining 16 steps | 840 -> 960, reaches 2880 |
+| scroll host | `record-table-body record-table-skeleton-body`, scrollHeight 660 | `record-table-body`, scrollHeight 7920 |
+| skeleton rows at the end | 20 | 0 |
+| skeleton reappearances after first paint | 1 | 0 |
+| round trips during the scroll run | 0 (the second page never rendered) | 1 |
+| p50 / p95 frame ms | 16.7 / 16.7 | 16.7 / 16.8 |
+| worst frame / frames over 20ms | 33.4 / 1 | 433.3 / 4 |
+| long tasks | none | 259, 192, 55 ms |
+
+The append path wrote `loading` (`record_index.rs:1373` before this change), and
+`loading` is what the Show branch keys the skeleton on - so requesting page 2
+replaced the table body with `.record-table-skeleton-host`, destroyed every row
+node, reset `scrollTop` to 0 and pinned the host at 153px, which is why the
+before runs show the grid stuck and no second-page request completing. A
+separate `appending` signal now drives only the footer button
+(`crates/front-app/src/record_index.rs:792`, `:1363`, `:1373`, `:3019`) and the
+table stays mounted. The 433ms frame and the long tasks are the single commit
+of 180 appended rows at 6x throttle, i.e. work that previously never landed;
+unthrottled the same commit is a 50ms frame, one frame over 20ms, no long task.
+
+Scrolling itself is free in both bundles: p50 16.7ms at throttle 1 and 6x, and
+zero DOM mutations in all 23 non-append steps - `<For>` is keyed by row index so
+the row nodes are reused. The per-scroll `virtual_rows` clone and the per-cell
+`record.clone()` are therefore not the measured cost and were left alone.
+
+Mount round trips stay at 14 requests, of which the grid data is 2
+`FindManyPeople` + 2 `AggregatePeople`: the duplicate pair comes from the
+unconditional `revision` bump after stream registration, not from a missing
+count cache. The reference asks the same two shapes per view change
+(`useGetRecordIndexTotalCount.ts:59` -> `useAggregateRecords.ts:54`), so the
+aggregate is not removable without diverging from it. What was fixed is the
+ordering: the page and the count now start in the same tick
+(`crates/front-app/src/record_index.rs:1043`, `:1067`), which is measurable on
+the wire as the FindMany -> Aggregate offset 21ms -> 0ms at 6x and 12ms -> 0ms
+unthrottled (duplicate pair 22ms -> 0ms and 10ms -> 0ms). The refresh triggered
+by that second pair no longer clears the grid when the inputs are unchanged
+(`crates/front-app/src/record_index.rs:357`, `:897`), which is the `skeleton
+reappearances 1 -> 0` row above;
+`record_index::tests::load_signature_only_moves_when_a_query_input_moves` pins
+the signature contract.
+
+Open tasks left by this round:
+
+- Reference-scale latency comparison: the parity reference workspace carries one
+  person row, so a row-count matched p50 against `:3001` needs either an
+  approved write to it or a browser login; neither is available under the
+  read-only rule. Port-side numbers only.
+- `int4[]` columns decode to an error instead of a JSON array
+  (`crates/server/src/query/runner/base.rs:1348` handles `text[]`/`uuid[]`/`int8[]`);
+  pre-existing, the probe arm was dropped from the new test rather than changing
+  behaviour.
+- Pool shape: `pg_pool_max_connections=10` with sqlx's default
+  `test_before_acquire=true` (`crates/server/src/state.rs:29-41`) is outside this
+  lane's ownership; the 8-worker tail is where it would show.
+- Three access-predicate awaits in `crates/server/src/query/runner/find_many.rs`
+  run sequentially because the compiled parameter names depend on their order.
+- The duplicate `FindManyPeople` + `AggregatePeople` pair per mount: stream
+  registration bumps `revision` unconditionally
+  (`crates/front-app/src/record_index.rs:1335`). Removing the bump means ordering
+  registration before the first fetch, which is SSE-correctness territory owned
+  by the bulk-events code.
+- The board append path is unmeasured: `load_more_group`
+  (`crates/front-app/src/record_index.rs:1408`) keeps its own `kanban_more_group`
+  marker and never writes `loading`, so the table blanking cannot recur there,
+  but the profiler only drives `/objects/people`.
+- `ObjectModel` is cloned per request in the runner; an `Arc` would cut the
+  allocator share the CPU profile still attributes to clones.
+

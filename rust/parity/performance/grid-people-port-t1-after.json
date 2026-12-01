@@ -1,0 +1,301 @@
+{
+ "measuredAt": "2026-12-01T14:21:24.065Z",
+ "label": "port-append-fix-throttle1",
+ "origin": "http://127.0.0.1:3199",
+ "path": "/objects/people",
+ "cpuThrottleRate": 1,
+ "viewport": [
+  1440,
+  757,
+  1
+ ],
+ "initialLoad": {
+  "requests": 14,
+  "operations": [
+   {
+    "operation": "query",
+    "offsetMs": 155
+   },
+   {
+    "operation": "PublicWorkspaceData",
+    "offsetMs": 155
+   },
+   {
+    "operation": "query",
+    "offsetMs": 155
+   },
+   {
+    "operation": "query",
+    "offsetMs": 155
+   },
+   {
+    "operation": "FindAllViews",
+    "offsetMs": 245
+   },
+   {
+    "operation": "FindFieldsWidgetViews",
+    "offsetMs": 253
+   },
+   {
+    "operation": "FindTableWidgetViews",
+    "offsetMs": 254
+   },
+   {
+    "operation": "query",
+    "offsetMs": 260
+   },
+   {
+    "operation": "FindManyPeople",
+    "offsetMs": 261
+   },
+   {
+    "operation": "AggregatePeople",
+    "offsetMs": 261
+   },
+   {
+    "operation": "onEventSubscription",
+    "offsetMs": 286
+   },
+   {
+    "operation": "AddQueryToEventStream",
+    "offsetMs": 297
+   },
+   {
+    "operation": "FindManyPeople",
+    "offsetMs": 304
+   },
+   {
+    "operation": "AggregatePeople",
+    "offsetMs": 304
+   }
+  ],
+  "firstDataRowAtMs": 520,
+  "skeletonReappearances": 0,
+  "maxRows": 63
+ },
+ "scroll": {
+  "steps": [
+   {
+    "step": 0,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 120,
+    "scrollEvents": 1
+   },
+   {
+    "step": 1,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 240,
+    "scrollEvents": 1
+   },
+   {
+    "step": 2,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 360,
+    "scrollEvents": 1
+   },
+   {
+    "step": 3,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 480,
+    "scrollEvents": 1
+   },
+   {
+    "step": 4,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 600,
+    "scrollEvents": 1
+   },
+   {
+    "step": 5,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 720,
+    "scrollEvents": 1
+   },
+   {
+    "step": 6,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 63,
+    "scrollTop": 840,
+    "scrollEvents": 1
+   },
+   {
+    "step": 7,
+    "mutations": 184,
+    "addedNodes": 180,
+    "rows": 243,
+    "scrollTop": 960,
+    "scrollEvents": 1
+   },
+   {
+    "step": 8,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1080,
+    "scrollEvents": 1
+   },
+   {
+    "step": 9,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1200,
+    "scrollEvents": 1
+   },
+   {
+    "step": 10,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1320,
+    "scrollEvents": 1
+   },
+   {
+    "step": 11,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1440,
+    "scrollEvents": 1
+   },
+   {
+    "step": 12,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1560,
+    "scrollEvents": 1
+   },
+   {
+    "step": 13,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1680,
+    "scrollEvents": 1
+   },
+   {
+    "step": 14,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1800,
+    "scrollEvents": 1
+   },
+   {
+    "step": 15,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 1920,
+    "scrollEvents": 1
+   },
+   {
+    "step": 16,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2040,
+    "scrollEvents": 1
+   },
+   {
+    "step": 17,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2160,
+    "scrollEvents": 1
+   },
+   {
+    "step": 18,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2280,
+    "scrollEvents": 1
+   },
+   {
+    "step": 19,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2400,
+    "scrollEvents": 1
+   },
+   {
+    "step": 20,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2520,
+    "scrollEvents": 1
+   },
+   {
+    "step": 21,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2640,
+    "scrollEvents": 1
+   },
+   {
+    "step": 22,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2760,
+    "scrollEvents": 1
+   },
+   {
+    "step": 23,
+    "mutations": 0,
+    "addedNodes": 0,
+    "rows": 243,
+    "scrollTop": 2880,
+    "scrollEvents": 1
+   }
+  ],
+  "stepPixels": 120,
+  "requestsDuringScroll": 1
+ },
+ "frameTiming": {
+  "frames": 201,
+  "meanFrameMs": 16.83,
+  "p50FrameMs": 16.7,
+  "p95FrameMs": 16.8,
+  "maxFrameMs": 50,
+  "framesOver20Ms": 1,
+  "longTasks": [],
+  "mutations": 184,
+  "addedNodes": 180,
+  "topCreatedTags": [
+   [
+    "div",
+    180
+   ]
+  ],
+  "scrollTop": 2880,
+  "scrollEvents": 24,
+  "scrollHost": {
+   "className": "record-table-body",
+   "scrollHeight": 7920,
+   "clientHeight": 507
+  },
+  "skeletonRows": 0,
+  "rowElements": 243,
+  "cellElements": 2171
+ }
+}
