@@ -45,6 +45,7 @@ use crate::auth::error::AuthError;
 use crate::auth::error::{
     AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE, AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
 };
+use crate::auth::middleware::parse_bearer_scheme;
 use crate::auth::middleware::AuthContext;
 use crate::events::EventStreamRegistry;
 use crate::metadata::api::errors::GraphQlError;
@@ -674,8 +675,7 @@ fn has_bearer_token(headers: &HeaderMap) -> bool {
     headers
         .get(axum::http::header::AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .is_some_and(|token| !token.is_empty())
+        .is_some_and(|value| parse_bearer_scheme(value).is_some())
 }
 
 #[cfg(test)]
@@ -755,6 +755,23 @@ mod tests {
             "Bearer token".parse().unwrap(),
         );
         assert!(has_bearer_token(&signed));
+
+        let mut lowercase = HeaderMap::new();
+        lowercase.insert(
+            axum::http::header::AUTHORIZATION,
+            "bearer token".parse().unwrap(),
+        );
+        assert!(
+            has_bearer_token(&lowercase),
+            "the upstream extractor matches the scheme case-insensitively"
+        );
+
+        let mut basic = HeaderMap::new();
+        basic.insert(
+            axum::http::header::AUTHORIZATION,
+            "Basic dXNlcjpwYXNz".parse().unwrap(),
+        );
+        assert!(!has_bearer_token(&basic));
     }
 
     #[test]
