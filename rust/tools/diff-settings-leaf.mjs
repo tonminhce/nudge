@@ -6,7 +6,7 @@ const routes = (process.env.LEAF_DIFF_ROUTES ?? 'settings-profile,settings-commu
 
 const num = (value) => Number.parseFloat(String(value ?? '').replace(/px$/, '')) || 0;
 const leftOf = (page) => {
-  const nodes = (page?.leafModel ?? []).filter((l) => l.rect?.w > 0 && !(l.rect.x === 0 && l.rect.y === 0));
+  const nodes = (page?.leafModel ?? []).filter((l) => l.rect?.w > 1 && !(l.rect.x === 0 && l.rect.y === 0));
   return nodes.length ? Math.min(...nodes.map((l) => l.rect.x)) : 0;
 };
 const styleDelta = (a, b) => {
@@ -19,7 +19,12 @@ const styleDelta = (a, b) => {
   }
   return out;
 };
-const keyOf = (node) => `${node.kind}::${(node.text ?? '').trim().toLowerCase()}::${node.href ?? ''}::${node.inputType ?? ''}`;
+const hrefKey = (href) =>
+  (href ?? '')
+    .split('?')[0]
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>')
+    .replace(/[0-9a-f]{16,}/gi, '<id>');
+const keyOf = (node) => `${node.kind}::${(node.text ?? '').trim().toLowerCase()}::${hrefKey(node.href)}::${node.inputType ?? ''}`;
 const index = (page) => {
   const map = new Map();
   for (const node of page?.leafModel ?? []) {
