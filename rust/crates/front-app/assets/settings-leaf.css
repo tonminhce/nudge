@@ -680,6 +680,7 @@ a.settings-card {
   height: 1px;
   margin: 0;
   opacity: 0;
+  font: revert;
 }
 
 .appearance-caption {
@@ -951,4 +952,5 @@ a.settings-card {
   height: 1px;
   margin: -1px;
   opacity: 0;
+  font: revert;
 }

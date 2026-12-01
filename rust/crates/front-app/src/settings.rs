@@ -1498,7 +1498,9 @@ fn EnterpriseChoice() -> impl IntoView {
                 type="radio"
                 name="appearance"
                 value=SALESFARCE_VALUE
-                disabled=true
+                aria-disabled="true"
+                tabindex="-1"
+                on:click=move |ev| ev.prevent_default()
             />
             <span class="appearance-caption">{SALESFARCE_VALUE}</span>
         </label>
