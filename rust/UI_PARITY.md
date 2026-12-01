@@ -1398,3 +1398,15 @@ Open items this lane does not close:
 - The `:3000` server redirects sign-in to the reference origin (`ws-…localhost:3001`), so
   port captures must use a second server with `NUDGE_FRONTEND_DIST` and the private
   `nudge_objects_plane_dom` DB copy, as in the objects-plane lane recipe.
+
+### File-attachment replay status (2026-12-01)
+
+Landed on main via `3ee21c1`: every core.file lifecycle write now bumps `"updatedAt" = now()`
+(claim/detach/destroy tombstones in query/runner/files_field_sync.rs, upload completion and both
+cancellation claims in file/upload.rs), matching upstream TypeORM `@UpdateDateColumn`; asserted in
+the files-field, completion and tombstone-survival DB tests (12+12 green on the harness DB).
+Still to replay from `feature/file-attachment-hardening-gpt` (`a7b2ccb`) - the session that owned
+this analysis died before finishing: the record-destroy deletion queueing (`FilesFieldDeletionListener`
+equivalent), the AppTarball OAuth-only upload guard, and the pendingUploadExpiresAt concept in
+file/upload.rs. Main already supersedes: principal-kind in permissions/context, abortFileUpload and
+the files-field URL enrichment. A retry lane must continue from the branch diff with this split.
