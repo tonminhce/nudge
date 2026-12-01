@@ -7,15 +7,12 @@ use uuid::Uuid;
 
 use super::errors::GraphQlError;
 use super::events::publish_metadata_event;
-use super::handlers::list_ordered_page_with_options;
 use super::service::command_menu_item_dto;
 use super::service::format_timestamp;
 use super::service::CommandMenuItemRow;
 use super::service::OperationContext;
 use crate::events::gate::MetadataEventType;
 use crate::permissions::current_user_workspace_permissions_for_auth;
-
-const MAX_MENU_PAGE_SIZE: i64 = 1000;
 
 const COMMAND_MENU_ITEM_COLUMNS: &str = concat!(
     "id, label, \"shortLabel\" AS short_label, icon, \"isPinned\" AS is_pinned, ",
@@ -60,16 +57,6 @@ const NAVIGATION_MENU_ITEM_COLUMNS: &str = concat!(
     "\"universalIdentifier\" AS universal_identifier, type::text AS item_type, ",
     "\"isActive\" AS is_active, \"createdAt\" AS created_at, \"updatedAt\" AS updated_at"
 );
-
-const NAVIGATION_MENU_ITEM_FILTER_FIELDS: &[(&str, &str, &str)] = &[
-    ("id", "id", "uuid"),
-    ("isActive", "isActive", "boolean"),
-    ("type", "type", "enum"),
-    ("parentId", "parentId", "uuid"),
-    ("targetObjectMetadataId", "targetObjectMetadataId", "uuid"),
-    ("viewId", "viewId", "uuid"),
-    ("userWorkspaceId", "userWorkspaceId", "uuid"),
-];
 
 const NAVIGATION_MENU_ITEM_TYPES: &[&str] = &[
     "VIEW",
@@ -667,16 +654,17 @@ async fn reset_command_menu_item(ctx: &OperationContext<'_>) -> Result<Value, Gr
 }
 
 async fn list_navigation_menu_items(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    list_ordered_page_with_options(
-        ctx,
-        "navigationMenuItem",
-        NAVIGATION_MENU_ITEM_COLUMNS,
-        NAVIGATION_MENU_ITEM_FILTER_FIELDS,
-        MAX_MENU_PAGE_SIZE,
-        navigation_menu_item_dto,
-        false,
-    )
+    let rows: Vec<NavigationMenuItemRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {NAVIGATION_MENU_ITEM_COLUMNS} FROM core.\"navigationMenuItem\" \
+         WHERE \"workspaceId\" = $1 ORDER BY position, id"
+    )))
+    .bind(ctx.workspace_id)
+    .fetch_all(&ctx.state.core_pool)
     .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    Ok(Value::Array(
+        rows.iter().map(navigation_menu_item_dto).collect(),
+    ))
 }
 
 async fn fetch_navigation_menu_item(
