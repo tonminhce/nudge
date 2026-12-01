@@ -32,6 +32,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         "frontComponents" if ctx.is_query => front_components(ctx).await,
         "findManyLogicFunctions" if ctx.is_query => find_many_logic_functions(ctx).await,
         "myConnectedAccounts" if ctx.is_query => my_connected_accounts(ctx).await,
+        "currentUserSessions" if ctx.is_query => current_user_sessions(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{}\" on type.",
             ctx.selection.name
@@ -127,6 +128,70 @@ struct ConnectedAccountRow {
     connection_parameters: Option<Value>,
     created_at: chrono::DateTime<chrono::Utc>,
     updated_at: chrono::DateTime<chrono::Utc>,
+}
+
+#[derive(Debug, FromRow)]
+struct UserSessionRow {
+    id: Uuid,
+    workspace_id: Option<Uuid>,
+    auth_provider: String,
+    is_impersonating: bool,
+    user_agent: Option<String>,
+    ip_address: Option<String>,
+    country: Option<String>,
+    region: Option<String>,
+    city: Option<String>,
+    created_at: chrono::DateTime<chrono::Utc>,
+    last_active_at: chrono::DateTime<chrono::Utc>,
+    expires_at: chrono::DateTime<chrono::Utc>,
+}
+
+async fn current_user_sessions(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
+    let rows: Vec<UserSessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(
+        "SELECT id, \"workspaceId\" AS workspace_id, \"authProvider\" AS auth_provider, \
+         \"isImpersonating\" AS is_impersonating, \"userAgent\" AS user_agent, \
+         \"ipAddress\" AS ip_address, country, region, city, \
+         \"createdAt\" AS created_at, \"lastActiveAt\" AS last_active_at, \
+         \"expiresAt\" AS expires_at \
+         FROM core.\"userSession\" \
+         WHERE \"userId\" = $1 AND \"workspaceId\" = $2 AND \"revokedAt\" IS NULL \
+         ORDER BY \"lastActiveAt\" DESC, id",
+    ))
+    .bind(user_id)
+    .bind(ctx.workspace_id)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(Value::Array(
+        rows.iter()
+            .enumerate()
+            .map(|(index, row)| {
+                json!({
+                    "__typename": "UserSession",
+                    "id": row.id.to_string(),
+                    "workspaceId": row.workspace_id.map(|id| id.to_string()),
+                    "authProvider": row.auth_provider,
+                    "isImpersonating": row.is_impersonating,
+                    "userAgent": row.user_agent,
+                    "ipAddress": row.ip_address,
+                    "country": row.country,
+                    "region": row.region,
+                    "city": row.city,
+                    "createdAt": format_timestamp(row.created_at),
+                    "lastActiveAt": format_timestamp(row.last_active_at),
+                    "expiresAt": format_timestamp(row.expires_at),
+                    "isCurrent": index == 0,
+                })
+            })
+            .collect(),
+    ))
 }
 
 async fn minimal_metadata(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -630,6 +695,82 @@ mod collection_tests {
         )
         .await;
         assert_eq!(codes, vec!["UNAUTHENTICATED".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn current_user_sessions_return_the_reference_user_session_shape() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let user_id = fx.auth.user_id.expect("fixture user");
+        let now = chrono::Utc::now();
+
+        async fn seed_session(
+            pool: &sqlx::PgPool,
+            owner: Uuid,
+            workspace_id: Uuid,
+            agent: &str,
+            back: chrono::Duration,
+            revoked: bool,
+            now: chrono::DateTime<chrono::Utc>,
+        ) {
+            sqlx::query(
+                "INSERT INTO core.\"userSession\" \
+                 (id, \"tokenHash\", \"userId\", \"workspaceId\", \"authProvider\", \
+                  \"isImpersonating\", \"userAgent\", \"ipAddress\", country, region, city, \
+                  \"expiresAt\", \"lastActiveAt\", \"revokedAt\") \
+                 VALUES ($1, $2, $3, $4, 'Password', false, $5, '10.0.0.1', \
+                         'US', 'CA', 'SF', $6, $7, $8)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(format!("hash-{agent}-{}", Uuid::new_v4().simple()))
+            .bind(owner)
+            .bind(workspace_id)
+            .bind(agent)
+            .bind(now + chrono::Duration::days(1))
+            .bind(now - back)
+            .bind(if revoked { Some(now) } else { None::<chrono::DateTime<chrono::Utc>> })
+            .execute(pool)
+            .await
+            .expect("insert session");
+        }
+
+        let pool = &fx.state.core_pool;
+        seed_session(pool, user_id, fx.workspace_id, "UA-old", chrono::Duration::hours(2), false, now).await;
+        seed_session(pool, user_id, fx.workspace_id, "UA-new", chrono::Duration::zero(), false, now).await;
+        seed_session(pool, user_id, fx.workspace_id, "UA-gone", chrono::Duration::zero(), true, now).await;
+
+        let other_user = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.user (id, email, \"passwordHash\", \"isEmailVerified\") VALUES ($1, $2, 'x', true)")
+            .bind(other_user)
+            .bind(format!("other-{}@example.test", other_user.simple()))
+            .execute(pool)
+            .await
+            .expect("insert other user");
+        seed_session(pool, other_user, fx.workspace_id, "UA-other", chrono::Duration::zero(), false, now).await;
+
+        let (data, codes) = run(
+            &fx,
+            "query { currentUserSessions { __typename id isCurrent authProvider isImpersonating userAgent ipAddress country region city workspaceId createdAt lastActiveAt expiresAt } }",
+            json!({}),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let sessions = data["currentUserSessions"].as_array().expect("sessions array");
+        assert_eq!(sessions.len(), 2, "revoked and other-user rows are filtered out");
+
+        assert_eq!(sessions[0]["__typename"], "UserSession");
+        assert_eq!(sessions[0]["userAgent"], "UA-new");
+        assert_eq!(sessions[0]["isCurrent"], true);
+        assert_eq!(sessions[1]["userAgent"], "UA-old");
+        assert_eq!(sessions[1]["isCurrent"], false);
+        assert_eq!(sessions[0]["authProvider"], "Password");
+        assert_eq!(sessions[0]["isImpersonating"], false);
+        assert_eq!(sessions[0]["country"], "US");
+        assert_eq!(sessions[0]["workspaceId"], fx.workspace_id.to_string());
+        assert!(sessions[0]["id"].is_string());
+        assert!(sessions[0]["createdAt"].is_string());
+        assert!(sessions[0]["expiresAt"].is_string());
     }
 }
 

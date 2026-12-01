@@ -9,6 +9,7 @@ pub mod input;
 pub mod menus;
 pub mod page_layouts;
 pub mod roles;
+pub mod selection;
 pub mod service;
 #[cfg(test)]
 pub(crate) mod test_support;
@@ -174,6 +175,7 @@ async fn execute_metadata_request(
     mut parts: axum::http::request::Parts,
     body: GraphqlRequestBody,
 ) -> Response {
+    let raw_query = body.query.clone().unwrap_or_default();
     let execution_request = match parse_request(body) {
         Ok(execution_request) => execution_request,
         Err(error) => {
@@ -202,6 +204,16 @@ async fn execute_metadata_request(
                 }]
             }),
         );
+    }
+    if selection::is_validated_root(&selected.field.name) {
+        let outcome = selection::validate(&selected.field, selected.kind, &raw_query);
+        if !outcome.errors.is_empty() {
+            return graphql_json_response(
+                selection::response_status(outcome.coerce),
+                &parts.headers,
+                error_payload(&outcome.errors),
+            );
+        }
     }
     if handlers::is_public_metadata_root_field(&selected.field.name) {
         let payload =
@@ -491,6 +503,7 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "frontComponents"
             | "findManyLogicFunctions"
             | "myConnectedAccounts"
+            | "currentUserSessions"
             | handlers::CHECK_USER_EXISTS_FIELD
             | handlers::GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD
             | handlers::TRACK_ANALYTICS_FIELD
