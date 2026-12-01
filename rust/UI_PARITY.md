@@ -47,6 +47,49 @@ tolerance is zero; branding/text substitutions must be explicit.
     source/raw SVG because the production bundle does not export those components.
 - Status: `VERIFIED` for the icon catalog; component/page interaction parity remains open.
 
+### Icon colour and behavioural states
+
+Reference swept live through CDP (mouse + keyboard dispatched so Chrome applies
+`:hover`/`:focus-visible`) on `ws-…localhost:3001`, cross-checked against the
+upstream styled source (`Button.module.scss`, `IconButton.module.scss`,
+`NavigationDrawerItem.tsx`, `focus-ring` mixin). The port baseline was swept on
+`:3000` before and after injecting the edited `icon-states.css`. Evidence and the
+full per-icon table: `parity/icons/icon-states-audit-2026-12-01.md`,
+`parity/icons/reference-states-2026-12-01.json`,
+`parity/icons/port-states-{before,after}-2026-12-01.json`.
+
+Icon foreground does not shift on hover/active/focus for icon buttons — only the
+button background and the focus outline change; object-hue icons keep their hue.
+
+- Icon-button `:focus-visible` ring: reference 2px solid `--t-color-blue` on 19
+  focusable icon buttons; the port was on the UA `1px auto` ring and now emits
+  the 2px blue ring (8 → 16 ringed elements live after the change, re-captured
+  against the rebuilt/seeded parity DB) —
+  `icon-states.css:15,48,52`.
+- `icon-states.css` now mirrors the upstream variant×colour matrix that was
+  partial before: danger non-solid `:hover` corrected to `--t-background-danger`
+  with `:active` `--t-color-red3` added, success non-solid `:hover`/`:active`
+  (`--t-color-green3`/`--t-color-green4`) added, solid accent/danger/success
+  backgrounds and hover/active ramps added, and the round-solid-accent `:disabled`
+  override (`--t-font-color-tertiary` + `--t-background-quaternary`) added.
+- `icons/color.rs` gained the `FONT_INVERTED` token and an
+  `icon_button_foreground(variant, colour)` mapping with the `ICON_BUTTON_FOREGROUND`
+  matrix, pinned by `icon_button_foreground_matches_the_state_matrix` and
+  `icon_button_states_never_shift_the_glyph_foreground` so the CSS mapping cannot
+  drift. The colour map is test-only (render-neutral); the only render-affecting
+  edit is `icon-states.css`.
+- Record-chip / object-hue mapping re-checked (`person → blue → --t-color-blue10`)
+  and left consistent with the `record-chip-hue` lane.
+- Open (outside owned files): drawer **utility** nav icons bake the object-hue
+  token in `crates/front-app/src/layout.rs:39` (`navigation_icon`) instead of
+  `currentColor`, so the reference secondary→primary nav-icon hover
+  (`NavigationDrawerItem.tsx` `StyledItem:hover`) is not reproduced; the
+  `.drawer-item` cascade in `crates/front-app/assets/style.css:316-318` is
+  otherwise correct. Coloured-solid icon buttons force white upstream but use
+  `--t-font-color-inverted` (correct in light, dark residual) and none render on
+  the audited routes. Upstream gates `:hover` behind `@media (hover:hover)`; the
+  port applies it unconditionally (no pointer-side difference, verified live).
+
 ## Remaining UI units
 
 ### U1: production overlays and navigation
