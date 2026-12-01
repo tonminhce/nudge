@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2026-12-01T05:40:52.388Z",
+  "query": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+  "results": [
+    {
+      "origin": "http://127.0.0.1:3027",
+      "heading": "Welcome, Nudge.",
+      "badgeGlyph": "N",
+      "badgeColor": "color(display-p3 0.335 0.165 0.132)",
+      "badgeBackground": "color(display-p3 0.996 0.868 0.835)",
+      "servedDisplayName": "Nudge",
+      "nameMatchesPublicData": true
+    },
+    {
+      "origin": "http://ws-6y4s8vm9wbth3ophma5v3lsoj.localhost:3027",
+      "heading": "Welcome, Drawer Parity.",
+      "badgeGlyph": "D",
+      "badgeColor": "color(display-p3 0.234 0.132 0.363)",
+      "badgeBackground": "color(display-p3 0.937 0.888 0.981)",
+      "servedDisplayName": "Drawer Parity",
+      "nameMatchesPublicData": true
+    },
+    {
+      "origin": "http://ws-5dccbgbeh17we2ny6h32xc2lc.localhost:3027",
+      "heading": "Welcome, My Workspace.",
+      "badgeGlyph": "M",
+      "badgeColor": "color(display-p3 0.352 0.111 0.221)",
+      "badgeBackground": "color(display-p3 0.975 0.866 0.904)",
+      "servedDisplayName": "My Workspace",
+      "nameMatchesPublicData": true
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "capturedAt": "2026-12-01T05:42:30.658Z",
+  "reference": {
+    "pageUrl": "http://127.0.0.1:3001/welcome",
+    "footerText": "Privacy Policy • Terms of Service",
+    "links": [
+      {
+        "text": "Privacy Policy",
+        "href": "https://twenty.com/privacy-policy",
+        "resolved": "https://twenty.com/privacy-policy",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": false
+      },
+      {
+        "text": "Terms of Service",
+        "href": "https://twenty.com/terms",
+        "resolved": "https://twenty.com/terms",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": false
+      }
+    ],
+    "routes": [
+      {
+        "text": "Privacy Policy",
+        "resolved": "https://twenty.com/privacy-policy",
+        "opened": "new-tab-external"
+      },
+      {
+        "text": "Terms of Service",
+        "resolved": "https://twenty.com/terms",
+        "opened": "new-tab-external"
+      }
+    ]
+  },
+  "nudge": {
+    "pageUrl": "http://ws-5dccbgbeh17we2ny6h32xc2lc.localhost:3027/welcome",
+    "footerText": "Privacy Policy • Terms of Service",
+    "links": [
+      {
+        "text": "Privacy Policy",
+        "href": "https://twenty.com/privacy-policy",
+        "resolved": "https://twenty.com/privacy-policy",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": false
+      },
+      {
+        "text": "Terms of Service",
+        "href": "https://twenty.com/terms",
+        "resolved": "https://twenty.com/terms",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "sameOrigin": false
+      }
+    ],
+    "routes": [
+      {
+        "text": "Privacy Policy",
+        "resolved": "https://twenty.com/privacy-policy",
+        "opened": "new-tab-external"
+      },
+      {
+        "text": "Terms of Service",
+        "resolved": "https://twenty.com/terms",
+        "opened": "new-tab-external"
+      }
+    ]
+  }
+}

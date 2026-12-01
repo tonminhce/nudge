@@ -193,10 +193,13 @@ mod tests {
         let markup = include_str!("auth.rs");
         assert!(shared.contains(".auth-brand { position: static; width: 48px; height: 80px;"));
         assert!(shared.contains(".auth-brand-inner { position: relative; inset: 0px; width: 48px;"));
-        assert!(markup.contains("let badge_name = \"Nudge\".to_string();"));
-        assert!(markup.contains("let badge_seed = workspace_badge_seed(\"Nudge\");"));
-        assert!(markup.contains("name=badge_name"));
-        assert!(markup.contains("color_seed=badge_seed"));
+        assert!(markup
+            .contains("let workspace_name = RwSignal::new(FALLBACK_WORKSPACE_NAME.to_string());"));
+        assert!(markup.contains("if let Ok(display_name) = fetch_public_workspace_name().await {"));
+        assert!(markup.contains("name=display_name.clone()"));
+        assert!(markup.contains("color_seed=workspace_badge_seed(&display_name)"));
+        assert!(markup.contains("welcome_heading(&workspace_name.get())"));
+        assert!(markup.contains("\"workspaceDisplayName\": display_name,"));
         assert!(shared.contains(".auth-heading-inner { margin: 16px 0; }"));
         assert!(shared.contains(".auth-form-wrap { display: flex; width: 100%;"));
         assert!(shared.contains(".auth-form-inner { width: 100%; margin: 16px 0 32px; }"));

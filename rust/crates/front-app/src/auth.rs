@@ -59,6 +59,22 @@ fn workspace_badge_seed(display_name: &str) -> String {
     get_avatar_initial(display_name)
 }
 
+pub const FALLBACK_WORKSPACE_NAME: &str = "Nudge";
+pub const PRIVACY_POLICY_HREF: &str = "https://twenty.com/privacy-policy";
+pub const TERMS_OF_SERVICE_HREF: &str = "https://twenty.com/terms";
+
+fn welcome_heading(display_name: &str) -> String {
+    format!("Welcome, {display_name}.")
+}
+
+fn public_workspace_display_name(response: &serde_json::Value) -> Option<String> {
+    response["getPublicWorkspaceDataByDomain"]["displayName"]
+        .as_str()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(ToString::to_string)
+}
+
 #[component]
 pub fn AuthPage() -> impl IntoView {
     let auth = expect_context::<AuthState>();
@@ -72,6 +88,15 @@ pub fn AuthPage() -> impl IntoView {
     let error = RwSignal::new(None::<String>);
     let loading = RwSignal::new(false);
     let notice = RwSignal::new(None::<String>);
+    let workspace_name = RwSignal::new(FALLBACK_WORKSPACE_NAME.to_string());
+
+    Effect::new(move |_| {
+        crate::app::spawn_scoped(async move {
+            if let Ok(display_name) = fetch_public_workspace_name().await {
+                workspace_name.set(display_name);
+            }
+        });
+    });
 
     let submit = move || match step.get() {
         AuthStep::Email => {
@@ -99,13 +124,14 @@ pub fn AuthPage() -> impl IntoView {
             let email_value = email.get();
             let password_value = password.get();
             let exists = user_exists.get();
+            let display_name = workspace_name.get();
             let auth = auth.clone();
             let navigate = navigate.clone();
             error.set(None);
             loading.set(true);
             crate::app::spawn_scoped(async move {
                 let result = match auth_mode(exists) {
-                    AuthMode::SignUp => sign_up(&email_value, &password_value).await,
+                    AuthMode::SignUp => sign_up(&email_value, &password_value, &display_name).await,
                     AuthMode::SignIn => sign_in(&email_value, &password_value).await,
                 };
                 match result {
@@ -147,9 +173,6 @@ pub fn AuthPage() -> impl IntoView {
         email_input_ref.get().map(|element| element.focus());
     });
 
-    let badge_name = "Nudge".to_string();
-    let badge_seed = workspace_badge_seed("Nudge");
-
     view! {
         <div class="auth-layout">
             <section
@@ -161,17 +184,22 @@ pub fn AuthPage() -> impl IntoView {
                             <div class="auth-logo-mark"></div>
                         </a>
                         <div class="auth-workspace-badge-wrap" style="text-align: start">
-                            <Avatar
-                                class="auth-workspace-badge"
-                                name=badge_name
-                                color_seed=badge_seed
-                                size=AvatarSize::Lg
-                                shape=AvatarShape::Square
-                            />
+                            {move || {
+                                let display_name = workspace_name.get();
+                                view! {
+                                    <Avatar
+                                        class="auth-workspace-badge"
+                                        name=display_name.clone()
+                                        color_seed=workspace_badge_seed(&display_name)
+                                        size=AvatarSize::Lg
+                                        shape=AvatarShape::Square
+                                    />
+                                }
+                            }}
                         </div>
                     </div>
                 </div>
-                <div class="auth-heading"><div class="auth-heading-inner"><div class="auth-heading-text" data-duration="normal">"Welcome, Nudge."</div></div></div>
+                <div class="auth-heading"><div class="auth-heading-inner"><div class="auth-heading-text" data-duration="normal">{move || welcome_heading(&workspace_name.get())}</div></div></div>
                 <div class="auth-form-wrap">
                     <div class="auth-form-inner">
                         <form class="auth-form" on:submit=move |event| {
@@ -284,9 +312,9 @@ pub fn AuthPage() -> impl IntoView {
                 </Show>
                 <Show when=move || step.get() == AuthStep::Email fallback=|| ()>
                     <div class="auth-footer">
-                        <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">"Privacy Policy"</a>
+                        <a href=PRIVACY_POLICY_HREF target="_blank" rel="noopener noreferrer">"Privacy Policy"</a>
                         <span>"•"</span>
-                        <a href="/terms" target="_blank" rel="noopener noreferrer">"Terms of Service"</a>
+                        <a href=TERMS_OF_SERVICE_HREF target="_blank" rel="noopener noreferrer">"Terms of Service"</a>
                     </div>
                 </Show>
             </section>
@@ -309,6 +337,21 @@ struct Session {
     workspace_id: String,
 }
 
+async fn fetch_public_workspace_name() -> Result<String, String> {
+    let response = BrowserGraphQLClient::new()
+        .execute_data(
+            &server_url(),
+            "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("GetPublicWorkspaceDataByDomain")
+                .variables(json!({ "origin": crate::app::current_origin() })),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+    public_workspace_display_name(&response)
+        .ok_or_else(|| "Public workspace data did not include a display name".to_string())
+}
+
 async fn check_user(email: &str) -> Result<bool, String> {
     let response = BrowserGraphQLClient::new()
         .post_json(&server_url(), "/auth/check-user", json!({ "email": email }))
@@ -319,7 +362,7 @@ async fn check_user(email: &str) -> Result<bool, String> {
         .ok_or_else(|| "Unable to check account status".to_string())
 }
 
-async fn sign_up(email: &str, password: &str) -> Result<Session, String> {
+async fn sign_up(email: &str, password: &str, display_name: &str) -> Result<Session, String> {
     let response = BrowserGraphQLClient::new()
         .post_json(
             &server_url(),
@@ -327,7 +370,7 @@ async fn sign_up(email: &str, password: &str) -> Result<Session, String> {
             json!({
                 "email": email,
                 "password": password,
-                "workspaceDisplayName": "Nudge",
+                "workspaceDisplayName": display_name,
                 "locale": "en"
             }),
         )
@@ -445,8 +488,13 @@ mod tests {
     use super::auth_mode;
     use super::current_user_from_response;
     use super::is_valid_email;
+    use super::public_workspace_display_name;
+    use super::welcome_heading;
     use super::workspace_badge_seed;
     use super::AuthMode;
+    use super::FALLBACK_WORKSPACE_NAME;
+    use super::PRIVACY_POLICY_HREF;
+    use super::TERMS_OF_SERVICE_HREF;
     use front_ui::components::avatar::string_to_theme_color_p3;
     use front_ui::tokens::Scheme;
 
@@ -498,5 +546,43 @@ mod tests {
             string_to_theme_color_p3("Nudge", 4, Scheme::Light),
             string_to_theme_color_p3(&workspace_badge_seed("Nudge"), 4, Scheme::Light),
         );
+    }
+
+    #[test]
+    fn welcome_heading_names_the_workspace_from_public_data() {
+        assert_eq!(
+            welcome_heading("My Workspace"),
+            "Welcome, My Workspace.".to_string()
+        );
+        assert_eq!(
+            welcome_heading(FALLBACK_WORKSPACE_NAME),
+            "Welcome, Nudge.".to_string()
+        );
+        let fetched = public_workspace_display_name(&serde_json::json!({
+            "getPublicWorkspaceDataByDomain": {
+                "id": "workspace-1",
+                "displayName": "  My Workspace  ",
+                "logo": ""
+            }
+        }))
+        .expect("public display name");
+        assert_eq!(fetched, "My Workspace");
+        assert_eq!(
+            workspace_badge_seed(&fetched),
+            workspace_badge_seed("My Workspace")
+        );
+        assert!(public_workspace_display_name(&serde_json::json!({
+            "getPublicWorkspaceDataByDomain": {"displayName": "   "}
+        }))
+        .is_none());
+        assert!(public_workspace_display_name(&serde_json::json!({})).is_none());
+    }
+
+    #[test]
+    fn footer_legal_links_are_absolute_targets_not_app_routes() {
+        assert_eq!(PRIVACY_POLICY_HREF, "https://twenty.com/privacy-policy");
+        assert_eq!(TERMS_OF_SERVICE_HREF, "https://twenty.com/terms");
+        assert!(!PRIVACY_POLICY_HREF.starts_with('/'));
+        assert!(!TERMS_OF_SERVICE_HREF.starts_with('/'));
     }
 }
