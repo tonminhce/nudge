@@ -441,8 +441,6 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "webhook"
             | "objects"
             | "fields"
-            | "views"
-            | "viewFields"
             | "getViews"
             | "getView"
             | "getViewFields"
@@ -489,8 +487,6 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "updateViewFieldGroup"
             | "deleteViewFieldGroup"
             | "destroyViewFieldGroup"
-            | "viewFilters"
-            | "viewSorts"
             | "commandMenuItems"
             | "getPageLayouts"
             | "getPageLayout"
@@ -692,12 +688,12 @@ mod tests {
     fn record_view_and_command_menu_queries_are_authenticated_metadata_roots() {
         for (query, root) in [
             (
-                r#"query { views(paging: { first: 200 }, filter: {}) { edges { node { id name key objectMetadataId } } } }"#,
-                "views",
+                r#"query { getViews { id name key objectMetadataId } }"#,
+                "getViews",
             ),
             (
-                r#"query { viewFields(paging: { first: 2000 }, filter: {}) { edges { node { id fieldMetadataId viewId isVisible position size isActive } } } }"#,
-                "viewFields",
+                r#"query { getViewFields { id fieldMetadataId viewId isVisible position size isActive } }"#,
+                "getViewFields",
             ),
             (
                 r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label isActive availabilityType engineComponentKey } } } }"#,
@@ -729,11 +725,19 @@ mod tests {
     }
 
     #[test]
-    fn unrelated_record_view_roots_remain_rejected() {
-        assert!(!is_metadata_root_field("view"));
-        assert!(!is_metadata_root_field("viewField"));
-        assert!(!is_metadata_root_field("recordViews"));
-        assert!(!is_metadata_root_field("unknownMetadataRoot"));
+    fn roots_the_reference_query_type_does_not_define_stay_rejected() {
+        for root in [
+            "view",
+            "viewField",
+            "recordViews",
+            "unknownMetadataRoot",
+            "views",
+            "viewFields",
+            "viewFilters",
+            "viewSorts",
+        ] {
+            assert!(!is_metadata_root_field(root), "{root} is not a Query root");
+        }
     }
 
     #[test]
