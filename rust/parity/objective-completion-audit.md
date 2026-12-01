@@ -1,6 +1,6 @@
 # Objective completion audit — Twenty CRM 2.61.0 → Nudge (Rust)
 
-Audit date: 2026-12-01. Verdict: **PARTIAL** — the objective is not yet achieved; the open
+Audit date: 2026-12-01 (final revision of the 2026-12-01 wave). `origin/main` = `27b8dc7e`, closing gate GREEN: fmt 0, clippy 0, harness 1543/0, front-app 279/0. Verdict: **PARTIAL** — the objective is not yet achieved; the open
 rows are listed at the end with the lane that owns each one.
 
 Every row below names the artifact that proves (or fails to prove) the requirement. A row is
