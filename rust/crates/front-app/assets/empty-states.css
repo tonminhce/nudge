@@ -54,3 +54,14 @@
     animation: none;
   }
 }
+
+.settings-empty-placeholder {
+  color: var(--t-font-color-tertiary);
+  padding: var(--t-spacing-8);
+  text-align: center;
+}
+
+.settings-empty-placeholder[data-align="left"] {
+  padding: var(--t-spacing-2);
+  text-align: left;
+}
