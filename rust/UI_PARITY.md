@@ -1093,3 +1093,92 @@ exercised live by the probe token.
   returns `nav_order = None` for Roles.
 - Icon parity for the entries the probe cannot see (Profile user-circle, AI sparkles, Communication
   message-circle, Roles lock) is asserted only in unit tests, not yet captured live.
+
+### Desktop grid geometry port (feature/desktop-pixel lane, 2026-12-01)
+
+Closes the first open item of the "Objects-plane shell batch" section above. Fresh captures at
+the same viewport: reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (read-only) versus
+the port served from this worktree on `:3101` via `NODE_PORT` + `NUDGE_FRONTEND_DIST` (the
+`:3000` bundle predates `35066a4` and renders desktop tracks at mobile widths, so no mobile
+number in this section comes from `:3000`).
+
+Measurement tool: `rust/tools/measure-objects-plane-geometry.mjs` (CDP, form sign-in,
+per-element rects, computed grid strings, `dom.bodyText`). Captures:
+
+- reference desktop 1440x700: `/tmp/geometry-ref-desktop-after.json`, `/tmp/geometry-ref-desktop-after.png`
+- reference mobile 756x156: `/tmp/geometry-ref-mobile-after.json`, `/tmp/geometry-ref-mobile-after.png`
+- port desktop before (main `4fce0e9`): `/tmp/geometry-nudge-main-desktop.json`, `/tmp/geometry-nudge-main-desktop.png`
+- port desktop after: `/tmp/geometry-nudge-desktop-after.json`, `/tmp/geometry-nudge-desktop-after.png`
+- port mobile before/after: `/tmp/geometry-nudge-main-mobile.*`, `/tmp/geometry-nudge-mobile-after.*`
+
+Measured reference desktop geometry — the previously recorded "~294px Name column" does not
+reproduce: drag 12px, checkbox 28px, Name 210px, seven trailing fields 150px each, add-column
+32px, empty fill 8px (row 1340px wide); header row y=88 h=33; row pitch 33; aggregates y=186
+h=32; toolbar band 48..88. The metadata DB already carries these widths (the `person` INDEX
+view seeds name 210 and 150 for the rest, `crates/server/src/standard_objects.rs`); they were
+only ever consumed by the mobile media query.
+
+Ported in this lane:
+
+- `--record-columns` is metadata-driven on desktop: `12px 28px {widths} 32px minmax(0, 1fr)`
+  plus companion `--record-field-tracks` / `--record-add-new-width` vars
+  (`crates/front-app/src/record_index.rs:1885`).
+- A `cell-drag` span precedes the checkbox cell in the head and in rows
+  (`record_index.rs:616`, `record_index.rs:686`). This also repairs the mobile track mapping:
+  with the checkbox hidden, Name now receives the clamp track (measured 12.92 / 280 / 161.53
+  at 756x156, reference 12.9 / 280 / 161.5) instead of the 12px drag track it grabbed before.
+- `ROW_HEIGHT` 32 → 33 (`record_index.rs:153`), `.record-table-head` / `.record-table-row`
+  height 33 and the reference 1px right border on row cells
+  (`crates/front-app/assets/record-table.css:141`, `record-table.css:145`).
+- The aggregates row keeps column alignment through a 40px leading track
+  (`record-table.css:150`) instead of editing `record_aggregates.rs` (owned elsewhere).
+- Add-new row geometry `40px + Name track` so the label lands at x=260 (reference 261) on
+  desktop and at the zoomed 40px mark on mobile (`record-table.css:84`, `record-table.css:99`).
+- Desktop band merge: at ≥769px the record header (icon, title, kebab) is absolutely placed
+  into the app-bar band and the toolbar is 40px tall, moving the grid header from y=151 to
+  y=88 (`record-table.css:154`, `crates/front-app/assets/parity-cells.css:6`).
+- Filter/Sort `data-active` follows the popover state instead of the applied state
+  (`record_index.rs:2774`, `record_index.rs:2777`); the reference renders both plain while a
+  filter is applied (`/tmp/geometry-ref-desktop-after.png`).
+
+Pixel comparison (`rust/tools/compare-objects-plane-pixels.py`, tolerance 8, same-size pairs):
+
+- desktop 1440x700: 56 618/1 008 000 = 5.62 % before → 44 581/1 008 000 = 4.42 % after
+  (`/tmp/pixel-desktop-before.json`, `/tmp/pixel-desktop-final.json`).
+- mobile 756x156: 14 746/117 936 = 12.50 % before → 12 768/117 936 = 10.83 % after
+  (`/tmp/pixel-mobile-before.json`, `/tmp/pixel-mobile-final.json`). The historical 10.43 %
+  figure (28 096/269 136) is a 756x356 pair against the stale `:3000` bundle and is not
+  comparable to these numbers.
+- region breakdown of the final desktop pair (`rust/tools/compare-objects-plane-regions.py`,
+  `/tmp/regions-desktop-final.json`): app-bar band 6.59 %, toolbar band 7.34 %, grid head
+  14.82 %, row 1 15.27 %, add-new 5.09 %, aggregates 8.09 %, body 2.22 %; columns: left
+  chrome 25.17 %, drag+checkbox 10.23 %, Name 9.73 %, Emails 9.95 %, Created by 6.67 %,
+  Company 6.41 %, Phones 8.05 %, Creation date 10.88 %, Job title 5.78 %, right edge 7.37 %.
+
+Text comparison (`rust/tools/compare-objects-plane-text.py` over the two desktop JSONs): every
+grid token matches; the residual tokens are shell chrome — reference `M / My Workspace / Home /
+Opened` versus port `N / Nudge workspace / Search / ⌘ K / Getting started / Companies /
+Dashboards / Notes / Opportunities / Tasks / Automations / Workflows / Agents / Create new`.
+
+`cbf2a2a` experiment evaluated against these captures: adopted the 33px row pitch, the 33px
+head/row height, the 16px fallback icons and the row-cell right border; rejected the blanket
+`data-active` removal (the active style is correct while a popover is open, so the binding was
+rewired instead), the `layout.rs` mobile-nav changes (file owned elsewhere) and the mobile-nav
+pill/dvh restyle (not measurable from this lane). The experiment's scrollbar rules were not
+adopted.
+
+Open tasks (not done in this lane):
+
+- Grid head and row 1 still sit at ~15 % of their bands (`/tmp/regions-desktop-final.json`):
+  head icon glyphs/colour and the Bob Diaz chip rendering, not geometry — geometry now matches
+  within 1px (`/tmp/geometry-nudge-desktop-after.json` versus `/tmp/geometry-ref-desktop-after.json`).
+- App-bar content (workspace switcher label, search control, drawer nav list, avatar cluster)
+  diverges from the reference band; owned by `crates/front-app/src/layout.rs`.
+- The desktop kebab sits left of the app-bar action cluster (≈x 1288) instead of the
+  reference right-most x≈1414, because the port's app bar renders its own actions there
+  (`crates/front-app/assets/record-table.css:155`).
+- `crates/front-app/assets/style.css:332` still carries the pre-port fallback
+  `32px 210px 150px 32px` for the no-metadata first paint (file owned elsewhere).
+- The reference rows are 1340px wide (8px last-empty fill) versus the port's 1332px
+  (`/tmp/geometry-ref-desktop-after.json` `headRow.w`); the fill minimum is not reproduced.
+- Mobile nav pill band and the `100dvh` item from the experiment remain unassessed.
