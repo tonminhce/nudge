@@ -3,12 +3,16 @@ use front_core::date_format::format_date_time;
 use front_core::projection::FieldMetadata;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::field_label;
+use front_ui::components::Menu;
+use front_ui::components::MenuItemDef;
+use front_ui::components::MenuPlacement;
 use front_ui::icons::IconChevronDown;
 use leptos::prelude::*;
 use serde_json::Value;
 
 pub const CALCULATE_LABEL: &str = "Calculate";
 pub const COUNT_LABEL: &str = "Count all";
+const NONE_VALUE: &str = "NONE";
 
 #[derive(Clone, Copy)]
 pub struct AggregateFooterState {
@@ -69,6 +73,42 @@ impl AggregateOperation {
             Self::CountFalse => "False",
         }
     }
+
+    fn code(self) -> &'static str {
+        match self {
+            Self::Count => "COUNT",
+            Self::CountUniqueValues => "COUNT_UNIQUE_VALUES",
+            Self::CountEmpty => "COUNT_EMPTY",
+            Self::CountNotEmpty => "COUNT_NOT_EMPTY",
+            Self::PercentageEmpty => "PERCENTAGE_EMPTY",
+            Self::PercentageNotEmpty => "PERCENTAGE_NOT_EMPTY",
+            Self::Min => "MIN",
+            Self::Max => "MAX",
+            Self::Average => "AVG",
+            Self::Sum => "SUM",
+            Self::CountTrue => "COUNT_TRUE",
+            Self::CountFalse => "COUNT_FALSE",
+        }
+    }
+
+    fn menu_label(self, field: &FieldMetadata) -> &'static str {
+        match self {
+            Self::Min if is_date_field(field) => "Earliest date",
+            Self::Max if is_date_field(field) => "Latest date",
+            Self::Count => "Count all",
+            Self::CountUniqueValues => "Count unique values",
+            Self::CountEmpty => "Count empty",
+            Self::CountNotEmpty => "Count not empty",
+            Self::PercentageEmpty => "Percent empty",
+            Self::PercentageNotEmpty => "Percent not empty",
+            Self::Min => "Min",
+            Self::Max => "Max",
+            Self::Average => "Average",
+            Self::Sum => "Sum",
+            Self::CountTrue => "Count true",
+            Self::CountFalse => "Count false",
+        }
+    }
 }
 
 fn is_date_field(field: &FieldMetadata) -> bool {
@@ -77,6 +117,60 @@ fn is_date_field(field: &FieldMetadata) -> bool {
 
 fn is_number_field(field: &FieldMetadata) -> bool {
     matches!(field.field_type.as_str(), "NUMBER" | "RATING" | "CURRENCY")
+}
+
+fn is_relation_field(field: &FieldMetadata) -> bool {
+    field.relation.is_some()
+        || matches!(
+            field.field_type.as_str(),
+            "RELATION" | "MORPH_RELATION" | "MANY_TO_ONE" | "ONE_TO_MANY"
+        )
+}
+
+fn available_operations(field: &FieldMetadata) -> Vec<AggregateOperation> {
+    if is_relation_field(field) {
+        return vec![AggregateOperation::Count];
+    }
+    let mut operations = vec![
+        AggregateOperation::Count,
+        AggregateOperation::CountEmpty,
+        AggregateOperation::CountNotEmpty,
+        AggregateOperation::CountUniqueValues,
+    ];
+    if field.field_type == "BOOLEAN" {
+        operations.push(AggregateOperation::CountTrue);
+        operations.push(AggregateOperation::CountFalse);
+    }
+    operations.push(AggregateOperation::PercentageEmpty);
+    operations.push(AggregateOperation::PercentageNotEmpty);
+    if is_number_field(field) {
+        operations.push(AggregateOperation::Min);
+        operations.push(AggregateOperation::Max);
+        operations.push(AggregateOperation::Average);
+        if field.field_type != "RATING" {
+            operations.push(AggregateOperation::Sum);
+        }
+    }
+    if is_date_field(field) {
+        operations.push(AggregateOperation::Min);
+        operations.push(AggregateOperation::Max);
+    }
+    operations
+}
+
+fn operation_menu_items(field: &FieldMetadata, current: Option<&str>) -> Vec<MenuItemDef> {
+    let mut items = available_operations(field)
+        .into_iter()
+        .map(|operation| MenuItemDef {
+            selected: current == Some(operation.code()),
+            ..MenuItemDef::with_value(operation.menu_label(field), operation.code())
+        })
+        .collect::<Vec<_>>();
+    items.push(MenuItemDef {
+        selected: current.is_none(),
+        ..MenuItemDef::with_value("None", NONE_VALUE)
+    });
+    items
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -336,6 +430,7 @@ fn current_time_millis() -> i64 {
 }
 
 pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
+    let active_menu = RwSignal::new(None::<usize>);
     view! {
         <Show
             when=move || !state.records.with(|records| records.is_empty())
@@ -344,23 +439,13 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
             <div class="record-table-aggregates" role="row">
                 <span class="cell-checkbox" role="cell"></span>
                 {move || {
-                    let operations = state.operations.get();
-                    let records = state.records.get();
-                    let total_count = state.total_count.get();
                     state
                         .columns
                         .get()
                         .into_iter()
                         .enumerate()
                         .map(|(index, field)| {
-                            let operation = operations.get(index).cloned().flatten();
-                            aggregate_footer_cell(
-                                index,
-                                &field,
-                                operation.as_deref(),
-                                &records,
-                                total_count,
-                            )
+                            aggregate_footer_cell(state, active_menu, index, field)
                         })
                         .collect::<Vec<_>>()
                 }}
@@ -372,36 +457,115 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
 }
 
 fn aggregate_footer_cell(
+    state: AggregateFooterState,
+    active_menu: RwSignal<Option<usize>>,
     index: usize,
-    field: &FieldMetadata,
-    operation: Option<&str>,
-    records: &[Value],
-    total_count: i64,
+    field: FieldMetadata,
 ) -> AnyView {
-    let computed = operation
-        .filter(|raw| AggregateOperation::parse(raw).is_some())
-        .and_then(|raw| {
-            aggregate_value(Some(raw), field, records, total_count)
-                .map(|value| (aggregate_label(Some(raw), field), value))
+    let is_open = Signal::derive(move || active_menu.get() == Some(index));
+    let toggle = move |_| {
+        active_menu.update(|open| {
+            *open = if *open == Some(index) {
+                None
+            } else {
+                Some(index)
+            };
         });
-    let content = match computed {
-        Some((label, value)) => view! {
-            <span class="record-aggregate-computed">
-                <span class="record-aggregate-label">{label}</span>
-                <span class="record-aggregate-value">{value}</span>
-            </span>
-        }
-        .into_any(),
-        None if index == 0 => view! {
-            <span class="record-aggregate-label">{CALCULATE_LABEL}</span>
-            <span class="record-aggregate-caret">
-                <IconChevronDown size=14 />
-            </span>
-        }
-        .into_any(),
-        None => view! { <span /> }.into_any(),
     };
-    view! { <span class="record-aggregate-cell" role="cell">{content}</span> }.into_any()
+    let content = {
+        let field = field.clone();
+        move || {
+            let records = state.records.get();
+            let total_count = state.total_count.get();
+            let operation = state
+                .operations
+                .get()
+                .get(index)
+                .cloned()
+                .flatten()
+                .filter(|raw| AggregateOperation::parse(raw).is_some());
+            if let Some(raw) = operation.as_deref() {
+                if let Some(value) = aggregate_value(Some(raw), &field, &records, total_count) {
+                    return view! {
+                        <span class="record-aggregate-computed">
+                            <span class="record-aggregate-label">{aggregate_label(Some(raw), &field)}</span>
+                            <span class="record-aggregate-value">{value}</span>
+                        </span>
+                    }
+                    .into_any();
+                }
+            }
+            if active_menu.get() == Some(index) || index == 0 {
+                view! {
+                    <span class="record-aggregate-label">{CALCULATE_LABEL}</span>
+                    <span class="record-aggregate-caret">
+                        <IconChevronDown size=14 />
+                    </span>
+                }
+                .into_any()
+            } else {
+                view! { <span /> }.into_any()
+            }
+        }
+    };
+    let menu = {
+        let field = field.clone();
+        move || {
+            if active_menu.get() != Some(index) {
+                return None;
+            }
+            let current = state
+                .operations
+                .get()
+                .get(index)
+                .cloned()
+                .flatten()
+                .filter(|raw| AggregateOperation::parse(raw).is_some());
+            let items = operation_menu_items(&field, current.as_deref());
+            let operations = state.operations;
+            let on_select = Callback::new(move |value: String| {
+                let picked = if value == NONE_VALUE {
+                    None
+                } else {
+                    Some(value)
+                };
+                operations.update(|list| {
+                    while list.len() <= index {
+                        list.push(None);
+                    }
+                    list[index] = picked;
+                });
+                active_menu.set(None);
+            });
+            let on_close = Callback::new(move |_: ()| active_menu.set(None));
+            Some(view! {
+                <span class="record-aggregate-menu">
+                    <Menu
+                        open=is_open
+                        placement=MenuPlacement::TopStart
+                        aria_label="Aggregate operation"
+                        on_close=on_close
+                        on_select=on_select
+                        items=items
+                    />
+                </span>
+            })
+        }
+    };
+    view! {
+        <span
+            class="record-aggregate-cell"
+            role="cell"
+            tabindex="0"
+            aria-haspopup="menu"
+            aria-expanded=move || if is_open.get() { "true" } else { "false" }
+            on:click=toggle
+        >
+            {content}
+            {menu}
+        </span>
+    }
+    .into_any()
 }
 
 #[cfg(test)]
@@ -711,5 +875,80 @@ mod tests {
         );
         assert!(html.contains("Count all"));
         assert!(html.contains(">482<"));
+    }
+
+    #[test]
+    fn a_relation_column_only_offers_a_count() {
+        let owner = field("company", "RELATION", None);
+        assert_eq!(
+            available_operations(&owner),
+            vec![AggregateOperation::Count]
+        );
+    }
+
+    #[test]
+    fn a_number_column_offers_the_arithmetic_operations() {
+        let amount = field("amount", "NUMBER", None);
+        let operations = available_operations(&amount);
+        for expected in [
+            AggregateOperation::Min,
+            AggregateOperation::Max,
+            AggregateOperation::Average,
+            AggregateOperation::Sum,
+        ] {
+            assert!(
+                operations.contains(&expected),
+                "number column is missing {expected:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rating_column_sums_neither_averages_nothing_but_still_compares() {
+        let rating = field("rating", "RATING", None);
+        let operations = available_operations(&rating);
+        assert!(operations.contains(&AggregateOperation::Average));
+        assert!(
+            !operations.contains(&AggregateOperation::Sum),
+            "rating cannot be summed"
+        );
+    }
+
+    #[test]
+    fn a_boolean_column_offers_the_true_and_false_counts() {
+        let won = field("won", "BOOLEAN", None);
+        let operations = available_operations(&won);
+        assert!(operations.contains(&AggregateOperation::CountTrue));
+        assert!(operations.contains(&AggregateOperation::CountFalse));
+    }
+
+    #[test]
+    fn a_date_column_labels_its_extremes_as_dates() {
+        let created = field("createdAt", "DATE_TIME", None);
+        let items = operation_menu_items(&created, None);
+        let labels = items
+            .iter()
+            .map(|item| item.label.as_str())
+            .collect::<Vec<_>>();
+        assert!(labels.contains(&"Earliest date"));
+        assert!(labels.contains(&"Latest date"));
+    }
+
+    #[test]
+    fn every_operation_menu_ends_with_the_none_choice() {
+        let emails = field("emails", "EMAILS", None);
+        let items = operation_menu_items(&emails, Some("COUNT_UNIQUE_VALUES"));
+        let last = items.last().expect("menu items");
+        assert_eq!(last.value, NONE_VALUE);
+        assert_eq!(last.label, "None");
+        assert!(
+            !last.selected,
+            "an aggregate is active, so None must not be checked"
+        );
+        let unique = items
+            .iter()
+            .find(|item| item.value == "COUNT_UNIQUE_VALUES")
+            .expect("unique option");
+        assert!(unique.selected, "the active aggregate is checked");
     }
 }

@@ -920,6 +920,8 @@ fn kanban_drop_update(field: &FieldMetadata, target: Option<String>) -> Value {
     json!({ (field_name): target })
 }
 
+pub const RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH: usize = 17;
+
 #[component]
 pub fn RecordKanbanView(
     records: Vec<Value>,
@@ -953,6 +955,8 @@ pub fn RecordKanbanView(
         &relation_group_labels,
     ));
     let enumerated_columns = columns.iter().cloned().enumerate().collect::<Vec<_>>();
+    let enumerated_header_columns = enumerated_columns.clone();
+    let group_field_for_header = group_field.clone();
     let columns_for_cards = Arc::clone(&columns);
     let pending = RwSignal::new(false);
     let dragged_record = RwSignal::new(None::<String>);
@@ -1182,14 +1186,35 @@ pub fn RecordKanbanView(
         });
     }
     view! {
-        <div class="record-kanban" role="region" aria-label="Kanban board">
+        <div class="record-kanban" role="region" aria-label="Kanban board" style=format!("--record-board-column-inset: {RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH}px")>
             <span class="record-kanban-sr-only" role="status" aria-live="polite">
                 {move || keyboard_status.get()}
             </span>
             <Show when=move || drop_error.get().is_some()>
                 <p class="record-kanban-error" role="alert">{move || drop_error.get().unwrap_or_default()}</p>
             </Show>
-            <For each=move || enumerated_columns.clone() key=|(_, column)| column.value.clone().unwrap_or_default() let((column_index, column))>
+            <div class="record-kanban-board">
+                <div class="record-kanban-header-row">
+                    <For each=move || enumerated_header_columns.clone() key=|(_, column)| column.value.clone().unwrap_or_default() let((_, column))>
+                        {
+                            let title = column.title.clone();
+                            let count = column.count;
+                            let value_key = column.value.clone();
+                            let (chip_style, chip_is_no_value) =
+                                board_group_tag(&group_field_for_header, value_key.as_deref());
+                            view! {
+                                <div class="record-kanban-header-cell" data-kanban-value=value_key.unwrap_or_default()>
+                                    <div class="record-kanban-header-left">
+                                        <span class="record-kanban-header-option" data-tag={if chip_is_no_value { "outline" } else { "value" }} style=chip_style>{title}</span>
+                                        <span class="record-kanban-count">{count}</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </For>
+                </div>
+                <div class="record-kanban-body">
+                    <For each=move || enumerated_columns.clone() key=|(_, column)| column.value.clone().unwrap_or_default() let((column_index, column))>
                 {
                     let target_value = column.value.clone();
                     let target_records = column.records.clone();
@@ -1198,8 +1223,6 @@ pub fn RecordKanbanView(
                         .into_iter()
                         .enumerate()
                         .collect::<Vec<_>>();
-                    let target_count = column.count;
-                    let target_title = column.title.clone();
                     let target_key = target_value.clone();
                     let loaded_cards = target_records.len();
                     let skeleton_row_count = fields.len();
@@ -1216,8 +1239,6 @@ pub fn RecordKanbanView(
                     let label_for_cards = label.clone();
                     let fields_for_cards = fields.clone();
                     let group_field_for_cards = group_field.clone();
-                    let (chip_style, chip_is_no_value) =
-                        board_group_tag(&group_field_for_cards, target_value.as_deref());
                     let columns_for_card = Arc::clone(&columns_for_cards);
                     view! {
                         <section class="record-kanban-column" data-kanban-value=target_key.clone()
@@ -1242,12 +1263,6 @@ pub fn RecordKanbanView(
                                 move_record_for_drop.run((record_id, target_value.clone(), None));
                             }
                         >
-                            <header class="record-kanban-header">
-                                <div class="record-kanban-header-left">
-                                    <span class="record-kanban-header-option" data-tag={if chip_is_no_value { "outline" } else { "value" }} style=chip_style>{target_title}</span>
-                                    <span class="record-kanban-count">{target_count}</span>
-                                </div>
-                            </header>
                             <div class="record-kanban-cards">
                                 <For each=move || enumerated_records.clone() key=|(_, record)| record["id"].as_str().unwrap_or_default().to_string() let((row_index, record))>
                                     {
@@ -1431,6 +1446,8 @@ pub fn RecordKanbanView(
                     }
                 }
             </For>
+                </div>
+            </div>
         </div>
     }
 }
@@ -2738,6 +2755,31 @@ mod tests {
         let qualified = html.find("Qualified").expect("qualified header");
         let new = html.find("New").expect("new header");
         assert!(qualified < new, "columns follow stored position: {html}");
+    }
+
+    #[test]
+    fn the_lane_titles_live_in_one_row_above_the_columns() {
+        let html = rendered_board(false);
+
+        assert_eq!(
+            html.matches("record-kanban-header-row").count(),
+            1,
+            "one sticky header row: {html}"
+        );
+        assert!(
+            !html.contains("<header class=\"record-kanban-header\">"),
+            "the header moved out of each column: {html}"
+        );
+        let header_row = html
+            .find("record-kanban-header-row")
+            .expect("header row rendered");
+        let columns = html
+            .find("record-kanban-body")
+            .expect("columns wrapper rendered");
+        assert!(
+            header_row < columns,
+            "the header row sits above the columns: {html}"
+        );
     }
 
     #[test]

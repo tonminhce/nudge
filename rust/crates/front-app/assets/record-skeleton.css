@@ -1,0 +1,15 @@
+.record-table-skeleton .record-table-cell-display {
+  padding-left: 0;
+}
+
+.record-skeleton-block {
+  background-color: var(--t-background-tertiary);
+  border-radius: var(--t-border-radius-sm);
+  box-sizing: border-box;
+  display: block;
+  height: 16px;
+  margin: var(--t-spacing-2);
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
