@@ -63,7 +63,8 @@ button background and the focus outline change; object-hue icons keep their hue.
 
 - Icon-button `:focus-visible` ring: reference 2px solid `--t-color-blue` on 19
   focusable icon buttons; the port was on the UA `1px auto` ring and now emits
-  the 2px blue ring (8 → 17 ringed elements live after the change) —
+  the 2px blue ring (8 → 16 ringed elements live after the change, re-captured
+  against the rebuilt/seeded parity DB) —
   `icon-states.css:15,48,52`.
 - `icon-states.css` now mirrors the upstream variant×colour matrix that was
   partial before: danger non-solid `:hover` corrected to `--t-background-danger`
