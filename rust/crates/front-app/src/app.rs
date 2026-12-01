@@ -18,6 +18,7 @@ use serde_json::Value;
 
 use crate::auth::AuthPage;
 use crate::command_menu::CommandMenu;
+use crate::dashboard::DashboardPage;
 use crate::head::PageFavicon;
 use crate::head::PageHead;
 use crate::head::PageTitle;
@@ -295,6 +296,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("") view=IndexRedirect />
                     <Route path=path!("/objects/:plural") view=RecordIndexPage />
                     <Route path=path!("/objects/:plural/:id") view=RecordIndexPage />
+                    <Route path=path!("/object/dashboard/:id") view=DashboardPage />
                     <Route path=path!("/object/:singular/:id") view=RecordShowPage />
                     <Route path=path!("/settings/*rest") view=SettingsPage />
                     <Route path=path!("/getting-started") view=|| view! { <PageTitle title="Getting started" /> <StubPage title="Getting started" /> } />
