@@ -805,3 +805,28 @@ scope and must not be ported. The remaining real animation work is the token-lev
 recorded (upstream interaction transitions cluster at 0.14s-0.2s plain `ease`; several Nudge
 interaction transitions still use longer/ease-in-out values) plus per-component verified
 motion on the objects plane, both measurable against the live reference app.
+
+### Settings plane (reference capture salvaged from the interrupted lane, 2026-12-01)
+
+The settings lane failed before writing Rust code; its measurements were salvaged on branch
+`feature/settings-plane` (`e17e6aa`): `rust/parity/settings/reference-nav.json`,
+`reference-pages.json`, `reference-sidebar-rows.json`, plus the two capture tools. The nudge-side
+captures (`nudge-nav.json`, `nudge-pages.json`) are EMPTY - the SPA had not mounted when they
+were taken; a re-run needs an authenticated mount wait like the icon capture guard.
+
+Measured reference settings sidebar (from reference-sidebar-rows.json, y = row top):
+
+| Group header (11.05px / 600) | Items (13px / 500) -> route |
+| --- | --- |
+| User (y=59) | Profile -> /settings/profile, Experience -> /settings/experience |
+| Workspace (y=176) | General -> /settings/general, Data model -> /settings/objects, Layout -> /settings/layout, Members -> /settings/members, Developers -> /settings/developers, Apps -> /settings/applications, AI -> /settings/ai, Communication -> /settings/communications |
+| Other (y=511) | Community -> /settings/community |
+| Documentation (y=581) | (link row) |
+| Logout (y=618) | (action row) |
+
+Nudge today shows a flat drawer list (Settings, Experience, Data model, Members, Roles, API keys,
+General) - no User/Workspace/Other grouping, no Documentation/Logout rows, and the reference
+routes layout/developers/applications/ai/communications/community/profiles pages do not exist yet.
+Open task for the next settings lane: port the grouped settings navigation to this measured
+structure, then the profile page against the reference DOM, then the remaining leaves one by one
+with captures per page.
