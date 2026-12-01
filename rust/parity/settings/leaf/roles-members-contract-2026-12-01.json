@@ -59,5 +59,17 @@
     ],
     "errors": null
   },
-  "note": "the port now serves the reference workspaceMember id space plus userEmail/userId/name/avatarUrl; the reference workspace has its own members, so the ids differ per workspace"
+  "note": "the port now serves the reference workspaceMember id space plus userEmail/userId/name/avatarUrl; the reference workspace has its own members, so the ids differ per workspace",
+  "portAfterNullNameCoalesce": {
+    "member": {
+      "id": "1f5a713a-\u2026",
+      "userEmail": "probe@local.test",
+      "name": {
+        "firstName": "",
+        "lastName": ""
+      },
+      "avatarUrl": ""
+    },
+    "note": "the port now coalesces a null stored name to the reference empty-string convention; verified live against the rebuilt :3000 server"
+  }
 }
