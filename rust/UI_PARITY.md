@@ -3466,3 +3466,36 @@ cached_workspace_is_reused_until_metadata_moves`.
 Statements per grid page are unchanged from the baseline: two on a cold
 totalCount, one once the count is cached, nested relations batched inside the
 page SELECT (no N+1).
+
+### Round 2: row decoding and the page/count overlap (2026-12-01)
+
+`1490159` removes the per-column name scan in `row_to_json` (cells are now read
+by index and dispatched on the postgres type oid, `crates/server/src/query/runner/base.rs:1289`)
+and runs the grid page and its total count concurrently
+(`crates/server/src/query/runner/find_many.rs:282`). Same dataset, same plan,
+second number is a repeat run against the identical binary.
+Artifact: `rust/parity/performance/query-port-after-row-json.json`.
+
+| scenario | p50 ms cached-blueprint | p50 ms after | p95 ms (8 workers) after | repeat | rps after | repeat |
+| --- | --- | --- | --- | --- | --- | --- |
+| find_page1 | 8.89 | 8.35 / 8.10 | 34.74 | 31.06 | 300.5 | 326.4 |
+| find_filtered | 7.50 | 6.31 / 6.27 | 65.03 | 24.48 | 307.9 | 382.3 |
+| find_deep_page | 12.55 | 11.69 / 11.70 | 34.93 | 36.13 | 273.8 | 268.6 |
+| find_large_page (limit 200) | 16.76 | 15.60 / 15.44 | 67.15 | 63.81 | 175.1 | 180.9 |
+| agg_all | 4.49 | 4.17 / 4.10 | 31.31 | 32.05 | 406.3 | 417.1 |
+| agg_filtered | 4.56 | 3.90 / 3.80 | 32.07 | 32.30 | 389.4 | 426.8 |
+
+`find_filtered` concurrent p95 (65.03 → 24.48) is the one column that disagrees
+between runs while its sequential p50 holds at 6.3 ms; other lanes were running
+debug `nudge-server` instances on the same machine, so the first tail is noise.
+The `__typename`-only floor did not move (0.89 → 0.84 ms) because it decodes no
+rows; `currentUser` (core root) 3.60 → 2.72 ms.
+
+Two tests pin this: `query::runner::base::db_tests::
+row_to_json_decodes_every_postgres_oid_class` (every oid class the port can
+receive, decoded through a probe SELECT) and
+`query::entry::graphql::tests::
+a_filtered_page_connection_carries_the_count_the_separate_aggregate_returns`
+(the page connection reports the same filtered totalCount as a standalone
+aggregate, which is the invariant the grid round-trip question below depends on).
+
