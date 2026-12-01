@@ -25,46 +25,44 @@ html {
   display: flex;
   width: max-content;
   align-items: center;
-  gap: var(--t-spacing-1);
-  padding: var(--t-spacing-1);
-  border: 1px solid var(--t-border-color-transparent-strong);
-  border-radius: var(--t-border-radius-pill);
-  corner-shape: round;
-  background: var(--t-background-transparent-primary);
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--t-color-gray5);
+  border-radius: 999px;
+  background: var(--t-background-primary);
   box-shadow: var(--t-box-shadow-strong);
-  backdrop-filter: var(--t-blur-strong);
+  backdrop-filter: blur(20px);
   pointer-events: auto;
 }
 
 .mobile-nav-button {
   display: inline-flex;
-  width: var(--t-spacing-10);
-  height: var(--t-spacing-10);
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  padding: 0;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 50%;
-  corner-shape: round;
   background: transparent;
-  color: var(--t-gray-scale-gray10);
+  color: var(--t-color-gray10);
 }
 
 .mobile-nav-button:hover {
-  background: var(--t-background-transparent-light);
+  background: var(--t-background-transparent-medium);
 }
 
-.mobile-nav-button[aria-current="page"] {
-  background: var(--t-background-transparent-medium);
+.mobile-nav-separator {
+  display: flex;
+  width: 1px;
+  height: 20px;
+  align-self: center;
+  background: var(--t-color-gray5);
 }
 
 .record-title-kebab {
   display: inline-flex;
   width: 24px;
   height: 24px;
-  align-self: center;
-  justify-self: end;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -81,14 +79,6 @@ html {
 .record-title-icon {
   display: inline-flex;
   align-items: center;
-}
-
-.record-table {
-  --record-min-width: calc(
-    var(--t-spacing-3) + var(--t-spacing-7) + var(--t-spacing-8) +
-      var(--record-first-width, 160px) + var(--record-fields-sum, 0px) +
-      var(--record-fields-count, 0) * 1px
-  );
 }
 
 .record-table-add-new-row {
@@ -144,41 +134,8 @@ html {
   background: var(--t-background-secondary);
 }
 
-.record-index-toolbar {
-  box-sizing: content-box;
-}
-
 .workspace-shell {
   position: relative;
-  scrollbar-color: var(--t-border-color-medium) transparent;
-  scrollbar-width: 4px;
-}
-
-.workspace-shell *::-webkit-scrollbar-thumb {
-  border-radius: var(--t-border-radius-md);
-}
-
-.record-table-head {
-  height: 33px;
-  align-items: start;
-  border-bottom: 0;
-}
-
-.record-table-row {
-  height: 33px;
-  border-bottom-color: var(--t-border-color-light);
-}
-
-.record-table-aggregates {
-  border-bottom-color: var(--t-border-color-light);
-}
-
-.record-table-add-new-row {
-  border-bottom: 1px solid var(--t-border-color-light);
-}
-
-.record-table-add-new-row .record-table-add-new {
-  border-bottom: 0;
 }
 
 .record-table-head,
@@ -214,14 +171,10 @@ html {
 }
 
 @media (max-width: 768px) {
-  body {
-    min-height: calc(100dvh / var(--t-zoom));
-  }
-
   .workspace-shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: calc(100dvh / var(--t-zoom));
+    height: calc(100vh / var(--t-zoom));
   }
 
   .app-header,
@@ -246,7 +199,7 @@ html {
   }
 
   .record-title {
-    gap: 4px;
+    gap: 2px;
   }
 
   .record-title h1 {
@@ -258,7 +211,6 @@ html {
   .record-table,
   .record-table-head,
   .record-table-row,
-  .record-table-add-new-row,
   .record-table-add-new,
   .record-table-aggregates {
     --record-columns: 12px
@@ -269,31 +221,14 @@ html {
       max(180px, calc((100vw / var(--t-zoom)) * 0.6))
     );
     --record-min-width: calc(
-      var(--t-spacing-3) + var(--t-spacing-7) + var(--t-spacing-8) +
-        min(260px, max(180px, calc((100vw / var(--t-zoom)) * 0.6))) +
-        var(--record-fields-sum, 0px) + var(--record-fields-count, 0) * 1px
+      12px + min(260px, max(180px, calc((100vw / var(--t-zoom)) * 0.6))) +
+        var(--record-fields-sum, 0px)
     );
   }
 
   .record-table-row > .cell-checkbox,
   .record-table-head > .cell-checkbox {
-    padding: 0;
-    overflow: hidden;
-    border-right: 0;
-    justify-content: flex-start;
-  }
-
-  .record-table-row > .cell-checkbox input,
-  .record-table-head > .cell-checkbox input {
     display: none;
-  }
-
-  .record-table-add-new-row .record-table-add-new {
-    grid-template-columns: 12px 28px minmax(0, 1fr);
-  }
-
-  .record-table-add-new-row .record-table-add-new::before {
-    content: "";
   }
 
   .record-table-aggregates {
@@ -301,6 +236,6 @@ html {
   }
 
   .record-table-body {
-    max-height: calc(100dvh / var(--t-zoom) - 250px);
+    max-height: calc(100vh / var(--t-zoom) - 250px);
   }
 }
