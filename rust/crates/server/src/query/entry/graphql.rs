@@ -20,7 +20,10 @@ use serde_json::Map;
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::auth::error::AuthError;
+use crate::auth::error::{
+    AuthError, AN_ERROR_OCCURRED_FRIENDLY_MESSAGE, AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID,
+    AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE, AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
+};
 use crate::auth::middleware::AuthContext;
 use crate::file::folder::FileFolder;
 use crate::file::sign_search_avatars;
@@ -330,27 +333,40 @@ fn has_workspace_field(request: &ExecutionRequest, schema: &WorkspaceSchema) -> 
 }
 
 fn auth_error(error: &AuthError) -> GraphQlError {
-    if error.code == "UNAUTHENTICATED" {
-        return GraphQlError::unauthenticated("Authentication required").with_extensions(json!({
+    if error.code == "UNAUTHENTICATED" || error.is_missing_authentication_token() {
+        let message = if error.is_missing_authentication_token() {
+            String::from("Authentication required")
+        } else {
+            error
+                .messages
+                .first()
+                .cloned()
+                .unwrap_or_else(|| String::from("Authentication required"))
+        };
+
+        return GraphQlError::unauthenticated(message).with_extensions(json!({
             "subCode": "UNAUTHENTICATED",
             "userFriendlyMessage": {
-                "id": "z+7x/s",
-                "message": "You must be authenticated to perform this action."
+                "id": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
+                "message": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE,
             }
         }));
     }
+
     let message = error
         .messages
         .first()
         .cloned()
         .unwrap_or_else(|| "Authentication required".to_string());
     let mut mapped = match error.code {
-        "UNAUTHENTICATED" | "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => {
-            GraphQlError::unauthenticated(message)
-        }
-        "FORBIDDEN_EXCEPTION" | "INVALID_JWT_TOKEN_TYPE" | "USER_ALREADY_EXISTS" => {
-            GraphQlError::forbidden(message)
-        }
+        "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => GraphQlError::unauthenticated(message),
+        "INVALID_JWT_TOKEN_TYPE" => GraphQlError::forbidden(message).with_extensions(json!({
+            "userFriendlyMessage": {
+                "id": AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID,
+                "message": AN_ERROR_OCCURRED_FRIENDLY_MESSAGE,
+            }
+        })),
+        "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => GraphQlError::forbidden(message),
         "INVALID_INPUT" => GraphQlError::user_input(message),
         _ => GraphQlError::internal(message),
     };
@@ -5576,6 +5592,41 @@ mod tests {
             application: None,
             is_impersonating: false,
         }
+    }
+
+    #[test]
+    fn the_core_credential_errors_carry_the_measured_reference_shape() {
+        let missing = auth_error(&AuthError::missing_authentication_token()).to_json();
+        assert_eq!(missing["message"], "Authentication required");
+        assert_eq!(missing["extensions"]["code"], "UNAUTHENTICATED");
+        assert_eq!(missing["extensions"]["subCode"], "UNAUTHENTICATED");
+        assert_eq!(missing["extensions"]["userFriendlyMessage"]["id"], "z+7x/s");
+        assert_eq!(
+            missing["extensions"]["userFriendlyMessage"]["message"],
+            "You must be authenticated to perform this action."
+        );
+
+        let garbage = auth_error(&AuthError::unauthenticated("Token invalid.")).to_json();
+        assert_eq!(garbage["message"], "Token invalid.");
+        assert_eq!(garbage["extensions"]["code"], "UNAUTHENTICATED");
+        assert_eq!(garbage["extensions"]["userFriendlyMessage"]["id"], "z+7x/s");
+
+        let wrong_type =
+            auth_error(&AuthError::invalid_jwt_token_type("Invalid token type")).to_json();
+        assert_eq!(wrong_type["message"], "Invalid token type");
+        assert_eq!(wrong_type["extensions"]["code"], "FORBIDDEN");
+        assert_eq!(
+            wrong_type["extensions"]["subCode"],
+            "INVALID_JWT_TOKEN_TYPE"
+        );
+        assert_eq!(
+            wrong_type["extensions"]["userFriendlyMessage"]["id"],
+            "XyOToQ"
+        );
+        assert_eq!(
+            wrong_type["extensions"]["userFriendlyMessage"]["message"],
+            "An error occurred."
+        );
     }
 
     #[test]

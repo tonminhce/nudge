@@ -10,6 +10,10 @@ pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE: &str =
 
 pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID: &str = "z+7x/s";
 
+pub const AN_ERROR_OCCURRED_FRIENDLY_MESSAGE: &str = "An error occurred.";
+
+pub const AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID: &str = "XyOToQ";
+
 #[derive(Debug)]
 pub struct AuthError {
     pub status: u16,
