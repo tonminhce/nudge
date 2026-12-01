@@ -46,7 +46,7 @@ fn navigation_icon(object: &ObjectMetadata) -> String {
     let color = object_icon_color(&object.name_singular, None, object.is_system);
     icon_def(name)
         .or_else(|| icon_def("file"))
-        .map(|def| render_icon(def, 18, IconStroke::Md, &color))
+        .map(|def| render_icon(def, 16, IconStroke::Md, &color))
         .unwrap_or_default()
 }
 
@@ -152,7 +152,17 @@ pub fn WorkspaceLayout() -> impl IntoView {
         drawer_tab_matches_path(&path) == "settings"
     });
     let is_home_tab = Memo::new(move |_| !is_settings_tab.get());
+    let active_nav_path = Memo::new(move |_| url.with(|url| url.path().to_string()));
     let drawer_collapsed = drawer_is_collapsed_signal();
+    let nav_row_class = move |path: &'static str| {
+        move || {
+            if active_nav_path.get() == path {
+                "drawer-item is-active"
+            } else {
+                "drawer-item"
+            }
+        }
+    };
     let navigate_for_home = navigate.clone();
     let select_home = Callback::new(move |_: ()| {
         if !is_settings_tab.get_untracked() {
@@ -252,12 +262,6 @@ pub fn WorkspaceLayout() -> impl IntoView {
                                 Scheme::Dark => LOGO_DARK,
                             }></span>
                         </A>
-                        <span class="header-divider"></span>
-                        <button class="workspace-switcher">
-                            <span class="workspace-avatar">"N"</span>
-                            <span>"Nudge workspace"</span>
-                            <IconChevronDown size=14 color=FONT_TERTIARY />
-                        </button>
                     </div>
                     <button class="global-search" on:click=move |_| command_menu_open.set(true)>
                         <IconSearch size=16 color=FONT_SECONDARY />
@@ -271,6 +275,18 @@ pub fn WorkspaceLayout() -> impl IntoView {
                     </div>
                 </header>
                 <aside class="navigation-drawer">
+                    <div class="drawer-header">
+                        <button class="workspace-switcher">
+                            <span class="workspace-avatar">"N"</span>
+                            <span>"Nudge workspace"</span>
+                            <IconChevronDown size=16 color=FONT_TERTIARY />
+                        </button>
+                        <div class="drawer-header-actions">
+                            <button class="drawer-header-button" aria-label="Search" on:click=move |_| command_menu_open.set(true)>
+                                <IconSearch size=14 color=FONT_SECONDARY />
+                            </button>
+                        </div>
+                    </div>
                     <div class="drawer-tab-switcher" role="group" aria-label="Navigation modes">
                         <DrawerTab label="Home" active=is_home_tab collapsed=drawer_collapsed select=select_home>
                             <IconHome size=16 />
@@ -280,26 +296,42 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         </DrawerTab>
                     </div>
                     <nav class="drawer-nav">
-                        <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 color=FONT_TERTIARY /><span>"Getting started"</span></A>
-                        <div class="drawer-section-label">"Workspace"</div>
-                        <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
-                            {
-                                let href = format!("/objects/{}", object.name_plural);
-                                let icon = navigation_icon(&object);
-                                view! {
-                                    <A href=href attr:class="drawer-item">
-                                        <span class="drawer-item-icon" inner_html=icon></span>
-                                        <span>{object.label_plural}</span>
-                                    </A>
+                        <div class="drawer-section">
+                            <A href="/getting-started" attr:class=nav_row_class("/getting-started")><IconHome size=16 color=FONT_TERTIARY /><span>"Getting started"</span></A>
+                        </div>
+                        <div class="drawer-section">
+                            <div class="drawer-section-label">"Workspace"</div>
+                            <For each=move || navigation_objects.get() key=|object| object.id.clone() let(object)>
+                                {
+                                    let href = format!("/objects/{}", object.name_plural);
+                                    let active_href = href.clone();
+                                    let icon = navigation_icon(&object);
+                                    view! {
+                                        <A href=href attr:class=move || {
+                                            if active_nav_path
+                                                .get()
+                                                .eq_ignore_ascii_case(&active_href)
+                                            {
+                                                "drawer-item is-active"
+                                            } else {
+                                                "drawer-item"
+                                            }
+                                        }>
+                                            <span class="drawer-item-icon" inner_html=icon></span>
+                                            <span>{object.label_plural}</span>
+                                        </A>
+                                    }
                                 }
-                            }
-                        </For>
-                        <div class="drawer-section-label">"Automations"</div>
-                        <A href="/workflows" attr:class="drawer-item"><IconDots size=18 color=FONT_TERTIARY /><span>"Workflows"</span></A>
-                        <A href="/agents" attr:class="drawer-item"><IconStar size=18 color=FONT_TERTIARY /><span>"Agents"</span></A>
+                            </For>
+                        </div>
+                        <div class="drawer-section">
+                            <div class="drawer-section-label">"Automations"</div>
+                            <A href="/workflows" attr:class=nav_row_class("/workflows")><IconDots size=16 color=FONT_TERTIARY /><span>"Workflows"</span></A>
+                            <A href="/agents" attr:class=nav_row_class("/agents")><IconStar size=16 color=FONT_TERTIARY /><span>"Agents"</span></A>
+                        </div>
                     </nav>
                     <div class="drawer-bottom">
-                        <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=18 /><span>"Create new"</span></button>
+                        <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=16 /><span>"Create new"</span></button>
                     </div>
                 </aside>
                 <main class="workspace-main"><Outlet /></main>
