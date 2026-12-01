@@ -65,25 +65,31 @@ const SURFACES = [
     name: 'dialog-add-column',
     kind: 'dialog',
     triggerSel: { ref: '[aria-label="Add column"]', port: '[aria-label="Add column"]' },
-    start: { ref: '[role="dialog"]', port: '.t-dialog-popup, .t-popover-content, .t-menu-root' },
+    start: { ref: '[role="dialog"], [role="listbox"]', port: '.t-dialog-popup, .t-popover-content, .t-menu-root' },
   },
   {
     name: 'dialog-aggregate',
     kind: 'dialog',
     trigger: 'calculate',
-    start: { ref: '[role="dialog"]', port: '.t-dialog-popup, .t-popover-content, .t-menu-root' },
+    start: { ref: '[role="dialog"], [role="listbox"]', port: '.t-dialog-popup, .t-popover-content, .t-menu-root' },
   },
   {
     name: 'panel-command-menu',
     kind: 'panel',
     triggerSel: { ref: '[aria-label="Command Menu"]', port: '[aria-label="Command Menu"]' },
-    start: { ref: '[class*="ommand"]', port: '.command-menu-panel' },
+    start: { ref: '[data-side-panel]', port: '.command-menu-panel' },
+  },
+  {
+    name: 'panel-record-search',
+    kind: 'panel',
+    triggerSel: { ref: '[aria-label="Search"]', port: '[aria-label="Search"]' },
+    start: { ref: '[class*="positioner"], [role="listbox"]', port: '.command-menu-panel, .command-menu-filter-popup' },
   },
   {
     name: 'panel-side-panel',
     kind: 'panel',
     trigger: 'row',
-    start: { ref: '[class*="side-panel"], [class*="SidePanel"]', port: '.record-side-panel-shell, [data-side-panel]' },
+    start: { ref: '[data-side-panel]', port: '.record-side-panel-shell, [data-side-panel]' },
   },
 ];
 
@@ -174,25 +180,17 @@ const facetFn = `
   const mounted = (startSel) => startSel
     .split(',')
     .flatMap((sel) => [...document.querySelectorAll(sel.trim())]);
-  const floatInk = (el) => {
-    const s = getComputedStyle(el);
-    return parseFloat(s.borderRadius) > 0 || s.boxShadow !== 'none'
-      || (s.backdropFilter && s.backdropFilter !== 'none');
-  };
   const panelOf = (root) => {
-    if (floatInk(root)) return root;
-    let frontier = [root];
+    if (painted(root)) return root;
+    const rb = root.getBoundingClientRect();
+    let frontier = [...root.children];
     for (let depth = 0; depth < 4 && frontier.length; depth += 1) {
-      const next = [];
-      for (const el of frontier) {
-        for (const child of el.children) {
-          const r = child.getBoundingClientRect();
-          if (r.width < 20 || r.height < 16) continue;
-          if (floatInk(child)) return child;
-          next.push(child);
-        }
+      for (const child of frontier) {
+        const r = child.getBoundingClientRect();
+        if (r.width < rb.width * 0.5 || r.height < Math.min(rb.height, 60) * 0.5) continue;
+        if (painted(child)) return child;
       }
-      frontier = next;
+      frontier = frontier.flatMap((el) => [...el.children]);
     }
     return root;
   };
@@ -203,13 +201,14 @@ const measureExpr = (startSel) => `(() => {
   const leaf = leafOf(${JSON.stringify(startSel)});
   if (!leaf) return { found: false, selector: ${JSON.stringify(startSel)}, mounted: mounted(${JSON.stringify(startSel)}).length };
   const root = containerOf(leaf);
-  const chain = chainOf(root);
-  const surface = node(root);
+  const panel = panelOf(root);
+  const chain = chainOf(panel);
+  const surface = node(panel);
   const positioner = chain.find((n) => n.style.position === 'fixed') ?? chain[chain.length - 1];
   const itemSel = '[role="menuitem"],[role="option"],[role="menuitemradio"],.t-menu-item,.command-menu-filter-option';
-  const items = [...root.querySelectorAll(itemSel)].slice(0, 3).map(node);
-  const itemCount = root.querySelectorAll(itemSel).length;
-  const headings = [...root.querySelectorAll('[role="heading"],h1,h2,h3,h4,[class*="heading"],[class*="section"],[class*="groupLabel"],[class*="label"]')]
+  const items = [...panel.querySelectorAll(itemSel)].slice(0, 3).map(node);
+  const itemCount = panel.querySelectorAll(itemSel).length;
+  const headings = [...panel.querySelectorAll('[role="heading"],h1,h2,h3,h4,[class*="heading"],[class*="section"],[class*="groupLabel"],[class*="label"]')]
     .slice(0, 3).map((el) => ({
       tag: el.tagName,
       text: (el.textContent || '').trim().slice(0, 40),
@@ -231,6 +230,7 @@ const measureExpr = (startSel) => `(() => {
     },
     hostKind: hostKind(leaf),
     leaf: node(leaf),
+    container: node(root),
     chainDepth: chain.length,
     surface,
     positioner,
@@ -261,6 +261,7 @@ const TRIGGERS = {
   filter: '^\\s*filters?\\s*$',
   create: '^\\+?\\s*new$|^add new$|^\\+\\s*new|create record',
   command: '^command menu$|^search',
+  calculate: '^\\s*calculate\\s*$',
   row: 'Bob Diaz',
 };
 
@@ -270,12 +271,13 @@ function findTrigger(matcher) {
     const nodes = [...document.querySelectorAll('button,[role="button"],th,[data-testid],a,div,span')]
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 6 && r.height > 6 && r.y < innerHeight; });
     const area = (el) => { const r = el.getBoundingClientRect(); return r.width * r.height; };
+    const tier = (el) => (el.matches('button,[role="button"],a[href],[aria-haspopup],input[type="button"],summary,th') ? 0 : 1);
     const node = nodes
       .filter((el) => {
         const label = (el.getAttribute('aria-label') || el.textContent || '').replace(/\\s+/g, ' ').trim();
         return label.length < 60 && rx.test(label);
       })
-      .sort((a, b) => area(a) - area(b))[0];
+      .sort((a, b) => tier(a) - tier(b) || area(a) - area(b))[0];
     if (!node) return null;
     node.scrollIntoView({ block: 'center', inline: 'center' });
     const r = node.getBoundingClientRect();
@@ -289,7 +291,8 @@ function findTriggerSel(sel) {
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 6 && r.height > 6; })
       .sort((a, b) => {
         const area = (el) => { const r = el.getBoundingClientRect(); return r.width * r.height; };
-        return area(a) - area(b);
+        const tier = (el) => (el.matches('button,[role="button"],a[href],[aria-haspopup],summary,th') ? 0 : 1);
+        return tier(a) - tier(b) || area(a) - area(b);
       });
     const node = nodes[0];
     if (!node) return null;
@@ -379,20 +382,35 @@ async function runSide(sideName, config) {
 
     for (const surface of SURFACES) {
       if (WANT.length && !WANT.includes(surface.name)) continue;
-      const sel = surface.triggerSel ? surface.triggerSel[config.mode] : null;
-      let opened = null;
-      if (sel) {
-        opened = await clickAt(findTriggerSel(sel));
-      } else if (surface.trigger === 'command') {
-        opened = (await clickAt(findTrigger(TRIGGERS.command))) ?? 'meta+k';
-        if (opened === 'meta+k') await pressKey('k', 'KeyK', 75, 4);
-      } else {
-        opened = await clickAt(findTrigger(TRIGGERS[surface.trigger] ?? surface.trigger));
+      const attempts = [];
+      if (surface.triggerSel) attempts.push(['selector', findTriggerSel(surface.triggerSel[config.mode])]);
+      if (surface.trigger === 'command') {
+        attempts.push(['text', findTrigger(TRIGGERS.command)]);
+        attempts.push(['hotkey', null]);
+      } else if (surface.trigger) {
+        attempts.push(['text', findTrigger(TRIGGERS[surface.trigger] ?? surface.trigger)]);
       }
-      await settle(900);
-      const measurement = await session.evaluate(measureExpr(surface.start[config.mode]));
-      measurement.trigger = opened;
-      measurement.triggerVia = sel ? 'selector' : 'text';
+      if (surface.fallback) attempts.push(['fallback', findTrigger(surface.fallback)]);
+      const nonPanel = new Set(['SELECT', 'OPTION', 'INPUT', 'TEXTAREA', 'BUTTON', 'SVG', 'PATH', 'SPAN', 'LI']);
+      let measurement = null;
+      for (const [via, expr] of attempts) {
+        let opened = null;
+        if (via === 'hotkey') {
+          await pressKey('k', 'KeyK', 75, 4);
+          opened = 'meta+k';
+        } else {
+          opened = await clickAt(expr);
+          if (!opened) continue;
+        }
+        await settle(900);
+        measurement = await session.evaluate(measureExpr(surface.start[config.mode]));
+        measurement.trigger = opened;
+        measurement.triggerVia = via;
+        const visible = measurement.counts?.visible ?? 0;
+        if (visible > 0 && !nonPanel.has(measurement.container?.tag)) break;
+        await dismiss();
+      }
+      measurement ??= await session.evaluate(measureExpr(surface.start[config.mode]));
       if (surface.name === 'panel-command-menu') {
         measurement.query = await session.evaluate(`(() => {
           const panel = document.querySelector(${JSON.stringify(config.mode === 'port' ? '.command-menu-panel' : 'body > div:last-child')}) || document.body;
@@ -437,5 +455,98 @@ for (const side of sides) {
     .map(([name, m]) => `${name}:${m.found ? `${m.surface?.tag}/${m.itemCount ?? 0}` : 'missing'}`).join(' ')}\n`);
 }
 if (sides.length === 2) {
-  await writeFile(`${DIR}/${args.out}-pair.json`, JSON.stringify(results, null, 2));
+  const pair = {
+    capturedAt: new Date().toISOString(),
+    viewport: { width: WIDTH, height: HEIGHT, deviceScaleFactor: DPR },
+    reference: { origin: results.reference.origin, theme: results.reference.theme, url: results.reference.authedUrl },
+    port: { origin: results.port.origin, theme: results.port.theme, url: results.port.authedUrl },
+    surfaces: {},
+  };
+  const names = new Set([...Object.keys(results.reference.surfaces), ...Object.keys(results.port.surfaces)]);
+  let totalDeltas = 0;
+  for (const name of names) {
+    const entry = diffSurface(results.reference.surfaces[name], results.port.surfaces[name]);
+    pair.surfaces[name] = entry;
+    totalDeltas += entry.deltas.length;
+    process.stdout.write(`${name.padEnd(22)} present=${entry.present ? 'both' : entry.onlyOn} deltas=${entry.deltas.length}\n`);
+    for (const delta of entry.deltas) {
+      process.stdout.write(`   ${delta.path}: ref=${JSON.stringify(delta.reference)} port=${JSON.stringify(delta.nudge)}\n`);
+    }
+  }
+  pair.totalDeltas = totalDeltas;
+  await writeFile(`${DIR}/${args.out}-pair.json`, JSON.stringify(pair, null, 2));
+  process.stdout.write(`total facet deltas: ${totalDeltas}\n${DIR}/${args.out}-pair.json\n`);
 }
+
+function facetRows(measurement) {
+  if (!measurement || !measurement.found) return null;
+  const surface = measurement.surface ?? {};
+  const style = surface.style ?? {};
+  const rect = surface.rect ?? {};
+  const rows = {
+    'container.tag': surface.tag,
+    'container.role': surface.role,
+    'container.position': style.position,
+    'container.zIndex': style['z-index'],
+    'container.radius': style['border-radius'],
+    'container.cornerShape': style['corner-shape'],
+    'container.border': `${style['border-top-width']} ${style['border-top-color']}`,
+    'container.background': style['background-color'],
+    'container.shadow': style['box-shadow'],
+    'container.backdropFilter': style['backdrop-filter'],
+    'container.padding': style.padding,
+    'container.gap': style.gap,
+    'container.fontSize': style['font-size'],
+    'container.fontFamily': style['font-family'],
+    'container.color': style.color,
+    'container.overflowY': style['overflow-y'],
+    'container.transition': `${style['transition-property']} ${style['transition-duration']} ${style['transition-timing-function']}`,
+    'container.width': rect.w,
+    'container.height': rect.h,
+    'container.x': rect.x,
+    'container.y': rect.y,
+    'host.kind': measurement.hostKind,
+    'items.count': measurement.itemCount,
+    'items.radius': measurement.items?.[0]?.style?.['border-radius'],
+    'items.padding': measurement.items?.[0]?.style?.padding,
+    'items.fontSize': measurement.items?.[0]?.style?.['font-size'],
+    'items.color': measurement.items?.[0]?.style?.color,
+    'items.height': measurement.items?.[0]?.rect?.h,
+    'focus.inside': measurement.focus?.inside,
+    'focus.tag': measurement.focus?.tag,
+    'background.inert': measurement.hiddenBackground?.inert,
+    'background.ariaHidden': measurement.hiddenBackground?.ariaHidden,
+    'background.bodyOverflow': measurement.hiddenBackground?.bodyOverflow,
+    'dismiss.visible': measurement.afterDismiss?.visible,
+    'dismiss.mounted': measurement.afterDismiss?.mounted,
+  };
+  return Object.fromEntries(Object.entries(rows).filter(([, value]) => value !== undefined));
+}
+
+function diffSurface(reference, port) {
+  const refRows = facetRows(reference);
+  const portRows = facetRows(port);
+  if (!refRows || !portRows) {
+    return {
+      present: false,
+      onlyOn: refRows ? 'reference' : portRows ? 'port' : 'neither',
+      reference: reference?.trigger ?? null,
+      port: port?.trigger ?? null,
+      facets: { reference: refRows, port: portRows },
+      deltas: [{ path: 'surface.present', reference: Boolean(refRows), nudge: Boolean(portRows) }],
+    };
+  }
+  const deltas = [];
+  for (const path of new Set([...Object.keys(refRows), ...Object.keys(portRows)])) {
+    const left = refRows[path];
+    const right = portRows[path];
+    if (typeof left === 'number' && typeof right === 'number') {
+      const tolerance = path.startsWith('container.x') || path.startsWith('container.y') ? 4 : 1;
+      if (Math.abs(left - right) > tolerance) deltas.push({ path, reference: left, nudge: right, delta: Math.round((right - left) * 100) / 100 });
+    } else if (left !== right) {
+      deltas.push({ path, reference: left, nudge: right });
+    }
+  }
+  return { present: true, onlyOn: 'both', facets: { reference: refRows, port: portRows }, deltas };
+}
+

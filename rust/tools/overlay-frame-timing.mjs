@@ -26,11 +26,14 @@ const SURFACES = {
     { name: 'menu', panel: '.t-menu-root', trigger: '^\\s*options\\s*$', close: 'escape' },
     { name: 'workspace-popover', panel: '.t-popover-content', trigger: 'workspace$', close: 'escape' },
     { name: 'command-menu', panel: '.command-menu-panel', trigger: '^command menu$|^search', close: 'escape' },
+    { name: 'side-panel', panel: '.record-side-panel-shell, .record-side-panel', trigger: ':row', close: 'escape' },
   ],
   ref: [
-    { name: 'menu', panel: '[role="menu"]', trigger: '^\\s*options\\s*$|^\\s*[A-Z]?[\\w ]*Workspace\\s*$', close: 'escape' },
+    { name: 'menu', panel: '[role="menu"]', trigger: '^\\s*options\\s*$', close: 'escape' },
     { name: 'popover', panel: '[role="dialog"]', trigger: '^\\s*sort\\s*$', close: 'escape' },
-    { name: 'command-menu', panel: '[class*="ommand"]', trigger: '^command menu$', close: 'escape' },
+    { name: 'dialog', panel: '.sobflnn [role="dialog"], [data-side-panel] [role="dialog"]', trigger: '^\\s*add new\\s*$', close: 'escape' },
+    { name: 'command-menu', panel: '[data-side-panel]', trigger: '^command menu$', close: 'escape' },
+    { name: 'side-panel', panel: '[data-side-panel]', trigger: ':row', close: 'escape' },
   ],
 };
 
@@ -38,8 +41,15 @@ const settle = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const clickAt = async (session, matcher) => {
   const raw = await session.evaluate(`(() => {
+    if (${JSON.stringify(matcher)} === ':row') {
+      const row = [...document.querySelectorAll('tbody tr, [role="row"]')]
+        .find((e) => (e.textContent || '').trim().length > 2 && !e.querySelector('th'));
+      if (!row) return null;
+      const r = row.getBoundingClientRect();
+      return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+    }
     const rx = new RegExp(${JSON.stringify(matcher)}, 'i');
-    const el = [...document.querySelectorAll('button,[role="button"],th')].find((e) => {
+    const el = [...document.querySelectorAll('button,[role="button"],th,tr,[role="row"]')].find((e) => {
       const r = e.getBoundingClientRect();
       if (r.width < 6 || r.height < 6) return false;
       const label = (e.getAttribute('aria-label') || e.textContent || '').replace(/\\s+/g, ' ').trim();
