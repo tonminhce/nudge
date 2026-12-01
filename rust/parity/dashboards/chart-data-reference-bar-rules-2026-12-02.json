@@ -1,0 +1,359 @@
+{
+  "capturedAtUtc": "2026-12-02T01:10:00Z",
+  "note": "field ids: 88f86df9=name, 4a3594db=createdAt on the reference people object 28e267a8-4be9-43e4-9556-aa3fe4a6f171",
+  "probes": {
+    "bar_avg_on_created": {
+      "code": null,
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "createdAt": "Nov 28, 2026",
+              "createdAt-aggregate": 0
+            }
+          ],
+          "formattedToRawLookup": {
+            "Nov 28, 2026": "2026-11-28"
+          },
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "createdAt",
+          "keys": [
+            "createdAt-aggregate"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "createdAt-aggregate",
+              "label": "Creation date"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Average of Creation date"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "bar_bad_groupmode": {
+      "code": "BAD_USER_INPUT",
+      "data": null,
+      "http": 200,
+      "msg": "groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_bad_layout": {
+      "code": "BAD_USER_INPUT",
+      "data": null,
+      "http": 200,
+      "msg": "layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_both": {
+      "code": null,
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "createdAt": "Nov 28, 2026",
+              "name": 1
+            }
+          ],
+          "formattedToRawLookup": {
+            "Nov 28, 2026": "2026-11-28"
+          },
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "createdAt",
+          "keys": [
+            "name"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "bar_groupmode_only": {
+      "code": "BAD_USER_INPUT",
+      "data": null,
+      "http": 200,
+      "msg": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_layout_only": {
+      "code": null,
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "createdAt": "Nov 28, 2026",
+              "name": 1
+            }
+          ],
+          "formattedToRawLookup": {
+            "Nov 28, 2026": "2026-11-28"
+          },
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "createdAt",
+          "keys": [
+            "name"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "bar_layout_stack_group_stack": {
+      "code": "BAD_USER_INPUT",
+      "data": null,
+      "http": 200,
+      "msg": "layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_no_layout": {
+      "code": "BAD_USER_INPUT",
+      "data": null,
+      "http": 200,
+      "msg": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_null_layout": {
+      "code": "BAD_USER_INPUT",
+      "data": null,
+      "http": 200,
+      "msg": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "bar_sum_on_name": {
+      "code": null,
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "createdAt": "Nov 28, 2026",
+              "name": 0
+            }
+          ],
+          "formattedToRawLookup": {
+            "Nov 28, 2026": "2026-11-28"
+          },
+          "groupMode": "GROUPED",
+          "hasTooManyGroups": false,
+          "indexBy": "createdAt",
+          "keys": [
+            "name"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Sum of Name"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "line_no_granularity": {
+      "code": null,
+      "data": {
+        "lineChartData": {
+          "formattedToRawLookup": {
+            "Nov 28, 2026": "2026-11-28"
+          },
+          "hasTooManyGroups": false,
+          "series": [
+            {
+              "data": [
+                {
+                  "x": "Nov 28, 2026",
+                  "y": 1
+                }
+              ],
+              "key": "lc_ee2719b52402a288:name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "line_secondary_axis": {
+      "code": null,
+      "data": {
+        "lineChartData": {
+          "formattedToRawLookup": {
+            "November 2026": "2026-11-01"
+          },
+          "hasTooManyGroups": false,
+          "series": [
+            {
+              "data": [
+                {
+                  "x": "November 2026",
+                  "y": 1
+                }
+              ],
+              "key": "lc_32a005273e8795d8:name",
+              "label": "Name"
+            }
+          ],
+          "showDataLabels": false,
+          "showLegend": true,
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Name"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "pie_no_display": {
+      "code": null,
+      "data": {
+        "pieChartData": {
+          "data": [
+            {
+              "key": "Nov 28, 2026",
+              "value": 1
+            }
+          ],
+          "formattedToRawLookup": {
+            "Nov 28, 2026": "2026-11-28"
+          },
+          "hasTooManyGroups": false,
+          "showCenterMetric": true,
+          "showDataLabels": false,
+          "showLegend": true
+        }
+      },
+      "http": 200,
+      "msg": null
+    }
+  },
+  "probes2": {
+    "all_invalid_bar": {
+      "data": null,
+      "http": 200,
+      "msg": "configurationType must be one of the following values: BAR_CHART, aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID, aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY, primaryAxisGroupByFieldMetadataId must be a UUID, groupMode must be one of the following values: STACKED, GROUPED, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "avg_same_field": {
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "createdAt": "Nov 28, 2026",
+              "createdAt-aggregate": 0
+            }
+          ],
+          "groupMode": "GROUPED",
+          "indexBy": "createdAt",
+          "keys": [
+            "createdAt-aggregate"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "createdAt-aggregate",
+              "label": "Creation date"
+            }
+          ],
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Average of Creation date"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "count_same_field": {
+      "data": {
+        "barChartData": {
+          "data": [
+            {
+              "createdAt": "Nov 28, 2026",
+              "createdAt-aggregate": 1
+            }
+          ],
+          "groupMode": "GROUPED",
+          "indexBy": "createdAt",
+          "keys": [
+            "createdAt-aggregate"
+          ],
+          "layout": "VERTICAL",
+          "series": [
+            {
+              "key": "createdAt-aggregate",
+              "label": "Creation date"
+            }
+          ],
+          "xAxisLabel": "Creation date",
+          "yAxisLabel": "Count all of Creation date"
+        }
+      },
+      "http": 200,
+      "msg": null
+    },
+    "groupmode_only_bad": {
+      "data": null,
+      "http": 200,
+      "msg": "groupMode must be one of the following values: STACKED, GROUPED"
+    },
+    "line_same_field": {
+      "data": null,
+      "http": 200,
+      "msg": "configurationType must be one of the following values: BAR_CHART, layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL"
+    },
+    "pie_with_layout": {
+      "data": {
+        "pieChartData": {
+          "data": [
+            {
+              "key": "Nov 28, 2026",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "http": 200,
+      "msg": null
+    }
+  },
+  "rules": {
+    "bar.groupMode": "optional; null or absent defaults the DTO to GROUPED; out-of-set answers \"groupMode must be one of the following values: STACKED, GROUPED\"",
+    "bar.layout": "required; missing or null answers \"layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL\"; an out-of-set or non-string value answers only the second message; case-sensitive",
+    "bar.measureKey": "when aggregateFieldMetadataId equals the primary axis field the DTO keys, series keys and data rows use \"<field>-aggregate\"",
+    "bar.messageOrder": "configurationType, aggregateFieldMetadataId, aggregateOperation, primaryAxisGroupByFieldMetadataId, groupMode, layout",
+    "http": "scalar UUID rejection answers HTTP 400, execution-stage rejections answer HTTP 200",
+    "numericAggregates": "SUM over a text field answers 0 per group, MAX over DATE_TIME answers epoch milliseconds",
+    "pie.line": "layout and groupMode are unvalidated there and absent from their DTOs; line keeps the plain field name in the series key even when both ids match"
+  },
+  "target": "Twenty reference 2.61.0 read-only, ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata"
+}
