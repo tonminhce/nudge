@@ -1,6 +1,7 @@
 use front_core::access_context::PermissionContext;
 use front_core::access_context::PermissionFlag;
 use front_core::access_context::SettingsAccessRule;
+use front_core::access_context::SettingsGroup;
 use front_core::access_context::SettingsSection;
 use front_core::client::BrowserGraphQLClient;
 use front_core::client::Endpoint;
@@ -8,6 +9,7 @@ use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::client_config::ClientConfig;
 use front_core::projection::ObjectMetadata;
+use front_ui::icons::Icon;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::A;
@@ -54,6 +56,32 @@ fn allowed_settings_sections(
         .collect()
 }
 
+fn settings_nav_groups(
+    permissions: Option<&PermissionContext>,
+    config: &ClientConfig,
+) -> Vec<(SettingsGroup, Vec<SettingsSection>)> {
+    let visible = allowed_settings_sections(permissions, config);
+    SettingsGroup::ALL
+        .into_iter()
+        .filter_map(|group| {
+            let mut entries: Vec<(usize, SettingsSection)> = visible
+                .iter()
+                .copied()
+                .filter(|section| section.group() == group)
+                .filter_map(|section| section.nav_order().map(|order| (order, section)))
+                .collect();
+            entries.sort_by_key(|(order, _)| *order);
+            let sections: Vec<SettingsSection> =
+                entries.into_iter().map(|(_, section)| section).collect();
+            (!sections.is_empty()).then_some((group, sections))
+        })
+        .collect()
+}
+
+fn settings_nav_icon(section: SettingsSection) -> AnyView {
+    view! { <Icon name=section.nav_icon() size=16 /> }.into_any()
+}
+
 fn resolve_settings_section(
     rest: &str,
     permissions: Option<&PermissionContext>,
@@ -91,6 +119,7 @@ async fn load_current_user(token: &str) -> Result<(Value, PermissionContext), St
 pub fn SettingsPage() -> impl IntoView {
     let params = use_params_map();
     let navigate = use_navigate();
+    let navigate_for_effect = navigate.clone();
     let auth = expect_context::<AuthState>();
     let access = expect_context::<WorkspaceAccess>();
     let permissions = RwSignal::new(None::<PermissionContext>);
@@ -141,7 +170,7 @@ pub fn SettingsPage() -> impl IntoView {
         let config = access.config.get();
         let resolved = resolve_settings_section(&rest, permissions.get().as_ref(), &config);
         if requested != Some(resolved) {
-            navigate(resolved.route(), Default::default());
+            navigate_for_effect(resolved.route(), Default::default());
         }
     });
 
@@ -153,17 +182,56 @@ pub fn SettingsPage() -> impl IntoView {
         (requested == Some(resolved)).then_some(resolved)
     };
 
+    let auth_state = expect_context::<AuthState>();
+    let navigate_for_signout = navigate.clone();
+    let sign_out = move |_: web_sys::MouseEvent| {
+        auth_state.sign_out();
+        navigate_for_signout("/welcome", Default::default());
+    };
+
     view! {
         <div class="settings-page">
             <nav class="settings-nav" aria-label="Settings">
-                <h2>"Settings"</h2>
-                <For
-                    each=move || allowed_settings_sections(permissions.get().as_ref(), &access.config.get())
-                    key=|section| section.as_str()
-                    let(section)
-                >
-                    <A href=section.route() exact=true>{section.label()}</A>
-                </For>
+                {move || {
+                    let groups = settings_nav_groups(permissions.get().as_ref(), &access.config.get());
+                    groups
+                        .into_iter()
+                        .map(|(group, sections)| {
+                            let items = sections
+                                .into_iter()
+                                .map(|section| {
+                                    view! {
+                                        <A attr:class="settings-nav-item" href=section.route() exact=true>
+                                            {settings_nav_icon(section)}
+                                            <span class="settings-nav-item-label">{section.label()}</span>
+                                        </A>
+                                    }
+                                })
+                                .collect_view();
+                            let footer = (group == SettingsGroup::Other).then(|| {
+                                let sign_out = sign_out.clone();
+                                view! {
+                                    <a
+                                        class="settings-nav-item"
+                                        href="https://docs.nudgecrm.com"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        "Documentation"
+                                    </a>
+                                    <button class="settings-nav-item settings-nav-logout" on:click=sign_out>"Logout"</button>
+                                }
+                            });
+                            view! {
+                                <div class="settings-nav-group">
+                                    <div class="settings-nav-group-label">{group.label()}</div>
+                                    {items}
+                                    {footer}
+                                </div>
+                            }
+                        })
+                        .collect_view()
+                }}
             </nav>
             <section class="settings-content">
                 {move || error.get().map(|message| view! {
@@ -182,11 +250,8 @@ pub fn SettingsPage() -> impl IntoView {
                         match section {
                             SettingsSection::Profile => view! { <ProfileSettings user=user /> }.into_any(),
                             SettingsSection::DataModel => DataModelSettings().into_any(),
-                            SettingsSection::Members
-                            | SettingsSection::Roles
-                            | SettingsSection::ApiKeys
-                            | SettingsSection::General => view! { <UnavailableSettings section=section /> }.into_any(),
                             SettingsSection::Experience => ExperienceSettings().into_any(),
+                            _ => view! { <UnavailableSettings section=section /> }.into_any(),
                         }
                     } else {
                         view! {
@@ -199,11 +264,11 @@ pub fn SettingsPage() -> impl IntoView {
     }
 }
 
-fn profile_value(user: &Value, key: &str) -> String {
+fn profile_field(user: &Value, key: &str) -> String {
     user[key]
         .as_str()
         .filter(|value| !value.is_empty())
-        .unwrap_or("Not provided")
+        .unwrap_or_default()
         .to_string()
 }
 
@@ -211,22 +276,55 @@ fn profile_value(user: &Value, key: &str) -> String {
 fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
     view! {
         <h1>"Profile"</h1>
-        <p>"Your account details for this workspace."</p>
         {move || match user.get() {
             Some(user) => view! {
-                <dl class="record-details">
-                    <dt>"User ID"</dt><dd>{profile_value(&user, "id")}</dd>
-                    <dt>"Email"</dt><dd>{profile_value(&user, "email")}</dd>
-                    <dt>"First name"</dt><dd>{profile_value(&user, "firstName")}</dd>
-                    <dt>"Last name"</dt><dd>{profile_value(&user, "lastName")}</dd>
-                    <dt>"Email verified"</dt>
-                    <dd>{match user["isEmailVerified"].as_bool() {
-                        Some(true) => "Yes",
-                        Some(false) => "No",
-                        None => "Not available",
-                    }}</dd>
-                </dl>
-            }.into_any(),
+                <div class="profile-section">
+                    <h2 class="profile-section-title">"Picture"</h2>
+                    <div class="profile-picture-controls">
+                        <span class="profile-picture-preview">{profile_field(&user, "firstName").chars().next().unwrap_or('?').to_string()}</span>
+                        <button class="t-button" type="button">"Upload"</button>
+                        <button class="t-button" type="button">"Remove"</button>
+                    </div>
+                    <p class="profile-section-description">"We support your square PNGs, JPEGs and GIFs under 10MB"</p>
+                </div>
+                <div class="profile-section">
+                    <h2 class="profile-section-title">"Name"</h2>
+                    <p class="profile-section-description">"Your name as it will be displayed"</p>
+                    <div class="profile-field-row">
+                        <label class="profile-field">
+                            <span class="profile-field-label">"First Name"</span>
+                            <input class="t-input" type="text" placeholder="Tim" value=profile_field(&user, "firstName") />
+                        </label>
+                        <label class="profile-field">
+                            <span class="profile-field-label">"Last Name"</span>
+                            <input class="t-input" type="text" placeholder="Cook" value=profile_field(&user, "lastName") />
+                        </label>
+                    </div>
+                </div>
+                <div class="profile-section">
+                    <h2 class="profile-section-title">"Email"</h2>
+                    <p class="profile-section-description">"The email associated to your account"</p>
+                    <input class="t-input" type="email" readonly=true value=profile_field(&user, "email") />
+                </div>
+                <div class="profile-section">
+                    <h2 class="profile-section-title">"Two Factor Authentication"</h2>
+                    <p class="profile-section-description">"Enhances security by requiring a code along with your password"</p>
+                    <div class="profile-action-row">
+                        <span class="profile-action-label">"Authenticator App"</span>
+                        <A href="/settings/profile/two-factor-authentication/TOTP">"Deactivated"</A>
+                    </div>
+                </div>
+                <div class="profile-section">
+                    <h2 class="profile-section-title">"Change Password"</h2>
+                    <p class="profile-section-description">"Receive an email containing password update link"</p>
+                    <button class="t-button" type="button">"Change Password"</button>
+                </div>
+                <div class="profile-section">
+                    <h2 class="profile-section-title">"Devices"</h2>
+                    <p class="profile-section-description">"Devices with an active session on your account"</p>
+                </div>
+            }
+            .into_any(),
             None => view! { <p>"Profile information is unavailable."</p> }.into_any(),
         }}
     }
@@ -404,7 +502,24 @@ mod tests {
     }
 
     #[test]
-    fn settings_routes_parse_all_seven_leaves_and_reject_invalid_paths() {
+    fn profile_copy_helpers_use_reference_section_text() {
+        assert_eq!(profile_field(&json_placeholder(), "firstName"), "Ada");
+        assert_eq!(profile_field(&json_placeholder(), "lastName"), "Lovelace");
+        assert_eq!(
+            profile_field(&json_placeholder(), "email"),
+            "ada@example.com"
+        );
+        assert_eq!(profile_field(&json_placeholder(), "missing"), "");
+    }
+
+    fn json_placeholder() -> Value {
+        Value::from(serde_json::json!({
+            "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.com",
+        }))
+    }
+
+    #[test]
+    fn settings_routes_parse_all_twelve_leaves_and_reject_invalid_paths() {
         for section in SettingsSection::ALL {
             assert_eq!(parse_settings_section(section.as_str()), Some(section));
             assert_eq!(
@@ -412,7 +527,7 @@ mod tests {
                 Some(section)
             );
         }
-        for rest in ["", "/", "unknown", "data-model"] {
+        for rest in ["", "/", "unknown", "data-model", "api-keys"] {
             assert_eq!(parse_settings_section(rest), None);
         }
         assert_eq!(
@@ -422,12 +537,15 @@ mod tests {
     }
 
     #[test]
-    fn section_gating_keeps_experience_open_and_fails_closed_without_flags() {
+    fn section_gating_keeps_experience_and_community_open_and_fails_closed_without_flags() {
         let config = ClientConfig::default();
         for section in SettingsSection::ALL {
             assert_eq!(
                 section_allowed(section, None, &config),
-                section == SettingsSection::Experience
+                matches!(
+                    section,
+                    SettingsSection::Experience | SettingsSection::Community
+                )
             );
         }
         assert!(section_allowed(
@@ -437,7 +555,7 @@ mod tests {
         ));
         assert_eq!(
             allowed_settings_sections(None, &config),
-            vec![SettingsSection::Experience]
+            vec![SettingsSection::Experience, SettingsSection::Community]
         );
     }
 
@@ -449,8 +567,12 @@ mod tests {
             (SettingsSection::DataModel, "DATA_MODEL"),
             (SettingsSection::Members, "WORKSPACE_MEMBERS"),
             (SettingsSection::Roles, "ROLES"),
-            (SettingsSection::ApiKeys, "API_KEYS_AND_WEBHOOKS"),
+            (SettingsSection::Developers, "API_KEYS_AND_WEBHOOKS"),
             (SettingsSection::General, "WORKSPACE"),
+            (SettingsSection::Layout, "LAYOUTS"),
+            (SettingsSection::Apps, "APPLICATIONS"),
+            (SettingsSection::Ai, "AI"),
+            (SettingsSection::Communication, "CONNECTED_ACCOUNTS"),
         ];
         for (section, flag) in cases {
             assert!(!section_allowed(
@@ -472,9 +594,68 @@ mod tests {
             vec![
                 SettingsSection::Experience,
                 SettingsSection::DataModel,
-                SettingsSection::Members
+                SettingsSection::Members,
+                SettingsSection::Community
             ]
         );
+    }
+
+    #[test]
+    fn settings_nav_groups_render_in_reference_order() {
+        let config = ClientConfig::default();
+        let admin = permissions(&[
+            "PROFILE_INFORMATION",
+            "WORKSPACE",
+            "DATA_MODEL",
+            "LAYOUTS",
+            "WORKSPACE_MEMBERS",
+            "API_KEYS_AND_WEBHOOKS",
+            "APPLICATIONS",
+            "AI",
+            "CONNECTED_ACCOUNTS",
+        ]);
+        let groups = settings_nav_groups(Some(&admin), &config);
+        let labeled: Vec<(&str, Vec<&str>)> = groups
+            .iter()
+            .map(|(group, sections)| (group.label(), sections.iter().map(|s| s.label()).collect()))
+            .collect();
+        assert_eq!(
+            labeled,
+            vec![
+                ("User", vec!["Profile", "Experience"]),
+                (
+                    "Workspace",
+                    vec![
+                        "General",
+                        "Data model",
+                        "Layout",
+                        "Members",
+                        "Developers",
+                        "Apps",
+                        "AI",
+                        "Communication"
+                    ]
+                ),
+                ("Other", vec!["Community"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn settings_nav_groups_drop_empty_groups_and_omit_roles() {
+        let config = ClientConfig::default();
+        let groups = settings_nav_groups(None, &config);
+        let labeled: Vec<(&str, Vec<&str>)> = groups
+            .iter()
+            .map(|(group, sections)| (group.label(), sections.iter().map(|s| s.label()).collect()))
+            .collect();
+        assert_eq!(
+            labeled,
+            vec![("User", vec!["Experience"]), ("Other", vec!["Community"])]
+        );
+        assert!(groups
+            .iter()
+            .all(|(_, sections)| !sections.contains(&SettingsSection::Roles)));
     }
 
     #[test]
@@ -490,8 +671,8 @@ mod tests {
             SettingsSection::Profile
         );
         assert_eq!(
-            resolve_settings_section("api-keys", Some(&access), &config),
-            SettingsSection::ApiKeys
+            resolve_settings_section("developers", Some(&access), &config),
+            SettingsSection::Developers
         );
         assert_eq!(
             resolve_settings_section("members", None, &config),

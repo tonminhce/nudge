@@ -1,0 +1,181 @@
+{
+  "url": "/settings/profile",
+  "rows": [
+    {
+      "text": "User",
+      "href": null,
+      "fs": "11.05px",
+      "fw": "600",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 59,
+      "x": 34
+    },
+    {
+      "text": "Profile",
+      "href": "/settings/profile",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 93,
+      "x": 61
+    },
+    {
+      "text": "Experience",
+      "href": "/settings/experience",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 129,
+      "x": 61
+    },
+    {
+      "text": "Workspace",
+      "href": null,
+      "fs": "11.05px",
+      "fw": "600",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 176,
+      "x": 34
+    },
+    {
+      "text": "General",
+      "href": "/settings/general",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 209,
+      "x": 61
+    },
+    {
+      "text": "Data model",
+      "href": "/settings/objects",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 246,
+      "x": 61
+    },
+    {
+      "text": "Layout",
+      "href": "/settings/layout",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 282,
+      "x": 61
+    },
+    {
+      "text": "Members",
+      "href": "/settings/members",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 319,
+      "x": 61
+    },
+    {
+      "text": "Developers",
+      "href": "/settings/developers",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 355,
+      "x": 61
+    },
+    {
+      "text": "Apps",
+      "href": "/settings/applications",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 392,
+      "x": 61
+    },
+    {
+      "text": "AI",
+      "href": "/settings/ai",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 429,
+      "x": 61
+    },
+    {
+      "text": "Communication",
+      "href": "/settings/communications",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 465,
+      "x": 61
+    },
+    {
+      "text": "Other",
+      "href": null,
+      "fs": "11.05px",
+      "fw": "600",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 511,
+      "x": 34
+    },
+    {
+      "text": "Community",
+      "href": "/settings/community",
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 545,
+      "x": 61
+    },
+    {
+      "text": "Documentation",
+      "href": null,
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 581,
+      "x": 61
+    },
+    {
+      "text": "Logout",
+      "href": null,
+      "fs": "13px",
+      "fw": "500",
+      "tt": "none",
+      "ls": "normal",
+      "op": "1",
+      "y": 618,
+      "x": 61
+    }
+  ]
+}
