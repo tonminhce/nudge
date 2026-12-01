@@ -1287,3 +1287,49 @@ Open items, each with the constraint that blocks it:
     upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
     `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
     value box 250 px versus 244 px.
+
+### Kanban-hardening replay verdicts (replay-kanban-hardening lane, 2026-12-01)
+
+Branch `feature/kanban-hardening-gpt` (`9a01129` + `4deec9a`, tip `4deec9a`) forked before main's
+field-lock refactor: its `row_write_access_filter_for_fields` no longer exists on main, which
+splits the same concern into `row_write_access_filter` (`crates/server/src/query/runner/rls.rs:60`)
+plus `row_locked_field_filter` (`:79`, compiled by `compile_field_lock_rules` `:414`) and the
+pre-write gate `assert_locked_fields_were_unlocked` (`:1107`, wired at
+`crates/server/src/query/runner/mutation.rs:430`). Per-delta verdicts:
+
+- Pre-write denial with `PERMISSION_DENIED`, bulk rollback, before-image transition into a locked
+  stage: covered by main. `update_denies_locked_rows_before_writing_and_keeps_valid_moves`
+  (`mutation.rs:1036`) asserts `locked_move.code() == PERMISSION_DENIED`, `bulk_move` denial with
+  `stored_movable_after_denials` unchanged, and `closing` "the before image decides field
+  authorization" — the same three facts the branch re-asserted under new fixture names.
+- Unfiltered bulk (`filter: None`) rollback shape: ported as commit `4832599` — a fixture added to
+  the test above, no product change, green against main's gate (`query::runner::mutation` 28/28
+  with the `query::runner::rls` suite on the 5433/6380 harness). Non-vacuous: without the pre-write
+  gate the unfiltered update would write the movable rows and the `expect_err` would fail.
+- `row_uneditable_field_access_filter` / `reject_uneditable_field_rows`: dropped as a duplicate —
+  main's `row_locked_field_filter` + `assert_locked_fields_were_unlocked` implement the same
+  pre-write SQL gate (`LIMIT 1` probe over the locked candidate ids inside the owned transaction).
+- Overlapping-rules direction (branch denied when ANY matched rule restricts a written field):
+  dropped, wrong against the reference. Twenty 2.61 intersects the uneditable lists of all
+  matching update-granting rules
+  (`packages/twenty-server/src/engine/permissions/internal/field-access/utils/find-inaccessible-field-metadata-ids-on-record.util.ts:40-41`,
+  `every(...)`), and rules listing nothing participate so one matching listing-empty rule makes a
+  field visible (`find-rls-rule-inaccessible-fields.util.ts:13`). Main's per-field
+  NOT(OR of non-restricting rules) (`rls.rs:422-441`) is exactly that intersection, and its
+  `overlapped` assertion keeps the reference behaviour; the branch would have denied a write the
+  reference allows.
+- Branch rls unit tests (empty written set → no filter, unrelated field → no filter, locked-rule
+  predicate shape): covered by main — `field_lock_is_absent_when_no_written_field_is_rule_restricted`
+  (`rls.rs:2767`), `field_lock_denies_rows_matching_the_rule_that_locks_the_written_field`
+  (`:2751`), `field_lock_denies_every_row_when_all_rules_lock_the_written_field` (`:2782`).
+- `rust/tools/verify-kanban-browser.mjs`: dropped, does not port cleanly. Its card assertion
+  expects `aria-keyshortcuts="Space ArrowLeft ArrowRight Enter Escape"` while main renders
+  `"Space Enter Escape ArrowLeft ArrowRight ArrowUp ArrowDown x shift+x ctrl+a meta+a"`
+  (`crates/front-app/src/record_views.rs:1201`), and the Space-pickup/Escape-cancel path depends on
+  the branch's front-app diff (`record_index.rs`, `records.rs`, `record_views.rs`), out of this
+  lane's scope. The companion `pressKey` helper (`ui-parity-cdp.mjs`) was dropped with it.
+
+Residual gaps owned by other lanes (branch surfaces left untouched here): the principal/apiKey ACL
+widen (`events/acl.rs:48-135`, `events/gate.rs:513-533`), the view-mutation ops
+`replaceViewFilters` / `replaceViewSorts` (`metadata/api/handlers.rs:150,161` plus
+`metadata/api/views.rs` +700 and `service.rs` +525), and the branch's front-app kanban changes.

@@ -1217,6 +1217,18 @@ mod db_tests {
             vec![String::from("stage")],
         )
         .await;
+        let unfiltered_bulk = run_mutation(
+            &pool,
+            &schema,
+            "task",
+            FilteredMutationKind::Update,
+            None,
+            Some(json!({ "stage": "IN_PROGRESS" })),
+            None,
+            false,
+            vec![String::from("stage")],
+        )
+        .await;
         let stored_locked_after_denials =
             stored_stage_and_title(&pool, &table_sql, locked_row).await?;
         let stored_movable_after_denials =
@@ -1287,6 +1299,9 @@ mod db_tests {
         );
         let bulk_move = bulk_move.expect_err("a bulk update must not skip the locked row");
         assert_eq!(bulk_move.code(), "PERMISSION_DENIED");
+        let unfiltered_bulk =
+            unfiltered_bulk.expect_err("an unfiltered bulk update must not skip the locked row");
+        assert_eq!(unfiltered_bulk.code(), "PERMISSION_DENIED");
         assert_eq!(
             stored_locked_after_denials,
             (String::from("CLOSED"), String::from("before")),
