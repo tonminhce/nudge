@@ -42,6 +42,9 @@ use std::time::Duration;
 use tokio::time::MissedTickBehavior;
 
 use crate::auth::error::AuthError;
+use crate::auth::error::{
+    AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE, AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
+};
 use crate::auth::middleware::AuthContext;
 use crate::events::EventStreamRegistry;
 use crate::metadata::api::errors::GraphQlError;
@@ -67,8 +70,21 @@ impl GraphQlError {
             .cloned()
             .unwrap_or_else(|| "Request failed".to_string());
 
+        if error.is_missing_authentication_token() {
+            return Self::unauthenticated(message).with_extensions(json!({
+                "subCode": "UNAUTHENTICATED",
+                "userFriendlyMessage": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE,
+            }));
+        }
+
         let mapped = match error.code {
-            "UNAUTHENTICATED" => Self::unauthenticated(message),
+            "UNAUTHENTICATED" => Self::unauthenticated(message).with_extensions(json!({
+                "subCode": "UNAUTHENTICATED",
+                "userFriendlyMessage": {
+                    "id": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
+                    "message": AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE,
+                },
+            })),
             "FORBIDDEN_EXCEPTION" | "INVALID_JWT_TOKEN_TYPE" | "USER_ALREADY_EXISTS" => {
                 Self::forbidden(message)
             }
@@ -233,11 +249,15 @@ async fn execute_metadata_request(
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
         Err(error) => {
-            return graphql_json_response(
-                StatusCode::OK,
-                &parts.headers,
-                error_payload(&[GraphQlError::from_auth_error(&error)]),
-            )
+            let mut payload = error_payload(&[GraphQlError::from_auth_error(&error)]);
+
+            if error.is_missing_authentication_token() {
+                if let Some(object) = payload.as_object_mut() {
+                    object.insert("data".to_string(), Value::Null);
+                }
+            }
+
+            return graphql_json_response(StatusCode::OK, &parts.headers, payload);
         }
     };
     let Some(workspace_id) = auth.workspace_id else {
@@ -731,6 +751,41 @@ mod tests {
             "Bearer token".parse().unwrap(),
         );
         assert!(has_bearer_token(&signed));
+    }
+
+    #[test]
+    fn the_credential_less_metadata_error_matches_the_reference_guard_payload() {
+        let error =
+            GraphQlError::from_auth_error(&AuthError::missing_authentication_token()).to_json();
+
+        assert_eq!(
+            error,
+            json!({
+                "message": "Missing authentication token",
+                "extensions": {
+                    "subCode": "UNAUTHENTICATED",
+                    "userFriendlyMessage": "You must be authenticated to perform this action.",
+                    "code": "UNAUTHENTICATED",
+                },
+            })
+        );
+    }
+
+    #[test]
+    fn a_rejected_bearer_token_keeps_the_descriptor_shaped_friendly_message() {
+        let error =
+            GraphQlError::from_auth_error(&AuthError::unauthenticated("Token invalid.")).to_json();
+
+        assert_eq!(error["message"], json!("Token invalid."));
+        assert_eq!(error["extensions"]["code"], json!("UNAUTHENTICATED"));
+        assert_eq!(error["extensions"]["subCode"], json!("UNAUTHENTICATED"));
+        assert_eq!(
+            error["extensions"]["userFriendlyMessage"],
+            json!({
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action.",
+            })
+        );
     }
 
     #[test]
