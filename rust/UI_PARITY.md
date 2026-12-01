@@ -4835,7 +4835,9 @@ Capture set after the last fix: `nudge-2026-12-01-port-kbd2-capture.json` (the k
 contract, pre-seam-anchor build, kept as the before), `nudge-2026-12-01-port-dark-capture.json`
 (`PARITY_MODE=nudge PARITY_THEME=dark`) and `nudge-2026-12-01-port-final-capture.json`
 (`PARITY_SKIP_COMMIT=0`, the persistence leg), each with its PNG set. Lane server on
-`:3111` against a lane-private database.
+`:3111` against a lane-private database. `nudge-2026-12-01-tip-capture.json` re-runs the same
+legs against a trunk build of this section's tip, after the token restore, and reproduces every
+clone/seam x in the tables below.
 
 | aspect | reference | port | note |
 | --- | --- | --- | --- |
