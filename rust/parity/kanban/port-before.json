@@ -1,0 +1,3916 @@
+{
+  "target": "port",
+  "origin": "http://127.0.0.1:3010",
+  "ready": true,
+  "capturedAt": "2026-12-01T09:46:22.209Z",
+  "measure": {
+    "url": "http://127.0.0.1:3010/objects/opportunities",
+    "title": "Opportunities",
+    "theme": null,
+    "board": {
+      "box": {
+        "x": 221,
+        "y": 88,
+        "w": 1219,
+        "h": 724
+      },
+      "style": {
+        "display": "flex",
+        "flex-direction": "row",
+        "min-height": "724px",
+        "overflow-x": "auto",
+        "background-color": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "boardTree": {
+      "tag": "div",
+      "cls": "record-kanban",
+      "text": "",
+      "box": {
+        "x": 221,
+        "y": 88,
+        "w": 1219,
+        "h": 724
+      },
+      "font": {
+        "size": "13px",
+        "weight": "400",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      },
+      "boxStyle": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "radius": "0px",
+        "pad": "0px",
+        "gap": "normal",
+        "display": "flex"
+      },
+      "children": [
+        {
+          "tag": "span",
+          "cls": "record-kanban-sr-only",
+          "text": "",
+          "box": {
+            "x": 221,
+            "y": 88,
+            "w": 1,
+            "h": 1
+          },
+          "font": {
+            "size": "13px",
+            "weight": "400",
+            "color": "color(display-p3 0.2 0.2 0.2)"
+          },
+          "boxStyle": {
+            "bg": "rgba(0, 0, 0, 0)",
+            "border": "0px none color(display-p3 0.2 0.2 0.2)",
+            "radius": "0px",
+            "pad": "0px",
+            "gap": "normal",
+            "display": "block"
+          },
+          "children": []
+        },
+        {
+          "tag": "section",
+          "cls": "record-kanban-column",
+          "text": "",
+          "box": {
+            "x": 221,
+            "y": 88,
+            "w": 200,
+            "h": 724
+          },
+          "font": {
+            "size": "13px",
+            "weight": "400",
+            "color": "color(display-p3 0.2 0.2 0.2)"
+          },
+          "boxStyle": {
+            "bg": "color(display-p3 1 1 1)",
+            "border": "",
+            "radius": "0px",
+            "pad": "8px",
+            "gap": "normal",
+            "display": "flex"
+          },
+          "children": [
+            {
+              "tag": "header",
+              "cls": "record-kanban-header",
+              "text": "",
+              "box": {
+                "x": 229,
+                "y": 96,
+                "w": 183,
+                "h": 32
+              },
+              "font": {
+                "size": "11.96px",
+                "weight": "500",
+                "color": "color(display-p3 0.4 0.4 0.4)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                "radius": "0px",
+                "pad": "0px 4px",
+                "gap": "normal",
+                "display": "flex"
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-header-option",
+                  "text": "New",
+                  "box": {
+                    "x": 233,
+                    "y": 104.5,
+                    "w": 25.8,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.4 0.4 0.4)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-count",
+                  "text": "1",
+                  "box": {
+                    "x": 403.03,
+                    "y": 104.5,
+                    "w": 4.97,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.6 0.6 0.6)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "record-kanban-cards",
+              "text": "",
+              "box": {
+                "x": 229,
+                "y": 128,
+                "w": 183,
+                "h": 676
+              },
+              "font": {
+                "size": "13px",
+                "weight": "400",
+                "color": "color(display-p3 0.2 0.2 0.2)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                "radius": "0px",
+                "pad": "0px",
+                "gap": "8px",
+                "display": "grid"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 229,
+                    "y": 128,
+                    "w": 183,
+                    "h": 103
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Northwind Retail",
+                      "box": {
+                        "x": 240,
+                        "y": 139,
+                        "w": 161,
+                        "h": 16
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 240,
+                        "y": 159,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 240,
+                        "y": 178,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Dec 15, 2026 00:00",
+                      "box": {
+                        "x": 240,
+                        "y": 197,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 240,
+                        "y": 216,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 240,
+                        "y": 220,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "section",
+          "cls": "record-kanban-column",
+          "text": "",
+          "box": {
+            "x": 421,
+            "y": 88,
+            "w": 200,
+            "h": 724
+          },
+          "font": {
+            "size": "13px",
+            "weight": "400",
+            "color": "color(display-p3 0.2 0.2 0.2)"
+          },
+          "boxStyle": {
+            "bg": "color(display-p3 1 1 1)",
+            "border": "",
+            "radius": "0px",
+            "pad": "8px",
+            "gap": "normal",
+            "display": "flex"
+          },
+          "children": [
+            {
+              "tag": "header",
+              "cls": "record-kanban-header",
+              "text": "",
+              "box": {
+                "x": 429,
+                "y": 96,
+                "w": 183,
+                "h": 32
+              },
+              "font": {
+                "size": "11.96px",
+                "weight": "500",
+                "color": "color(display-p3 0.4 0.4 0.4)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                "radius": "0px",
+                "pad": "0px 4px",
+                "gap": "normal",
+                "display": "flex"
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-header-option",
+                  "text": "Screening",
+                  "box": {
+                    "x": 433,
+                    "y": 104.5,
+                    "w": 57.89,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.4 0.4 0.4)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-count",
+                  "text": "2",
+                  "box": {
+                    "x": 600.63,
+                    "y": 104.5,
+                    "w": 7.38,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.6 0.6 0.6)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "record-kanban-cards",
+              "text": "",
+              "box": {
+                "x": 429,
+                "y": 128,
+                "w": 183,
+                "h": 676
+              },
+              "font": {
+                "size": "13px",
+                "weight": "400",
+                "color": "color(display-p3 0.2 0.2 0.2)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                "radius": "0px",
+                "pad": "0px",
+                "gap": "8px",
+                "display": "grid"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 429,
+                    "y": 128,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Acme Cloud Migration",
+                      "box": {
+                        "x": 440,
+                        "y": 139,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 440,
+                        "y": 175,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 440,
+                        "y": 194,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Dec 20, 2026 00:00",
+                      "box": {
+                        "x": 440,
+                        "y": 213,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 440,
+                        "y": 232,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 440,
+                        "y": 236,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 429,
+                    "y": 255,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Globex Analytics Add-on",
+                      "box": {
+                        "x": 440,
+                        "y": 266,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 440,
+                        "y": 302,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 440,
+                        "y": 321,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Jan 5, 2027 00:00",
+                      "box": {
+                        "x": 440,
+                        "y": 340,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 440,
+                        "y": 359,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 440,
+                        "y": 363,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "section",
+          "cls": "record-kanban-column",
+          "text": "",
+          "box": {
+            "x": 621,
+            "y": 88,
+            "w": 200,
+            "h": 724
+          },
+          "font": {
+            "size": "13px",
+            "weight": "400",
+            "color": "color(display-p3 0.2 0.2 0.2)"
+          },
+          "boxStyle": {
+            "bg": "color(display-p3 1 1 1)",
+            "border": "",
+            "radius": "0px",
+            "pad": "8px",
+            "gap": "normal",
+            "display": "flex"
+          },
+          "children": [
+            {
+              "tag": "header",
+              "cls": "record-kanban-header",
+              "text": "",
+              "box": {
+                "x": 629,
+                "y": 96,
+                "w": 183,
+                "h": 32
+              },
+              "font": {
+                "size": "11.96px",
+                "weight": "500",
+                "color": "color(display-p3 0.4 0.4 0.4)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                "radius": "0px",
+                "pad": "0px 4px",
+                "gap": "normal",
+                "display": "flex"
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-header-option",
+                  "text": "Meeting",
+                  "box": {
+                    "x": 633,
+                    "y": 104.5,
+                    "w": 46.66,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.4 0.4 0.4)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-count",
+                  "text": "2",
+                  "box": {
+                    "x": 800.63,
+                    "y": 104.5,
+                    "w": 7.38,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.6 0.6 0.6)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "record-kanban-cards",
+              "text": "",
+              "box": {
+                "x": 629,
+                "y": 128,
+                "w": 183,
+                "h": 676
+              },
+              "font": {
+                "size": "13px",
+                "weight": "400",
+                "color": "color(display-p3 0.2 0.2 0.2)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                "radius": "0px",
+                "pad": "0px",
+                "gap": "8px",
+                "display": "grid"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 629,
+                    "y": 128,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Initech Support Renewal",
+                      "box": {
+                        "x": 640,
+                        "y": 139,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 640,
+                        "y": 175,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 640,
+                        "y": 194,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Jan 12, 2027 00:00",
+                      "box": {
+                        "x": 640,
+                        "y": 213,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 640,
+                        "y": 232,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 640,
+                        "y": 236,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 629,
+                    "y": 255,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Umbrella Field Deployment",
+                      "box": {
+                        "x": 640,
+                        "y": 266,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 640,
+                        "y": 302,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 640,
+                        "y": 321,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Feb 1, 2027 00:00",
+                      "box": {
+                        "x": 640,
+                        "y": 340,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 640,
+                        "y": 359,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 640,
+                        "y": 363,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "section",
+          "cls": "record-kanban-column",
+          "text": "",
+          "box": {
+            "x": 821,
+            "y": 88,
+            "w": 200,
+            "h": 724
+          },
+          "font": {
+            "size": "13px",
+            "weight": "400",
+            "color": "color(display-p3 0.2 0.2 0.2)"
+          },
+          "boxStyle": {
+            "bg": "color(display-p3 1 1 1)",
+            "border": "",
+            "radius": "0px",
+            "pad": "8px",
+            "gap": "normal",
+            "display": "flex"
+          },
+          "children": [
+            {
+              "tag": "header",
+              "cls": "record-kanban-header",
+              "text": "",
+              "box": {
+                "x": 829,
+                "y": 96,
+                "w": 183,
+                "h": 32
+              },
+              "font": {
+                "size": "11.96px",
+                "weight": "500",
+                "color": "color(display-p3 0.4 0.4 0.4)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                "radius": "0px",
+                "pad": "0px 4px",
+                "gap": "normal",
+                "display": "flex"
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-header-option",
+                  "text": "Proposal",
+                  "box": {
+                    "x": 833,
+                    "y": 104.5,
+                    "w": 50.17,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.4 0.4 0.4)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-count",
+                  "text": "2",
+                  "box": {
+                    "x": 1000.63,
+                    "y": 104.5,
+                    "w": 7.38,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.6 0.6 0.6)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "record-kanban-cards",
+              "text": "",
+              "box": {
+                "x": 829,
+                "y": 128,
+                "w": 183,
+                "h": 676
+              },
+              "font": {
+                "size": "13px",
+                "weight": "400",
+                "color": "color(display-p3 0.2 0.2 0.2)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                "radius": "0px",
+                "pad": "0px",
+                "gap": "8px",
+                "display": "grid"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 829,
+                    "y": 128,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Stark Industries Pilot",
+                      "box": {
+                        "x": 840,
+                        "y": 139,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 840,
+                        "y": 175,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 840,
+                        "y": 194,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Feb 14, 2027 00:00",
+                      "box": {
+                        "x": 840,
+                        "y": 213,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 840,
+                        "y": 232,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 840,
+                        "y": 236,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 829,
+                    "y": 255,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Wayne Enterprise Rollout",
+                      "box": {
+                        "x": 840,
+                        "y": 266,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "EUR",
+                      "box": {
+                        "x": 840,
+                        "y": 302,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 840,
+                        "y": 321,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Mar 2, 2027 00:00",
+                      "box": {
+                        "x": 840,
+                        "y": 340,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 840,
+                        "y": 359,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 840,
+                        "y": 363,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "section",
+          "cls": "record-kanban-column",
+          "text": "",
+          "box": {
+            "x": 1021,
+            "y": 88,
+            "w": 200,
+            "h": 724
+          },
+          "font": {
+            "size": "13px",
+            "weight": "400",
+            "color": "color(display-p3 0.2 0.2 0.2)"
+          },
+          "boxStyle": {
+            "bg": "color(display-p3 1 1 1)",
+            "border": "",
+            "radius": "0px",
+            "pad": "8px",
+            "gap": "normal",
+            "display": "flex"
+          },
+          "children": [
+            {
+              "tag": "header",
+              "cls": "record-kanban-header",
+              "text": "",
+              "box": {
+                "x": 1029,
+                "y": 96,
+                "w": 183,
+                "h": 32
+              },
+              "font": {
+                "size": "11.96px",
+                "weight": "500",
+                "color": "color(display-p3 0.4 0.4 0.4)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                "radius": "0px",
+                "pad": "0px 4px",
+                "gap": "normal",
+                "display": "flex"
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-header-option",
+                  "text": "Customer",
+                  "box": {
+                    "x": 1033,
+                    "y": 104.5,
+                    "w": 55.86,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.4 0.4 0.4)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                },
+                {
+                  "tag": "span",
+                  "cls": "record-kanban-count",
+                  "text": "1",
+                  "box": {
+                    "x": 1203.03,
+                    "y": 104.5,
+                    "w": 4.97,
+                    "h": 15
+                  },
+                  "font": {
+                    "size": "11.96px",
+                    "weight": "500",
+                    "color": "color(display-p3 0.6 0.6 0.6)"
+                  },
+                  "boxStyle": {
+                    "bg": "rgba(0, 0, 0, 0)",
+                    "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                    "radius": "0px",
+                    "pad": "0px",
+                    "gap": "normal",
+                    "display": "block"
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "cls": "record-kanban-cards",
+              "text": "",
+              "box": {
+                "x": 1029,
+                "y": 128,
+                "w": 183,
+                "h": 676
+              },
+              "font": {
+                "size": "13px",
+                "weight": "400",
+                "color": "color(display-p3 0.2 0.2 0.2)"
+              },
+              "boxStyle": {
+                "bg": "rgba(0, 0, 0, 0)",
+                "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                "radius": "0px",
+                "pad": "0px",
+                "gap": "8px",
+                "display": "grid"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "cls": "record-kanban-card",
+                  "text": "",
+                  "box": {
+                    "x": 1029,
+                    "y": 128,
+                    "w": 183,
+                    "h": 119
+                  },
+                  "font": {
+                    "size": "13px",
+                    "weight": "400",
+                    "color": "color(display-p3 0.2 0.2 0.2)"
+                  },
+                  "boxStyle": {
+                    "bg": "color(display-p3 0.988 0.988 0.988)",
+                    "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+                    "radius": "4px",
+                    "pad": "10px",
+                    "gap": "4px",
+                    "display": "grid"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-title",
+                      "text": "KBLANE Hooli Compression Deal",
+                      "box": {
+                        "x": 1040,
+                        "y": 139,
+                        "w": 161,
+                        "h": 32
+                      },
+                      "font": {
+                        "size": "13px",
+                        "weight": "500",
+                        "color": "color(display-p3 0.2 0.2 0.2)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "USD",
+                      "box": {
+                        "x": 1040,
+                        "y": 175,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "System",
+                      "box": {
+                        "x": 1040,
+                        "y": 194,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "Mar 30, 2027 00:00",
+                      "box": {
+                        "x": 1040,
+                        "y": 213,
+                        "w": 161,
+                        "h": 15
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 1040,
+                        "y": 232,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "span",
+                      "cls": "record-kanban-card-email",
+                      "text": "",
+                      "box": {
+                        "x": 1040,
+                        "y": 236,
+                        "w": 161,
+                        "h": 0
+                      },
+                      "font": {
+                        "size": "11.96px",
+                        "weight": "400",
+                        "color": "color(display-p3 0.4 0.4 0.4)"
+                      },
+                      "boxStyle": {
+                        "bg": "rgba(0, 0, 0, 0)",
+                        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                        "radius": "0px",
+                        "pad": "0px",
+                        "gap": "normal",
+                        "display": "block"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "headerRow": null,
+    "lanes": [
+      {
+        "value": "NEW",
+        "box": {
+          "x": 221,
+          "y": 88,
+          "w": 200,
+          "h": 724
+        },
+        "style": {
+          "display": "flex",
+          "flex-direction": "column",
+          "padding": "8px",
+          "background-color": "color(display-p3 1 1 1)",
+          "border-left": "0px none color(display-p3 0.2 0.2 0.2)",
+          "border-right": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "min-width": "200px",
+          "max-width": "none",
+          "width": "200px",
+          "position": "static",
+          "overflow": "visible"
+        },
+        "header": {
+          "box": {
+            "x": 229,
+            "y": 96,
+            "w": 183,
+            "h": 32
+          },
+          "style": {
+            "display": "flex",
+            "height": "32px",
+            "align-items": "center",
+            "justify-content": "space-between",
+            "padding": "0px 4px",
+            "gap": "normal",
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "background-color": "rgba(0, 0, 0, 0)"
+          },
+          "tree": {
+            "tag": "header",
+            "cls": "record-kanban-header",
+            "text": "",
+            "box": {
+              "x": 229,
+              "y": 96,
+              "w": 183,
+              "h": 32
+            },
+            "font": {
+              "size": "11.96px",
+              "weight": "500",
+              "color": "color(display-p3 0.4 0.4 0.4)"
+            },
+            "boxStyle": {
+              "bg": "rgba(0, 0, 0, 0)",
+              "border": "0px none color(display-p3 0.4 0.4 0.4)",
+              "radius": "0px",
+              "pad": "0px 4px",
+              "gap": "normal",
+              "display": "flex"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-header-option",
+                "text": "New",
+                "box": {
+                  "x": 233,
+                  "y": 104.5,
+                  "w": 25.8,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-count",
+                "text": "1",
+                "box": {
+                  "x": 403.03,
+                  "y": 104.5,
+                  "w": 4.97,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.6 0.6 0.6)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "countBadge": {
+          "text": "1",
+          "box": {
+            "x": 403.03,
+            "y": 104.5,
+            "w": 4.97,
+            "h": 15
+          },
+          "style": {
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "border": "0px none color(display-p3 0.6 0.6 0.6)",
+            "border-radius": "0px",
+            "padding": "0px"
+          }
+        },
+        "cardsNode": {
+          "box": {
+            "x": 229,
+            "y": 128,
+            "w": 183,
+            "h": 676
+          },
+          "style": {
+            "display": "grid",
+            "flex": "1 1 0%",
+            "flex-direction": "row",
+            "gap": "8px",
+            "padding-bottom": "0px"
+          }
+        },
+        "cardCount": 1,
+        "card": {
+          "box": {
+            "x": 229,
+            "y": 128,
+            "w": 183,
+            "h": 103
+          },
+          "style": {
+            "display": "grid",
+            "gap": "4px",
+            "padding": "10px",
+            "background-color": "color(display-p3 0.988 0.988 0.988)",
+            "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+            "border-radius": "4px",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "cursor": "grab",
+            "box-shadow": "none",
+            "align-items": "normal",
+            "flex-direction": "row",
+            "min-height": "auto",
+            "width": "183px"
+          },
+          "tree": {
+            "tag": "a",
+            "cls": "record-kanban-card",
+            "text": "",
+            "box": {
+              "x": 229,
+              "y": 128,
+              "w": 183,
+              "h": 103
+            },
+            "font": {
+              "size": "13px",
+              "weight": "400",
+              "color": "color(display-p3 0.2 0.2 0.2)"
+            },
+            "boxStyle": {
+              "bg": "color(display-p3 0.988 0.988 0.988)",
+              "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+              "radius": "4px",
+              "pad": "10px",
+              "gap": "4px",
+              "display": "grid"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-title",
+                "text": "KBLANE Northwind Retail",
+                "box": {
+                  "x": 240,
+                  "y": 139,
+                  "w": 161,
+                  "h": 16
+                },
+                "font": {
+                  "size": "13px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.2 0.2 0.2)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "USD",
+                "box": {
+                  "x": 240,
+                  "y": 159,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "System",
+                "box": {
+                  "x": 240,
+                  "y": 178,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "Dec 15, 2026 00:00",
+                "box": {
+                  "x": 240,
+                  "y": 197,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 240,
+                  "y": 216,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 240,
+                  "y": 220,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "cardHeights": [
+          103
+        ],
+        "loadMore": null,
+        "sentinel": 0,
+        "newButton": 0
+      },
+      {
+        "value": "SCREENING",
+        "box": {
+          "x": 421,
+          "y": 88,
+          "w": 200,
+          "h": 724
+        },
+        "style": {
+          "display": "flex",
+          "flex-direction": "column",
+          "padding": "8px",
+          "background-color": "color(display-p3 1 1 1)",
+          "border-left": "0px none color(display-p3 0.2 0.2 0.2)",
+          "border-right": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "min-width": "200px",
+          "max-width": "none",
+          "width": "200px",
+          "position": "static",
+          "overflow": "visible"
+        },
+        "header": {
+          "box": {
+            "x": 429,
+            "y": 96,
+            "w": 183,
+            "h": 32
+          },
+          "style": {
+            "display": "flex",
+            "height": "32px",
+            "align-items": "center",
+            "justify-content": "space-between",
+            "padding": "0px 4px",
+            "gap": "normal",
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "background-color": "rgba(0, 0, 0, 0)"
+          },
+          "tree": {
+            "tag": "header",
+            "cls": "record-kanban-header",
+            "text": "",
+            "box": {
+              "x": 429,
+              "y": 96,
+              "w": 183,
+              "h": 32
+            },
+            "font": {
+              "size": "11.96px",
+              "weight": "500",
+              "color": "color(display-p3 0.4 0.4 0.4)"
+            },
+            "boxStyle": {
+              "bg": "rgba(0, 0, 0, 0)",
+              "border": "0px none color(display-p3 0.4 0.4 0.4)",
+              "radius": "0px",
+              "pad": "0px 4px",
+              "gap": "normal",
+              "display": "flex"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-header-option",
+                "text": "Screening",
+                "box": {
+                  "x": 433,
+                  "y": 104.5,
+                  "w": 57.89,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-count",
+                "text": "2",
+                "box": {
+                  "x": 600.63,
+                  "y": 104.5,
+                  "w": 7.38,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.6 0.6 0.6)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "countBadge": {
+          "text": "2",
+          "box": {
+            "x": 600.63,
+            "y": 104.5,
+            "w": 7.38,
+            "h": 15
+          },
+          "style": {
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "border": "0px none color(display-p3 0.6 0.6 0.6)",
+            "border-radius": "0px",
+            "padding": "0px"
+          }
+        },
+        "cardsNode": {
+          "box": {
+            "x": 429,
+            "y": 128,
+            "w": 183,
+            "h": 676
+          },
+          "style": {
+            "display": "grid",
+            "flex": "1 1 0%",
+            "flex-direction": "row",
+            "gap": "8px",
+            "padding-bottom": "0px"
+          }
+        },
+        "cardCount": 2,
+        "card": {
+          "box": {
+            "x": 429,
+            "y": 128,
+            "w": 183,
+            "h": 119
+          },
+          "style": {
+            "display": "grid",
+            "gap": "4px",
+            "padding": "10px",
+            "background-color": "color(display-p3 0.988 0.988 0.988)",
+            "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+            "border-radius": "4px",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "cursor": "grab",
+            "box-shadow": "none",
+            "align-items": "normal",
+            "flex-direction": "row",
+            "min-height": "auto",
+            "width": "183px"
+          },
+          "tree": {
+            "tag": "a",
+            "cls": "record-kanban-card",
+            "text": "",
+            "box": {
+              "x": 429,
+              "y": 128,
+              "w": 183,
+              "h": 119
+            },
+            "font": {
+              "size": "13px",
+              "weight": "400",
+              "color": "color(display-p3 0.2 0.2 0.2)"
+            },
+            "boxStyle": {
+              "bg": "color(display-p3 0.988 0.988 0.988)",
+              "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+              "radius": "4px",
+              "pad": "10px",
+              "gap": "4px",
+              "display": "grid"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-title",
+                "text": "KBLANE Acme Cloud Migration",
+                "box": {
+                  "x": 440,
+                  "y": 139,
+                  "w": 161,
+                  "h": 32
+                },
+                "font": {
+                  "size": "13px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.2 0.2 0.2)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "USD",
+                "box": {
+                  "x": 440,
+                  "y": 175,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "System",
+                "box": {
+                  "x": 440,
+                  "y": 194,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "Dec 20, 2026 00:00",
+                "box": {
+                  "x": 440,
+                  "y": 213,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 440,
+                  "y": 232,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 440,
+                  "y": 236,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "cardHeights": [
+          119,
+          119
+        ],
+        "loadMore": null,
+        "sentinel": 0,
+        "newButton": 0
+      },
+      {
+        "value": "MEETING",
+        "box": {
+          "x": 621,
+          "y": 88,
+          "w": 200,
+          "h": 724
+        },
+        "style": {
+          "display": "flex",
+          "flex-direction": "column",
+          "padding": "8px",
+          "background-color": "color(display-p3 1 1 1)",
+          "border-left": "0px none color(display-p3 0.2 0.2 0.2)",
+          "border-right": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "min-width": "200px",
+          "max-width": "none",
+          "width": "200px",
+          "position": "static",
+          "overflow": "visible"
+        },
+        "header": {
+          "box": {
+            "x": 629,
+            "y": 96,
+            "w": 183,
+            "h": 32
+          },
+          "style": {
+            "display": "flex",
+            "height": "32px",
+            "align-items": "center",
+            "justify-content": "space-between",
+            "padding": "0px 4px",
+            "gap": "normal",
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "background-color": "rgba(0, 0, 0, 0)"
+          },
+          "tree": {
+            "tag": "header",
+            "cls": "record-kanban-header",
+            "text": "",
+            "box": {
+              "x": 629,
+              "y": 96,
+              "w": 183,
+              "h": 32
+            },
+            "font": {
+              "size": "11.96px",
+              "weight": "500",
+              "color": "color(display-p3 0.4 0.4 0.4)"
+            },
+            "boxStyle": {
+              "bg": "rgba(0, 0, 0, 0)",
+              "border": "0px none color(display-p3 0.4 0.4 0.4)",
+              "radius": "0px",
+              "pad": "0px 4px",
+              "gap": "normal",
+              "display": "flex"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-header-option",
+                "text": "Meeting",
+                "box": {
+                  "x": 633,
+                  "y": 104.5,
+                  "w": 46.66,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-count",
+                "text": "2",
+                "box": {
+                  "x": 800.63,
+                  "y": 104.5,
+                  "w": 7.38,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.6 0.6 0.6)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "countBadge": {
+          "text": "2",
+          "box": {
+            "x": 800.63,
+            "y": 104.5,
+            "w": 7.38,
+            "h": 15
+          },
+          "style": {
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "border": "0px none color(display-p3 0.6 0.6 0.6)",
+            "border-radius": "0px",
+            "padding": "0px"
+          }
+        },
+        "cardsNode": {
+          "box": {
+            "x": 629,
+            "y": 128,
+            "w": 183,
+            "h": 676
+          },
+          "style": {
+            "display": "grid",
+            "flex": "1 1 0%",
+            "flex-direction": "row",
+            "gap": "8px",
+            "padding-bottom": "0px"
+          }
+        },
+        "cardCount": 2,
+        "card": {
+          "box": {
+            "x": 629,
+            "y": 128,
+            "w": 183,
+            "h": 119
+          },
+          "style": {
+            "display": "grid",
+            "gap": "4px",
+            "padding": "10px",
+            "background-color": "color(display-p3 0.988 0.988 0.988)",
+            "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+            "border-radius": "4px",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "cursor": "grab",
+            "box-shadow": "none",
+            "align-items": "normal",
+            "flex-direction": "row",
+            "min-height": "auto",
+            "width": "183px"
+          },
+          "tree": {
+            "tag": "a",
+            "cls": "record-kanban-card",
+            "text": "",
+            "box": {
+              "x": 629,
+              "y": 128,
+              "w": 183,
+              "h": 119
+            },
+            "font": {
+              "size": "13px",
+              "weight": "400",
+              "color": "color(display-p3 0.2 0.2 0.2)"
+            },
+            "boxStyle": {
+              "bg": "color(display-p3 0.988 0.988 0.988)",
+              "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+              "radius": "4px",
+              "pad": "10px",
+              "gap": "4px",
+              "display": "grid"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-title",
+                "text": "KBLANE Initech Support Renewal",
+                "box": {
+                  "x": 640,
+                  "y": 139,
+                  "w": 161,
+                  "h": 32
+                },
+                "font": {
+                  "size": "13px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.2 0.2 0.2)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "USD",
+                "box": {
+                  "x": 640,
+                  "y": 175,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "System",
+                "box": {
+                  "x": 640,
+                  "y": 194,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "Jan 12, 2027 00:00",
+                "box": {
+                  "x": 640,
+                  "y": 213,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 640,
+                  "y": 232,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 640,
+                  "y": 236,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "cardHeights": [
+          119,
+          119
+        ],
+        "loadMore": null,
+        "sentinel": 0,
+        "newButton": 1
+      },
+      {
+        "value": "PROPOSAL",
+        "box": {
+          "x": 821,
+          "y": 88,
+          "w": 200,
+          "h": 724
+        },
+        "style": {
+          "display": "flex",
+          "flex-direction": "column",
+          "padding": "8px",
+          "background-color": "color(display-p3 1 1 1)",
+          "border-left": "0px none color(display-p3 0.2 0.2 0.2)",
+          "border-right": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "min-width": "200px",
+          "max-width": "none",
+          "width": "200px",
+          "position": "static",
+          "overflow": "visible"
+        },
+        "header": {
+          "box": {
+            "x": 829,
+            "y": 96,
+            "w": 183,
+            "h": 32
+          },
+          "style": {
+            "display": "flex",
+            "height": "32px",
+            "align-items": "center",
+            "justify-content": "space-between",
+            "padding": "0px 4px",
+            "gap": "normal",
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "background-color": "rgba(0, 0, 0, 0)"
+          },
+          "tree": {
+            "tag": "header",
+            "cls": "record-kanban-header",
+            "text": "",
+            "box": {
+              "x": 829,
+              "y": 96,
+              "w": 183,
+              "h": 32
+            },
+            "font": {
+              "size": "11.96px",
+              "weight": "500",
+              "color": "color(display-p3 0.4 0.4 0.4)"
+            },
+            "boxStyle": {
+              "bg": "rgba(0, 0, 0, 0)",
+              "border": "0px none color(display-p3 0.4 0.4 0.4)",
+              "radius": "0px",
+              "pad": "0px 4px",
+              "gap": "normal",
+              "display": "flex"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-header-option",
+                "text": "Proposal",
+                "box": {
+                  "x": 833,
+                  "y": 104.5,
+                  "w": 50.17,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-count",
+                "text": "2",
+                "box": {
+                  "x": 1000.63,
+                  "y": 104.5,
+                  "w": 7.38,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.6 0.6 0.6)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "countBadge": {
+          "text": "2",
+          "box": {
+            "x": 1000.63,
+            "y": 104.5,
+            "w": 7.38,
+            "h": 15
+          },
+          "style": {
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "border": "0px none color(display-p3 0.6 0.6 0.6)",
+            "border-radius": "0px",
+            "padding": "0px"
+          }
+        },
+        "cardsNode": {
+          "box": {
+            "x": 829,
+            "y": 128,
+            "w": 183,
+            "h": 676
+          },
+          "style": {
+            "display": "grid",
+            "flex": "1 1 0%",
+            "flex-direction": "row",
+            "gap": "8px",
+            "padding-bottom": "0px"
+          }
+        },
+        "cardCount": 2,
+        "card": {
+          "box": {
+            "x": 829,
+            "y": 128,
+            "w": 183,
+            "h": 119
+          },
+          "style": {
+            "display": "grid",
+            "gap": "4px",
+            "padding": "10px",
+            "background-color": "color(display-p3 0.988 0.988 0.988)",
+            "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+            "border-radius": "4px",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "cursor": "grab",
+            "box-shadow": "none",
+            "align-items": "normal",
+            "flex-direction": "row",
+            "min-height": "auto",
+            "width": "183px"
+          },
+          "tree": {
+            "tag": "a",
+            "cls": "record-kanban-card",
+            "text": "",
+            "box": {
+              "x": 829,
+              "y": 128,
+              "w": 183,
+              "h": 119
+            },
+            "font": {
+              "size": "13px",
+              "weight": "400",
+              "color": "color(display-p3 0.2 0.2 0.2)"
+            },
+            "boxStyle": {
+              "bg": "color(display-p3 0.988 0.988 0.988)",
+              "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+              "radius": "4px",
+              "pad": "10px",
+              "gap": "4px",
+              "display": "grid"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-title",
+                "text": "KBLANE Stark Industries Pilot",
+                "box": {
+                  "x": 840,
+                  "y": 139,
+                  "w": 161,
+                  "h": 32
+                },
+                "font": {
+                  "size": "13px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.2 0.2 0.2)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "USD",
+                "box": {
+                  "x": 840,
+                  "y": 175,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "System",
+                "box": {
+                  "x": 840,
+                  "y": 194,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "Feb 14, 2027 00:00",
+                "box": {
+                  "x": 840,
+                  "y": 213,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 840,
+                  "y": 232,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 840,
+                  "y": 236,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "cardHeights": [
+          119,
+          119
+        ],
+        "loadMore": null,
+        "sentinel": 0,
+        "newButton": 0
+      },
+      {
+        "value": "CUSTOMER",
+        "box": {
+          "x": 1021,
+          "y": 88,
+          "w": 200,
+          "h": 724
+        },
+        "style": {
+          "display": "flex",
+          "flex-direction": "column",
+          "padding": "8px",
+          "background-color": "color(display-p3 1 1 1)",
+          "border-left": "0px none color(display-p3 0.2 0.2 0.2)",
+          "border-right": "1px solid color(display-p3 0.922 0.922 0.922)",
+          "min-width": "200px",
+          "max-width": "none",
+          "width": "200px",
+          "position": "static",
+          "overflow": "visible"
+        },
+        "header": {
+          "box": {
+            "x": 1029,
+            "y": 96,
+            "w": 183,
+            "h": 32
+          },
+          "style": {
+            "display": "flex",
+            "height": "32px",
+            "align-items": "center",
+            "justify-content": "space-between",
+            "padding": "0px 4px",
+            "gap": "normal",
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "background-color": "rgba(0, 0, 0, 0)"
+          },
+          "tree": {
+            "tag": "header",
+            "cls": "record-kanban-header",
+            "text": "",
+            "box": {
+              "x": 1029,
+              "y": 96,
+              "w": 183,
+              "h": 32
+            },
+            "font": {
+              "size": "11.96px",
+              "weight": "500",
+              "color": "color(display-p3 0.4 0.4 0.4)"
+            },
+            "boxStyle": {
+              "bg": "rgba(0, 0, 0, 0)",
+              "border": "0px none color(display-p3 0.4 0.4 0.4)",
+              "radius": "0px",
+              "pad": "0px 4px",
+              "gap": "normal",
+              "display": "flex"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-header-option",
+                "text": "Customer",
+                "box": {
+                  "x": 1033,
+                  "y": 104.5,
+                  "w": 55.86,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-count",
+                "text": "1",
+                "box": {
+                  "x": 1203.03,
+                  "y": 104.5,
+                  "w": 4.97,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.6 0.6 0.6)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.6 0.6 0.6)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "countBadge": {
+          "text": "1",
+          "box": {
+            "x": 1203.03,
+            "y": 104.5,
+            "w": 4.97,
+            "h": 15
+          },
+          "style": {
+            "font-size": "11.96px",
+            "font-weight": "500",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "border": "0px none color(display-p3 0.6 0.6 0.6)",
+            "border-radius": "0px",
+            "padding": "0px"
+          }
+        },
+        "cardsNode": {
+          "box": {
+            "x": 1029,
+            "y": 128,
+            "w": 183,
+            "h": 676
+          },
+          "style": {
+            "display": "grid",
+            "flex": "1 1 0%",
+            "flex-direction": "row",
+            "gap": "8px",
+            "padding-bottom": "0px"
+          }
+        },
+        "cardCount": 1,
+        "card": {
+          "box": {
+            "x": 1029,
+            "y": 128,
+            "w": 183,
+            "h": 119
+          },
+          "style": {
+            "display": "grid",
+            "gap": "4px",
+            "padding": "10px",
+            "background-color": "color(display-p3 0.988 0.988 0.988)",
+            "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+            "border-radius": "4px",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "cursor": "grab",
+            "box-shadow": "none",
+            "align-items": "normal",
+            "flex-direction": "row",
+            "min-height": "auto",
+            "width": "183px"
+          },
+          "tree": {
+            "tag": "a",
+            "cls": "record-kanban-card",
+            "text": "",
+            "box": {
+              "x": 1029,
+              "y": 128,
+              "w": 183,
+              "h": 119
+            },
+            "font": {
+              "size": "13px",
+              "weight": "400",
+              "color": "color(display-p3 0.2 0.2 0.2)"
+            },
+            "boxStyle": {
+              "bg": "color(display-p3 0.988 0.988 0.988)",
+              "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+              "radius": "4px",
+              "pad": "10px",
+              "gap": "4px",
+              "display": "grid"
+            },
+            "children": [
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-title",
+                "text": "KBLANE Hooli Compression Deal",
+                "box": {
+                  "x": 1040,
+                  "y": 139,
+                  "w": 161,
+                  "h": 32
+                },
+                "font": {
+                  "size": "13px",
+                  "weight": "500",
+                  "color": "color(display-p3 0.2 0.2 0.2)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.2 0.2 0.2)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "USD",
+                "box": {
+                  "x": 1040,
+                  "y": 175,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "System",
+                "box": {
+                  "x": 1040,
+                  "y": 194,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "Mar 30, 2027 00:00",
+                "box": {
+                  "x": 1040,
+                  "y": 213,
+                  "w": 161,
+                  "h": 15
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 1040,
+                  "y": 232,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              },
+              {
+                "tag": "span",
+                "cls": "record-kanban-card-email",
+                "text": "",
+                "box": {
+                  "x": 1040,
+                  "y": 236,
+                  "w": 161,
+                  "h": 0
+                },
+                "font": {
+                  "size": "11.96px",
+                  "weight": "400",
+                  "color": "color(display-p3 0.4 0.4 0.4)"
+                },
+                "boxStyle": {
+                  "bg": "rgba(0, 0, 0, 0)",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "radius": "0px",
+                  "pad": "0px",
+                  "gap": "normal",
+                  "display": "block"
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "cardHeights": [
+          119
+        ],
+        "loadMore": null,
+        "sentinel": 0,
+        "newButton": 0
+      }
+    ]
+  }
+}

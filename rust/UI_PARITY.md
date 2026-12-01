@@ -2661,3 +2661,219 @@ Gate: `cargo fmt --all` clean; `cargo test -j 2 -p nudge-front-app` 239 passed /
 warnings; `trunk build` (wasm, the served target) succeeds warning-free. Note: `cargo build -p
 nudge-front-app` on the host target fails with a pre-existing `queries overflow the depth limit`
 (leptos wasm CSR bin — reproduced byte-for-byte on unmodified main, unrelated to this lane).
+### Kanban board visual parity (feature/kanban-visuals lane, 2026-12-01)
+
+Reference availability: `rust/tools/kanban-ref-views.py` mints a workspace-scoped token on
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` and prints `views by type:` for the parity
+workspace; it reports `NO_KANBAN_VIEW` — that workspace has no KANBAN view, so no board
+pixels exist on the reference. Nothing was created there (read-only rule). The geometry
+proof for this section is therefore upstream source plus a reproducible extractor.
+
+Tools added in this lane:
+
+1. `rust/tools/upstream-kanban-geometry.mjs` → `rust/parity/kanban/upstream-reference.json`:
+   16 component blocks and 7 exported constants (Linaria `styled` blocks), each with
+   `file`/`line`, read from
+   `twenty-2610/packages/twenty-front/src/modules/object-record/record-board`,
+   `…/record-board/record-board-column`, `…/record-board-card`, `…/record-card`,
+   `…/record-group` and `…/views/utils` (the brief's `modules/record-board` path does not
+   exist at 2.61.0).
+2. `rust/tools/capture-kanban-board.mjs` → node-pair JSON + PNG per board
+   (`rust/parity/kanban/port-before.json`, `port-after.json`, `port-after-pages.json`,
+   `port-after-dark.json`, `port-final.json`):
+   board, per-lane box/style/header tree/lane chip/count badge/cards container/card tree/
+   card heights/load-more, plus a `cardAppear` sample that clicks Load more and records the
+   first new card's `opacity`/`transform`/`animation-name` on every animation frame for
+   1200 ms.
+3. `rust/tools/diff-kanban-geometry.mjs` → resolves every upstream rule through the token
+   files (`twenty-ui/src/theme/theme-light.css` vs `crates/front-app/assets/tokens-light.css`,
+   998 shared tokens, 0 differing) and compares against the captured computed styles. The tool
+   scores 29 property pairs. Current readings: `port-before.json` (main `ae5b3cc`) 9 ok /
+   20 deltas, `port-after.json` / `port-after-pages.json` / `port-after-dark.json` /
+   `port-final.json` `GEOMETRY_MATCH` with `tokenValues total=998 differing=0`. Those captures
+   were re-taken after the header-band correction described below; `port-after-chips.json` (and
+   the first `port-after.json` reading) predate it and score 1 delta on the band.
+   `port-final.json` is the 5-lane opportunity capture taken from the bundle rebuilt once
+   `assets/record-board.css:25` was back to `height: 40px`.
+
+Port side, this branch:
+
+- `crates/front-app/src/record_views.rs:612` `board_group_tag` maps the group value to the
+  select option's `color` (metadata `field.options[].color`, already parsed by
+  `record_views.rs:590` `select_option`) and to the upstream Tag variant rule of
+  `record-group/components/RecordGroupChip.tsx:41-44` — colour name →
+  `--t-tag-background-<name>`/`--t-tag-text-<name>` (`Tag.tsx:40-50`), no colour → transparent
+  background with `--t-font-color-secondary`, no matching option → the `outline` variant
+  (`Tag.module.scss:33`: 1 px dashed `--t-border-color-strong`, `Tag.module.scss:29` medium
+  weight). `record_views.rs:1247` emits `data-tag` and the inline custom properties; the
+  CSS reads them at `assets/record-board.css:42-65`. Colors with anything but lowercase ASCII
+  are dropped so the value cannot form a CSS declaration.
+- `assets/record-board.css:19-30` lane header band: the port renders one header per column
+  (there is no separate sticky header row), so that element carries the upstream band —
+  `StyledHeaderContainer` `height: 40px` (`RecordBoardHeader.tsx:8-21`), which
+  `RecordBoard.tsx:57` renders above the columns, so the first card starts at y = 40. The
+  header *cell* inside that band is `StyledColumn` with `padding: spacing[2]`
+  (`RecordBoardColumnHeader.tsx:88-104`) around a `StyledHeader` at `height: 100%`
+  (`:39-47`), i.e. 40 − 8 − 8 = **24 px**, which is also its tallest control (the aggregate
+  LightButton, `Button.module.scss:52` with the `sm` default from `LightButton.tsx:18`), not
+  the 20 px Tag (`Tag.module.scss:13`). Both nodes are scored: `laneHeaderBandHeight` on the
+  header element and `laneHeaderRowHeight` on `.record-kanban-header-left`. The band height is
+  duplicated as the card `scroll-margin-block-start` (`assets/record-board.css:104`).
+- Card structure from the earlier commit on this branch: `record_views.rs:277`
+  `board_card_header`, `:302` `board_card_rows`, `:315` `BOARD_SKELETON_CARD_COUNT`,
+  `:1374-1375` header/body split, `:1296` `data-dragging`; CSS `assets/record-board.css:90-164`
+  (card `border-radius: var(--t-border-radius-sm)` = 8 px, padding 0, gap 0, header 32 px with
+  `8/8/4` padding and `transition: padding ease-in-out 160ms`, body `0 8px 8px 10px` gap 2 px,
+  field rows 16 px / max-width 156 px) against `RecordCard.tsx:8-17`,
+  `RecordCardHeaderContainer.tsx:8-17`, `RecordCardBodyContainer.tsx:7-9`,
+  `RecordBoardCardBody.tsx:95`.
+
+Open measurement tasks:
+
+1. No-value lane chip has no live pixel: the port fixture groups Opportunities on `stage`,
+   which is `NOT NULL` in the parity DB, and `views/utils/mapViewGroupsToRecordGroupDefinitions.ts:70-74`
+   drops an unknown select value on a non-nullable field, so a `No Value` column cannot be
+   produced there. The outline branch is covered by `record_views.rs:2179`
+   `board_group_tag_maps_option_colors_to_tag_tokens` and by
+   `RecordGroupChip.tsx:41` + `Tag.module.scss:33`; it still needs a relation-grouped board
+   (nullable `company`) capture to be measured.
+2. Lane header hover actions are not ported: `RecordBoardColumnHeader.tsx:49-73`
+   (`StyledHeaderActions` max-width 0 → `spacing[14]`, opacity, `animation.duration.fast`)
+   and the two `LightIconButton`s at `:271-295` (More options, Add new). The port header
+   renders chip + count only (`record_views.rs:1247-1248`).
+3. Column resize and per-view width are not ported: `RecordBoardColumnHeader.tsx:299`
+   (`RecordBoardColumnResizeHandler`) and `record-index/hooks/useLoadRecordIndexStates.ts:376-381`
+   (`clampRecordBoardColumnWidth(view.kanbanColumnWidth ?? 200)`, bounds 150/400 from
+   `RecordBoardColumnMinWidth.ts:1`/`RecordBoardColumnMaxWidth.ts:1`). The port ships the
+   `--record-board-column-width` hook (`assets/record-board.css:8-12`) with the 200 px default
+   only, so a stored `kanbanColumnWidth` is ignored until something sets that variable.
+4. Count badge vs aggregate dropdown: upstream renders `RecordGroupAggregateDropdown`
+   (`RecordBoardColumnHeader.tsx:258-268`), which shows the configured aggregate value and is
+   absent when no aggregate is set; the port always renders the lane record count
+   (`record_views.rs:1248`, `.record-kanban-count`). Pixel geometry matches (24 px control)
+   but the content rule and the dropdown affordance do not.
+5. Card checkbox reveal is not ported: `RecordCard.tsx:41-55` collapses `.checkbox-container`
+   (`max-width: 0`, `opacity: 0`, `transition: all ease-in-out 160ms`) and opens it to
+   `spacing[6]` on hover/selection; `:57-63` does the same for `.compact-icon-container`.
+   The port card has no such nodes (`record_views.rs:1374-1380`), and its focus affordance
+   (`assets/record-board.css:127-139`, inherited from `assets/style.css:557-560`) is
+   port-specific: upstream has no `:focus-visible` ring on the board card.
+6. Empty-lane height is a port fallback, not upstream: `assets/record-board.css:86`
+   (`min-height: 120px`, inherited from `assets/style.css:554`) keeps a drop target in an empty
+   column. Upstream stretches lanes instead — `StyledColumnCardsContainer`
+   (`RecordBoardColumnCardsContainer.tsx:12-16`) has no min-height, and the `spacing[4]` bottom
+   padding sits on `StyledNewButtonContainer` (`:18-20`) rather than on the cards container
+   (`assets/record-board.css:87`). The column height comes from `RecordBoard.tsx:20-33`
+   (`min-height: 100%`/`calc(100% - spacing[2])`), which needs a definite height on the board
+   container owned by `record_index.rs`/`layout.rs` (outside this lane).
+7. Card appear animation: the extractor found no appear keyframe for board cards at 2.61.0
+   (`keyframes appear`, `withRecordAnimation`, `ANIMATION_DURATION` do not exist under
+   `twenty-2610/packages`); the only card motion is the two 160 ms hover transitions in item 5
+   (`RecordCard.tsx:47,59`). The port's `cardAppear` sample (5 lanes, 11 cards in the first
+   lane) shows the first fetched card at `opacity: 1`, `transform: none`,
+   `animation-name: none` from its first frame — that agrees with upstream having no appear
+   animation, and the remaining animation gap is item 2 (`animation.duration.fast` header
+   reveal).
+8. Reference pixel capture of a real kanban board is still open: it needs a KANBAN view on the
+   parity workspace, which requires explicit approval to provision. Until then the board
+   verdict in this file rests on the upstream extractor, not on reference pixels.
+
+Environment notes: the port capture ran against a second server on `127.0.0.1:3011`
+(`NODE_PORT=3011`, `NUDGE_FRONTEND_DIST` pointing at this worktree's
+`crates/front-app/dist`, DB `nudge_ui_parity` on `127.0.0.1:5461`, redis `6380/7`), bundle
+rebuilt with `trunk build --release` and `-j 2`. The first rebuild in this lane used
+`CARGO_TARGET_DIR=/tmp/nudge-target-kanban-visuals`, which the lane brief ruled out (keep disk
+use low, delete the target when done); it is 4.6 GiB and still on disk, so it is the first thing
+to delete once this lane merges. The `height: 40px` rebuild behind `port-final.json` used it; the
+worktree default `rust/target` holds the native test build. The token file is
+`/tmp/nudge-kanban-port-token.json` (workspace-scoped, `ACCESS_TOKEN_EXPIRES_IN=3600`). No
+reference data was written and no credentials are recorded here.
+
+#### Header band correction and hotkey regression check (2026-12-01, same lane)
+
+What was re-measured, and what disagreed with the section above:
+
+1. A later edit in this lane had set `.record-kanban-header` to `height: auto` +
+   `min-height: var(--t-spacing-6)` (`assets/record-board.css:19-31`), which renders the band at
+   24 px. A browser probe read `header: 24` while the scored `port-after.json` (captured minutes
+   earlier) read 40 — the artifact predated the edit. Against
+   `RecordBoardHeader.tsx:8-21` the band is 40 px, so cards would have started 16 px early and
+   `boardHeaderOffset` (`diff-kanban-geometry.mjs:129`) would have been the only remaining
+   evidence of the 40 px row. `height: 40px` + `z-index: 10` restored, bundle rebuilt
+   (`trunk build --release`, 58 s), and all three captures re-taken from the served bundle:
+   header row 40 px, `headerH=40` in every lane of `port-after.json` (5 lanes),
+   `port-after-pages.json` (1 lane) and `port-after-dark.json` (4 lanes). `port-final.json`
+   (5 lanes, same bundle) scores `GEOMETRY_MATCH` too. The captures taken while the band was
+   24 px (`port-after-chips.json`, `port-after-opportunities.json`) and the three zero-lane
+   captures (`port-*-companies.json`, `port-after-people.json`, where the board node never
+   rendered because those objects default to the table view) are removed, so every artifact
+   committed here describes the 40 px band.
+2. The single `laneHeaderHeight` check compared the band node against the inner row's 24 px, so
+   it could not pass together with the band reading. Split into `laneHeaderBandHeight` (40) and
+   `laneHeaderRowHeight` (24, measured on `.record-kanban-header-left` through the captured
+   header tree) at `diff-kanban-geometry.mjs:93-94`. `laneHeaderRowHeight` passing needs no
+   markup change: the inner row is already 24 px because the count control is
+   `block-size: var(--t-spacing-6)`.
+3. `draggedCardOpacity` reported `port=null` for a rule that exists: `declared()` escaped the
+   selector a second time, so `.record-kanban-card\\[data-dragging="true"\\]` became a literal
+   backslash plus a character class and matched nothing in the CSS text
+   (`diff-kanban-geometry.mjs:120-124`). Passing the plain selector reads the declaration.
+   With both tool corrections the score is 29 pairs, `GEOMETRY_MATCH` (0 deltas) on light,
+   light-pages and dark, and `tokenValues total=998 differing=0` for both themes.
+
+Hotkeys (the brief requires the kanban-hotkeys lane behaviour to survive this port). The first
+probe was invalid, not the feature: it dispatched a synthetic
+`new KeyboardEvent('keydown', { key: 'ArrowRight' })`, and arrows only act while a move is armed
+(`record_views.rs:1327` handles `(Some(active), "ArrowLeft" | "ArrowRight")`; the arm key is
+Space at `:1317`), so nothing could happen. Re-probed with real CDP
+`Input.dispatchKeyEvent` keyDown/keyUp pairs against the served bundle, reading
+`data-focused`, `aria-grabbed`, `.record-kanban-card-keyboard-active`, the
+`.record-kanban-sr-only[role="status"]` live region and the per-lane card counts
+(`/tmp/nudge-kanban-hotkeys2.mjs`, `/tmp/nudge-kanban-hotkeys3.mjs`,
+`/tmp/nudge-kanban-hotkeys4.mjs`, `/tmp/nudge-kanban-announce.mjs`):
+
+| step | reading |
+| --- | --- |
+| `focus()` on first card | `data-focused=true`, `document.activeElement` is the card |
+| Space | `aria-grabbed=true`, 1 `.record-kanban-card-keyboard-active`, status `Picked up KBLANE extra 10. Use the left or right arrow key…` |
+| ArrowRight ×2 | status `…will move to Screening.` then `…will move to Meeting.`; `aria-grabbed` stays true, no card movement |
+| ArrowLeft on the first column | no target change (nothing left of `NEW`), arm kept |
+| Escape while armed | `aria-grabbed=false`, active class gone, status `Cancelled moving KBLANE extra 10.` |
+| Space → ArrowRight → Space | lane counts move (`SCREENING 2 → 3`, then `3 → 4` in a second pass) — the write reaches the server |
+| arm on another card while one move is active | ignored by the per-card guard (`record_views.rs:1313-1315`); status keeps the first card's pickup text |
+| `x` / `shift+x` / `ctrl+a` / `Escape` on a clean board | 1 selected / 1 / 19 / 0 selected; Escape also clears focus |
+| ArrowDown unarmed | focus moves from card `0-0` to `0-1` (`record_views.rs:1062-1079`) |
+| already-in-column commit | status `KBLANE extra 10 is already in New.` (`record_views.rs:986`) survives 2.5 s |
+
+Residual this measurement added to the open list:
+
+9. The cross-column commit announcement is not observable. Success text is written at
+   `record_views.rs:1010-1012`, immediately before `on_drop_success.run(())` (`:1014`), and a
+   40 ms-sampled probe shows the board node disappears about 1 s after the commit
+   (`cards=0`, `NO-NODE`) and returns with a fresh empty live region — `keyboard_status` is a
+   per-component-instance signal (`record_views.rs:961`), so the re-render replaces it with `""`.
+   The cancel and already-in-column paths, which do not trigger that refresh, are observable in
+   the same samples. Closing it needs either the status lifted above the re-rendering component
+   (owned by `record_index.rs`, outside this lane) or the post-drop refresh deferred past the
+   announcement; neither is a CSS/markup change.
+
+Two more entries for the open list above:
+
+10. The band is not a separate sticky row: upstream renders one header row above the columns
+    (`RecordBoardHeader.tsx:8-21`/`:23-32`, mounted by `RecordBoard.tsx:57`) with
+    `&.header-sticky { position: sticky; top: 0 }` and `z-index: 10` (`RecordBoardHeader.tsx:15-20`),
+    with the class toggled on and off by `RecordBoardStickyHeaderEffect.tsx:15-27` (mounted by
+    `RecordBoardEffects.tsx:13`, rendered at `RecordBoard.tsx:54`) once the
+    `ScrollWrapper` scrollTop leaves 0, so the lane titles stay visible while the cards scroll;
+    the port emits the header inside each
+    column (`record_views.rs:1245`) and the same `--record-board-column-width` variable is the
+    only thing keeping the two rows in sync. Upstream has a dedicated constant for that sync,
+    `RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH = 17`
+    (`record-board/constants/RecordBoardColumnPaddingAndBorderWidth.ts:1`). A separate sticky row
+    belongs to the board container owned by `record_index.rs` (outside this lane).
+11. Aggregate over the group, not over the loaded page: upstream feeds the 24 px control from
+    `RecordIndexGroupAggregatesDataLoader` (`RecordBoardHeader.tsx:29`) and renders it through
+    `StyledAggregateDropdownContainer` with an `inert` state when no aggregate is configured
+    (`RecordBoardColumnHeader.tsx:116`, used at `:258-268`); the port's number is the lane's record count from the
+    records it already has (`record_views.rs:1248`), so a `count`/`sum` aggregate over a group
+    larger than the fetched page needs a query the port does not issue.

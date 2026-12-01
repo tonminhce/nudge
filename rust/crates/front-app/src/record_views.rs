@@ -9,8 +9,18 @@ use front_core::projection::ObjectMetadata;
 use front_core::record_fields::display_field_value;
 use front_core::record_fields::fields_for_view;
 use front_core::record_fields::index_fields;
+use front_core::record_fields::record_cell_content;
+use front_core::record_fields::CellAvatarShape;
+use front_core::record_fields::CellChip;
+use front_core::record_fields::CellContent;
 #[cfg(target_arch = "wasm32")]
 use front_ui::components::overlay_support::has_open_overlay;
+use front_ui::components::Avatar;
+use front_ui::components::AvatarShape;
+use front_ui::components::AvatarSize;
+use front_ui::components::Chip;
+use front_ui::components::ChipSize;
+use front_ui::components::ChipVariant;
 use front_ui::icons::IconCalendar;
 use front_ui::icons::IconChevronLeft;
 use front_ui::icons::IconChevronRight;
@@ -241,6 +251,68 @@ pub(crate) fn kanban_group_field(
         .cloned()
         .unwrap_or_else(|| label_field(object))
 }
+
+fn board_avatar_shape(shape: CellAvatarShape) -> AvatarShape {
+    match shape {
+        CellAvatarShape::Square => AvatarShape::Square,
+        CellAvatarShape::RoundedSquare => AvatarShape::RoundedSquare,
+        CellAvatarShape::Circle => AvatarShape::Circle,
+    }
+}
+
+fn board_card_chip(record: &Value, label: &FieldMetadata) -> CellChip {
+    let name = display_record_field(record, label);
+    match record_cell_content(label, &record[label.name.as_str()].clone(), record, true) {
+        CellContent::Chip(chip) => chip,
+        CellContent::Text(_) => CellChip {
+            name: name.clone(),
+            avatar_url: String::new(),
+            shape: CellAvatarShape::Circle,
+            color_seed: record["id"].as_str().unwrap_or_default().to_owned(),
+            plain: true,
+        },
+    }
+}
+
+fn board_card_header(record: &Value, label: &FieldMetadata) -> AnyView {
+    let chip = board_card_chip(record, label);
+    view! {
+        <Chip
+            variant=ChipVariant::Plain
+            size=ChipSize::Sm
+            clickable=false
+            class="record-kanban-card-chip"
+            start_element=view! {
+                <Avatar
+                    name=chip.name.clone()
+                    color_seed=chip.color_seed.clone()
+                    image_url=chip.avatar_url.clone()
+                    size=AvatarSize::Sm
+                    shape=board_avatar_shape(chip.shape)
+                />
+            }
+            .into_any()
+        >
+            {chip.name}
+        </Chip>
+    }
+    .into_any()
+}
+
+fn board_card_rows(record: &Value, fields: &[FieldMetadata]) -> Vec<(String, String, String)> {
+    fields
+        .iter()
+        .map(|field| {
+            (
+                field.name.clone(),
+                field.label.clone(),
+                display_record_field(record, field),
+            )
+        })
+        .collect()
+}
+
+const BOARD_SKELETON_CARD_COUNT: usize = 10;
 
 #[derive(Clone)]
 struct KanbanColumn {
@@ -535,6 +607,27 @@ fn select_option(field: &FieldMetadata, value: &str) -> Option<(String, Option<S
                     .map(str::to_string),
             )
         })
+}
+
+fn board_group_tag(field: &FieldMetadata, value: Option<&str>) -> (String, bool) {
+    let color = value
+        .and_then(|value| select_option(field, value))
+        .and_then(|(_, color)| color)
+        .filter(|color| color.bytes().all(|byte| byte.is_ascii_lowercase()));
+    match color {
+        Some(color) => (
+            format!("--kb-chip-bg: var(--t-tag-background-{color}); --kb-chip-text: var(--t-tag-text-{color})"),
+            false,
+        ),
+        None => (
+            String::from("--kb-chip-bg: transparent; --kb-chip-text: var(--t-font-color-secondary)"),
+            if field.field_type == "SELECT" {
+                value.is_none()
+            } else {
+                !value.is_some_and(|value| !value.is_empty())
+            },
+        ),
+    }
 }
 
 fn groups_for_view(
@@ -862,6 +955,7 @@ pub fn RecordKanbanView(
     let enumerated_columns = columns.iter().cloned().enumerate().collect::<Vec<_>>();
     let columns_for_cards = Arc::clone(&columns);
     let pending = RwSignal::new(false);
+    let dragged_record = RwSignal::new(None::<String>);
     let drop_error = RwSignal::new(None::<String>);
     let keyboard_move = RwSignal::new(None::<KeyboardCardMove>);
     let keyboard_status = RwSignal::new(String::new());
@@ -1108,17 +1202,13 @@ pub fn RecordKanbanView(
                     let target_title = column.title.clone();
                     let target_key = target_value.clone();
                     let loaded_cards = target_records.len();
+                    let skeleton_row_count = fields.len();
                     let more_group_value = target_value.clone();
                     let show_load_more =
                         column_offers_load_more(&more_group_value, loaded_cards, &group_pages);
                     let more_loading = loading_group
                         .as_ref()
                         .is_some_and(|loading| loading == &more_group_value);
-                    let more_label = if more_loading {
-                        "Loading..."
-                    } else {
-                        "Load more"
-                    };
                     let load_more_for_column = on_load_more;
                     let pending_for_drop = pending;
                     let move_record_for_drop = move_record_to_group;
@@ -1126,6 +1216,8 @@ pub fn RecordKanbanView(
                     let label_for_cards = label.clone();
                     let fields_for_cards = fields.clone();
                     let group_field_for_cards = group_field.clone();
+                    let (chip_style, chip_is_no_value) =
+                        board_group_tag(&group_field_for_cards, target_value.as_deref());
                     let columns_for_card = Arc::clone(&columns_for_cards);
                     view! {
                         <section class="record-kanban-column" data-kanban-value=target_key.clone()
@@ -1151,8 +1243,10 @@ pub fn RecordKanbanView(
                             }
                         >
                             <header class="record-kanban-header">
-                                <span class="record-kanban-header-option">{target_title}</span>
-                                <span class="record-kanban-count">{target_count}</span>
+                                <div class="record-kanban-header-left">
+                                    <span class="record-kanban-header-option" data-tag={if chip_is_no_value { "outline" } else { "value" }} style=chip_style>{target_title}</span>
+                                    <span class="record-kanban-count">{target_count}</span>
+                                </div>
                             </header>
                             <div class="record-kanban-cards">
                                 <For each=move || enumerated_records.clone() key=|(_, record)| record["id"].as_str().unwrap_or_default().to_string() let((row_index, record))>
@@ -1180,15 +1274,14 @@ pub fn RecordKanbanView(
                                         let focused_board_card_for_card = focused_board_card;
                                         let move_record_for_card = move_record_to_group;
                                         let keyboard_title = title.clone();
-                                        let values = fields_for_cards
-                                            .iter()
-                                            .map(|field| {
-                                                (
-                                                    field.name.clone(),
-                                                    display_record_field(&record, field),
-                                                )
-                                            })
-                                            .collect::<Vec<_>>();
+                                        let dragged_record_for_start = dragged_record;
+                                        let dragged_record_for_end = dragged_record;
+                                        let dragged_record_for_attr = dragged_record;
+                                        let dragged_record_for_grabbed = dragged_record;
+                                        let record_id_for_grabbed = record_id.clone();
+                                        let record_id_for_drag_attr = record_id.clone();
+                                        let rows = board_card_rows(&record, &fields_for_cards);
+                                        let header = board_card_header(&record, &label_for_cards);
                                         view! {
                                             <A href=format!("/objects/{}/{href_id}", plural_for_cards)
                                                 attr:class=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_class) { "record-kanban-card record-kanban-card-keyboard-active" } else { "record-kanban-card" }
@@ -1199,16 +1292,21 @@ pub fn RecordKanbanView(
                                                 attr:data-selected=move || if board_selection_for_card.with(|selection| selection.contains(&selected_record_id)) { "true" } else { "false" }
                                                 attr:data-focused=move || if focused_board_card_for_card.get() == Some(focus_index) { "true" } else { "false" }
                                                 attr:aria-keyshortcuts="Space Enter Escape ArrowLeft ArrowRight ArrowUp ArrowDown x shift+x ctrl+a meta+a"
-                                                attr:aria-grabbed=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_grabbed) { "true" } else { "false" }
+                                                attr:aria-grabbed=move || if keyboard_move.get().as_ref().is_some_and(|active| active.record_id == keyboard_record_id_for_grabbed) || dragged_record_for_grabbed.get().as_deref() == Some(record_id_for_grabbed.as_str()) { "true" } else { "false" }
+                                                attr:data-dragging=move || if dragged_record_for_attr.get().as_deref() == Some(record_id_for_drag_attr.as_str()) { "true" } else { "false" }
                                                 on:focus=move |_| focused_board_card_for_card.set(Some(focus_index))
                                                 on:dragstart=move |event: DragEvent| {
                                                     if !can_move_records {
                                                         event.prevent_default();
                                                         return;
                                                     }
+                                                    dragged_record_for_start.set(Some(record_id.clone()));
                                                     if let Some(transfer) = event.data_transfer() {
                                                         let _ = transfer.set_data("text/plain", &record_id);
                                                     }
+                                                }
+                                                on:dragend=move |_| {
+                                                    dragged_record_for_end.set(None);
                                                 }
                                                 on:keydown=move |event: KeyboardEvent| {
                                                     let active = keyboard_move_for_card.get_untracked();
@@ -1273,10 +1371,17 @@ pub fn RecordKanbanView(
                                                     }
                                                 }
                                             >
-                                                <span class="record-kanban-card-title">{title}</span>
-                                                <For each=move || values.clone() key=|(name, _)| name.clone() let((_, value))>
-                                                    <span class="record-kanban-card-email">{value}</span>
-                                                </For>
+                                                <div class="record-kanban-card-header">{header}</div>
+                                                <div class="record-kanban-card-body">
+                                                    <For each=move || rows.clone() key=|(name, _, _)| name.clone() let((name, field_label, value))>
+                                                        {
+                                                            let is_empty = value.is_empty();
+                                                            let class = if is_empty { "record-kanban-card-field record-kanban-card-field-empty" } else { "record-kanban-card-field" };
+                                                            let text = if is_empty { field_label } else { value };
+                                                            view! { <span class=class data-field=name>{text}</span> }
+                                                        }
+                                                    </For>
+                                                </div>
                                             </A>
                                         }
                                     }
@@ -1284,12 +1389,40 @@ pub fn RecordKanbanView(
                                 <Show when=move || show_load_more>
                                     {
                                         let click_group_value = more_group_value.clone();
-                                        view! {
-                                            <button class="t-button record-kanban-load-more" data-variant="outline" data-color="neutral" data-size="sm"
-                                                disabled=move || more_loading
-                                                on:click=move |_| load_more_for_column.run(click_group_value.clone())>
-                                                {more_label}
-                                            </button>
+                                        if more_loading {
+                                            let skeleton_rows = skeleton_row_count;
+                                            view! {
+                                                <div class="record-kanban-skeletons">
+                                                    {(0..BOARD_SKELETON_CARD_COUNT)
+                                                        .map(|index| view! {
+                                                            <div class="record-kanban-skeleton-card" attr:data-skeleton-index=index>
+                                                                <div class="record-kanban-skeleton-header">
+                                                                    <span class="record-kanban-skeleton-title"></span>
+                                                                </div>
+                                                                <div class="record-kanban-skeleton-body">
+                                                                    {(0..skeleton_rows)
+                                                                        .map(|_| view! {
+                                                                            <div class="record-kanban-skeleton-row">
+                                                                                <span class="record-kanban-skeleton-icon"></span>
+                                                                                <span class="record-kanban-skeleton-text"></span>
+                                                                            </div>
+                                                                        })
+                                                                        .collect::<Vec<_>>()}
+                                                                </div>
+                                                            </div>
+                                                        })
+                                                        .collect::<Vec<_>>()}
+                                                </div>
+                                            }
+                                            .into_any()
+                                        } else {
+                                            view! {
+                                                <button class="t-button record-kanban-load-more" data-variant="ghost" data-color="neutral" data-size="sm"
+                                                    on:click=move |_| load_more_for_column.run(click_group_value.clone())>
+                                                    "Load more"
+                                                </button>
+                                            }
+                                            .into_any()
                                         }
                                     }
                                 </Show>
@@ -2040,6 +2173,43 @@ mod tests {
         assert_eq!(columns[2].title, "No Value");
         assert_eq!(columns[2].count, 1);
         assert_eq!(columns[2].records.len(), 1);
+    }
+
+    #[test]
+    fn board_group_tag_maps_option_colors_to_tag_tokens() {
+        let transparent = String::from(
+            "--kb-chip-bg: transparent; --kb-chip-text: var(--t-font-color-secondary)",
+        );
+        let colored = String::from(
+            "--kb-chip-bg: var(--t-tag-background-orange); --kb-chip-text: var(--t-tag-text-orange)",
+        );
+        let mut field = FieldMetadata {
+            field_type: String::from("SELECT"),
+            options: Some(serde_json::json!([
+                {"value": "QUALIFIED", "label": "Qualified", "color": "orange"},
+                {"value": "NEW", "label": "New"},
+                {"value": "RISKY", "label": "Risky", "color": "var(--t-color-red)"}
+            ])),
+            ..Default::default()
+        };
+
+        assert_eq!(board_group_tag(&field, Some("QUALIFIED")), (colored, false));
+        assert_eq!(
+            board_group_tag(&field, Some("NEW")),
+            (transparent.clone(), false)
+        );
+        assert_eq!(board_group_tag(&field, None), (transparent.clone(), true));
+        assert_eq!(
+            board_group_tag(&field, Some("RISKY")),
+            (transparent.clone(), false)
+        );
+
+        field.field_type = String::from("MANY_TO_ONE");
+        assert_eq!(
+            board_group_tag(&field, Some("company-id")),
+            (transparent.clone(), false)
+        );
+        assert_eq!(board_group_tag(&field, Some("")), (transparent, true));
     }
 
     #[test]
