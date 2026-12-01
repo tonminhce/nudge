@@ -83,6 +83,69 @@ Files: `crates/front-ui/src/components/{dialog,popover,menu,tabs}.rs`,
   release-frame-time measurements. Do not treat the behavior exercise as a
   zero-diff certificate.
 
+#### U1 close-out — authenticated overlay visual diff (2026-12-01)
+
+Reference captured live from an authenticated Twenty 2.61.0 workspace (login
+form, `ws-…localhost:3001`) through the workspace switcher / column-header menus
+and the `Sort`/`Filter` FloatingUi panel. Port measured through the same CDP path
+against the edited `primitives.css`. Evidence:
+`parity/overlays/reference-capture.json`,
+`parity/overlays/reference-modal-probe.json`,
+`parity/overlays/u1-overlay-diff.json`,
+`parity/overlays/fixture-{before,after}.json`.
+
+Ground truth: every overlay Twenty opened renders the shared container
+`_popup_zlrze_5 _content_wvat8_1` at **border-radius 16px + corner-shape
+superellipse(2.2)**, `1px solid` p3 `0.922` border, background p3 `1 1 1 / 0.5`,
+`box-shadow-strong`, backdrop blur, transition `0.15s ease-out`. Menu items sit at
+**radius 12px, padding `0px 4px`, min-height 32px, gap 8px, color p3 `0.4`**.
+
+Deltas measured on the port build and their state after this change
+(`crates/front-app/assets/primitives.css`):
+
+| Surface | Property | Reference | Port before | Port after |
+| --- | --- | --- | --- | --- |
+| popover | border-radius | 16px | 32px | 16px |
+| dialog | border-radius | 16px (shared) | 32px | 16px |
+| tabs-content | border-radius | 16px (shared) | 32px | 16px |
+| menu-container | border-radius | 16px | 16px | 16px |
+| menu-item | border-radius | 12px | 8px | 12px |
+| menu-item | padding | 0px 4px | 4px | 0px 4px |
+| menu-item | color | p3 0.4 (secondary) | p3 0.2 (primary) | p3 0.4 (secondary) |
+
+The over-rounding came from the `@supports (corner-shape: squircle)` block
+(`primitives.css:578`) selecting `--t-border-radius-lg` (32px in the squircle
+scale) for dialog/popover/tabs-content; it now selects
+`--t-border-radius-md` (16px) and also covers `.t-menu-root`/`.t-select-popup`.
+The active squircle radius scale lives inside that same `@supports` guard in
+`crates/front-ui/theme/generated/tokens-light.css:1022` (sm 8 / md 16 / lg 32), so
+Twenty's 16px overlay container is its `md`, not `lg`.
+
+Release frame timings: popover and menu unmount on a 150 ms `TimeoutFuture`
+(`popover.rs`, `menu.rs`) matching the `0.15s ease-out` CSS transition and an
+`ease-in` exit; dialog unmounts on a 300 ms `TimeoutFuture` (`dialog.rs`) matching
+the `0.3s ease-out` transition. Enter/exit budgets equal the transition length, so
+each animation plays out before the node is removed. No Rust component logic was
+changed — focus trap/return, Escape stacking, scroll lock and typeahead behavior
+from `parity/overlays/browser-evidence.json` is untouched.
+
+Residuals (not asserted as closed):
+- Menu group label: reference header/title is 13px / weight 500 / color p3 `0.2`;
+  the port `.t-menu-groupLabel` (`primitives.css:391`) uses `--t-font-size-sm` +
+  `--t-font-color-tertiary`. No distinct live group-label node was isolated to
+  confirm the exact target, so it was left unchanged.
+- No genuine centered Modal (dark scrim + opaque container) surfaced in the
+  authenticated workspace: create/row/options all open the shared 16px FloatingUi
+  popover, so the dialog radius is set from that shared container rather than a
+  separately measured Modal.
+- Backdrop-filter: reference reports `blur(12px) saturate(2) contrast(0.5) …`
+  while `--t-blur-medium` encodes `saturate(200%) contrast(50%)` — same blur
+  radius, unitless vs percentage functional notation.
+- The design-system gallery did not consistently mount the panels across runs, so
+  the deterministic static fixture (`parity/overlays/fixture.html` plus
+  `fixture-{before,after}.json`) is the authoritative visual measurement; existing
+  open/close behavior remains covered by `parity/overlays/browser-evidence.json`.
+
 ### U2: shared metadata/context substrate
 
 Files: `crates/front-core/src/{projection,metadata_store,access_context,client_config}.rs`.

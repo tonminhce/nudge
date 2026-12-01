@@ -1,0 +1,244 @@
+{
+  "unit": "U1 production overlays",
+  "method": "Deterministic static-fixture measurement (parity/overlays/fixture.html) of the edited primitives.css vs the built base css, in Chrome for Testing with @supports(corner-shape:squircle) active; reference values captured live from authenticated Twenty 2.61.0 (menu + popover via workspace/column menus and the Sort/Filter FloatingUi panel).",
+  "referenceLive": {
+    "container": {
+      "borderRadius": "16px",
+      "cornerShape": "superellipse(2.2)",
+      "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+      "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+      "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+      "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(...)",
+      "transitionDuration": "0.15s",
+      "transitionTimingFunction": "ease-out"
+    },
+    "item": {
+      "borderRadius": "12px",
+      "padding": "0px 4px",
+      "gap": "8px",
+      "minHeight": "32px",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "cornerShape": "(reference extractor: undefined)"
+    }
+  },
+  "surfaces": {
+    "menu-container": {
+      "reference": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(...)",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out"
+      },
+      "before": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px",
+        "gap": "normal",
+        "minHeight": "0px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(1.3)",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "after": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px",
+        "gap": "normal",
+        "minHeight": "0px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(1.3)",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      }
+    },
+    "popover": {
+      "reference": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(...)",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out"
+      },
+      "before": {
+        "borderRadius": "32px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "8px",
+        "gap": "4px",
+        "minHeight": "0px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(1.3)",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "after": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "8px",
+        "gap": "4px",
+        "minHeight": "0px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+        "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-",
+        "backdropFilter": "blur(12px) saturate(2) contrast(0.5) brightness(1.3)",
+        "transitionDuration": "0.15s",
+        "transitionTimingFunction": "ease-out",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      }
+    },
+    "dialog(Modal)": {
+      "reference": "no centered Modal surfaced; aligned to shared FloatingUi container",
+      "before": {
+        "borderRadius": "32px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px",
+        "gap": "normal",
+        "minHeight": "auto",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 1 1 1)",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 0px 0px 8px 0px, color(display-p",
+        "backdropFilter": "none",
+        "transitionDuration": "0.3s",
+        "transitionTimingFunction": "ease-out",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "after": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px",
+        "gap": "normal",
+        "minHeight": "auto",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 1 1 1)",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "boxShadow": "color(display-p3 0 0 0 / 0.161) 0px 0px 8px 0px, color(display-p",
+        "backdropFilter": "none",
+        "transitionDuration": "0.3s",
+        "transitionTimingFunction": "ease-out",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      }
+    },
+    "tabs-content": {
+      "reference": "tabs not surfaced in reference workspace (views=[], tabsVia=null); aligned to shared container radius",
+      "before": {
+        "borderRadius": "32px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px",
+        "gap": "4px",
+        "minHeight": "auto",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transitionDuration": "0s",
+        "transitionTimingFunction": "ease",
+        "fontSize": "16px",
+        "fontWeight": "500"
+      },
+      "after": {
+        "borderRadius": "16px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px",
+        "gap": "4px",
+        "minHeight": "auto",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transitionDuration": "0s",
+        "transitionTimingFunction": "ease",
+        "fontSize": "16px",
+        "fontWeight": "500"
+      }
+    },
+    "menu-item": {
+      "reference": {
+        "borderRadius": "12px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "minHeight": "32px",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "cornerShape": "(reference extractor: undefined)"
+      },
+      "before": {
+        "borderRadius": "8px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "4px",
+        "gap": "8px",
+        "minHeight": "32px",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transitionDuration": "0.075s",
+        "transitionTimingFunction": "ease",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      },
+      "after": {
+        "borderRadius": "12px",
+        "cornerShape": "superellipse(2.2)",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "minHeight": "32px",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "border": "0px none color(display-p3 0.4 0.4 0.4)",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transitionDuration": "0.075s",
+        "transitionTimingFunction": "ease",
+        "fontSize": "16px",
+        "fontWeight": "400"
+      }
+    }
+  },
+  "fontNote": "Fixture body inherits tokens --t-font-size-md (16px); the live gallery renders menu/popover text at 13px because record_index/style.css sets the base font-size. Font-size is unchanged by this lane and already matches the reference (13px) in the live app; it is excluded from the delta.",
+  "deltasFixed": [
+    "popover border-radius 32px -> 16px",
+    "dialog border-radius 32px -> 16px",
+    "tabs-content border-radius 32px -> 16px",
+    "menu-item border-radius 8px -> 12px",
+    "menu-item padding 4px -> 0px 4px",
+    "menu-item color primary(0.2) -> secondary(0.4)"
+  ],
+  "residual": [
+    "menu group label: reference title is fontSize 13 / weight 500 / color primary(0.2); port .t-menu-groupLabel uses font-size-sm + font-color-tertiary (no live group-label node was isolated to confirm the exact target).",
+    "reference centered Modal (dark scrim + opaque container) never surfaced in the authenticated workspace; create/row/options produce the shared 16px FloatingUi popover, so dialog radius is set from that shared container, not a distinct measured Modal.",
+    "backdrop-filter: reference panel reports blur(12px) saturate(2) contrast(0.5) brightness(...); port uses --t-blur-medium blur(12px) saturate(200%) contrast(50%) brightness(130%) (percentage vs unitless saturate/contrast) - same visual blur radius."
+  ]
+}
