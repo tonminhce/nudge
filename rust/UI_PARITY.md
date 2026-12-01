@@ -839,9 +839,9 @@ Still open in this area, with the code that would have to change:
   the reference renders skeleton rows;
 - `.record-grid-empty-placeholder-moving` reads `--parallax-x`/`--parallax-y`
   (`rust/crates/front-app/assets/empty-states.css:36`) that no code sets, so the pointer parallax is
-  inert;
+  inert; (closed by the empty-state-residuals lane below)
 - the empty-state root carries no inline `width` attribute, which the reference sets from the
-  measured table width.
+  measured table width. (closed by the empty-state-residuals lane below)
 
 Unit coverage added with the wiring: 12 render tests in `record_empty_state.rs`, 5 in
 `record_aggregates.rs`, all asserting on the rendered markup.
@@ -1981,3 +1981,68 @@ Residuals, with the file:line that owns them:
    is owned elsewhere); this lane overrides them from
    `crates/front-app/assets/drawer-tabs.css:88` onward, which loads later in
    `index.html` and therefore wins at equal specificity.
+
+### Empty-state residual pairs closed (2026-12-01, feature/empty-state-residuals)
+
+Lane worktree off main b843521; owns `crates/front-app/src/record_empty_state.rs`,
+`crates/front-app/assets/empty-states.css` and the capture tools only. Re-captured the
+reference (authed origin `ws-17jjf9u2…localhost:3001`, refreshed
+`rust/parity/ui/empty-state-reference-empty-2026-12-01.json`/`.png` plus the aggregates pair,
+now including a parallax probe) and the port (second server on :3057 serving the lane's
+trunk bundle; `rust/parity/ui/empty-state-nudge-empty-2026-12-01-after.json`/`.png`,
+`…-aggregates-…-after.json`, and the six-state sweep `…-{plain-empty,no-match,deleted-view,
+permission-denied,remote-table,load-failure}-2026-12-01-after.json`). Pair comparator:
+`rust/tools/compare-empty-state-pairs.py` (flattens both `emptyState` trees positionally and
+compares every captured style key, attribute, box and text).
+
+Before, on the committed 2026-12-01 captures: 6/14 node pairs clean, 16 diffs across 7 pairs
+(root width attr missing, computed width 1220px vs 1219px, root height 749 vs 812, box.x 220
+vs 221, both img `src` paths, button `tabindex`, icon span `aria-hidden`, svg `width`/`height`
+14 vs 24, content/description width cascade). After: **12/14 node pairs clean**, the
+remaining 2 are the img `src` mount path (below). Closed in `record_empty_state.rs`:
+
+- button carries `tabindex="0"`, the icon span `aria-hidden="true"`, and the icons render
+  `width`/`height` 24 attributes (`size=24`), with `empty-states.css:90` still pinning the
+  rendered 14px, matching the reference's attribute/rendered split;
+- the root now sets the measured inline width plus the `width` attribute via
+  `bind_empty_state_width` (`NodeRef::on_load`, parent `clientWidth`, window resize listener),
+  replicating upstream `width={scrollWrapperHTMLElement?.clientWidth}`
+  (`RecordIndexEmptyState.tsx`); root box now measures x=221 1219x812 on both sides, so the
+  2026-12-01 geometry deltas (749 height, 1220 width, box.x 220) do not reproduce and the
+  content/description cascades match (609.5px description width);
+- the moving placeholder image now gets `--parallax-x`/`--parallax-y` from window
+  `mousemove`/`touchmove` and document `mouseleave` (`bind_placeholder_parallax`, upstream
+  formula `(client / inner) * 2 * 2 - 2` with `PARALLAX_OFFSET_IN_PX = 2`); the capture probe
+  reports byte-identical strings on both sides: `0.7777777777777777px`/`-0.6666666666666667px`
+  after a synthetic mousemove at (1000, 300), `0px`/`0px` after mouseleave;
+- listener lifecycle uses the crate's proven idiom (`Closure::into_js_value` +
+  `send_wrapper::SendWrapper` remove handle, the same pattern as `leptos_dom`'s
+  `window_event_listener`), registered through `bind_dom_listener` with
+  `on_cleanup` removal; `crates/front-app/Cargo.toml` gains the `CssStyleDeclaration`,
+  `MouseEvent`, `Touch`, `TouchEvent`, `TouchList` web-sys features and a
+  `send_wrapper = "0.6"` dependency.
+
+Gates: `cargo fmt --all` clean, `cargo test -j 2 -p nudge-front-app` 232 passed / 0 failed
+warning-free, `cargo check --target wasm32-unknown-unknown` clean.
+
+Residuals, with the file:line that owns them:
+
+1. Both placeholder `src` paths differ (`rust/parity/ui` pair 02/03): the reference serves
+   `/images/placeholders/…` while the port serves `/placeholders/…`
+   (`record_empty_state.rs` AnimatedPlaceholder URL logic; the mount point is
+   `crates/front-app/index.html` copy-dir and the server has no `/images` alias in
+   `crates/server/src/routes/mod.rs` frontend_response, both owned elsewhere). The ported
+   assets under `crates/front-app/assets/placeholders/` are sha256-identical to the
+   reference files.
+2. The four other bullets of the 2026-12-01 section above stand unchanged
+   (`has_applied_filters` branch key, page-scope aggregates, static caret, loading label) —
+   none of them is in this lane's owned files.
+
+Environment notes for the next reader: the port capture uses a fresh sign-up workspace
+"Empty Residuals" (`empty-residuals@nudge.local`, workspace `109510e3-eb21-4d89-8300-dd01ebcafee8`
+in the shared local DB), so the newest-workspace fallback shifts; the `permission-denied`
+sweep state now renders the plain add-record variant and `remote-table` renders the
+load-failure variant because the fresh admin workspace has no permission denial and no
+configured `remoteProbe` — workspace content, not markup (the other four sweep states match
+their 2026-12-01 text byte-for-byte). The reference server binary was verified byte-equal on
+all server crates between b843521 and local main b9aa31e9 before reuse.

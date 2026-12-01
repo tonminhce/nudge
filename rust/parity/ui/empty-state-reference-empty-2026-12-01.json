@@ -1,7 +1,7 @@
 {
   "side": "reference",
   "referenceVersion": "2.61.0",
-  "capturedAt": "2026-12-01T03:34:40.268Z",
+  "capturedAt": "2026-12-01T08:41:25.535Z",
   "source": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/opportunities",
   "viewport": {
     "width": 1440,
@@ -978,5 +978,19 @@
       }
     }
   ],
-  "aggregateFooter": null
+  "aggregateFooter": null,
+  "parallax": {
+    "before": {
+      "x": "",
+      "y": ""
+    },
+    "moved": {
+      "x": "0.7777777777777777px",
+      "y": "-0.6666666666666667px"
+    },
+    "left": {
+      "x": "0px",
+      "y": "0px"
+    }
+  }
 }

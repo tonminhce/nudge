@@ -101,6 +101,27 @@ const ROOTS = {
   },
 };
 
+const parallaxProbe = `(() => {
+  const el = [...document.querySelectorAll('img')]
+    .find((node) => (node.getAttribute('src') ?? '').includes('/moving-image/'));
+  if (!el) return null;
+  const before = {
+    x: el.style.getPropertyValue('--parallax-x'),
+    y: el.style.getPropertyValue('--parallax-y'),
+  };
+  window.dispatchEvent(new MouseEvent('mousemove', { clientX: 1000, clientY: 300 }));
+  const moved = {
+    x: el.style.getPropertyValue('--parallax-x'),
+    y: el.style.getPropertyValue('--parallax-y'),
+  };
+  document.dispatchEvent(new MouseEvent('mouseleave'));
+  const left = {
+    x: el.style.getPropertyValue('--parallax-x'),
+    y: el.style.getPropertyValue('--parallax-y'),
+  };
+  return { before, moved, left };
+})()`;
+
 const session = await openSession({
   port: Number(process.env.PARITY_CDP_PORT ?? 9347),
   width: Number(process.env.PARITY_WIDTH ?? 1440),
@@ -213,6 +234,7 @@ for (const page of PAGES) {
   const emptyState = await session.evaluate(extractor(emptyExpr));
   const emptyAncestors = await session.evaluate(ancestorChain(emptyExpr));
   const aggregateFooter = await session.evaluate(extractor(roots.footer));
+  const parallax = emptyState ? await session.evaluate(parallaxProbe) : null;
   const capture = {
     side: MODE,
     referenceVersion: MODE === 'nudge' ? undefined : '2.61.0',
@@ -224,6 +246,7 @@ for (const page of PAGES) {
     emptyState,
     emptyAncestors,
     aggregateFooter,
+    parallax,
   };
   const png = await session.tab.screenshot();
   const base = `${OUT_DIR}/empty-state-${MODE}-${page.name}-${SUFFIX}`;
