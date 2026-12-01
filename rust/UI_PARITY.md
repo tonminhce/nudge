@@ -1287,3 +1287,69 @@ Open items, each with the constraint that blocks it:
     upstream wraps them in a label span (the "Launch" missing/extra pair), the reference's
     `gap: normal` on outline buttons against our 4 px icon gap (2 px of width), and the picker
     value box 250 px versus 244 px.
+
+### Name-column width verification (feature/name-column-294 lane, 2026-12-01)
+
+The batch premise — desktop Name 210 px versus a reference ~294 px — does not reproduce.
+Live reference capture (`rust/tools/measure-objects-plane-geometry.mjs`, origin
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, 1440x700 window, headless inner viewport
+1440x500, `rust/parity/ui/name-column-294-ref-desktop-2026-12-01.json`): drag 12 px @221,
+checkbox 28 px @233, **Name 210 px @261** (`header-cell record-table-column-field-0`),
+seven fields 150 px @471/621/771/921/1071/1221/1371, add-column 32 px @1521, head y=88 h=33,
+head row 1340 px. No 294 track exists in the reference DOM, in the preserved 756x356
+objects-plane captures, or in the `feature/objects-plane-dom` CSS experiment (its tip
+`f8fd504` is an artifacts-only refresh; the geometry ideas were evaluated by the
+desktop-pixel lane above). Upstream derives each field column from
+`visibleRecordFields[i].size` px (`RecordTableStyleWrapper.tsx`,
+`getRecordTableColumnWidthRules.ts`) and the row floor from
+`computeLastRecordTableColumnWidth.ts` `widthOfBorders = recordFields.length + 1`; the
+measured reference fill over the 1332 px track sum is +8 px (one border pixel per field
+column).
+
+Port state before this lane (second read-only server on `:3102`, `NODE_PORT` +
+`NUDGE_FRONTEND_DIST` pointed at this worktree's `dist`, `nudge_objects_plane_dom` DB copy,
+`/tmp/geometry-n294-port-before.json`): every field track already matched (Name 210 px),
+but head row was 1332 px (no fill) and the grid origin was x=220 against the reference 221.
+
+Ported in this lane:
+
+- `--record-min-width` becomes `total + 72 + widths.len()`
+  (`crates/front-app/src/record_index.rs:1908`) — the one-border-pixel-per-column term of
+  the upstream `widthOfBorders` derivation; head row now measures 1340 px like the reference.
+- `.record-table { margin-inline-start: 1px }` at ≥769px
+  (`crates/front-app/assets/record-table.css:155`) reproduces the reference content origin
+  x=221 (the reference shell spends one pixel on the drawer border before the grid; the
+  settings-leaves open list item 11 records the same 220-vs-221 asymmetry). Grid-only
+  inset: the app-bar/toolbar bands still start at 220 (`layout.rs`, not owned here).
+
+Measured after (`rust/parity/ui/name-column-294-port-final-2026-12-01.json`): head row
+x=221 w=1340, Name 210 @261, all field tracks and the add-column button at reference x.
+
+Pixel comparison on this pair (1440x500 captures, tolerance 8 — not comparable to the
+desktop-pixel lane's 1440x700 4.42 % figure): 48 205/720 000 = 6.70 % before →
+42 657/720 000 = 5.92 % after (`/tmp/n294-pixel-before.json`, `/tmp/n294-pixel-final.json`).
+The min-width change alone is pixel-neutral (the 8 px fill sits beyond the viewport); the
+1 px inset moves the column bands. Per-column mismatch (`/tmp/n294-regions-after.json` →
+`rust/parity/ui/name-column-294-regions-final-2026-12-01.json`): Name 9.73 → 5.38 %,
+Emails 9.95 → 7.61 %, Created by 6.67 → 3.07 %, Company 6.41 → 3.07 %, Phones 8.05 →
+4.42 %, Creation date 10.88 → 5.56 %, Job title 5.78 → 3.07 %, right edge 20.55 → 17.29 %,
+drag+checkbox 10.23 → 10.47 %, left chrome 27.14 % unchanged; grid head band 15.93 →
+7.77 %, row 1 band 15.97 → 13.28 %.
+
+Text comparison: all grid tokens match; residuals are the shell-chrome list already recorded
+by the desktop-pixel lane (`M`/`My Workspace`/`Opened` versus the port drawer labels).
+
+Open items this lane does not close:
+
+- Name-chip avatar hue: the port renders a red/pink initial circle, the reference a pale
+  cyan one. The seed is `record["id"]` (`crates/front-core/src/record_fields.rs:437`) and
+  the hue table lives in `crates/front-ui/src/components/avatar.rs` — both outside this
+  lane's ownership.
+- The head bottom border renders one pixel lower than the reference (port line at y=120,
+  reference at y=119); the rule is the shared border in `crates/front-app/assets/style.css:332`,
+  not owned here.
+- The shell 1 px origin for the app-bar/toolbar bands and the drawer label cluster
+  (`col-left-chrome` 27.14 %) — `crates/front-app/src/layout.rs`.
+- The `:3000` server redirects sign-in to the reference origin (`ws-…localhost:3001`), so
+  port captures must use a second server with `NUDGE_FRONTEND_DIST` and the private
+  `nudge_objects_plane_dom` DB copy, as in the objects-plane lane recipe.

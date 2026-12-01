@@ -1,0 +1,202 @@
+{
+  "size": [
+    1440,
+    500
+  ],
+  "tolerance": 8,
+  "overallMismatchRatio": 0.059246,
+  "regions": [
+    {
+      "name": "band-app-bar",
+      "rect": [
+        0,
+        0,
+        1440,
+        48
+      ],
+      "mismatchedPixels": 5292,
+      "regionPixels": 69120,
+      "mismatchRatio": 0.076563
+    },
+    {
+      "name": "band-toolbar",
+      "rect": [
+        0,
+        48,
+        1440,
+        88
+      ],
+      "mismatchedPixels": 3272,
+      "regionPixels": 57600,
+      "mismatchRatio": 0.056806
+    },
+    {
+      "name": "band-grid-head",
+      "rect": [
+        0,
+        88,
+        1440,
+        121
+      ],
+      "mismatchedPixels": 3692,
+      "regionPixels": 47520,
+      "mismatchRatio": 0.077694
+    },
+    {
+      "name": "band-row-1",
+      "rect": [
+        0,
+        121,
+        1440,
+        154
+      ],
+      "mismatchedPixels": 6309,
+      "regionPixels": 47520,
+      "mismatchRatio": 0.132765
+    },
+    {
+      "name": "band-add-new",
+      "rect": [
+        0,
+        154,
+        1440,
+        186
+      ],
+      "mismatchedPixels": 2339,
+      "regionPixels": 46080,
+      "mismatchRatio": 0.05076
+    },
+    {
+      "name": "band-aggregates",
+      "rect": [
+        0,
+        186,
+        1440,
+        218
+      ],
+      "mismatchedPixels": 4227,
+      "regionPixels": 46080,
+      "mismatchRatio": 0.091732
+    },
+    {
+      "name": "col-left-chrome",
+      "rect": [
+        0,
+        88,
+        220,
+        218
+      ],
+      "mismatchedPixels": 7763,
+      "regionPixels": 28600,
+      "mismatchRatio": 0.271434
+    },
+    {
+      "name": "col-drag-checkbox",
+      "rect": [
+        220,
+        88,
+        261,
+        218
+      ],
+      "mismatchedPixels": 558,
+      "regionPixels": 5330,
+      "mismatchRatio": 0.10469
+    },
+    {
+      "name": "col-name",
+      "rect": [
+        261,
+        88,
+        471,
+        218
+      ],
+      "mismatchedPixels": 1468,
+      "regionPixels": 27300,
+      "mismatchRatio": 0.053773
+    },
+    {
+      "name": "col-emails",
+      "rect": [
+        471,
+        88,
+        621,
+        218
+      ],
+      "mismatchedPixels": 1484,
+      "regionPixels": 19500,
+      "mismatchRatio": 0.076103
+    },
+    {
+      "name": "col-created-by",
+      "rect": [
+        621,
+        88,
+        771,
+        218
+      ],
+      "mismatchedPixels": 599,
+      "regionPixels": 19500,
+      "mismatchRatio": 0.030718
+    },
+    {
+      "name": "col-company",
+      "rect": [
+        771,
+        88,
+        921,
+        218
+      ],
+      "mismatchedPixels": 599,
+      "regionPixels": 19500,
+      "mismatchRatio": 0.030718
+    },
+    {
+      "name": "col-phones",
+      "rect": [
+        921,
+        88,
+        1071,
+        218
+      ],
+      "mismatchedPixels": 861,
+      "regionPixels": 19500,
+      "mismatchRatio": 0.044154
+    },
+    {
+      "name": "col-creation-date",
+      "rect": [
+        1071,
+        88,
+        1221,
+        218
+      ],
+      "mismatchedPixels": 1085,
+      "regionPixels": 19500,
+      "mismatchRatio": 0.055641
+    },
+    {
+      "name": "col-job-title",
+      "rect": [
+        1221,
+        88,
+        1371,
+        218
+      ],
+      "mismatchedPixels": 599,
+      "regionPixels": 19500,
+      "mismatchRatio": 0.030718
+    },
+    {
+      "name": "col-right-edge",
+      "rect": [
+        1371,
+        88,
+        1440,
+        218
+      ],
+      "mismatchedPixels": 1551,
+      "regionPixels": 8970,
+      "mismatchRatio": 0.17291
+    }
+  ]
+}
