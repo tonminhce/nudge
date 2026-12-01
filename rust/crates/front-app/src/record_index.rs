@@ -354,7 +354,7 @@ fn virtual_rows(
         .collect()
 }
 
-fn load_signature(plural: &str, search: &str, sort: RecordSort, rules: &[FilterRule]) -> String {
+fn load_signature(plural: &str, search: &str, sort: Option<RecordSort>, rules: &[FilterRule]) -> String {
     let rules = rules
         .iter()
         .map(|rule| format!("{rule:?}"))
@@ -798,7 +798,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let applied_filters = RwSignal::new(Vec::<FilterRule>::new());
     let applied_filter = RwSignal::new(None::<Value>);
     let applied_order = RwSignal::new(None::<Value>);
-    let sort = RwSignal::new(RecordSort::NameAsc);
+    let sort = RwSignal::new(None::<RecordSort>);
     let show_filters = RwSignal::new(false);
     let show_views = RwSignal::new(false);
     let show_columns = RwSignal::new(false);
@@ -2613,7 +2613,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                                 .map(|select| select.value())
                                 .unwrap_or_default();
                             let selected_sort = RecordSort::parse(&value);
-                            sort.set(selected_sort);
+                            sort.set(Some(selected_sort));
                             let Some(token) = auth.token.get_untracked() else {
                                 return;
                             };
@@ -3358,8 +3358,11 @@ fn is_empty_value(value: &Value) -> bool {
     }
 }
 
-fn order_by(object: &ObjectMetadata, sort: RecordSort) -> Option<Value> {
-    let mut entries = turn_sorts_into_order_by(object, &sort.sort_fields(object));
+fn order_by(object: &ObjectMetadata, sort: Option<RecordSort>) -> Option<Value> {
+    let mut entries = turn_sorts_into_order_by(
+        object,
+        &sort.map(|sort| sort.sort_fields(object)).unwrap_or_default(),
+    );
     if entries.is_empty() {
         entries = get_order_by_field_for_object(object, None);
     }
@@ -3931,7 +3934,7 @@ mod tests {
             ]}))
         );
         assert_eq!(
-            order_by(&object, RecordSort::NameAsc),
+            order_by(&object, Some(RecordSort::NameAsc)),
             Some(serde_json::json!([
                 {"title": "AscNullsLast"}
             ]))
@@ -4019,7 +4022,7 @@ mod tests {
 
     #[test]
     fn person_name_sort_expands_to_the_composite_sub_fields() {
-        let ascending = order_by(&person_metadata(), RecordSort::NameAsc).unwrap();
+        let ascending = order_by(&person_metadata(), Some(RecordSort::NameAsc)).unwrap();
         assert_eq!(
             ascending,
             serde_json::json!([
@@ -4028,7 +4031,7 @@ mod tests {
                 { "position": "AscNullsFirst" }
             ])
         );
-        let descending = order_by(&person_metadata(), RecordSort::NameDesc).unwrap();
+        let descending = order_by(&person_metadata(), Some(RecordSort::NameDesc)).unwrap();
         assert_eq!(
             descending,
             serde_json::json!([
@@ -4042,12 +4045,20 @@ mod tests {
     #[test]
     fn scalar_name_sort_keeps_a_single_order_leaf() {
         assert_eq!(
-            order_by(&company_metadata(), RecordSort::NameAsc).unwrap(),
+            order_by(&company_metadata(), Some(RecordSort::NameAsc)).unwrap(),
             serde_json::json!([{"name": "AscNullsLast"}, {"position": "AscNullsFirst"}])
         );
         assert_eq!(
-            order_by(&company_metadata(), RecordSort::NameDesc).unwrap(),
+            order_by(&company_metadata(), Some(RecordSort::NameDesc)).unwrap(),
             serde_json::json!([{"name": "DescNullsLast"}, {"position": "AscNullsFirst"}])
+        );
+    }
+
+    #[test]
+    fn a_sortless_view_orders_by_position_only() {
+        assert_eq!(
+            order_by(&company_metadata(), None).unwrap(),
+            serde_json::json!([{"position": "AscNullsFirst"}])
         );
     }
 
@@ -4060,11 +4071,11 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            order_by(&note, RecordSort::Newest).unwrap(),
+            order_by(&note, Some(RecordSort::Newest)).unwrap(),
             serde_json::json!([{"createdAt": "DescNullsLast"}])
         );
         assert_eq!(
-            order_by(&note, RecordSort::Oldest).unwrap(),
+            order_by(&note, Some(RecordSort::Oldest)).unwrap(),
             serde_json::json!([{"createdAt": "AscNullsLast"}])
         );
     }
@@ -4072,7 +4083,7 @@ mod tests {
     #[test]
     fn event_registration_reuses_the_loading_filter_and_order() {
         let person = person_metadata();
-        let order_by = order_by(&person, RecordSort::NameDesc);
+        let order_by = order_by(&person, Some(RecordSort::NameDesc));
         let signature =
             record_operation_signature(&person, text_filter(&person, "Ada"), order_by.clone());
         assert_eq!(signature.object_name_singular, "person");
@@ -4084,7 +4095,7 @@ mod tests {
     #[test]
     fn the_name_sort_expands_from_the_person_full_name_metadata_type() {
         assert_eq!(
-            order_by(&person_metadata(), RecordSort::NameAsc).unwrap(),
+            order_by(&person_metadata(), Some(RecordSort::NameAsc)).unwrap(),
             serde_json::json!([
                 {"name": {"firstName": "AscNullsLast"}},
                 {"name": {"lastName": "AscNullsLast"}},
@@ -4096,7 +4107,7 @@ mod tests {
     #[test]
     fn the_name_sort_stays_scalar_when_the_label_field_is_text() {
         assert_eq!(
-            order_by(&company_metadata(), RecordSort::NameDesc).unwrap(),
+            order_by(&company_metadata(), Some(RecordSort::NameDesc)).unwrap(),
             serde_json::json!([
                 {"name": "DescNullsLast"},
                 {"position": "AscNullsFirst"}
@@ -4108,14 +4119,14 @@ mod tests {
     fn recency_sorts_follow_the_created_at_metadata_type() {
         let company = company_metadata();
         assert_eq!(
-            order_by(&company, RecordSort::Newest).unwrap(),
+            order_by(&company, Some(RecordSort::Newest)).unwrap(),
             serde_json::json!([
                 {"createdAt": "DescNullsLast"},
                 {"position": "AscNullsFirst"}
             ])
         );
         assert_eq!(
-            order_by(&company, RecordSort::Oldest).unwrap(),
+            order_by(&company, Some(RecordSort::Oldest)).unwrap(),
             serde_json::json!([
                 {"createdAt": "AscNullsLast"},
                 {"position": "AscNullsFirst"}
@@ -4150,7 +4161,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            order_by(&note, RecordSort::NameAsc).unwrap(),
+            order_by(&note, Some(RecordSort::NameAsc)).unwrap(),
             serde_json::json!([{"position": "AscNullsFirst"}])
         );
     }
@@ -4167,7 +4178,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            order_by(&application, RecordSort::NameAsc).unwrap(),
+            order_by(&application, Some(RecordSort::NameAsc)).unwrap(),
             serde_json::json!([{"createdAt": "DescNullsLast"}])
         );
     }
@@ -4277,7 +4288,7 @@ mod tests {
         let base = load_signature(
             "people",
             "",
-            RecordSort::NameAsc,
+            Some(RecordSort::NameAsc),
             std::slice::from_ref(&rule),
         );
         assert_eq!(
@@ -4285,7 +4296,7 @@ mod tests {
             load_signature(
                 "people",
                 "",
-                RecordSort::NameAsc,
+                Some(RecordSort::NameAsc),
                 std::slice::from_ref(&rule)
             )
         );
@@ -4294,7 +4305,7 @@ mod tests {
             load_signature(
                 "companies",
                 "",
-                RecordSort::NameAsc,
+                Some(RecordSort::NameAsc),
                 std::slice::from_ref(&rule)
             )
         );
@@ -4303,7 +4314,7 @@ mod tests {
             load_signature(
                 "people",
                 "ada",
-                RecordSort::NameAsc,
+                Some(RecordSort::NameAsc),
                 std::slice::from_ref(&rule)
             )
         );
@@ -4312,14 +4323,14 @@ mod tests {
             load_signature(
                 "people",
                 "",
-                RecordSort::NameDesc,
+                Some(RecordSort::NameDesc),
                 std::slice::from_ref(&rule)
             )
         );
-        assert_ne!(base, load_signature("people", "", RecordSort::NameAsc, &[]));
+        assert_ne!(base, load_signature("people", "", Some(RecordSort::NameAsc), &[]));
         assert_ne!(
             base,
-            load_signature("people", "", RecordSort::NameAsc, &[edited])
+            load_signature("people", "", Some(RecordSort::NameAsc), &[edited])
         );
     }
 }
